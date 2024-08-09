@@ -1,4 +1,5 @@
-# Thena Interface
+# Lynex V2 Frontend 
+(forked from Thena V2)
 
 ## Getting started
 
