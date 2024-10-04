@@ -14,8 +14,8 @@ import Contracts from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useWithdrawLock } from '@/hooks/useVeThe'
+import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
-import useWallet from '@/lib/wallets/useWallet'
 import { useChainSettings } from '@/state/settings/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
@@ -184,7 +184,7 @@ export default function LockPage() {
             <p>{t('Lock THE Desciption')}</p>
             <TertiaryButton
               className='min-w-fit'
-              onClick={() => goToDoc('https://thena.gitbook.io/thena/the-tokenomics/vethe')}
+              onClick={() => goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')}
             >
               {t('Learn More')}
             </TertiaryButton>

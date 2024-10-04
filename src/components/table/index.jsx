@@ -18,11 +18,11 @@ function PaginateCell({ children, className, active, onClick, disabled }) {
     <li
       role='presentation'
       className={cn(
-        'flex h-8 w-8 items-center justify-center stroke-neutral-300 text-neutral-300',
+        'flex h-8 w-fit min-w-8 items-center justify-center stroke-neutral-300 px-[2px] text-neutral-300',
         'hover:bg-neutral-700 hover:stroke-neutral-200 hover:text-neutral-200',
         'outline outline-2 outline-offset-4 outline-transparent',
         'cursor-pointer rounded transition-all duration-150 ease-out',
-        'active:outline-focus',
+        'text-sm active:outline-focus',
         active && 'bg-neutral-800',
         disabled && 'cursor-not-allowed hover:bg-inherit active:outline-none active:outline-transparent',
         className,
@@ -111,7 +111,10 @@ function Table({
   limitPage = undefined,
   enabledRedirectOnClickSort = false,
   hightLightIndex = undefined,
+  hightLightById = undefined,
   showPopoverPagination = false,
+  bgHightLight = 'bg-neutral-500',
+  defaultHead = undefined,
 }) {
   const t = useTranslations()
   const pathname = usePathname()
@@ -182,22 +185,30 @@ function Table({
   useEffect(() => {
     if (enabledRedirectOnClickSort) {
       const sortParams = searchParams.get('sort')
-      const sortOption = sortOptions.find(item => item.value === sortParams)
-      if (sortOption && sortOption.value !== sort?.value) {
-        setSort(sortOption)
+      const isDescParams = searchParams.get('isDesc')
+
+      if (sort?.value !== sortParams && String(sort?.isDesc) !== isDescParams) {
+        const sortOption = sortOptions.find(item => item.value === sortParams)
+        if (sortOption) {
+          setSort({
+            ...sortOption,
+            value: sortParams,
+            isDesc: isDescParams === 'true',
+          })
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabledRedirectOnClickSort, searchParams, setSort, sortOptions])
+  }, [searchParams])
 
   useEffect(() => {
-    if (hightLightIndex) {
+    if (hightLightIndex && searchParams.get('rank')) {
       const element = document.getElementById(`table-row-${hightLightIndex}`)
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'center' })
       }
     }
-  }, [hightLightIndex])
+  }, [hightLightIndex, searchParams])
 
   return (
     <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
@@ -219,6 +230,7 @@ function Table({
                     onClick={() => {
                       if (!option.disabled) {
                         handleRedirectPage(1)
+                        query.delete('rank', undefined)
                         if (!onlySortDesc) {
                           setSort({
                             ...option,
@@ -261,24 +273,61 @@ function Table({
                   </td>
                 </tr>
               )}
-              {!loading &&
-                (totalItems ? data : data.slice((currentPage - 1) * pageSize, currentPage * pageSize)).map(
-                  (ele, eleIdx) => (
-                    <tr
-                      key={`table-row-${eleIdx}`}
-                      id={`table-row-${eleIdx}`}
-                      className={eleIdx === hightLightIndex ? 'bg-neutral-500' : ''}
-                    >
+              {!loading && (
+                <>
+                  {defaultHead && (
+                    <tr className={bgHightLight}>
                       {sortOptions.map((cell, cellIdx) => (
                         <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
                           <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
-                            {ele[cell.value]}
+                            {defaultHead[cell.value]}
                           </TableCell>
                         </td>
                       ))}
                     </tr>
-                  ),
-                )}
+                  )}
+                  {(totalItems ? data : data.slice((currentPage - 1) * pageSize, currentPage * pageSize)).map(
+                    (ele, eleIdx) => {
+                      if (hightLightById) {
+                        return (
+                          <tr
+                            key={`table-row-${eleIdx}`}
+                            id={`table-row-${eleIdx}`}
+                            className={ele.id === hightLightById ? bgHightLight : ''}
+                          >
+                            {sortOptions.map((cell, cellIdx) => (
+                              <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                                <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                                  {ele[cell.value]}
+                                </TableCell>
+                              </td>
+                            ))}
+                          </tr>
+                        )
+                      }
+                      return (
+                        <tr
+                          key={`table-row-${eleIdx}`}
+                          id={`table-row-${eleIdx}`}
+                          className={
+                            eleIdx === hightLightIndex
+                              ? 'table__animate-gradient bg-gradient-to-r from-[#B386FF] to-[#FF86FA]'
+                              : ''
+                          }
+                        >
+                          {sortOptions.map((cell, cellIdx) => (
+                            <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                              <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                                {ele[cell.value]}
+                              </TableCell>
+                            </td>
+                          ))}
+                        </tr>
+                      )
+                    },
+                  )}
+                </>
+              )}
             </tbody>
           </table>
         ) : (
@@ -291,6 +340,7 @@ function Table({
                   onClick={() => {
                     if (!option.disabled) {
                       handleRedirectPage(1)
+                      query.delete('rank', undefined)
                       setSort({
                         ...option,
                         isDesc: sort.value === option.value ? !sort.isDesc : true,
@@ -363,7 +413,7 @@ function Table({
         )}
       </div>
       {!loading && pageCount > 1 && !hidePagination && (
-        <div className='flex justify-end'>
+        <div className='flex justify-center sm:justify-end'>
           <ul className='relative flex w-fit items-center justify-center gap-2 px-5 py-3 lg:justify-end'>
             <PaginateCell
               onClick={() => {
@@ -479,22 +529,28 @@ function Table({
             >
               <ArrowLeftIcon className={`h-4 w-4 rotate-180${currentPage === pageCount ? ' stroke-gray-700' : ''}`} />
             </PaginateCell>
-            <Popover
-              inputPage={inputPage}
-              setInputPage={setInputPage}
-              setCurrentPage={setCurrentPage}
-              showPopover={showPopover}
-              setShowPopover={setShowPopover}
-              pageCount={pageCount}
-              onClick={() => {
-                const newPage = Number(inputPage)
-                if (newPage && newPage !== currentPage) {
-                  handleRedirectPage(Number(inputPage))
-                }
-                setShowPopover(false)
-                setInputPage('')
-              }}
-            />
+            {showPopoverPagination && (
+              <Popover
+                inputPage={inputPage}
+                setInputPage={setInputPage}
+                setCurrentPage={setCurrentPage}
+                showPopover={showPopover}
+                setShowPopover={setShowPopover}
+                pageCount={pageCount}
+                onClick={() => {
+                  const newPage = Number(inputPage)
+                  if (newPage && newPage !== currentPage) {
+                    if (enabledRedirectOnClickPagination) {
+                      handleRedirectPage(Number(newPage))
+                    } else {
+                      setCurrentPage(newPage)
+                    }
+                  }
+                  setShowPopover(false)
+                  setInputPage('')
+                }}
+              />
+            )}
           </ul>
         </div>
       )}

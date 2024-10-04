@@ -38,12 +38,13 @@ export default function SpecificPoolPage({ params }) {
 
   useEffect(() => {
     if (pool) {
-      // TODO: hard-coded for SOLVBTC
+      // TODO: hard-coded for SOLVBTC & USDT/arcUSD & QUO
       if (
         [
           '0x575a951ad021d4297ac125be88ee4620652d5c12',
           '0xab6f06a33f38cba5a5312de24151cb91da2b0eb0',
           '0xfd60a2b164c86751df65c8cf895f7b07e5a48c35',
+          '0x0c7671978669a5fcea2875373c9402976071efe1',
         ].includes(pool.address)
       ) {
         const token0 = assets.find(item => item.address === pool.token0.address)
@@ -128,8 +129,6 @@ export default function SpecificPoolPage({ params }) {
                     src='/images/Eigenlayer.png'
                   />
                 </div>
-                {/* <EtherFiBadgeIcon className='size-6' data-tooltip-id='etherBadgeIconDetail' />
-                <EigenBadgeIcon className='size-6' data-tooltip-id='eigenBadgeIconDetail' /> */}
                 <CustomTooltip id='etherBadgeIconDetail' className='rounded-md !py-2' place='top'>
                   <TextHeading className='text-xs'>{t('EtherFi tooltip')}</TextHeading>
                 </CustomTooltip>
@@ -152,6 +151,38 @@ export default function SpecificPoolPage({ params }) {
                 </CustomTooltip>
               </div>
             )}
+            {pool.address === '0xcfac0990700ed9b67fefbd4b26a79e426468a419' && (
+              <div className='mt-5 flex gap-2'>
+                <div className='flex items-center gap-2'>
+                  <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip1`}>
+                    <NextImage
+                      className='h-full w-full rounded-full object-cover'
+                      alt='YieldNest’s'
+                      src='/images/yieldnest_seed_3d__1__360.png'
+                    />
+                  </div>
+                  <CustomTooltip id={`pool-special-${pool.address}-tooltip1`} className='rounded-md !py-2' place='top'>
+                    <TextHeading className='text-xs'>
+                      {t('Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost')}
+                    </TextHeading>
+                  </CustomTooltip>
+                </div>
+                <div className='flex items-center gap-2'>
+                  <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip2`}>
+                    <NextImage
+                      className='h-full w-full rounded-full object-cover'
+                      alt='Turtle'
+                      src='/images/Turtle-Seeds.svg'
+                    />
+                  </div>
+                  <CustomTooltip id={`pool-special-${pool.address}-tooltip2`} className='rounded-md !py-2' place='top'>
+                    <TextHeading className='text-xs'>
+                      {t('Liquidity providers in this pool are eligible for Turtle Club 10% emission boost')}
+                    </TextHeading>
+                  </CustomTooltip>
+                </div>
+              </div>
+            )}
           </div>
           <Box className='mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4'>
             <div className='flex w-full flex-col gap-2'>
@@ -159,15 +190,15 @@ export default function SpecificPoolPage({ params }) {
               <Paragraph>{t('APR')}</Paragraph>
             </div>
             <div className='flex w-full flex-col gap-2'>
-              <TextHeading>${formatAmount(tvlUSD)}</TextHeading>
+              <TextHeading className='w-full min-w-0 truncate'>${formatAmount(tvlUSD)}</TextHeading>
               <Paragraph>{t('TVL')}</Paragraph>
             </div>
             <div className='flex w-full flex-col gap-2'>
-              <TextHeading>${formatAmount(pool.dayVolume)}</TextHeading>
+              <TextHeading className='w-full min-w-0 truncate'>${formatAmount(pool.dayVolume)}</TextHeading>
               <Paragraph>{t('Volume (24h)')}</Paragraph>
             </div>
             <div className='flex w-full flex-col gap-2'>
-              <TextHeading>${formatAmount(pool.dayFees)}</TextHeading>
+              <TextHeading className='w-full min-w-0 truncate'>${formatAmount(pool.dayFees)}</TextHeading>
               <Paragraph>{t('Fees (24h)')}</Paragraph>
             </div>
           </Box>

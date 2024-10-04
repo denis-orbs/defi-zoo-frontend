@@ -9,6 +9,8 @@ const nextConfig = {
   swcMinify: true,
 
   images: {
+    unoptimized: true,
+    dangerouslyAllowSVG: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -25,6 +27,26 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'tokens.pancakeswap.finance',
+      },
+      {
+        protocol: 'https',
+        hostname: 'thena-icon-checkmark.s3.amazonaws.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'thena-icon-checkmark-dev.s3.amazonaws.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'thena-image-resource.s3.amazonaws.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'thena-image-resource-dev.s3.amazonaws.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'w3s.link',
       },
     ],
   },
@@ -59,6 +81,32 @@ const nextConfig = {
     config.externals.push('pino-pretty', 'lokijs', 'encoding')
 
     return config
+  },
+
+  async rewrites() {
+    const isProd = process.env.NODE_ENV === 'production'
+    return [
+      {
+        source: '/api/proxy/1inch/:path*',
+        destination: 'https://api.1inch.dev/:path*',
+      },
+      {
+        source: '/api/contract/:path*',
+        destination: 'https://alpha-hedger.rasa.capital/:path*',
+      },
+      {
+        source: '/s3/image/:path*',
+        destination: isProd
+          ? 'https://thena-image-resource.s3.amazonaws.com/:path*'
+          : 'https://thena-image-resource-dev.s3.amazonaws.com/:path*',
+      },
+      {
+        source: '/s3/icon-checkmark/:path*',
+        destination: isProd
+          ? 'https://thena-icon-checkmark.s3.amazonaws.com/:path*'
+          : 'https://thena-icon-checkmark-dev.s3.amazonaws.com/:path*',
+      },
+    ]
   },
 }
 

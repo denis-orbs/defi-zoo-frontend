@@ -24,11 +24,11 @@ import useDebounce from '@/hooks/useDebounce'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
 import { usePoke, useReset, useVote } from '@/hooks/useVeThe'
+import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getVeTHEContract } from '@/lib/contracts'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
-import useWallet from '@/lib/wallets/useWallet'
 import { usePools } from '@/state/pools/hooks'
 import { useChainSettings } from '@/state/settings/hooks'
 import { InfoIcon } from '@/svgs'
@@ -76,6 +76,11 @@ const sortOptions = [
     width: 'lg:w-[200px]',
     disabled: true,
   },
+]
+
+const HIDDEN_POOLS = [
+  '0x5f28dccd24d1fcb6805e6d71ec15fa93cb0cf360', // SolvBTC/BTCB - DefiEdge
+  '0x7ddb9392376359a36847b351db5c3562499fa373', // SolvBTC/BNB - DefiEdge
 ]
 
 export default function VotePage() {
@@ -133,6 +138,7 @@ export default function VotePage() {
   const userPools = useMemo(
     () =>
       pools
+        .filter(pair => !HIDDEN_POOLS.includes(pair.address))
         .filter(pair => pair.gauge.address !== zeroAddress && pair.gauge.isAlive)
         .map(pair => {
           const perRewards = pair.gauge.bribeUsd.div(pair.gauge.weight.plus(1000)).times(1000)

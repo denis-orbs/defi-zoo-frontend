@@ -3,10 +3,10 @@ import useSWR from 'swr'
 
 import { PAIR_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
+import useWallet from '@/hooks/useWallet'
 import { fromWei, ZERO_VALUE } from '@/lib/utils'
 import { fetchUserVaultsData } from '@/lib/vaults/fetchUserVaults'
 import { fetchVaultsData } from '@/lib/vaults/fetchVaults'
-import useWallet from '@/lib/wallets/useWallet'
 import { useChainSettings } from '@/state/settings/hooks'
 
 const VaultsContext = createContext([])
@@ -91,7 +91,7 @@ export function VaultsContextProvider({ children }) {
       if (found) {
         const earned0 = fromWei(found.earned0, asset0.decimals)
         const earned1 = fromWei(found.earned1, asset1.decimals)
-        const earned2 = fromWei(found.earned2, asset1.decimals)
+        const earned2 = fromWei(found.earned2, asset2.decimals)
 
         user = {
           ...found,

@@ -65,7 +65,7 @@ const sortOptions = [
   {
     label: 'Fees (24h)',
     value: 'fee',
-    width: 'lg:flex-1',
+    width: 'lg:w-[calc(25%-135px)]',
     isDesc: true,
   },
   {
@@ -106,13 +106,14 @@ export default function PoolsPage() {
       final = pairs.filter(ele => ele.highApr > 0)
     }
     final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
-    // TODO: hard-coded for SOLVBTC & USDT/arcUSD
+    // TODO: hard-coded for SOLVBTC & USDT/arcUSD & QUO
     final = final.map(pool => {
       if (
         [
           '0x575a951ad021d4297ac125be88ee4620652d5c12',
           '0xab6f06a33f38cba5a5312de24151cb91da2b0eb0',
           '0xfd60a2b164c86751df65c8cf895f7b07e5a48c35',
+          '0x0c7671978669a5fcea2875373c9402976071efe1',
         ].includes(pool.address)
       ) {
         const token0 = assets.find(item => item.address === pool.token0.address)
@@ -180,9 +181,24 @@ export default function PoolsPage() {
 
   const finalPools = useMemo(
     () => {
-      const weETHPoolAddress = '0xc0e1c9fec0d8888039095da014382d027f27069d'
+      let data = []
 
-      return sortedData.map(pool => ({
+      const pinnedPools = ['0xab6f06a33f38cba5a5312de24151cb91da2b0eb0', '0xcfac0990700ed9b67fefbd4b26a79e426468a419']
+      // const pinnedPools = []
+      if (Array.isArray(sortedData) && sortedData.length) {
+        if (pinnedPools.length) {
+          data = sortedData
+            .filter(item => pinnedPools.includes(item.address))
+            .concat(sortedData.filter(item => !pinnedPools.includes(item.address)))
+        } else {
+          data = [...sortedData]
+        }
+      }
+
+      const weETHPoolAddress = '0xc0e1c9fec0d8888039095da014382d027f27069d'
+      const ynBNBPoolAddress = '0xcfac0990700ed9b67fefbd4b26a79e426468a419'
+
+      return data.map(pool => ({
         pair: (
           <div className='flex items-center gap-3'>
             <IconGroup
@@ -237,6 +253,39 @@ export default function PoolsPage() {
                 </CustomTooltip>
               </div>
             )}
+
+            {pool.address === ynBNBPoolAddress && (
+              <>
+                <div className='flex items-center gap-2'>
+                  <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip1`}>
+                    <NextImage
+                      className='h-full w-full rounded-full object-cover'
+                      alt='EtherFi'
+                      src='/images/yieldnest_seed_3d__1__360.png'
+                    />
+                  </div>
+                  <CustomTooltip id={`pool-special-${pool.address}-tooltip1`} className='rounded-md !py-2' place='top'>
+                    <TextHeading className='text-xs'>
+                      {t('Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost')}
+                    </TextHeading>
+                  </CustomTooltip>
+                </div>
+                <div className='flex items-center gap-2'>
+                  <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip2`}>
+                    <NextImage
+                      className='h-full w-full rounded-full object-cover'
+                      alt='EtherFi'
+                      src='/images/Turtle-Seeds.svg'
+                    />
+                  </div>
+                  <CustomTooltip id={`pool-special-${pool.address}-tooltip2`} className='rounded-md !py-2' place='top'>
+                    <TextHeading className='text-xs'>
+                      {t('Liquidity providers in this pool are eligible for Turtle Club 10% emission boost')}
+                    </TextHeading>
+                  </CustomTooltip>
+                </div>
+              </>
+            )}
           </div>
         ),
         apr: (
@@ -267,9 +316,9 @@ export default function PoolsPage() {
           </div>
         ),
         tvl: (
-          <div className='flex items-center gap-1'>
-            <Paragraph>${formatAmount(pool.tvlUSD)}</Paragraph>
-            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
+          <div className='flex w-full items-center gap-1'>
+            <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pool.tvlUSD)}</Paragraph>
+            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
             <CustomTooltip id={`tvl-${pool.address}`}>
               <div className='flex flex-col gap-1'>
                 <p>{`${formatAmount(pool.reserve0)} ${pool.token0.symbol}`}</p>
@@ -278,8 +327,8 @@ export default function PoolsPage() {
             </CustomTooltip>
           </div>
         ),
-        volume: <Paragraph>${formatAmount(pool.dayVolume)}</Paragraph>,
-        fee: <Paragraph>${formatAmount(pool.dayFees)}</Paragraph>,
+        volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayVolume)}</Paragraph>,
+        fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayFees)}</Paragraph>,
         action: (
           <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pool.address}`)}>
             {t('Manage')}
@@ -355,7 +404,7 @@ export default function PoolsPage() {
                       <CustomTooltip id={`tvl-${trending.address}`}>
                         <div className='flex flex-col gap-1'>
                           {trending.gauge.apr_list.map(ele => (
-                            <div className='flex justify-between gap-1'>
+                            <div className='flex justify-between gap-1' key={`${ele.symbol}`}>
                               <span>{ele.symbol}</span>
                               <span>{formatAmount(ele.apr)}%</span>
                             </div>

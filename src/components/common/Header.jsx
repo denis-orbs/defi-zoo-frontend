@@ -1,31 +1,41 @@
 'use client'
 
+import { AuthCoreEvent, getLatestAuthType, isSocialAuthType, particleAuth } from '@particle-network/auth-core'
+import { useConnect as useParticleConnect } from '@particle-network/auth-core-modal'
+import { compact } from 'lodash'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import useSWR from 'swr'
 import { ChainId } from 'thena-sdk-core'
+import { useConnect, useDisconnect } from 'wagmi'
 
 import { OutlinedButton } from '@/components/buttons/Button'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
-import { LOCALES } from '@/constant'
+import { LOCALES, ThenaAuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
+import { useTHEStory } from '@/context/THEStoryContext'
 import usePrices from '@/hooks/usePrices'
-import { cn, formatAmount, goToDoc } from '@/lib/utils'
-import useWallet from '@/lib/wallets/useWallet'
+import { useSignWallet } from '@/hooks/useSignWallet'
+import useWallet from '@/hooks/useWallet'
+import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
 import { useChainSettings, useLocaleSettings } from '@/state/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
+import { particleWagmiWallet } from '@/wallets/particleWallet/particleWagmiWallet'
 
 import Logo from '~/logo.svg'
 
+import { Notification } from './Notification'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
+import { HeaderSearch } from '../../modules/Search/HeaderSearch'
 
 const chains = [
   { img: '/images/bsc.png', chainId: ChainId.BSC, label: 'BNB Chain' },
@@ -84,7 +94,7 @@ function ChainSelect({ t }) {
   return (
     <div className={cn('relative hidden lg:block')} ref={wrapperRef}>
       <div
-        className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4'
+        className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4 lg:pl-1.5 lg:pr-2.5 xl:pl-3 xl:pr-4'
         onClick={() => setOpen(!open)}
       >
         <CircleImage src={selected.img} alt='' className='h-5 w-5' />
@@ -104,7 +114,7 @@ function ChainSelect({ t }) {
           const element = getElement(item, idx)
           if (item.url) {
             return (
-              <Link href={item.url} target='_blank'>
+              <Link href={item.url} target='_blank' key={`chain-${idx}`}>
                 {element}
               </Link>
             )
@@ -247,6 +257,8 @@ function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
+  const [toggleSearch, setToggleSearch] = useState(false)
+
   const router = useRouter()
   const { push } = router
   const pathname = usePathname()
@@ -254,12 +266,43 @@ function Header() {
   const { networkId, updateNetwork } = useChainSettings()
   const prices = usePrices()
   const t = useTranslations()
+  // start: fix social auth login
+  const { connect } = useConnect()
+  const { connectionStatus } = useParticleConnect()
+  const { disconnect } = useDisconnect()
+
+  useEffect(() => {
+    if (connectionStatus === 'connected' && isSocialAuthType(getLatestAuthType())) {
+      connect({
+        connector: particleWagmiWallet({ socialType: getLatestAuthType() }),
+      })
+    }
+    const onDisconnect = () => {
+      disconnect()
+    }
+    particleAuth.on(AuthCoreEvent.ParticleAuthDisconnect, onDisconnect)
+    return () => {
+      particleAuth.off(AuthCoreEvent.ParticleAuthDisconnect, onDisconnect)
+    }
+  }, [connect, connectionStatus, disconnect])
+  // end: fix social auth login
+
+  const { isUpcoming, isRegistered } = useTHEStory()
+  const { signWallet } = useSignWallet()
+
+  useEffect(() => {
+    if (account) {
+      localStorage.removeItem(ThenaAuthToken)
+    }
+  }, [account, signWallet])
 
   useEffect(() => {
     if ([ChainId.BSC, ChainId.OPBNB].includes(chainId) && chainId !== networkId) {
       updateNetwork(chainId)
     }
   }, [account, chainId, networkId, updateNetwork])
+
+  const { data: userInfo } = useSWR(['fetchUserInfo', account])
 
   useEffect(() => {
     if (window?.MetaCRMWidget?.manualConnectWallet) {
@@ -283,52 +326,68 @@ function Header() {
   const menus = useMemo(
     () => [
       {
-        label: 'Swap',
+        label: t('Swap'),
         active: pathname.includes('/swap'),
         sub: [
           {
-            heading: 'Spot Trade',
-            subheading: 'Easy and user-friendly trading interface',
+            heading: t('Spot Trade'),
+            subheading: t('Easy and user-friendly trading interface'),
             onClickHandler: () => push('/swap'),
           },
           {
-            heading: 'Trade Perps',
-            subheading: 'Trade perpetual contracts with leverage',
+            heading: t('Trade Perps'),
+            subheading: t('Trade perpetual contracts with leverage'),
             onClickHandler: () => window.open('https://alpha.thena.fi', '_blank'),
           },
           {
-            heading: 'Cross-Chain',
-            subheading: 'Trade across different blockchains',
+            heading: t('Cross-Chain'),
+            subheading: t('Trade across different blockchains'),
             onClickHandler: () => push('/swap/cross'),
           },
           {
-            heading: 'Buy Crypto',
-            subheading: 'On-ramp from fiat to crypto',
+            heading: t('Buy Crypto'),
+            subheading: t('On-ramp from fiat to crypto'),
             onClickHandler: () => push('/swap/buy'),
           },
         ],
       },
       {
-        label: 'Pools',
+        label: t('Pools'),
         active: pathname.includes('/pools'),
         onClickHandler: () => {
           push('/pools')
         },
       },
       {
-        label: 'Dashboard',
+        label: t('Dashboard'),
         active: pathname.includes('/dashboard'),
         onClickHandler: () => {
           push('/dashboard')
         },
       },
-      // {
-      //   label: 'Arena',
-      //   active: pathname === '/arena',
-      //   onClickHandler: () => {
-      //     push('/arena')
-      //   },
-      // },
+      {
+        label: t('Arena'),
+        active: pathname.includes('/arena'),
+        onClickHandler: () => {
+          push('/arena')
+        },
+        isHighlight: true,
+      },
+      {
+        label: 'THE Story',
+        active: pathname.includes('/story'),
+        onClickHandler: () => {
+          push('/story')
+        },
+        isHighlight: true,
+      },
+      {
+        label: 'T2E',
+        active: pathname.includes('/trade-to-earn'),
+        onClickHandler: () => {
+          push('/trade-to-earn')
+        },
+      },
       {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols'),
@@ -336,47 +395,45 @@ function Header() {
           networkId === ChainId.BSC
             ? [
                 {
-                  heading: 'Analytics',
-                  subheading: 'See platform data',
+                  heading: t('Analytics'),
+                  subheading: t('See platform data'),
                   onClickHandler: () => push('/analytics'),
                 },
                 {
-                  heading: 'Protocols',
-                  subheading: 'Add gauges and voting incentives',
+                  heading: t('Protocols'),
+                  subheading: t('Add gauges and voting incentives'),
                   onClickHandler: () => push('/protocols'),
                 },
                 {
-                  heading: 'Docs',
-                  subheading: 'Learn more about THENA',
+                  heading: t('Docs'),
+                  subheading: t('Learn more about THENA'),
                   onClickHandler: () => {
                     goToDoc()
                   },
                 },
+                {
+                  heading: t('Forum'),
+                  subheading: t('Discussion for governance proposals'),
+                  onClickHandler: () => window.open('https://forum.thena.fi/', '_blank'),
+                },
               ]
             : [
                 {
-                  heading: 'Analytics',
-                  subheading: 'See platform data',
+                  heading: t('Analytics'),
+                  subheading: t('See platform data'),
                   onClickHandler: () => push('/analytics'),
                 },
                 {
-                  heading: 'Docs',
-                  subheading: 'Learn more about THENA',
+                  heading: t('Docs'),
+                  subheading: t('Learn more about THENA'),
                   onClickHandler: () => {
                     goToDoc()
                   },
                 },
               ],
       },
-      {
-        label: 'Trade To Earn',
-        active: pathname.includes('/trade-to-earn'),
-        onClickHandler: () => {
-          push('/trade-to-earn')
-        },
-      },
     ],
-    [pathname, networkId, push],
+    [t, pathname, networkId, push],
   )
 
   const submenus = useMemo(() => {
@@ -418,7 +475,144 @@ function Header() {
       },
     ]
     return networkId === ChainId.OPBNB ? subs.slice(0, 1) : subs
-  }, [pathname, push, networkId])
+  }, [pathname, networkId, push])
+
+  const arenaSubmenus = useMemo(
+    () =>
+      compact([
+        {
+          label: 'Competitions',
+          active: pathname === '/arena',
+          isLink: true,
+          href: '/arena',
+        },
+        {
+          label: 'Rankings',
+          active: pathname === '/arena/rankings' || pathname === '/arena/rankings/competitions',
+          isLink: true,
+          href: '/arena/rankings',
+        },
+        {
+          label: 'Analytics',
+          active: pathname.includes('/arena/analytics'),
+          isLink: true,
+          href: '/arena/analytics',
+        },
+        account
+          ? {
+              label: 'Achievements',
+              active: pathname === '/arena/achievements',
+              isLink: true,
+              href: '/arena/achievements',
+            }
+          : undefined,
+        account
+          ? {
+              label: 'Profile',
+              active:
+                pathname === '/arena/profile' ||
+                pathname === '/arena/profile/edit' ||
+                pathname === '/arena/profile/following' ||
+                pathname === '/arena/profile/followers',
+              isLink: true,
+              href: '/arena/profile',
+            }
+          : undefined,
+        {
+          label: 'THENA ID',
+          active:
+            pathname === '/arena/thena-id/mint' ||
+            pathname === '/arena/thena-id/gift' ||
+            pathname === '/arena/thena-id/recently-minted' ||
+            pathname === '/arena/thena-id/recently-gifted' ||
+            pathname.includes('/arena/thena-id/browse'),
+          isLink: true,
+          href: '/arena/thena-id/mint',
+        },
+        account && userInfo && userInfo.id && (userInfo.isAdmin || userInfo.isSuperAdmin)
+          ? {
+              label: 'Admin',
+              active: pathname === '/arena/admin',
+              isLink: true,
+              href: '/arena/admin',
+            }
+          : undefined,
+      ]),
+    [account, pathname, userInfo],
+  )
+
+  // isRegister, !isUpcoming
+  const storySubmenus1 = useMemo(
+    () =>
+      compact([
+        {
+          label: 'Chapters',
+          active: pathname === '/story',
+          onClickHandler: () => {
+            push('/story')
+          },
+        },
+        {
+          label: 'Profile',
+          active: pathname === '/story/profile',
+          onClickHandler: () => {
+            push('/story/profile')
+          },
+        },
+        {
+          label: 'Leaderboard',
+          active: pathname === '/story/leaderboard',
+          onClickHandler: () => {
+            push('/story/leaderboard')
+          },
+        },
+        {
+          label: 'Referral',
+          active: pathname === '/story/referral',
+          onClickHandler: () => {
+            push('/story/referral')
+          },
+        },
+        {
+          label: 'Rewards',
+          active: pathname === '/story/rewards',
+          onClickHandler: () => {
+            push('/story/rewards')
+          },
+        },
+        account && userInfo && userInfo.id && (userInfo.isAdmin || userInfo.isSuperAdmin)
+          ? {
+              label: 'User Stats',
+              active: pathname === '/story/userstats',
+              isLink: true,
+              href: '/story/userstats',
+            }
+          : undefined,
+      ]),
+    [account, pathname, push, userInfo],
+  )
+
+  // isRegister && isUpcoming
+  const storySubmenus2 = useMemo(
+    () =>
+      compact([
+        {
+          label: 'Home',
+          active: pathname === '/story',
+          onClickHandler: () => {
+            push('/story')
+          },
+        },
+        {
+          label: 'Chapters',
+          active: pathname === '/story/chapters',
+          onClickHandler: () => {
+            push('/story/chapters')
+          },
+        },
+      ]),
+    [pathname, push],
+  )
 
   const onLogoClick = () => {
     push('/')
@@ -433,19 +627,20 @@ function Header() {
     router.prefetch('/dashboard')
     router.prefetch('/analytics')
     router.prefetch('/protocols')
+    router.prefetch('/arena')
   }, [router])
 
   return (
     <div>
       <header className='fixed top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
         <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-6 lg:pt-3'>
-          <div className='relative inline-flex items-center gap-[60px] xl:gap-20'>
+          <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Logo className='h-6 w-[106px] cursor-pointer' onClick={() => onLogoClick()} />
             <div className='relative hidden items-center justify-center gap-1 lg:inline-flex'>
               {menus.map((item, idx) => (
                 <div key={`tab-${idx}`}>
                   <div
-                    className='py-3'
+                    className='flex items-center justify-center py-3'
                     onMouseEnter={() => {
                       setOpenMenu(item.label)
                     }}
@@ -453,21 +648,34 @@ function Header() {
                       setOpenMenu(null)
                     }}
                   >
-                    <span
+                    <div
                       className={cn(
-                        'flex h-11 cursor-pointer items-center justify-center',
-                        'rounded-lg px-4 py-2.5 font-medium text-neutral-200',
-                        'outline outline-2 outline-offset-4 outline-transparent',
-                        'transition-all duration-150 ease-out',
-                        'hover:bg-neutral-800',
-                        item.active && 'bg-neutral-800',
+                        item.isHighlight
+                          ? 'animated-border-box after:bg-[rgba(18,9,22,1)] hover:after:bg-neutral-800 '
+                          : '',
+                        item.active && 'after:bg-neutral-800',
                         item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
-                        openMenu === item.label && 'bg-neutral-800',
+                        openMenu === item.label && 'after:bg-neutral-800',
                       )}
-                      onClick={() => item.onClickHandler && item.onClickHandler()}
                     >
-                      {t(item.label)}
-                    </span>
+                      <span
+                        className={cn(
+                          'flex h-11 cursor-pointer items-center justify-center',
+                          'rounded-lg px-4 py-2.5 font-medium text-neutral-200 lg:px-2 xl:px-4',
+                          'outline outline-2 outline-offset-4 outline-transparent',
+                          'transition-all duration-150 ease-out',
+                          !item.isHighlight && 'hover:bg-neutral-800',
+                          !item.isHighlight && item.active && 'bg-neutral-800',
+                          !item.isHighlight &&
+                            item.disabled &&
+                            'disabled:cursor-not-allowed disabled:outline-transparent',
+                          !item.isHighlight && openMenu === item.label && 'bg-neutral-800',
+                        )}
+                        onClick={() => item.onClickHandler && item.onClickHandler()}
+                      >
+                        {item.label}
+                      </span>
+                    </div>
                   </div>
                   {item.sub && (
                     <div
@@ -501,8 +709,8 @@ function Header() {
                               }
                             }}
                           >
-                            <TextHeading>{t(subitem.heading)}</TextHeading>
-                            <TextSubHeading>{t(subitem.subheading)}</TextSubHeading>
+                            <TextHeading>{subitem.heading}</TextHeading>
+                            <TextSubHeading>{subitem.subheading}</TextSubHeading>
                           </div>
                         ))}
                       </div>
@@ -513,7 +721,7 @@ function Header() {
             </div>
           </div>
           <div className='inline-flex items-center gap-2'>
-            <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:px-3 lg:py-2.5'>
+            <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
               <CircleImage src='https://cdn.thena.fi/assets/THE.png' alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
               {prices.THE > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>${formatAmount(prices.THE)}</Paragraph>
@@ -523,10 +731,11 @@ function Header() {
             </div>
             <ChainSelect t={t} />
             <LanguageSelect />
-            <OutlinedButton className='hidden lg:flex' onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
+            <OutlinedButton className='hidden 2xl:flex' onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
               {t('Enter ALPHA')}
             </OutlinedButton>
-            <ConnectButton className='hidden lg:flex' />
+            {!isSmallScreen() && <ConnectButton className='flex' />}
+            <Notification />
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
           </div>
         </div>
@@ -560,8 +769,8 @@ function Header() {
                       }
                     }}
                   >
-                    <TextHeading>{t(submenu.heading)}</TextHeading>
-                    <TextSubHeading>{t(submenu.subheading)}</TextSubHeading>
+                    <TextHeading>{submenu.heading}</TextHeading>
+                    <TextSubHeading>{submenu.subheading}</TextSubHeading>
                   </div>
                 ))}
             </div>
@@ -581,7 +790,7 @@ function Header() {
                       }
                     }}
                   >
-                    <p className='font-medium text-neutral-200'>{t(menu.label)}</p>
+                    <p className='font-medium text-neutral-200'>{menu.label}</p>
                     {menu.sub && <ArrowRightIcon className='h-4 w-4' />}
                   </div>
                 ))}
@@ -591,16 +800,50 @@ function Header() {
                 <OutlinedButton onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
                   {t('Enter ALPHA')}
                 </OutlinedButton>
-                <ConnectButton />
+                <ConnectButton className='w-full' />
               </ModalFooter>
             </>
           )}
         </Modal>
         <TxnModal />
       </header>
-      {pathname.includes('/dashboard') && (
+      {pathname.startsWith('/dashboard') && (
         <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[92px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
+        </div>
+      )}
+      {pathname.includes('/arena') && (
+        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 py-4 backdrop-blur-2xl max-sm:overflow-x-scroll lg:top-[92px] lg:py-5'>
+          <div className='layout-menu-container flex flex-row items-center justify-between backdrop-blur-2xl'>
+            {toggleSearch && isSmallScreen() ? (
+              <HeaderSearch
+                setToggleSearch={setToggleSearch}
+                toggleSearch={toggleSearch}
+                isSmallScreen={isSmallScreen()}
+              />
+            ) : (
+              <>
+                <Tabs data={arenaSubmenus} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
+                <HeaderSearch
+                  setToggleSearch={setToggleSearch}
+                  toggleSearch={toggleSearch}
+                  isSmallScreen={isSmallScreen()}
+                />
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {pathname.startsWith('/story') && isRegistered && (
+        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 py-4 backdrop-blur-2xl max-sm:overflow-x-scroll lg:top-[92px] lg:py-5'>
+          <div className='layout-menu-container flex flex-row justify-between backdrop-blur-2xl'>
+            {!isUpcoming && (
+              <Tabs data={storySubmenus1} size={SizeTypes.Medium} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
+            )}
+            {isUpcoming && (
+              <Tabs data={storySubmenus2} size={SizeTypes.Medium} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
+            )}
+          </div>
         </div>
       )}
       <Script
