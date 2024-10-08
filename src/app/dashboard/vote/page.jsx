@@ -4,6 +4,7 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
+import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
 
@@ -406,7 +407,7 @@ export default function VotePage() {
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-5 w-5' src='https://cdn.thena.fi/assets/THE.png' alt='thena logo' />
+              <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
               <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
             </div>
             <Paragraph className='text-sm'>{t('veTHE Balance')}</Paragraph>

@@ -3,12 +3,14 @@
 import { AuthCoreEvent, getLatestAuthType, isSocialAuthType, particleAuth } from '@particle-network/auth-core'
 import { useConnect as useParticleConnect } from '@particle-network/auth-core-modal'
 import { compact } from 'lodash'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
+import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 import { useConnect, useDisconnect } from 'wagmi'
 
@@ -26,8 +28,6 @@ import TxnModal from '@/modules/TxnModal'
 import { useChainSettings, useLocaleSettings } from '@/state/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 import { particleWagmiWallet } from '@/wallets/particleWallet/particleWagmiWallet'
-
-import Logo from '~/logo.svg'
 
 import { Notification } from './Notification'
 import ConnectButton from '../buttons/ConnectButton'
@@ -635,7 +635,13 @@ function Header() {
       <header className='fixed top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
         <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-6 lg:pt-3'>
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
-            <Logo className='h-6 w-[106px] cursor-pointer' onClick={() => onLogoClick()} />
+            <Image
+              width={106}
+              height={60}
+              className='h-6 w-[106px] cursor-pointer'
+              src={styles.logoUri}
+              alt='Thena logo'
+            />
             <div className='relative hidden items-center justify-center gap-1 lg:inline-flex'>
               {menus.map((item, idx) => (
                 <div key={`tab-${idx}`}>
@@ -722,7 +728,7 @@ function Header() {
           </div>
           <div className='inline-flex items-center gap-2'>
             <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage src='https://cdn.thena.fi/assets/THE.png' alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
+              <CircleImage src={styles.tokenLogo} alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
               {prices.THE > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>${formatAmount(prices.THE)}</Paragraph>
               ) : (
@@ -744,7 +750,19 @@ function Header() {
           closeModal={() => {
             setIsOpen(false)
           }}
-          title={selected ? selected.label : <Logo className='h-6 w-[106px] cursor-pointer' />}
+          title={
+            selected ? (
+              selected.label
+            ) : (
+              <Image
+                width={106}
+                height={60}
+                className='h-6 w-[106px] cursor-pointer'
+                src={styles.logoUri}
+                alt='Thena logo'
+              />
+            )
+          }
           isBack={!!selected}
           onClickHandler={() => {
             if (selected) {
