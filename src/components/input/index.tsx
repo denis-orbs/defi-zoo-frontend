@@ -3,9 +3,29 @@ import React from 'react'
 
 import { cn } from '@/lib/utils'
 
+interface InputProps {
+  className?: string
+  classNames?: {
+    input?: string
+  }
+  onChange?: (_e: React.ChangeEvent<HTMLInputElement>) => void
+  val: string
+  LeadingIcon?: React.ReactNode
+  suffix?: string
+  prefix?: string
+  TrailingIcon?: React.ReactNode
+  TrailingButton?: React.ReactNode
+  type?: 'text' | 'number' | 'password'
+  placeholder?: string
+  isLocale?: boolean
+  readOnly?: boolean
+  autoFocus?: boolean
+}
+
 function Input({
   className,
   classNames,
+  onChange,
   val,
   LeadingIcon,
   suffix,
@@ -15,8 +35,9 @@ function Input({
   type = 'number',
   placeholder = '0',
   isLocale = true,
-  ...rest
-}) {
+  readOnly = false,
+  autoFocus = false,
+}: InputProps) {
   const t = useTranslations()
 
   return (
@@ -24,6 +45,7 @@ function Input({
       <input
         type={type}
         lang='en'
+        onChange={onChange}
         className={cn(
           'w-full rounded-lg border border-neutral-700 bg-neutral-700 py-3 text-neutral-50 placeholder-neutral-400 transition-all duration-150 ease-out focus:border-neutral-500',
           LeadingIcon ? 'pl-12' : prefix ? 'pl-7' : 'pl-4',
@@ -33,7 +55,8 @@ function Input({
         )}
         placeholder={isLocale && placeholder !== '' && placeholder !== '0' ? t(placeholder) : placeholder}
         value={val}
-        {...rest}
+        readOnly={readOnly}
+        autoFocus={autoFocus}
       />
       {prefix && <span className='absolute bottom-0 left-3 top-0 my-auto h-fit text-neutral-400'>{prefix}</span>}
       {LeadingIcon && <div className='absolute bottom-0 left-4 top-0 my-auto h-5 w-5'>{LeadingIcon}</div>}

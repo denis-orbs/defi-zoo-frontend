@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import Loading from '@/app/loading'
+import { SortOption } from '@/components/table/SortOption'
 import { cn } from '@/lib/utils'
 import { ArrowDownIcon, ArrowLeftIcon, XIcon } from '@/svgs'
 
@@ -13,7 +14,15 @@ import { TextIconButton } from '../buttons/IconButton'
 import Input from '../input'
 import { TextHeading, TextSubHeading } from '../typography'
 
-function PaginateCell({ children, className, active, onClick, disabled }) {
+interface PaginateCellProps {
+  children: React.ReactNode
+  className?: string
+  active?: boolean
+  onClick: () => void
+  disabled?: boolean
+}
+
+function PaginateCell({ children, className, active, onClick, disabled }: PaginateCellProps) {
   return (
     <li
       role='presentation'
@@ -34,15 +43,43 @@ function PaginateCell({ children, className, active, onClick, disabled }) {
   )
 }
 
-function TableCell({ children, className, ...rest }) {
+interface TableCellProps {
+  children: React.ReactNode
+  className?: string
+  onClick?: () => void
+}
+
+function TableCell({ children, className, onClick, ...rest }: TableCellProps) {
   return (
-    <div className={cn('flex items-start gap-3 self-stretch p-3 lg:items-center lg:p-5', className)} {...rest}>
+    <div
+      className={cn('flex items-start gap-3 self-stretch p-3 lg:items-center lg:p-5', className)}
+      onClick={onClick}
+      {...rest}
+    >
       {children}
     </div>
   )
 }
 
-function Popover({ inputPage = '', setInputPage, showPopover = false, setShowPopover, pageCount, onClick = () => {} }) {
+interface PopoverProps {
+  inputPage: string
+  setInputPage: (_page: string) => void
+  setCurrentPage: (_page: number) => void
+  showPopover: boolean
+  setShowPopover: (_showPopover: boolean) => void
+  pageCount: number
+  onClick: () => void
+}
+
+function Popover({
+  inputPage = '',
+  setInputPage,
+  setCurrentPage,
+  showPopover = false,
+  setShowPopover,
+  pageCount,
+  onClick = () => {},
+}: PopoverProps) {
   return (
     <div
       data-popover
@@ -78,18 +115,58 @@ function Popover({ inputPage = '', setInputPage, showPopover = false, setShowPop
             if (e.target.value === '') {
               setInputPage('')
             } else {
-              setInputPage(Math.min(Math.max(Number(e.target.value), 1), pageCount))
+              setInputPage(Math.min(Math.max(Number(e.target.value), 1), pageCount).toString())
             }
             e.stopPropagation()
           }}
         />
-        <TertiaryButton className='h-[42px]' onClick={onClick}>
+        <TertiaryButton
+          className='h-[42px]'
+          onClick={() => {
+            const newPage = Number(inputPage)
+            if (newPage && newPage >= 1 && newPage <= pageCount) {
+              setCurrentPage(newPage) // Use setCurrentPage here
+              onClick()
+            }
+          }}
+        >
           Go
         </TertiaryButton>
       </div>
       <div data-popper-arrow />
     </div>
   )
+}
+
+interface TableProps {
+  className?: string
+  sortOptions: SortOption[]
+  data: Array<
+    {
+      [key: string]: string | number | React.ReactNode
+    } & {
+      onRowClick?: () => void
+    }
+  >
+  sort: SortOption
+  setSort: (_sort: SortOption) => void
+  currentPage: number
+  setCurrentPage: (_page: number) => void
+  notAction?: boolean
+  hidePagination?: boolean
+  tableBasic?: boolean
+  onlySortDesc?: boolean
+  enabledRedirectOnClickPagination?: boolean
+  loading?: boolean
+  pageSize?: number
+  totalItems?: number
+  limitPage?: number
+  enabledRedirectOnClickSort?: boolean
+  hightLightIndex?: number
+  hightLightById?: string
+  showPopoverPagination?: boolean
+  bgHightLight?: string
+  defaultHead?: { [key: string]: string | number | React.ReactNode }
 }
 
 function Table({
@@ -115,14 +192,14 @@ function Table({
   showPopoverPagination = false,
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
-}) {
+}: TableProps) {
   const t = useTranslations()
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
   const { page } = useParams()
   const query = useMemo(() => new URLSearchParams(searchParams.toString()), [searchParams])
-  const [inputPage, setInputPage] = useState(undefined)
+  const [inputPage, setInputPage] = useState('')
   const [showPopover, setShowPopover] = useState(false)
 
   const pageCount = useMemo(() => {
@@ -132,7 +209,7 @@ function Table({
   }, [data.length, limitPage, pageSize, totalItems])
 
   const handleRedirectPage = useCallback(
-    newPage => {
+    (newPage: number) => {
       if (enabledRedirectOnClickPagination) {
         if (newPage !== currentPage) {
           let pathNew = ''
@@ -146,7 +223,7 @@ function Table({
               pathNew = pathnameReverse.reverse().join('') + (newPage === 1 ? '' : newPage)
             }
           }
-          query.delete('rank', undefined)
+          query.delete('rank')
           router.replace(`${pathNew}?${query.toString()}`)
         }
       }
@@ -167,9 +244,9 @@ function Table({
   useEffect(() => {
     if (sort && enabledRedirectOnClickSort) {
       query.set('sort', sort.value?.toString())
-      query.set('isDesc', sort.isDesc?.toString())
+      query.set('isDesc', sort.isDesc?.toString() ?? '')
       let pathNew = pathname
-      if (page && page !== currentPage) {
+      if (typeof page === 'string' && Number(page) !== currentPage && typeof pathname === 'string') {
         const pathnameReverse = pathname.split('').reverse()
         const i = pathnameReverse.findIndex(item => item === '/')
         if (i !== -1) {
@@ -192,7 +269,7 @@ function Table({
         if (sortOption) {
           setSort({
             ...sortOption,
-            value: sortParams,
+            value: sortParams ?? '',
             isDesc: isDescParams === 'true',
           })
         }
@@ -230,7 +307,7 @@ function Table({
                     onClick={() => {
                       if (!option.disabled) {
                         handleRedirectPage(1)
-                        query.delete('rank', undefined)
+                        query.delete('rank')
                         if (!onlySortDesc) {
                           setSort({
                             ...option,
@@ -340,7 +417,7 @@ function Table({
                   onClick={() => {
                     if (!option.disabled) {
                       handleRedirectPage(1)
-                      query.delete('rank', undefined)
+                      query.delete('rank')
                       setSort({
                         ...option,
                         isDesc: sort.value === option.value ? !sort.isDesc : true,
