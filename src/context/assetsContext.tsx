@@ -1,8 +1,9 @@
 import { getBalance } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
 import React, { createContext, useContext, useMemo } from 'react'
+import { KeyedMutator } from 'swr'
 import useSWRImmutable from 'swr/immutable'
-import { formatEther, formatUnits } from 'viem'
+import { Abi, formatEther, formatUnits } from 'viem'
 
 import { ERC20Abi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
@@ -10,28 +11,44 @@ import { fetchAssets } from '@/lib/api'
 import { callMulti } from '@/lib/contractActions'
 import { liquidityHub } from '@/modules/LiquidityHub'
 import { useChainSettings } from '@/state/settings/hooks'
+import { EvmAddress } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
-const initialState = {
+interface Asset {
+  address: string
+  symbol: string
+  name: string
+  decimals: number
+  logoURI: string
+  balance?: string
+  price?: number
+}
+
+type AssetsContextState = {
+  mutateAssets: KeyedMutator<Asset[]> | (() => void)
+  assets: Asset[]
+}
+
+const initialState: AssetsContextState = {
   mutateAssets: () => {},
   assets: [],
 }
 
-const fetchAssetsBalances = async (assets, account, networkId) => {
+const fetchAssetsBalances = async (assets: Asset[], account: EvmAddress, networkId: number) => {
   console.log('----------------- user assets ------------------')
   const res = await callMulti(
     assets.map(asset => ({
-      address: asset.address,
-      abi: ERC20Abi,
+      address: asset.address as EvmAddress,
+      abi: ERC20Abi as Abi,
       functionName: 'balanceOf',
       args: [account],
       chainId: networkId,
     })),
   )
-  return res.map((ele, index) => formatUnits(ele ?? 0, assets[index].decimals || 18))
+  return res.map((ele, index) => formatUnits((ele as bigint) ?? 0n, assets[index].decimals || 18))
 }
 
-const fetchUserAssetsData = async (assets, account, networkId) => {
+const fetchUserAssetsData = async (assets: Asset[], account: EvmAddress, networkId: number) => {
   const nonBnbAssets = assets.slice(1)
   const { value: bnbBalance } = await getBalance(wagmiConfig, {
     address: account,
@@ -52,10 +69,10 @@ const fetchUserAssetsData = async (assets, account, networkId) => {
 
 const AssetsContext = createContext(initialState)
 
-function AssetsContextProvider({ children }) {
+function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
   const { account } = useWallet()
   const { networkId } = useChainSettings()
-  const { liquidityHubEnabled } = liquidityHub.useLiquidtyHubSettings()
+  const { liquidityHubEnabled } = liquidityHub.useLiquidityHubSettings()
   const { data: assets } = useSWRImmutable(['assets/total', networkId, liquidityHubEnabled], async () => {
     const data = await fetchAssets(networkId, liquidityHubEnabled)
     return data

@@ -688,7 +688,7 @@ const useIsDexTrade = (dexOutAmount, lhOutAmount, lhQuoteError) => {
   }, [dexOutAmount, lhOutAmount, lhQuoteError, lhControl, isFailed, liquidityHubEnabled])
 }
 
-const useLiquidtyHubSettings = () => {
+const useLiquidityHubSettings = () => {
   const { liquidityHubEnabled } = usePersistedStore()
 
   return {
@@ -701,5 +701,5 @@ export const liquidityHub = {
   useSwap,
   useIsDexTrade,
   analytics,
-  useLiquidtyHubSettings,
+  useLiquidityHubSettings,
 }
