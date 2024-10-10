@@ -1,9 +1,11 @@
 import { useCallback } from 'react'
 import { useDispatch } from 'react-redux'
+import { ContractFunctionParameters } from 'viem'
 
 import { TXN_STATUS } from '@/constant'
 import { sendCall, waitCall, writeCall } from '@/lib/contractActions'
 import { errorToast, successToast } from '@/lib/notify'
+import { EvmAddress, HexData } from '@/types'
 
 import {
   closeTransaction,
@@ -20,21 +22,21 @@ export const useTxn = () => {
   const dispatch = useDispatch()
 
   const startTxn = useCallback(
-    params => {
+    (params: Parameters<typeof openTransaction>[0]) => {
       dispatch(openTransaction(params))
     },
     [dispatch],
   )
 
   const updateTxn = useCallback(
-    params => {
+    (params: Parameters<typeof updateTransaction>[0]) => {
       dispatch(updateTransaction(params))
     },
     [dispatch],
   )
 
   const endTxn = useCallback(
-    params => {
+    (params: Parameters<typeof completeTransaction>[0]) => {
       dispatch(completeTransaction(params))
     },
     [dispatch],
@@ -45,7 +47,7 @@ export const useTxn = () => {
   }, [dispatch])
 
   const askUserToRetry = useCallback(
-    params =>
+    (params: Parameters<typeof openRetryTransactionModal>[0]['params']) =>
       new Promise(resolve => {
         dispatch(openRetryTransactionModal({ params, resolver: resolve }))
       }),
@@ -53,7 +55,14 @@ export const useTxn = () => {
   )
 
   const writeTxn = useCallback(
-    async (key, uuid, contract, method, params = [], msgValue = '0') => {
+    async (
+      key: string,
+      uuid: string,
+      contract: ContractFunctionParameters,
+      method: string,
+      params = [],
+      msgValue = 0n,
+    ) => {
       let hash
       updateTxn({
         key,
@@ -78,7 +87,8 @@ export const useTxn = () => {
         successToast('Transaction confirmed', hash, networkId)
         console.log('txnReceipt :>> ', txnReceipt)
         return hash
-      } catch (error) {
+        // TODO: Provide better error handling
+      } catch (error: any) {
         console.log(error)
         console.log(error?.shortMessage)
         if (error && error.name === 'TransactionReceiptNotFoundError') {
@@ -110,7 +120,7 @@ export const useTxn = () => {
   )
 
   const sendTxn = useCallback(
-    async (key, uuid, to, data, value = '0') => {
+    async (key: string, uuid: string, to: EvmAddress, data: HexData, value = 0n) => {
       let hash
       updateTxn({
         key,
@@ -135,7 +145,8 @@ export const useTxn = () => {
         successToast('Transaction confirmed', hash, networkId)
         console.log('txnReceipt :>> ', txnReceipt)
         return true
-      } catch (error) {
+        // TODO: Better error handling
+      } catch (error: any) {
         console.log(error)
         console.log(error?.shortMessage)
         if (error && error.name === 'TransactionReceiptNotFoundError') {
