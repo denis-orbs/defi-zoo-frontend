@@ -22,7 +22,7 @@ import Position from '@/modules/Position'
 import { useChainSettings } from '@/state/settings/hooks'
 import { AnalyticsIcon, ArrowLeftIcon, ExternalIcon, InfoCircleWhite } from '@/svgs'
 
-import { listPoolAddressSpecial } from '../page'
+import { listPoolAddressSpecial } from '../poolConstants'
 
 export default function SpecificPoolPage({ params }) {
   const [currentStep, setCurrentStep] = useState(1)

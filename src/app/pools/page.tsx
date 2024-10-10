@@ -15,6 +15,7 @@ import NextImage from '@/components/image/NextImage'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import Table from '@/components/table'
+import { SortOption } from '@/components/table/SortOption'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -27,17 +28,9 @@ import { useChainSettings } from '@/state/settings/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
+import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
 
-export const listPoolAddressSpecial = [
-  '0x755a52d29b24d6871899a84f476339183e9dc95d',
-  '0xa07bbf09b48e8d219774ac9b92622f5260a9c9f4',
-  '0x04d6115703b0127888323f142b8046c7c13f857d',
-  '0x5b0baf66718caabda49a4af32eb455c3b99b5821',
-  '0xbf121d987f9635ed6d2f7bb957fbbe163bdea0e0',
-  '0xf8a4cdf9efc4b9b38eaa6e27ee281cb2111fa664',
-]
-
-const sortOptions = [
+const sortOptions: SortOption[] = [
   {
     label: 'Pair',
     value: 'pair',
@@ -72,16 +65,10 @@ const sortOptions = [
     label: '',
     value: 'action',
     width: 'lg:w-[135px]',
+    isDesc: false,
     disabled: true,
   },
 ]
-
-export const STRATEGIES = {
-  All: 'All',
-  ICHI: 'ICHI',
-  Gamma: 'Gamma',
-  DefiEdge: 'DefiEdge',
-}
 
 export default function PoolsPage() {
   const [searchText, setSearchText] = useState('')
@@ -119,7 +106,7 @@ export default function PoolsPage() {
         const token0 = assets.find(item => item.address === pool.token0.address)
         const token1 = assets.find(item => item.address === pool.token1.address)
 
-        if (token0 && token1) {
+        if (token0 && token1 && token0.price && token1.price) {
           return { ...pool, tvlUSD: pool.reserve0 * token0.price + pool.reserve1 * token1.price }
         }
       }
@@ -151,8 +138,9 @@ export default function PoolsPage() {
 
   const sortedData = useMemo(
     () =>
-      filteredPools.sort((a, b) => {
-        let res
+      // TODO: Pool types are still not defined. Setting to any for now.
+      filteredPools.sort((a: any, b: any) => {
+        let res = 0
         switch (sort.value) {
           case 'pair':
             res = a.symbol.localeCompare(b.symbol) * (sort.isDesc ? -1 : 1)
@@ -436,15 +424,23 @@ export default function PoolsPage() {
         </div>
         <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
           <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
-            <SearchInput className='w-full lg:w-[220px]' val={searchText} setVal={setSearchText} />
+            <SearchInput
+              className='w-full lg:w-[220px]'
+              val={searchText}
+              setVal={setSearchText}
+              onClear={() => setSearchText('')}
+            />
             <Dropdown
               className='w-full lg:w-[220px]'
               data={Object.values(PAIR_TYPES).map(item => ({
                 label: item,
+                value: item,
+                width: 'w-full lg:w-[220px]',
               }))}
               selected={filter}
               setSelected={ele => setFilter(ele.label)}
               placeHolder='Choose Category'
+              listClassNames=''
             />
             {filter === PAIR_TYPES.LSD && <Selection data={strategySelections} isFull />}
             <Toggle
@@ -459,7 +455,8 @@ export default function PoolsPage() {
               <Dropdown
                 data={sortOptions.slice(0, sortOptions.length - 1)}
                 selected={sort ? `${sort.label}` : ''}
-                setSelected={ele => setSort(ele)}
+                setSelected={ele => setSort({ ...ele, isDesc: ele.isDesc ?? false, disabled: ele.disabled ?? false })}
+                placeHolder='Choose Sort'
               />
             </div>
           </div>
