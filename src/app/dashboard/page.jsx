@@ -4,6 +4,7 @@ import BigNumber from 'bignumber.js'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
+import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 
 import Box from '@/components/box'
@@ -144,25 +145,25 @@ export default function HoldingsPage() {
           <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-6'>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src='https://cdn.thena.fi/assets/THE.png' alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
                 <TextHeading className='text-2xl'>{formatAmount(theAsset?.balance || 0)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t('THE Holdings')}</Paragraph>
+              <Paragraph className='text-sm'>{t(`${styles.tokenName} Holdings`)}</Paragraph>
             </Box>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src='https://cdn.thena.fi/assets/THE.png' alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
                 <TextHeading className='text-2xl'>{formatAmount(veTHEholdings)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t('veTHE Holdings')}</Paragraph>
+              <Paragraph className='text-sm'>{t(`ve${styles.tokenName} Holdings`)}</Paragraph>
             </Box>
             <Box className='flex w-full items-center justify-between'>
               <div className='flex-col gap-2'>
                 <div className='flex items-center gap-1'>
-                  <CircleImage className='h-5 w-5' src='https://cdn.thena.fi/assets/THE.png' alt='thena logo' />
+                  <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
                   <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
                 </div>
-                <Paragraph className='text-sm'>{t('THE Farmed')}</Paragraph>
+                <Paragraph className='text-sm'>{t(`${styles.tokenName} Farmed`)}</Paragraph>
               </div>
               {networkId === ChainId.BSC && farmedPools.length > 0 && (
                 <div

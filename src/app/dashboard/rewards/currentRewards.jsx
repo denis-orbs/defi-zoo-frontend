@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import styles from 'tailwind.config'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
@@ -61,8 +62,10 @@ export default function CurrentRewards({ rewards, currentMutate }) {
           return {
             id: (
               <div className='flex items-center gap-3'>
-                <CircleImage className='h-7 w-7' src='https://cdn.thena.fi/assets/THE.png' alt='thena logo' />
-                <TextHeading>veTHE #{pool.id}</TextHeading>
+                <CircleImage className='h-7 w-7' src={styles.tokenLogo} alt='thena logo' />
+                <TextHeading>
+                  {`ve${styles.tokenName}`} #{pool.id}
+                </TextHeading>
               </div>
             ),
             type: <Paragraph>{t('Rebase')}</Paragraph>,
@@ -71,7 +74,7 @@ export default function CurrentRewards({ rewards, currentMutate }) {
                 <Paragraph>${formatAmount(pool.rebase_amount.times(prices.THE))}</Paragraph>
                 <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
                 <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
-                  {formatAmount(pool.rebase_amount)} THE
+                  {formatAmount(pool.rebase_amount)} {styles.tokenName}
                 </CustomTooltip>
               </div>
             ),

@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import { Provider } from 'react-redux'
 import { ToastContainer, Zoom } from 'react-toastify'
 import { SWRConfig } from 'swr'
+import styles from 'tailwind.config'
 
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
@@ -78,7 +79,7 @@ export function Providers({ children }) {
         fiatCoin: 'USD',
         language: 'en',
         customStyle: {
-          logo: 'https://cdn.thena.fi/assets/THE.png',
+          logo: styles.logoUri,
           projectName: 'THENA',
           primaryBtnBorderRadius: '8px',
           modalBorderRadius: '12px',
