@@ -131,8 +131,8 @@ export default function LiquidityChartRangeInput({
               },
               brush: {
                 handle: {
-                  west: '#DC00D4',
-                  east: '#DC00D4',
+                  west: '#dc7500',
+                  east: '#dc7500',
                 },
               },
             }}

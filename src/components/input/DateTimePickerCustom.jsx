@@ -181,13 +181,13 @@ function DateTimePickerModal({ onChange, value, isOpen, closeModal, title, minDa
               },
               '& .Mui-selected': {
                 color: 'white',
-                background: '#dc00d4',
+                background: '#dc7500',
               },
               '& .MuiClockPointer-root, .MuiClock-pin, .MuiClockPointer-thumb': {
-                background: '#dc00d4',
+                background: '#dc7500',
               },
               '& .MuiClockPointer-thumb': {
-                border: '16px solid #dc00d4',
+                border: '16px solid #dc7500',
               },
             }}
             className='bg-transparent'

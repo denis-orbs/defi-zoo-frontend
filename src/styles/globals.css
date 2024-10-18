@@ -279,7 +279,7 @@ input[type='radio']:checked:after {
 
 .rc-slider .rc-slider-track {
   height: 8px !important;
-  background-color: #dc00d4 !important;
+  background-color: #dc7500 !important;
 }
 
 .rc-slider .rc-slider-step {
@@ -287,8 +287,8 @@ input[type='radio']:checked:after {
 }
 
 .rc-slider .rc-slider-handle {
-  border: 2px solid #dc00d4;
-  background-color: #580055 !important;
+  border: 2px solid #dc7500;
+  background-color: #583200 !important;
   width: 24px !important;
   height: 24px !important;
   opacity: 1;

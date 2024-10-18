@@ -77,7 +77,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     })
 
     const newSeries = chart.addHistogramSeries({
-      color: '#F199EE',
+      color: '#ed9658',
     })
     setChart(chart)
     newSeries.setData(transformedData)

@@ -57,9 +57,9 @@ export const wagmiConfig = createConfig({
 
 const walletTheme = merge(darkTheme(), {
   colors: {
-    modalBackground: '#1A121E',
-    accentColor: '#DC00D4',
-    menuItemBackground: '#281B2E',
+    modalBackground: '#1e1912',
+    accentColor: '#dc7500',
+    menuItemBackground: '#2e271b',
   },
   radii: {
     modal: '12px',

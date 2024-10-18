@@ -79,7 +79,7 @@ function MultipleLineChart({ data, setHoverValue, setHoverDate, numberFormat }) 
     })
 
     const series = []
-    const colors = ['#F199EE', '#A5D6A7', '#FFCC99'] // Example color palette
+    const colors = ['#ed9658', '#A5D6A7', '#FFCC99'] // Example color palette
 
     for (let i = 0; i < 3; i++) {
       // Adjust loop count based on desired number of series

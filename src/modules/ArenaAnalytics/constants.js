@@ -1,7 +1,7 @@
 export const TCLines = [
   {
     label: 'Spot',
-    color: '#F199EE',
+    color: '#f1c499',
   },
   {
     label: 'Perpetual',

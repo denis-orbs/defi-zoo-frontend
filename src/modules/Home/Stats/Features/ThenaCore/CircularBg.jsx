@@ -49,7 +49,7 @@ export function CircularBg() {
         id='feature-thena-logo'
       />
       <g filter='url(#filter0_f_1597_1987)'>
-        <circle cx='136.259' cy='136.675' r='52.8459' fill='#DC00D4' fillOpacity='0.68' />
+        <circle cx='136.259' cy='136.675' r='52.8459' fill='#dc7500' fillOpacity='0.68' />
       </g>
       <g filter='url(#filter1_f_1597_1987)'>
         <circle cx='218.877' cy='226.736' r='65.4992' fill='#6100DC' fillOpacity='0.44' />

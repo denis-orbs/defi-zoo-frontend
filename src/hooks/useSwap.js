@@ -61,7 +61,7 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
         disableRFQs: true,
         compact: true,
         pathVizImageConfig: {
-          linkColors: ['#B386FF', '#FBA499', '#F9EC66', '#F199EE'],
+          linkColors: ['#B386FF', '#FBA499', '#F9EC66', '#ed9658'],
           nodeColor: '#422D4C',
           nodeTextColor: '#D9D5DB',
           legendTextColor: '#FCE6FB',
@@ -615,7 +615,7 @@ export const useOdosQuoteSwapTradeTC = (
         disableRFQs: true,
         compact: false,
         pathVizImageConfig: {
-          linkColors: ['#B386FF', '#FBA499', '#F9EC66', '#F199EE'],
+          linkColors: ['#B386FF', '#FBA499', '#F9EC66', '#ed9658'],
           nodeColor: '#422D4C',
           nodeTextColor: '#D9D5DB',
           legendTextColor: '#FCE6FB',
