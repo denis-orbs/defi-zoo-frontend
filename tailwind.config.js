@@ -2,10 +2,10 @@ import { globalChainId } from './src/wallets/globalChainId'
 
 export const chainConfig = {
   56: {
-    projectTitle: 'Thena',
-    logoUri: 'https://thena.fi/svgs/logo-with-text.svg',
-    tokenLogo: 'https://cdn.thena.fi/assets/THE.png',
-    tokenName: 'THE',
+    projectTitle: 'Lynex',
+    tokenName: 'LYNX',
+    tokenLogo: 'https://app.lynex.fi/logo.png',
+    logoUri: 'https://app.lynex.fi/images/header/logo.svg',
     // tokenName: 'LYNX',
     // tokenLogo: 'https://app.lynex.fi/logo.png',
     // logoUri: 'https://app.lynex.fi/images/header/logo.svg',
