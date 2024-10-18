@@ -124,7 +124,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #34243d;
+  background-color: #3d3324;
   border-radius: 5px;
 }
 
@@ -581,7 +581,7 @@ input[type='radio']:checked:after {
   height: 99999px;
   background-repeat: no-repeat;
   background-position: 0 0;
-  background-image: conic-gradient(rgba(0, 0, 0, 0), #7b0a79, rgba(0, 0, 0, 0) 25%);
+  background-image: conic-gradient(rgba(0, 0, 0, 0), #7b4a0a, rgba(0, 0, 0, 0) 25%);
   animation: rotate 2s linear 2s infinite;
 }
 

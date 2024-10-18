@@ -8,9 +8,9 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
-import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 import { useConnect, useDisconnect } from 'wagmi'
 
@@ -352,6 +352,14 @@ function Header() {
         ],
       },
       {
+        label: t('Single Deposits'),
+        active: pathname.includes('/pools'),
+        onClickHandler: () => {
+          push('/pools')
+        },
+        isHighlight: true,
+      },
+      {
         label: t('Pools'),
         active: pathname.includes('/pools'),
         onClickHandler: () => {
@@ -363,29 +371,6 @@ function Header() {
         active: pathname.includes('/dashboard'),
         onClickHandler: () => {
           push('/dashboard')
-        },
-      },
-      {
-        label: t('Arena'),
-        active: pathname.includes('/arena'),
-        onClickHandler: () => {
-          push('/arena')
-        },
-        isHighlight: true,
-      },
-      {
-        label: 'THE Story',
-        active: pathname.includes('/story'),
-        onClickHandler: () => {
-          push('/story')
-        },
-        isHighlight: true,
-      },
-      {
-        label: 'T2E',
-        active: pathname.includes('/trade-to-earn'),
-        onClickHandler: () => {
-          push('/trade-to-earn')
         },
       },
       {
@@ -467,7 +452,7 @@ function Header() {
         },
       },
       {
-        label: 'theNFT',
+        label: project.theName,
         active: pathname === '/dashboard/thenft',
         onClickHandler: () => {
           push('/dashboard/thenft')
@@ -639,8 +624,8 @@ function Header() {
               width={106}
               height={60}
               className='h-6 w-[106px] cursor-pointer'
-              src={styles.logoUri}
-              alt='Thena logo'
+              src={project.logoUri}
+              alt={`${project.projectTitle} logo`}
             />
             <div className='relative hidden items-center justify-center gap-1 lg:inline-flex'>
               {menus.map((item, idx) => (
@@ -728,7 +713,7 @@ function Header() {
           </div>
           <div className='inline-flex items-center gap-2'>
             <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage src={styles.tokenLogo} alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
+              <CircleImage src={project.tokenLogo} alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
               {prices.THE > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>${formatAmount(prices.THE)}</Paragraph>
               ) : (
@@ -758,8 +743,8 @@ function Header() {
                 width={106}
                 height={60}
                 className='h-6 w-[106px] cursor-pointer'
-                src={styles.logoUri}
-                alt='Thena logo'
+                src={project.logoUri}
+                alt={project.projectTitle}
               />
             )
           }

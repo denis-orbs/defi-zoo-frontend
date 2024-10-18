@@ -80,7 +80,7 @@ export function Providers({ children }) {
         language: 'en',
         customStyle: {
           logo: styles.logoUri,
-          projectName: 'THENA',
+          projectName: styles.projectTitle,
           primaryBtnBorderRadius: '8px',
           modalBorderRadius: '12px',
           cardBorderRadius: '12px',
@@ -94,7 +94,7 @@ export function Providers({ children }) {
               secondaryBtnBackgroundColor: '#35243D',
               textColor: '#F3F2F4',
               secondaryTextColor: '#B3ABB7',
-              themeBackgroundColor: '#1A121E',
+              themeBackgroundColor: '#1e1912',
               iconBorderColor: '#35243D',
               accentColor: '#DC00D4',
               inputBackgroundColor: '#35243D',

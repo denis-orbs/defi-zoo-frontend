@@ -11,9 +11,10 @@ import { fetchRevenue } from '@/lib/api'
 import { fusionClient, v1Client } from '@/lib/graphql'
 import { formatAmount } from '@/lib/utils'
 
-import { Features } from './Features'
+// import { Features } from './Features'
 import { Heading } from '../Common/Heading'
 import HomeImage from '../Common/HomeImage'
+import styles from '../../../../tailwind.config'
 
 const FUSION_STATS = gql`
   query globalData {
@@ -93,7 +94,7 @@ function Stats() {
         className='absolute -mt-6 w-full backdrop-blur-[20px] lg:-mt-[180px]'
       />
       <div className='relative z-40 mx-auto max-w-[1152px] px-10 pt-[150px] xl:px-0 xl:pt-[422px]'>
-        <Heading heading={t('THENA in Numbers')} wrapperStyles='items-center' />
+        <Heading heading={t(`${styles.projectTitle.toUpperCase()} in Numbers`)} wrapperStyles='items-center' />
         <div className='flex flex-col justify-center space-y-10 pb-20 pt-12 lg:flex-row lg:items-center lg:space-x-[136px] lg:space-y-0 lg:py-14'>
           {statsData.map((item, idx) => (
             <div key={idx} className='flex items-start space-x-5'>
@@ -120,7 +121,7 @@ function Stats() {
             </div>
           ))}
         </div>
-        <Features />
+        {/* <Features /> */}
       </div>
     </>
   )

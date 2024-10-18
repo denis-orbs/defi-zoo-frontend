@@ -1,11 +1,12 @@
 'use client'
 
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 
 import { TrailingButton } from '@/components/buttons/Button'
 
 import { CommunityStars } from './CommunityStars'
-import { MainCommunityIllustration } from './MainCommunityIllustration'
 
 function Community() {
   const t = useTranslations()
@@ -13,10 +14,16 @@ function Community() {
   return (
     <div className='relative mx-auto flex max-h-[1152px] flex-col items-center justify-center overflow-hidden px-10 py-[80px] md:py-[138px]'>
       <CommunityStars className='absolute inset-0 left-1/2 top-0 h-[179px] -translate-x-[46%] md:-top-4 md:h-[279px] md:-translate-x-1/2' />
-      <MainCommunityIllustration />
+      <Image
+        width={220}
+        height={80}
+        className='mb-6 h-10 w-[220px] cursor-pointer'
+        src={project.logoUri}
+        alt={`${project.projectTitle} logo`}
+      />
       <div className='flex flex-col items-center justify-center'>
         <div className='text-center font-archia text-[32px] font-semibold leading-[40px] tracking-[-0.96px] lg:text-5xl lg:leading-[56px] lg:tracking-[-1.44px]'>
-          {t('Join THE Community')}
+          {t('Talk with us')}
         </div>
         <TrailingButton
           className='mt-4'

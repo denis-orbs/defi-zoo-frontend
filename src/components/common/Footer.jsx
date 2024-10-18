@@ -2,13 +2,13 @@
 
 'use client'
 
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import project, { socials } from 'project.config'
 import React from 'react'
 
 import { cn } from '@/lib/utils'
-
-import Logo from '~/logo.svg'
 
 import NextImage from '../image/NextImage'
 
@@ -45,23 +45,19 @@ function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
 const footerSocialLinks = [
   {
     svg: '/images/footer/x.svg',
-    url: 'https://twitter.com/ThenaFi_',
+    url: socials.twitter,
   },
   {
     svg: '/images/footer/vector.svg',
-    url: 'https://medium.com/@ThenaFi',
+    url: socials.medium,
   },
   {
     svg: '/images/footer/discord.svg',
-    url: 'https://discord.gg/thena',
+    url: socials.discord,
   },
   {
     svg: '/images/footer/telegram.svg',
-    url: 'https://t.me/Thena_Fi',
-  },
-  {
-    svg: '/images/footer/dinasour.svg',
-    url: 'https://www.coingecko.com/en/coins/thena',
+    url: socials.telegram,
   },
 ]
 const footerLinks = [[], []]
@@ -112,13 +108,20 @@ function Footer({ isHomePage = false }) {
           )}
         >
           <NextImage alt='linear gradient line' src='/images/footer/linearGradientLine.svg' className='w-full' />
-          <div className='relative z-10 w-full justify-between md:flex lg:pt-[70px]'>
+          <div className='relative z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
             <div className='flex flex-col justify-between'>
               <div>
-                <Logo className='h-6 w-[106px] cursor-pointer' onClick={() => onLogoClick()} />
+                <Image
+                  width={106}
+                  height={60}
+                  className='h-6 w-[106px] cursor-pointer'
+                  src={project.logoUri}
+                  alt={`${project.projectTitle} logo`}
+                  onClick={() => onLogoClick()}
+                />
                 <p className='mt-4 text-xs leading-4 text-white/50'>© {t('All rights reserved')}</p>
               </div>
-              <div className='mt-4 flex items-center space-x-3 lg:mt-0'>
+              <div className='mt-4 hidden items-center space-x-3 lg:mt-0 lg:flex'>
                 {footerSocialLinks.map((item, idx) => (
                   <a
                     className='relative flex h-6 w-6 transform flex-col items-center justify-center transition-all duration-150 ease-in-out hover:scale-125'
@@ -131,7 +134,7 @@ function Footer({ isHomePage = false }) {
                 ))}
               </div>
             </div>
-            <div className='mt-10 flex flex-col space-y-10 lg:mt-0 lg:flex-row lg:space-x-14 lg:space-y-0'>
+            <div className='mt-10 hidden flex-col space-y-10 lg:mt-0 lg:flex lg:flex-row lg:space-x-14 lg:space-y-0'>
               <div className='flex space-x-12'>
                 <div className='flex flex-col space-y-3 text-sm leading-5'>
                   {footerLinks[0].map((item, idx) => (
@@ -140,21 +143,12 @@ function Footer({ isHomePage = false }) {
                     </span>
                   ))}
                 </div>
-                <div className='flex flex-col space-y-3 text-sm leading-5'>
+                <div className='hidden flex-col space-y-3 text-sm leading-5 lg:flex'>
                   {footerLinks[1].map((item, idx) => (
                     <span key={idx} className=' text-white/80' onClick={() => push(item.url)}>
                       {item.link}
                     </span>
                   ))}
-                </div>
-              </div>
-              <div className='h-fit rounded-2xl bg-gradient-to-b from-white/10 to-white/0 p-px'>
-                <div
-                  className='flex cursor-pointer items-center space-x-3 rounded-2xl bg-[rgba(14,8,16,0.45)] p-6'
-                  onClick={() => window.open('https://twitter.com/ThenaFi_', '_blank')}
-                >
-                  <NextImage className='w-fit' alt='linear gradient line' src='/images/footer/xbig.svg' />
-                  <span className='text-sm leading-5'>{t('Follow us for More')}</span>
                 </div>
               </div>
             </div>
@@ -171,35 +165,27 @@ function Footer({ isHomePage = false }) {
           className='absolute bottom-0 h-full w-full md:hidden'
         />
       </div>
-      <div className='fixed bottom-[37px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-white/[0.04] bg-[rgba(41,25,47,0.20)] px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
+      <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-white/[0.04] bg-[rgba(41,25,47,0.20)] px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
         <AnimatedIcon
-          externalLink='https://www.coingecko.com/en/coins/thena'
-          /* eslint-disable */
-          hoverData={`Coingecko`}
-          /* eslint-enable */
-          icon='/images/footer/dinasourmb.svg'
-          iconColored='/images/footer/dinasourcolored.svg'
-        />
-        <AnimatedIcon
-          externalLink='https://twitter.com/ThenaFi_'
+          externalLink={socials.twitter}
           hoverData='X'
           icon='/images/footer/xmb.svg'
           iconColored='/images/footer/xcolored.svg'
         />
         <AnimatedIcon
-          externalLink='https://discord.gg/thena'
+          externalLink={socials.discord}
           hoverData='Discord'
           icon='/images/footer/discordmb.svg'
           iconColored='/images/footer/discordcolored.svg'
         />
         <AnimatedIcon
-          externalLink='https://medium.com/@ThenaFi'
+          externalLink={socials.medium}
           hoverData='Medium'
           icon='/images/footer/vectormb.svg'
           iconColored='/images/footer/vectorcolored.svg'
         />
         <AnimatedIcon
-          externalLink='https://t.me/Thena_Fi'
+          externalLink={socials.telegram}
           hoverData='Telegram'
           icon='/images/footer/telegrammb.svg'
           iconColored='/images/footer/telegramcolored.svg'

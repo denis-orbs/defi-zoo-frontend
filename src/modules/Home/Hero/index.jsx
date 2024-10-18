@@ -6,7 +6,7 @@ import React from 'react'
 
 import { TrailingButton } from '@/components/buttons/Button'
 
-import { MainHero } from './MainHero'
+// import { MainHero } from './MainHero'
 import HomeImage from '../Common/HomeImage'
 
 function Hero() {
@@ -26,11 +26,6 @@ function Hero() {
           src='/images/home/hero/blob.png'
           className='absolute -top-16 z-[25] hidden h-[944px] w-full opacity-70 lg:block'
         />
-        <HomeImage
-          alt='pillars'
-          src='/images/home/hero/pillars.png'
-          className='absolute top-[92px] hidden w-full lg:block'
-        />
         {/* mobile backgrounds */}
         <HomeImage
           src='/images/home/hero/blob-mobile.png'
@@ -47,21 +42,10 @@ function Hero() {
         />
       </div>
       <div className='relative mx-auto flex max-w-[1152px] flex-col items-center justify-center px-[31px] pt-[51px] xl:px-0'>
-        <div
-          className='z-30 flex cursor-pointer items-center space-x-3'
-          onClick={() => {
-            window.open('https://blog.openzeppelin.com/retro-thena-audit', '_blank')
-          }}
-        >
-          <span className='text-sm leading-5 tracking-[-0.42px] text-white/[65%]'>{t('Audited by')}</span>
-          <HomeImage alt='zepplin logo' src='/images/home/hero/z.svg' />
-          {/* Hidden on EN, only show on ZH */}
-          <span className='text-sm leading-5 tracking-[-0.42px] text-white/[65%]'>{t('Audit')}</span>
-        </div>
         <h1 className='z-30 mt-[26px] w-full text-center font-archia text-4xl font-semibold leading-10 tracking-[-1.08px] lg:text-7xl lg:leading-[88px] lg:tracking-[-2.16px]'>
-          {t('THE ULTIMATE')}
+          {t('THE NATIVE LIQUIDITY')}
           <br />
-          {t('Decentralized Exchange')}
+          {t('Layer of Linea')}
           {/* <RotatingHeading />
           <br />
           with THENA Finance */}
@@ -69,7 +53,7 @@ function Hero() {
         <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>
           {t('Trade Now')}
         </TrailingButton>
-        <MainHero />
+        {/* <MainHero /> */}
       </div>
     </>
   )
