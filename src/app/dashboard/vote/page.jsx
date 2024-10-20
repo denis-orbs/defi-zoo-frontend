@@ -2,6 +2,7 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
 import styles from 'tailwind.config'
@@ -373,7 +374,7 @@ export default function VotePage() {
 
   const errorMsg = useMemo(() => {
     if (!veTHE) {
-      return 'Select veTHE'
+      return `Select ${project.veName}`
     }
     if (veTHE.voting_amount.isZero()) {
       return 'Voting power is zero'
@@ -410,7 +411,7 @@ export default function VotePage() {
               <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
               <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('veTHE Balance')}</Paragraph>
+            <Paragraph className='text-sm'>{project.veName} Balance</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <TextHeading className='text-2xl'>{`$${formatAmount(voteEmssions)}`}</TextHeading>
@@ -459,11 +460,11 @@ export default function VotePage() {
                 className='w-full lg:w-[220px]'
                 data={veTHEs.map(item => ({
                   ...item,
-                  label: `veTHE #${item.id}`,
+                  label: `${project.veName} #${item.id}`,
                 }))}
-                selected={veTHE ? `veTHE #${veTHE.id}` : ''}
+                selected={veTHE ? `${project.veName} #${veTHE.id}` : ''}
                 setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={t('Select veTHE')}
+                placeHolder={`Select ${project.veName}`}
                 isLocale={false}
                 isApproved={isApproved}
                 approvedId={approvedId}

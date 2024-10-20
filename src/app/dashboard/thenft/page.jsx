@@ -1,23 +1,22 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 import React, { useState } from 'react'
-import useSWR from 'swr'
 
-import { Info, Neutral } from '@/components/alert'
-import { GreenBadge, NeutralBadge } from '@/components/badges/Badge'
+// import useSWR from 'swr'
+import { Info } from '@/components/alert'
 import Box from '@/components/box'
 import { EmphasisButton, SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
-import NextImage from '@/components/image/NextImage'
 import Skeleton from '@/components/skeleton'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useNftFeesClaim, useNftRoyaltyClaim, useTheNftAccountInfo, useTheNftInfo } from '@/hooks/useTheNft'
+import { useNftFeesClaim, /* useNftRoyaltyClaim, */ useTheNftAccountInfo, useTheNftInfo } from '@/hooks/useTheNft'
 import useWallet from '@/hooks/useWallet'
-import { fetchNfts } from '@/lib/api'
+// import { fetchNfts } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
-import { BankIcon, CoinsStackedIcon, InfoIcon, PiggyIcon, PiggySecondIcon, WalletIcon } from '@/svgs'
+import { BankIcon, InfoIcon, PiggyIcon, PiggySecondIcon, WalletIcon } from '@/svgs'
 
 import NftModal from './nftModal'
 import NotConnected from '../NotConnected'
@@ -45,6 +44,7 @@ function InfoBox({ value, title, amount }) {
   )
 }
 
+/*
 const fetchNftInfo = async (url, nftIds) => {
   if (!nftIds || nftIds.length === 0) return
   const res = await Promise.all(nftIds.map(ele => fetchNfts(ele)))
@@ -53,6 +53,7 @@ const fetchNftInfo = async (url, nftIds) => {
     id: nftIds[idx],
   }))
 }
+  */
 
 export default function TheNftPage() {
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -63,29 +64,29 @@ export default function TheNftPage() {
     walletIds,
     pendingReward,
     pendingAmount,
-    claimable,
-    claimableUSD,
-    isOriginal,
+    // claimable,
+    // claimableUSD,
+    // isOriginal,
     userLoading,
     mutate,
   } = useTheNftAccountInfo()
-  const { data: yourNfts } = useSWR(['thenft image info', [...walletIds, ...stakedIds].length], url =>
+  /* const { data: yourNfts } = useSWR(['thenft image info', [...walletIds, ...stakedIds].length], url =>
     fetchNftInfo(url, [...walletIds, ...stakedIds]),
-  )
+  ) */
   const { onHarvest, pending } = useNftFeesClaim()
-  const { onRoyaltyClaim, pending: royaltyPending } = useNftRoyaltyClaim()
+  // const { onRoyaltyClaim, pending: royaltyPending } = useNftRoyaltyClaim()
   const t = useTranslations()
 
   return (
     <div className='flex flex-col gap-10'>
       <div className='flex flex-col gap-6'>
-        <h2>theNFT</h2>
+        <h2>{project.veName}</h2>
         <Info className='justify-between lg:p-8'>
           <div className='flex items-center gap-4'>
             <PiggyIcon className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <div className='flex flex-col gap-2'>
-              <p className='hidden text-xl font-medium lg:block'>{t('Passive Income by Staking theNFT')}</p>
-              <p>{t('Stake Your theNFT for Trading Fees and Royalties')}</p>
+              <p className='hidden text-xl font-medium lg:block'>Passive Income by Staking {project.veName}</p>
+              <p>Stake Your {project.veName} for Trading Fees and Royalties</p>
             </div>
           </div>
           <TertiaryButton
@@ -94,11 +95,14 @@ export default function TheNftPage() {
               window.open('https://element.market/collections/thenian', '_blank')
             }}
           >
-            {t('Buy theNFT')}
+            Buy {project.veName}
           </TertiaryButton>
         </Info>
         <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
-          <InfoBox value={totalStaked > 0 ? formatAmount(totalStaked) : null} title='Total theNFT Staked' />
+          <InfoBox
+            value={totalStaked > 0 ? formatAmount(totalStaked) : null}
+            title={`Total ${project.veName} Staked`}
+          />
           <InfoBox value={apr ? `${formatAmount(apr)}%` : null} title='Floor Price APR' />
           <InfoBox value={lastEarnings ? `$${formatAmount(lastEarnings)}` : null} title='Last Epoch Earnings' />
         </div>
@@ -124,7 +128,7 @@ export default function TheNftPage() {
             </div>
             <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
               <InfoBox value={userLoading ? null : formatAmount(stakedIds.length)} title='My Stake' />
-              <InfoBox value={userLoading ? null : formatAmount(walletIds.length)} title='theNFTs in Wallet' />
+              <InfoBox value={userLoading ? null : formatAmount(walletIds.length)} title='veNFTs in Wallet' />
               <InfoBox
                 value={userLoading ? null : `$${formatAmount(pendingReward)}`}
                 amount={`${formatAmount(pendingAmount)} THE`}
@@ -132,6 +136,7 @@ export default function TheNftPage() {
               />
             </div>
           </div>
+          {/*
           <div className='flex flex-col gap-4'>
             <TextHeading className='text-xl'>{t('My Collection')}</TextHeading>
             {yourNfts && yourNfts.length > 0 ? (
@@ -156,7 +161,7 @@ export default function TheNftPage() {
               </div>
             ) : (
               <div className='my-16 flex flex-col gap-2 text-center'>
-                <TextHeading>{t('You have no theNFT in your collection')}</TextHeading>
+                <TextHeading>You have no veNFT in your collection</TextHeading>
                 <Paragraph className='text-sm'>{t('Start Passive Income')}</Paragraph>
               </div>
             )}
@@ -194,6 +199,7 @@ export default function TheNftPage() {
               )}
             </Neutral>
           </div>
+          */}
         </>
       ) : (
         <NotConnected />

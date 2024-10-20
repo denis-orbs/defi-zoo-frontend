@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
 
 import { NeutralBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -23,7 +22,6 @@ import { useAssets } from '@/context/assetsContext'
 import { usePairs } from '@/context/pairsContext'
 import { useVaults } from '@/context/vaultsContext'
 import { formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -94,7 +92,6 @@ export default function PoolsPage() {
   const { push } = useRouter()
   const { pairs } = usePairs()
   const vaults = useVaults()
-  const { networkId } = useChainSettings()
   const t = useTranslations()
   const assets = useAssets()
 
@@ -360,7 +357,7 @@ export default function PoolsPage() {
       {vaults.length > 0 && (
         <>
           <div className='flex items-center justify-between'>
-            <h2>{networkId === ChainId.BSC ? t('THE Single Sided Vaults') : t('Single Sided Vaults')} </h2>
+            <h2>{t('Single Sided Vaults')}</h2>
           </div>
           <div className='mt-4 flex items-center gap-8 overflow-auto pb-4'>
             {vaults.map(trending => (

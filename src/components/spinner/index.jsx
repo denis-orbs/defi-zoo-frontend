@@ -4,9 +4,7 @@ import React from 'react'
 import { cn } from '@/lib/utils'
 
 function Spinner({ className }) {
-  return (
-    <Image className={cn('animate-spin', className)} width={20} height={20} src='/images/spin.png' alt='thena spin' />
-  )
+  return <Image className={cn('animate-spin', className)} width={20} height={20} src='/images/spin.png' alt='loading' />
 }
 
 export default Spinner

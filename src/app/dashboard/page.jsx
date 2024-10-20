@@ -157,14 +157,13 @@ export default function HoldingsPage() {
               </div>
               <Paragraph className='text-sm'>{t(`ve${styles.tokenName} Holdings`)}</Paragraph>
             </Box>
-            <Box className='flex w-full items-center justify-between'>
-              <div className='flex-col gap-2'>
-                <div className='flex items-center gap-1'>
-                  <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
-                  <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
-                </div>
-                <Paragraph className='text-sm'>{t(`${styles.tokenName} Farmed`)}</Paragraph>
+            <Box className='flex w-full flex-col gap-2'>
+              <div className='flex items-center gap-1'>
+                <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
+                <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
+              <Paragraph className='text-sm'>{t(`${styles.tokenName} Farmed`)}</Paragraph>
+
               {networkId === ChainId.BSC && farmedPools.length > 0 && (
                 <div
                   className={cn(

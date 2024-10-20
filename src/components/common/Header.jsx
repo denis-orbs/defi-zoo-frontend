@@ -14,7 +14,6 @@ import useSWR from 'swr'
 import { ChainId } from 'thena-sdk-core'
 import { useConnect, useDisconnect } from 'wagmi'
 
-import { OutlinedButton } from '@/components/buttons/Button'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { LOCALES, ThenaAuthToken } from '@/constant'
@@ -452,7 +451,7 @@ function Header() {
         },
       },
       {
-        label: project.theName,
+        label: project.veName,
         active: pathname === '/dashboard/thenft',
         onClickHandler: () => {
           push('/dashboard/thenft')
@@ -626,6 +625,7 @@ function Header() {
               className='h-6 w-[106px] cursor-pointer'
               src={project.logoUri}
               alt={`${project.projectTitle} logo`}
+              onClick={() => onLogoClick()}
             />
             <div className='relative hidden items-center justify-center gap-1 lg:inline-flex'>
               {menus.map((item, idx) => (
@@ -722,9 +722,6 @@ function Header() {
             </div>
             <ChainSelect t={t} />
             <LanguageSelect />
-            <OutlinedButton className='hidden 2xl:flex' onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
-              {t('Enter ALPHA')}
-            </OutlinedButton>
             {!isSmallScreen() && <ConnectButton className='flex' />}
             <Notification />
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
@@ -800,9 +797,6 @@ function Header() {
               </div>
               <ModalFooter className='flex flex-col gap-2'>
                 <ChainMobileSelect t={t} />
-                <OutlinedButton onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
-                  {t('Enter ALPHA')}
-                </OutlinedButton>
                 <ConnectButton className='w-full' />
               </ModalFooter>
             </>

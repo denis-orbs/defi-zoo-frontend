@@ -2,6 +2,7 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 import React, { useContext, useMemo, useState } from 'react'
 
 import { Info } from '@/components/alert'
@@ -73,7 +74,7 @@ export default function RewardsPage() {
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex flex-col gap-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>{t('Rewards Description')}</Paragraph>
+          <Paragraph>Claim your voting incentives, fees and {project.veName} rebase here.</Paragraph>
         </div>
         {account && (
           <Info className='flex w-auto justify-between lg:w-[550px] lg:p-8'>

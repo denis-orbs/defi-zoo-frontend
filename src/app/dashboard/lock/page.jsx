@@ -2,6 +2,7 @@
 
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 import React, { useMemo, useState } from 'react'
 
 import { Info } from '@/components/alert'
@@ -181,7 +182,11 @@ export default function LockPage() {
         <div className='flex flex-col'>
           <Info className='justify-between lg:p-8'>
             <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
-            <p>{t('Lock THE Desciption')}</p>
+            <p>
+              Lock {project.tokenName} into {project.veName} to earn and govern. Vote with {project.veName} to earn
+              voting incentives and trading fees. {project.veName} can be transferred, merged and split. You can hold
+              multiple positions.
+            </p>
             <TertiaryButton
               className='min-w-fit'
               onClick={() => goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')}
@@ -212,10 +217,10 @@ export default function LockPage() {
                 <InfoCircleWhite className='h-4 w-4' />
               </Highlight>
               <div className='flex flex-col items-center gap-3'>
-                <h2>{t('No veTHE found')}</h2>
+                <h2>No {project.veName} found</h2>
                 <Paragraph className='mt-3 text-center'>{t('You have no voting power')}</Paragraph>
               </div>
-              <PrimaryButton onClick={openModal}>{t('Get veTHE')}</PrimaryButton>
+              <PrimaryButton onClick={openModal}>Get {project.veName}</PrimaryButton>
             </div>
           )}
         </div>

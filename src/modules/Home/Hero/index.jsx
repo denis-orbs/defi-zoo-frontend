@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import project from 'project.config'
 import React from 'react'
 
 import { TrailingButton } from '@/components/buttons/Button'
@@ -43,12 +44,9 @@ function Hero() {
       </div>
       <div className='relative mx-auto flex max-w-[1152px] flex-col items-center justify-center px-[31px] pt-[51px] xl:px-0'>
         <h1 className='z-30 mt-[26px] w-full text-center font-archia text-4xl font-semibold leading-10 tracking-[-1.08px] lg:text-7xl lg:leading-[88px] lg:tracking-[-2.16px]'>
-          {t('THE NATIVE LIQUIDITY')}
+          {project.homeHeroTitle}
           <br />
-          {t('Layer of Linea')}
-          {/* <RotatingHeading />
-          <br />
-          with THENA Finance */}
+          {project.homeHeroSubtitle}
         </h1>
         <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>
           {t('Trade Now')}
