@@ -5,8 +5,9 @@ export const project = {
   veName: 'veLYNX',
   tokenLogo: 'https://app.lynex.fi/logo.png',
   logoUri: 'https://app.lynex.fi/images/header/logo.svg',
-  homeHeroTitle: 'THE NATIVE LIQUIDITY',
-  homeHeroSubtitle: 'Layer if Linea',
+  homeHeroTitle: 'The Native Liquidity Layer Of Linea',
+  homeHeroText:
+    "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
 }
 
 export const socials = {
@@ -14,6 +15,7 @@ export const socials = {
   discord: 'https://discord.com/invite/3BFkJjPmB3',
   telegram: 'https://t.me/lynexfi',
   medium: 'https://medium.com/@lynexfi',
+  legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
 }
 
 export default project

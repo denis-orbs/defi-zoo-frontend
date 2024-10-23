@@ -3,6 +3,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import project, { socials } from 'project.config'
@@ -103,11 +104,18 @@ function Footer({ isHomePage = false }) {
       <div className='relative w-full'>
         <div
           className={cn(
-            'footer relative mx-auto mt-28 max-w-[1152px] px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[269px] lg:pt-[58px] xl:px-0',
+            'footer relative mx-auto mt-28 max-w-[1152px] px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[48px] lg:pt-[58px] xl:px-0',
             !isHomePage ? 'mt-0 lg:mt-0' : '',
           )}
         >
           <NextImage alt='linear gradient line' src='/images/footer/linearGradientLine.svg' className='w-full' />
+          <Image
+            width={400}
+            height={400}
+            className='invisible absolute bottom-0 right-0 hidden max-w-[400px] pt-6 sm:visible sm:block'
+            src='/images/footer/bg-footer-logo.svg'
+            alt='logo'
+          />
           <div className='relative z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
             <div className='flex flex-col justify-between'>
               <div>
@@ -119,7 +127,13 @@ function Footer({ isHomePage = false }) {
                   alt={`${project.projectTitle} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-xs leading-4 text-white/50'>© {t('All rights reserved')}</p>
+                <p className='mt-4 text-sm leading-4 text-white/60'>{project.homeHeroText}</p>
+                <div className='mt-10 text-sm hover:underline'>
+                  <Link href={socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
+                    Legal Disclaimer
+                  </Link>
+                </div>
+                <p className='mt-1 text-xs leading-4 text-white/50'>© {t('All rights reserved')}</p>
               </div>
               <div className='mt-4 hidden items-center space-x-3 lg:mt-0 lg:flex'>
                 {footerSocialLinks.map((item, idx) => (
@@ -156,12 +170,12 @@ function Footer({ isHomePage = false }) {
         </div>
         <NextImage
           alt='background'
-          src='/images/footer/footerbg.png'
-          className='absolute bottom-0 -z-10 hidden w-full md:block'
+          src='/images/footer/footer-glow.png'
+          className='absolute bottom-0 left-[50%] -z-10 hidden w-1/2 -translate-x-1/2 md:block'
         />
         <NextImage
           alt='background'
-          src='/images/footer/mobilebg.png'
+          src='/images/footer/footer-glow.png'
           className='absolute bottom-0 h-full w-full md:hidden'
         />
       </div>

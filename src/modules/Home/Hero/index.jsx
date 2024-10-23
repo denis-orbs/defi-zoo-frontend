@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import project from 'project.config'
@@ -18,40 +19,39 @@ function Hero() {
     <>
       <div className='absolute w-full lg:-mt-[92px]'>
         <HomeImage
-          alt='background mask'
-          src='/images/home/hero/mask.png'
-          className='absolute top-10 z-0 hidden w-full lg:block'
-        />
-        <HomeImage
-          alt='blob background'
-          src='/images/home/hero/blob.png'
-          className='absolute -top-16 z-[25] hidden h-[944px] w-full opacity-70 lg:block'
+          alt='background'
+          src='/images/home/hero/background.png'
+          className='absolute z-[25] hidden h-[944px] w-full opacity-40 lg:block'
         />
         {/* mobile backgrounds */}
         <HomeImage
-          src='/images/home/hero/blob-mobile.png'
+          src='/images/home/hero/background.png'
           alt='thean blob mobile'
           height={687}
           width={393}
-          className='absolute top-20 w-full lg:hidden'
-        />
-
-        <HomeImage
-          alt='pillers'
-          src='/images/home/hero/mobilebg.png'
-          className='absolute top-0 z-10 w-full lg:hidden'
+          className='absolute w-full lg:hidden'
         />
       </div>
-      <div className='relative mx-auto flex max-w-[1152px] flex-col items-center justify-center px-[31px] pt-[51px] xl:px-0'>
-        <h1 className='z-30 mt-[26px] w-full text-center font-archia text-4xl font-semibold leading-10 tracking-[-1.08px] lg:text-7xl lg:leading-[88px] lg:tracking-[-2.16px]'>
-          {project.homeHeroTitle}
-          <br />
-          {project.homeHeroSubtitle}
-        </h1>
-        <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>
-          {t('Trade Now')}
-        </TrailingButton>
-        {/* <MainHero /> */}
+      <div className='flex w-full flex-col-reverse px-8 py-0 pt-[96px] lg:mx-auto lg:max-w-[968px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1440px]'>
+        <div>
+          <h1 className='font-aeronik z-30 mb-[24px] text-left text-4xl font-bold lg:text-6xl'>
+            {project.homeHeroTitle}
+          </h1>
+          <p className='color-[#d0d0d0] heading-[30px] text-left font-archia text-[16px] md:text-[18px] '>
+            {project.homeHeroText}
+          </p>
+          <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>
+            {t('Trade Now')}
+          </TrailingButton>
+          {/* <MainHero /> */}
+        </div>
+        <Image
+          src='/images/home/hero/hero-logo.png'
+          width={100}
+          height={100}
+          className='mx-auto -mb-[32px] mt-0 w-[80%] object-scale-down md:w-[50%] '
+          alt='logo'
+        />
       </div>
     </>
   )
