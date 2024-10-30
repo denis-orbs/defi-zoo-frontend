@@ -159,23 +159,23 @@ input[type='number'] {
 }
 
 input[type='radio']:checked:before {
-  background: linear-gradient(180deg, #e416d0 0%, #8f1ddf 64.71%, #1027f5 111.93%);
+  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #e43816 111.93%);
 }
 
 input[type='radio']:checked {
-  background-color: #e416d0;
+  background-color: #e49f16;
 }
 
 input[type='radio']:checked:hover {
-  color: #e416d0;
+  color: #e49f16;
 }
 
 input[type='radio']:checked:before {
-  background-color: #e416d0;
+  background-color: #e49f16;
 }
 
 input[type='radio']:checked:after {
-  background-color: #e416d0;
+  background-color: #e49f16;
 }
 
 .ReactModal__Overlay {
@@ -203,7 +203,7 @@ input[type='radio']:checked:after {
 .swap-bg {
   border-radius: 763px;
   opacity: 0.2;
-  background: linear-gradient(180deg, #e416d0 0%, #8f1ddf 64.71%, #1027f5 111.93%);
+  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #e43816 111.93%);
   filter: blur(264px);
   width: 400px;
   height: 763px;
@@ -247,7 +247,7 @@ input[type='radio']:checked:after {
 
 .stats-blob {
   transform: rotate(-90deg);
-  background: linear-gradient(180deg, #e416d0 0%, #8f1ddf 64.71%, #1027f5 111.93%);
+  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #e43816 111.93%);
 }
 
 .shadow-box {

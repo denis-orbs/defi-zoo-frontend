@@ -177,10 +177,10 @@ export const Brush = ({
                   )}
                   transform={`translate(50,0), scale(${flipWestHandle ? '1' : '-1'}, 1)`}
                 >
-                  <rect fill='#82147e' y='0' x='-30' height='30' width='60' rx='8' />
+                  <rect fill='#824b14' y='0' x='-30' height='30' width='60' rx='8' />
                   <text
                     className='text-xs'
-                    fill='#FCE6FB'
+                    fill='#fcf3e6'
                     transform='scale(-1, 1)'
                     x='-25'
                     y='15'
@@ -213,8 +213,8 @@ export const Brush = ({
                   )}
                   transform={`translate(50,0), scale(${flipEastHandle ? '-1' : '1'}, 1)`}
                 >
-                  <rect fill='#82147e' y='0' x='-30' height='30' width='60' rx='8' />
-                  <text className='text-xs' fill='#FCE6FB' x='-20' y='15' dominantBaseline='middle'>
+                  <rect fill='#824b14' y='0' x='-30' height='30' width='60' rx='8' />
+                  <text className='text-xs' fill='#fcf3e6' x='-20' y='15' dominantBaseline='middle'>
                     {brushLabelValue('e', localBrushExtent[1])}
                   </text>
                 </g>
