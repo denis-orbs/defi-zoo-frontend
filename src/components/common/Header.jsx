@@ -327,28 +327,7 @@ function Header() {
       {
         label: t('Swap'),
         active: pathname.includes('/swap'),
-        sub: [
-          {
-            heading: t('Spot Trade'),
-            subheading: t('Easy and user-friendly trading interface'),
-            onClickHandler: () => push('/swap'),
-          },
-          {
-            heading: t('Trade Perps'),
-            subheading: t('Trade perpetual contracts with leverage'),
-            onClickHandler: () => window.open('https://alpha.thena.fi', '_blank'),
-          },
-          {
-            heading: t('Cross-Chain'),
-            subheading: t('Trade across different blockchains'),
-            onClickHandler: () => push('/swap/cross'),
-          },
-          {
-            heading: t('Buy Crypto'),
-            subheading: t('On-ramp from fiat to crypto'),
-            onClickHandler: () => push('/swap/buy'),
-          },
-        ],
+        onClickHandler: () => push('/swap'),
       },
       {
         label: t('Single Deposits'),
@@ -384,7 +363,7 @@ function Header() {
                   onClickHandler: () => push('/analytics'),
                 },
                 {
-                  heading: t('Protocols'),
+                  heading: t('Gauges'),
                   subheading: t('Add gauges and voting incentives'),
                   onClickHandler: () => push('/protocols'),
                 },
@@ -394,11 +373,6 @@ function Header() {
                   onClickHandler: () => {
                     goToDoc()
                   },
-                },
-                {
-                  heading: t('Forum'),
-                  subheading: t('Discussion for governance proposals'),
-                  onClickHandler: () => window.open('https://forum.thena.fi/', '_blank'),
                 },
               ]
             : [

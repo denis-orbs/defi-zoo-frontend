@@ -104,7 +104,7 @@ function Footer({ isHomePage = false }) {
       <div className='relative w-full'>
         <div
           className={cn(
-            'footer relative mx-auto mt-28 max-w-[1152px] px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[48px] lg:pt-[58px] xl:px-0',
+            'footer relative mx-auto mt-28 max-w-[1400px] px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[48px] lg:pt-[58px]',
             !isHomePage ? 'mt-0 lg:mt-0' : '',
           )}
         >
