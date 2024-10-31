@@ -1,6 +1,8 @@
 export const project = {
   projectTitle: 'Lynex',
   tokenName: 'LYNX',
+  otokenName: 'oLYNX',
+  btokenName: 'bveLYNX',
   appUrl: 'https://app.lynex.fi/',
   veName: 'veLYNX',
   tokenLogo: 'https://app.lynex.fi/logo.png',
