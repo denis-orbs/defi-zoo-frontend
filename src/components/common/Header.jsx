@@ -331,9 +331,9 @@ function Header() {
       },
       {
         label: t('Single Deposits'),
-        active: pathname.includes('/pools'),
+        active: pathname.includes('/single-deposits'),
         onClickHandler: () => {
-          push('/pools')
+          push('/single-deposits')
         },
         isHighlight: true,
       },
