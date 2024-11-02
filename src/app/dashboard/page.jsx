@@ -133,6 +133,7 @@ export default function HoldingsPage() {
     // Prefetch the dashboard page
     router.prefetch('/dashboard/lock')
     router.prefetch('/dashboard/vote')
+    router.prefetch('/dashboard/delegation')
     router.prefetch('/dashboard/rewards')
     router.prefetch('/dashboard/thenft')
   }, [router])

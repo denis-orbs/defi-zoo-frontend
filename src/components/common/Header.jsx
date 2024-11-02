@@ -411,6 +411,13 @@ function Header() {
         },
       },
       {
+        label: 'Delegate',
+        active: pathname === '/dashboard/delegation',
+        onClickHandler: () => {
+          push('/dashboard/delegation')
+        },
+      },
+      {
         label: 'Vote',
         active: pathname === '/dashboard/vote',
         onClickHandler: () => {
