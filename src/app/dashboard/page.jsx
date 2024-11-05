@@ -135,7 +135,7 @@ export default function HoldingsPage() {
     router.prefetch('/dashboard/vote')
     router.prefetch('/dashboard/delegation')
     router.prefetch('/dashboard/rewards')
-    router.prefetch('/dashboard/thenft')
+    router.prefetch('/dashboard/options')
   }, [router])
 
   return (

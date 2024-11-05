@@ -432,10 +432,10 @@ function Header() {
         },
       },
       {
-        label: project.veName,
-        active: pathname === '/dashboard/thenft',
+        label: 'Options',
+        active: pathname === '/dashboard/options',
         onClickHandler: () => {
-          push('/dashboard/thenft')
+          push('/dashboard/options')
         },
       },
     ]
