@@ -17,6 +17,7 @@ function VeTheDropdown({
   isApproved,
   approvedId,
   setApprovedId,
+  noSearch = false,
   isLocale = true,
 }) {
   const [open, setOpen] = useState(false)
@@ -79,15 +80,17 @@ function VeTheDropdown({
             <p>{isLocale && item.label ? t(item.label) : item.label}</p>
           </div>
         ))}
-        <Input
-          val={approvedId}
-          type='number'
-          onChange={e => {
-            setApprovedId(e.target.value)
-          }}
-          placeholder='Search'
-          TrailingIcon={isApproved ? <CheckCircleIcon /> : null}
-        />
+        {!noSearch && (
+          <Input
+            val={approvedId}
+            type='number'
+            onChange={e => {
+              setApprovedId(e.target.value)
+            }}
+            placeholder='Search'
+            TrailingIcon={isApproved ? <CheckCircleIcon /> : null}
+          />
+        )}
       </div>
     </div>
   )
