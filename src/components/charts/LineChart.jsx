@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { darken } from 'polished'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import styles from 'tailwind.config'
 
 import { formatAmount } from '@/lib/utils'
 import { useLocaleSettings } from '@/state/settings/hooks'
@@ -29,7 +30,8 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
     const chart = createChart(chartRef?.current, {
       layout: {
         background: { color: 'transparent' },
-        textColor: '#747778',
+        // textColor: '#747778',
+        textColor: styles.theme.extend.colors.primary['100'],
       },
       autoSize: true,
       handleScale: false,
@@ -66,7 +68,7 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
           labelVisible: false,
           style: 3,
           width: 1,
-          color: '#747778',
+          color: styles.theme.extend.colors.error['100'],
         },
       },
     })
@@ -79,9 +81,9 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
 
     const newSeries = chart.addAreaSeries({
       lineWidth: 2,
-      lineColor: '#ed9658',
-      topColor: darken(0.01, '#ed9658'),
-      bottomColor: '#ed965800',
+      lineColor: styles.theme.extend.colors.primary['100'],
+      topColor: darken(0.01, styles.theme.extend.colors.primary['600']),
+      bottomColor: styles.theme.extend.colors.primary['200'],
       priceFormat: {
         type: numberFormat ? 'volume' : 'price',
         precision: 4,

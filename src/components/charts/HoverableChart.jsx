@@ -36,10 +36,13 @@ function HoverableChart({ chartData, protocolData, valueProperty, title, ChartCo
           return ele.date > startTimestamp
         })
         .sort((a, b) => a.date - b.date)
-        .map(day => ({
-          time: dayjs.unix(day.date).toDate(),
-          value: day[valueProperty],
-        }))
+        .map(day => {
+          console.log(day, valueProperty)
+          return {
+            time: dayjs.unix(day.date).toDate(),
+            value: day[valueProperty],
+          }
+        })
     }
     return []
   }, [chartData, valueProperty, period])

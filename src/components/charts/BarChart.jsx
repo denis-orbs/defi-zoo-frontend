@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+// import styles from 'tailwind.config'
 import { formatAmount } from '@/lib/utils'
 import { useLocaleSettings } from '@/state/settings/hooks'
 
@@ -29,6 +30,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
       layout: {
         background: { color: 'transparent' },
         textColor: '#747778',
+        // textColor: styles.theme.extend.colors.primary,
       },
       autoSize: true,
       handleScale: false,
