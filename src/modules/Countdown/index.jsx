@@ -14,7 +14,6 @@ export function Countdown({ timestamp }) {
   const hours = useMemo(() => Math.floor((countDown % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)), [countDown])
   const minutes = useMemo(() => Math.floor((countDown % (1000 * 60 * 60)) / (1000 * 60)), [countDown])
   const seconds = useMemo(() => Math.floor((countDown % (1000 * 60)) / 1000), [countDown])
-  console.log('')
 
   useEffect(() => {
     const interval = setInterval(() => {
