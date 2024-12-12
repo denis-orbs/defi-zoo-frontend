@@ -94,21 +94,21 @@ function Build() {
         <Heading heading={t('Build with THENA')} wrapperStyles='items-center absolute bottom-20' title={t('ROADMAP')} />
       </div>
       <div className='-mt-10 flex w-full flex-row md:mt-0 lg:flex-col'>
-        <div className='relative w-0.5 bg-[#1B1624] lg:h-0.5 lg:w-full'>
-          <div className='h-[calc(50%+97px)] w-0.5 bg-gradient-to-b from-[#DC01D4]/[0%] to-[#DC01D4] lg:h-full lg:w-1/2 lg:bg-gradient-to-r' />
-          <div className='absolute -left-[7px] top-[calc(50%+87px)] h-4 w-4 rounded-full bg-[#D702D0] lg:-top-2 lg:left-[calc(50%-8px)]' />
+        <div className='relative w-0.5 bg-primary-950 lg:h-0.5 lg:w-full'>
+          <div className='h-[calc(50%+97px)] w-0.5 bg-gradient-to-b from-primary-500/[0%] to-primary-600 lg:h-full lg:w-1/2 lg:bg-gradient-to-r' />
+          <div className='absolute -left-[7px] top-[calc(50%+87px)] h-4 w-4 rounded-full bg-primary-600 lg:-top-2 lg:left-[calc(50%-8px)]' />
         </div>
         <div className='relative w-full items-start lg:flex lg:w-auto'>
           <div className='absolute hidden h-full w-full items-center justify-center md:flex'>
             <div className='stats-blob absolute top-0 h-full w-full max-w-[400px] opacity-[0.45] blur-[264px] filter' />
           </div>
           <div className='relative z-10 flex w-full flex-row items-center justify-center lg:w-1/3 lg:flex-col'>
-            <div className='h-0.5 w-6 bg-[#1B1624] lg:h-12 lg:w-0.5'>
-              <div className='h-0 w-full bg-[#CD07D2]' />
+            <div className='h-0.5 w-6 bg-primary-950 lg:h-12 lg:w-0.5'>
+              <div className='h-0 w-full bg-primary-600' />
             </div>
             <div className='w-full rounded-[20px] bg-gradient-to-b from-white/[0.08] to-transparent p-px'>
               <div className='rounded-[20px] bg-[rgba(15,7,18,0.45)] px-7 pb-[22px] pt-2.5'>
-                <p className='font-figtree text-lg font-bold !leading-[48px] tracking-[-0.54px] text-[#FC86E2] lg:text-xl lg:tracking-[-0.6px]'>
+                <p className='font-figtree text-lg font-bold !leading-[48px] tracking-[-0.54px] text-primary-400 lg:text-xl lg:tracking-[-0.6px]'>
                   2023
                 </p>
                 <div className='mt-2.5 w-full'>
@@ -133,13 +133,13 @@ function Build() {
             </div>
           </div>
           <div className='relative z-10 mt-6 flex w-full flex-row items-center justify-center lg:ml-8 lg:mt-0 lg:w-1/3 lg:flex-col'>
-            <div className='h-0.5 w-6 bg-[#CD07D2] lg:flex lg:h-12 lg:w-0.5'>
-              <div className='h-0 w-full bg-[#CD07D2]' />
+            <div className='h-0.5 w-6 bg-primary-600 lg:flex lg:h-12 lg:w-0.5'>
+              <div className='h-0 w-full bg-primary-600' />
             </div>
-            <div className='w-full rounded-[20px] bg-gradient-to-b from-[#CD07D2] to-transparent p-px'>
+            <div className='w-full rounded-[20px] bg-gradient-to-b from-primary-600 to-transparent p-px'>
               <div className='rounded-[20px] bg-[rgba(15,7,18,0.80)]'>
                 <div className='rounded-[20px] bg-[rgba(15,7,18,0.55)] px-7 pb-[22px] pt-2.5'>
-                  <p className='font-figtree text-lg font-bold !leading-[48px] tracking-[-0.54px] text-[#FC86E2] lg:text-xl lg:tracking-[-0.6px]'>
+                  <p className='font-figtree text-lg font-bold !leading-[48px] tracking-[-0.54px] text-primary-400 lg:text-xl lg:tracking-[-0.6px]'>
                     2024 Q1-Q2
                   </p>
                   <div className='mt-2.5 w-full'>
@@ -165,12 +165,12 @@ function Build() {
             </div>
           </div>
           <div className='relative z-10 mt-6 flex w-full flex-row items-center justify-center lg:ml-8 lg:mt-0 lg:w-1/3 lg:flex-col'>
-            <div className='h-0.5 w-6 bg-[#1B1624] lg:flex lg:h-12 lg:w-0.5'>
-              <div className='h-0 w-full bg-[#CD07D2]' />
+            <div className='h-0.5 w-6 bg-primary-950 lg:flex lg:h-12 lg:w-0.5'>
+              <div className='h-0 w-full bg-primary-600' />
             </div>
             <div className='w-full rounded-[20px] bg-gradient-to-b from-white/[0.08] to-transparent p-px'>
               <div className='rounded-[20px] bg-[rgba(15,7,18,0.45)] px-7 pb-[22px] pt-2.5'>
-                <p className='font-figtree text-lg font-bold !leading-[48px] tracking-[-0.54px] text-[#FC86E2] lg:text-xl lg:tracking-[-0.6px]'>
+                <p className='font-figtree text-lg font-bold !leading-[48px] tracking-[-0.54px] text-primary-400 lg:text-xl lg:tracking-[-0.6px]'>
                   2024 Q3-Q4
                 </p>
                 <div className='mt-2.5 w-full'>

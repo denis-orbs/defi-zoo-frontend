@@ -16,7 +16,7 @@ import NextImage from '../image/NextImage'
 function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
   return (
     <a className='group relative' href={externalLink}>
-      <div className='font-figtree absolute -top-6 left-[50%] translate-x-[-50%] transform  whitespace-nowrap rounded bg-[#311530] px-2 py-1.5 text-base leading-4 opacity-0 transition-all duration-300 ease-in-out group-hover:-top-12 group-hover:opacity-100'>
+      <div className='font-figtree absolute -top-6 left-[50%] translate-x-[-50%] transform  whitespace-nowrap rounded bg-primary-900 px-2 py-1.5 text-base leading-4 opacity-0 transition-all duration-300 ease-in-out group-hover:-top-12 group-hover:opacity-100'>
         <svg
           className='absolute -bottom-1 left-[50%] translate-x-[-50%] transform'
           width={9}

@@ -19,7 +19,9 @@ function CoinBadge({ className, name }) {
   const coin = coins[name]
 
   return (
-    <div className={cn('flex w-fit items-center gap-2 rounded-full bg-[#0B050B] p-1 pr-1.5 md:p-2 md:pr-3', className)}>
+    <div
+      className={cn('flex w-fit items-center gap-2 rounded-full bg-neutral-950 p-1 pr-1.5 md:p-2 md:pr-3', className)}
+    >
       <div className='flex items-center gap-1'>
         {coin}
         <Paragraph className='text-xs font-semibold tracking-[-4%] md:text-base'>{name}</Paragraph>
@@ -33,7 +35,7 @@ const SwapableCoin = forwardRef(({ id, className, coin, balance, price1, price2 
   <div
     ref={ref}
     id={id}
-    className={cn('flex items-start justify-between rounded-xl bg-[#1A0C1E] p-4 md:rounded-2xl md:p-6', className)}
+    className={cn('flex items-start justify-between rounded-xl bg-neutral-900 p-4 md:rounded-2xl md:p-6', className)}
   >
     <div>
       <Paragraph className='block text-base font-semibold tracking-[-4%] text-white md:text-2xl'>{price1}</Paragraph>
@@ -122,9 +124,9 @@ export function IntroductionIllustration() {
 
   return (
     <div ref={scope} className='grid min-w-[60vw] max-w-[500px] grid-cols-12 grid-rows-12 lg:min-w-[auto]'>
-      <FeatureCard className='relative col-start-1 col-end-11 row-start-1 row-end-8 h-fit overflow-hidden bg-[#0c0911] before:duration-500 after:bg-[linear-gradient(129.41deg,_rgba(255,_255,_255,_0.08)_0%,_rgba(255,_255,_255,_0)_38.31%)] before:group-hover:opacity-100 before:lg:opacity-0'>
-        <div className='absolute -right-10 top-0 hidden h-[200px] w-[200px] rounded-full bg-fuchsia-600 bg-opacity-[45%] blur-[220px] filter lg:block' />
-        <div className='absolute left-4 top-4 flex w-fit items-center gap-2 rounded-full bg-[#201424] p-1 pr-1.5 md:p-2 md:pr-3'>
+      <FeatureCard className='relative col-start-1 col-end-11 row-start-1 row-end-8 h-fit overflow-hidden bg-neutral-950 before:duration-500 after:bg-[linear-gradient(129.41deg,_rgba(255,_255,_255,_0.08)_0%,_rgba(255,_255,_255,_0)_38.31%)] before:group-hover:opacity-100 before:lg:opacity-0'>
+        <div className='absolute -right-10 top-0 hidden h-[200px] w-[200px] rounded-full bg-primary-600 bg-opacity-[45%] blur-[220px] filter lg:block' />
+        <div className='absolute left-4 top-4 flex w-fit items-center gap-2 rounded-full bg-primary-950 p-1 pr-1.5 md:p-2 md:pr-3'>
           <div className='flex items-center gap-1'>
             <BNB className='h-4 w-4 md:h-5 md:w-5' width={20} height={20} />
             <Paragraph className='text-xs font-semibold tracking-[-4%] md:text-base'>BNB/THE</Paragraph>
@@ -134,7 +136,7 @@ export function IntroductionIllustration() {
         <Image src='/images/home/stats/graph.png' className='h-full w-full' alt='graph' width={351} height={190} />
       </FeatureCard>
       <FeatureCard className='relative col-start-4 col-end-13 row-start-5 row-end-13 h-fit min-w-[240px] overflow-hidden bg-black/25 bg-[linear-gradient(0deg,_rgba(0,_0,_0,_0.25),_rgba(0,_0,_0,_0.25))] backdrop-blur-3xl before:bg-[linear-gradient(188.68deg,_rgba(220,_1,_212,_0.45)_5.6%,_rgba(206,_79,_198,_0)_92.91%)] before:duration-500 after:bg-[linear-gradient(129.41deg,_rgba(255,_255,_255,_0.06)_0%,_rgba(255,_255,_255,_0)_38.31%)] before:group-hover:opacity-100 before:lg:opacity-0'>
-        <div className='absolute right-0 top-0 hidden h-[200px] w-[200px] rounded-full bg-fuchsia-600 bg-opacity-[45%] blur-[220px] filter lg:block' />
+        <div className='absolute right-0 top-0 hidden h-[200px] w-[200px] rounded-full bg-primary-600 bg-opacity-[45%] blur-[220px] filter lg:block' />
         <div className='relative flex flex-col space-y-1.5'>
           <MotionSwapableCoin
             id='swappable-coin-1'

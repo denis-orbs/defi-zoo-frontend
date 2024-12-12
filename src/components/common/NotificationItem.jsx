@@ -92,7 +92,7 @@ function NotificationItem({ notification, markRead, afterClassName }) {
   const NotificationIcon = useCallback(() => {
     if (notification.type === 'general') {
       return (
-        <Highlight className='bg-gradient-to-t from-[#9A5EFF] to-primary-600'>
+        <Highlight className='bg-gradient-to-t from-primary-100 to-primary-600'>
           <AnnouncementIcon className='h-5 w-5' />
         </Highlight>
       )

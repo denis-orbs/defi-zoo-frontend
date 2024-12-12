@@ -311,7 +311,7 @@ function Table({
                           id={`table-row-${eleIdx}`}
                           className={
                             eleIdx === hightLightIndex
-                              ? 'table__animate-gradient bg-gradient-to-r from-[#B386FF] to-[#FF86FA]'
+                              ? 'table__animate-gradient bg-gradient-to-r from-gradient-primary-start to-gradient-primary-end'
                               : ''
                           }
                         >

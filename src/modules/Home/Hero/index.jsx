@@ -37,7 +37,7 @@ function Hero() {
           <h1 className='font-aeronik z-30 mb-[24px] text-left text-4xl font-bold lg:text-6xl'>
             {project.homeHeroTitle}
           </h1>
-          <p className='color-[#d0d0d0] heading-[30px] text-left font-archia text-[16px] md:text-[18px] '>
+          <p className='color-neutral-200 heading-[30px] text-left font-archia text-[16px] md:text-[18px] '>
             {project.homeHeroText}
           </p>
           <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>

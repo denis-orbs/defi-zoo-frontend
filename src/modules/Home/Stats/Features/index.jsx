@@ -19,7 +19,7 @@ function FeatureScroller({ setFeature, currentFeatureIndex }) {
   const containerRef = useRef(null)
 
   return (
-    <div ref={containerRef} className='relative w-0.5 bg-[#231727]'>
+    <div ref={containerRef} className='relative w-0.5 bg-primary-950'>
       <motion.div
         initial={{ y: 0 }}
         animate={{ y: `${currentFeatureIndex * 100}%` }}

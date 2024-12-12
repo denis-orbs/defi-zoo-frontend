@@ -29,7 +29,7 @@ export function LiquidityHubPoweredByOrbs() {
   return (
     <div className='mt-5' style={{ display: 'flex', justifyContent: 'center' }}>
       <a className='flex items-center gap-[5px] text-sm' href='https://www.orbs.com/' target='_blank' rel='noreferrer'>
-        <span className='text-[13px] text-[#9690b9] lg:text-[17px]'>Powered by</span>{' '}
+        <span className='text-[13px] text-primary-200 lg:text-[17px]'>Powered by</span>{' '}
         <span style={{ fontSize: 16 }}>Orbs</span> <OrbsLogo />
       </a>
     </div>

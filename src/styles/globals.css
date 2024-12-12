@@ -101,13 +101,13 @@
 
 @layer utilities {
   .animate-gradient {
-    background: linear-gradient(270deg, #b386ff, #ff86fa, #b386ff);
+    background: linear-gradient(270deg, #e49f16, #e46f16, #e49f16);
     background-size: 400% 400%;
     animation: gradient 5s ease infinite;
   }
 
   .table__animate-gradient {
-    background: linear-gradient(270deg, #8c6ac5, #6d156a, #9765ec);
+    background: linear-gradient(270deg, #f0b36e, #8a1d06, #df932f);
     background-size: 400% 400%;
     animation: gradient 5s ease infinite;
   }
@@ -159,23 +159,23 @@ input[type='number'] {
 }
 
 input[type='radio']:checked:before {
-  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #e43816 111.93%);
+  background: linear-gradient(180deg, #e18c3d 0%, #df832f 64.71%, #8a1d06 111.93%);
 }
 
 input[type='radio']:checked {
-  background-color: #e49f16;
+  background-color: #e18c3d;
 }
 
 input[type='radio']:checked:hover {
-  color: #e49f16;
+  color: #e18c3d;
 }
 
 input[type='radio']:checked:before {
-  background-color: #e49f16;
+  background-color: #e18c3d;
 }
 
 input[type='radio']:checked:after {
-  background-color: #e49f16;
+  background-color: #e18c3d;
 }
 
 .ReactModal__Overlay {
@@ -196,14 +196,14 @@ input[type='radio']:checked:after {
 }
 
 .notify-class .Toastify__toast {
-  background: #281b2e 0% 0% no-repeat padding-box;
+  background: #1e1812 0% 0% no-repeat padding-box;
   border-radius: 12px;
 }
 
 .swap-bg {
   border-radius: 763px;
   opacity: 0.2;
-  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #e43816 111.93%);
+  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #8a1d06 111.93%);
   filter: blur(264px);
   width: 400px;
   height: 763px;
@@ -247,7 +247,7 @@ input[type='radio']:checked:after {
 
 .stats-blob {
   transform: rotate(-90deg);
-  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #e43816 111.93%);
+  background: linear-gradient(180deg, #e49f16 0%, #e46f16 64.71%, #8a1d06 111.93%);
 }
 
 .shadow-box {
@@ -255,7 +255,7 @@ input[type='radio']:checked:after {
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, #b386ff 0%, #ff86fa 100%);
+  background: linear-gradient(90deg, #e08875 0%, #f0b36e 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -263,7 +263,7 @@ input[type='radio']:checked:after {
 
 .bg-landing-page-gradient {
   border: 1px solid rgba(220, 0, 212, 0.08);
-  background: linear-gradient(0deg, rgba(26, 13, 31, 0.45) 0%, rgba(26, 13, 31, 0.45) 100%), #070408;
+  background: linear-gradient(0deg, rgba(26, 13, 31, 0.45) 0%, rgba(26, 13, 31, 0.45) 100%), #0f0d09;
 }
 
 .rc-slider {
@@ -274,7 +274,7 @@ input[type='radio']:checked:after {
 .rc-slider .rc-slider-rail {
   padding-top: 8px;
   height: 8px !important;
-  background-color: #281b2e !important;
+  background-color: #1e1812 !important;
 }
 
 .rc-slider .rc-slider-track {
@@ -287,8 +287,8 @@ input[type='radio']:checked:after {
 }
 
 .rc-slider .rc-slider-handle {
-  border: 2px solid #dc7500;
-  background-color: #583200 !important;
+  border: 2px solid #df832f;
+  background-color: #522801 !important;
   width: 24px !important;
   height: 24px !important;
   opacity: 1;
@@ -296,21 +296,21 @@ input[type='radio']:checked:after {
 }
 
 .rc-slider .rc-slider-handle:hover {
-  border: 2px solid #b000aa;
+  border: 2px solid #df832f;
 }
 
 .rc-slider .rc-slider-handle:active {
-  border: 2px solid #b000aa;
+  border: 2px solid #df832f;
   box-shadow: unset !important;
 }
 
 .rc-slider .rc-slider-handle:focus-visible {
-  border: 2px solid #b000aa;
+  border: 2px solid #df832f;
   box-shadow: unset !important;
 }
 
 .rc-slider .rc-slider-handle-dragging {
-  border: 2px solid #b000aa;
+  border: 2px solid #df832f;
   box-shadow: unset !important;
 }
 
@@ -319,7 +319,7 @@ input[type='radio']:checked:after {
 }
 
 .name-color-2 {
-  color: #dc00d4;
+  color: #df832f;
 }
 
 .name-color-3 {
@@ -339,7 +339,7 @@ input[type='radio']:checked:after {
 }
 
 .bg-color-2 {
-  background-color: #dc00d4;
+  background-color: #df832f;
 }
 
 .bg-color-3 {
@@ -382,7 +382,7 @@ input[type='radio']:checked:after {
   border-radius: 5px;
   padding: 0.5em;
   font-family: Archia, sans-serif;
-  background-color: #281b2e;
+  background-color: #1e1812;
   color: #fff;
   width: 100%;
 }
@@ -410,20 +410,20 @@ input[type='radio']:checked:after {
 
 .react-datepicker__header {
   border-bottom: none;
-  background-color: #281b2e;
+  background-color: #1e1812;
 }
 
 .react-datepicker__navigation--next {
-  background-color: #281b2e;
+  background-color: #1e1812;
 }
 
 .react-datepicker__navigation--previous {
-  background-color: #281b2e;
+  background-color: #1e1812;
 }
 
 .react-datepicker__month-container,
 .react-datepicker__time-container {
-  background-color: #281b2e;
+  background-color: #1e1812;
   font-weight: normal;
   color: #fff;
   width: 100%;
@@ -439,7 +439,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__time-container .react-datepicker__time {
-  background-color: #281b2e;
+  background-color: #1e1812;
 }
 
 .react-datepicker__day--outside-month {
@@ -482,7 +482,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__day:not(.react-datepicker__day--disabled):hover {
-  background-color: #b000aa;
+  background-color: #df832f;
 }
 
 .react-datepicker__time-container
@@ -490,7 +490,7 @@ input[type='radio']:checked:after {
   .react-datepicker__time-box
   ul.react-datepicker__time-list
   li.react-datepicker__time-list-item:not(.react-datepicker__time-list-item--disabled):hover {
-  background-color: #b000aa;
+  background-color: #df832f;
 }
 
 .react-datepicker-wrapper {
@@ -499,7 +499,7 @@ input[type='radio']:checked:after {
 
 .change-month-icon {
   border: none;
-  background-color: #35243d;
+  background-color: #3d3324;
   font-size: 1rem;
   color: #fff;
 }
@@ -524,7 +524,7 @@ input[type='radio']:checked:after {
   .react-datepicker__time-box
   ul.react-datepicker__time-list
   li.react-datepicker__time-list-item--selected {
-  background-color: #84007f;
+  background-color: #753b05;
 }
 
 .react-datepicker__day--keyboard-selected {
@@ -532,7 +532,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__day--today {
-  background-color: #31042f;
+  background-color: #522801;
 }
 
 .particle-pwe-btn {
@@ -558,7 +558,7 @@ input[type='radio']:checked:after {
 }
 
 .shadow-linear {
-  box-shadow: 0 0 10px 1px rgba(223, 8, 212, 0.38);
+  box-shadow: 0 0 10px 1px rgba(82, 40, 1, 0.38);
 }
 
 .animated-border-box {
@@ -581,7 +581,7 @@ input[type='radio']:checked:after {
   height: 99999px;
   background-repeat: no-repeat;
   background-position: 0 0;
-  background-image: conic-gradient(rgba(0, 0, 0, 0), #7b4a0a, rgba(0, 0, 0, 0) 25%);
+  background-image: conic-gradient(rgba(0, 0, 0, 0), #753b05, rgba(0, 0, 0, 0) 25%);
   animation: rotate 2s linear 2s infinite;
 }
 

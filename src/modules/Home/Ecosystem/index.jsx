@@ -70,7 +70,7 @@ function Ecosystem() {
                 }}
                 className={cn(
                   'font-figtree cursor-pointer rounded-full border px-5 py-2',
-                  ecosystem === item ? 'border-primary-600 bg-transparent' : 'border-transparent bg-[#1B1624]',
+                  ecosystem === item ? 'border-primary-600 bg-transparent' : 'border-transparent bg-primary-950',
                 )}
                 key={idx}
               >
