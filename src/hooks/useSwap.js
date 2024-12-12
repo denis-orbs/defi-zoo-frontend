@@ -4,6 +4,7 @@ import { ethers } from 'ethers'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import useSWR from 'swr'
+import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
@@ -61,10 +62,15 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
         disableRFQs: true,
         compact: true,
         pathVizImageConfig: {
-          linkColors: ['#B386FF', '#FBA499', '#F9EC66', '#ed9658'],
-          nodeColor: '#422D4C',
-          nodeTextColor: '#D9D5DB',
-          legendTextColor: '#FCE6FB',
+          linkColors: [
+            styles.theme.extend.colors.secondary['400'],
+            styles.theme.extend.colors.secondary['200'],
+            styles.theme.extend.colors.tertiary['400'],
+            styles.theme.extend.colors.tertiary['200'],
+          ],
+          nodeColor: styles.theme.extend.colors.primary['950'],
+          nodeTextColor: styles.theme.extend.colors.neutral['200'],
+          legendTextColor: styles.theme.extend.colors.primary['100'],
           height: 300,
         },
       }

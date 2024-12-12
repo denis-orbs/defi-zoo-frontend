@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import styles from 'tailwind.config'
 
-// import styles from 'tailwind.config'
 import { formatAmount } from '@/lib/utils'
 import { useLocaleSettings } from '@/state/settings/hooks'
 
@@ -67,7 +67,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
           labelVisible: false,
           style: 3,
           width: 1,
-          color: '#747778',
+          color: styles.theme.extend.colors.neutral['400'],
         },
       },
     })
@@ -79,7 +79,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     })
 
     const newSeries = chart.addHistogramSeries({
-      color: '#ed9658',
+      color: styles.theme.extend.colors.primary['600'],
     })
     setChart(chart)
     newSeries.setData(transformedData)

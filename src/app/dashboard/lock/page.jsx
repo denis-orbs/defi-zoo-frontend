@@ -180,7 +180,7 @@ export default function LockPage() {
       <h2>{t('Lock')}</h2>
       {account ? (
         <div className='flex flex-col'>
-          <Info className='justify-between lg:p-6'>
+          <Info className='justify-between bg-primary-900/20 lg:p-6'>
             <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <p>
               Lock {project.tokenName} into {project.veName} to earn and govern. Vote with {project.veName} to earn

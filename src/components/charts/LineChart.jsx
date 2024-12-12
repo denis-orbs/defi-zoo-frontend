@@ -81,9 +81,9 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
 
     const newSeries = chart.addAreaSeries({
       lineWidth: 2,
-      lineColor: styles.theme.extend.colors.primary['100'],
+      lineColor: styles.theme.extend.colors.primary['500'],
       topColor: darken(0.01, styles.theme.extend.colors.primary['600']),
-      bottomColor: styles.theme.extend.colors.primary['200'],
+      bottomColor: styles.theme.extend.colors.neutral['900'],
       priceFormat: {
         type: numberFormat ? 'volume' : 'price',
         precision: 4,

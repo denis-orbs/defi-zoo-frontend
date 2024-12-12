@@ -142,16 +142,16 @@ export default function DelegationPage() {
       <h2>{t('Delegate')}</h2>
       {account ? (
         <div className='flex flex-col space-y-4'>
-          <Info className='justify-between lg:p-6'>
+          <Info className='justify-between bg-primary-900/20 lg:p-6'>
             <div className='flex items-center space-x-4'>
               <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
-              <p className='md:text-md text-xs'>
+              <p className='text-xs md:text-base'>
                 Delegate your veLYNX voting power, eliminating the requirement for weekly voting. Enjoy a seamless
                 'set-and-forget' mechanic.
               </p>
             </div>
             <TertiaryButton
-              className='md:text-md min-w-fit text-xs'
+              className='min-w-fit text-xs md:text-base'
               onClick={() => goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')}
             >
               {t('Learn More')}
