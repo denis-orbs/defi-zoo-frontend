@@ -50,26 +50,11 @@ export const metadata = {
 
 export const revalidate = 30
 
-const metaCrmConfig = {
-  'data-entity-id': '64df0a122effea1f2889adcc',
-  integrity: 'sha384-XXR5g7lSPTOllUzRbn8qgjH1nBfNmJ/wKfvyRO+7r4ldJxMGRCHpjY2jUm8mGsTr',
-  apikey: 'n4crf9vaq9',
-  ecosystem: 'EVM',
-}
-
 export default function RootLayout({ children }) {
   const analyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
   return (
     <html lang='en'>
-      <head>
-        <script
-          src='https://attribution.metacrm.inc/tracking-1-2-0.js'
-          id='metacrm-tracking'
-          crossOrigin='anonymous'
-          {...metaCrmConfig}
-          async
-        />
-      </head>
+      <head />
       <body suppressHydrationWarning>
         <Providers>
           <Updaters />
@@ -79,7 +64,6 @@ export default function RootLayout({ children }) {
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />
-        <div id='metacrm-tracking' />
       </body>
       <GoogleAnalytics gaId={analyticsId} />
     </html>

@@ -6,7 +6,6 @@ import { compact } from 'lodash'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import Script from 'next/script'
 import { useTranslations } from 'next-intl'
 import project from 'project.config'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -302,25 +301,6 @@ function Header() {
   }, [account, chainId, networkId, updateNetwork])
 
   const { data: userInfo } = useSWR(['fetchUserInfo', account])
-
-  useEffect(() => {
-    if (window?.MetaCRMWidget?.manualConnectWallet) {
-      window.MetaCRMWidget.manualConnectWallet(account)
-    }
-
-    if (window?.MetaCRMTracking?.manualConnectWallet) {
-      window.MetaCRMTracking.manualConnectWallet(account)
-    }
-
-    const handleConnectWidget = () => {
-      window.MetaCRMWidget.manualConnectWallet(account)
-    }
-    document.addEventListener('MetaCRMLoaded', handleConnectWidget)
-
-    return () => {
-      document.removeEventListener('MetaCRMLoaded', handleConnectWidget)
-    }
-  }, [account])
 
   const menus = useMemo(
     () => [
@@ -824,15 +804,6 @@ function Header() {
           </div>
         </div>
       )}
-      <Script
-        id='widget-dom-id'
-        src='https://widget.metacrm.inc/static/js/widget.js'
-        onLoad={() => {
-          window.MetaCRMWidget.init({
-            apiKey: 'mqrsxk7605j',
-          })
-        }}
-      />
     </div>
   )
 }
