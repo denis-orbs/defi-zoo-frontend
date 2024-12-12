@@ -29,7 +29,6 @@
   "THE ULTIMATE": "THE ULTIMATE",
   "Decentralized Exchange": "Decentralized Exchange",
   "Trade Now": "Trade Now",
-  "THENA in Numbers": "THENA in Numbers",
   "Total Volume": "Total Volume",
   "Total Value Locked": "Total Value Locked",
   "Total Revenue": "Total Revenue",
@@ -104,7 +103,6 @@
   "THE Club": "THE Club",
   "UPDATES": "UPDATES",
   "Insights from THENA": "Insights from THENA",
-  "Join THE Community": "Join THE Community",
   "Join Discord": "Join Discord",
   "All rights reserved": "2024 LYNEX. All rights reserved.",
   "Follow us for More": "Follow us for More",
@@ -1125,5 +1123,8 @@
   "Liquidity providers in this pool are eligible for Turtle Club 10% emission boost": "Liquidity providers in this pool are eligible for Turtle Club 10% emission boost",
   "Earnings": "Earnings",
   "Single Deposits": "Single Deposits",
-  "Gauges": "Gauges"
+  "Gauges": "Gauges",
+  "Delegate": "Delegate",
+  "Options": "Options",
+  "Active Votes": "Active Votes"
 }

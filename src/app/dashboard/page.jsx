@@ -149,21 +149,21 @@ export default function HoldingsPage() {
                 <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
                 <TextHeading className='text-2xl'>{formatAmount(theAsset?.balance || 0)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t(`${styles.tokenName} Holdings`)}</Paragraph>
+              <Paragraph className='text-sm'>{`${styles.tokenName} Holdings`}</Paragraph>
             </Box>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
                 <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
                 <TextHeading className='text-2xl'>{formatAmount(veTHEholdings)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t(`ve${styles.tokenName} Holdings`)}</Paragraph>
+              <Paragraph className='text-sm'>{`ve${styles.tokenName} Holdings`}</Paragraph>
             </Box>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
                 <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
                 <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t(`${styles.tokenName} Farmed`)}</Paragraph>
+              <Paragraph className='text-sm'>{`${styles.tokenName} Farmed`}</Paragraph>
 
               {networkId === ChainId.BSC && farmedPools.length > 0 && (
                 <div

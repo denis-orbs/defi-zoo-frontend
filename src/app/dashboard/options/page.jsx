@@ -25,21 +25,21 @@ export default function OptionsPage() {
               <p className='hidden text-xl font-medium lg:block'>
                 {options.otokenName} is the Emissions Options Token for the {project.projectTitle} Ecosystem
               </p>
-              <p>
+              <p className='md:text-md text-xs'>
                 - Redeem for {project.tokenName}: Exchange {options.otokenName} for {options.tokenName} at a discounted
                 rate.
               </p>
-              <p>
+              <p className='md:text-md text-xs'>
                 - Redeem for {project.veName}: Exchange {options.otokenName} for {project.veName} with 1:1 rate.
               </p>
-              <p>
+              <p className='md:text-md text-xs'>
                 - Redeem {options.btokenName} (bribe {project.veName}) for {project.veName}
               </p>
             </div>
           </div>
           <div className='flex flex-col space-y-2'>
             <TertiaryButton
-              className='min-w-fit'
+              className='md:text-md min-w-fit text-xs'
               onClick={() => {
                 window.open('https://element.market/collections/thenian', '_blank')
               }}
@@ -47,7 +47,7 @@ export default function OptionsPage() {
               Earn {options.otokenName}
             </TertiaryButton>
             <SecondaryButton
-              className='min-w-fit'
+              className='md:text-md min-w-fit text-xs'
               disabled={pending || !account}
               onClick={() => {
                 onHarvest()

@@ -87,7 +87,7 @@ export default function VeTokenPage() {
     [fromAsset, setFromAmount],
   )
   return (
-    <div className='mx-auto flex w-[600px] flex-col space-y-4'>
+    <div className='mx-auto flex max-w-[600px] flex-col space-y-4'>
       <div className='my-3 flex flex-col items-end gap-2'>
         <Tabs data={percents} />
         <div className='relative flex w-full flex-col gap-2'>

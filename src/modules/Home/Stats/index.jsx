@@ -89,7 +89,7 @@ function Stats() {
   return (
     <>
       <div className='relative z-40 mx-auto max-w-[1152px] px-10 pt-[150px] xl:px-0 xl:pt-[422px]'>
-        <Heading heading={t(`${styles.projectTitle.toUpperCase()} in Numbers`)} wrapperStyles='items-center' />
+        <Heading heading={`${styles.projectTitle.toUpperCase()} in Numbers`} wrapperStyles='items-center' />
         <div className='flex items-center justify-center'>
           <div className='flex flex-col justify-center space-y-10 pb-20 pt-12 sm:flex-row sm:items-center sm:justify-between sm:space-x-[20px] sm:space-y-0 sm:py-14 md:space-x-[136px]'>
             {statsData.map((item, idx) => (
