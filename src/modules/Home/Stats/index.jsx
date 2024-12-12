@@ -11,10 +11,9 @@ import { fetchRevenue } from '@/lib/api'
 import { fusionClient, v1Client } from '@/lib/graphql'
 import { formatAmount } from '@/lib/utils'
 
+import { StatsStars } from './StatsStars'
 // import { Features } from './Features'
-import { Heading } from '../Common/Heading'
 import HomeImage from '../Common/HomeImage'
-import styles from '../../../../tailwind.config'
 
 const FUSION_STATS = gql`
   query globalData {
@@ -88,10 +87,11 @@ function Stats() {
   )
   return (
     <>
-      <div className='relative z-40 mx-auto max-w-[1152px] px-10 pt-[150px] xl:px-0 xl:pt-[422px]'>
-        <Heading heading={`${styles.projectTitle.toUpperCase()} in Numbers`} wrapperStyles='items-center' />
+      <div className='relative z-40 mx-auto max-w-[1152px] px-10 xl:px-0'>
+        <StatsStars className='absolute inset-0 left-1/2 top-0 h-[179px] -translate-x-[46%] md:-top-4 md:h-[279px] md:-translate-x-1/2' />
+
         <div className='flex items-center justify-center'>
-          <div className='flex flex-col justify-center space-y-10 pb-20 pt-12 sm:flex-row sm:items-center sm:justify-between sm:space-x-[20px] sm:space-y-0 sm:py-14 md:space-x-[136px]'>
+          <div className='flex flex-col justify-center space-y-10 pb-20 pt-12 sm:flex-row sm:items-center sm:justify-between sm:space-x-[20px] sm:space-y-0 sm:py-8 md:space-x-[136px]'>
             {statsData.map((item, idx) => (
               <div key={idx} className='flex items-start space-x-5'>
                 <div className='relative flex h-12 w-12 flex-col items-center justify-center rounded-xl border border-white border-opacity-10 bg-white bg-opacity-[0.04] p-1.5 lg:h-14 lg:w-14 lg:p-2'>
