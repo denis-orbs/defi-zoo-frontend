@@ -41,6 +41,18 @@ export const chainConfig = {
             900: '#753b05',
             950: '#522801',
           },
+          secondary: {
+            200: '#f0bfb4',
+            400: '#e08875',
+            600: '#bf482e',
+            800: '#8a1d06',
+          },
+          tertiary: {
+            200: '#e0bc92',
+            400: '#f0b36e',
+            600: '#df932f',
+            800: '#8a5a06',
+          },
           neutral: {
             50: '#f4f3f2',
             100: '#edecea',
