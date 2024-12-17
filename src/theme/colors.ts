@@ -110,6 +110,7 @@ export const lynexColors: ThemeColors = {
 
 // 1. Deep Ocean Theme
 export const oceanTheme: ThemeColors = {
+  ...sharedColors,
   primary: {
     100: '#E6F0FF',
     200: '#B3D1FF',
@@ -147,10 +148,6 @@ export const oceanTheme: ThemeColors = {
     900: '#1F2933',
     950: '#151D24',
   },
-  success: sharedColors.success,
-  warn: sharedColors.warn,
-  error: sharedColors.error,
-  social: sharedColors.social,
   rose: '#FFE4E6',
   focus: '#3B82F6',
   gradient: {
@@ -174,6 +171,7 @@ export const oceanTheme: ThemeColors = {
 
 // 2. Forest Emerald Theme
 export const forestTheme: ThemeColors = {
+  ...sharedColors,
   primary: {
     100: '#E6F5EC',
     200: '#C3E6D1',
@@ -211,10 +209,6 @@ export const forestTheme: ThemeColors = {
     900: '#152E15',
     950: '#0A170A',
   },
-  success: sharedColors.success,
-  warn: sharedColors.warn,
-  error: sharedColors.error,
-  social: sharedColors.social,
   rose: '#FFE4E6',
   focus: '#58B980',
   gradient: {
@@ -238,6 +232,7 @@ export const forestTheme: ThemeColors = {
 
 // 3. Royal Purple Theme
 export const royalTheme: ThemeColors = {
+  ...sharedColors,
   primary: {
     100: '#F3E8FF',
     200: '#E4D0FF',
@@ -275,10 +270,6 @@ export const royalTheme: ThemeColors = {
     900: '#2B235D',
     950: '#161133',
   },
-  success: sharedColors.success,
-  warn: sharedColors.warn,
-  error: sharedColors.error,
-  social: sharedColors.social,
   rose: '#FFE6F7',
   focus: '#A875FF',
   gradient: {
@@ -302,6 +293,7 @@ export const royalTheme: ThemeColors = {
 
 // 4. Crimson Theme
 export const crimsonTheme: ThemeColors = {
+  ...sharedColors,
   primary: {
     100: '#FFE8E8',
     200: '#FFD1D1',
@@ -339,10 +331,6 @@ export const crimsonTheme: ThemeColors = {
     900: '#5D2B2B',
     950: '#331616',
   },
-  success: sharedColors.success,
-  warn: sharedColors.warn,
-  error: sharedColors.error,
-  social: sharedColors.social,
   rose: '#FFE6E6',
   focus: '#FF7A7A',
   gradient: {
@@ -366,6 +354,7 @@ export const crimsonTheme: ThemeColors = {
 
 // 5. Golden Sunset Theme
 export const sunsetTheme: ThemeColors = {
+  ...sharedColors,
   primary: {
     100: '#FFF3E0',
     200: '#FFE0B2',
@@ -403,10 +392,6 @@ export const sunsetTheme: ThemeColors = {
     900: '#5D4A22',
     950: '#332813',
   },
-  success: sharedColors.success,
-  warn: sharedColors.warn,
-  error: sharedColors.error,
-  social: sharedColors.social,
   rose: '#FFF0E6',
   focus: '#FFA726',
   gradient: {
