@@ -4,11 +4,12 @@ import { ChainId } from 'thena-sdk-core'
 import { useAccount, useSwitchChain } from 'wagmi'
 
 import { LOCALES } from '@/constant'
+import { RootState } from '@/state'
 
 import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 export const useWalletModal = () => {
-  const { isWalletOpen } = useSelector(state => state.settings)
+  const { isWalletOpen } = useSelector((state: RootState) => state.settings)
   const dispatch = useDispatch()
 
   const closeWalletModal = useCallback(() => {
@@ -23,7 +24,7 @@ export const useWalletModal = () => {
 }
 
 export const useSettings = () => {
-  const { slippage, deadline } = useSelector(state => state.settings)
+  const { slippage, deadline } = useSelector((state: RootState) => state.settings)
   const dispatch = useDispatch()
 
   const _updateSlippage = useCallback(
@@ -44,7 +45,7 @@ export const useSettings = () => {
 }
 
 export const useChainSettings = () => {
-  const { networkId } = useSelector(state => state.settings)
+  const { networkId } = useSelector((state: RootState) => state.settings)
   const dispatch = useDispatch()
   const { address, chainId } = useAccount()
   const { switchChain } = useSwitchChain()
@@ -65,7 +66,7 @@ export const useChainSettings = () => {
 export const useLocaleSettings = () => {
   const dispatch = useDispatch()
 
-  const { locale } = useSelector(state => state.settings)
+  const { locale } = useSelector((state: RootState) => state.settings)
 
   useEffect(() => {
     const lcLocale = localStorage.getItem('thena-locale') || LOCALES.en

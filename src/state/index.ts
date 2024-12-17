@@ -8,13 +8,13 @@ import settingsReducer from './settings/reducer'
 import transactionsReducer from './transactions/reducer'
 
 const createNoopStorage = () => ({
-  getItem(_key) {
+  getItem(_key: string) {
     return Promise.resolve(null)
   },
-  setItem(_key, value) {
+  setItem(_key: string, value: any) {
     return Promise.resolve(value)
   },
-  removeItem(_key) {
+  removeItem(_key: string) {
     return Promise.resolve()
   },
 })
@@ -40,8 +40,7 @@ const persistedReducer = persistReducer(
   }),
 )
 
-// eslint-disable-next-line import/no-mutable-exports
-let store
+export type RootState = ReturnType<typeof persistedReducer>
 
 export function makeStore() {
   return configureStore({
@@ -56,6 +55,9 @@ export function makeStore() {
     devTools: process.env.NODE_ENV === 'development',
   })
 }
+
+// eslint-disable-next-line import/no-mutable-exports
+let store: ReturnType<typeof makeStore> | undefined
 
 export const initializeStore = () => {
   let _store = store ?? makeStore()

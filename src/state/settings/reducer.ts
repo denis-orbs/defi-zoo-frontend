@@ -6,7 +6,15 @@ import { LOCALES } from '@/constant'
 
 import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
 
-export const initialState = {
+interface SettingsState {
+  networkId: ChainId
+  isWalletOpen: boolean
+  slippage: number
+  deadline: number
+  locale: (typeof LOCALES)[keyof typeof LOCALES]
+}
+
+export const initialState: SettingsState = {
   networkId: ChainId.BSC,
   isWalletOpen: false,
   slippage: 0.5,

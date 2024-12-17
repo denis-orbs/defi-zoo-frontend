@@ -3,7 +3,19 @@ import React from 'react'
 
 import { cn } from '@/lib/utils'
 
-function SelectionItem({ className, item, isFull, isSmall }) {
+interface SelectionItemProps {
+  className?: string
+  item: {
+    label: string | number
+    active?: boolean
+    disabled?: boolean
+    onClickHandler: () => void
+  }
+  isFull?: boolean
+  isSmall?: boolean
+}
+
+function SelectionItem({ className = '', item, isFull = false, isSmall = false }: SelectionItemProps) {
   const t = useTranslations()
 
   return (
@@ -28,7 +40,19 @@ function SelectionItem({ className, item, isFull, isSmall }) {
   )
 }
 
-function Selection({ className, data, isFull = false, isSmall = false }) {
+interface SelectionProps {
+  className?: string
+  data: Array<{
+    label: string | number
+    active?: boolean
+    disabled?: boolean
+    onClickHandler: () => void
+  }>
+  isFull?: boolean
+  isSmall?: boolean
+}
+
+function Selection({ className = '', data, isFull = false, isSmall = false }: SelectionProps) {
   return (
     <div className={cn('inline-flex items-center justify-center gap-0.5 rounded-lg bg-neutral-800 p-1', className)}>
       {data.map((item, idx) => (

@@ -9,10 +9,25 @@ import {
   completeTransaction,
   openRetryTransactionModal,
   openTransaction,
+  Transaction,
   updateTransaction,
 } from './actions'
 
-export const initialState = {
+interface TransactionState {
+  key: string | null
+  popup: boolean
+  title: string
+  transactions: {
+    [uuid: string]: Transaction
+  }
+  final: string | null
+  link: string | null
+  retryModalIsOpen: boolean
+  retryParams: any | null
+  retryResolver: ((_value: unknown) => void) | null
+}
+
+export const initialState: TransactionState = {
   key: null,
   popup: false,
   title: '',

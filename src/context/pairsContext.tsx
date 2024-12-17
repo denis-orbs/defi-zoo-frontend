@@ -24,24 +24,16 @@ const initialState = {
 
 const PairsContext = createContext(initialState)
 
-function PairsContextProvider({ children }) {
+function PairsContextProvider({ children }: { children: React.ReactNode }) {
   const { networkId } = useChainSettings()
-  const { data: bscPairs, isLoading: bscLoading } = useSWR(
-    networkId === ChainId.BSC ? 'bsc pairs api' : null,
-    { fetcher: fetchBscPairs },
-    {
-      refreshInterval: 60000,
-    },
-  )
-  const { data: opPairs, isLoading: opLoading } = useSWR(
-    networkId === ChainId.OPBNB ? 'opbnb pairs api' : null,
-    {
-      fetcher: fetchOpPairs,
-    },
-    {
-      refreshInterval: 60000,
-    },
-  )
+  const { data: bscPairs, isLoading: bscLoading } = useSWR(networkId === ChainId.BSC ? 'bsc pairs api' : null, {
+    fetcher: fetchBscPairs,
+    refreshInterval: 60000,
+  })
+  const { data: opPairs, isLoading: opLoading } = useSWR(networkId === ChainId.OPBNB ? 'opbnb pairs api' : null, {
+    fetcher: fetchOpPairs,
+    refreshInterval: 60000,
+  })
 
   const pairs = useMemo(
     () => ({
