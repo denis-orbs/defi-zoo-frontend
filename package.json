@@ -94,6 +94,7 @@
     "prettier-airbnb-config": "^1.0.0",
     "prettier-plugin-tailwindcss": "^0.5.9",
     "tailwindcss": "^3.3.6",
+    "tw-colors": "^3.3.2",
     "typescript": "5.0.4"
   },
   "engines": {

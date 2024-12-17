@@ -9,6 +9,7 @@ import { ToastContainer, Zoom } from 'react-toastify'
 import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
 
+import { ThemeProvider } from '@/components/ThemeProvider'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
 import { DibsRewarderContextProvider } from '@/context/dibsRewarderContext'
@@ -143,26 +144,28 @@ export function Providers({ children }) {
       <ParticleProvider>
         <Provider store={store}>
           <IntlProvider>
-            <SWRConfig
-              value={{
-                refreshInterval: 30000,
-                refreshWhenHidden: false,
-                refreshWhenOffline: false,
-                use: [swrGCMiddleware],
-              }}
-            >
-              <ToastContainer
-                className='notify-class'
-                position='bottom-left'
-                theme='dark'
-                closeOnClick={false}
-                transition={Zoom}
-                autoClose={5000}
-                hideProgressBar
-                closeButton={false}
-              />
-              <ContextProviders>{children}</ContextProviders>
-            </SWRConfig>
+            <ThemeProvider>
+              <SWRConfig
+                value={{
+                  refreshInterval: 30000,
+                  refreshWhenHidden: false,
+                  refreshWhenOffline: false,
+                  use: [swrGCMiddleware],
+                }}
+              >
+                <ToastContainer
+                  className='notify-class'
+                  position='bottom-left'
+                  theme='dark'
+                  closeOnClick={false}
+                  transition={Zoom}
+                  autoClose={5000}
+                  hideProgressBar
+                  closeButton={false}
+                />
+                <ContextProviders>{children}</ContextProviders>
+              </SWRConfig>
+            </ThemeProvider>
           </IntlProvider>
         </Provider>
       </ParticleProvider>
