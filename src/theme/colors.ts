@@ -428,11 +428,13 @@ export const sunsetTheme: ThemeColors = {
   },
 }
 
-export const themes = createThemes({
+export const colorThemes = {
   lynex: lynexColors,
   ocean: oceanTheme,
   forest: forestTheme,
   royal: royalTheme,
   crimson: crimsonTheme,
   sunset: sunsetTheme,
-})
+}
+
+export const themes = createThemes(colorThemes)

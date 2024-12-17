@@ -1,20 +1,29 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
+import { colorThemes } from '@/theme/colors'
 import { projects } from '@/theme/projectConfigs'
-import { ProjectConfig, THEME_VALUES, Themes } from '@/theme/types'
+import { ProjectConfig, THEME_VALUES, ThemeColors, Themes } from '@/theme/types'
+import { getActiveTheme } from '@/theme/utils'
 
 interface ThemeContextType {
   theme: Themes
   setTheme: (_: Themes) => void
+  // Current colors should only be used when you cant update the color of an element with tailwind.
+  currentColors: ThemeColors
   currentProject: ProjectConfig
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Themes>('lynex')
+  const [theme, setThemeState] = useState<Themes>(getActiveTheme())
+
+  // Keeping here just in case we want to add storage for theme
+  const setTheme = useCallback((newTheme: Themes) => {
+    setThemeState(newTheme)
+  }, [])
 
   useEffect(() => {
     document.documentElement.classList.remove(...THEME_VALUES)
@@ -25,9 +34,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => ({
       theme,
       setTheme,
+      currentColors: colorThemes[theme],
       currentProject: projects[theme],
     }),
-    [theme],
+    [theme, setTheme],
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

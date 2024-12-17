@@ -4,7 +4,6 @@ import { ethers } from 'ethers'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import useSWR from 'swr'
-import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
@@ -18,6 +17,7 @@ import { getERC20Contract, getTcSpotContract, getWBNBContract } from '@/lib/cont
 import { errorToast } from '@/lib/notify'
 import { fromWei, isInvalidAmount, recursivelyDecodeResult, toWei } from '@/lib/utils'
 import { useTxn } from '@/state/transactions/hooks'
+import { getActiveColors } from '@/theme/utils'
 
 const EnabledDexIds = '43,47'
 const Connectors =
@@ -25,6 +25,8 @@ const Connectors =
 const quoteUrl = 'https://api.odos.xyz/sor/quote/v2'
 
 export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippage, networkId) => {
+  const activeColors = getActiveColors()
+  console.log(activeColors)
   const res = useSWR(
     fromAsset &&
       toAsset &&
@@ -63,14 +65,14 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
         compact: true,
         pathVizImageConfig: {
           linkColors: [
-            styles.theme.extend.colors.secondary['400'],
-            styles.theme.extend.colors.secondary['200'],
-            styles.theme.extend.colors.tertiary['400'],
-            styles.theme.extend.colors.tertiary['200'],
+            activeColors.secondary['400'],
+            activeColors.secondary['200'],
+            activeColors.tertiary['400'],
+            activeColors.tertiary['200'],
           ],
-          nodeColor: styles.theme.extend.colors.primary['950'],
-          nodeTextColor: styles.theme.extend.colors.neutral['200'],
-          legendTextColor: styles.theme.extend.colors.primary['100'],
+          nodeColor: activeColors.primary['950'],
+          nodeTextColor: activeColors.neutral['200'],
+          legendTextColor: activeColors.primary['100'],
           height: 300,
         },
       }

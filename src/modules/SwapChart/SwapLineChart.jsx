@@ -1,10 +1,12 @@
+'use client'
+
 import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { darken } from 'polished'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import styles from 'tailwind.config'
 
 import Skeleton from '@/components/skeleton'
+import { useTheme } from '@/context/ThemeProvider'
 import { formatAmount } from '@/lib/utils'
 
 import { PairDataTimeWindow } from './fetch'
@@ -12,7 +14,9 @@ import { PairDataTimeWindow } from './fetch'
 function SwapLineChart({ data, locale, setHoverValue, setHoverDate, timeWindow }) {
   const chartRef = useRef(null)
   const [chartCreated, setChart] = useState()
-
+  const { currentColors } = useTheme()
+  console.log('swao line chart')
+  console.log(currentColors)
   const transformedData = useMemo(() => {
     if (data) {
       return data.map(({ time, value }) => ({
@@ -29,7 +33,7 @@ function SwapLineChart({ data, locale, setHoverValue, setHoverDate, timeWindow }
     const chart = createChart(chartRef?.current, {
       layout: {
         background: { color: 'transparent' },
-        textColor: styles.theme.extend.colors.neutral['500'],
+        textColor: currentColors.neutral['500'],
       },
       autoSize: true,
       handleScale: false,
@@ -67,7 +71,7 @@ function SwapLineChart({ data, locale, setHoverValue, setHoverDate, timeWindow }
           labelVisible: false,
           style: 3,
           width: 1,
-          color: styles.theme.extend.colors.neutral['500'],
+          color: currentColors.neutral['500'],
         },
       },
     })
@@ -80,9 +84,9 @@ function SwapLineChart({ data, locale, setHoverValue, setHoverDate, timeWindow }
 
     const newSeries = chart.addAreaSeries({
       lineWidth: 2,
-      lineColor: styles.theme.extend.colors.primary['500'],
-      topColor: darken(0.01, styles.theme.extend.colors.primary['500']),
-      bottomColor: styles.theme.extend.colors.primary['500'],
+      lineColor: currentColors.primary['500'],
+      topColor: darken(0.01, currentColors.primary['500']),
+      bottomColor: currentColors.primary['500'],
       priceFormat: {
         type: 'price',
         precision: 4,
@@ -119,7 +123,7 @@ function SwapLineChart({ data, locale, setHoverValue, setHoverDate, timeWindow }
     return () => {
       chart.remove()
     }
-  }, [transformedData, setHoverValue, setHoverDate, timeWindow, locale])
+  }, [transformedData, setHoverValue, setHoverDate, timeWindow, locale, currentColors])
 
   const handleMouseLeave = useCallback(() => {
     if (setHoverValue) setHoverValue(undefined)
