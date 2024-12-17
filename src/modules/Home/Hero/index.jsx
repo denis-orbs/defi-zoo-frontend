@@ -3,10 +3,9 @@
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import project from 'project.config'
-import React from 'react'
 
 import { TrailingButton } from '@/components/buttons/Button'
+import { useTheme } from '@/context/ThemeProvider'
 
 // import { MainHero } from './MainHero'
 import HomeImage from '../Common/HomeImage'
@@ -14,6 +13,7 @@ import HomeImage from '../Common/HomeImage'
 function Hero() {
   const { push } = useRouter()
   const t = useTranslations()
+  const { currentProject } = useTheme()
 
   return (
     <>
@@ -35,10 +35,10 @@ function Hero() {
       <div className='flex w-full flex-col-reverse px-8 py-0 pt-[96px] lg:mx-auto lg:max-w-[968px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1440px]'>
         <div>
           <h1 className='font-aeronik z-30 mb-[24px] text-left text-4xl font-bold lg:text-6xl'>
-            {project.homeHeroTitle}
+            {currentProject.content.homeHeroTitle}
           </h1>
           <p className='color-neutral-200 heading-[30px] text-left font-archia text-[16px] md:text-[18px] '>
-            {project.homeHeroText}
+            {currentProject.content.homeHeroText}
           </p>
           <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>
             {t('Trade Now')}

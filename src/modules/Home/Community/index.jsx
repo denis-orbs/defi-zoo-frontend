@@ -2,14 +2,15 @@
 
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import project from 'project.config'
 
 import { TrailingButton } from '@/components/buttons/Button'
+import { useTheme } from '@/context/ThemeProvider'
 
 import { CommunityStars } from './CommunityStars'
 
 function Community() {
   const t = useTranslations()
+  const { currentProject } = useTheme()
 
   return (
     <div className='relative mx-auto flex max-h-[1152px] flex-col items-center justify-center overflow-hidden px-10 py-[80px] md:py-[138px]'>
@@ -18,8 +19,8 @@ function Community() {
         width={220}
         height={80}
         className='mb-6 h-10 w-[220px] cursor-pointer'
-        src={project.logoUri}
-        alt={`${project.projectTitle} logo`}
+        src={currentProject.logoUri}
+        alt={`${currentProject.title} logo`}
       />
       <div className='flex flex-col items-center justify-center'>
         <div className='text-center font-archia text-[32px] font-semibold leading-[40px] tracking-[-0.96px] lg:text-5xl lg:leading-[56px] lg:tracking-[-1.44px]'>

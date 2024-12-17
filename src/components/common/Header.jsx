@@ -7,7 +7,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import project from 'project.config'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { ChainId } from 'thena-sdk-core'
@@ -17,6 +16,7 @@ import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { LOCALES, ThenaAuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
+import { useTheme } from '@/context/ThemeProvider'
 import { useTHEStory } from '@/context/THEStoryContext'
 import usePrices from '@/hooks/usePrices'
 import { useSignWallet } from '@/hooks/useSignWallet'
@@ -251,11 +251,82 @@ function LanguageSelect() {
   )
 }
 
+function ThemeSelect() {
+  const [open, setOpen] = useState(false)
+  const wrapperRef = useRef(null)
+  const { theme, setTheme } = useTheme()
+
+  const themeOptions = [
+    { label: 'Lynex', value: 'lynex' },
+    { label: 'Ocean', value: 'ocean' },
+    { label: 'Forest', value: 'forest' },
+    { label: 'Royal', value: 'royal' },
+    { label: 'Crimson', value: 'crimson' },
+    { label: 'Sunset', value: 'sunset' },
+  ]
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [wrapperRef])
+
+  const handleThemeChange = themeValue => {
+    setTheme(themeValue)
+    setOpen(false)
+  }
+
+  return (
+    <div className={cn('relative')} ref={wrapperRef}>
+      <div
+        className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4'
+        onClick={() => setOpen(!open)}
+      >
+        <TextHeading className='text-nowrap'>{themeOptions.find(t => t.value === theme)?.label}</TextHeading>
+        <ChevronDownIcon
+          className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
+        />
+      </div>
+      <div
+        className={cn(
+          'visible absolute right-0 z-10 mt-2 flex-col items-start justify-start gap-1',
+          'rounded-xl border border-neutral-600 bg-neutral-800 p-2 opacity-100 shadow',
+          'transition-all duration-150 ease-out',
+          !open && 'invisible opacity-0',
+        )}
+      >
+        {themeOptions.map((themeOption, idx) => (
+          <div
+            className={cn(
+              'inline-flex w-full cursor-pointer flex-col items-start justify-center gap-1',
+              'rounded-md p-3 text-neutral-300 transition-all duration-150 ease-out hover:bg-neutral-700 hover:text-neutral-50',
+            )}
+            key={`theme-${idx}`}
+            onClick={() => handleThemeChange(themeOption.value)}
+          >
+            <div className='flex items-center gap-2'>
+              <TextHeading className='text-nowrap'>{themeOption.label}</TextHeading>
+              {theme === themeOption.value && <div className='h-2 w-2 rounded-full bg-primary-600' />}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
   const [toggleSearch, setToggleSearch] = useState(false)
+  const { currentProject } = useTheme()
 
   const router = useRouter()
   const { push } = router
@@ -584,8 +655,8 @@ function Header() {
               width={106}
               height={60}
               className='h-6 w-[106px] cursor-pointer'
-              src={project.logoUri}
-              alt={`${project.projectTitle} logo`}
+              src={currentProject.branding.logoUri}
+              alt={`${currentProject.title} logo`}
               onClick={() => onLogoClick()}
             />
             <div className='relative hidden items-center justify-center gap-1 lg:inline-flex'>
@@ -602,9 +673,7 @@ function Header() {
                   >
                     <div
                       className={cn(
-                        item.isHighlight
-                          ? 'animated-border-box after:bg-[rgba(18,9,22,1)] hover:after:bg-neutral-800 '
-                          : '',
+                        item.isHighlight ? 'animated-border-box after:bg-neutral-900 hover:after:bg-primary-600 ' : '',
                         item.active && 'after:bg-neutral-800',
                         item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
                         openMenu === item.label && 'after:bg-neutral-800',
@@ -674,7 +743,11 @@ function Header() {
           </div>
           <div className='inline-flex items-center gap-2'>
             <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage src={project.tokenLogo} alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
+              <CircleImage
+                src={currentProject.branding.tokenLogo}
+                alt={`${currentProject.title} token logo`}
+                className='h-4 w-4 lg:h-5 lg:w-5'
+              />
               {prices.THE > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>${formatAmount(prices.THE)}</Paragraph>
               ) : (
@@ -682,6 +755,7 @@ function Header() {
               )}
             </div>
             <ChainSelect t={t} />
+            <ThemeSelect />
             <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
             <Notification />
@@ -701,8 +775,8 @@ function Header() {
                 width={106}
                 height={60}
                 className='h-6 w-[106px] cursor-pointer'
-                src={project.logoUri}
-                alt={project.projectTitle}
+                src={currentProject.branding.logoUri}
+                alt={currentProject.title}
               />
             )
           }

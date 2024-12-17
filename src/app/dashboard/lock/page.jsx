@@ -2,7 +2,6 @@
 
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
-import project from 'project.config'
 import React, { useMemo, useState } from 'react'
 
 import { Info } from '@/components/alert'
@@ -13,6 +12,7 @@ import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import Contracts from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
+import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useWithdrawLock } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
@@ -76,6 +76,8 @@ export default function LockPage() {
   const theAsset = useMemo(() => assets.find(asset => asset.address === Contracts.THE[networkId]), [assets, networkId])
   const selected = useMemo(() => veTHEs.find(veTHE => veTHE.id === selectedId), [veTHEs, selectedId])
   const { onWithdrawLock, pending } = useWithdrawLock()
+  const { currentProject } = useTheme()
+
   const t = useTranslations()
 
   const sortedData = useMemo(
@@ -183,9 +185,9 @@ export default function LockPage() {
           <Info className='justify-between bg-primary-900/20 lg:p-6'>
             <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <p>
-              Lock {project.tokenName} into {project.veName} to earn and govern. Vote with {project.veName} to earn
-              voting incentives and trading fees. {project.veName} can be transferred, merged and split. You can hold
-              multiple positions.
+              Lock {currentProject.branding.tokenName} into {currentProject.veName} to earn and govern. Vote with
+              {currentProject.veName} to earn voting incentives and trading fees. {currentProject.veName} can be
+              transferred, merged and split. You can hold multiple positions.
             </p>
             <TertiaryButton
               className='min-w-fit'
@@ -217,10 +219,10 @@ export default function LockPage() {
                 <InfoCircleWhite className='h-4 w-4' />
               </Highlight>
               <div className='flex flex-col items-center gap-3'>
-                <h2>No {project.veName} found</h2>
+                <h2>No {currentProject.veToken.name} found</h2>
                 <Paragraph className='mt-3 text-center'>{t('You have no voting power')}</Paragraph>
               </div>
-              <PrimaryButton onClick={openModal}>Get {project.veName}</PrimaryButton>
+              <PrimaryButton onClick={openModal}>Get {currentProject.veToken.name}</PrimaryButton>
             </div>
           )}
         </div>

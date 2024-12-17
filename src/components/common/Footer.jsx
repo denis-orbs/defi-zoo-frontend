@@ -6,9 +6,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import project, { socials } from 'project.config'
 import React from 'react'
 
+import { useTheme } from '@/context/ThemeProvider'
 import { cn } from '@/lib/utils'
 
 import NextImage from '../image/NextImage'
@@ -43,24 +43,6 @@ function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
   )
 }
 
-const footerSocialLinks = [
-  {
-    svg: '/images/footer/x.svg',
-    url: socials.twitter,
-  },
-  {
-    svg: '/images/footer/vector.svg',
-    url: socials.medium,
-  },
-  {
-    svg: '/images/footer/discord.svg',
-    url: socials.discord,
-  },
-  {
-    svg: '/images/footer/telegram.svg',
-    url: socials.telegram,
-  },
-]
 const footerLinks = [[], []]
 // const footerLinks = [
 //   [
@@ -95,6 +77,26 @@ const footerLinks = [[], []]
 function Footer({ isHomePage = false }) {
   const { push } = useRouter()
   const t = useTranslations()
+  const { currentProject } = useTheme()
+
+  const footerSocialLinks = [
+    {
+      svg: '/images/footer/x.svg',
+      url: currentProject.socials.twitter,
+    },
+    {
+      svg: '/images/footer/vector.svg',
+      url: currentProject.socials.medium,
+    },
+    {
+      svg: '/images/footer/discord.svg',
+      url: currentProject.socials.discord,
+    },
+    {
+      svg: '/images/footer/telegram.svg',
+      url: currentProject.socials.telegram,
+    },
+  ]
 
   const onLogoClick = () => {
     push('/')
@@ -123,13 +125,13 @@ function Footer({ isHomePage = false }) {
                   width={106}
                   height={60}
                   className='h-6 w-[106px] cursor-pointer'
-                  src={project.logoUri}
-                  alt={`${project.projectTitle} logo`}
+                  src={currentProject.branding.logoUri}
+                  alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-sm leading-4 text-white/60'>{project.homeHeroText}</p>
+                <p className='mt-4 text-sm leading-4 text-white/60'>{currentProject.content.homeHeroText}</p>
                 <div className='mt-10 text-sm hover:underline'>
-                  <Link href={socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
+                  <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
                     Legal Disclaimer
                   </Link>
                 </div>
@@ -181,25 +183,25 @@ function Footer({ isHomePage = false }) {
       </div>
       <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-white/[0.04] bg-[rgba(41,25,47,0.20)] px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
         <AnimatedIcon
-          externalLink={socials.twitter}
+          externalLink={currentProject.socials.twitter}
           hoverData='X'
           icon='/images/footer/xmb.svg'
           iconColored='/images/footer/xcolored.svg'
         />
         <AnimatedIcon
-          externalLink={socials.discord}
+          externalLink={currentProject.socials.discord}
           hoverData='Discord'
           icon='/images/footer/discordmb.svg'
           iconColored='/images/footer/discordcolored.svg'
         />
         <AnimatedIcon
-          externalLink={socials.medium}
+          externalLink={currentProject.socials.medium}
           hoverData='Medium'
           icon='/images/footer/vectormb.svg'
           iconColored='/images/footer/vectorcolored.svg'
         />
         <AnimatedIcon
-          externalLink={socials.telegram}
+          externalLink={currentProject.socials.telegram}
           hoverData='Telegram'
           icon='/images/footer/telegrammb.svg'
           iconColored='/images/footer/telegramcolored.svg'
