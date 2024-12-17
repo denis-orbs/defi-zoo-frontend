@@ -10,7 +10,25 @@ import { TextIconButton } from '../buttons/IconButton'
 import Highlight from '../highlight'
 import { Paragraph, TextHeading } from '../typography'
 
-export function SuccessMessage({ closeToast, title, desc, hash = null, chainId, icon = null, translate = true }) {
+interface SuccessMessageProps {
+  closeToast?: () => void
+  title: string
+  desc?: string
+  hash?: string | null
+  chainId: ChainId
+  icon?: React.ReactNode | null
+  translate?: boolean
+}
+
+export function SuccessMessage({
+  closeToast,
+  title,
+  desc,
+  hash = null,
+  chainId,
+  icon = null,
+  translate = true,
+}: SuccessMessageProps) {
   const t = useTranslations()
 
   return (
@@ -42,7 +60,15 @@ export function SuccessMessage({ closeToast, title, desc, hash = null, chainId, 
   )
 }
 
-export function ErrorMessage({ closeToast, title, desc, icon = null, translate = true }) {
+interface ErrorMessageProps {
+  closeToast?: () => void
+  title: string
+  desc: string
+  icon?: React.ReactNode | null
+  translate?: boolean
+}
+
+export function ErrorMessage({ closeToast, title, desc, icon = null, translate = true }: ErrorMessageProps) {
   const t = useTranslations()
 
   return (
@@ -61,7 +87,13 @@ export function ErrorMessage({ closeToast, title, desc, icon = null, translate =
   )
 }
 
-export function WarnMessage({ closeToast, desc, params = undefined }) {
+interface WarnMessageProps {
+  closeToast?: () => void
+  desc: string
+  params?: Record<string, any>
+}
+
+export function WarnMessage({ closeToast, desc, params }: WarnMessageProps) {
   const t = useTranslations()
 
   return (

@@ -3,7 +3,14 @@ import { Tooltip } from 'react-tooltip'
 
 import { cn } from '@/lib/utils'
 
-function CustomTooltip({ children, className, id, place = 'top' }) {
+interface CustomTooltipProps {
+  children: React.ReactNode
+  className?: string
+  id: string
+  place?: 'top' | 'bottom' | 'left' | 'right'
+}
+
+function CustomTooltip({ children, className = '', id, place = 'top' }: CustomTooltipProps) {
   return (
     <Tooltip
       id={id}

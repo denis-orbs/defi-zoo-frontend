@@ -8,17 +8,24 @@ import {
   writeContract,
 } from '@wagmi/core'
 import { ChainId } from 'thena-sdk-core/dist'
+import { ContractFunctionParameters, SignTypedDataParameters } from 'viem'
 
+import { EvmAddress, HexData, TxHash } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
-export const callMulti = async contracts => {
+export const callMulti = async (contracts: ContractFunctionParameters[]) => {
   const res = await multicall(wagmiConfig, {
     contracts,
   })
   return res.map(ele => (ele.status === 'success' ? ele.result : null))
 }
 
-export const readCall = async (contract, functionName, args = [], chainId = ChainId.BSC) =>
+export const readCall = async (
+  contract: ContractFunctionParameters,
+  functionName: string,
+  args = [],
+  chainId = ChainId.BSC,
+) =>
   await readContract(wagmiConfig, {
     ...contract,
     functionName,
@@ -26,7 +33,13 @@ export const readCall = async (contract, functionName, args = [], chainId = Chai
     chainId,
   })
 
-export const writeCall = async (contract, functionName, args = [], value = 0n, chainId = ChainId.BSC) =>
+export const writeCall = async (
+  contract: ContractFunctionParameters,
+  functionName: string,
+  args = [],
+  value = 0n,
+  chainId = ChainId.BSC,
+) =>
   await writeContract(wagmiConfig, {
     ...contract,
     functionName,
@@ -35,7 +48,7 @@ export const writeCall = async (contract, functionName, args = [], value = 0n, c
     chainId,
   })
 
-export const sendCall = async (to, data, value = 0n, chainId = ChainId.BSC) =>
+export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId = ChainId.BSC) =>
   await sendTransaction(wagmiConfig, {
     to,
     data,
@@ -43,12 +56,17 @@ export const sendCall = async (to, data, value = 0n, chainId = ChainId.BSC) =>
     chainId,
   })
 
-export const waitCall = async hash =>
+export const waitCall = async (hash: TxHash) =>
   await waitForTransactionReceipt(wagmiConfig, {
     hash,
   })
 
-export const simulateCall = async (contract, functionName, args = [], chainId = ChainId.BSC) => {
+export const simulateCall = async (
+  contract: ContractFunctionParameters,
+  functionName: string,
+  args = [],
+  chainId = ChainId.BSC,
+) => {
   const res = await simulateContract(wagmiConfig, {
     ...contract,
     functionName,
@@ -58,4 +76,4 @@ export const simulateCall = async (contract, functionName, args = [], chainId = 
   return res.result
 }
 
-export const signCall = async data => await signTypedData(wagmiConfig, data)
+export const signCall = async (data: SignTypedDataParameters) => await signTypedData(wagmiConfig, data)

@@ -3,12 +3,31 @@
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { SortOption } from '@/components/table/SortOption'
 import { cn } from '@/lib/utils'
 import { ChevronDownIcon } from '@/svgs'
 
 import Input from '../input'
 
-function Dropdown({ className, listClassNames, data, selected, setSelected, placeHolder, isLocale = true }) {
+interface DropdownProps {
+  className?: string
+  listClassNames?: string
+  data: SortOption[]
+  selected: string
+  setSelected: (_value: SortOption) => void
+  placeHolder: string
+  isLocale?: boolean
+}
+
+function Dropdown({
+  className,
+  listClassNames,
+  data,
+  selected,
+  setSelected,
+  placeHolder,
+  isLocale = true,
+}: DropdownProps) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
   const t = useTranslations()
@@ -26,14 +45,13 @@ function Dropdown({ className, listClassNames, data, selected, setSelected, plac
   }, [wrapperRef])
 
   return (
-    <div className={cn('relative', className)} ref={wrapperRef}>
+    <div className={cn('relative', className)} ref={wrapperRef} onClick={() => setOpen(!open)}>
       <Input
         classNames={{
           input: cn('cursor-pointer caret-transparent', className),
         }}
         type='text'
         val={selected && isLocale ? t(selected) : selected}
-        onClick={() => setOpen(!open)}
         placeholder={placeHolder}
         TrailingIcon={
           <ChevronDownIcon
