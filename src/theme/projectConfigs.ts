@@ -56,9 +56,11 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000004',
     },
     branding: {
-      tokenLogo: '/images/ocean-logo.png',
+      tokenLogo:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x967da4048cD07aB37855c090aAF366e4ce1b9F48/logo.png',
       appUrl: 'https://ocean.example.com',
-      logoUri: '/images/ocean-brand.svg',
+      logoUri:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x967da4048cD07aB37855c090aAF366e4ce1b9F48/logo.png',
     },
     content: {
       homeHeroTitle: 'Decentralized Data Economy',
@@ -91,9 +93,11 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000008',
     },
     branding: {
-      tokenLogo: '/images/forest-logo.png',
+      tokenLogo:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8/logo.png',
       appUrl: 'https://forest.example.com',
-      logoUri: '/images/forest-brand.svg',
+      logoUri:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8/logo.png',
     },
     content: {
       homeHeroTitle: 'Sustainable DeFi Trading',
@@ -126,9 +130,11 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000012',
     },
     branding: {
-      tokenLogo: '/images/royal-logo.png',
+      tokenLogo:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9/logo.png',
       appUrl: 'https://royal.example.com',
-      logoUri: '/images/royal-brand.svg',
+      logoUri:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9/logo.png',
     },
     content: {
       homeHeroTitle: 'Premium Trading Experience',
@@ -161,9 +167,11 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000016',
     },
     branding: {
-      tokenLogo: '/images/crimson-logo.png',
+      tokenLogo:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xD533a949740bb3306d119CC777fa900bA034cd52/logo.png',
       appUrl: 'https://crimson.example.com',
-      logoUri: '/images/crimson-brand.svg',
+      logoUri:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xD533a949740bb3306d119CC777fa900bA034cd52/logo.png',
     },
     content: {
       homeHeroTitle: 'Bold Trading Solutions',
@@ -196,9 +204,11 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000020',
     },
     branding: {
-      tokenLogo: '/images/sunset-logo.png',
+      tokenLogo:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x6B3595068778DD592e39A122f4f5a5cF09C90fE2/logo.png',
       appUrl: 'https://sunset.example.com',
-      logoUri: '/images/sunset-brand.svg',
+      logoUri:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x6B3595068778DD592e39A122f4f5a5cF09C90fE2/logo.png',
     },
     content: {
       homeHeroTitle: 'Trading Never Sleeps',
