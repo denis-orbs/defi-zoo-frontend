@@ -627,3 +627,161 @@ input[type='radio']:checked:after {
     transform: translate(-50%, -50%) rotate(1turn);
   }
 }
+
+/* ORBS css override */
+
+/* Token Select Override */
+.twap-token-select.css-1ygbnxy {
+  background-color: theme('colors.neutral-800') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+.twap-token-select:hover {
+  background-color: theme('colors.neutral-700') !important;
+}
+
+.twap-token-select .twap-token-not-selected {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.twap-token-select .MuiTypography-root {
+  color: theme('colors.neutral-50') !important;
+}
+
+/* Tabs Override */
+.MuiTabs-root.twap-orders-header-tabs {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-800') !important;
+}
+
+.MuiTabs-root.twap-orders-header-tabs * {
+  background-color: theme('colors.neutral-900') !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab {
+  color: theme('colors.neutral-400') !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab.Mui-selected {
+  color: theme('colors.primary-600') !important;
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.MuiTabs-indicator {
+  background-color: theme('colors.primary-600') !important;
+}
+
+.MuiTabs-scroller,
+.MuiTabs-flexContainer {
+  background-color: theme('colors.neutral-900') !important;
+}
+
+button.twap-button.css-114gf1i {
+  background-color: theme('colors.primary-600') !important;
+}
+
+/* Icon Button Override */
+.MuiButtonBase-root.MuiIconButton-root.twap-icon-btn {
+  background-color: theme('colors.neutral-800') !important;
+  color: theme('colors.neutral-50') !important;
+}
+
+.MuiButtonBase-root.MuiIconButton-root.twap-icon-btn:hover {
+  background-color: theme('colors.neutral-700') !important;
+}
+
+/* Update Tab Active State */
+.MuiTab-root.twap-orders-header-tabs-tab {
+  color: theme('colors.neutral-400') !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab.Mui-selected {
+  color: theme('colors.primary-600') !important;
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.MuiTabs-indicator {
+  background-color: theme('colors.primary-600') !important;
+}
+
+/* Tabs Container Override */
+.twap-orders-header-tabs {
+  background-color: theme('colors.neutral-900') !important;
+}
+
+.MuiTabs-root.twap-orders-header-tabs {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-800') !important;
+}
+
+.MuiTabs-root.twap-orders-header-tabs * {
+  background-color: theme('colors.neutral-900') !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab {
+  color: theme('colors.neutral-400') !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab.Mui-selected {
+  color: theme('colors.primary-600') !important;
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.MuiTabs-indicator {
+  background-color: theme('colors.primary-600') !important;
+}
+
+.MuiTabs-scroller,
+.MuiTabs-flexContainer {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-800') !important;
+}
+
+/* Add border styles */
+.MuiTabs-root.twap-orders-header-tabs {
+  border: 1px solid theme('colors.neutral-800') !important;
+  border-radius: 8px !important;
+}
+
+.MuiTabs-scroller {
+  border-radius: 8px !important;
+}
+
+/* TWAP Card Background */
+.twap-card.css-ny6ghs {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+/* TWAP Input Override */
+.twap-input.MuiBox-root {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+.twap-input input.css-q92hr5 {
+  color: theme('colors.neutral-50') !important;
+}
+
+.twap-input input.css-q92hr5::placeholder {
+  color: theme('colors.neutral-400') !important;
+}
+
+.twap-input:focus-within {
+  border-color: theme('colors.neutral-600') !important;
+}
+
+.MuiSkeleton-root.twap-loader {
+  background-color: theme('colors.neutral-700') !important;
+}
+
+/* TWAP Reset Button Override */
+.twap-limit-reset button {
+  background-color: theme('colors.neutral-800') !important;
+  color: theme('colors.neutral-50') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+.twap-limit-reset button:hover {
+  background-color: theme('colors.neutral-700') !important;
+}
