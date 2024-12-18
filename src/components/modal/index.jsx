@@ -96,7 +96,7 @@ function Modal({
       {...rest}
     >
       {showHeadModal && (
-        <div className='inline-flex w-full items-center justify-between px-4 pb-3 pt-6 lg:px-6'>
+        <div className='inline-flex w-full items-center justify-between px-4 pb-3 pt-6 lg:px-6 '>
           <div className='flex items-center'>
             {isBack && (
               <TextIconButton
