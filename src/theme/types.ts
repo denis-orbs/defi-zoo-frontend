@@ -63,9 +63,12 @@ export type ProjectConfig = {
     appUrl: string
     logoUri: string
   }
-  content: {
-    homeHeroTitle: string
-    homeHeroText: string
+  homeContent: {
+    heroTitle: string
+    heroText: string
+    heroDesktopBackground: string
+    heroMobileBackground?: string
+    heroLogo: string
   }
   socials: ProjectSocials
 }

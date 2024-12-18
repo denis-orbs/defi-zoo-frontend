@@ -1,11 +1,12 @@
 import { projects } from '@/theme/projectConfigs'
+import { getActiveTheme } from '@/theme/utils'
 
 export const getSiteConfig = () => {
-  const project = projects[process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID ?? 'lynex']
+  const project = projects[getActiveTheme()]
 
   return {
     title: project.title,
-    description: project.content.homeHeroText,
+    description: project.homeContent.heroText,
     url: project.branding.appUrl,
     // TODO: Add themes
     tcBanner:

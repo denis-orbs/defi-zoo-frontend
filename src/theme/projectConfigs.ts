@@ -24,10 +24,12 @@ export const projects: ProjectConfigs = {
       appUrl: 'https://app.lynex.fi/',
       logoUri: 'https://app.lynex.fi/images/header/logo.svg',
     },
-    content: {
-      homeHeroTitle: 'The Native Liquidity Layer Of Linea',
-      homeHeroText:
+    homeContent: {
+      heroTitle: 'The Native Liquidity Layer Of Linea',
+      heroText:
         "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
+      heroDesktopBackground: '/images/home/hero/background.png',
+      heroLogo: '/images/home/hero/hero-logo.png',
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
@@ -56,15 +58,15 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000004',
     },
     branding: {
-      tokenLogo:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x967da4048cD07aB37855c090aAF366e4ce1b9F48/logo.png',
+      tokenLogo: 'https://s2.coinmarketcap.com/static/img/coins/64x64/3911.png',
       appUrl: 'https://ocean.example.com',
-      logoUri:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x967da4048cD07aB37855c090aAF366e4ce1b9F48/logo.png',
+      logoUri: 'https://s2.coinmarketcap.com/static/img/coins/64x64/3911.png',
     },
-    content: {
-      homeHeroTitle: 'Decentralized Data Economy',
-      homeHeroText: 'Ocean Protocol unlocks the value of data. Powered by blockchain technology and ready for AI.',
+    homeContent: {
+      heroTitle: 'Decentralized Data Economy',
+      heroText: 'Ocean Protocol unlocks the value of data. Powered by blockchain technology and ready for AI.',
+      heroDesktopBackground: 'https://cdn.pixabay.com/photo/2016/11/29/04/19/ocean-1867285_1280.jpg',
+      heroLogo: 'https://s2.coinmarketcap.com/static/img/coins/200x200/3911.png',
     },
     socials: {
       twitter: 'https://x.com/oceanprotocol',
@@ -99,9 +101,11 @@ export const projects: ProjectConfigs = {
       logoUri:
         'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8/logo.png',
     },
-    content: {
-      homeHeroTitle: 'Sustainable DeFi Trading',
-      homeHeroText: 'Carbon-neutral trading platform with a focus on environmental sustainability.',
+    homeContent: {
+      heroTitle: 'Sustainable DeFi Trading',
+      heroText: 'Carbon-neutral trading platform with a focus on environmental sustainability.',
+      heroDesktopBackground: 'https://cdn.pixabay.com/photo/2015/12/01/20/28/forest-1072828_1280.jpg',
+      heroLogo: 'https://cdn.pixabay.com/photo/2015/12/01/20/28/road-1072823_1280.jpg',
     },
     socials: {
       twitter: 'https://x.com/forestdex',
@@ -130,15 +134,15 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000012',
     },
     branding: {
-      tokenLogo:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9/logo.png',
+      tokenLogo: 'https://cdn-icons-png.flaticon.com/512/5266/5266921.png',
       appUrl: 'https://royal.example.com',
-      logoUri:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9/logo.png',
+      logoUri: 'https://cdn-icons-png.flaticon.com/512/5266/5266921.png',
     },
-    content: {
-      homeHeroTitle: 'Premium Trading Experience',
-      homeHeroText: 'Luxury meets DeFi in this premium trading platform designed for sophisticated traders.',
+    homeContent: {
+      heroTitle: 'Premium Trading Experience',
+      heroText: 'Luxury meets DeFi in this premium trading platform designed for sophisticated traders.',
+      heroDesktopBackground: 'https://cdn.pixabay.com/photo/2016/11/29/05/45/astronomy-1867616_1280.jpg',
+      heroLogo: 'https://cdn.pixabay.com/photo/2012/04/18/13/23/sun-37012_1280.png',
     },
     socials: {
       twitter: 'https://x.com/royalexchange',
@@ -167,15 +171,15 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000016',
     },
     branding: {
-      tokenLogo:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xD533a949740bb3306d119CC777fa900bA034cd52/logo.png',
+      tokenLogo: 'https://cdn-icons-png.flaticon.com/512/7619/7619770.png',
       appUrl: 'https://crimson.example.com',
-      logoUri:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xD533a949740bb3306d119CC777fa900bA034cd52/logo.png',
+      logoUri: 'https://cdn-icons-png.flaticon.com/512/7619/7619770.png',
     },
-    content: {
-      homeHeroTitle: 'Bold Trading Solutions',
-      homeHeroText: 'Aggressive trading strategies meet sophisticated risk management.',
+    homeContent: {
+      heroTitle: 'Bold Trading Solutions',
+      heroText: 'Aggressive trading strategies meet sophisticated risk management.',
+      heroDesktopBackground: 'https://cdn.pixabay.com/photo/2017/07/03/20/17/abstract-2468874_1280.jpg',
+      heroLogo: 'https://cdn-icons-png.flaticon.com/512/6357/6357734.png',
     },
     socials: {
       twitter: 'https://x.com/crimsonfinance',
@@ -204,15 +208,15 @@ export const projects: ProjectConfigs = {
       address: '0x0000000000000000000000000000000000000020',
     },
     branding: {
-      tokenLogo:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x6B3595068778DD592e39A122f4f5a5cF09C90fE2/logo.png',
+      tokenLogo: 'https://cdn-icons-png.flaticon.com/512/169/169367.png',
       appUrl: 'https://sunset.example.com',
-      logoUri:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x6B3595068778DD592e39A122f4f5a5cF09C90fE2/logo.png',
+      logoUri: 'https://cdn-icons-png.flaticon.com/512/169/169367.png',
     },
-    content: {
-      homeHeroTitle: 'Trading Never Sleeps',
-      homeHeroText: '24/7 automated trading solutions for the modern DeFi trader.',
+    homeContent: {
+      heroTitle: 'Trading Never Sleeps',
+      heroText: '24/7 automated trading solutions for the modern DeFi trader.',
+      heroDesktopBackground: 'https://cdn.pixabay.com/photo/2016/09/07/11/37/sunset-1651426_1280.jpg',
+      heroLogo: 'https://cdn-icons-png.flaticon.com/512/3222/3222800.png',
     },
     socials: {
       twitter: 'https://x.com/sunsetdex',
