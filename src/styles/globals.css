@@ -628,9 +628,12 @@ input[type='radio']:checked:after {
   }
 }
 
-/* ORBS css override */
+/**
+ * ORBS Component Overrides
+ * Custom styling for ORBS/TWAP integration components
+ */
 
-/* Token Select Override */
+/* Token Select Styling */
 .twap-token-select.css-1ygbnxy {
   background-color: theme('colors.neutral-800') !important;
   border-color: theme('colors.neutral-700') !important;
@@ -648,14 +651,19 @@ input[type='radio']:checked:after {
   color: theme('colors.neutral-50') !important;
 }
 
-/* Tabs Override */
-.MuiTabs-root.twap-orders-header-tabs {
+/* Tab Navigation Styling */
+.MuiTabs-root.twap-orders-header-tabs,
+.twap-orders-header-tabs {
   background-color: theme('colors.neutral-900') !important;
-  border-color: theme('colors.neutral-800') !important;
+  border: 1px solid theme('colors.neutral-800') !important;
+  border-radius: 8px !important;
 }
 
-.MuiTabs-root.twap-orders-header-tabs * {
+.MuiTabs-scroller,
+.MuiTabs-flexContainer {
   background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-800') !important;
+  border-radius: 8px !important;
 }
 
 .MuiTab-root.twap-orders-header-tabs-tab {
@@ -671,16 +679,11 @@ input[type='radio']:checked:after {
   background-color: theme('colors.primary-600') !important;
 }
 
-.MuiTabs-scroller,
-.MuiTabs-flexContainer {
-  background-color: theme('colors.neutral-900') !important;
-}
-
+/* Button & Input Controls */
 button.twap-button.css-114gf1i {
   background-color: theme('colors.primary-600') !important;
 }
 
-/* Icon Button Override */
 .MuiButtonBase-root.MuiIconButton-root.twap-icon-btn {
   background-color: theme('colors.neutral-800') !important;
   color: theme('colors.neutral-50') !important;
@@ -690,70 +693,7 @@ button.twap-button.css-114gf1i {
   background-color: theme('colors.neutral-700') !important;
 }
 
-/* Update Tab Active State */
-.MuiTab-root.twap-orders-header-tabs-tab {
-  color: theme('colors.neutral-400') !important;
-}
-
-.MuiTab-root.twap-orders-header-tabs-tab.Mui-selected {
-  color: theme('colors.primary-600') !important;
-  background-color: theme('colors.neutral-800') !important;
-}
-
-.MuiTabs-indicator {
-  background-color: theme('colors.primary-600') !important;
-}
-
-/* Tabs Container Override */
-.twap-orders-header-tabs {
-  background-color: theme('colors.neutral-900') !important;
-}
-
-.MuiTabs-root.twap-orders-header-tabs {
-  background-color: theme('colors.neutral-900') !important;
-  border-color: theme('colors.neutral-800') !important;
-}
-
-.MuiTabs-root.twap-orders-header-tabs * {
-  background-color: theme('colors.neutral-900') !important;
-}
-
-.MuiTab-root.twap-orders-header-tabs-tab {
-  color: theme('colors.neutral-400') !important;
-}
-
-.MuiTab-root.twap-orders-header-tabs-tab.Mui-selected {
-  color: theme('colors.primary-600') !important;
-  background-color: theme('colors.neutral-800') !important;
-}
-
-.MuiTabs-indicator {
-  background-color: theme('colors.primary-600') !important;
-}
-
-.MuiTabs-scroller,
-.MuiTabs-flexContainer {
-  background-color: theme('colors.neutral-900') !important;
-  border-color: theme('colors.neutral-800') !important;
-}
-
-/* Add border styles */
-.MuiTabs-root.twap-orders-header-tabs {
-  border: 1px solid theme('colors.neutral-800') !important;
-  border-radius: 8px !important;
-}
-
-.MuiTabs-scroller {
-  border-radius: 8px !important;
-}
-
-/* TWAP Card Background */
-.twap-card.css-ny6ghs {
-  background-color: theme('colors.neutral-900') !important;
-  border-color: theme('colors.neutral-700') !important;
-}
-
-/* TWAP Input Override */
+/* Input Field Styling */
 .twap-input.MuiBox-root {
   background-color: theme('colors.neutral-900') !important;
   border-color: theme('colors.neutral-700') !important;
@@ -771,11 +711,18 @@ button.twap-button.css-114gf1i {
   border-color: theme('colors.neutral-600') !important;
 }
 
-.MuiSkeleton-root.twap-loader {
-  background-color: theme('colors.neutral-700') !important;
+/* Card & Container Styling */
+.twap-card.css-ny6ghs {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-700') !important;
 }
 
-/* TWAP Reset Button Override */
+/* Limit Price Card Border Styling */
+.css-1namslj {
+  border-color: theme('colors.neutral-700') !important;
+}
+
+/* Reset Button Styling */
 .twap-limit-reset button {
   background-color: theme('colors.neutral-800') !important;
   color: theme('colors.neutral-50') !important;
@@ -784,4 +731,65 @@ button.twap-button.css-114gf1i {
 
 .twap-limit-reset button:hover {
   background-color: theme('colors.neutral-700') !important;
+}
+
+/* Typography & Text Elements */
+.css-q92hr5 {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.css-92513c-MuiTypography-root {
+  color: theme('colors.neutral-300') !important;
+}
+
+/* Container Background Resets */
+.css-zqd7b8 *,
+.css-13a2578 * {
+  background-color: transparent !important;
+}
+
+/* Switch Component Styling */
+.MuiSwitch-root.twap-switch .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track,
+.MuiSwitch-root.twap-switch .MuiSwitch-track.css-1yjjitx-MuiSwitch-track {
+  background: theme('colors.primary-600') !important;
+  background-image: none !important;
+  background-color: theme('colors.primary-600') !important;
+}
+
+/* Tooltip Styling */
+.MuiTooltip-tooltip.css-1hjrgzd-MuiTooltip-tooltip,
+.twap-tooltip .MuiTooltip-tooltip {
+  background-color: theme('colors.neutral-900') !important;
+  color: theme('colors.neutral-50') !important;
+}
+
+.MuiTooltip-arrow.css-kudwh-MuiTooltip-arrow {
+  color: theme('colors.neutral-900') !important;
+}
+
+/* Time Selector Styling */
+.twap-time-selector-list,
+.css-40k72z {
+  background-color: theme('colors.neutral-950') !important;
+}
+
+.twap-time-selector-list-item-selected {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.twap-time-selector-list .MuiTypography-root,
+.css-4bx3no-MuiTypography-root {
+  color: theme('colors.neutral-50') !important;
+}
+
+.twap-time-selector-list-item:hover {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+/* Order History Styling */
+div[class*='css-qxmbx8'] .twap-orders-header-tabs,
+.css-qxmbx8 .twap-orders-header-tabs,
+.css-14nlb02-MuiTabs-root.twap-orders-header-tabs {
+  background: theme('colors.neutral-900') !important;
+  border: 1px solid theme('colors.neutral-800') !important;
 }

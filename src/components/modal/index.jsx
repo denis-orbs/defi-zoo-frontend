@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import ReactModal from 'react-modal'
 
+import { useTheme } from '@/context/ThemeProvider'
 import { cn, isSmallScreen } from '@/lib/utils'
 import { ArrowLeftIcon, XIcon } from '@/svgs'
 
@@ -36,6 +37,7 @@ function Modal({
   ...rest
 }) {
   const t = useTranslations()
+  const { currentColors } = useTheme()
 
   const customStyles = useMemo(
     () => ({
@@ -45,7 +47,7 @@ function Modal({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(15, 12, 9, 0.8)',
+        backgroundColor: 'rgba(15, 13, 9, 0.8)',
         zIndex: zIndex ?? 60,
       },
       content: isSmallScreen()
@@ -53,8 +55,8 @@ function Modal({
             inset: '12px',
             border: '0px',
             borderRadius: '12px',
-            backgroundColor: backgroundColor ?? '#1e1912',
-            background: background ?? '#1e1912',
+            backgroundColor: backgroundColor ?? currentColors.neutral[900],
+            background: background ?? currentColors.neutral[900],
             padding: '0 0 24px',
             display: 'flex',
             flexDirection: 'column',
@@ -69,18 +71,18 @@ function Modal({
             bottom: 'auto',
             width: width ? (typeof width === 'string' ? width : `${width}px`) : '540px',
             height: 'fit-content',
-            background: background ?? '#1e1912',
+            background: background ?? currentColors.neutral[900],
             maxHeight: '90%',
             marginRight: '-50%',
             transform: 'translate(-50%, -50%)',
             border: '0px',
             borderRadius: '12px',
-            backgroundColor: backgroundColor ?? '#1e1912',
+            backgroundColor: backgroundColor ?? currentColors.neutral[900],
             padding: '0 0 24px',
             overflow: 'auto',
           },
     }),
-    [background, backgroundColor, width, zIndex],
+    [background, backgroundColor, width, zIndex, currentColors],
   )
 
   return (
@@ -103,7 +105,7 @@ function Modal({
                 onClick={() => onClickHandler && onClickHandler()}
               />
             )}
-            <div className={`font-archia  font-semibold text-neutral-50 ${fontSizeTitle || 'text-xl lg:text-3xl'}`}>
+            <div className={`font-archia font-semibold text-neutral-50 ${fontSizeTitle || 'text-xl lg:text-3xl'}`}>
               {isIntl ? title : title && typeof title === 'string' && t(title)}
             </div>
           </div>
