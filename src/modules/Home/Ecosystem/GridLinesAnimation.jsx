@@ -1,6 +1,10 @@
 import { motion } from 'framer-motion'
 
+import { useTheme } from '@/context/ThemeProvider'
+
 export function GridLinesAnimation() {
+  const { currentColors } = useTheme()
+
   return (
     <svg
       className='absolute top-10 h-[352px] w-full md:top-[145px] md:h-[481px]'
@@ -15,7 +19,7 @@ export function GridLinesAnimation() {
         <motion.rect
           width='2'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -41,7 +45,7 @@ export function GridLinesAnimation() {
           height='56'
           rx='1'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -66,7 +70,7 @@ export function GridLinesAnimation() {
           height='48'
           rx='1'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -92,7 +96,7 @@ export function GridLinesAnimation() {
           height='48'
           rx='1'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -117,7 +121,7 @@ export function GridLinesAnimation() {
           width='2'
           height='72'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -146,9 +150,9 @@ export function GridLinesAnimation() {
           y2='223.137'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F21EEA' />
+          <stop stopColor={currentColors.neutral[950]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[600]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient
           id='paint1_linear_1025_4837'
@@ -158,14 +162,14 @@ export function GridLinesAnimation() {
           y2='336.496'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F215EA' />
+          <stop stopColor={currentColors.neutral[950]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[600]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient id='paint2_linear_1025_4837' x1='1' y1='245.5' x2='1' y2='293.5' gradientUnits='userSpaceOnUse'>
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F21EEA' />
+          <stop stopColor={currentColors.neutral[950]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[600]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient
           id='paint3_linear_1025_4837'
@@ -175,9 +179,9 @@ export function GridLinesAnimation() {
           y2='462.5'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F215EA' />
+          <stop stopColor={currentColors.neutral[950]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[600]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient
           id='paint4_linear_1025_4837'
@@ -187,9 +191,9 @@ export function GridLinesAnimation() {
           y2='107.455'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F215EA' />
+          <stop stopColor={currentColors.neutral[950]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[600]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
       </defs>
     </svg>

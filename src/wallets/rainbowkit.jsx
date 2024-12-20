@@ -17,6 +17,7 @@ import { createConfig, http, WagmiProvider } from 'wagmi'
 import { bsc, opBNB } from 'wagmi/chains'
 
 import { getRpcUrl } from '@/lib/utils'
+import { getActiveColors } from '@/theme/utils'
 
 import { particleAppleWallet, particleGoogleWallet, particleTwitterWallet, particleWallet } from './particleWallet'
 
@@ -55,11 +56,13 @@ export const wagmiConfig = createConfig({
   ssr: true,
 })
 
+const currentActiveColors = getActiveColors()
+
 const walletTheme = merge(darkTheme(), {
   colors: {
-    modalBackground: '#1e1912',
-    accentColor: '#dc7500',
-    menuItemBackground: '#2e271b',
+    modalBackground: currentActiveColors.neutral[900],
+    accentColor: currentActiveColors.primary[600],
+    menuItemBackground: currentActiveColors.neutral[800],
   },
   radii: {
     modal: '12px',

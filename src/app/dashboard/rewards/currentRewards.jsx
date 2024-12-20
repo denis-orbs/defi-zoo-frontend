@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
-import styles from 'tailwind.config'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
@@ -10,6 +9,7 @@ import CircleImage from '@/components/image/CircleImage'
 import Table from '@/components/table'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
 import { useClaimBribes, useClaimRebase } from '@/hooks/useVeThe'
@@ -53,6 +53,7 @@ export default function CurrentRewards({ rewards, currentMutate }) {
   const { onClaimRebase, pending: rebasePending } = useClaimRebase()
   const { updateVeTHEs } = useVeTHEsContext()
   const t = useTranslations()
+  const { currentProject } = useTheme()
 
   const finalVeTHEs = useMemo(
     () =>
@@ -62,9 +63,9 @@ export default function CurrentRewards({ rewards, currentMutate }) {
           return {
             id: (
               <div className='flex items-center gap-3'>
-                <CircleImage className='h-7 w-7' src={styles.tokenLogo} alt='thena logo' />
+                <CircleImage className='h-7 w-7' src={currentProject.branding.tokenLogo} alt='token logo' />
                 <TextHeading>
-                  {`ve${styles.tokenName}`} #{pool.id}
+                  {`ve${currentProject.token.name}`} #{pool.id}
                 </TextHeading>
               </div>
             ),
@@ -74,7 +75,7 @@ export default function CurrentRewards({ rewards, currentMutate }) {
                 <Paragraph>${formatAmount(pool.rebase_amount.times(prices.THE))}</Paragraph>
                 <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
                 <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
-                  {formatAmount(pool.rebase_amount)} {styles.tokenName}
+                  {formatAmount(pool.rebase_amount)} {currentProject.token.name}
                 </CustomTooltip>
               </div>
             ),

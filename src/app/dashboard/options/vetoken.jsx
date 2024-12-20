@@ -1,5 +1,6 @@
+'use client'
+
 import { useSearchParams } from 'next/navigation'
-import project from 'project.config'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { EmphasisButton } from '@/components/buttons/Button'
@@ -11,6 +12,7 @@ import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
 import Contracts from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
+import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount } from '@/lib/utils'
@@ -27,6 +29,7 @@ export default function VeTokenPage() {
   const assets = useAssets()
   const searchParams = useSearchParams()
   const { networkId } = useChainSettings()
+  const { currentProject } = useTheme()
   const date = new Date()
   const unlockAt = new Date(date.getFullYear() + 2, date.getMonth(), date.getDate())
   const [choseVeLynx, setChoseVeLynx] = useState(false)
@@ -138,11 +141,11 @@ export default function VeTokenPage() {
                 className='w-full lg:w-[220px]'
                 data={veTHEs.map(item => ({
                   ...item,
-                  label: `${project.veName} #${item.id}`,
+                  label: `${currentProject.veToken.name} #${item.id}`,
                 }))}
-                selected={veTHE ? `${project.veName} #${veTHE.id}` : ''}
+                selected={veTHE ? `${currentProject.veToken.name} #${veTHE.id}` : ''}
                 setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={`Select ${project.veName}`}
+                placeHolder={`Select ${currentProject.veToken.name}`}
                 isLocale={false}
                 noSearch
               />
@@ -155,15 +158,15 @@ export default function VeTokenPage() {
       )}
       {account ? (
         <EmphasisButton className='mt-3 w-full' disabled={!fromAmount} onClick={() => {}}>
-          REDEEM INTO {project.veName}
+          REDEEM INTO {currentProject.veToken.name}
         </EmphasisButton>
       ) : (
         <ConnectButton className='mt-3 w-full' />
       )}
       {!choseVeLynx && (
         <p className='text-[14px] italic'>
-          Redeeeming into {project.veName} will create you a new locked veNFT. It is possible to merge it into single
-          veNFT on the Lock page after redemption.
+          Redeeeming into {currentProject.veToken.name} will create you a new locked veNFT. It is possible to merge it
+          into single veNFT on the Lock page after redemption.
         </p>
       )}
     </div>

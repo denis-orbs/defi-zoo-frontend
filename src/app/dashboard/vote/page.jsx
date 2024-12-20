@@ -2,10 +2,8 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import project from 'project.config'
 import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import styles from 'tailwind.config'
 import { ChainId } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
 
@@ -21,6 +19,7 @@ import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { useTheme } from '@/context/ThemeProvider'
 import { fetchVeTHEFromId, useVeTHEsContext } from '@/context/veTHEsContext'
 import useDebounce from '@/hooks/useDebounce'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
@@ -97,6 +96,7 @@ export default function VotePage() {
   const pools = usePools()
   const prices = usePrices()
   const { voteEmssions } = useVoteEmissions()
+  const { currentProject } = useTheme()
   const { days, hours, mins, epoch } = useEpochTimer()
   const { onVote, pending: votePending } = useVote()
   const { onReset, pending: resetPending } = useReset()
@@ -374,7 +374,7 @@ export default function VotePage() {
 
   const errorMsg = useMemo(() => {
     if (!veTHE) {
-      return `Select ${project.veName}`
+      return `Select ${currentProject.veToken.name}`
     }
     if (veTHE.voting_amount.isZero()) {
       return 'Voting power is zero'
@@ -383,7 +383,7 @@ export default function VotePage() {
       return 'Total should be 100%'
     }
     return null
-  }, [totalPercent, veTHE])
+  }, [totalPercent, veTHE, currentProject.veToken.name])
 
   useEffect(() => {
     if (!veTHEId && !!veTHEs.length) {
@@ -408,10 +408,10 @@ export default function VotePage() {
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
+              <CircleImage className='h-5 w-5' src={currentProject.branding.tokenLogo} alt='thena logo' />
               <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{project.veName} Balance</Paragraph>
+            <Paragraph className='text-sm'>{currentProject.veToken.name} Balance</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <TextHeading className='text-2xl'>{`$${formatAmount(voteEmssions)}`}</TextHeading>
@@ -460,11 +460,11 @@ export default function VotePage() {
                 className='w-full lg:w-[220px]'
                 data={veTHEs.map(item => ({
                   ...item,
-                  label: `${project.veName} #${item.id}`,
+                  label: `${currentProject.veToken.name} #${item.id}`,
                 }))}
-                selected={veTHE ? `${project.veName} #${veTHE.id}` : ''}
+                selected={veTHE ? `${currentProject.veToken.name} #${veTHE.id}` : ''}
                 setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={`Select ${project.veName}`}
+                placeHolder={`Select ${currentProject.veToken.name}`}
                 isLocale={false}
                 isApproved={isApproved}
                 approvedId={approvedId}

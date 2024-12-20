@@ -1,10 +1,10 @@
 'use client'
 
-import project, { options } from 'project.config'
 import React from 'react'
 
 import { Info } from '@/components/alert'
 import { SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
+import { useTheme } from '@/context/ThemeProvider'
 import { useNftFeesClaim } from '@/hooks/useTheNft'
 import useWallet from '@/hooks/useWallet'
 
@@ -14,26 +14,29 @@ import NotConnected from '../NotConnected'
 export default function OptionsPage() {
   const { account } = useWallet()
   const { onHarvest, pending } = useNftFeesClaim()
+  const { currentProject } = useTheme()
 
   return (
     <div className='flex flex-col gap-10'>
       <div className='flex flex-col gap-6'>
-        <h2>{project.veName}</h2>
+        <h2>{currentProject.title}</h2>
         <Info className='justify-between bg-primary-900/20 lg:p-8'>
           <div className='flex items-center gap-4'>
             <div className='flex flex-col gap-2'>
               <p className='hidden text-xl font-medium lg:block'>
-                {options.otokenName} is the Emissions Options Token for the {project.projectTitle} Ecosystem
+                {currentProject.oToken.name} is the Emissions Options Token for the {currentProject.title} Ecosystem
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem for {project.tokenName}: Exchange {options.otokenName} for {options.tokenName} at a discounted
-                rate.
+                - Redeem for {currentProject.token.name}: Exchange {currentProject.oToken.name} for{' '}
+                {currentProject.token.name} at a discounted rate.
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem for {project.veName}: Exchange {options.otokenName} for {project.veName} with 1:1 rate.
+                - Redeem for {currentProject.veToken.name}: Exchange {currentProject.oToken.name} for{' '}
+                {currentProject.veToken.name} with 1:1 rate.
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem {options.btokenName} (bribe {project.veName}) for {project.veName}
+                - Redeem {currentProject.bToken.name} (bribe {currentProject.veToken.name}) for{' '}
+                {currentProject.veToken.name}
               </p>
             </div>
           </div>
@@ -44,7 +47,7 @@ export default function OptionsPage() {
                 window.open('https://element.market/collections/thenian', '_blank')
               }}
             >
-              Earn {options.otokenName}
+              Earn {currentProject.oToken.name}
             </TertiaryButton>
             <SecondaryButton
               className='min-w-fit text-xs md:text-base'
@@ -53,7 +56,7 @@ export default function OptionsPage() {
                 onHarvest()
               }}
             >
-              Claim {options.otokenName}
+              Claim {currentProject.oToken.name}
             </SecondaryButton>
           </div>
         </Info>

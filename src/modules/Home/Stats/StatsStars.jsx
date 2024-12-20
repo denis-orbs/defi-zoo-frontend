@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion'
 
+import { useTheme } from '@/context/ThemeProvider'
+
 export function StatsStars({ className }) {
+  const { currentColors } = useTheme()
   return (
     <svg
       className={className}
@@ -405,8 +408,8 @@ export function StatsStars({ className }) {
           y2='24.6881'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#960891' />
-          <stop offset='1' stopColor='#960891' stopOpacity='0' />
+          <stop stopColor={currentColors.primary[300]} />
+          <stop offset='1' stopColor={currentColors.primary[300]} stopOpacity='0' />
         </linearGradient>
         <linearGradient
           id='paint1_linear_1163_17569'
@@ -416,8 +419,8 @@ export function StatsStars({ className }) {
           y2='194.169'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#960891' />
-          <stop offset='1' stopColor='#960891' stopOpacity='0' />
+          <stop stopColor={currentColors.primary[300]} />
+          <stop offset='1' stopColor={currentColors.primary[300]} stopOpacity='0' />
         </linearGradient>
         <linearGradient
           id='paint2_linear_1163_17569'
@@ -427,8 +430,8 @@ export function StatsStars({ className }) {
           y2='31.1915'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#960891' />
-          <stop offset='1' stopColor='#960891' stopOpacity='0' />
+          <stop stopColor={currentColors.primary[300]} />
+          <stop offset='1' stopColor={currentColors.primary[300]} stopOpacity='0' />
         </linearGradient>
         <linearGradient
           id='paint3_linear_1163_17569'
@@ -438,8 +441,8 @@ export function StatsStars({ className }) {
           y2='244.381'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#dc7500' stopOpacity='0.65' />
-          <stop offset='1' stopColor='#dc7500' stopOpacity='0' />
+          <stop stopColor={currentColors.primary[300]} stopOpacity='0.65' />
+          <stop offset='1' stopColor={currentColors.primary[300]} stopOpacity='0' />
         </linearGradient>
       </defs>
     </svg>

@@ -21,6 +21,7 @@ import Contracts from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useManuals } from '@/context/manualsContext'
 import { rewardsContext } from '@/context/rewardsContext'
+import { useTheme } from '@/context/ThemeProvider'
 import { useVaults } from '@/context/vaultsContext'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useGuageAllHarvset } from '@/hooks/useGauge'
@@ -64,6 +65,7 @@ export default function HoldingsPage() {
   const farmedPools = pools.filter(item => item.account.gaugeEarned.gt(0))
   const { onGaugeAllHarvest, pending } = useGuageAllHarvset()
   const t = useTranslations()
+  const { currentProject } = useTheme()
 
   const theAsset = useMemo(() => assets.find(asset => asset.address === Contracts.THE[networkId]), [assets, networkId])
 
@@ -146,10 +148,10 @@ export default function HoldingsPage() {
           <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-6'>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={currentProject.branding.tokenLogo} alt='token logo' />
                 <TextHeading className='text-2xl'>{formatAmount(theAsset?.balance || 0)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{`${styles.tokenName} Holdings`}</Paragraph>
+              <Paragraph className='text-sm'>{`${currentProject.token.name} Holdings`}</Paragraph>
             </Box>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>

@@ -67,7 +67,7 @@ module.exports = {
     'import/no-duplicates': 'error',
     indent: 'off',
     'linebreak-style': ['error', 'unix'],
-    'max-len': [2, { code: 120, ignoreComments: true, ignoreStrings: true }],
+    'max-len': [2, { code: 140, ignoreComments: true, ignoreStrings: true }],
     'no-await-in-loop': 'off',
     'no-underscore-dangle': 'off',
     'no-plusplus': 'off',

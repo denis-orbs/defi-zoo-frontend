@@ -2,7 +2,6 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import project from 'project.config'
 import React, { useContext, useMemo, useState } from 'react'
 
 import { Info } from '@/components/alert'
@@ -10,6 +9,7 @@ import { TertiaryButton } from '@/components/buttons/Button'
 import Selection from '@/components/selection'
 import { Paragraph } from '@/components/typography'
 import { rewardsContext } from '@/context/rewardsContext'
+import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
 import { useClaimAll } from '@/hooks/useVeThe'
@@ -24,6 +24,7 @@ import NotConnected from '../NotConnected'
 export default function RewardsPage() {
   const [isExpected, setIsExpected] = useState(false)
   const { account } = useWallet()
+  const { currentProject } = useTheme()
   const prices = usePrices()
   const { veTHEs } = useVeTHEsContext()
   const { current, next } = useContext(rewardsContext)
@@ -74,7 +75,7 @@ export default function RewardsPage() {
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex flex-col gap-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>Claim your voting incentives, fees and {project.veName} rebase here.</Paragraph>
+          <Paragraph>Claim your voting incentives, fees and {currentProject.veToken.name} rebase here.</Paragraph>
         </div>
         {account && (
           <Info className='flex w-auto justify-between lg:w-[550px] lg:p-8'>

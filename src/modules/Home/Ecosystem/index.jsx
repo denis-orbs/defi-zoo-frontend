@@ -1,57 +1,53 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
-
-import { cn } from '@/lib/utils'
+// import { useTranslations } from 'next-intl'
+import React from 'react'
 
 import { FutureOfTrading } from './FutureOfTrading'
 import { Grid } from './Grid'
 import { GridLinesAnimation } from './GridLinesAnimation'
-import { Heading } from '../Common/Heading'
-import HomeImage from '../Common/HomeImage'
 
-const data = ['Partners', 'Grants', 'Audits']
-const partnerLogos = [
-  { url: '/images/home/ecosystem/partners/ankr.svg' },
-  { url: '/images/home/ecosystem/partners/frax.svg' },
-  { url: '/images/home/ecosystem/partners/listadao.svg' },
-  { url: '/images/home/ecosystem/partners/orbs.svg' },
-  { url: '/images/home/ecosystem/partners/radiant.svg' },
-  { url: '/images/home/ecosystem/partners/symmio.svg' },
-  { url: '/images/home/ecosystem/partners/venus.svg' },
-  { url: '/images/home/ecosystem/partners/xcad.svg' },
-]
-const auditLogos = [
-  { url: '/images/home/ecosystem/audits/openzeppelin.svg' },
-  { url: '/images/home/ecosystem/audits/peckshield.svg' },
-]
-const grantLogos = [
-  { url: '/images/home/ecosystem/grants/bnbchain.svg' },
-  { url: '/images/home/ecosystem/grants/opbnb.svg' },
-]
+// const data = ['Partners', 'Grants', 'Audits']
+// const partnerLogos = [
+//   { url: '/images/home/ecosystem/partners/ankr.svg' },
+//   { url: '/images/home/ecosystem/partners/frax.svg' },
+//   { url: '/images/home/ecosystem/partners/listadao.svg' },
+//   { url: '/images/home/ecosystem/partners/orbs.svg' },
+//   { url: '/images/home/ecosystem/partners/radiant.svg' },
+//   { url: '/images/home/ecosystem/partners/symmio.svg' },
+//   { url: '/images/home/ecosystem/partners/venus.svg' },
+//   { url: '/images/home/ecosystem/partners/xcad.svg' },
+// ]
+// const auditLogos = [
+//   { url: '/images/home/ecosystem/audits/openzeppelin.svg' },
+//   { url: '/images/home/ecosystem/audits/peckshield.svg' },
+// ]
+// const grantLogos = [
+//   { url: '/images/home/ecosystem/grants/bnbchain.svg' },
+//   { url: '/images/home/ecosystem/grants/opbnb.svg' },
+// ]
 
 function Ecosystem() {
-  const [ecosystem, setEcoSystem] = useState(data[0])
-  const t = useTranslations()
-  const logos = useMemo(() => {
-    let arr = []
-    switch (ecosystem) {
-      case data[0]:
-        arr = partnerLogos
-        break
-      case data[1]:
-        arr = grantLogos
-        break
-      case data[2]:
-        arr = auditLogos
-        break
+  // const [ecosystem, setEcoSystem] = useState(data[0])
+  // const t = useTranslations()
+  // const logos = useMemo(() => {
+  //   let arr = []
+  //   switch (ecosystem) {
+  //     case data[0]:
+  //       arr = partnerLogos
+  //       break
+  //     case data[1]:
+  //       arr = grantLogos
+  //       break
+  //     case data[2]:
+  //       arr = auditLogos
+  //       break
 
-      default:
-        break
-    }
-    return arr
-  }, [ecosystem])
+  //     default:
+  //       break
+  //   }
+  //   return arr
+  // }, [ecosystem])
 
   return (
     <div className='relative w-full pb-20 lg:pb-36'>
@@ -60,7 +56,7 @@ function Ecosystem() {
         <GridLinesAnimation />
       </div>
       <div className='relative z-10 flex flex-col items-center justify-center px-11 py-16 lg:pb-[204px] lg:pt-[217px] xl:px-0'>
-        <div className='mx-auto w-full  max-w-[700px]'>
+        {/* <div className='mx-auto w-full  max-w-[700px]'>
           <Heading heading={t('THE Ecosystem')} title={t('Backed by the best')} wrapperStyles='items-center' />
           <div className='mt-6 flex items-center justify-center space-x-3.5 lg:mt-8'>
             {data.map((item, idx) => (
@@ -78,8 +74,8 @@ function Ecosystem() {
               </div>
             ))}
           </div>
-        </div>
-        <div className='mt-14 flex w-full flex-wrap items-center justify-center -space-x-14 space-y-6 px-[38px]'>
+        </div> */}
+        {/* <div className='mt-14 flex w-full flex-wrap items-center justify-center -space-x-14 space-y-6 px-[38px]'>
           <div className='flex w-full flex-wrap items-center justify-center gap-6 lg:max-w-[1000px] lg:gap-14'>
             {logos.map((logo, index) => (
               <HomeImage
@@ -90,7 +86,7 @@ function Ecosystem() {
               />
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
       <FutureOfTrading />
     </div>

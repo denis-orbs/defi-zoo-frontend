@@ -1,3 +1,6 @@
+export const THEME_VALUES = ['lynex', 'ocean', 'forest', 'royal', 'crimson', 'sunset'] as const
+export type Themes = (typeof THEME_VALUES)[number]
+
 type ColorScale = {
   50?: string
   100: string
@@ -35,6 +38,42 @@ type SocialColors = {
 type BackgroundImage = {
   'custom-gradient': string
 }
+
+type TokenConfig = {
+  name: string
+  address: string
+}
+
+type ProjectSocials = {
+  twitter: string
+  discord: string
+  telegram: string
+  medium: string
+  legalDisclaimer: string
+}
+
+export type ProjectConfig = {
+  title: string
+  token: TokenConfig
+  veToken: TokenConfig
+  oToken: TokenConfig
+  bToken: TokenConfig
+  branding: {
+    tokenLogo: string
+    appUrl: string
+    logoUri: string
+  }
+  homeContent: {
+    heroTitle: string
+    heroText: string
+    heroDesktopBackground: string
+    heroMobileBackground?: string
+    heroLogo: string
+  }
+  socials: ProjectSocials
+}
+
+export type ProjectConfigs = Record<Themes, ProjectConfig>
 
 export type ThemeColors = {
   primary: ColorScale

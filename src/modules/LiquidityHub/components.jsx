@@ -69,7 +69,8 @@ export function LiquidityHubSettings() {
         <p className='inline text-sm text-neutral-300'>
           {locale === LOCALES.en ? (
             <>
-              <OrbsLogo /> <OrbsLink href='https://www.orbs.com/liquidity-hub/'>Liquidity Hub</OrbsLink>, powered by{' '}
+              {/* <Logo />  */}
+              <OrbsLink href='https://www.orbs.com/liquidity-hub/'>Liquidity Hub</OrbsLink>, powered by{' '}
               <OrbsLink href='https://www.orbs.com'>Orbs</OrbsLink>
             </>
           ) : (

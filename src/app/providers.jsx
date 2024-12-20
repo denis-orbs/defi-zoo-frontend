@@ -9,7 +9,6 @@ import { ToastContainer, Zoom } from 'react-toastify'
 import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
 
-import { ThemeProvider } from '@/components/ThemeProvider'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
 import { DibsRewarderContextProvider } from '@/context/dibsRewarderContext'
@@ -18,6 +17,7 @@ import { ManualsContextProvider } from '@/context/manualsContext'
 import { PairsContextProvider } from '@/context/pairsContext'
 import { RewardsContextProvider } from '@/context/rewardsContext'
 import { TCContextProvider } from '@/context/tcContext'
+import { ThemeProvider } from '@/context/ThemeProvider'
 import { THEStoryContextProvider } from '@/context/THEStoryContext'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
@@ -28,33 +28,36 @@ import zhMessage from '@/lang/zh.json'
 import { swrGCMiddleware } from '@/lib/swrMiddlewares'
 import store from '@/state'
 import { useLocaleSettings } from '@/state/settings/hooks'
+import { getActiveColors } from '@/theme/utils'
 import { ParticleProvider } from '@/wallets/rainbowkit'
 
 function ContextProviders({ children }) {
   return (
-    <AssetsContextProvider>
-      <VaultsContextProvider>
-        <PairsContextProvider>
-          <FusionsContextProvider>
-            <ManualsContextProvider>
-              <TokensContextProvider>
-                <VeTHEsContextProvider>
-                  <RewardsContextProvider>
-                    <DibsRewarderContextProvider>
-                      <TitleNotiContextProvider>
-                        <TCContextProvider>
-                          <THEStoryContextProvider>{children}</THEStoryContextProvider>
-                        </TCContextProvider>
-                      </TitleNotiContextProvider>
-                    </DibsRewarderContextProvider>
-                  </RewardsContextProvider>
-                </VeTHEsContextProvider>
-              </TokensContextProvider>
-            </ManualsContextProvider>
-          </FusionsContextProvider>
-        </PairsContextProvider>
-      </VaultsContextProvider>
-    </AssetsContextProvider>
+    <ThemeProvider>
+      <AssetsContextProvider>
+        <VaultsContextProvider>
+          <PairsContextProvider>
+            <FusionsContextProvider>
+              <ManualsContextProvider>
+                <TokensContextProvider>
+                  <VeTHEsContextProvider>
+                    <RewardsContextProvider>
+                      <DibsRewarderContextProvider>
+                        <TitleNotiContextProvider>
+                          <TCContextProvider>
+                            <THEStoryContextProvider>{children}</THEStoryContextProvider>
+                          </TCContextProvider>
+                        </TitleNotiContextProvider>
+                      </DibsRewarderContextProvider>
+                    </RewardsContextProvider>
+                  </VeTHEsContextProvider>
+                </TokensContextProvider>
+              </ManualsContextProvider>
+            </FusionsContextProvider>
+          </PairsContextProvider>
+        </VaultsContextProvider>
+      </AssetsContextProvider>
+    </ThemeProvider>
   )
 }
 
@@ -70,6 +73,7 @@ function IntlProvider({ children }) {
 }
 
 export function Providers({ children }) {
+  const currentActiveColors = getActiveColors()
   return (
     <AuthCoreContextProvider
       options={{
@@ -89,22 +93,22 @@ export function Providers({ children }) {
           zIndex: 2147483647,
           theme: {
             dark: {
-              primaryBtnColor: '#FCE6FB',
-              primaryBtnBackgroundColor: '#DC00D4',
-              secondaryBtnColor: '#ECEAED',
-              secondaryBtnBackgroundColor: '#35243D',
-              textColor: '#F3F2F4',
-              secondaryTextColor: '#B3ABB7',
-              themeBackgroundColor: '#1e1912',
-              iconBorderColor: '#35243D',
-              accentColor: '#DC00D4',
-              inputBackgroundColor: '#35243D',
-              inputBorderColor: '#685770',
-              inputPlaceholderColor: '#8E8194',
-              cardBorderColor: '#35243D',
+              primaryBtnColor: currentActiveColors.neutral[50],
+              primaryBtnBackgroundColor: currentActiveColors.primary[600],
+              secondaryBtnColor: currentActiveColors.neutral[200],
+              secondaryBtnBackgroundColor: currentActiveColors.neutral[700],
+              textColor: currentActiveColors.neutral[50],
+              secondaryTextColor: currentActiveColors.neutral[300],
+              themeBackgroundColor: currentActiveColors.neutral[900],
+              iconBorderColor: currentActiveColors.neutral[700],
+              accentColor: currentActiveColors.primary[600],
+              inputBackgroundColor: currentActiveColors.neutral[700],
+              inputBorderColor: currentActiveColors.neutral[600],
+              inputPlaceholderColor: currentActiveColors.neutral[400],
+              cardBorderColor: currentActiveColors.neutral[700],
               cardUnclickableBackgroundColor: 'none',
-              cardUnclickableBorderColor: '#35243D',
-              cardDividerColor: '#35243D',
+              cardUnclickableBorderColor: currentActiveColors.neutral[700],
+              cardDividerColor: currentActiveColors.neutral[700],
             },
           },
         },
@@ -118,24 +122,24 @@ export function Providers({ children }) {
           customStyle: {
             supportChains: [BNBChain, opBNB],
             dark: {
-              colorAccent: 'rgba(220,0,212,1)',
-              colorPrimary: 'rgba(26,18,30,1)',
-              colorOnPrimary: 'rgba(209,209,224,1)',
-              primaryButtonBackgroundColors: ['rgba(220,0,212,1)', 'rgba(220,0,212,1)'],
-              primaryIconButtonBackgroundColors: ['rgba(220,0,212,1)', 'rgba(220,0,212,1)'],
-              primaryButtonTextColor: 'rgba(255,255,255,1)',
-              cancelButtonBackgroundColor: 'rgba(102,102,102,1)',
+              colorAccent: currentActiveColors.primary[600],
+              colorPrimary: currentActiveColors.neutral[900],
+              colorOnPrimary: currentActiveColors.neutral[200],
+              primaryButtonBackgroundColors: [currentActiveColors.primary[600], currentActiveColors.primary[600]],
+              primaryIconButtonBackgroundColors: [currentActiveColors.primary[600], currentActiveColors.primary[600]],
+              primaryButtonTextColor: currentActiveColors.neutral[50],
+              cancelButtonBackgroundColor: currentActiveColors.neutral[600],
               backgroundColors: [
-                'rgba(13,9,15,1)',
+                currentActiveColors.neutral[950],
                 [
-                  ['#e6b1f766', '#e6b1f700'],
-                  ['#7dd5f94d', 'rgba(96,181,216,0)'],
+                  [`${currentActiveColors.primary[200]}66`, `${currentActiveColors.primary[200]}00`],
+                  [`${currentActiveColors.tertiary[400]}4d`, `${currentActiveColors.tertiary[400]}00`],
                 ],
               ],
-              messageColors: ['rgba(249,119,102,1)', 'rgba(249,119,102,1)'],
-              borderGlowColors: ['#7bd5f940', '#323233'],
-              modalMaskBackgroundColor: '#141430b3',
-              primaryTextColor: 'rgba(167,161,169,1)',
+              messageColors: [currentActiveColors.error[600], currentActiveColors.error[600]],
+              borderGlowColors: [`${currentActiveColors.tertiary[400]}40`, currentActiveColors.neutral[800]],
+              modalMaskBackgroundColor: `${currentActiveColors.neutral[950]}b3`,
+              primaryTextColor: currentActiveColors.neutral[400],
             },
           },
         },
@@ -144,28 +148,26 @@ export function Providers({ children }) {
       <ParticleProvider>
         <Provider store={store}>
           <IntlProvider>
-            <ThemeProvider>
-              <SWRConfig
-                value={{
-                  refreshInterval: 30000,
-                  refreshWhenHidden: false,
-                  refreshWhenOffline: false,
-                  use: [swrGCMiddleware],
-                }}
-              >
-                <ToastContainer
-                  className='notify-class'
-                  position='bottom-left'
-                  theme='dark'
-                  closeOnClick={false}
-                  transition={Zoom}
-                  autoClose={5000}
-                  hideProgressBar
-                  closeButton={false}
-                />
-                <ContextProviders>{children}</ContextProviders>
-              </SWRConfig>
-            </ThemeProvider>
+            <SWRConfig
+              value={{
+                refreshInterval: 30000,
+                refreshWhenHidden: false,
+                refreshWhenOffline: false,
+                use: [swrGCMiddleware],
+              }}
+            >
+              <ToastContainer
+                className='notify-class'
+                position='bottom-left'
+                theme='dark'
+                closeOnClick={false}
+                transition={Zoom}
+                autoClose={5000}
+                hideProgressBar
+                closeButton={false}
+              />
+              <ContextProviders>{children}</ContextProviders>
+            </SWRConfig>
           </IntlProvider>
         </Provider>
       </ParticleProvider>

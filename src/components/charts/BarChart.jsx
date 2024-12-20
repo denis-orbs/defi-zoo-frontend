@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import styles from 'tailwind.config'
 
+import { useTheme } from '@/context/ThemeProvider'
 import { formatAmount } from '@/lib/utils'
 import { useLocaleSettings } from '@/state/settings/hooks'
 
@@ -11,7 +11,9 @@ import Skeleton from '../skeleton'
 function BarChart({ data, setHoverValue, setHoverDate }) {
   const chartRef = useRef(null)
   const [chartCreated, setChart] = useState()
+  const { currentColors } = useTheme()
   const { locale } = useLocaleSettings()
+  console.log(currentColors)
 
   const transformedData = useMemo(() => {
     if (data) {
@@ -29,7 +31,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     const chart = createChart(chartRef?.current, {
       layout: {
         background: { color: 'transparent' },
-        textColor: '#747778',
+        textColor: currentColors.primary['600'],
         // textColor: styles.theme.extend.colors.primary,
       },
       autoSize: true,
@@ -67,7 +69,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
           labelVisible: false,
           style: 3,
           width: 1,
-          color: styles.theme.extend.colors.neutral['400'],
+          color: currentColors.neutral['400'],
         },
       },
     })
@@ -79,7 +81,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     })
 
     const newSeries = chart.addHistogramSeries({
-      color: styles.theme.extend.colors.primary['600'],
+      color: currentColors.primary['600'],
     })
     setChart(chart)
     newSeries.setData(transformedData)
@@ -111,7 +113,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     return () => {
       chart.remove()
     }
-  }, [transformedData, setHoverValue, setHoverDate, locale])
+  }, [transformedData, setHoverValue, setHoverDate, locale, currentColors])
 
   const handleMouseLeave = useCallback(() => {
     if (setHoverValue) setHoverValue(undefined)
