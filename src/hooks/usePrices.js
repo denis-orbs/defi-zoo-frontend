@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useChainSettings } from '@/state/settings/hooks'
 
@@ -17,8 +17,13 @@ const usePrices = () => {
 
   useEffect(() => {
     if (assets.length > 0) {
-      const theAsset = assets.find(asset => asset.address.toLowerCase() === Contracts.THE[networkId].toLowerCase())
-      const bnbAsset = assets.find(asset => asset.address.toLowerCase() === Contracts.WBNB[networkId].toLowerCase())
+      const theAsset = assets.find(
+        asset => asset.address.toLowerCase() === CONTRACTS.protocolToken[networkId].toLowerCase(),
+      )
+      const bnbAsset = assets.find(
+        asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId].toLowerCase(),
+      )
+      // TODO: Check these hardcoded addresses
       const pstakeAsset = assets.find(
         asset => asset.address.toLowerCase() === '0x4c882ec256823ee773b25b414d36f92ef58a7c0c',
       )

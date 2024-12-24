@@ -6,7 +6,7 @@ import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 
 import { TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getNftStakingContract, getRoyaltyContract, getTheNftContract } from '@/lib/contracts'
@@ -35,7 +35,8 @@ const getFloorPrice = async () => {
 
 const fetchTotalInfo = async (url, theNftContract, nftStakingContract) => {
   const [res0, res1, res2] = await Promise.all([
-    readCall(theNftContract, 'balanceOf', [Contracts.nftStaking[ChainId.BSC]]),
+    // TODO: This is hardcoded to BSC and needs to be changed to current chainId
+    readCall(theNftContract, 'balanceOf', [CONTRACTS.nftStaking[ChainId.BSC]]),
     readCall(nftStakingContract, 'rewardPerSecond'),
     getFloorPrice(),
   ])
@@ -138,7 +139,8 @@ export const useStakeNft = () => {
       const stakeuuid = uuidv4()
       const theNFTContract = getTheNftContract()
       const nftStakingContract = getNftStakingContract()
-      const newStakingAddress = Contracts.nftStaking[ChainId.BSC]
+      // TODO: This is hardcoded to BSC and needs to be changed to current chainId
+      const newStakingAddress = CONTRACTS.nftStaking[ChainId.BSC]
       const isApproved = await readCall(theNFTContract, 'isApprovedForAll', [account, newStakingAddress])
       startTxn({
         key,

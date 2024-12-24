@@ -7,7 +7,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 
 import { TAX_ASSETS, TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getGaugeContract, getPairContract, getRouterContract } from '@/lib/contracts'
@@ -26,9 +26,10 @@ export const useV1Add = () => {
       const approve1uuid = uuidv4()
       const approve2uuid = uuidv4()
       const adduuid = uuidv4()
-      const routerAddress = Contracts.solidlyRouter[chainId]
+      const routerAddress = CONTRACTS.solidlyRouter[chainId]
       let isFirstApproved = true
       let isSecondApproved = true
+      // TODO: This is being indexed by the protocol asset BNB
       const firstContract = firstAsset.address !== 'BNB' ? getERC20Contract(firstAsset.address, chainId) : null
       const secondContract = secondAsset.address !== 'BNB' ? getERC20Contract(secondAsset.address, chainId) : null
       if (firstAsset.address !== 'BNB') {
@@ -145,7 +146,7 @@ export const useV1AddAndStake = () => {
       const approve3uuid = uuidv4()
       const adduuid = uuidv4()
       const stakeuuid = uuidv4()
-      const routerAddress = Contracts.solidlyRouter[chainId]
+      const routerAddress = CONTRACTS.solidlyRouter[chainId]
       let isFirstApproved = true
       let isSecondApproved = true
       const firstContract = firstAsset.address !== 'BNB' ? getERC20Contract(firstAsset.address, chainId) : null
@@ -337,7 +338,7 @@ export const useV1Remove = () => {
       const approveuuid = uuidv4()
       const removeuuid = uuidv4()
       const claimuuid = uuidv4()
-      const routerAddress = Contracts.solidlyRouter[chainId]
+      const routerAddress = CONTRACTS.solidlyRouter[chainId]
       const lpContract = getERC20Contract(pair.address, chainId)
       const allowance = await readCall(lpContract, 'allowance', [account, routerAddress], chainId)
       const isApproved = fromWei(allowance).gte(withdrawAmount)

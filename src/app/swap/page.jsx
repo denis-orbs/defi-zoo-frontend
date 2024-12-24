@@ -4,13 +4,11 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { ChainId } from 'thena-sdk-core'
-
-import Contracts from '@/constant/contracts'
 import { SWAP_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
 import { useChainSettings } from '@/state/settings/hooks'
-
+import CONTRACTS from '@/constant/contracts'
 import SwapBest from './SwapBest'
 import SwapFusion from './SwapFusion'
 
@@ -47,7 +45,7 @@ export default function SwapPage() {
       setToAddress('BNB')
     } else {
       setFromAddress('BNB')
-      setToAddress(Contracts.THE[networkId])
+      setToAddress(CONTRACTS.protocolToken[networkId])
     }
   }, [assets, searchParams, fromAddress, toAddress, networkId])
 
@@ -66,7 +64,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       fromAsset.address === 'BNB' &&
-      toAsset.address.toLowerCase() === Contracts.WBNB[fromAsset.chainId].toLowerCase()
+      toAsset.address.toLowerCase() === CONTRACTS.nativeWrapped[fromAsset.chainId].toLowerCase()
     ) {
       return true
     }
@@ -78,7 +76,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       toAsset.address === 'BNB' &&
-      fromAsset.address.toLowerCase() === Contracts.WBNB[fromAsset.chainId].toLowerCase()
+      fromAsset.address.toLowerCase() === CONTRACTS.nativeWrapped[fromAsset.chainId].toLowerCase()
     ) {
       return true
     }

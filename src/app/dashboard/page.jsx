@@ -17,7 +17,7 @@ import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useManuals } from '@/context/manualsContext'
 import { rewardsContext } from '@/context/rewardsContext'
@@ -67,7 +67,10 @@ export default function HoldingsPage() {
   const t = useTranslations()
   const { currentProject } = useTheme()
 
-  const theAsset = useMemo(() => assets.find(asset => asset.address === Contracts.THE[networkId]), [assets, networkId])
+  const theAsset = useMemo(
+    () => assets.find(asset => asset.address === CONTRACTS.ProtocolToken[networkId]),
+    [assets, networkId],
+  )
 
   const veTHEholdings = useMemo(
     () => veTHEs.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),

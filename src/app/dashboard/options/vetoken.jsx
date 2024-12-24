@@ -10,7 +10,7 @@ import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import TokenInput from '@/components/input/TokenInput'
 import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
@@ -64,7 +64,7 @@ export default function VeTokenPage() {
       setToAddress('BNB')
     } else {
       setFromAddress('BNB')
-      setToAddress(Contracts.THE[networkId])
+      setToAddress(CONTRACTS.veToken[networkId])
     }
   }, [assets, searchParams, fromAddress, toAddress, networkId])
 

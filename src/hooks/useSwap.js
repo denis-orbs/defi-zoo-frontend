@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
 
 import { TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { oneInchApiKey } from '@/constant/env'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
@@ -108,7 +108,7 @@ export const useOdosSwap = (autoClose = false) => {
       const key = uuidv4()
       const approveuuid = uuidv4()
       const swapuuid = uuidv4()
-      const routerAddress = Contracts.odos[chainId]
+      const routerAddress = CONTRACTS.odos[chainId]
       let isApproved = true
       let tokenContract
       if (fromAsset.address !== 'BNB') {
@@ -224,7 +224,7 @@ export const useBestSwap = () => {
       const key = uuidv4()
       const approveuuid = uuidv4()
       const swapuuid = uuidv4()
-      const routerAddress = Contracts.openOcean[chainId]
+      const routerAddress = CONTRACTS.openOcean[chainId]
       let isApproved = true
       let tokenContract
       if (fromAsset.address !== 'BNB') {

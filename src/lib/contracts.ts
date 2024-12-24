@@ -44,7 +44,7 @@ import {
   ichiVaultAbi,
   vaultDepositGaurdAbi,
 } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 
 export const getContract = (abi, addressOrAddressMap, chainId) => {
   if (!addressOrAddressMap || !abi || !chainId) return null
@@ -55,17 +55,19 @@ export const getContract = (abi, addressOrAddressMap, chainId) => {
   return { address, abi }
 }
 
+// TODO: Go through and make dynamic for specific chainIds
+
 /** **************************************************************************************************
                                             Common
   ************************************************************************************************** */
 
 export const getERC20Contract = (address, chainId) => getContract(ERC20Abi, address, chainId)
 
-export const getTheContract = chainId => getContract(ERC20Abi, Contracts.THE, chainId)
+export const getTheContract = chainId => getContract(ERC20Abi, CONTRACTS.protocolToken, chainId)
 
-export const getWBNBContract = chainId => getContract(wbnbAbi, Contracts.WBNB, chainId)
+export const getWBNBContract = chainId => getContract(wbnbAbi, CONTRACTS.wrappedNative, chainId)
 
-export const getMulticallContract = chainId => getContract(multiCallAbi, Contracts.multiCall, chainId)
+export const getMulticallContract = chainId => getContract(multiCallAbi, CONTRACTS.multicall, chainId)
 
 export const getGaugeSimpleContract = (address, chainId) => getContract(gaugeSimpleAbi, address, chainId)
 
@@ -73,15 +75,15 @@ export const getGaugeSimpleContract = (address, chainId) => getContract(gaugeSim
                                             Solidly
   ************************************************************************************************** */
 
-export const getRouterContract = chainId => getContract(routerAbi, Contracts.solidlyRouter, chainId)
+export const getRouterContract = chainId => getContract(routerAbi, CONTRACTS.solidlyRouter, chainId)
 
-export const getVeTHEContract = chainId => getContract(veTHEAbi, Contracts.veTHE, chainId)
+export const getVeTHEContract = chainId => getContract(veTHEAbi, CONTRACTS.veToken, chainId)
 
-export const getVeDistContract = chainId => getContract(veDistAbi, Contracts.veDist, chainId)
+export const getVeDistContract = chainId => getContract(veDistAbi, CONTRACTS.veDistributor, chainId)
 
-export const getMinterContract = () => getContract(minterAbi, Contracts.minter, ChainId.BSC)
+export const getMinterContract = () => getContract(minterAbi, CONTRACTS.minter, ChainId.BSC)
 
-export const getVoterContract = chainId => getContract(voterAbi, Contracts.voter, chainId)
+export const getVoterContract = chainId => getContract(voterAbi, CONTRACTS.voter, chainId)
 
 export const getGaugeContract = (address, chainId) => getContract(gaugeAbi, address, chainId)
 
@@ -93,43 +95,43 @@ export const getPairContract = (address, chainId) => getContract(pairAbi, addres
                                             API contracts
  ************************************************************************************************** */
 
-export const getVeTHEAPIContract = chainId => getContract(veTHEApiAbi, Contracts.veTHEAPI, chainId)
+export const getVeTHEAPIContract = chainId => getContract(veTHEApiAbi, CONTRACTS.veTokenAPI, chainId)
 
-export const getRewardsAPIContract = chainId => getContract(rewardsAPIAbi, Contracts.rewardsAPI, chainId)
+export const getRewardsAPIContract = chainId => getContract(rewardsAPIAbi, CONTRACTS.rewardsAPI, chainId)
 
 /** **************************************************************************************************
                                           theNFT (THENIANs)
  ************************************************************************************************** */
-export const getTheNftContract = () => getContract(ThenianAbi, Contracts.theNFT, ChainId.BSC)
+export const getTheNftContract = () => getContract(ThenianAbi, CONTRACTS.protocolNFT, ChainId.BSC)
 
-export const getNftStakingContract = () => getContract(stakingAbi, Contracts.nftStaking, ChainId.BSC)
+export const getNftStakingContract = () => getContract(stakingAbi, CONTRACTS.nftStaking, ChainId.BSC)
 
-export const getRoyaltyContract = () => getContract(royaltyAbi, Contracts.royalty, ChainId.BSC)
+export const getRoyaltyContract = () => getContract(royaltyAbi, CONTRACTS.royalty, ChainId.BSC)
 
 /** **************************************************************************************************
                                           DIBS
  ************************************************************************************************** */
-export const getDibsContract = () => getContract(dibsAbi, Contracts.dibs, ChainId.BSC)
+export const getDibsContract = () => getContract(dibsAbi, CONTRACTS.dibs, ChainId.BSC)
 
-export const getDibsLotteryContract = () => getContract(dibsLotteryAbi, Contracts.dibsLottery, ChainId.BSC)
+export const getDibsLotteryContract = () => getContract(dibsLotteryAbi, CONTRACTS.dibsLottery, ChainId.BSC)
 
-export const getMuonContract = () => getContract(muonAbi, Contracts.muon, ChainId.BSC)
+export const getMuonContract = () => getContract(muonAbi, CONTRACTS.muon, ChainId.BSC)
 
 /** **************************************************************************************************
                                           FUSION (Algebra)
  ************************************************************************************************** */
 
-export const getAlgebraNPMContract = chainId => getContract(algebraAbi, Contracts.nonfungiblePositionManager, chainId)
+export const getAlgebraNPMContract = chainId => getContract(algebraAbi, CONTRACTS.nonfungiblePositionManager, chainId)
 
-export const getFusionRouterContract = chainId => getContract(fusionRouterAbi, Contracts.fusionRouter, chainId)
+export const getFusionRouterContract = chainId => getContract(fusionRouterAbi, CONTRACTS.fusionRouter, chainId)
 
-export const getFusionQuoterContract = chainId => getContract(fusionQuoterAbi, Contracts.fusionQuoter, chainId)
+export const getFusionQuoterContract = chainId => getContract(fusionQuoterAbi, CONTRACTS.fusionQuoter, chainId)
 
 /** **************************************************************************************************
                                             Gamma
  ************************************************************************************************** */
 
-export const getGammaUNIProxyContract = chainId => getContract(gammaUniProxyAbi, Contracts.gammaUniProxy, chainId)
+export const getGammaUNIProxyContract = chainId => getContract(gammaUniProxyAbi, CONTRACTS.gammaUniProxy, chainId)
 
 export const getGammaClearingContract = (address, chainId) => getContract(gammaClearingAbi, address, chainId)
 
@@ -146,7 +148,7 @@ export const getDefiedgeStrategyContract = (address, chainId) => getContract(def
   ************************************************************************************************** */
 
 export const getVaultDepositContract = chainId =>
-  getContract(vaultDepositGaurdAbi, Contracts.vaultDepositGuard, chainId)
+  getContract(vaultDepositGaurdAbi, CONTRACTS.vaultDepositGuard, chainId)
 
 export const getIchiVaultContract = (address, chainId) => getContract(ichiVaultAbi, address, chainId)
 
@@ -154,10 +156,10 @@ export const getIchiVaultContract = (address, chainId) => getContract(ichiVaultA
                                             TC (Trading Competition)
   ************************************************************************************************** */
 
-export const getTCContract = () => getContract(tcManagerAbi, Contracts.tcManager, ChainId.BSC)
+export const getTCContract = () => getContract(tcManagerAbi, CONTRACTS.tcManager, ChainId.BSC)
 
 export const getTCPerpetualManagerContract = () =>
-  getContract(tcPerpetualManagerAbi, Contracts.tcPerpetualManager, ChainId.BSC)
+  getContract(tcPerpetualManagerAbi, CONTRACTS.tcPerpetualManager, ChainId.BSC)
 
 export const getTcSpotContract = address => getContract(tcSpotAbi, address, ChainId.BSC)
 export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address, ChainId.BSC)
@@ -168,13 +170,14 @@ export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, add
                                             Thena ID
   ************************************************************************************************** */
 
-export const getThenaIDContract = () => getContract(thenaIdAbi, Contracts.thenaId, ChainId.BSC)
+export const getThenaIDContract = () => getContract(thenaIdAbi, CONTRACTS.protocolId, ChainId.BSC)
+
 /** **************************************************************************************************
                                             DibsRewarder
   ************************************************************************************************** */
 
-export const getDibsRewarderContract = chainId => getContract(dibsRewarderAbi, Contracts.dibsRewarder, chainId)
+export const getDibsRewarderContract = chainId => getContract(dibsRewarderAbi, CONTRACTS.dibsRewarder, chainId)
 
-export const getMultiAccountContract = () => getContract(multiAccountAbi, Contracts.multiAccount, ChainId.BSC)
+export const getMultiAccountContract = () => getContract(multiAccountAbi, CONTRACTS.multiAccount, ChainId.BSC)
 
-export const getTCPerpRewarderContract = () => getContract(tcPerpRewarderAbi, Contracts.tcPerpRewarder, ChainId.BSC)
+export const getTCPerpRewarderContract = () => getContract(tcPerpRewarderAbi, CONTRACTS.tcPerpRewarder, ChainId.BSC)

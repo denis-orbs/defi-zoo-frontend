@@ -1,19 +1,20 @@
 import dayjs from 'dayjs'
-import { ChainId, WBNB } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 /**
  * @dev Add support for more chains by adding a new ChainId to SUPPORTED_CHAIN_IDS array.
  *
  * thena-sdk-core only has limited support for networks and must be extended to support more networks.
  */
-export const SUPPORTED_CHAIN_IDS = <const>[ChainId.BSC, ChainId.OPBNB]
+
+export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id]
 // Helper type: Supported ChainIds
 export type SupportedChainsIds = (typeof SUPPORTED_CHAIN_IDS)[number]
 // Helper type: Record of Supported ChainIds
 export type ChainRecord<T> = Record<SupportedChainsIds, T>
 
 export interface ChainInfo {
-  chainId: ChainId
+  chainId: SupportedChainsIds
   title: string
   img: string
   scanUrl: string
@@ -21,15 +22,15 @@ export interface ChainInfo {
 }
 
 export const CHAIN_LIST: ChainRecord<ChainInfo> = {
-  [ChainId.BSC]: {
-    chainId: ChainId.BSC,
+  [bsc.id]: {
+    chainId: bsc.id,
     title: 'BNB Chain',
     img: '/images/header/bnb.svg',
     scanUrl: 'https://bscscan.com',
     scanName: 'View on BscScan',
   },
-  [ChainId.OPBNB]: {
-    chainId: ChainId.OPBNB,
+  [opBNB.id]: {
+    chainId: opBNB.id,
     title: 'opBNB',
     img: '/images/header/opbnb.svg',
     scanUrl: 'https://opbnb.bscscan.com/',
@@ -39,8 +40,8 @@ export const CHAIN_LIST: ChainRecord<ChainInfo> = {
 
 export const RPC_PROVIDERS: ChainRecord<string[]> = {
   // [ChainId.BSC]: ['https://rpc.ankr.com/bsc/c524849c12e5d6a1f7c0a4def3ae2b387b9f9a7902adc16822bc6825aff6d5b6'],
-  [ChainId.BSC]: ['https://bsc-rpc.publicnode.com'],
-  [ChainId.OPBNB]: ['https://opbnb-mainnet-rpc.bnbchain.org'],
+  [bsc.id]: ['https://bsc-rpc.publicnode.com'],
+  [opBNB.id]: ['https://opbnb-mainnet-rpc.bnbchain.org'],
 }
 
 export const LOCALES = {
@@ -49,8 +50,8 @@ export const LOCALES = {
 }
 
 export const SCAN_URLS: ChainRecord<string> = {
-  [ChainId.BSC]: 'https://bscscan.com',
-  [ChainId.OPBNB]: 'https://opbnb.bscscan.com',
+  [bsc.id]: 'https://bscscan.com',
+  [opBNB.id]: 'https://opbnb.bscscan.com',
 }
 
 export type TxnStatus = 'WAITING' | 'PENDING' | 'SUCCESS' | 'FAILED'
@@ -68,7 +69,7 @@ export const LOTTERY_STATUS = {
 }
 
 export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; logoURI: string }[]> = {
-  [ChainId.BSC]: [
+  [bsc.id]: [
     {
       symbol: 'WBNB',
       address: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',
@@ -130,10 +131,10 @@ export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; log
       logoURI: 'https://thena.fi/logo.png',
     },
   ],
-  [ChainId.OPBNB]: [
+  [opBNB.id]: [
     {
       symbol: 'WBNB',
-      address: WBNB[ChainId.OPBNB].address,
+      address: '0x4200000000000000000000000000000000000006',
       logoURI: 'https://cdn.thena.fi/assets/WBNB.png',
     },
     {
@@ -161,22 +162,22 @@ export const NEXT_EPOCH_TIMESTAMP = 1696464000
 export const ONE_DAY_UNIX = 86400
 
 export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
-  [ChainId.BSC]: 1672790400,
-  [ChainId.OPBNB]: 1701993600,
+  [bsc.id]: 1672790400,
+  [opBNB.id]: 1701993600,
 }
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
-  [ChainId.BSC]: 1681862400,
-  [ChainId.OPBNB]: 1702339200,
+  [bsc.id]: 1681862400,
+  [opBNB.id]: 1702339200,
 }
 
 export const NEW_POOLS: ChainRecord<string[]> = {
-  [ChainId.BSC]: ['0xdc6f26e5f8a7ea128a8a06ce07681b3cde5280f2', '0x01dd2d28eeb95d740acb5344b1e2c99b61cc3e64'],
-  [ChainId.OPBNB]: [],
+  [bsc.id]: ['0xdc6f26e5f8a7ea128a8a06ce07681b3cde5280f2', '0x01dd2d28eeb95d740acb5344b1e2c99b61cc3e64'],
+  [opBNB.id]: [],
 }
 
 export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
-  [ChainId.BSC]: {
+  [bsc.id]: {
     BUSD: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56',
     USDT: '0x55d398326f99059fF775485246999027B3197955',
     USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',
@@ -193,13 +194,13 @@ export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
     CASH: '0x54c331bb7d32fbfc17bc9accab2e2d12d0d1b222',
     USDV: '0x953e94caf91a1e32337d0548b9274f337920edfa',
   },
-  [ChainId.OPBNB]: {
+  [opBNB.id]: {
     USDT: '0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3',
   },
 }
 
 export const DoubleRewarders = {
-  [ChainId.BSC]: [
+  [bsc.id]: [
     {
       pairAddress: '0x2b3510f57365aa17bff8e6360ea67c136175dc6d',
       doubleRewarderAddress: '0xA7266B2303725F731851dfE944a432f8A2EA5c9c',
@@ -211,7 +212,7 @@ export const DoubleRewarders = {
       doubleRewarderSymbol: 'liveTHE',
     },
   ],
-  [ChainId.OPBNB]: [],
+  [opBNB.id]: [],
 }
 
 export const PERIOD_LEVELS = [
@@ -250,7 +251,7 @@ export const FusionRangeType = {
 export const GAMMA_TYPES = ['Narrow', 'Wide', 'Correlated', 'CL_Stable']
 
 export const TAX_ASSETS: ChainRecord<string[]> = {
-  [ChainId.BSC]: [
+  [bsc.id]: [
     '0x74ccbe53f77b08632ce0cb91d3a545bf6b8e0979', // fBOMB
     '0xc95cd75dcea473a30c8470b232b36ee72ae5dcc2', // CHAM
     '0x3a806a3315e35b3f5f46111adb6e2baf4b14a70d', // LIBERA
@@ -259,7 +260,7 @@ export const TAX_ASSETS: ChainRecord<string[]> = {
     '0xa7266989b0df675cc8257d53b6bc1358faf6626a', // IPAD
     '0xa1a020d3b354d6460ee3c272976f213160bd6b1c', // FS
   ],
-  [ChainId.OPBNB]: [],
+  [opBNB.id]: [],
 }
 
 export const STABLE_FEE = 0.0001

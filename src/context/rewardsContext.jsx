@@ -4,7 +4,7 @@ import useSWRImmutable from 'swr/immutable'
 import { ChainId } from 'thena-sdk-core'
 
 import { rewardsAPIAbi, veTHEApiAbi } from '@/constant/abi'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { callMulti } from '@/lib/contractActions'
@@ -26,7 +26,7 @@ const fetchCurrentRewards = async (_, account, chainId, pools) => {
   console.log('--------------current start---------------')
   const res = await callMulti(
     pools.map(pool => ({
-      address: Contracts.veTHEAPI[chainId],
+      address: CONTRACTS.veTHEAPI[chainId],
       abi: veTHEApiAbi,
       functionName: 'singlePairRewardAddress',
       args: [account, pool],
@@ -41,7 +41,7 @@ const fetchNextRewards = async (_, account, chainId, pools) => {
   console.log('--------------next---------------')
   return await callMulti(
     pools.map(pool => ({
-      address: Contracts.rewardsAPI[chainId],
+      address: CONTRACTS.rewardsAPI[chainId],
       abi: rewardsAPIAbi,
       functionName: 'getExpectedClaimForNextEpochAddress',
       args: [account, [pool]],

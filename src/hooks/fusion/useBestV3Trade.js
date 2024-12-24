@@ -5,7 +5,7 @@ import { encodeRouteToPath, Trade } from 'thena-fusion-sdk'
 import { CurrencyAmount, TradeType } from 'thena-sdk-core'
 
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { callMulti } from '@/lib/contractActions'
 import { useChainSettings } from '@/state/settings/hooks'
 
@@ -43,7 +43,7 @@ export const useBestV3TradeExactIn = (amountIn, currencyOut) => {
     async () => {
       const res = await callMulti(
         quoteExactInInputs.map(params => ({
-          address: Contracts.fusionQuoter[networkId],
+          address: CONTRACTS.fusionQuoter[networkId],
           abi: fusionQuoterAbi,
           functionName: 'quoteExactInput',
           args: params,
@@ -137,7 +137,7 @@ export const useBestV3TradeExactOut = (currencyIn, amountOut) => {
     async () => {
       const res = await callMulti(
         quoteExactOutInputs.map(params => ({
-          address: Contracts.fusionQuoter[networkId],
+          address: CONTRACTS.fusionQuoter[networkId],
           abi: fusionQuoterAbi,
           functionName: 'quoteExactOutput',
           args: params,

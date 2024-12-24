@@ -2,7 +2,7 @@ import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
 
 import { algebraAbi } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { callMulti, readCall } from '@/lib/contractActions'
@@ -21,7 +21,7 @@ const fetchManualInfo = async (account, chainId) => {
   }
   const tokenIds = await callMulti(
     tokenRequests.map(id => ({
-      address: Contracts.nonfungiblePositionManager[chainId],
+      address: CONTRACTS.nonfungiblePositionManager[chainId],
       abi: algebraAbi,
       functionName: 'tokenOfOwnerByIndex',
       args: [account, id],
@@ -30,7 +30,7 @@ const fetchManualInfo = async (account, chainId) => {
   )
   const positions = await callMulti(
     tokenIds.map(id => ({
-      address: Contracts.nonfungiblePositionManager[chainId],
+      address: CONTRACTS.nonfungiblePositionManager[chainId],
       abi: algebraAbi,
       functionName: 'positions',
       args: [id],

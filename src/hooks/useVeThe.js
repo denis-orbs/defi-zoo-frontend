@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid'
 
 import { TXN_STATUS } from '@/constant'
 import { rewardEarnedAbi } from '@/constant/abi'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { callMulti, readCall } from '@/lib/contractActions'
 import { getTheContract, getVeDistContract, getVeTHEContract, getVoterContract } from '@/lib/contracts'
@@ -26,7 +26,7 @@ export const useCreateLock = () => {
       const unlockString = dayjs(date).format('MMM D, YYYY')
       const unlockTime = dayjs(date).diff(dayjs(), 'second')
       const theContract = getTheContract(chainId)
-      const veTHEaddress = Contracts.veTHE[chainId]
+      const veTHEaddress = CONTRACTS.VEToken[chainId]
       setPending(true)
       const allowance = await readCall(theContract, 'allowance', [account, veTHEaddress])
       const isApproved = fromWei(allowance).gte(amount)
@@ -138,7 +138,7 @@ export const useIncreaseLock = () => {
       const approveuuid = uuidv4()
       const increaseuuid = uuidv4()
       const theContract = getTheContract(chainId)
-      const veTHEaddress = Contracts.veTHE[chainId]
+      const veTHEaddress = CONTRACTS.VEToken[chainId]
 
       setPending(true)
 

@@ -2,7 +2,7 @@ import _ from 'lodash'
 import { ChainId } from 'thena-sdk-core/dist'
 
 import { SupportedChainsIds } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { liquidityHub } from '@/modules/LiquidityHub'
 
 import { ZERO_VALUE } from './utils'
@@ -28,7 +28,7 @@ export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEna
     )
 
     const wbnbPrice = assets.find(
-      asset => asset.address.toLowerCase() === Contracts.WBNB[networkId as ChainId].toLowerCase(),
+      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId as ChainId].toLowerCase(),
     )?.price
 
     const nativeBNB = {

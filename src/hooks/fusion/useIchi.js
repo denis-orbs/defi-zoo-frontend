@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 
 import { TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall, simulateCall } from '@/lib/contractActions'
 import {
@@ -51,7 +51,7 @@ export const useIchiManage = () => {
       const supplyuuid = uuidv4()
       const depositToken = token0.allowed ? token0 : token1
       const tokenContract = getERC20Contract(depositToken.address, networkId)
-      const depositGuardAddress = Contracts.vaultDepositGuard[networkId]
+      const depositGuardAddress = CONTRACTS.vaultDepositGuard[networkId]
       const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], networkId)
       const isApproved = fromWei(allowance, depositToken.decimals).gte(amount)
       setPending(true)
@@ -80,7 +80,7 @@ export const useIchiManage = () => {
         }
       }
       const depositGuardContract = getVaultDepositContract(networkId)
-      const vaultDeployerAddress = Contracts.vaultDeployer[networkId]
+      const vaultDeployerAddress = CONTRACTS.vaultDeployer[networkId]
       const depositAmount = toWei(amount, depositToken.decimals).dp(0).toString(10)
       let lpAmount = await simulateCall(
         depositGuardContract,
@@ -151,7 +151,7 @@ export const useIchiManage = () => {
       const stakeuuid = uuidv4()
       const depositToken = token0.address === vault.allowed.address ? token0 : token1
       const tokenContract = getERC20Contract(depositToken.address, networkId)
-      const depositGuardAddress = Contracts.vaultDepositGuard[networkId]
+      const depositGuardAddress = CONTRACTS.vaultDepositGuard[networkId]
       const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], networkId)
       const isApproved = fromWei(allowance, depositToken.decimals).gte(amount)
       setPending(true)
@@ -210,7 +210,7 @@ export const useIchiManage = () => {
 
       // Deposit
       const depositGuardContract = getVaultDepositContract(networkId)
-      const vaultDeployerAddress = Contracts.vaultDeployer[networkId]
+      const vaultDeployerAddress = CONTRACTS.vaultDeployer[networkId]
       const depositAmount = toWei(amount, depositToken.decimals).dp(0).toString(10)
       let lpAmount = await simulateCall(
         depositGuardContract,

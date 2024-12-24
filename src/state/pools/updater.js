@@ -8,7 +8,7 @@ import { formatEther, formatUnits } from 'viem'
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { pairAPIAbi } from '@/constant/abi'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useExtraRewardsInfo } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
@@ -23,8 +23,9 @@ import { useChainSettings } from '../settings/hooks'
 const fetchUserFusions = async (url, account, pools, chainId) => {
   const pairInfos = await callMulti(
     pools.map(pool => ({
-      address: Contracts.pairAPI[chainId],
+      address: CONTRACTS.pairAPI[chainId],
       abi: pairAPIAbi,
+      // TODO: Check this function that is conditioned by chainId
       functionName: chainId === ChainId.BSC ? 'getPairAccount' : 'getPairSimpleAccount',
       args: [pool.address, account],
       chainId,

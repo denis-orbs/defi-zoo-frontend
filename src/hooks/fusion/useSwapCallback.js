@@ -6,7 +6,7 @@ import { maxUint256 } from 'viem'
 import { usePublicClient } from 'wagmi'
 
 import { TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract } from '@/lib/contracts'
@@ -31,7 +31,7 @@ function useSwapCallArguments(
 ) {
   if (!trade || !recipient || !recipient || !deadline) return []
 
-  const swapRouterAddress = Contracts.fusionRouter[networkId]
+  const swapRouterAddress = CONTRACTS.fusionRouter[networkId]
 
   if (!swapRouterAddress) return []
 
@@ -137,7 +137,7 @@ export function useSwapCallback(
       setPending(true)
 
       let isApproved = true
-      const fusionRouterAddress = Contracts.fusionRouter[chainId]
+      const fusionRouterAddress = CONTRACTS.fusionRouter[chainId]
       if (!inputCurrency.isNative) {
         const inputTokenContract = getERC20Contract(inputCurrency.address, chainId)
         const allowance = await readCall(inputTokenContract, 'allowance', [account, fusionRouterAddress], chainId)

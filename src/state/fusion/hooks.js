@@ -16,7 +16,7 @@ import { formatUnits, parseUnits } from 'viem'
 
 import { FusionRangeType } from '@/constant'
 import { gammaUniProxyAbi } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance, useCurrencyBalances } from '@/hooks/fusion/useCurrencyBalances'
 import { PoolState, useFusion } from '@/hooks/fusion/useFusions'
@@ -120,7 +120,7 @@ export const useV3MintActionHandlers = noLiquidity => {
 const fetchGammaDepositAmounts = async (address, currencies, chainId) => {
   const depositAmounts = await callMulti(
     currencies.map(currency => ({
-      address: Contracts.gammaUniProxy[chainId],
+      address: CONTRACTS.gammaUniProxy[chainId],
       abi: gammaUniProxyAbi,
       functionName: 'getDepositAmount',
       args: [address, currency?.wrapped.address, parseUnits('1', currency?.wrapped.decimals ?? 0)],
