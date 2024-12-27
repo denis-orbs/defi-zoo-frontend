@@ -1,9 +1,10 @@
 import { createAction } from '@reduxjs/toolkit'
-import { ChainId } from 'thena-sdk-core'
 
-export const switchNetwork = createAction<ChainId>('settings/switchNetwork')
-export const openWallet = createAction<ChainId>('settings/openWallet')
-export const closeWallet = createAction<ChainId>('settings/closeWallet')
-export const updateSlippage = createAction<ChainId>('settings/updateSlippage')
-export const updateDeadline = createAction<ChainId>('settings/updateDeadline')
+import { SupportedChainsIds } from '@/constant'
+
+export const switchNetwork = createAction<SupportedChainsIds>('settings/switchNetwork')
+export const openWallet = createAction<SupportedChainsIds>('settings/openWallet')
+export const closeWallet = createAction<SupportedChainsIds>('settings/closeWallet')
+export const updateSlippage = createAction<SupportedChainsIds>('settings/updateSlippage')
+export const updateDeadline = createAction<SupportedChainsIds>('settings/updateDeadline')
 export const updateLocale = createAction<string>('settings/updateLocale')

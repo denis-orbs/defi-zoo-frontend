@@ -1,13 +1,13 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
-import { LOCALES } from '@/constant'
+import { LOCALES, SupportedChainsIds } from '@/constant'
 
 import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 interface SettingsState {
-  networkId: ChainId
+  networkId: SupportedChainsIds
   isWalletOpen: boolean
   slippage: number
   deadline: number
@@ -15,7 +15,7 @@ interface SettingsState {
 }
 
 export const initialState: SettingsState = {
-  networkId: ChainId.BSC,
+  networkId: bsc.id,
   isWalletOpen: false,
   slippage: 0.5,
   deadline: 20,

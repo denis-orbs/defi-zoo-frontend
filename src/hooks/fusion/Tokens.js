@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { BNB, ChainId, Token } from 'thena-sdk-core'
+import { BNB, Token } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 import { useAssets } from '@/context/assetsContext'
 import { useChainSettings } from '@/state/settings/hooks'
@@ -25,7 +26,7 @@ export const useCurrency = currencyId => {
 }
 
 const STABLE_TOKENS = {
-  [ChainId.BSC]: {
+  [bsc.id]: {
     BUSD: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56',
     USDT: '0x55d398326f99059fF775485246999027B3197955',
     USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',
@@ -42,7 +43,7 @@ const STABLE_TOKENS = {
     CASH: '0x54c331bb7d32fbfc17bc9accab2e2d12d0d1b222',
     USDV: '0x953e94caf91a1e32337d0548b9274f337920edfa',
   },
-  [ChainId.OPBNB]: {
+  [opBNB.id]: {
     USDT: '0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3',
     FDUSD: '0x50c5725949a6f0c72e6c4a641f24049a917db0cb',
   },

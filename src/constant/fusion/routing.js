@@ -1,10 +1,11 @@
 // a list of tokens by chain
-import { ChainId, Token, WBNB } from 'thena-sdk-core'
+import { Token, WBNB } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 export const toToken = t => new Token(t.chainId, t.address, t.decimals, t.symbol, t.name)
 
 const routeAssets = {
-  [ChainId.BSC]: {
+  [bsc.id]: {
     BNB: {
       name: 'Wrapped BNB',
       symbol: 'WBNB',
@@ -83,7 +84,7 @@ const routeAssets = {
       decimals: 6,
     },
   },
-  [ChainId.OPBNB]: {
+  [opBNB.id]: {
     BNB: {
       name: 'Wrapped BNB',
       symbol: 'WBNB',
@@ -116,45 +117,33 @@ const routeAssets = {
 }
 
 export const USDT = {
-  [ChainId.BSC]: toToken(routeAssets[ChainId.BSC].USDT),
-  [ChainId.OPBNB]: toToken(routeAssets[ChainId.OPBNB].USDT),
+  [bsc.id]: toToken(routeAssets[bsc.id].USDT),
+  [opBNB.id]: toToken(routeAssets[opBNB.id].USDT),
 }
 const ETH = {
-  [ChainId.BSC]: toToken(routeAssets[ChainId.BSC].ETH),
-  [ChainId.OPBNB]: toToken(routeAssets[ChainId.OPBNB].ETH),
+  [bsc.id]: toToken(routeAssets[bsc.id].ETH),
+  [opBNB.id]: toToken(routeAssets[opBNB.id].ETH),
 }
 const BTCB = {
-  [ChainId.BSC]: toToken(routeAssets[ChainId.BSC].ETH),
-  [ChainId.OPBNB]: toToken(routeAssets[ChainId.OPBNB].BTCB),
+  [bsc.id]: toToken(routeAssets[bsc.id].ETH),
+  [opBNB.id]: toToken(routeAssets[opBNB.id].BTCB),
 }
 
-const USDC = toToken(routeAssets[ChainId.BSC].USDC)
-const BUSD = toToken(routeAssets[ChainId.BSC].BUSD)
-const FRAX = toToken(routeAssets[ChainId.BSC].FRAX)
-const BNBx = toToken(routeAssets[ChainId.BSC].BNBx)
-const ankrBNB = toToken(routeAssets[ChainId.BSC].ankrBNB)
-const stkBNB = toToken(routeAssets[ChainId.BSC].stkBNB)
-const USDPlus = toToken(routeAssets[ChainId.BSC]['USD+'])
-const THE = toToken(routeAssets[ChainId.BSC].THE)
+const USDC = toToken(routeAssets[bsc.id].USDC)
+const BUSD = toToken(routeAssets[bsc.id].BUSD)
+const FRAX = toToken(routeAssets[bsc.id].FRAX)
+const BNBx = toToken(routeAssets[bsc.id].BNBx)
+const ankrBNB = toToken(routeAssets[bsc.id].ankrBNB)
+const stkBNB = toToken(routeAssets[bsc.id].stkBNB)
+const USDPlus = toToken(routeAssets[bsc.id]['USD+'])
+const THE = toToken(routeAssets[bsc.id].THE)
 
 const WBNB_ONLY = Object.fromEntries(Object.entries(WBNB).map(([key, value]) => [key, [value]]))
 
 // used to construct intermediary pairs for trading
 export const BASES_TO_CHECK_TRADES_AGAINST = {
-  [ChainId.BSC]: [
-    ...WBNB_ONLY[ChainId.BSC],
-    BUSD,
-    USDC,
-    USDT[ChainId.BSC],
-    ETH[ChainId.BSC],
-    FRAX,
-    BNBx,
-    ankrBNB,
-    stkBNB,
-    THE,
-    USDPlus,
-  ],
-  [ChainId.OPBNB]: [...WBNB_ONLY[ChainId.OPBNB], USDT[ChainId.OPBNB], ETH[ChainId.OPBNB], BTCB[ChainId.OPBNB]],
+  [bsc.id]: [...WBNB_ONLY[bsc.id], BUSD, USDC, USDT[bsc.id], ETH[bsc.id], FRAX, BNBx, ankrBNB, stkBNB, THE, USDPlus],
+  [opBNB.id]: [...WBNB_ONLY[opBNB.id], USDT[opBNB.id], ETH[opBNB.id], BTCB[opBNB.id]],
 }
 
 export const ADDITIONAL_BASES = {}

@@ -10,7 +10,7 @@ import Highlight from '@/components/highlight'
 import Spinner from '@/components/spinner'
 import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import Contracts from '@/constant/contracts'
+import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
@@ -73,7 +73,10 @@ export default function LockPage() {
   const [selectedId, setSelectedId] = useState(null)
   const assets = useAssets()
   const { networkId } = useChainSettings()
-  const theAsset = useMemo(() => assets.find(asset => asset.address === Contracts.THE[networkId]), [assets, networkId])
+  const theAsset = useMemo(
+    () => assets.find(asset => asset.address === CONTRACTS.protocolToken[networkId]),
+    [assets, networkId],
+  )
   const selected = useMemo(() => veTHEs.find(veTHE => veTHE.id === selectedId), [veTHEs, selectedId])
   const { onWithdrawLock, pending } = useWithdrawLock()
   const { currentProject } = useTheme()

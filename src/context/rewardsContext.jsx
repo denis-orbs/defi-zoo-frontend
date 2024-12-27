@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js'
 import React, { useMemo } from 'react'
 import useSWRImmutable from 'swr/immutable'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import { rewardsAPIAbi, veTHEApiAbi } from '@/constant/abi'
 import CONTRACTS from '@/constant/contracts'
@@ -64,7 +64,7 @@ function RewardsContextProvider({ children }) {
     error: currentError,
     mutate: currentMutate,
   } = useSWRImmutable(
-    account && gaugeAddresses.length > 0 && chainId === ChainId.BSC ? ['current rewards api', account] : null,
+    account && gaugeAddresses.length > 0 && chainId === bsc.id ? ['current rewards api', account] : null,
     ([url, acc]) => fetchCurrentRewards(url, acc, chainId, gaugeAddresses),
     {
       refreshInterval: 60000,
@@ -76,7 +76,7 @@ function RewardsContextProvider({ children }) {
     error: nextError,
     mutate: nextMutate,
   } = useSWRImmutable(
-    account && gaugeAddresses.length > 0 && chainId === ChainId.BSC ? ['next rewards api', account] : null,
+    account && gaugeAddresses.length > 0 && chainId === bsc.id ? ['next rewards api', account] : null,
     ([url, acc]) => fetchNextRewards(url, acc, chainId, gaugeAddresses),
     {
       refreshInterval: 60000,

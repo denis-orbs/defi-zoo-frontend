@@ -4,9 +4,9 @@ import { ethers } from 'ethers'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
+import { bsc } from 'viem/chains'
 
 import { TXN_STATUS } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
@@ -30,7 +30,7 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
   const res = useSWR(
     fromAsset &&
       toAsset &&
-      networkId === ChainId.BSC &&
+      networkId === bsc.id &&
       !isInvalidAmount(fromAmount) && [
         'useBestQuoteSwap',
         account,
@@ -189,7 +189,7 @@ export const useBestQuoteSwap = (fromAddress, toAddress, fromAmount, slippage, n
         toAddress &&
         !isInvalidAmount(fromAmount) &&
         fromAddress.toLowerCase() !== toAddress.toLowerCase() &&
-        networkId === ChainId.BSC,
+        networkId === bsc.id,
     ) && ['useBestQuoteSwap', fromAddress, toAddress, fromAmount, slippage],
     async () => {
       const inTokenAddress = fromAddress === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAddress
@@ -596,7 +596,7 @@ export const useOdosQuoteSwapTradeTC = (
     enabled &&
       fromAddress &&
       toAddress &&
-      networkId === ChainId.BSC &&
+      networkId === bsc.id &&
       !isInvalidAmount(fromAmount) && ['useOdosQuoteSwap', tcAddress, fromAddress, toAddress, fromAmount, slippage],
     async () => {
       const inputAmount = toWei(fromAmount, fromAssetDecimals).dp(0).toString(10)

@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { ChainId } from 'thena-sdk-core/dist'
+import { bsc } from 'viem/chains'
 
 import { SupportedChainsIds } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
@@ -28,7 +28,7 @@ export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEna
     )
 
     const wbnbPrice = assets.find(
-      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId as ChainId].toLowerCase(),
+      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId as SupportedChainsIds].toLowerCase(),
     )?.price
 
     const nativeBNB = {
@@ -54,7 +54,7 @@ export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEna
 // TODO: Params currently any
 export const fetchPools = (params: any) =>
   // TODO: Hardcoded ChainId.BSC
-  fetch(`${backendApi}/${params[1] === ChainId.BSC ? 'fusions' : 'opfusions'}`)
+  fetch(`${backendApi}/${params[1] === bsc.id ? 'fusions' : 'opfusions'}`)
     .then(r => r.json())
     .then(r => r.data)
 

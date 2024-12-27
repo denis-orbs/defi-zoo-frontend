@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import request from 'graphql-request'
 import mapValues from 'lodash/mapValues'
 import orderBy from 'lodash/orderBy'
-import { ChainId } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 import { FUSION_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionGraphUrl, v1GraphUrl } from '@/lib/graphql'
@@ -13,13 +13,13 @@ import { getDerivedPrices, getDerivedPricesQueryConstructor, getTVL } from './qu
 const PROTOCOL = ['v1', 'fusion']
 
 const SWAP_INFO_BY_CHAIN = {
-  [ChainId.BSC]: {
-    v1: v1GraphUrl[ChainId.BSC],
-    fusion: fusionGraphUrl[ChainId.BSC],
+  [bsc.id]: {
+    v1: v1GraphUrl[bsc.id],
+    fusion: fusionGraphUrl[bsc.id],
   },
-  [ChainId.OPBNB]: {
-    v1: v1GraphUrl[ChainId.OPBNB],
-    fusion: fusionGraphUrl[ChainId.OPBNB],
+  [opBNB.id]: {
+    v1: v1GraphUrl[opBNB.id],
+    fusion: fusionGraphUrl[opBNB.id],
   },
 }
 

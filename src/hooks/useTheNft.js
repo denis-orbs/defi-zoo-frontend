@@ -2,8 +2,8 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
+import { bsc } from 'viem/chains'
 
 import { TXN_STATUS } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
@@ -36,7 +36,7 @@ const getFloorPrice = async () => {
 const fetchTotalInfo = async (url, theNftContract, nftStakingContract) => {
   const [res0, res1, res2] = await Promise.all([
     // TODO: This is hardcoded to BSC and needs to be changed to current chainId
-    readCall(theNftContract, 'balanceOf', [CONTRACTS.nftStaking[ChainId.BSC]]),
+    readCall(theNftContract, 'balanceOf', [CONTRACTS.nftStaking[bsc.id]]),
     readCall(nftStakingContract, 'rewardPerSecond'),
     getFloorPrice(),
   ])
@@ -140,7 +140,7 @@ export const useStakeNft = () => {
       const theNFTContract = getTheNftContract()
       const nftStakingContract = getNftStakingContract()
       // TODO: This is hardcoded to BSC and needs to be changed to current chainId
-      const newStakingAddress = CONTRACTS.nftStaking[ChainId.BSC]
+      const newStakingAddress = CONTRACTS.nftStaking[bsc.id]
       const isApproved = await readCall(theNFTContract, 'isApprovedForAll', [account, newStakingAddress])
       startTxn({
         key,

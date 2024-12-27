@@ -25,6 +25,13 @@
       }
     ]
   },
-  "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx"],
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "src/state/pools/updater.js",
+    "src/app/dashboard/options/vetoken.jsx"
+  ],
   "exclude": ["node_modules"]
 }

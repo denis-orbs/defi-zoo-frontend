@@ -2,8 +2,8 @@ import { useCallback, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import useSWRImmutable from 'swr/immutable'
-import { ChainId } from 'thena-sdk-core'
 import { formatEther, formatUnits } from 'viem'
+import { bsc } from 'viem/chains'
 
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { pairAPIAbi } from '@/constant/abi'
@@ -26,7 +26,7 @@ const fetchUserFusions = async (url, account, pools, chainId) => {
       address: CONTRACTS.pairAPI[chainId],
       abi: pairAPIAbi,
       // TODO: Check this function that is conditioned by chainId
-      functionName: chainId === ChainId.BSC ? 'getPairAccount' : 'getPairSimpleAccount',
+      functionName: chainId === bsc.id ? 'getPairAccount' : 'getPairAccount',
       args: [pool.address, account],
       chainId,
     })),

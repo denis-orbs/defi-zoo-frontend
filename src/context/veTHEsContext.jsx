@@ -2,7 +2,7 @@ import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
 import React, { useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core/dist'
+import { bsc } from 'viem/chains'
 
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
@@ -76,7 +76,7 @@ export async function fetchVeTHEFromId(veTHEId, chainId) {
 function VeTHEsContextProvider({ children }) {
   const { account, chainId } = useWallet()
   const { data, isLoading, error, mutate } = useSWR(
-    account && chainId === ChainId.BSC ? ['vethes api', account, chainId] : null,
+    account && chainId === bsc.id ? ['vethes api', account, chainId] : null,
     {
       fetcher: fetchVeTHEsFromAddress,
     },

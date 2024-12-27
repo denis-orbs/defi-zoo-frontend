@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import { Alert } from '@/components/alert'
 import { EmphasisButton, ErrorButton, PrimaryButton } from '@/components/buttons/Button'
@@ -234,11 +234,11 @@ function ThenaContent() {
           </div>
         </div>
       </div>
-      {networkId !== ChainId.BSC && (
+      {networkId !== bsc.id && (
         <div className='mt-5'>
           <Alert>
             <p className='text-sm'>{t('Minting Wrong Chain')}</p>
-            <ErrorButton className='text-nowrap p-2 text-xs' onClick={() => updateNetwork(ChainId.BSC)}>
+            <ErrorButton className='text-nowrap p-2 text-xs' onClick={() => updateNetwork(bsc.id)}>
               {t('Switch Chain')}
             </ErrorButton>
           </Alert>
@@ -248,7 +248,7 @@ function ThenaContent() {
         {account ? (
           <EmphasisButton
             className='py-3.5 text-white lg:px-16 lg:py-3'
-            disabled={!isValid || loading || isMinting || networkId !== ChainId.BSC}
+            disabled={!isValid || loading || isMinting || networkId !== bsc.id}
             onClick={onMint}
           >
             {t('Mint Now')}

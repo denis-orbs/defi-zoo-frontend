@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 import { UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
@@ -8,11 +8,11 @@ import { fetchTopTokens } from '@/lib/api'
 import { useChainSettings } from '@/state/settings/hooks'
 
 const initialState = {
-  [ChainId.BSC]: {
+  [bsc.id]: {
     data: [],
     isLoading: false,
   },
-  [ChainId.OPBNB]: {
+  [opBNB.id]: {
     data: [],
     isLoading: false,
   },
@@ -23,14 +23,14 @@ const TokensContext = createContext(initialState)
 function TokensContextProvider({ children }) {
   const { networkId } = useChainSettings()
   const { data: bscTokens, isLoading: bscLoading } = useSWR(
-    networkId === ChainId.BSC ? ['bsc top tokens api', ChainId.BSC] : null,
+    networkId === bsc.id ? ['bsc top tokens api', bsc.id] : null,
     { fetcher: fetchTopTokens },
     {
       refreshInterval: 60000,
     },
   )
   const { data: opTokens, isLoading: opLoading } = useSWR(
-    networkId === ChainId.OPBNB ? ['op top tokens api', ChainId.OPBNB] : null,
+    networkId === opBNB.id ? ['op top tokens api', opBNB.id] : null,
     { fetcher: fetchTopTokens },
     {
       refreshInterval: 60000,
@@ -39,8 +39,8 @@ function TokensContextProvider({ children }) {
 
   const assets = useMemo(
     () => ({
-      [ChainId.BSC]: { data: bscTokens || [], isLoading: bscLoading },
-      [ChainId.OPBNB]: { data: opTokens || [], isLoading: opLoading },
+      [bsc.id]: { data: bscTokens || [], isLoading: bscLoading },
+      [opBNB.id]: { data: opTokens || [], isLoading: opLoading },
     }),
     [bscTokens, bscLoading, opTokens, opLoading],
   )

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ChainId } from 'thena-sdk-core/dist'
 import { formatEther } from 'viem'
+import { bsc } from 'viem/chains'
 
 import { DoubleRewarders } from '@/constant'
 import { extraRewarderAbi } from '@/constant/abi'
@@ -60,7 +60,7 @@ export const useExtraRewardsInfo = () => {
       }))
       setExtraRewardsInfo(final)
     }
-    if (DoubleRewarders[networkId].length > 0 && networkId === ChainId.BSC) {
+    if (DoubleRewarders[networkId].length > 0 && networkId === bsc.id) {
       fetchInfo(DoubleRewarders[networkId])
     }
   }, [account, networkId])

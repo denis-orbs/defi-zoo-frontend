@@ -1,5 +1,3 @@
-import { ChainId } from 'thena-sdk-core'
-
 import {
   bribeAbi,
   dibsAbi,
@@ -81,7 +79,7 @@ export const getVeTHEContract = chainId => getContract(veTHEAbi, CONTRACTS.veTok
 
 export const getVeDistContract = chainId => getContract(veDistAbi, CONTRACTS.veDistributor, chainId)
 
-export const getMinterContract = () => getContract(minterAbi, CONTRACTS.minter, ChainId.BSC)
+export const getMinterContract = chainId => getContract(minterAbi, CONTRACTS.minter, chainId)
 
 export const getVoterContract = chainId => getContract(voterAbi, CONTRACTS.voter, chainId)
 
@@ -102,20 +100,20 @@ export const getRewardsAPIContract = chainId => getContract(rewardsAPIAbi, CONTR
 /** **************************************************************************************************
                                           theNFT (THENIANs)
  ************************************************************************************************** */
-export const getTheNftContract = () => getContract(ThenianAbi, CONTRACTS.protocolNFT, ChainId.BSC)
+export const getTheNftContract = chainId => getContract(ThenianAbi, CONTRACTS.protocolNFT, chainId)
 
-export const getNftStakingContract = () => getContract(stakingAbi, CONTRACTS.nftStaking, ChainId.BSC)
+export const getNftStakingContract = chainId => getContract(stakingAbi, CONTRACTS.nftStaking, chainId)
 
-export const getRoyaltyContract = () => getContract(royaltyAbi, CONTRACTS.royalty, ChainId.BSC)
+export const getRoyaltyContract = chainId => getContract(royaltyAbi, CONTRACTS.royalty, chainId)
 
 /** **************************************************************************************************
                                           DIBS
  ************************************************************************************************** */
-export const getDibsContract = () => getContract(dibsAbi, CONTRACTS.dibs, ChainId.BSC)
+export const getDibsContract = chainId => getContract(dibsAbi, CONTRACTS.dibs, chainId)
 
-export const getDibsLotteryContract = () => getContract(dibsLotteryAbi, CONTRACTS.dibsLottery, ChainId.BSC)
+export const getDibsLotteryContract = chainId => getContract(dibsLotteryAbi, CONTRACTS.dibsLottery, chainId)
 
-export const getMuonContract = () => getContract(muonAbi, CONTRACTS.muon, ChainId.BSC)
+export const getMuonContract = chainId => getContract(muonAbi, CONTRACTS.muon, chainId)
 
 /** **************************************************************************************************
                                           FUSION (Algebra)
@@ -156,21 +154,21 @@ export const getIchiVaultContract = (address, chainId) => getContract(ichiVaultA
                                             TC (Trading Competition)
   ************************************************************************************************** */
 
-export const getTCContract = () => getContract(tcManagerAbi, CONTRACTS.tcManager, ChainId.BSC)
+export const getTCContract = chainId => getContract(tcManagerAbi, CONTRACTS.tcManager, chainId)
 
-export const getTCPerpetualManagerContract = () =>
-  getContract(tcPerpetualManagerAbi, CONTRACTS.tcPerpetualManager, ChainId.BSC)
+export const getTCPerpetualManagerContract = chainId =>
+  getContract(tcPerpetualManagerAbi, CONTRACTS.tcPerpetualManager, chainId)
 
-export const getTcSpotContract = address => getContract(tcSpotAbi, address, ChainId.BSC)
-export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address, ChainId.BSC)
+export const getTcSpotContract = (address, chainId) => getContract(tcSpotAbi, address, chainId)
+export const getOldTcSpotContract = (address, chainId) => getContract(oldTcSpotAbi, address, chainId)
 
-export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, address, ChainId.BSC)
+export const getTcPerpetualContract = (address, chainId) => getContract(tcPerpetualAbi, address, chainId)
 
 /** **************************************************************************************************
                                             Thena ID
   ************************************************************************************************** */
 
-export const getThenaIDContract = () => getContract(thenaIdAbi, CONTRACTS.protocolId, ChainId.BSC)
+export const getThenaIDContract = chainId => getContract(thenaIdAbi, CONTRACTS.protocolId, chainId)
 
 /** **************************************************************************************************
                                             DibsRewarder
@@ -178,6 +176,6 @@ export const getThenaIDContract = () => getContract(thenaIdAbi, CONTRACTS.protoc
 
 export const getDibsRewarderContract = chainId => getContract(dibsRewarderAbi, CONTRACTS.dibsRewarder, chainId)
 
-export const getMultiAccountContract = () => getContract(multiAccountAbi, CONTRACTS.multiAccount, ChainId.BSC)
+export const getMultiAccountContract = chainId => getContract(multiAccountAbi, CONTRACTS.multiAccount, chainId)
 
-export const getTCPerpRewarderContract = () => getContract(tcPerpRewarderAbi, CONTRACTS.tcPerpRewarder, ChainId.BSC)
+export const getTCPerpRewarderContract = chainId => getContract(tcPerpRewarderAbi, CONTRACTS.tcPerpRewarder, chainId)

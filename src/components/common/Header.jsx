@@ -9,7 +9,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 import { useConnect, useDisconnect } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
@@ -36,8 +36,8 @@ import { Paragraph, TextHeading, TextSubHeading } from '../typography'
 import { HeaderSearch } from '../../modules/Search/HeaderSearch'
 
 const chains = [
-  { img: '/images/bsc.png', chainId: ChainId.BSC, label: 'BNB Chain' },
-  { img: '/images/opbnb.png', chainId: ChainId.OPBNB, label: 'opBNB' },
+  { img: '/images/bsc.png', chainId: bsc.id, label: 'BNB Chain' },
+  { img: '/images/opbnb.png', chainId: opBNB.id, label: 'opBNB' },
   { img: '/images/bridge.png', label: 'Bridge', url: 'https://thena.zkbridge.com/' },
 ]
 
@@ -51,7 +51,7 @@ function ChainSelect({ t }) {
   const wrapperRef = useRef(null)
   const { networkId, updateNetwork } = useChainSettings()
 
-  const selected = useMemo(() => chains[networkId === ChainId.BSC ? 0 : 1], [networkId])
+  const selected = useMemo(() => chains[networkId === bsc.id ? 0 : 1], [networkId])
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -129,7 +129,7 @@ function ChainMobileSelect({ t }) {
   const wrapperRef = useRef(null)
   const { networkId, updateNetwork } = useChainSettings()
 
-  const selected = useMemo(() => chains[networkId === ChainId.BSC ? 0 : 1], [networkId])
+  const selected = useMemo(() => chains[networkId === bsc.id ? 0 : 1], [networkId])
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -366,7 +366,7 @@ function Header() {
   }, [account, signWallet])
 
   useEffect(() => {
-    if ([ChainId.BSC, ChainId.OPBNB].includes(chainId) && chainId !== networkId) {
+    if ([bsc.id, opBNB.id].includes(chainId) && chainId !== networkId) {
       updateNetwork(chainId)
     }
   }, [account, chainId, networkId, updateNetwork])
@@ -406,7 +406,7 @@ function Header() {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols'),
         sub:
-          networkId === ChainId.BSC
+          networkId === bsc.id
             ? [
                 {
                   heading: t('Analytics'),
@@ -490,7 +490,7 @@ function Header() {
         },
       },
     ]
-    return networkId === ChainId.OPBNB ? subs.slice(0, 1) : subs
+    return networkId === opBNB.id ? subs.slice(0, 1) : subs
   }, [pathname, networkId, push])
 
   const arenaSubmenus = useMemo(

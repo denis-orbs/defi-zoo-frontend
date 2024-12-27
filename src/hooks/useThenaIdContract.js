@@ -2,9 +2,9 @@ import { gql } from 'graphql-request'
 import { concat } from 'lodash'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
+import { bsc } from 'viem/chains'
 
 import { TXN_STATUS } from '@/constant'
 import { arabicAbi, characterSetAbi, emojiClubAbi, emojiNumeralAbi, hindiNumeralAbi, numeralAbi } from '@/constant/abi'
@@ -134,7 +134,7 @@ export const useTraitsAndProofs = () => {
 
       const getTraits = await Promise.all(
         NORMAL_TRAIT_ABIS.map((abi, index) => {
-          const traitContract = getContract(abi, NORMAL_TRAIT_ADDRESS[index], ChainId.BSC)
+          const traitContract = getContract(abi, NORMAL_TRAIT_ADDRESS[index], bsc.id)
 
           return readCall(traitContract, 'getTrait', [username])
         }),

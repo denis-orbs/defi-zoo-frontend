@@ -1,13 +1,13 @@
 'use client'
 
 import { AuthCoreContextProvider, PromptSettingType } from '@particle-network/auth-core-modal'
-import { BNBChain, opBNB } from '@particle-network/chains'
 import { NextIntlClientProvider } from 'next-intl'
 import { useMemo } from 'react'
 import { Provider } from 'react-redux'
 import { ToastContainer, Zoom } from 'react-toastify'
 import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
+import { bsc, opBNB } from 'viem/chains'
 
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
@@ -120,7 +120,7 @@ export function Providers({ children }) {
           visible: true,
           themeType: 'dark',
           customStyle: {
-            supportChains: [BNBChain, opBNB],
+            supportChains: [bsc.id, opBNB.id],
             dark: {
               colorAccent: currentActiveColors.primary[600],
               colorPrimary: currentActiveColors.neutral[900],

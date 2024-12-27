@@ -1,16 +1,16 @@
 import dayjs from 'dayjs'
-import { bsc, opBNB } from 'viem/chains'
+import { bsc, linea, opBNB } from 'viem/chains'
 
 /**
- * @dev Add support for more chains by adding a new ChainId to SUPPORTED_CHAIN_IDS array.
+ * @dev Add support for more chains by adding a new chains to SUPPORTED_CHAIN_IDS array.
  *
  * thena-sdk-core only has limited support for networks and must be extended to support more networks.
  */
 
-export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id]
-// Helper type: Supported ChainIds
+export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id, linea.id]
+// Helper type: Supported chains
 export type SupportedChainsIds = (typeof SUPPORTED_CHAIN_IDS)[number]
-// Helper type: Record of Supported ChainIds
+// Helper type: Record of Supported chains
 export type ChainRecord<T> = Record<SupportedChainsIds, T>
 
 export interface ChainInfo {
@@ -36,12 +36,19 @@ export const CHAIN_LIST: ChainRecord<ChainInfo> = {
     scanUrl: 'https://opbnb.bscscan.com/',
     scanName: 'View on opBNBScan',
   },
+  [linea.id]: {
+    chainId: linea.id,
+    title: 'Linea',
+    img: '',
+    scanUrl: linea.blockExplorers.default.url,
+    scanName: 'View on Linea',
+  },
 }
 
 export const RPC_PROVIDERS: ChainRecord<string[]> = {
-  // [ChainId.BSC]: ['https://rpc.ankr.com/bsc/c524849c12e5d6a1f7c0a4def3ae2b387b9f9a7902adc16822bc6825aff6d5b6'],
   [bsc.id]: ['https://bsc-rpc.publicnode.com'],
   [opBNB.id]: ['https://opbnb-mainnet-rpc.bnbchain.org'],
+  [linea.id]: [linea.rpcUrls.default.http.toString()],
 }
 
 export const LOCALES = {
@@ -52,6 +59,7 @@ export const LOCALES = {
 export const SCAN_URLS: ChainRecord<string> = {
   [bsc.id]: 'https://bscscan.com',
   [opBNB.id]: 'https://opbnb.bscscan.com',
+  [linea.id]: linea.blockExplorers.default.url,
 }
 
 export type TxnStatus = 'WAITING' | 'PENDING' | 'SUCCESS' | 'FAILED'
@@ -153,6 +161,33 @@ export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; log
       logoURI: 'https://cdn.thena.fi/assets/BTCB.png',
     },
   ],
+  [linea.id]: [
+    {
+      symbol: 'WETH',
+      address: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
+      logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    },
+    {
+      symbol: 'LYNX',
+      address: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
+      logoURI: 'https://app.lynex.fi/logo.png',
+    },
+    {
+      symbol: 'USDC',
+      address: '0x176211869cA2b568f2A7D4EE941E073a821EE1ff',
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    {
+      symbol: 'USDT',
+      address: '0xA219439258ca9da29E9Cc4cE5596924745e12B93',
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+    {
+      symbol: 'USD+',
+      address: '0xb79dd08ea68a908a97220c76d19a6aa9cbde4376',
+      logoURI: 'https://cdn.thena.fi/assets/USD+.png',
+    },
+  ],
 }
 
 export const UNKNOWN_LOGO = 'https://cdn.thena.fi/assets/UKNOWN.png'
@@ -164,16 +199,19 @@ export const ONE_DAY_UNIX = 86400
 export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1672790400,
   [opBNB.id]: 1701993600,
+  [linea.id]: 0,
 }
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1681862400,
   [opBNB.id]: 1702339200,
+  [linea.id]: 0,
 }
 
 export const NEW_POOLS: ChainRecord<string[]> = {
   [bsc.id]: ['0xdc6f26e5f8a7ea128a8a06ce07681b3cde5280f2', '0x01dd2d28eeb95d740acb5344b1e2c99b61cc3e64'],
   [opBNB.id]: [],
+  [linea.id]: [],
 }
 
 export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
@@ -196,6 +234,30 @@ export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
   },
   [opBNB.id]: {
     USDT: '0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3',
+  },
+  [linea.id]: {
+    BUSD: '0x7d43AABC515C356145049227CeE54B608342c0ad',
+    USDT: '0xA219439258ca9da29E9Cc4cE5596924745e12B93',
+    USDC: '0x176211869cA2b568f2A7D4EE941E073a821EE1ff',
+    DAI: '0x4af15ec2a0bd43db75dd04e62faa3b8ef36b00d5',
+    WDAI: '0x023617babed6cef5da825bea8363a5a9862e120f',
+    DEI: '0xDE1E704dae0B4051e80DAbB26ab6ad6c12262DA0',
+    USD: '0xe80772eaf6e2e18b651f160bc9158b2a5cafca65',
+    ETS: '0x5B852898CD47d2Be1d77D30377b3642290f5Ec75',
+    HAY: '0x0782b6d8c4551B9760e74c0545a9bCD90bdc41E5',
+    FRAX: '0x90c97f71e18723b0cf0dfa30ee176ab653e89f40',
+    CUSD: '0xFa4BA88Cf97e282c505BEa095297786c16070129',
+    MAI: '0xf3B001D64C656e30a62fbaacA003B1336b4ce12A',
+    DOLA: '0x2F29Bc0FFAF9bff337b31CBe6CB5Fb3bf12e5840',
+    wUSDR: '0x2952beb1326acCbB5243725bd4Da2fC937BCa087',
+    DUSD: '0xa88b54e6b76fb97cdb8ecae868f1458e18a953f4',
+    EURO3: '0x3f817b28da4940f018c6b5c0a11c555ebb1264f9',
+    USDON: '0xb79dd08ea68a908a97220c76d19a6aa9cbde4376',
+    USDTON: '0x1e1f509963a6d33e169d9497b11c7dbfe73b7f13',
+    EUSD: '0xBA2f9e7ae9F5f03FCe7D560f986743659e768bbF',
+    USDE: '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34',
+    sUSDE: '0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2',
+    'USD+': '0xb79dd08ea68a908a97220c76d19a6aa9cbde4376',
   },
 }
 
@@ -261,6 +323,12 @@ export const TAX_ASSETS: ChainRecord<string[]> = {
     '0xa1a020d3b354d6460ee3c272976f213160bd6b1c', // FS
   ],
   [opBNB.id]: [],
+  [linea.id]: [
+    '0x74ccbe53f77b08632ce0cb91d3a545bf6b8e0979', // fBOMB
+    '0x8cf881799e3b5ab24271a9b66b6ca2b0e575b1ef', // fBOMB (new)
+    '0x5ba62cbdab03ac70652293e5f5f8afc919cffd78', // FLY
+    '0x889400fB9BDE04BFdf353cC718fED3d6dDcF735F', // WEF
+  ],
 }
 
 export const STABLE_FEE = 0.0001

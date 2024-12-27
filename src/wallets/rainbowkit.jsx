@@ -12,7 +12,6 @@ import {
 } from '@rainbow-me/rainbowkit/wallets'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import merge from 'lodash/merge'
-import { ChainId } from 'thena-sdk-core'
 import { createConfig, http, WagmiProvider } from 'wagmi'
 import { bsc, opBNB } from 'wagmi/chains'
 
@@ -50,8 +49,8 @@ export const wagmiConfig = createConfig({
   connectors,
   chains: [bsc, opBNB],
   transports: {
-    [bsc.id]: http(getRpcUrl(ChainId.BSC)),
-    [opBNB.id]: http(getRpcUrl(ChainId.OPBNB)),
+    [bsc.id]: http(getRpcUrl(bsc.id)),
+    [opBNB.id]: http(getRpcUrl(opBNB.id)),
   },
   ssr: true,
 })

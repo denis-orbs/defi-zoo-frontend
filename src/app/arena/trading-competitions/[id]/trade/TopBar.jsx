@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import Loading from '@/app/loading'
 import Box from '@/components/box'
@@ -86,12 +86,12 @@ function TopBar({ competition = {}, reloadFetch = 0, setReloadFetch }) {
           const rank = competitionUser?.participants[0]?.rank
           const newRank = rank && !isNaN(rank) ? rank + 1 : '-'
           if (newRank === 1) {
-            successToast('You’re in 1st place', null, ChainId.BSC, <Champion className='h-4 w-4' />)
+            successToast('You’re in 1st place', null, bsc.id, <Champion className='h-4 w-4' />)
           } else {
             successToast(
               `You’re now rank ${newRank} of ${competition.participants.length}`,
               null,
-              ChainId.BSC,
+              bsc.id,
               <UpRank className='h-3 w-3' />,
             )
           }

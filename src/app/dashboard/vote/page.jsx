@@ -4,8 +4,8 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
+import { bsc } from 'viem/chains'
 
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -106,7 +106,7 @@ export default function VotePage() {
   const debouncedId = useDebounce(approvedId)
   const t = useTranslations()
   const { data: isApproved } = useSWR(
-    debouncedId && account && networkId === ChainId.BSC && ['vethe/approved', debouncedId, account],
+    debouncedId && account && networkId === bsc.id && ['vethe/approved', debouncedId, account],
     async () => {
       const veTHEContract = getVeTHEContract(networkId)
       return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], networkId)
@@ -116,7 +116,7 @@ export default function VotePage() {
     },
   )
   const { data: approvedInfo } = useSWR(
-    account && isApproved && networkId === ChainId.BSC ? ['vethes/approved api', debouncedId, networkId] : null,
+    account && isApproved && networkId === bsc.id ? ['vethes/approved api', debouncedId, networkId] : null,
     () => fetchVeTHEFromId(debouncedId, networkId),
   )
 

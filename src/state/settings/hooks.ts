@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 import { useAccount, useSwitchChain } from 'wagmi'
 
 import { LOCALES } from '@/constant'
@@ -60,7 +60,7 @@ export const useChainSettings = () => {
     [dispatch, address, chainId, switchChain],
   )
 
-  return { networkId: networkId || ChainId.BSC, updateNetwork }
+  return { networkId: networkId || bsc.id, updateNetwork }
 }
 
 export const useLocaleSettings = () => {

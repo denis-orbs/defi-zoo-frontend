@@ -7,8 +7,8 @@ import {
   waitForTransactionReceipt,
   writeContract,
 } from '@wagmi/core'
-import { ChainId } from 'thena-sdk-core/dist'
 import { ContractFunctionParameters, SignTypedDataParameters } from 'viem'
+import { bsc } from 'viem/chains'
 
 import { EvmAddress, HexData, TxHash } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
@@ -26,7 +26,7 @@ export const readCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = ChainId.BSC,
+  chainId = bsc.id,
 ) =>
   await readContract(wagmiConfig, {
     ...contract,
@@ -40,7 +40,7 @@ export const writeCall = async (
   functionName: string,
   args = [],
   value = 0n,
-  chainId = ChainId.BSC,
+  chainId = bsc.id,
 ) =>
   await writeContract(wagmiConfig, {
     ...contract,
@@ -50,7 +50,7 @@ export const writeCall = async (
     chainId,
   })
 
-export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId = ChainId.BSC) =>
+export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId = bsc.id) =>
   await sendTransaction(wagmiConfig, {
     to,
     data,
@@ -67,7 +67,7 @@ export const simulateCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = ChainId.BSC,
+  chainId = bsc.id,
 ) => {
   const res = await simulateContract(wagmiConfig, {
     ...contract,

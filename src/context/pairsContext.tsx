@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
@@ -12,11 +12,11 @@ import { useChainSettings } from '@/state/settings/hooks'
 import { useVaults } from './vaultsContext'
 
 const initialState = {
-  [ChainId.BSC]: {
+  [bsc.id]: {
     data: [],
     isLoading: false,
   },
-  [ChainId.OPBNB]: {
+  [opBNB.id]: {
     data: [],
     isLoading: false,
   },
@@ -26,19 +26,19 @@ const PairsContext = createContext(initialState)
 
 function PairsContextProvider({ children }: { children: React.ReactNode }) {
   const { networkId } = useChainSettings()
-  const { data: bscPairs, isLoading: bscLoading } = useSWR(networkId === ChainId.BSC ? 'bsc pairs api' : null, {
+  const { data: bscPairs, isLoading: bscLoading } = useSWR(networkId === bsc.id ? 'bsc pairs api' : null, {
     fetcher: fetchBscPairs,
     refreshInterval: 60000,
   })
-  const { data: opPairs, isLoading: opLoading } = useSWR(networkId === ChainId.OPBNB ? 'opbnb pairs api' : null, {
+  const { data: opPairs, isLoading: opLoading } = useSWR(networkId === opBNB.id ? 'opbnb pairs api' : null, {
     fetcher: fetchOpPairs,
     refreshInterval: 60000,
   })
 
   const pairs = useMemo(
     () => ({
-      [ChainId.BSC]: { data: bscPairs || [], isLoading: bscLoading },
-      [ChainId.OPBNB]: { data: opPairs || [], isLoading: opLoading },
+      [bsc.id]: { data: bscPairs || [], isLoading: bscLoading },
+      [opBNB.id]: { data: opPairs || [], isLoading: opLoading },
     }),
     [bscPairs, bscLoading, opPairs, opLoading],
   )

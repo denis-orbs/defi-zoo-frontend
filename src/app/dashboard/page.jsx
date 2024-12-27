@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
 import styles from 'tailwind.config'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -170,7 +170,7 @@ export default function HoldingsPage() {
               </div>
               <Paragraph className='text-sm'>{`${styles.tokenName} Farmed`}</Paragraph>
 
-              {networkId === ChainId.BSC && farmedPools.length > 0 && (
+              {networkId === bsc.id && farmedPools.length > 0 && (
                 <div
                   className={cn(
                     'cursor-pointer text-sm font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',

@@ -3,12 +3,12 @@
 /* eslint-disable simple-import-sort/imports */
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
 import { SWAP_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
 import { useChainSettings } from '@/state/settings/hooks'
 import CONTRACTS from '@/constant/contracts'
+import { bsc, opBNB } from 'viem/chains'
 import SwapBest from './SwapBest'
 import SwapFusion from './SwapFusion'
 
@@ -64,7 +64,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       fromAsset.address === 'BNB' &&
-      toAsset.address.toLowerCase() === CONTRACTS.nativeWrapped[fromAsset.chainId].toLowerCase()
+      toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
     }
@@ -76,7 +76,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       toAsset.address === 'BNB' &&
-      fromAsset.address.toLowerCase() === CONTRACTS.nativeWrapped[fromAsset.chainId].toLowerCase()
+      fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
     }
@@ -85,7 +85,7 @@ export default function SwapPage() {
 
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      {networkId === ChainId.BSC && (
+      {networkId === bsc.id && (
         <SwapBest
           fromAsset={fromAsset}
           toAsset={toAsset}
@@ -100,7 +100,7 @@ export default function SwapPage() {
           swapType={swapType}
         />
       )}
-      {networkId === ChainId.OPBNB && (
+      {networkId === opBNB.id && (
         <SwapFusion
           fromAsset={fromAsset}
           toAsset={toAsset}

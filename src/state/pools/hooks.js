@@ -12,6 +12,8 @@ export const usePools = () => {
   const { data } = useSelector(state => state.pools)
   const { networkId } = useChainSettings()
 
+  console.log(data)
+
   return useMemo(
     () =>
       data[networkId].map(fusion => {

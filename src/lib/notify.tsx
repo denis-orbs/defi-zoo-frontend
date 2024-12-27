@@ -1,13 +1,14 @@
 import { toast } from 'react-toastify'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import { ErrorMessage, SuccessMessage, WarnMessage } from '@/components/message'
+import { SupportedChainsIds } from '@/constant'
 import { TxHash } from '@/types'
 
 export function successToast(
   title: string,
   hash: TxHash | null = null,
-  chainId: ChainId = ChainId.BSC,
+  chainId: SupportedChainsIds = bsc.id,
   icon: React.ReactNode | null = null,
   translate: boolean = true,
 ) {

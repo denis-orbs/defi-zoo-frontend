@@ -1,13 +1,13 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
-import { ChainId } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 import { updatePools } from './actions'
 
 export const initialState = {
   data: {
-    [ChainId.BSC]: [],
-    [ChainId.OPBNB]: [],
+    [bsc.id]: [],
+    [opBNB.id]: [],
   },
 }
 

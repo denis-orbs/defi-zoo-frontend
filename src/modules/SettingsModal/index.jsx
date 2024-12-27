@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Input from '@/components/input'
@@ -74,7 +74,7 @@ function TxnSettings() {
               max={50}
             />
           </div>
-          {networkId === ChainId.BSC && <LiquidityHubSettings />}
+          {networkId === bsc.id && <LiquidityHubSettings />}
         </ModalBody>
       </Modal>
     </>

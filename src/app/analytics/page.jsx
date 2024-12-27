@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import PercentBadge from '@/components/badges/PercentBadge'
 import Box from '@/components/box'
@@ -43,7 +43,7 @@ export default function AnalyticsPage() {
     () =>
       !stats
         ? undefined
-        : networkId === ChainId.BSC
+        : networkId === bsc.id
           ? stats.find(ele => ele.type === 'bsc-total')
           : stats.find(ele => ele.type === 'op-total'),
     [networkId, stats],
