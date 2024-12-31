@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion'
 
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 
 export function StatsStars({ className }) {
-  const { currentColors } = useTheme()
+  const { currentColors } = useProject()
   return (
     <svg
       className={className}

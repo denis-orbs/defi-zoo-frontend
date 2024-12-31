@@ -1,6 +1,7 @@
 import { createThemes } from 'tw-colors'
+import { bsc, linea, zircuit } from 'viem/chains'
 
-import { ThemeColors } from '@/theme/types'
+import { SupportedChainIds, ThemeColors, ThemeIds } from './types'
 
 const sharedColors = {
   success: {
@@ -413,13 +414,18 @@ export const sunsetTheme: ThemeColors = {
   },
 }
 
-export const colorThemes = {
-  lynex: lynexColors,
-  ocean: oceanTheme,
-  forest: forestTheme,
-  royal: royalTheme,
-  crimson: crimsonTheme,
-  sunset: sunsetTheme,
+export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
+  [linea.id]: lynexColors,
+  [bsc.id]: oceanTheme,
+  [zircuit.id]: forestTheme,
 }
 
-export const themes = createThemes(colorThemes)
+const mappedColorThemes = Object.entries(colorThemes).reduce(
+  (acc, [chainId, theme]) => ({
+    ...acc,
+    [`theme-${chainId}`]: theme,
+  }),
+  {},
+) as ThemeIds
+
+export const themes = createThemes(mappedColorThemes)

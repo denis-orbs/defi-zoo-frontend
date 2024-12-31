@@ -13,10 +13,10 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import merge from 'lodash/merge'
 import { createConfig, http, WagmiProvider } from 'wagmi'
-import { bsc, opBNB } from 'wagmi/chains'
+import { bsc, linea, zircuit } from 'wagmi/chains'
 
+import { getActiveColors } from '@/config/utils'
 import { getRpcUrl } from '@/lib/utils'
-import { getActiveColors } from '@/theme/utils'
 
 import { particleAppleWallet, particleGoogleWallet, particleTwitterWallet, particleWallet } from './particleWallet'
 
@@ -47,10 +47,12 @@ const connectors = connectorsForWallets(
 
 export const wagmiConfig = createConfig({
   connectors,
-  chains: [bsc, opBNB],
+  // chains here
+  chains: [bsc, linea, zircuit],
   transports: {
     [bsc.id]: http(getRpcUrl(bsc.id)),
-    [opBNB.id]: http(getRpcUrl(opBNB.id)),
+    [linea.id]: http(getRpcUrl(linea.id)),
+    [zircuit.id]: http(getRpcUrl(zircuit.id)),
   },
   ssr: true,
 })

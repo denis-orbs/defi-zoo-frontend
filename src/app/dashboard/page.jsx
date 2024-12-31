@@ -20,8 +20,8 @@ import { GAMMA_TYPES } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import { useManuals } from '@/context/manualsContext'
+import { useProject } from '@/context/ProjectProvider'
 import { rewardsContext } from '@/context/rewardsContext'
-import { useTheme } from '@/context/ThemeProvider'
 import { useVaults } from '@/context/vaultsContext'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useGuageAllHarvset } from '@/hooks/useGauge'
@@ -65,10 +65,10 @@ export default function HoldingsPage() {
   const farmedPools = pools.filter(item => item.account.gaugeEarned.gt(0))
   const { onGaugeAllHarvest, pending } = useGuageAllHarvset()
   const t = useTranslations()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   const theAsset = useMemo(
-    () => assets.find(asset => asset.address === CONTRACTS.ProtocolToken[networkId]),
+    () => assets.find(asset => asset.address === CONTRACTS.protocolToken[networkId]),
     [assets, networkId],
   )
 

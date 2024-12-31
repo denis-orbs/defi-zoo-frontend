@@ -8,8 +8,8 @@ import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
 import Selection from '@/components/selection'
 import { Paragraph } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { rewardsContext } from '@/context/rewardsContext'
-import { useTheme } from '@/context/ThemeProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
 import { useClaimAll } from '@/hooks/useVeThe'
@@ -24,7 +24,7 @@ import NotConnected from '../NotConnected'
 export default function RewardsPage() {
   const [isExpected, setIsExpected] = useState(false)
   const { account } = useWallet()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
   const prices = usePrices()
   const { veTHEs } = useVeTHEsContext()
   const { current, next } = useContext(rewardsContext)

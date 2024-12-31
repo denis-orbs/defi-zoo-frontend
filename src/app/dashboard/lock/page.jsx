@@ -12,7 +12,7 @@ import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useWithdrawLock } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
@@ -79,7 +79,7 @@ export default function LockPage() {
   )
   const selected = useMemo(() => veTHEs.find(veTHE => veTHE.id === selectedId), [veTHEs, selectedId])
   const { onWithdrawLock, pending } = useWithdrawLock()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   const t = useTranslations()
 

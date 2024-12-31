@@ -9,12 +9,12 @@ import { bsc, linea, opBNB } from 'viem/chains'
 
 export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id, linea.id]
 // Helper type: Supported chains
-export type SupportedChainsIds = (typeof SUPPORTED_CHAIN_IDS)[number]
+export type SupportedChainIds = (typeof SUPPORTED_CHAIN_IDS)[number]
 // Helper type: Record of Supported chains
-export type ChainRecord<T> = Record<SupportedChainsIds, T>
+export type ChainRecord<T> = Record<SupportedChainIds, T>
 
 export interface ChainInfo {
-  chainId: SupportedChainsIds
+  chainId: SupportedChainIds
   title: string
   img: string
   scanUrl: string

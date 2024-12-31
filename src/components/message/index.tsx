@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import React from 'react'
 import { bsc, opBNB } from 'viem/chains'
 
-import { SupportedChainsIds } from '@/constant'
+import { SupportedChainIds } from '@/constant'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
 
 import { EmphasisButton } from '../buttons/Button'
@@ -15,7 +15,7 @@ interface SuccessMessageProps {
   title: string
   desc?: string
   hash?: string | null
-  chainId: SupportedChainsIds
+  chainId: SupportedChainIds
   icon?: React.ReactNode | null
   translate?: boolean
 }

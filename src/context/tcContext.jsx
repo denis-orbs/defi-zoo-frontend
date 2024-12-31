@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getTCContract, getTCPerpetualManagerContract } from '@/lib/contracts'
+import { useChainSettings } from '@/state/settings/hooks'
 
 import { useAssets } from './assetsContext'
 
@@ -23,7 +24,7 @@ const TCContext = createContext(initialState)
 function TCContextProvider({ children }) {
   const { account } = useWallet()
   const assets = useAssets()
-  // const { networkId } = useChainSettings()
+  const { networkId } = useChainSettings()
   const [protocolFee, setProtocolFee] = useState()
   const [protocolFeeToken, setProtocolFeeToken] = useState(false)
   const [tradingTokens, setTradingTokens] = useState([])
@@ -36,8 +37,8 @@ function TCContextProvider({ children }) {
 
   useEffect(() => {
     const fetchTotalInfo = async () => {
-      const tcManagerContract = getTCContract()
-      const tcPerpetualManagerContract = getTCPerpetualManagerContract()
+      const tcManagerContract = getTCContract(networkId)
+      const tcPerpetualManagerContract = getTCPerpetualManagerContract(networkId)
       const [res0, res1, res2, res3, res4, res5, res6, res7, res8] = await Promise.all([
         readCall(tcManagerContract, 'isPermissionless', []),
         readCall(tcManagerContract, 'protocol_fee', []),
@@ -144,7 +145,7 @@ function TCContextProvider({ children }) {
       checkForGuest()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [account, assets])
+  }, [account, assets, networkId])
 
   const value = useMemo(
     () => ({

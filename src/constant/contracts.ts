@@ -2,7 +2,7 @@
 import { Address } from 'viem'
 import { bsc, linea, opBNB } from 'viem/chains'
 
-import { SupportedChainsIds } from '@/constant'
+import { SupportedChainIds } from '@/constant'
 
 export enum ContractName {
   ProtocolToken = 'protocolToken',
@@ -40,7 +40,7 @@ export enum ContractName {
   TcPerpRewarder = 'tcPerpRewarder',
 }
 
-const CONTRACTS: Record<ContractName, Record<SupportedChainsIds, Address>> = {
+const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.ProtocolToken]: {
     [bsc.id]: '0xf4c8e32eadec4bfe97e0f595add0f4450a863a11',
     [opBNB.id]: '0x9d94a7ff461e83f161c8c040e78557e31d8cba72',

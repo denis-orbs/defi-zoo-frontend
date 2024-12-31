@@ -6,7 +6,7 @@ import { darken } from 'polished'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import Skeleton from '@/components/skeleton'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 
 import { PairDataTimeWindow } from './fetch'
@@ -14,7 +14,7 @@ import { PairDataTimeWindow } from './fetch'
 function SwapLineChart({ data, locale, setHoverValue, setHoverDate, timeWindow }) {
   const chartRef = useRef(null)
   const [chartCreated, setChart] = useState()
-  const { currentColors } = useTheme()
+  const { currentColors } = useProject()
   console.log('swao line chart')
   console.log(currentColors)
   const transformedData = useMemo(() => {

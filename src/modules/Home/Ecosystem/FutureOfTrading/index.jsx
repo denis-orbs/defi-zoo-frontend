@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { TrailingButton } from '@/components/buttons/Button'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
 import { TokenomicsIllustration } from './TokenomicsIllustration'
@@ -76,7 +76,7 @@ const prtocolsData = [
 export function FutureOfTrading() {
   const [tradingData, setTradingData] = useState('Tokenomics')
   const t = useTranslations()
-  const { currentColors, currentProject } = useTheme()
+  const { currentColors, currentProject } = useProject()
 
   return (
     <div className='mx-auto flex max-w-[1171px] flex-col items-center justify-center xl:flex-row xl:items-start xl:space-x-[151px]'>

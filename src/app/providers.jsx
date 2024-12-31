@@ -9,15 +9,16 @@ import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
 import { bsc, opBNB } from 'viem/chains'
 
+import { getActiveColors } from '@/config/utils'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
 import { DibsRewarderContextProvider } from '@/context/dibsRewarderContext'
 import { FusionsContextProvider } from '@/context/fusionsContext'
 import { ManualsContextProvider } from '@/context/manualsContext'
 import { PairsContextProvider } from '@/context/pairsContext'
+import { ProjectProvider } from '@/context/ProjectProvider'
 import { RewardsContextProvider } from '@/context/rewardsContext'
 import { TCContextProvider } from '@/context/tcContext'
-import { ThemeProvider } from '@/context/ThemeProvider'
 import { THEStoryContextProvider } from '@/context/THEStoryContext'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
@@ -28,12 +29,11 @@ import zhMessage from '@/lang/zh.json'
 import { swrGCMiddleware } from '@/lib/swrMiddlewares'
 import store from '@/state'
 import { useLocaleSettings } from '@/state/settings/hooks'
-import { getActiveColors } from '@/theme/utils'
 import { ParticleProvider } from '@/wallets/rainbowkit'
 
 function ContextProviders({ children }) {
   return (
-    <ThemeProvider>
+    <ProjectProvider>
       <AssetsContextProvider>
         <VaultsContextProvider>
           <PairsContextProvider>
@@ -57,7 +57,7 @@ function ContextProviders({ children }) {
           </PairsContextProvider>
         </VaultsContextProvider>
       </AssetsContextProvider>
-    </ThemeProvider>
+    </ProjectProvider>
   )
 }
 

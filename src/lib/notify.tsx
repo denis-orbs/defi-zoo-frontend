@@ -2,13 +2,13 @@ import { toast } from 'react-toastify'
 import { bsc } from 'viem/chains'
 
 import { ErrorMessage, SuccessMessage, WarnMessage } from '@/components/message'
-import { SupportedChainsIds } from '@/constant'
+import { SupportedChainIds } from '@/constant'
 import { TxHash } from '@/types'
 
 export function successToast(
   title: string,
   hash: TxHash | null = null,
-  chainId: SupportedChainsIds = bsc.id,
+  chainId: SupportedChainIds = bsc.id,
   icon: React.ReactNode | null = null,
   translate: boolean = true,
 ) {

@@ -19,7 +19,7 @@ import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { fetchVeTHEFromId, useVeTHEsContext } from '@/context/veTHEsContext'
 import useDebounce from '@/hooks/useDebounce'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
@@ -96,7 +96,7 @@ export default function VotePage() {
   const pools = usePools()
   const prices = usePrices()
   const { voteEmssions } = useVoteEmissions()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
   const { days, hours, mins, epoch } = useEpochTimer()
   const { onVote, pending: votePending } = useVote()
   const { onReset, pending: resetPending } = useReset()

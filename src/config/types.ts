@@ -1,5 +1,8 @@
-export const THEME_VALUES = ['lynex', 'ocean', 'forest', 'royal', 'crimson', 'sunset'] as const
-export type Themes = (typeof THEME_VALUES)[number]
+import { bsc, linea, zircuit } from 'viem/chains'
+
+export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, linea.id, zircuit.id]
+// Helper type: Supported chains
+export type SupportedChainIds = (typeof SUPPORTED_CHAIN_IDS)[number]
 
 type ColorScale = {
   50?: string
@@ -73,7 +76,7 @@ export type ProjectConfig = {
   socials: ProjectSocials
 }
 
-export type ProjectConfigs = Record<Themes, ProjectConfig>
+export type ProjectConfigs = Record<SupportedChainIds, ProjectConfig>
 
 export type ThemeColors = {
   primary: ColorScale
@@ -92,4 +95,8 @@ export type ThemeColors = {
   }
   social: SocialColors
   backgroundImage: BackgroundImage
+}
+
+export type ThemeIds = {
+  [K in SupportedChainIds as `theme-${K}`]: ThemeColors
 }

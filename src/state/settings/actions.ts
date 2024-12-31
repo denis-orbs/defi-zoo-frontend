@@ -1,10 +1,10 @@
 import { createAction } from '@reduxjs/toolkit'
 
-import { SupportedChainsIds } from '@/constant'
+import { SupportedChainIds } from '@/constant'
 
-export const switchNetwork = createAction<SupportedChainsIds>('settings/switchNetwork')
-export const openWallet = createAction<SupportedChainsIds>('settings/openWallet')
-export const closeWallet = createAction<SupportedChainsIds>('settings/closeWallet')
-export const updateSlippage = createAction<SupportedChainsIds>('settings/updateSlippage')
-export const updateDeadline = createAction<SupportedChainsIds>('settings/updateDeadline')
+export const switchNetwork = createAction<SupportedChainIds>('settings/switchNetwork')
+export const openWallet = createAction<SupportedChainIds>('settings/openWallet')
+export const closeWallet = createAction<SupportedChainIds>('settings/closeWallet')
+export const updateSlippage = createAction<SupportedChainIds>('settings/updateSlippage')
+export const updateDeadline = createAction<SupportedChainIds>('settings/updateDeadline')
 export const updateLocale = createAction<string>('settings/updateLocale')

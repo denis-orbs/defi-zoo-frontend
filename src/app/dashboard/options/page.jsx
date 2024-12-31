@@ -4,7 +4,7 @@ import React from 'react'
 
 import { Info } from '@/components/alert'
 import { SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useNftFeesClaim } from '@/hooks/useTheNft'
 import useWallet from '@/hooks/useWallet'
 
@@ -14,7 +14,7 @@ import NotConnected from '../NotConnected'
 export default function OptionsPage() {
   const { account } = useWallet()
   const { onHarvest, pending } = useNftFeesClaim()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   return (
     <div className='flex flex-col gap-10'>

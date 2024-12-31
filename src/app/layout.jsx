@@ -53,7 +53,7 @@ export const revalidate = 30
 export default function RootLayout({ children }) {
   const analyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
   return (
-    <html lang='en' className={process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID ?? 'lynex'}>
+    <html lang='en' className={`theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />
       <body suppressHydrationWarning>
         <Providers>

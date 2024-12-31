@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { TrailingButton } from '@/components/buttons/Button'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 
 // import { MainHero } from './MainHero'
 import HomeImage from '../Common/HomeImage'
@@ -13,7 +13,7 @@ import HomeImage from '../Common/HomeImage'
 function Hero() {
   const { push } = useRouter()
   const t = useTranslations()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   return (
     <>

@@ -14,9 +14,10 @@ import { useConnect, useDisconnect } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
+import { projects } from '@/config/projectConfigs'
 import { LOCALES, ThenaAuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useTHEStory } from '@/context/THEStoryContext'
 import usePrices from '@/hooks/usePrices'
 import { useSignWallet } from '@/hooks/useSignWallet'
@@ -35,11 +36,20 @@ import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
 import { HeaderSearch } from '../../modules/Search/HeaderSearch'
 
-const chains = [
-  { img: '/images/bsc.png', chainId: bsc.id, label: 'BNB Chain' },
-  { img: '/images/opbnb.png', chainId: opBNB.id, label: 'opBNB' },
-  { img: '/images/bridge.png', label: 'Bridge', url: 'https://thena.zkbridge.com/' },
-]
+const chains = Object.entries(projects).map(([chainId, project]) => {
+  const chain = Number(chainId)
+  return {
+    img: project.branding.tokenLogo,
+    chainId: chain,
+    label: project.title,
+  }
+})
+
+chains.push({
+  img: '/images/bridge.png',
+  label: 'Bridge',
+  url: 'https://thena.zkbridge.com/',
+})
 
 const langs = [
   { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
@@ -254,7 +264,7 @@ function LanguageSelect() {
 function ThemeSelect() {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme } = useProject()
 
   const themeOptions = [
     { label: 'Lynex', value: 'lynex' },
@@ -326,7 +336,7 @@ function Header() {
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
   const [toggleSearch, setToggleSearch] = useState(false)
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   const router = useRouter()
   const { push } = router

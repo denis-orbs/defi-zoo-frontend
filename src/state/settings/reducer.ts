@@ -2,12 +2,12 @@
 import { createReducer } from '@reduxjs/toolkit'
 import { bsc } from 'viem/chains'
 
-import { LOCALES, SupportedChainsIds } from '@/constant'
+import { LOCALES, SupportedChainIds } from '@/constant'
 
 import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 interface SettingsState {
-  networkId: SupportedChainsIds
+  networkId: SupportedChainIds
   isWalletOpen: boolean
   slippage: number
   deadline: number
@@ -15,6 +15,7 @@ interface SettingsState {
 }
 
 export const initialState: SettingsState = {
+  // NEXT_PUBLIC_DEFAULT_CHAIN_ID
   networkId: bsc.id,
   isWalletOpen: false,
   slippage: 0.5,

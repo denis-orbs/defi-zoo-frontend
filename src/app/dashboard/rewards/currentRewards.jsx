@@ -9,7 +9,7 @@ import CircleImage from '@/components/image/CircleImage'
 import Table from '@/components/table'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
 import { useClaimBribes, useClaimRebase } from '@/hooks/useVeThe'
@@ -53,7 +53,7 @@ export default function CurrentRewards({ rewards, currentMutate }) {
   const { onClaimRebase, pending: rebasePending } = useClaimRebase()
   const { updateVeTHEs } = useVeTHEsContext()
   const t = useTranslations()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   const finalVeTHEs = useMemo(
     () =>

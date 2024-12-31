@@ -12,7 +12,7 @@ import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
 import CONTRACTS from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount } from '@/lib/utils'
@@ -29,7 +29,7 @@ export default function VeTokenPage() {
   const assets = useAssets()
   const searchParams = useSearchParams()
   const { networkId } = useChainSettings()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
   const date = new Date()
   const unlockAt = new Date(date.getFullYear() + 2, date.getMonth(), date.getDate())
   const [choseVeLynx, setChoseVeLynx] = useState(false)

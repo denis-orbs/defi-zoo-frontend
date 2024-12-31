@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { bsc } from 'viem/chains'
 
-import { SupportedChainsIds } from '@/constant'
+import { SupportedChainIds } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
 import { liquidityHub } from '@/modules/LiquidityHub'
 
@@ -9,7 +9,7 @@ import { ZERO_VALUE } from './utils'
 
 const backendApi = 'https://api.thena.fi/api/v1'
 
-export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEnabled: boolean) => {
+export const fetchAssets = async (networkId: SupportedChainIds, liquidityHubEnabled: boolean) => {
   try {
     const getTokens = async () => {
       const response = await fetch(`${backendApi}/assets`, {
@@ -28,7 +28,7 @@ export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEna
     )
 
     const wbnbPrice = assets.find(
-      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId as SupportedChainsIds].toLowerCase(),
+      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId as SupportedChainIds].toLowerCase(),
     )?.price
 
     const nativeBNB = {

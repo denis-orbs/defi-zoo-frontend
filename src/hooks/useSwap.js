@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
 import { bsc } from 'viem/chains'
 
+import { getActiveColors } from '@/config/utils'
 import { TXN_STATUS } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
 import { oneInchApiKey } from '@/constant/env'
@@ -17,7 +18,6 @@ import { getERC20Contract, getTcSpotContract, getWBNBContract } from '@/lib/cont
 import { errorToast } from '@/lib/notify'
 import { fromWei, isInvalidAmount, recursivelyDecodeResult, toWei } from '@/lib/utils'
 import { useTxn } from '@/state/transactions/hooks'
-import { getActiveColors } from '@/theme/utils'
 
 const EnabledDexIds = '43,47'
 const Connectors =
