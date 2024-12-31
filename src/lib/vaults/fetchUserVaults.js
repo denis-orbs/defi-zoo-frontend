@@ -63,16 +63,16 @@ const fetchUserEarned2 = async (account, chainId) =>
     })),
   )
 
-export const fetchUserVaultsData = async (account, networkId) => {
+export const fetchUserVaultsData = async (account, chainId) => {
   const [walletBalances, gaugeBalances, earned0, earned1, earned2] = await Promise.all([
-    fetchUserWalletBalance(account, networkId),
-    fetchUserGaugeBalance(account, networkId),
-    fetchUserEarned0(account, networkId),
-    fetchUserEarned1(account, networkId),
-    fetchUserEarned2(account, networkId),
+    fetchUserWalletBalance(account, chainId),
+    fetchUserGaugeBalance(account, chainId),
+    fetchUserEarned0(account, chainId),
+    fetchUserEarned1(account, chainId),
+    fetchUserEarned2(account, chainId),
   ])
 
-  return ICHI_VAULTS[networkId].map((vault, index) => ({
+  return ICHI_VAULTS[chainId].map((vault, index) => ({
     address: vault.address,
     walletBalance: walletBalances[index],
     gaugeBalance: gaugeBalances[index],

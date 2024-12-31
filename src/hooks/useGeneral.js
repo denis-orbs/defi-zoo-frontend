@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatEther } from 'viem'
 import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { DoubleRewarders } from '@/constant'
 import { extraRewarderAbi } from '@/constant/abi'
@@ -8,14 +9,13 @@ import useWallet from '@/hooks/useWallet'
 import { callMulti, readCall } from '@/lib/contractActions'
 import { getMinterContract } from '@/lib/contracts'
 import { fromWei } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import usePrices from './usePrices'
 
 export const useExtraRewardsInfo = () => {
   const [extraRewardsInfo, setExtraRewardsInfo] = useState([])
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   useEffect(() => {
     const fetchInfo = async rewarders => {
@@ -24,7 +24,7 @@ export const useExtraRewardsInfo = () => {
           address: pool.doubleRewarderAddress,
           abi: extraRewarderAbi,
           functionName: 'stop',
-          chainId: networkId,
+          chainId,
         })),
       )
       const activeRewarders = []
@@ -38,7 +38,7 @@ export const useExtraRewardsInfo = () => {
           address: pool.doubleRewarderAddress,
           abi: extraRewarderAbi,
           functionName: 'rewardPerSecond',
-          chainId: networkId,
+          chainId,
         })),
       )
       let pendingRewards = []
@@ -49,7 +49,7 @@ export const useExtraRewardsInfo = () => {
             abi: extraRewarderAbi,
             functionName: 'pendingReward',
             args: [account],
-            chainId: networkId,
+            chainId,
           })),
         )
       }
@@ -60,10 +60,10 @@ export const useExtraRewardsInfo = () => {
       }))
       setExtraRewardsInfo(final)
     }
-    if (DoubleRewarders[networkId].length > 0 && networkId === bsc.id) {
-      fetchInfo(DoubleRewarders[networkId])
+    if (DoubleRewarders[chainId].length > 0 && chainId === bsc.id) {
+      fetchInfo(DoubleRewarders[chainId])
     }
-  }, [account, networkId])
+  }, [account, chainId])
 
   return extraRewardsInfo
 }
@@ -71,7 +71,7 @@ export const useExtraRewardsInfo = () => {
 export const useVoteEmissions = () => {
   const [voteEmssions, setVoteEmissions] = useState(null)
   const prices = usePrices()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   useEffect(() => {
     const fetchSupply = async () => {
@@ -81,7 +81,7 @@ export const useVoteEmissions = () => {
       setVoteEmissions(lpEmissionRes.times(prices.THE).div(100))
     }
     fetchSupply()
-  }, [prices, networkId])
+  }, [prices, chainId])
   return { voteEmssions }
 }
 

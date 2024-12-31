@@ -2,10 +2,10 @@ import dayjs from 'dayjs'
 import { gql } from 'graphql-request'
 import { fromPairs } from 'lodash'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import { FUSION_MULTI_CHAIN_START_TIME, ONE_DAY_UNIX, V1_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionClient, v1Client } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
 
 export const fetchChartData = async (getEntityDayDatas, params = [], isFusion = false) => {
   const chainId = params[0]
@@ -143,8 +143,8 @@ const fetchGlobalChartData = async chainId => {
 }
 
 export const useGlobalChartData = () => {
-  const { networkId } = useChainSettings()
-  const { data: chartData } = useSWR(['analytics/global', networkId], () => fetchGlobalChartData(networkId), {
+  const chainId = useChainId()
+  const { data: chartData } = useSWR(['analytics/global', chainId], () => fetchGlobalChartData(chainId), {
     refreshInterval: 0,
   })
   return chartData ?? undefined

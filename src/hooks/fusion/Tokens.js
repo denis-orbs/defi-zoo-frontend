@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { BNB, Token } from 'thena-sdk-core'
 import { bsc, opBNB } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { useAssets } from '@/context/assetsContext'
-import { useChainSettings } from '@/state/settings/hooks'
 
 // undefined if invalid or does not exist
 // otherwise returns the token
@@ -19,10 +19,10 @@ export function useToken(tokenAddress) {
 }
 
 export const useCurrency = currencyId => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const isBNB = currencyId?.toUpperCase() === 'BNB'
   const token = useToken(isBNB ? undefined : currencyId)
-  return isBNB ? BNB.onChain(networkId) : token
+  return isBNB ? BNB.onChain(chainId) : token
 }
 
 const STABLE_TOKENS = {

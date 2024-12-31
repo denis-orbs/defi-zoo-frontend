@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { SWAP_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
-import { useChainSettings } from '@/state/settings/hooks'
+import { useChainId } from 'wagmi'
 import CONTRACTS from '@/constant/contracts'
 import { bsc, opBNB } from 'viem/chains'
 import SwapBest from './SwapBest'
@@ -19,7 +19,7 @@ export default function SwapPage() {
   const [toAddress, setToAddress] = useState(null)
   const searchParams = useSearchParams()
   const [swapType, setSwapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { push } = useRouter()
   const assets = useAssets()
   const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
@@ -45,9 +45,9 @@ export default function SwapPage() {
       setToAddress('BNB')
     } else {
       setFromAddress('BNB')
-      setToAddress(CONTRACTS.protocolToken[networkId])
+      setToAddress(CONTRACTS.protocolToken[chainId])
     }
-  }, [assets, searchParams, fromAddress, toAddress, networkId])
+  }, [assets, searchParams, fromAddress, toAddress, chainId])
 
   useEffect(() => {
     if (!fromAddress || !toAddress) {
@@ -85,7 +85,7 @@ export default function SwapPage() {
 
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      {networkId === bsc.id && (
+      {chainId === bsc.id && (
         <SwapBest
           fromAsset={fromAsset}
           toAsset={toAsset}
@@ -100,7 +100,7 @@ export default function SwapPage() {
           swapType={swapType}
         />
       )}
-      {networkId === opBNB.id && (
+      {chainId === opBNB.id && (
         <SwapFusion
           fromAsset={fromAsset}
           toAsset={toAsset}

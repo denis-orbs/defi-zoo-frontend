@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { PrimaryButton, SecondaryButton, TextButton } from '@/components/buttons/Button'
@@ -13,7 +14,6 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { SCAN_URLS } from '@/constant'
 import { useTokens } from '@/context/tokensContext'
 import { formatAmount, goScan } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { ArrowLeftIcon, ExternalIcon } from '@/svgs'
 
 import TokenChart from './TokenChart'
@@ -22,7 +22,7 @@ import TokenPairs from './TokenPairs'
 export default function TokenDetailPage({ params }) {
   const { address } = params
   const { push } = useRouter()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { tokens, isLoading } = useTokens()
   const t = useTranslations()
 
@@ -61,7 +61,7 @@ export default function TokenDetailPage({ params }) {
                     className='lg:hidden'
                     Icon={ExternalIcon}
                     onClick={() => {
-                      goScan(networkId, token.address)
+                      goScan(chainId, token.address)
                     }}
                   />
                 </div>
@@ -72,7 +72,7 @@ export default function TokenDetailPage({ params }) {
                 className='hidden lg:flex'
                 Icon={ExternalIcon}
                 onClick={() => {
-                  window.open(`${SCAN_URLS[networkId]}/address/${token.address}`, '_blank')
+                  window.open(`${SCAN_URLS[chainId]}/address/${token.address}`, '_blank')
                 }}
               />
               <SecondaryButton>{t('Add Liquidity')}</SecondaryButton>

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import { WBNB } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
 import Highlight from '@/components/highlight'
 import IconGroup from '@/components/icongroup'
@@ -12,7 +13,6 @@ import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
 import { cn, formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { LockIcon } from '@/svgs'
 
 export function TokenAmountCard({
@@ -24,11 +24,11 @@ export function TokenAmountCard({
   liquidityRangeType = FusionRangeType.MANUAL_RANGE,
   title,
 }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const bnb = useCurrency('BNB')
   const balance = useCurrencyBalance(currency)
   const bnbBalance = useCurrencyBalance(bnb)
-  const wBnbBalance = useCurrencyBalance(WBNB[networkId])
+  const wBnbBalance = useCurrencyBalance(WBNB[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const t = useTranslations()
@@ -38,9 +38,9 @@ export function TokenAmountCard({
       [FusionRangeType.GAMMA_RANGE, FusionRangeType.DEFIEDGE_RANGE, FusionRangeType.ICHI_RANGE].includes(
         liquidityRangeType,
       ) &&
-      networkId &&
-      currency?.wrapped.address.toLowerCase() === WBNB[networkId].address.toLowerCase(),
-    [liquidityRangeType, currency, networkId],
+      chainId &&
+      currency?.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase(),
+    [liquidityRangeType, currency, chainId],
   )
 
   const balanceString = useMemo(() => {

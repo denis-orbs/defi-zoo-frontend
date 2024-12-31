@@ -7,6 +7,7 @@ import _ from 'lodash'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { PrimaryButton, TrailingButton } from '@/components/buttons/Button'
@@ -28,7 +29,6 @@ import {
   useClaimRewardMutation,
   useGetMuonMutation,
 } from '@/modules/TradeToEarn'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import Loading from '../loading'
 
@@ -36,7 +36,7 @@ dayjs.extend(utc)
 
 function YourEarning({ setPending }) {
   const assets = useAssets()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   const [refetchCount, setRefetchCount] = useState(0)
 
@@ -121,7 +121,7 @@ function YourEarning({ setPending }) {
         if (!_.isEqual(earnings, earningsFetch) || !data.length) {
           setLoading(true)
         }
-        const dibsRewarder = getDibsRewarderContract(networkId)
+        const dibsRewarder = getDibsRewarderContract(chainId)
         const rs = await Promise.all(
           earnings.map(async item => {
             const totalRewardADay = await fetchTotalRewardADay(item.day)

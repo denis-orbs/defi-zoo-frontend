@@ -9,7 +9,7 @@ import { ZERO_VALUE } from './utils'
 
 const backendApi = 'https://api.thena.fi/api/v1'
 
-export const fetchAssets = async (networkId: SupportedChainIds, liquidityHubEnabled: boolean) => {
+export const fetchAssets = async (chainId: SupportedChainIds, liquidityHubEnabled: boolean) => {
   try {
     const getTokens = async () => {
       const response = await fetch(`${backendApi}/assets`, {
@@ -24,11 +24,11 @@ export const fetchAssets = async (networkId: SupportedChainIds, liquidityHubEnab
     ])
     const assets = _.filter(
       _.uniqBy([...assetsCall.data, ...liquidityHubTokens], it => it.address.toLowerCase()),
-      it => it.chainId === networkId,
+      it => it.chainId === chainId,
     )
 
     const wbnbPrice = assets.find(
-      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[networkId as SupportedChainIds].toLowerCase(),
+      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId as SupportedChainIds].toLowerCase(),
     )?.price
 
     const nativeBNB = {
@@ -42,7 +42,7 @@ export const fetchAssets = async (networkId: SupportedChainIds, liquidityHubEnab
     assets.unshift(nativeBNB)
     return assets.map(item => ({
       ...item,
-      chainId: networkId,
+      chainId,
       balance: ZERO_VALUE,
     }))
   } catch (ex) {

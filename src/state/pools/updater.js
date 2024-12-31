@@ -4,6 +4,7 @@ import useSWR from 'swr'
 import useSWRImmutable from 'swr/immutable'
 import { formatEther, formatUnits } from 'viem'
 import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { pairAPIAbi } from '@/constant/abi'
@@ -18,7 +19,6 @@ import { callMulti } from '@/lib/contractActions'
 import { fromWei } from '@/lib/utils'
 
 import { updatePools } from './actions'
-import { useChainSettings } from '../settings/hooks'
 
 const fetchUserFusions = async (url, account, pools, chainId) => {
   const pairInfos = await callMulti(
@@ -81,13 +81,13 @@ function Updater() {
   const assets = useAssets()
   const prices = usePrices()
   const extraRewardsInfo = useExtraRewardsInfo()
-  const { networkId } = useChainSettings()
-  const { data: pools } = useSWR(['pools api', networkId], { fetcher: fetchPools })
-  const { data: userInfos } = useSWRImmutable(account && pools ? ['pools user api', account, networkId] : null, url =>
-    fetchUserFusions(url, account, pools, networkId),
+  const chainId = useChainId()
+  const { data: pools } = useSWR(['pools api', chainId], { fetcher: fetchPools })
+  const { data: userInfos } = useSWRImmutable(account && pools ? ['pools user api', account, chainId] : null, url =>
+    fetchUserFusions(url, account, pools, chainId),
   )
-  const { data: poolsWithAllowed } = useSWR(pools && pools.length > 0 ? ['vaults/allowed', networkId] : null, url =>
-    fetchIchiAllowed(url, pools, networkId),
+  const { data: poolsWithAllowed } = useSWR(pools && pools.length > 0 ? ['vaults/allowed', chainId] : null, url =>
+    fetchIchiAllowed(url, pools, chainId),
   )
 
   const fetchInfo = useCallback(async () => {
@@ -271,10 +271,10 @@ function Updater() {
     dispatch(
       updatePools({
         pools: userInfo,
-        networkId,
+        chainId,
       }),
     )
-  }, [dispatch, assets, extraRewardsInfo, networkId, poolsWithAllowed, userInfos, prices])
+  }, [dispatch, assets, extraRewardsInfo, chainId, poolsWithAllowed, userInfos, prices])
 
   useEffect(() => {
     fetchInfo()

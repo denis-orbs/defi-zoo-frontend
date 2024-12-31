@@ -5,6 +5,7 @@ import { gql } from 'graphql-request'
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import Table from '@/components/table'
 import Tabs from '@/components/tabs'
@@ -12,7 +13,6 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { SizeTypes } from '@/constant/type'
 import { fusionClient, v1Client } from '@/lib/graphql'
 import { formatAmount, goScan } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const TXN_TYPE = {
   All: 'All',
@@ -411,12 +411,12 @@ export default function TransactionTable({ pairs, isFusion }) {
   const [sort, setSort] = useState(sortOptions[5])
   const [currentPage, setCurrentPage] = useState(1)
   const [filter, setFilter] = useState(TXN_TYPE.All)
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const t = useTranslations()
 
   const { data: txnData } = useSWR(
     pairs && pairs.length > 0 && ['analytics/pair/transaction', pairs[0]],
-    () => fetchPairTransaction(networkId, pairs, isFusion),
+    () => fetchPairTransaction(chainId, pairs, isFusion),
     {
       refreshInterval: 0,
     },
@@ -474,7 +474,7 @@ export default function TransactionTable({ pairs, isFusion }) {
           <div
             className='cursor-pointer'
             onClick={() => {
-              goScan(networkId, item.hash, true)
+              goScan(chainId, item.hash, true)
             }}
           >
             {getTransactionType(item.type, item.token1Symbol, item.token0Symbol, t)}
@@ -495,7 +495,7 @@ export default function TransactionTable({ pairs, isFusion }) {
           <span
             className='cursor-pointer text-primary-600'
             onClick={() => {
-              goScan(networkId, item.account)
+              goScan(chainId, item.account)
             }}
           >
             {item.account && `${item.account.slice(0, 6)}...${item.account.slice(38, 42)}`}

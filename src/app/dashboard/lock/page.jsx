@@ -3,6 +3,7 @@
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import { Info } from '@/components/alert'
 import { EmphasisButton, PrimaryButton, SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
@@ -17,7 +18,6 @@ import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useWithdrawLock } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
 import CreateLockModal from './createLockModal'
@@ -72,10 +72,10 @@ export default function LockPage() {
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
   const assets = useAssets()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const theAsset = useMemo(
-    () => assets.find(asset => asset.address === CONTRACTS.protocolToken[networkId]),
-    [assets, networkId],
+    () => assets.find(asset => asset.address === CONTRACTS.protocolToken[chainId]),
+    [assets, chainId],
   )
   const selected = useMemo(() => veTHEs.find(veTHE => veTHE.id === selectedId), [veTHEs, selectedId])
   const { onWithdrawLock, pending } = useWithdrawLock()

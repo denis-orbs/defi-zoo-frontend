@@ -24,13 +24,13 @@ const Connectors =
   '0xf4c8e32eadec4bfe97e0f595add0f4450a863a11,0x52f24a5e03aee338da5fd9df68d2b6fae1178827,0x90c97f71e18723b0cf0dfa30ee176ab653e89f40,0x1bdd3cf7f79cfb8edbb955f20ad99211551ba275'
 const quoteUrl = 'https://api.odos.xyz/sor/quote/v2'
 
-export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippage, networkId) => {
+export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippage, chainId) => {
   const activeColors = getActiveColors()
   console.log(activeColors)
   const res = useSWR(
     fromAsset &&
       toAsset &&
-      networkId === bsc.id &&
+      chainId === bsc.id &&
       !isInvalidAmount(fromAmount) && [
         'useBestQuoteSwap',
         account,
@@ -43,7 +43,7 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
       const inputAmount = toWei(fromAmount, fromAsset.decimals).dp(0).toString(10)
 
       const quoteRequestBody = {
-        chainId: networkId, // Replace with desired chainId
+        chainId, // Replace with desired chainId
         inputTokens: [
           {
             tokenAddress: getAddress(fromAsset.address === 'BNB' ? zeroAddress : fromAsset.address), // checksummed input token address
@@ -182,14 +182,14 @@ export const useOdosSwap = (autoClose = false) => {
   return { onOdosSwap, pending }
 }
 
-export const useBestQuoteSwap = (fromAddress, toAddress, fromAmount, slippage, networkId) =>
+export const useBestQuoteSwap = (fromAddress, toAddress, fromAmount, slippage, chainId) =>
   useSWR(
     Boolean(
       fromAddress &&
         toAddress &&
         !isInvalidAmount(fromAmount) &&
         fromAddress.toLowerCase() !== toAddress.toLowerCase() &&
-        networkId === bsc.id,
+        chainId === bsc.id,
     ) && ['useBestQuoteSwap', fromAddress, toAddress, fromAmount, slippage],
     async () => {
       const inTokenAddress = fromAddress === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAddress
@@ -372,16 +372,16 @@ export const useWrap = () => {
   return { onWrap, onUnwrap, pending }
 }
 
-export const useGetOOESwapData = (fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot, enabled) => {
+export const useGetOOESwapData = (fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot, enabled) => {
   const gasPrice = 3
   const enabledDexIds = '44,47'
 
   const { data, isFetching } = useQuery({
-    queryKey: ['useGetOOESwapQuery', fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot],
+    queryKey: ['useGetOOESwapQuery', fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot],
     queryFn: async () => {
       const response = await fetch(
         // eslint-disable-next-line max-len
-        `https://open-api.openocean.finance/v3/${networkId}/swap_quote?inTokenAddress=${fromAddress}&outTokenAddress=${toAddress}&account=${tcSpot}&amount=${fromAmount}&gasPrice=${gasPrice}&slippage=${slippage}&enabledDexIds=${enabledDexIds}`,
+        `https://open-api.openocean.finance/v3/${chainId}/swap_quote?inTokenAddress=${fromAddress}&outTokenAddress=${toAddress}&account=${tcSpot}&amount=${fromAmount}&gasPrice=${gasPrice}&slippage=${slippage}&enabledDexIds=${enabledDexIds}`,
         {
           method: 'GET',
         },
@@ -505,12 +505,12 @@ export const useTCSpotAlgebraSwap = () => {
   return { onSwap, pending }
 }
 
-export const useGet1InchSwapData = (fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot, enabled) => {
+export const useGet1InchSwapData = (fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot, enabled) => {
   const { data, isFetching } = useQuery({
-    queryKey: ['useGet1InchSwapQuery', fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot],
+    queryKey: ['useGet1InchSwapQuery', fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot],
     queryFn: async () => {
       const response = await fetch(
-        `/api/proxy/1inch/swap/v5.2/${networkId}/swap?${new URLSearchParams({
+        `/api/proxy/1inch/swap/v5.2/${chainId}/swap?${new URLSearchParams({
           src: fromAddress,
           dst: toAddress,
           amount: fromAmount,
@@ -588,7 +588,7 @@ export const useOdosQuoteSwapTradeTC = (
   toAddress,
   fromAmount,
   slippage,
-  networkId,
+  chainId,
   enabled = true,
   fromAssetDecimals = 18,
 ) => {
@@ -596,13 +596,13 @@ export const useOdosQuoteSwapTradeTC = (
     enabled &&
       fromAddress &&
       toAddress &&
-      networkId === bsc.id &&
+      chainId === bsc.id &&
       !isInvalidAmount(fromAmount) && ['useOdosQuoteSwap', tcAddress, fromAddress, toAddress, fromAmount, slippage],
     async () => {
       const inputAmount = toWei(fromAmount, fromAssetDecimals).dp(0).toString(10)
 
       const quoteRequestBody = {
-        chainId: networkId,
+        chainId,
         inputTokens: [
           {
             tokenAddress: getAddress(fromAddress === 'BNB' ? zeroAddress : fromAddress),

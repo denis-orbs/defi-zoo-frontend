@@ -27,11 +27,11 @@ function useSwapCallArguments(
   allowedSlippage, // in bips
   recipient,
   deadline,
-  networkId,
+  chainId,
 ) {
   if (!trade || !recipient || !recipient || !deadline) return []
 
-  const swapRouterAddress = CONTRACTS.fusionRouter[networkId]
+  const swapRouterAddress = CONTRACTS.fusionRouter[chainId]
 
   if (!swapRouterAddress) return []
 

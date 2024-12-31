@@ -13,12 +13,12 @@ export const initialState = {
 
 export default createReducer(initialState, builder =>
   builder.addCase(updatePools, (state, { payload }) => {
-    const { pools, networkId } = payload
+    const { pools, chainId } = payload
     return {
       ...state,
       data: {
         ...state.data,
-        [networkId]: pools,
+        [chainId]: pools,
       },
     }
   }),

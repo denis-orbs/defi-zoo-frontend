@@ -7,7 +7,7 @@ import { LOCALES, SupportedChainIds } from '@/constant'
 import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 interface SettingsState {
-  networkId: SupportedChainIds
+  chainId: SupportedChainIds
   isWalletOpen: boolean
   slippage: number
   deadline: number
@@ -16,7 +16,7 @@ interface SettingsState {
 
 export const initialState: SettingsState = {
   // NEXT_PUBLIC_DEFAULT_CHAIN_ID
-  networkId: bsc.id,
+  chainId: bsc.id,
   isWalletOpen: false,
   slippage: 0.5,
   deadline: 20,
@@ -27,7 +27,7 @@ export default createReducer(initialState, builder =>
   builder
     .addCase(switchNetwork, (state, { payload }) => ({
       ...state,
-      networkId: payload,
+      chainId: payload,
     }))
     .addCase(openWallet, state => ({
       ...state,

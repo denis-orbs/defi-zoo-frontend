@@ -1,12 +1,12 @@
 import BigNumber from 'bignumber.js'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getDibsRewarderContract } from '@/lib/contracts'
 import { fromWei } from '@/lib/utils'
 import { fetchDataTotalClaimedRewards } from '@/modules/TradeToEarn'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import { useAssets } from './assetsContext'
 
@@ -22,7 +22,7 @@ function DibsRewarderContextProvider({ children }) {
   const [rewardTokenList, setRewardTokenList] = useState([])
   const assets = useAssets()
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   const value = useMemo(
     () => ({
@@ -35,9 +35,9 @@ function DibsRewarderContextProvider({ children }) {
 
   useEffect(() => {
     const fetchTotalReward = async () => {
-      if (networkId) {
+      if (chainId) {
         try {
-          const dibsRewarderContract = getDibsRewarderContract(networkId)
+          const dibsRewarderContract = getDibsRewarderContract(chainId)
           if (!dibsRewarderContract) {
             return
           }
@@ -76,7 +76,7 @@ function DibsRewarderContextProvider({ children }) {
 
     fetchTotalReward()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assets, account, networkId])
+  }, [assets, account, chainId])
 
   return <DibsRewarderContext.Provider value={value}>{children}</DibsRewarderContext.Provider>
 }

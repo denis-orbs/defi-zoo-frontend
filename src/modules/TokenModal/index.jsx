@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import CircleImage from '@/components/image/CircleImage'
 import SearchInput from '@/components/input/SearchInput'
@@ -9,7 +10,6 @@ import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { addToken, formatAmount, goScan } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { ExternalIcon, PlusCircleIcon } from '@/svgs'
 
 const TrendingTokens = [
@@ -40,7 +40,7 @@ function TokenModal({
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
   const baseAssets = useAssets()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const t = useTranslations()
 
   const filteredAssets = useMemo(
@@ -154,7 +154,7 @@ function TokenModal({
                           onClick={e => {
                             e.stopPropagation()
                             e.preventDefault()
-                            goScan(networkId, item.address)
+                            goScan(chainId, item.address)
                           }}
                           data-tooltip-id={`contract-tooltip-${idx}`}
                         />

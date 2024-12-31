@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
 import { zeroAddress } from 'viem'
 import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -31,7 +32,6 @@ import { getVeTHEContract } from '@/lib/contracts'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
 import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
 import { InfoIcon } from '@/svgs'
 
 const sortOptions = [
@@ -102,22 +102,22 @@ export default function VotePage() {
   const { onReset, pending: resetPending } = useReset()
   const { onPoke, pending: pokePending } = usePoke()
   const [approvedId, setApprovedId] = useState('')
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const debouncedId = useDebounce(approvedId)
   const t = useTranslations()
   const { data: isApproved } = useSWR(
-    debouncedId && account && networkId === bsc.id && ['vethe/approved', debouncedId, account],
+    debouncedId && account && chainId === bsc.id && ['vethe/approved', debouncedId, account],
     async () => {
-      const veTHEContract = getVeTHEContract(networkId)
-      return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], networkId)
+      const veTHEContract = getVeTHEContract(chainId)
+      return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], chainId)
     },
     {
       refreshInterval: 0,
     },
   )
   const { data: approvedInfo } = useSWR(
-    account && isApproved && networkId === bsc.id ? ['vethes/approved api', debouncedId, networkId] : null,
-    () => fetchVeTHEFromId(debouncedId, networkId),
+    account && isApproved && chainId === bsc.id ? ['vethes/approved api', debouncedId, chainId] : null,
+    () => fetchVeTHEFromId(debouncedId, chainId),
   )
 
   useEffect(() => {

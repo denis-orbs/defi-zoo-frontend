@@ -1,6 +1,6 @@
 import { bsc, linea, zircuit } from 'viem/chains'
 
-export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, linea.id, zircuit.id]
+export const SUPPORTED_CHAIN_IDS: number[] = [bsc.id, linea.id, zircuit.id]
 // Helper type: Supported chains
 export type SupportedChainIds = (typeof SUPPORTED_CHAIN_IDS)[number]
 

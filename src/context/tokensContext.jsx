@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
 import { bsc, opBNB } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { fetchTopTokens } from '@/lib/api'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const initialState = {
   [bsc.id]: {
@@ -21,16 +21,16 @@ const initialState = {
 const TokensContext = createContext(initialState)
 
 function TokensContextProvider({ children }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: bscTokens, isLoading: bscLoading } = useSWR(
-    networkId === bsc.id ? ['bsc top tokens api', bsc.id] : null,
+    chainId === bsc.id ? ['bsc top tokens api', bsc.id] : null,
     { fetcher: fetchTopTokens },
     {
       refreshInterval: 60000,
     },
   )
   const { data: opTokens, isLoading: opLoading } = useSWR(
-    networkId === opBNB.id ? ['op top tokens api', opBNB.id] : null,
+    chainId === opBNB.id ? ['op top tokens api', opBNB.id] : null,
     { fetcher: fetchTopTokens },
     {
       refreshInterval: 60000,
@@ -49,12 +49,12 @@ function TokensContextProvider({ children }) {
 }
 
 const useTokens = () => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const tokens = useContext(TokensContext)
   const assets = useAssets()
 
   return useMemo(() => {
-    const { data, isLoading } = tokens[networkId]
+    const { data, isLoading } = tokens[chainId]
     if (!assets.length || !data) {
       return {
         pairs: [],
@@ -76,7 +76,7 @@ const useTokens = () => {
       tokens: result,
       isLoading,
     }
-  }, [tokens, assets, networkId])
+  }, [tokens, assets, chainId])
 }
 
 export { TokensContextProvider, useTokens }

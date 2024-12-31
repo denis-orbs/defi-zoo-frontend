@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { bsc, opBNB } from 'viem/chains'
-import { useConnect, useDisconnect } from 'wagmi'
+import { useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
@@ -24,7 +24,7 @@ import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
-import { useChainSettings, useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/state/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 import { particleWagmiWallet } from '@/wallets/particleWallet/particleWagmiWallet'
 
@@ -59,9 +59,10 @@ const langs = [
 function ChainSelect({ t }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
-  const { networkId, updateNetwork } = useChainSettings()
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
 
-  const selected = useMemo(() => chains[networkId === bsc.id ? 0 : 1], [networkId])
+  const selected = useMemo(() => chains[chainId === bsc.id ? 0 : 1], [chainId])
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -84,8 +85,8 @@ function ChainSelect({ t }) {
         )}
         key={`dropdown-${idx}`}
         onClick={async () => {
-          if (item.chainId && networkId !== item.chainId) {
-            updateNetwork(item.chainId)
+          if (item.chainId) {
+            switchChain(item.chainId)
           }
           setOpen(false)
         }}
@@ -96,7 +97,7 @@ function ChainSelect({ t }) {
         </div>
       </div>
     ),
-    [t, networkId, updateNetwork],
+    [t, switchChain],
   )
 
   return (
@@ -137,9 +138,10 @@ function ChainSelect({ t }) {
 function ChainMobileSelect({ t }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
-  const { networkId, updateNetwork } = useChainSettings()
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
 
-  const selected = useMemo(() => chains[networkId === bsc.id ? 0 : 1], [networkId])
+  const selected = useMemo(() => chains[chainId === bsc.id ? 0 : 1], [chainId])
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -183,8 +185,8 @@ function ChainMobileSelect({ t }) {
             )}
             key={`dropdown-${idx}`}
             onClick={async () => {
-              if (networkId !== item.chainId) {
-                updateNetwork(item.chainId)
+              if (item.chainId) {
+                switchChain(item.chainId)
               }
               setOpen(false)
             }}
@@ -261,76 +263,6 @@ function LanguageSelect() {
   )
 }
 
-function ThemeSelect() {
-  const [open, setOpen] = useState(false)
-  const wrapperRef = useRef(null)
-  const { theme, setTheme } = useProject()
-
-  const themeOptions = [
-    { label: 'Lynex', value: 'lynex' },
-    { label: 'Ocean', value: 'ocean' },
-    { label: 'Forest', value: 'forest' },
-    { label: 'Royal', value: 'royal' },
-    { label: 'Crimson', value: 'crimson' },
-    { label: 'Sunset', value: 'sunset' },
-  ]
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [wrapperRef])
-
-  const handleThemeChange = themeValue => {
-    setTheme(themeValue)
-    setOpen(false)
-  }
-
-  return (
-    <div className={cn('relative')} ref={wrapperRef}>
-      <div
-        className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4'
-        onClick={() => setOpen(!open)}
-      >
-        <TextHeading className='text-nowrap'>{themeOptions.find(t => t.value === theme)?.label}</TextHeading>
-        <ChevronDownIcon
-          className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
-        />
-      </div>
-      <div
-        className={cn(
-          'visible absolute right-0 z-10 mt-2 flex-col items-start justify-start gap-1',
-          'rounded-xl border border-neutral-600 bg-neutral-800 p-2 opacity-100 shadow',
-          'transition-all duration-150 ease-out',
-          !open && 'invisible opacity-0',
-        )}
-      >
-        {themeOptions.map((themeOption, idx) => (
-          <div
-            className={cn(
-              'inline-flex w-full cursor-pointer flex-col items-start justify-center gap-1',
-              'rounded-md p-3 text-neutral-300 transition-all duration-150 ease-out hover:bg-neutral-700 hover:text-neutral-50',
-            )}
-            key={`theme-${idx}`}
-            onClick={() => handleThemeChange(themeOption.value)}
-          >
-            <div className='flex items-center gap-2'>
-              <TextHeading className='text-nowrap'>{themeOption.label}</TextHeading>
-              {theme === themeOption.value && <div className='h-2 w-2 rounded-full bg-primary-600' />}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
@@ -342,7 +274,6 @@ function Header() {
   const { push } = router
   const pathname = usePathname()
   const { account, chainId } = useWallet()
-  const { networkId, updateNetwork } = useChainSettings()
   const prices = usePrices()
   const t = useTranslations()
   // start: fix social auth login
@@ -374,12 +305,6 @@ function Header() {
       localStorage.removeItem(ThenaAuthToken)
     }
   }, [account, signWallet])
-
-  useEffect(() => {
-    if ([bsc.id, opBNB.id].includes(chainId) && chainId !== networkId) {
-      updateNetwork(chainId)
-    }
-  }, [account, chainId, networkId, updateNetwork])
 
   const { data: userInfo } = useSWR(['fetchUserInfo', account])
 
@@ -416,7 +341,7 @@ function Header() {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols'),
         sub:
-          networkId === bsc.id
+          chainId === bsc.id
             ? [
                 {
                   heading: t('Analytics'),
@@ -452,7 +377,7 @@ function Header() {
               ],
       },
     ],
-    [t, pathname, networkId, push],
+    [t, pathname, chainId, push],
   )
 
   const submenus = useMemo(() => {
@@ -500,8 +425,8 @@ function Header() {
         },
       },
     ]
-    return networkId === opBNB.id ? subs.slice(0, 1) : subs
-  }, [pathname, networkId, push])
+    return chainId === opBNB.id ? subs.slice(0, 1) : subs
+  }, [pathname, chainId, push])
 
   const arenaSubmenus = useMemo(
     () =>
@@ -765,7 +690,6 @@ function Header() {
               )}
             </div>
             <ChainSelect t={t} />
-            <ThemeSelect />
             <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
             <Notification />

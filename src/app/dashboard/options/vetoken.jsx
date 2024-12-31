@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
@@ -16,7 +17,6 @@ import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { SwitchVerticalIcon } from '@/svgs'
 
 export default function VeTokenPage() {
@@ -28,7 +28,7 @@ export default function VeTokenPage() {
   const [toAddress, setToAddress] = useState(null)
   const assets = useAssets()
   const searchParams = useSearchParams()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { currentProject } = useProject()
   const date = new Date()
   const unlockAt = new Date(date.getFullYear() + 2, date.getMonth(), date.getDate())
@@ -64,9 +64,9 @@ export default function VeTokenPage() {
       setToAddress('BNB')
     } else {
       setFromAddress('BNB')
-      setToAddress(CONTRACTS.veToken[networkId])
+      setToAddress(CONTRACTS.veToken[chainId])
     }
-  }, [assets, searchParams, fromAddress, toAddress, networkId])
+  }, [assets, searchParams, fromAddress, toAddress, chainId])
 
   const percents = useMemo(
     () => [

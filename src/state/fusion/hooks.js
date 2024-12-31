@@ -13,6 +13,7 @@ import {
 } from 'thena-fusion-sdk'
 import { CurrencyAmount, JSBI, Price, Rounding, WBNB } from 'thena-sdk-core'
 import { formatUnits, parseUnits } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { FusionRangeType } from '@/constant'
 import { gammaUniProxyAbi } from '@/constant/abi/fusion'
@@ -36,7 +37,6 @@ import {
   updatePresetRange,
 } from './actions'
 import { tryParseTick } from './utils'
-import { useChainSettings } from '../settings/hooks'
 
 const BIG_INT_ZERO = JSBI.BigInt(0)
 
@@ -151,7 +151,7 @@ export const useV3DerivedMintInfo = (
   // override for existing position
   existingPosition,
 ) => {
-  const { networkId: chainId } = useChainSettings()
+  const chainId = useChainId()
   const {
     independentField,
     typedValue,

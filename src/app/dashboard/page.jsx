@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
 import styles from 'tailwind.config'
 import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -31,7 +32,6 @@ import ManualPosition from '@/modules/Position/ManualPosition'
 import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
 import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
 import NotConnected from './NotConnected'
@@ -60,7 +60,7 @@ export default function HoldingsPage() {
   const { current, next } = useContext(rewardsContext)
   const { rewards: veRewards } = current
   const { rewards: expectedRewards } = next
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const userPools = useMemo(() => [...pools, ...vaults].filter(item => item.account.totalLp.gt(0)), [pools, vaults])
   const farmedPools = pools.filter(item => item.account.gaugeEarned.gt(0))
   const { onGaugeAllHarvest, pending } = useGuageAllHarvset()
@@ -68,8 +68,8 @@ export default function HoldingsPage() {
   const { currentProject } = useProject()
 
   const theAsset = useMemo(
-    () => assets.find(asset => asset.address === CONTRACTS.protocolToken[networkId]),
-    [assets, networkId],
+    () => assets.find(asset => asset.address === CONTRACTS.protocolToken[chainId]),
+    [assets, chainId],
   )
 
   const veTHEholdings = useMemo(
@@ -170,7 +170,7 @@ export default function HoldingsPage() {
               </div>
               <Paragraph className='text-sm'>{`${styles.tokenName} Farmed`}</Paragraph>
 
-              {networkId === bsc.id && farmedPools.length > 0 && (
+              {chainId === bsc.id && farmedPools.length > 0 && (
                 <div
                   className={cn(
                     'cursor-pointer text-sm font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',

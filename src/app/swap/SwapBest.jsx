@@ -24,10 +24,11 @@ import { liquidityHub } from '@/modules/LiquidityHub'
 import { LiquidityHubRouting } from '@/modules/LiquidityHub/components'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'
-import { useChainSettings, useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/state/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
 import { SWAP_TYPES } from '@/constant'
 import Selection from '@/components/selection'
+import { useChainId } from 'wagmi'
 import WarningModal from './WarningModal'
 
 const Twap = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.Twap), {
@@ -64,13 +65,13 @@ export default function SwapBest({
   const [isWarning, setIsWarning] = useState(false)
   const { account } = useWallet()
   const { slippage } = useSettings()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const debouncedAmount = useDebounce(fromAmount)
   const {
     data: bestTrade,
     isLoading: bestTradePending,
     mutate,
-  } = useOdosQuoteSwap(account, fromAsset, toAsset, debouncedAmount, slippage, networkId)
+  } = useOdosQuoteSwap(account, fromAsset, toAsset, debouncedAmount, slippage, chainId)
 
   const mutateAssets = useMutateAssets()
   const { onOdosSwap, swapPending } = useOdosSwap()

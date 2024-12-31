@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useDispatch } from 'react-redux'
 import { ContractFunctionParameters } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { TXN_STATUS } from '@/constant'
 import { sendCall, waitCall, writeCall } from '@/lib/contractActions'
@@ -15,10 +16,9 @@ import {
   openTransaction,
   updateTransaction,
 } from './actions'
-import { useChainSettings } from '../settings/hooks'
 
 export const useTxn = () => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const dispatch = useDispatch()
 
   const startTxn = useCallback(
@@ -70,7 +70,7 @@ export const useTxn = () => {
         status: TXN_STATUS.WAITING,
       })
       try {
-        hash = await writeCall(contract, method, params, msgValue, networkId)
+        hash = await writeCall(contract, method, params, msgValue, chainId)
         updateTxn({
           key,
           uuid,
@@ -84,7 +84,7 @@ export const useTxn = () => {
           status: TXN_STATUS.SUCCESS,
           hash,
         })
-        successToast('Transaction confirmed', hash, networkId)
+        successToast('Transaction confirmed', hash, chainId)
         console.log('txnReceipt :>> ', txnReceipt)
         return hash
         // TODO: Provide better error handling
@@ -99,7 +99,7 @@ export const useTxn = () => {
             status: TXN_STATUS.SUCCESS,
             hash,
           })
-          successToast('Transaction confirmed', hash, networkId)
+          successToast('Transaction confirmed', hash, chainId)
           return true
         }
         updateTxn({
@@ -116,7 +116,7 @@ export const useTxn = () => {
         return false
       }
     },
-    [updateTxn, networkId, askUserToRetry],
+    [updateTxn, chainId, askUserToRetry],
   )
 
   const sendTxn = useCallback(
@@ -128,7 +128,7 @@ export const useTxn = () => {
         status: TXN_STATUS.WAITING,
       })
       try {
-        hash = await sendCall(to, data, value, networkId)
+        hash = await sendCall(to, data, value, chainId)
         updateTxn({
           key,
           uuid,
@@ -142,7 +142,7 @@ export const useTxn = () => {
           status: TXN_STATUS.SUCCESS,
           hash,
         })
-        successToast('Transaction confirmed', hash, networkId)
+        successToast('Transaction confirmed', hash, chainId)
         console.log('txnReceipt :>> ', txnReceipt)
         return true
         // TODO: Better error handling
@@ -157,7 +157,7 @@ export const useTxn = () => {
             status: TXN_STATUS.SUCCESS,
             hash,
           })
-          successToast('Transaction confirmed', hash, networkId)
+          successToast('Transaction confirmed', hash, chainId)
           return true
         }
         updateTxn({
@@ -170,7 +170,7 @@ export const useTxn = () => {
         return false
       }
     },
-    [updateTxn, networkId],
+    [updateTxn, chainId],
   )
 
   const closeTxnModal = useCallback(() => {

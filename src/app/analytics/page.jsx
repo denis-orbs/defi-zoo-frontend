@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import useSWR from 'swr'
 import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import PercentBadge from '@/components/badges/PercentBadge'
 import Box from '@/components/box'
@@ -19,13 +20,12 @@ import { useTokens } from '@/context/tokensContext'
 import { useGlobalChartData } from '@/hooks/useGraph'
 import { fetchStats } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import PairsTable from './pairs/PairsTable'
 import TokensTable from './tokens/TokensTable'
 
 export default function AnalyticsPage() {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: stats } = useSWR(
     'stats api',
     { fetcher: fetchStats },
@@ -43,10 +43,10 @@ export default function AnalyticsPage() {
     () =>
       !stats
         ? undefined
-        : networkId === bsc.id
+        : chainId === bsc.id
           ? stats.find(ele => ele.type === 'bsc-total')
           : stats.find(ele => ele.type === 'op-total'),
-    [networkId, stats],
+    [chainId, stats],
   )
 
   return (

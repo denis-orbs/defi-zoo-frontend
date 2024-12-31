@@ -1,12 +1,10 @@
 import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { bsc } from 'viem/chains'
-import { useAccount, useSwitchChain } from 'wagmi'
 
 import { LOCALES } from '@/constant'
 import { RootState } from '@/state'
 
-import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
+import { closeWallet, openWallet, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 export const useWalletModal = () => {
   const { isWalletOpen } = useSelector((state: RootState) => state.settings)
@@ -44,24 +42,24 @@ export const useSettings = () => {
   return { slippage, deadline, updateSlippage: _updateSlippage, updateDeadline: _updateDeadline }
 }
 
-export const useChainSettings = () => {
-  const { networkId } = useSelector((state: RootState) => state.settings)
-  const dispatch = useDispatch()
-  const { address, chainId } = useAccount()
-  const { switchChain } = useSwitchChain()
+// export const useChainSettings = () => {
+//   const { chainId } = useSelector((state: RootState) => state.settings)
+//   const dispatch = useDispatch()
+//   const { address, chainId } = useAccount()
+//   const { switchChain } = useSwitchChain()
 
-  const updateNetwork = useCallback(
-    val => {
-      if (address && val !== chainId) {
-        switchChain({ chainId: val })
-      }
-      dispatch(switchNetwork(val))
-    },
-    [dispatch, address, chainId, switchChain],
-  )
+//   const updateNetwork = useCallback(
+//     val => {
+//       if (address && val !== chainId) {
+//         switchChain({ chainId: val })
+//       }
+//       dispatch(switchNetwork(val))
+//     },
+//     [dispatch, address, chainId, switchChain],
+//   )
 
-  return { networkId: networkId || bsc.id, updateNetwork }
-}
+//   return { chainId: chainId || bsc.id, updateNetwork }
+// }
 
 export const useLocaleSettings = () => {
   const dispatch = useDispatch()

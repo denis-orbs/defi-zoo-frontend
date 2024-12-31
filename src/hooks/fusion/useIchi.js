@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { TXN_STATUS } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
@@ -17,29 +18,28 @@ import {
 } from '@/lib/contracts'
 import { errorToast, warnToast } from '@/lib/notify'
 import { fromWei, isInvalidAmount, toWei } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { useTxn } from '@/state/transactions/hooks'
 
 export const useIchiManage = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn, updateTxn, closeTxn } = useTxn()
   const t = useTranslations()
 
   const onIchiAdd = useCallback(
     async (vault, amount, slippage) => {
-      const vaultContract = getIchiVaultContract(vault.address, networkId)
+      const vaultContract = getIchiVaultContract(vault.address, chainId)
       const { token0, token1 } = vault
       if (token0.allowed) {
-        const maxRes = await readCall(vaultContract, 'deposit0Max', [], networkId)
+        const maxRes = await readCall(vaultContract, 'deposit0Max', [], chainId)
         const deposit0Max = fromWei(maxRes, token0.decimals)
         if (deposit0Max.lt(amount)) {
           warnToast(`Maximum deposit amount of ${token0.symbol} is ${deposit0Max.toFormat(0)}.`)
           return
         }
       } else {
-        const maxRes = await readCall(vaultContract, 'deposit1Max', [], networkId)
+        const maxRes = await readCall(vaultContract, 'deposit1Max', [], chainId)
         const deposit1Max = fromWei(maxRes, token1.decimals)
         if (deposit1Max.lt(amount)) {
           warnToast(`Maximum deposit amount of ${token1.symbol} is ${deposit1Max.toFormat(0)}.`)
@@ -50,9 +50,9 @@ export const useIchiManage = () => {
       const approveuuid = uuidv4()
       const supplyuuid = uuidv4()
       const depositToken = token0.allowed ? token0 : token1
-      const tokenContract = getERC20Contract(depositToken.address, networkId)
-      const depositGuardAddress = CONTRACTS.vaultDepositGuard[networkId]
-      const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], networkId)
+      const tokenContract = getERC20Contract(depositToken.address, chainId)
+      const depositGuardAddress = CONTRACTS.vaultDepositGuard[chainId]
+      const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], chainId)
       const isApproved = fromWei(allowance, depositToken.decimals).gte(amount)
       setPending(true)
       startTxn({
@@ -79,14 +79,14 @@ export const useIchiManage = () => {
           return
         }
       }
-      const depositGuardContract = getVaultDepositContract(networkId)
-      const vaultDeployerAddress = CONTRACTS.vaultDeployer[networkId]
+      const depositGuardContract = getVaultDepositContract(chainId)
+      const vaultDeployerAddress = CONTRACTS.vaultDeployer[chainId]
       const depositAmount = toWei(amount, depositToken.decimals).dp(0).toString(10)
       let lpAmount = await simulateCall(
         depositGuardContract,
         'forwardDepositToICHIVault',
         [vault.address, vaultDeployerAddress, depositToken.address, depositAmount, '0', account],
-        networkId,
+        chainId,
       )
       lpAmount = new BigNumber(lpAmount)
         .times(Math.floor((100 - slippage) * 1000))
@@ -110,7 +110,7 @@ export const useIchiManage = () => {
           lpAmount,
           account,
         ]),
-        networkId)
+        chainId)
       ) {
         setPending(false)
         return
@@ -121,22 +121,22 @@ export const useIchiManage = () => {
       })
       setPending(false)
     },
-    [networkId, account, startTxn, t, writeTxn, endTxn, closeTxn],
+    [chainId, account, startTxn, t, writeTxn, endTxn, closeTxn],
   )
 
   const onIchiAddAndStake = useCallback(
     async (vault, amount, amountToWrap, slippage) => {
-      const vaultContract = getIchiVaultContract(vault.address, networkId)
+      const vaultContract = getIchiVaultContract(vault.address, chainId)
       const { token0, token1 } = vault
       if (token0.address === vault.allowed.address) {
-        const maxRes = await readCall(vaultContract, 'deposit0Max', [], networkId)
+        const maxRes = await readCall(vaultContract, 'deposit0Max', [], chainId)
         const deposit0Max = fromWei(maxRes, token0.decimals)
         if (deposit0Max.lt(amount)) {
           warnToast(`Maximum deposit amount of ${token0.symbol} is ${deposit0Max.toFormat(0)}.`)
           return
         }
       } else {
-        const maxRes = await readCall(vaultContract, 'deposit1Max', [], networkId)
+        const maxRes = await readCall(vaultContract, 'deposit1Max', [], chainId)
         const deposit1Max = fromWei(maxRes, token1.decimals)
         if (deposit1Max.lt(amount)) {
           warnToast(`Maximum deposit amount of ${token1.symbol} is ${deposit1Max.toFormat(0)}.`)
@@ -150,9 +150,9 @@ export const useIchiManage = () => {
       const approve1uuid = uuidv4()
       const stakeuuid = uuidv4()
       const depositToken = token0.address === vault.allowed.address ? token0 : token1
-      const tokenContract = getERC20Contract(depositToken.address, networkId)
-      const depositGuardAddress = CONTRACTS.vaultDepositGuard[networkId]
-      const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], networkId)
+      const tokenContract = getERC20Contract(depositToken.address, chainId)
+      const depositGuardAddress = CONTRACTS.vaultDepositGuard[chainId]
+      const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], chainId)
       const isApproved = fromWei(allowance, depositToken.decimals).gte(amount)
       setPending(true)
       startTxn({
@@ -193,7 +193,7 @@ export const useIchiManage = () => {
 
       // Wrap BNB
       if (amountToWrap) {
-        const wbnbContract = getWBNBContract(networkId)
+        const wbnbContract = getWBNBContract(chainId)
         if (!(await writeTxn(key, wrapuuid, wbnbContract, 'deposit', [], toWei(amountToWrap).dp(0).toString(10)))) {
           setPending(false)
           return
@@ -209,14 +209,14 @@ export const useIchiManage = () => {
       }
 
       // Deposit
-      const depositGuardContract = getVaultDepositContract(networkId)
-      const vaultDeployerAddress = CONTRACTS.vaultDeployer[networkId]
+      const depositGuardContract = getVaultDepositContract(chainId)
+      const vaultDeployerAddress = CONTRACTS.vaultDeployer[chainId]
       const depositAmount = toWei(amount, depositToken.decimals).dp(0).toString(10)
       let lpAmount = await simulateCall(
         depositGuardContract,
         'forwardDepositToICHIVault',
         [vault.address, vaultDeployerAddress, depositToken.address, depositAmount, '0', account],
-        networkId,
+        chainId,
       )
       lpAmount = new BigNumber(lpAmount)
         .times(Math.floor((100 - slippage) * 1000))
@@ -246,8 +246,8 @@ export const useIchiManage = () => {
       }
 
       // Approve LP
-      const allowance1 = await readCall(vaultContract, 'allowance', [account, vault.gauge.address], networkId)
-      const lpBalance = await readCall(vaultContract, 'balanceOf', [account], networkId)
+      const allowance1 = await readCall(vaultContract, 'allowance', [account, vault.gauge.address], chainId)
+      const lpBalance = await readCall(vaultContract, 'balanceOf', [account], chainId)
       const isVaultApproved = fromWei(allowance1).gte(lpBalance)
 
       if (!isVaultApproved) {
@@ -264,7 +264,7 @@ export const useIchiManage = () => {
       }
 
       // Stake LP
-      const gaugeContract = getGaugeSimpleContract(vault.gauge.address, networkId)
+      const gaugeContract = getGaugeSimpleContract(vault.gauge.address, chainId)
       if (!(await writeTxn(key, stakeuuid, gaugeContract, 'deposit', [lpBalance]))) {
         setPending(false)
         return
@@ -276,7 +276,7 @@ export const useIchiManage = () => {
       })
       setPending(false)
     },
-    [networkId, account, startTxn, t, writeTxn, endTxn, closeTxn, updateTxn],
+    [chainId, account, startTxn, t, writeTxn, endTxn, closeTxn, updateTxn],
   )
 
   return { onIchiAdd, onIchiAddAndStake, pending }
@@ -285,7 +285,7 @@ export const useIchiManage = () => {
 export const useIchiRemove = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn } = useTxn()
   const t = useTranslations()
 
@@ -305,7 +305,7 @@ export const useIchiRemove = () => {
         },
       })
       setPending(true)
-      const vaultContract = getIchiVaultContract(pool.address, networkId)
+      const vaultContract = getIchiVaultContract(pool.address, chainId)
 
       if (!(await writeTxn(key, removeuuid, vaultContract, 'withdraw', [toWei(amount).toFixed(0), account]))) {
         setPending(false)
@@ -318,7 +318,7 @@ export const useIchiRemove = () => {
       callback()
       setPending(false)
     },
-    [account, startTxn, writeTxn, endTxn, networkId, t],
+    [account, startTxn, writeTxn, endTxn, chainId, t],
   )
 
   return { onIchiRemove, pending }

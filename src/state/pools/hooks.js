@@ -2,21 +2,20 @@ import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { zeroAddress } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { PAIR_TYPES } from '@/constant'
 import { ZERO_VALUE } from '@/lib/utils'
 
-import { useChainSettings } from '../settings/hooks'
-
 export const usePools = () => {
   const { data } = useSelector(state => state.pools)
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   console.log(data)
 
   return useMemo(
     () =>
-      data[networkId].map(fusion => {
+      data[chainId].map(fusion => {
         const { account } = fusion
         return {
           ...fusion,
@@ -69,7 +68,7 @@ export const usePools = () => {
           },
         }
       }),
-    [data, networkId],
+    [data, chainId],
   )
 }
 

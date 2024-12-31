@@ -1,20 +1,19 @@
 import { useMemo } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
-import { useChainSettings } from '@/state/settings/hooks'
+import { SUPPORTED_CHAIN_IDS } from '@/config/types'
 
 export default function useWallet() {
-  const { address, isConnected, connector, chainId } = useAccount()
-  const { networkId } = useChainSettings()
-
+  const { address, isConnected, connector } = useAccount()
+  const chainId = useChainId()
   return useMemo(
     () => ({
-      account: chainId === networkId ? address : null,
-      isWrong: chainId && chainId !== networkId,
+      account: address,
+      isWrong: chainId && !SUPPORTED_CHAIN_IDS.includes(chainId),
       active: isConnected,
       connector,
       chainId,
     }),
-    [address, isConnected, chainId, connector, networkId],
+    [address, isConnected, chainId, connector],
   )
 }

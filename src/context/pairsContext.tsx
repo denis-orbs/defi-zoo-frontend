@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
 import { bsc, opBNB } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { fetchBscPairs, fetchOpPairs } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
 import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import { useVaults } from './vaultsContext'
 
@@ -25,12 +25,12 @@ const initialState = {
 const PairsContext = createContext(initialState)
 
 function PairsContextProvider({ children }: { children: React.ReactNode }) {
-  const { networkId } = useChainSettings()
-  const { data: bscPairs, isLoading: bscLoading } = useSWR(networkId === bsc.id ? 'bsc pairs api' : null, {
+  const chainId = useChainId()
+  const { data: bscPairs, isLoading: bscLoading } = useSWR(chainId === bsc.id ? 'bsc pairs api' : null, {
     fetcher: fetchBscPairs,
     refreshInterval: 60000,
   })
-  const { data: opPairs, isLoading: opLoading } = useSWR(networkId === opBNB.id ? 'opbnb pairs api' : null, {
+  const { data: opPairs, isLoading: opLoading } = useSWR(chainId === opBNB.id ? 'opbnb pairs api' : null, {
     fetcher: fetchOpPairs,
     refreshInterval: 60000,
   })
@@ -47,14 +47,14 @@ function PairsContextProvider({ children }: { children: React.ReactNode }) {
 }
 
 const usePairs = () => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const pairs = useContext(PairsContext)
   const assets = useAssets()
   const pools = usePools()
   const vaults = useVaults()
 
   return useMemo(() => {
-    const { data, isLoading } = pairs[networkId]
+    const { data, isLoading } = pairs[chainId]
     if (!assets.length || !pools.length || !data) {
       return {
         pairs: [],
@@ -115,7 +115,7 @@ const usePairs = () => {
       pairs: result,
       isLoading,
     }
-  }, [pairs, assets, pools, vaults, networkId])
+  }, [pairs, assets, pools, vaults, chainId])
 }
 
 export { PairsContext, PairsContextProvider, usePairs }
