@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
-import { WBNB } from 'thena-sdk-core'
 
 import { useAssets } from '@/context/assetsContext'
+import { WBNB } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 
 import AssetDropdown from '../dropdown/AssetDropdown'

@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
-import { JSBI, Percent } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 
@@ -10,6 +9,7 @@ import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract } from '@/lib/contracts'
 import { NonfungiblePositionManager } from '@/lib/fusion/entities/nonfungiblePositionManager'
+import { JSBI, Percent } from '@/lib/sdk'
 import { fromWei } from '@/lib/utils'
 import { useTxn } from '@/state/transactions/hooks'
 

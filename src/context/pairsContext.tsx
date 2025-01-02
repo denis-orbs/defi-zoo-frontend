@@ -1,49 +1,78 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { bsc, opBNB } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
+import { SUPPORTED_CHAIN_IDS } from '@/config/types'
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
-import { fetchBscPairs, fetchOpPairs } from '@/lib/api'
+import { fetchBscPairs } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
 import { usePools } from '@/state/pools/hooks'
 
 import { useVaults } from './vaultsContext'
 
-const initialState = {
-  [bsc.id]: {
-    data: [],
-    isLoading: false,
-  },
-  [opBNB.id]: {
-    data: [],
-    isLoading: false,
-  },
-}
+// Create initial state dynamically from supported chains
+const initialState = Object.fromEntries(
+  SUPPORTED_CHAIN_IDS.map(chainId => [
+    chainId,
+    {
+      data: [],
+      isLoading: false,
+    },
+  ]),
+)
 
 const PairsContext = createContext(initialState)
 
 function PairsContextProvider({ children }: { children: React.ReactNode }) {
   const chainId = useChainId()
-  const { data: bscPairs, isLoading: bscLoading } = useSWR(chainId === bsc.id ? 'bsc pairs api' : null, {
-    fetcher: fetchBscPairs,
-    refreshInterval: 60000,
-  })
-  const { data: opPairs, isLoading: opLoading } = useSWR(chainId === opBNB.id ? 'opbnb pairs api' : null, {
-    fetcher: fetchOpPairs,
-    refreshInterval: 60000,
-  })
 
-  const pairs = useMemo(
-    () => ({
-      [bsc.id]: { data: bscPairs || [], isLoading: bscLoading },
-      [opBNB.id]: { data: opPairs || [], isLoading: opLoading },
-    }),
-    [bscPairs, bscLoading, opPairs, opLoading],
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+  console.log(initialState)
+
+  // You'll need to update this part to handle all supported chains
+  // TODO: Make this dynamic
+  const { data: pairs, isLoading } = useSWR(
+    chainId ? `${chainId} pairs api` : null,
+    () => {
+      switch (chainId) {
+        case SUPPORTED_CHAIN_IDS[0]: // BSC
+          return fetchBscPairs()
+        case SUPPORTED_CHAIN_IDS[1]: // Linea
+          return fetchBscPairs() // Update this to proper Linea fetcher
+        case SUPPORTED_CHAIN_IDS[2]: // Zircuit
+          return fetchBscPairs() // Update this to proper Zircuit fetcher
+        default:
+          return []
+      }
+    },
+    {
+      refreshInterval: 60000,
+    },
   )
 
-  return <PairsContext.Provider value={pairs}>{children}</PairsContext.Provider>
+  const pairsData = useMemo(
+    () =>
+      Object.fromEntries(
+        SUPPORTED_CHAIN_IDS.map(id => [
+          id,
+          {
+            data: chainId === id ? pairs || [] : [],
+            isLoading: chainId === id ? isLoading : false,
+          },
+        ]),
+      ),
+    [pairs, isLoading, chainId],
+  )
+
+  return <PairsContext.Provider value={pairsData}>{children}</PairsContext.Provider>
 }
 
 const usePairs = () => {

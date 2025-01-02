@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useCallback, useMemo, useState } from 'react'
-import { Percent } from 'thena-sdk-core'
 
 import { GreenBadge, PrimaryBadge } from '@/components/badges/Badge'
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -13,6 +12,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { useAlgebraRemove } from '@/hooks/fusion/useAlgebra'
 import useDebounce from '@/hooks/useDebounce'
 import { warnToast } from '@/lib/notify'
+import { Percent } from '@/lib/sdk'
 import { formatAmount, unwrappedSymbol } from '@/lib/utils'
 import { useSettings } from '@/state/settings/hooks'
 

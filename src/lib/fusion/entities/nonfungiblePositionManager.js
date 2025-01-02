@@ -1,9 +1,9 @@
 import { ADDRESS_ZERO, Position, toHex } from 'thena-fusion-sdk'
-import { CurrencyAmount, JSBI, validateAndParseAddress } from 'thena-sdk-core'
 import invariant from 'tiny-invariant'
 import { encodeFunctionData } from 'viem'
 
 import { algebraAbi } from '@/constant/abi/fusion'
+import { CurrencyAmount, JSBI, validateAndParseAddress } from '@/lib/sdk'
 
 import { SelfPermit } from './selfPermit'
 

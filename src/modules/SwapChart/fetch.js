@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import request from 'graphql-request'
 import mapValues from 'lodash/mapValues'
 import orderBy from 'lodash/orderBy'
-import { bsc, opBNB } from 'viem/chains'
+import { bsc, linea, opBNB } from 'viem/chains'
 
 import { FUSION_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionGraphUrl, v1GraphUrl } from '@/lib/graphql'
@@ -20,6 +20,10 @@ const SWAP_INFO_BY_CHAIN = {
   [opBNB.id]: {
     v1: v1GraphUrl[opBNB.id],
     fusion: fusionGraphUrl[opBNB.id],
+  },
+  [linea.id]: {
+    v1: v1GraphUrl[linea.id],
+    fusion: fusionGraphUrl[linea.id],
   },
 }
 

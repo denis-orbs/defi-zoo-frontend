@@ -8,7 +8,7 @@ import {
   writeContract,
 } from '@wagmi/core'
 import { ContractFunctionParameters, SignTypedDataParameters } from 'viem'
-import { bsc } from 'viem/chains'
+import { bsc, zircuit } from 'viem/chains'
 
 import { EvmAddress, HexData, TxHash } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
@@ -26,7 +26,7 @@ export const readCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = bsc.id,
+  chainId = zircuit.id,
 ) => {
   console.log('readCall chainId:', chainId)
   console.log(contract)

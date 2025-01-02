@@ -2,9 +2,9 @@ import BigNumber from 'bignumber.js'
 import clsx from 'clsx'
 import { isNil, sample } from 'lodash'
 import { twMerge } from 'tailwind-merge'
-import { WBNB } from 'thena-sdk-core'
 
 import { RPC_PROVIDERS, SCAN_URLS } from '@/constant'
+import { WBNB } from '@/lib/sdk'
 
 BigNumber.config({
   EXPONENTIAL_AT: 1000,

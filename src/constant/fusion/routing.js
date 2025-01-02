@@ -1,6 +1,7 @@
 // a list of tokens by chain
-import { Token, WBNB } from 'thena-sdk-core'
-import { bsc, opBNB } from 'viem/chains'
+import { bsc, linea, opBNB } from 'viem/chains'
+
+import { Token, WBNB } from '@/lib/sdk'
 
 export const toToken = t => new Token(t.chainId, t.address, t.decimals, t.symbol, t.name)
 
@@ -114,20 +115,74 @@ const routeAssets = {
       decimals: 18,
     },
   },
+  [linea.id]: {
+    ETH: {
+      name: 'Wrapped ETH',
+      symbol: 'WETH',
+      address: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
+      chainId: linea.id,
+      decimals: 18,
+    },
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x176211869cA2b568f2A7D4EE941E073a821EE1ff',
+      chainId: linea.id,
+      decimals: 6,
+    },
+    BUSD: {
+      name: 'BUSD',
+      symbol: 'BUSD',
+      address: '0x7d43AABC515C356145049227CeE54B608342c0ad',
+      chainId: linea.id,
+      decimals: 18,
+    },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0xA219439258ca9da29E9Cc4cE5596924745e12B93',
+      chainId: linea.id,
+      decimals: 6,
+    },
+    LYNX: {
+      name: 'Lynex Token',
+      symbol: 'LYNX',
+      address: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
+      chainId: linea.id,
+      decimals: 18,
+    },
+    wstETH: {
+      name: 'Wrapped Staked ETH',
+      symbol: 'wstETH',
+      address: '0xB5beDd42000b71FddE22D3eE8a79Bd49A568fC8F',
+      chainId: linea.id,
+      decimals: 18,
+    },
+    ankrETH: {
+      name: 'Ankr ETH',
+      symbol: 'ankrETH',
+      address: '0x11d8680c7f8f82f623e840130eb06c33d9f90c89',
+      chainId: linea.id,
+      decimals: 18,
+    },
+  },
 }
 
 export const USDT = {
   [bsc.id]: toToken(routeAssets[bsc.id].USDT),
   [opBNB.id]: toToken(routeAssets[opBNB.id].USDT),
+  [linea.id]: toToken(routeAssets[linea.id].USDT),
 }
 const ETH = {
   [bsc.id]: toToken(routeAssets[bsc.id].ETH),
   [opBNB.id]: toToken(routeAssets[opBNB.id].ETH),
+  [linea.id]: toToken(routeAssets[linea.id].ETH),
 }
-const BTCB = {
-  [bsc.id]: toToken(routeAssets[bsc.id].ETH),
-  [opBNB.id]: toToken(routeAssets[opBNB.id].BTCB),
-}
+// const BTCB = {
+//   [bsc.id]: toToken(routeAssets[bsc.id].ETH),
+//   [opBNB.id]: toToken(routeAssets[opBNB.id].BTCB),
+//   // [linea.id]: toToken(routeAssets[linea.id].BTCB),
+// }
 
 const USDC = toToken(routeAssets[bsc.id].USDC)
 const BUSD = toToken(routeAssets[bsc.id].BUSD)
@@ -143,7 +198,8 @@ const WBNB_ONLY = Object.fromEntries(Object.entries(WBNB).map(([key, value]) => 
 // used to construct intermediary pairs for trading
 export const BASES_TO_CHECK_TRADES_AGAINST = {
   [bsc.id]: [...WBNB_ONLY[bsc.id], BUSD, USDC, USDT[bsc.id], ETH[bsc.id], FRAX, BNBx, ankrBNB, stkBNB, THE, USDPlus],
-  [opBNB.id]: [...WBNB_ONLY[opBNB.id], USDT[opBNB.id], ETH[opBNB.id], BTCB[opBNB.id]],
+  // [opBNB.id]: [...WBNB_ONLY[opBNB.id], USDT[opBNB.id], ETH[opBNB.id], BTCB[opBNB.id]],
+  [linea.id]: [...WBNB_ONLY[linea.id], USDT[linea.id], ETH[linea.id]],
 }
 
 export const ADDITIONAL_BASES = {}

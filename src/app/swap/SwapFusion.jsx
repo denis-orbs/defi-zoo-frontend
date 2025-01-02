@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
-import { JSBI, Percent, TradeType } from 'thena-sdk-core'
 
 import { Alert } from '@/components/alert'
 import Box from '@/components/box'
@@ -21,6 +20,7 @@ import { useSwapCallback } from '@/hooks/fusion/useSwapCallback'
 import useWallet from '@/hooks/useWallet'
 import { tryParseAmount } from '@/lib/fusion'
 import { computeRealizedLPFeePercent } from '@/lib/fusion/computeRealizedLPFeePercent'
+import { JSBI, Percent, TradeType } from '@/lib/sdk'
 import { formatAmount } from '@/lib/utils'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'

@@ -7,10 +7,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256, zeroAddress } from 'viem'
 import { getEnsAddress } from 'viem/actions'
+import { zircuit } from 'viem/chains'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { TXN_STATUS } from '@/constant'
+import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall, signCall, waitCall } from '@/lib/contractActions'
 import { getERC20Contract, getWBNBContract } from '@/lib/contracts'
@@ -19,13 +21,14 @@ import { formatAmount, isInvalidAmount, toWei } from '@/lib/utils'
 import { useSettings } from '@/state/settings/hooks'
 import { useTxn } from '@/state/transactions/hooks'
 
+// TODO MAKE THIS DYNAMIC
 const permit2Address = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
-const WBNB_ADDRESS = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c'
-const NATIVE_TOKEN_SYMBOL = 'BNB'
-const CHAIN_ID = 56
-const PARTNER = 'Thena'
+const WBNB_ADDRESS = CONTRACTS.wrappedNative[zircuit.id]
+const NATIVE_TOKEN_SYMBOL = zircuit.nativeCurrency.symbol
+const CHAIN_ID = zircuit.id
+const PARTNER = 'Ocelex'
 const API_ENDPOINT = 'https://hub.orbs.network'
-const TOKEN_LIST = 'https://lhthena.s3.us-east-2.amazonaws.com/token-list-lh.json'
+const TOKEN_LIST = 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-mainnet-lists/tokens/main.json'
 const zero = BN(0)
 const QUOTE_REFETCH_INTERVAL = 10_000
 

@@ -54,7 +54,7 @@ export const getContract = (abi, addressOrAddressMap) => {
   let address
   if (typeof addressOrAddressMap === 'string') address = addressOrAddressMap
   else address = addressOrAddressMap[chainId]
-  if (!address) return null
+  if (!address || address === '0x0') return null
   return { address, abi }
 }
 

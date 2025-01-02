@@ -14780,13 +14780,13 @@ thena-fusion-sdk@^0.0.1:
   dependencies:
     "@ethersproject/abi" "^5.0.12"
     "@ethersproject/solidity" "^5.0.9"
-    thena-sdk-core "^0.0.1"
+    @/lib/sdk "^0.0.1"
     tiny-invariant "^1.1.0"
     tiny-warning "^1.0.3"
 
-thena-sdk-core@^0.0.1:
+@/lib/sdk@^0.0.1:
   version "0.0.1"
-  resolved "https://registry.yarnpkg.com/thena-sdk-core/-/thena-sdk-core-0.0.1.tgz#e66d347c74869a728a12c33d63d9acd206b97af8"
+  resolved "https://registry.yarnpkg.com/@/lib/sdk/-/@/lib/sdk-0.0.1.tgz#e66d347c74869a728a12c33d63d9acd206b97af8"
   integrity sha512-sdOE8k+NVxqDLNGMqT2BurT+qv5K1WVmtz7OHf9b73ADCqOeOQzkbl1GTkyNY4Me2Fb+9b1Gz9TE0rrDkFsHhQ==
   dependencies:
     "@ethersproject/address" "^5.0.2"
@@ -14796,9 +14796,9 @@ thena-sdk-core@^0.0.1:
     tiny-invariant "^1.1.0"
     toformat "^2.0.0"
 
-thena-sdk-core@^0.0.6:
+@/lib/sdk@^0.0.6:
   version "0.0.6"
-  resolved "https://registry.yarnpkg.com/thena-sdk-core/-/thena-sdk-core-0.0.6.tgz#d3f52ac455bd731da112339d72d54e6e5c6d5117"
+  resolved "https://registry.yarnpkg.com/@/lib/sdk/-/@/lib/sdk-0.0.6.tgz#d3f52ac455bd731da112339d72d54e6e5c6d5117"
   integrity sha512-U/M7hRQVg4nLz12vVRh2xhorqJFtVykxuQ9iAjgemHCc7yXp/Y5xxww3Q70EYfl7dpWh7z9L2AC7e909vWTysg==
   dependencies:
     "@ethersproject/address" "^5.0.2"

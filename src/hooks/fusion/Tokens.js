@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { BNB, Token } from 'thena-sdk-core'
-import { bsc, opBNB } from 'viem/chains'
+import { bsc, linea, opBNB } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 import { useAssets } from '@/context/assetsContext'
+import { BNB, Token } from '@/lib/sdk'
 
 // undefined if invalid or does not exist
 // otherwise returns the token
@@ -44,6 +44,10 @@ const STABLE_TOKENS = {
     USDV: '0x953e94caf91a1e32337d0548b9274f337920edfa',
   },
   [opBNB.id]: {
+    USDT: '0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3',
+    FDUSD: '0x50c5725949a6f0c72e6c4a641f24049a917db0cb',
+  },
+  [linea.id]: {
     USDT: '0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3',
     FDUSD: '0x50c5725949a6f0c72e6c4a641f24049a917db0cb',
   },

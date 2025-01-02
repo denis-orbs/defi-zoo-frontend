@@ -74,9 +74,27 @@ function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
   const chainId = useChainId()
   const { liquidityHubEnabled } = liquidityHub.useLiquidityHubSettings()
   const { data: assets } = useSWRImmutable(['assets/total', chainId, liquidityHubEnabled], async () => {
-    const data = await fetchAssets(chainId, liquidityHubEnabled)
+    const data = await fetchAssets(chainId, false)
     return data
   })
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+  console.log('ASSETS', assets)
+
   const { data: userAssets, mutate: mutateAssets } = useSWRImmutable(
     assets && assets.length > 0 && account && ['assets/user', account, chainId],
     async () => {

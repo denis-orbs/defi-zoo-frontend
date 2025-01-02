@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
-import { WBNB } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
 import { useChainId } from 'wagmi'
 
@@ -16,6 +15,7 @@ import { usePairs } from '@/context/pairsContext'
 import { useV1Add, useV1AddAndStake } from '@/hooks/useV1Liquidity'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
+import { WBNB } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { useSettings } from '@/state/settings/hooks'

@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import { CurrencyAmount, Price } from 'thena-sdk-core'
 import { useChainId } from 'wagmi'
 
 import { USDT as USDT_V3_TOKEN } from '@/constant/fusion/routing'
+import { CurrencyAmount, Price } from '@/lib/sdk'
 
 import { useBestV3TradeExactOut } from './useBestV3Trade'
 

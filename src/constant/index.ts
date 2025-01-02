@@ -1,13 +1,13 @@
 import dayjs from 'dayjs'
-import { bsc, linea, opBNB } from 'viem/chains'
+import { bsc, linea, opBNB, zircuit } from 'viem/chains'
 
 /**
  * @dev Add support for more chains by adding a new chains to SUPPORTED_CHAIN_IDS array.
  *
- * thena-sdk-core only has limited support for networks and must be extended to support more networks.
+ * @/lib/sdk only has limited support for networks and must be extended to support more networks.
  */
 
-export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id, linea.id]
+export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id, linea.id, zircuit.id]
 // Helper type: Supported chains
 export type SupportedChainIds = (typeof SUPPORTED_CHAIN_IDS)[number]
 // Helper type: Record of Supported chains
@@ -43,12 +43,20 @@ export const CHAIN_LIST: ChainRecord<ChainInfo> = {
     scanUrl: linea.blockExplorers.default.url,
     scanName: 'View on Linea',
   },
+  [zircuit.id]: {
+    chainId: zircuit.id,
+    title: 'Zircuit',
+    img: '',
+    scanUrl: zircuit.blockExplorers.default.url,
+    scanName: 'View on Zircuit',
+  },
 }
 
 export const RPC_PROVIDERS: ChainRecord<string[]> = {
   [bsc.id]: ['https://bsc-rpc.publicnode.com'],
   [opBNB.id]: ['https://opbnb-mainnet-rpc.bnbchain.org'],
   [linea.id]: [linea.rpcUrls.default.http.toString()],
+  [zircuit.id]: ['https://zircuit-mainnet.drpc.org'],
 }
 
 export const LOCALES = {
@@ -60,6 +68,7 @@ export const SCAN_URLS: ChainRecord<string> = {
   [bsc.id]: 'https://bscscan.com',
   [opBNB.id]: 'https://opbnb.bscscan.com',
   [linea.id]: linea.blockExplorers.default.url,
+  [zircuit.id]: zircuit.blockExplorers.default.url,
 }
 
 export type TxnStatus = 'WAITING' | 'PENDING' | 'SUCCESS' | 'FAILED'
@@ -188,6 +197,28 @@ export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; log
       logoURI: 'https://cdn.thena.fi/assets/USD+.png',
     },
   ],
+  [zircuit.id]: [
+    {
+      symbol: 'WETH',
+      address: '0x4200000000000000000000000000000000000006',
+      logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    },
+    {
+      symbol: 'USDC',
+      address: '0x3b952c8C9C44e8Fe201e2b26F6B2200203214cfF',
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    {
+      symbol: 'USDT',
+      address: '0x46dDa6a5a559d861c06EC9a95Fb395f5C3Db0742',
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+    {
+      symbol: 'USDC',
+      address: '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34',
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+  ],
 }
 
 export const UNKNOWN_LOGO = 'https://cdn.thena.fi/assets/UKNOWN.png'
@@ -199,19 +230,22 @@ export const ONE_DAY_UNIX = 86400
 export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1672790400,
   [opBNB.id]: 1701993600,
-  [linea.id]: 0,
+  [linea.id]: 1672790400,
+  [zircuit.id]: 1701993600,
 }
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1681862400,
   [opBNB.id]: 1702339200,
-  [linea.id]: 0,
+  [linea.id]: 1672790400,
+  [zircuit.id]: 1701993600,
 }
 
 export const NEW_POOLS: ChainRecord<string[]> = {
   [bsc.id]: ['0xdc6f26e5f8a7ea128a8a06ce07681b3cde5280f2', '0x01dd2d28eeb95d740acb5344b1e2c99b61cc3e64'],
   [opBNB.id]: [],
   [linea.id]: [],
+  [zircuit.id]: [],
 }
 
 export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
@@ -259,6 +293,11 @@ export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
     sUSDE: '0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2',
     'USD+': '0xb79dd08ea68a908a97220c76d19a6aa9cbde4376',
   },
+  [zircuit.id]: {
+    USDT: '0x46dDa6a5a559d861c06EC9a95Fb395f5C3Db0742',
+    USDC: '0x3b952c8C9C44e8Fe201e2b26F6B2200203214cfF',
+    USDE: '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34',
+  },
 }
 
 export const DoubleRewarders = {
@@ -275,6 +314,8 @@ export const DoubleRewarders = {
     },
   ],
   [opBNB.id]: [],
+  [linea.id]: [],
+  [zircuit.id]: [],
 }
 
 export const PERIOD_LEVELS = [
@@ -329,10 +370,16 @@ export const TAX_ASSETS: ChainRecord<string[]> = {
     '0x5ba62cbdab03ac70652293e5f5f8afc919cffd78', // FLY
     '0x889400fB9BDE04BFdf353cC718fED3d6dDcF735F', // WEF
   ],
+  [zircuit.id]: [
+    '0x74ccbe53f77b08632ce0cb91d3a545bf6b8e0979', // fBOMB
+    '0x8cf881799e3b5ab24271a9b66b6ca2b0e575b1ef', // fBOMB (new)
+    '0x5ba62cbdab03ac70652293e5f5f8afc919cffd78', // FLY
+    '0x889400fB9BDE04BFdf353cC718fED3d6dDcF735F', // WEF
+  ],
 }
 
 export const STABLE_FEE = 0.0001
-export const VOLATILE_FEE = 0.002
+export const VOLATILE_FEE = 0.0025
 export const TVL_INCREASE = 1e6
 
 export const TXN_TYPE = {

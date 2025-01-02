@@ -48,10 +48,10 @@ const connectors = connectorsForWallets(
 export const wagmiConfig = createConfig({
   connectors,
   // chains here
-  chains: [bsc, linea, zircuit],
+  chains: [linea, bsc, zircuit],
   transports: {
-    [bsc.id]: http(getRpcUrl(bsc.id)),
     [linea.id]: http(getRpcUrl(linea.id)),
+    [bsc.id]: http(getRpcUrl(bsc.id)),
     [zircuit.id]: http(getRpcUrl(zircuit.id)),
   },
   ssr: true,

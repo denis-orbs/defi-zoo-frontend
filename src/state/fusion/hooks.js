@@ -11,7 +11,6 @@ import {
   TickMath,
   tickToPrice,
 } from 'thena-fusion-sdk'
-import { CurrencyAmount, JSBI, Price, Rounding, WBNB } from 'thena-sdk-core'
 import { formatUnits, parseUnits } from 'viem'
 import { useChainId } from 'wagmi'
 
@@ -23,6 +22,7 @@ import { useCurrencyBalance, useCurrencyBalances } from '@/hooks/fusion/useCurre
 import { PoolState, useFusion } from '@/hooks/fusion/useFusions'
 import { callMulti } from '@/lib/contractActions'
 import { getTickToPrice, maxAmountSpend, tryParseAmount } from '@/lib/fusion'
+import { CurrencyAmount, JSBI, Price, Rounding, WBNB } from '@/lib/sdk'
 import { toWei } from '@/lib/utils'
 
 import {

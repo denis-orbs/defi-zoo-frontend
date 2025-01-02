@@ -11,6 +11,7 @@ export const usePools = () => {
   const { data } = useSelector(state => state.pools)
   const chainId = useChainId()
 
+  console.log('POOOOOLS')
   console.log(data)
 
   return useMemo(

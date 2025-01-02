@@ -1,6 +1,7 @@
 import { tickToPrice } from 'thena-fusion-sdk'
-import { BNB, CurrencyAmount, JSBI, WBNB } from 'thena-sdk-core'
 import { parseUnits } from 'viem'
+
+import { BNB, CurrencyAmount, JSBI, WBNB } from '@/lib/sdk'
 
 // try to parse a user entered amount for a given token
 export function tryParseAmount(value, currency) {

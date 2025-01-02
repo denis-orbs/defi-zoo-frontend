@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { BNB, CurrencyAmount, JSBI } from 'thena-sdk-core'
 
 import { useAssets } from '@/context/assetsContext'
+import { BNB, CurrencyAmount, JSBI } from '@/lib/sdk'
 import { toWei } from '@/lib/utils'
 
 export function useCurrencyBalances(currencies) {

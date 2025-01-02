@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
-import { WBNB } from 'thena-sdk-core'
 import { useChainId } from 'wagmi'
 
 import Highlight from '@/components/highlight'
@@ -12,6 +11,7 @@ import { FusionRangeType } from '@/constant'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
+import { WBNB } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 import { LockIcon } from '@/svgs'
 

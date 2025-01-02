@@ -1,5 +1,6 @@
 import { tickToPrice } from 'thena-fusion-sdk'
-import { JSBI } from 'thena-sdk-core'
+
+import { JSBI } from '@/lib/sdk'
 
 const PRICE_FIXED_DIGITS = 8
 

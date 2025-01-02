@@ -8,7 +8,7 @@ import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
 import { useChainId } from 'wagmi'
 import CONTRACTS from '@/constant/contracts'
-import { bsc, opBNB } from 'viem/chains'
+import { bsc } from 'viem/chains'
 import SwapBest from './SwapBest'
 import SwapFusion from './SwapFusion'
 
@@ -100,19 +100,19 @@ export default function SwapPage() {
           swapType={swapType}
         />
       )}
-      {chainId === opBNB.id && (
-        <SwapFusion
-          fromAsset={fromAsset}
-          toAsset={toAsset}
-          setFromAddress={setFromAddress}
-          setToAddress={setToAddress}
-          isWrap={isWrap}
-          isUnwrap={isUnwrap}
-          onWrap={onWrap}
-          onUnwrap={onUnwrap}
-          wrapPending={wrapPending}
-        />
-      )}
+      {/* {chainId === opBNB.id && ( */}
+      <SwapFusion
+        fromAsset={fromAsset}
+        toAsset={toAsset}
+        setFromAddress={setFromAddress}
+        setToAddress={setToAddress}
+        isWrap={isWrap}
+        isUnwrap={isUnwrap}
+        onWrap={onWrap}
+        onUnwrap={onUnwrap}
+        wrapPending={wrapPending}
+      />
+      {/* )} */}
     </div>
   )
 }

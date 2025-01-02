@@ -1,9 +1,9 @@
 import { encodeRouteToPath, toHex } from 'thena-fusion-sdk'
-import { CurrencyAmount, TradeType, validateAndParseAddress } from 'thena-sdk-core'
 import invariant from 'tiny-invariant'
 import { encodeFunctionData, zeroAddress } from 'viem'
 
 import { fusionRouterAbi } from '@/constant/abi/fusion'
+import { CurrencyAmount, TradeType, validateAndParseAddress } from '@/lib/sdk'
 
 import { SelfPermit } from './selfPermit'
 

@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import useSWRImmutable from 'swr/immutable'
 import { formatEther, formatUnits } from 'viem'
-import { bsc } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
@@ -26,7 +25,7 @@ const fetchUserFusions = async (url, account, pools, chainId) => {
       address: CONTRACTS.pairAPI[chainId],
       abi: pairAPIAbi,
       // TODO: Check this function that is conditioned by chainId
-      functionName: chainId === bsc.id ? 'getPairAccount' : 'getPairAccount',
+      functionName: 'getPairAccount',
       args: [pool.address, account],
       chainId,
     })),
@@ -94,6 +93,7 @@ function Updater() {
     if (!poolsWithAllowed) return
     let userInfo = []
     if (poolsWithAllowed.length > 0 && assets.length > 0) {
+      // TODO: Check these out
       const bnbTheNarrow = '0xed044cd5654ad208b1bc594fd108c132224e3f3c'
       const bnbTheWide = '0xe8ec29b75d98d3cdc47db9797b00dcaabea2b15b'
       const livetheThe = '0x3765476bffe43cf4c0656bf3a7529c54ae247056' // livethe/the

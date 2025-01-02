@@ -2,11 +2,12 @@ import { gql } from 'graphql-request'
 import { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
 import { Pool, TICK_SPACING, tickToPrice } from 'thena-fusion-sdk'
-import { FUSION_FACTORY_ADDRESSES, JSBI } from 'thena-sdk-core'
 import { useChainId } from 'wagmi'
 
+import CONTRACTS from '@/constant/contracts'
 import computeSurroundingTicks from '@/lib/fusion/computeSurroundingTicks'
 import { fusionClient } from '@/lib/graphql'
+import { JSBI } from '@/lib/sdk'
 
 import { PoolState, useFusion } from './useFusions'
 
@@ -48,7 +49,7 @@ function useTicksFromSubgraph(currencyA, currencyB, feeAmount, skip = 0) {
           currencyB?.wrapped,
           feeAmount,
           undefined,
-          chainId ? FUSION_FACTORY_ADDRESSES[chainId] : undefined,
+          chainId ? CONTRACTS.factory[chainId] : undefined,
         )
       : undefined
   return useSWR(poolAddress && ['fusion/ticks', poolAddress], () =>

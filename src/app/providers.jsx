@@ -7,8 +7,8 @@ import { Provider } from 'react-redux'
 import { ToastContainer, Zoom } from 'react-toastify'
 import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
-import { bsc, opBNB } from 'viem/chains'
 
+import { SUPPORTED_CHAIN_IDS } from '@/config/types'
 import { getActiveColors } from '@/config/utils'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
@@ -120,7 +120,7 @@ export function Providers({ children }) {
           visible: true,
           themeType: 'dark',
           customStyle: {
-            supportChains: [bsc.id, opBNB.id],
+            supportChains: SUPPORTED_CHAIN_IDS,
             dark: {
               colorAccent: currentActiveColors.primary[600],
               colorPrimary: currentActiveColors.neutral[900],

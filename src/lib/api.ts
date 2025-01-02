@@ -1,5 +1,4 @@
 import _ from 'lodash'
-import { bsc } from 'viem/chains'
 
 import { SupportedChainIds } from '@/constant'
 import CONTRACTS from '@/constant/contracts'
@@ -9,10 +8,10 @@ import { ZERO_VALUE } from './utils'
 
 const backendApi = 'https://api.thena.fi/api/v1'
 
-export const fetchAssets = async (chainId: SupportedChainIds, liquidityHubEnabled: boolean) => {
+export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean) => {
   try {
     const getTokens = async () => {
-      const response = await fetch(`${backendApi}/assets`, {
+      const response = await fetch('https://zircuit-mainnet-547811d6713b.herokuapp.com/tracking/assets', {
         method: 'get',
       })
       return response.json()
@@ -22,15 +21,27 @@ export const fetchAssets = async (chainId: SupportedChainIds, liquidityHubEnable
       getTokens(),
       liquidityHub.getTokens(liquidityHubEnabled),
     ])
-    const assets = _.filter(
-      _.uniqBy([...assetsCall.data, ...liquidityHubTokens], it => it.address.toLowerCase()),
-      it => it.chainId === chainId,
-    )
+
+    console.log(assetsCall, 'assetsCall')
+    console.log(liquidityHubTokens, 'liquidityHubTokens')
+
+    console.log(assetsCall, 'assetsCall')
+    console.log(liquidityHubTokens, 'liquidityHubTokens')
+
+    const assets = _.uniqBy([...assetsCall, ...liquidityHubTokens], it => it.address.toLowerCase())
+
+    console.log(chainId, 'in assets')
+    console.log(chainId)
+    console.log(chainId)
+    console.log(chainId)
+    console.log(chainId)
 
     const wbnbPrice = assets.find(
       asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId as SupportedChainIds].toLowerCase(),
     )?.price
 
+    console.log('ASSETS i call', assets)
+    console.log('ASSETS i call', assets)
     const nativeBNB = {
       address: 'BNB',
       name: 'Binance Coin',
@@ -40,6 +51,9 @@ export const fetchAssets = async (chainId: SupportedChainIds, liquidityHubEnable
       price: wbnbPrice,
     }
     assets.unshift(nativeBNB)
+    console.log('ASSETS i shift', assets)
+    console.log('ASSETS i shift', assets)
+
     return assets.map(item => ({
       ...item,
       chainId,
@@ -54,9 +68,10 @@ export const fetchAssets = async (chainId: SupportedChainIds, liquidityHubEnable
 // TODO: Params currently any
 export const fetchPools = (params: any) =>
   // TODO: Hardcoded ChainId.BSC
-  fetch(`${backendApi}/${params[1] === bsc.id ? 'fusions' : 'opfusions'}`)
-    .then(r => r.json())
-    .then(r => r.data)
+  console.log(params)
+fetch('https://zircuit-mainnet-547811d6713b.herokuapp.com/tracking/pools')
+  .then(r => r.json())
+  .then(r => r)
 
 export const fetchStats = () =>
   fetch(`${backendApi}/stats`)
@@ -64,7 +79,7 @@ export const fetchStats = () =>
     .then(r => r.data)
 
 export const fetchBscPairs = () =>
-  fetch(`${backendApi}/topPairs/56`)
+  fetch('https://ocelex-api-staging-375149134278.herokuapp.com/tracking/topPairs')
     .then(r => r.json())
     .then(r => r.data)
 
@@ -74,10 +89,16 @@ export const fetchOpPairs = () =>
     .then(r => r.data)
 
 // TODO: Params currently any
-export const fetchTopTokens = (params: any) =>
-  fetch(`${backendApi}/topTokens/${params[1]}`)
-    .then(r => r.json())
-    .then(r => r.data)
+export const fetchTopTokens = async (chainId: number) => {
+  try {
+    const response = await fetch('https://ocelex-api-staging-375149134278.herokuapp.com/tracking/topTokens')
+    const data = await response.json()
+    return data
+  } catch (error) {
+    console.error('Error fetching top tokens:', error, chainId)
+    return []
+  }
+}
 
 export const fetchNfts = (nftId: number) =>
   fetch(`https://ipfs.io/ipfs/QmYG7JJcLxxewgCD9Az2zcnS7CCCZKa6s2738ZC2547eTn/${nftId}`).then(r => r.json())

@@ -1,14 +1,12 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
-import { bsc, opBNB } from 'viem/chains'
+
+import { SUPPORTED_CHAIN_IDS } from '@/config/types'
 
 import { updatePools } from './actions'
 
 export const initialState = {
-  data: {
-    [bsc.id]: [],
-    [opBNB.id]: [],
-  },
+  data: Object.fromEntries(SUPPORTED_CHAIN_IDS.map(chainId => [chainId, []])),
 }
 
 export default createReducer(initialState, builder =>
