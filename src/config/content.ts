@@ -78,33 +78,32 @@ export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
   [zircuit.id]: {
     title: 'Ocelex',
     token: {
-      name: 'FOREST',
+      name: 'OCX',
       address: '0x0000000000000000000000000000000000000005',
     },
     veToken: {
-      name: 'veFOREST',
+      name: 'veOCX',
       address: '0x0000000000000000000000000000000000000006',
     },
     oToken: {
-      name: 'oFOREST',
+      name: 'oOCX',
       address: '0x0000000000000000000000000000000000000007',
     },
     bToken: {
-      name: 'bveFOREST',
+      name: 'bveOCX',
       address: '0x0000000000000000000000000000000000000008',
     },
     branding: {
-      tokenLogo:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8/logo.png',
+      tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://forest.example.com',
-      logoUri:
-        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8/logo.png',
+      logoUri: '/projects/ocelex/logo.svg',
     },
     homeContent: {
-      heroTitle: 'Sustainable DeFi Trading',
-      heroText: 'Carbon-neutral trading platform with a focus on environmental sustainability.',
-      heroDesktopBackground: 'https://cdn.pixabay.com/photo/2015/12/01/20/28/forest-1072828_1280.jpg',
-      heroLogo: 'https://cdn.pixabay.com/photo/2015/12/01/20/28/road-1072823_1280.jpg',
+      heroTitle: 'The Native Liquidity Layer Of Zircuit',
+      heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
+      infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!`,
+      heroDesktopBackground: '/projects/ocelex/hero.png',
+      heroLogo: '/projects/ocelex/hero.png',
     },
     socials: {
       twitter: 'https://x.com/forestdex',
