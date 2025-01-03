@@ -1,7 +1,7 @@
-import React from 'react'
-
-export const metadata = {
-  title: 'Not Found',
+export async function generateMetadata() {
+  return {
+    title: 'Not Found',
+  }
 }
 
 export default function NotFound() {
