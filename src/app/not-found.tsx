@@ -1,7 +1,7 @@
-export async function generateMetadata() {
-  return {
-    title: 'Not Found',
-  }
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Not Found',
 }
 
 export default function NotFound() {

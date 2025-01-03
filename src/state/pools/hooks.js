@@ -90,6 +90,8 @@ export const useDefiedges = () => {
 
 export const usePoolsWithGauge = () => {
   const pools = usePools()
-
+  console.log('pools', pools)
+  console.log('pools with gauges')
+  console.log(pools.filter(pool => pool.gauge.address !== zeroAddress))
   return useMemo(() => (pools ? pools.filter(pool => pool.gauge.address !== zeroAddress) : []), [pools])
 }

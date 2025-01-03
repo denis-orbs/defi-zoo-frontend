@@ -145,8 +145,8 @@ export const ocelexTheme: ThemeColors = {
     400: '#CCE20C',
     500: '#D7E33D', // Blue
     600: '#D7E33D', // Green
-    700: '#1D023B', // Left purple
-    800: '#17023E', // Right purple
+    700: '#D7E33D', // Left purple
+    800: '#D7E33D', // Right purple
     900: '#141414', // Theme black
     950: '#0f0d09',
   },
@@ -187,8 +187,8 @@ export const ocelexTheme: ThemeColors = {
       end: 'rgba(23, 2, 62, 0)',
     },
     tertiary: {
-      start: '#ED00C9',
-      end: '#BD00ED',
+      start: '#D7E33D',
+      end: '#D7E33D',
     },
   },
   backgroundImage: {
