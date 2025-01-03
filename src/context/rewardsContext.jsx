@@ -1,7 +1,6 @@
 import BigNumber from 'bignumber.js'
 import React, { useMemo } from 'react'
 import useSWRImmutable from 'swr/immutable'
-import { bsc } from 'viem/chains'
 
 import { CONTRACTS } from '@/config'
 import { rewardsAPIAbi, veTHEApiAbi } from '@/constant/abi'
@@ -33,6 +32,7 @@ const fetchCurrentRewards = async (_, account, chainId, pools) => {
       chainId,
     })),
   )
+  console.log(res)
   console.log('-------------current end--------')
   return res
 }
@@ -64,7 +64,7 @@ function RewardsContextProvider({ children }) {
     error: currentError,
     mutate: currentMutate,
   } = useSWRImmutable(
-    account && gaugeAddresses.length > 0 && chainId === bsc.id ? ['current rewards api', account] : null,
+    account && gaugeAddresses.length > 0 ? ['current rewards api', account] : null,
     ([url, acc]) => fetchCurrentRewards(url, acc, chainId, gaugeAddresses),
     {
       refreshInterval: 60000,
@@ -76,7 +76,7 @@ function RewardsContextProvider({ children }) {
     error: nextError,
     mutate: nextMutate,
   } = useSWRImmutable(
-    account && gaugeAddresses.length > 0 && chainId === bsc.id ? ['next rewards api', account] : null,
+    account && gaugeAddresses.length > 0 ? ['next rewards api', account] : null,
     ([url, acc]) => fetchNextRewards(url, acc, chainId, gaugeAddresses),
     {
       refreshInterval: 60000,
