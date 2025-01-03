@@ -1,6 +1,6 @@
 'use client'
 
-import Spline from '@splinetool/react-spline/next'
+import Spline from '@splinetool/react-spline'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
