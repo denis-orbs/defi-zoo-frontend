@@ -20,7 +20,7 @@ export function useCurrencyBalances(currencies) {
           return amount ? CurrencyAmount.fromRawAmount(currency, amount) : undefined
         }
         if (currency.isNative) {
-          const found = assets.find(asset => asset.address === 'BNB')
+          const found = assets.find(asset => asset.address === 'ETH')
           if (!found) return undefined
           const val = toWei(found.balance).toString(10)
           return CurrencyAmount.fromRawAmount(BNB.onChain(found.chainId), JSBI.BigInt(val))

@@ -158,7 +158,7 @@ const FUSION_TRANSACTIONS = gql`
   }
 `
 
-const formatTokenSymbol = symbol => (symbol === 'WBNB' ? 'BNB' : symbol)
+const formatTokenSymbol = symbol => (symbol === 'WETH' ? 'ETH' : symbol)
 
 const formatTime = unix => {
   const now = dayjs()

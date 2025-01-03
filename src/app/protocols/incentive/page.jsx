@@ -50,7 +50,7 @@ export default function IncentivePage() {
     if (!asset) {
       return 'Select Asset'
     }
-    if (asset.address === 'BNB') {
+    if (asset.address === 'ETH') {
       return 'BNB not available'
     }
     if (isInvalidAmount(amount)) {

@@ -17,7 +17,7 @@ export class BNB extends NativeCurrency {
   private static _etherCache: { [chainId: number]: BNB } = {}
 
   protected constructor(chainId: number) {
-    super(chainId, 18, 'BNB', 'Binance Coin')
+    super(chainId, 18, 'ETH', 'Ethereum')
   }
 
   public get wrapped(): Token {

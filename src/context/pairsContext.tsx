@@ -73,8 +73,8 @@ const usePairs = () => {
       .map(ele => {
         const asset0 = assets.find(asset => asset.address.toLowerCase() === ele.token0)
         const asset1 = assets.find(asset => asset.address.toLowerCase() === ele.token1)
-        const symbol0 = asset0?.symbol === 'WBNB' ? 'BNB' : asset0?.symbol || 'UNKNOWN'
-        const symbol1 = asset1?.symbol === 'WBNB' ? 'BNB' : asset1?.symbol || 'UNKNOWN'
+        const symbol0 = asset0?.symbol === 'WETH' ? 'ETH' : asset0?.symbol || 'UNKNOWN'
+        const symbol1 = asset1?.symbol === 'WETH' ? 'ETH' : asset1?.symbol || 'UNKNOWN'
         return {
           ...ele,
           type: ele.isFusion ? PAIR_TYPES.LSD : ele.isStable ? PAIR_TYPES.STABLE : PAIR_TYPES.CLASSIC,

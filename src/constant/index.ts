@@ -35,7 +35,7 @@ export const LOTTERY_STATUS = {
 export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; logoURI: string }[]> = {
   [bsc.id]: [
     {
-      symbol: 'WBNB',
+      symbol: 'WETH',
       address: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',
       logoURI: 'https://cdn.thena.fi/assets/WBNB.png',
     },
@@ -97,7 +97,7 @@ export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; log
   ],
   [opBNB.id]: [
     {
-      symbol: 'WBNB',
+      symbol: 'WETH',
       address: '0x4200000000000000000000000000000000000006',
       logoURI: 'https://cdn.thena.fi/assets/WBNB.png',
     },

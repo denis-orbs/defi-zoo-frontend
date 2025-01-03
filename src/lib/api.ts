@@ -45,12 +45,13 @@ export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean)
 
     console.log('ASSETS i call', assets)
     console.log('ASSETS i call', assets)
+    // TODO: get this fixed
     const nativeBNB = {
-      address: 'BNB',
-      name: 'Binance Coin',
-      symbol: 'BNB',
+      address: 'ETH',
+      name: 'Ethereum',
+      symbol: 'ETH',
       decimals: 18,
-      logoURI: 'https://cdn.thena.fi/assets/WBNB.png',
+      logoURI: 'https://cdn.thena.fi/assets/ETH.png',
       price: wbnbPrice,
     }
     assets.unshift(nativeBNB)

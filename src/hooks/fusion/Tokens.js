@@ -20,7 +20,7 @@ export function useToken(tokenAddress) {
 
 export const useCurrency = currencyId => {
   const chainId = useChainId()
-  const isBNB = currencyId?.toUpperCase() === 'BNB'
+  const isBNB = currencyId?.toUpperCase() === 'ETH'
   const token = useToken(isBNB ? undefined : currencyId)
   return isBNB ? BNB.onChain(chainId) : token
 }

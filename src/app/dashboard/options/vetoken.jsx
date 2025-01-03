@@ -59,11 +59,11 @@ export default function VeTokenPage() {
       if (!fromAddress) setFromAddress(from.address)
       if (!toAddress) setToAddress(to.address)
     } else if (!from && to) {
-      setFromAddress('BNB')
-    } else if (from && from.address !== 'BNB' && !to) {
-      setToAddress('BNB')
+      setFromAddress('ETH')
+    } else if (from && from.address !== 'ETH' && !to) {
+      setToAddress('ETH')
     } else {
-      setFromAddress('BNB')
+      setFromAddress('ETH')
       setToAddress(CONTRACTS.veToken[chainId])
     }
   }, [assets, searchParams, fromAddress, toAddress, chainId])

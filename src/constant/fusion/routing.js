@@ -9,7 +9,7 @@ const routeAssets = {
   [bsc.id]: {
     BNB: {
       name: 'Wrapped BNB',
-      symbol: 'WBNB',
+      symbol: 'WETH',
       address: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',
       chainId: 56,
       decimals: 18,
@@ -88,7 +88,7 @@ const routeAssets = {
   [opBNB.id]: {
     BNB: {
       name: 'Wrapped BNB',
-      symbol: 'WBNB',
+      symbol: 'WETH',
       address: '0x4200000000000000000000000000000000000006',
       chainId: 204,
       decimals: 18,

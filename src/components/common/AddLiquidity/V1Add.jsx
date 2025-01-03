@@ -52,12 +52,12 @@ export default function V1Add({
   )
 
   const isFromBNB = useMemo(
-    () => ['BNB', WBNB[chainId].address.toLowerCase()].includes(firstAsset?.address),
+    () => ['ETH', WBNB[chainId].address.toLowerCase()].includes(firstAsset?.address),
     [chainId, firstAsset],
   )
 
   const isToBNB = useMemo(
-    () => ['BNB', WBNB[chainId].address.toLowerCase()].includes(secondAsset?.address),
+    () => ['ETH', WBNB[chainId].address.toLowerCase()].includes(secondAsset?.address),
     [chainId, secondAsset],
   )
 

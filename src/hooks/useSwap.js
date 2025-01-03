@@ -46,13 +46,13 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
         chainId, // Replace with desired chainId
         inputTokens: [
           {
-            tokenAddress: getAddress(fromAsset.address === 'BNB' ? zeroAddress : fromAsset.address), // checksummed input token address
+            tokenAddress: getAddress(fromAsset.address === 'ETH' ? zeroAddress : fromAsset.address), // checksummed input token address
             amount: inputAmount, // input amount as a string in fixed integer precision
           },
         ],
         outputTokens: [
           {
-            tokenAddress: getAddress(toAsset.address === 'BNB' ? zeroAddress : toAsset.address), // checksummed output token address
+            tokenAddress: getAddress(toAsset.address === 'ETH' ? zeroAddress : toAsset.address), // checksummed output token address
             proportion: 1,
           },
         ],
@@ -111,7 +111,7 @@ export const useOdosSwap = (autoClose = false) => {
       const routerAddress = CONTRACTS.odos[chainId]
       let isApproved = true
       let tokenContract
-      if (fromAsset.address !== 'BNB') {
+      if (fromAsset.address !== 'ETH') {
         tokenContract = getERC20Contract(fromAsset.address, chainId)
         const allowance = await readCall(tokenContract, 'allowance', [account, routerAddress])
         isApproved = fromWei(allowance, fromAsset.decimals).gte(fromAmount)
@@ -192,8 +192,8 @@ export const useBestQuoteSwap = (fromAddress, toAddress, fromAmount, slippage, c
         chainId === bsc.id,
     ) && ['useBestQuoteSwap', fromAddress, toAddress, fromAmount, slippage],
     async () => {
-      const inTokenAddress = fromAddress === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAddress
-      const outTokenAddress = toAddress === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAddress
+      const inTokenAddress = fromAddress === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAddress
+      const outTokenAddress = toAddress === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAddress
       const response = await fetch(
         // eslint-disable-next-line max-len
         `https://open-api.openocean.finance/v3/bsc/quote?chain=bsc&inTokenAddress=${inTokenAddress}&outTokenAddress=${outTokenAddress}&amount=${Number(
@@ -227,7 +227,7 @@ export const useBestSwap = () => {
       const routerAddress = CONTRACTS.openOcean[chainId]
       let isApproved = true
       let tokenContract
-      if (fromAsset.address !== 'BNB') {
+      if (fromAsset.address !== 'ETH') {
         tokenContract = getERC20Contract(fromAsset.address, chainId)
         const allowance = await readCall(tokenContract, 'allowance', [account, routerAddress])
         isApproved = fromWei(allowance, fromAsset.decimals).gte(fromAmount)
@@ -259,8 +259,8 @@ export const useBestSwap = () => {
         }
       }
       const inTokenAddress =
-        fromAsset.address === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAsset.address
-      const outTokenAddress = toAsset.address === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAsset.address
+        fromAsset.address === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAsset.address
+      const outTokenAddress = toAsset.address === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAsset.address
       const response = await fetch(
         // eslint-disable-next-line max-len
         `https://open-api.openocean.finance/v3/bsc/swap_quote?inTokenAddress=${inTokenAddress}&outTokenAddress=${outTokenAddress}&amount=${new BigNumber(
@@ -605,13 +605,13 @@ export const useOdosQuoteSwapTradeTC = (
         chainId,
         inputTokens: [
           {
-            tokenAddress: getAddress(fromAddress === 'BNB' ? zeroAddress : fromAddress),
+            tokenAddress: getAddress(fromAddress === 'ETH' ? zeroAddress : fromAddress),
             amount: inputAmount,
           },
         ],
         outputTokens: [
           {
-            tokenAddress: getAddress(toAddress === 'BNB' ? zeroAddress : toAddress),
+            tokenAddress: getAddress(toAddress === 'ETH' ? zeroAddress : toAddress),
             proportion: 1,
           },
         ],

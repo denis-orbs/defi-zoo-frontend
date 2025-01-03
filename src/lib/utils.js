@@ -109,9 +109,9 @@ export const goScan = (chainId, address, isTxn) => {
 export const isInvalidAmount = amount => !amount || Number(amount) === Number.isNaN || Number(amount) <= 0
 
 export const wrappedAddress = asset =>
-  !asset ? null : asset.address === 'BNB' ? WBNB[asset.chainId].address.toLowerCase() : asset.address
+  !asset ? null : asset.address === 'ETH' ? WBNB[asset.chainId].address.toLowerCase() : asset.address
 
-export const unwrappedSymbol = asset => (!asset ? null : asset.symbol === 'WBNB' ? 'BNB' : asset.symbol)
+export const unwrappedSymbol = asset => (!asset ? null : asset.symbol === 'WETH' ? 'ETH' : asset.symbol)
 
 export const ordinals = n => ['st', 'nd', 'rd'][((((n + 90) % 100) - 10) % 10) - 1] || 'th'
 

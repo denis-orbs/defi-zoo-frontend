@@ -22,6 +22,7 @@ export default function SwapPage() {
   const assets = useAssets()
   const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
 
+  // TODO: Instead of using ETH hardocded please use the dynamic native currency
   useEffect(() => {
     if (!assets || !assets.length) return
     const inputCurrency = searchParams.get('inputCurrency')
@@ -38,11 +39,11 @@ export default function SwapPage() {
       if (!fromAddress) setFromAddress(from.address)
       if (!toAddress) setToAddress(to.address)
     } else if (!from && to) {
-      setFromAddress('BNB')
-    } else if (from && from.address !== 'BNB' && !to) {
-      setToAddress('BNB')
+      setFromAddress('ETH')
+    } else if (from && from.address !== 'ETH' && !to) {
+      setToAddress('ETH')
     } else {
-      setFromAddress('BNB')
+      setFromAddress('ETH')
       setToAddress(CONTRACTS.protocolToken[chainId])
     }
   }, [assets, searchParams, fromAddress, toAddress, chainId])
@@ -61,7 +62,7 @@ export default function SwapPage() {
     if (
       fromAsset &&
       toAsset &&
-      fromAsset.address === 'BNB' &&
+      fromAsset.address === 'ETH' &&
       toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
@@ -73,7 +74,7 @@ export default function SwapPage() {
     if (
       fromAsset &&
       toAsset &&
-      toAsset.address === 'BNB' &&
+      toAsset.address === 'ETH' &&
       fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true

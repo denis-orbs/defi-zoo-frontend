@@ -64,7 +64,7 @@ function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
                 <div className='flex flex-col'>
                   <div className='flex items-center space-x-1'>
                     <TextHeading>{item.symbol}</TextHeading>
-                    {item.address !== 'BNB' && (
+                    {item.address !== 'ETH' && (
                       <div className='flex items-center gap-1'>
                         <CustomTooltip id={`add-tooltip-${idx}`} className='rounded-md !py-2'>
                           <TextHeading className='text-xs'>{t('Add to Wallet')}</TextHeading>

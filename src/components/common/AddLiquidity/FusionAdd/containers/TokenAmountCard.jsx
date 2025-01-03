@@ -25,7 +25,7 @@ export function TokenAmountCard({
   title,
 }) {
   const chainId = useChainId()
-  const bnb = useCurrency('BNB')
+  const bnb = useCurrency('ETH')
   const balance = useCurrencyBalance(currency)
   const bnbBalance = useCurrencyBalance(bnb)
   const wBnbBalance = useCurrencyBalance(WBNB[chainId])

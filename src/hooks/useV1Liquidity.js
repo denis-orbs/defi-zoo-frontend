@@ -30,13 +30,13 @@ export const useV1Add = () => {
       let isFirstApproved = true
       let isSecondApproved = true
       // TODO: This is being indexed by the protocol asset BNB
-      const firstContract = firstAsset.address !== 'BNB' ? getERC20Contract(firstAsset.address, chainId) : null
-      const secondContract = secondAsset.address !== 'BNB' ? getERC20Contract(secondAsset.address, chainId) : null
-      if (firstAsset.address !== 'BNB') {
+      const firstContract = firstAsset.address !== 'ETH' ? getERC20Contract(firstAsset.address, chainId) : null
+      const secondContract = secondAsset.address !== 'ETH' ? getERC20Contract(secondAsset.address, chainId) : null
+      if (firstAsset.address !== 'ETH') {
         const allowance = await readCall(firstContract, 'allowance', [account, routerAddress], chainId)
         isFirstApproved = fromWei(allowance, firstAsset.decimals).gte(firstAmount)
       }
-      if (secondAsset.address !== 'BNB') {
+      if (secondAsset.address !== 'ETH') {
         const allowance = await readCall(secondContract, 'allowance', [account, routerAddress], chainId)
         isSecondApproved = fromWei(allowance, secondAsset.decimals).gte(secondAmount)
       }
@@ -104,12 +104,12 @@ export const useV1Add = () => {
       ]
       let sendValue = '0'
 
-      if (firstAsset.address === 'BNB') {
+      if (firstAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [secondAsset.address, isStable, sendAmount1, sendAmount1Min, sendAmount0Min, account, deadlineVal]
         sendValue = sendAmount0
       }
-      if (secondAsset.address === 'BNB') {
+      if (secondAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [firstAsset.address, isStable, sendAmount0, sendAmount0Min, sendAmount1Min, account, deadlineVal]
         sendValue = sendAmount1
@@ -149,13 +149,13 @@ export const useV1AddAndStake = () => {
       const routerAddress = CONTRACTS.solidlyRouter[chainId]
       let isFirstApproved = true
       let isSecondApproved = true
-      const firstContract = firstAsset.address !== 'BNB' ? getERC20Contract(firstAsset.address, chainId) : null
-      const secondContract = secondAsset.address !== 'BNB' ? getERC20Contract(secondAsset.address, chainId) : null
-      if (firstAsset.address !== 'BNB') {
+      const firstContract = firstAsset.address !== 'ETH' ? getERC20Contract(firstAsset.address, chainId) : null
+      const secondContract = secondAsset.address !== 'ETH' ? getERC20Contract(secondAsset.address, chainId) : null
+      if (firstAsset.address !== 'ETH') {
         const allowance = await readCall(firstContract, 'allowance', [account, routerAddress], chainId)
         isFirstApproved = fromWei(allowance, firstAsset.decimals).gte(firstAmount)
       }
-      if (secondAsset.address !== 'BNB') {
+      if (secondAsset.address !== 'ETH') {
         const allowance = await readCall(secondContract, 'allowance', [account, routerAddress], chainId)
         isSecondApproved = fromWei(allowance, secondAsset.decimals).gte(secondAmount)
       }
@@ -233,12 +233,12 @@ export const useV1AddAndStake = () => {
       ]
       let sendValue = '0'
 
-      if (firstAsset.address === 'BNB') {
+      if (firstAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [secondAsset.address, isStable, sendAmount1, sendAmount1Min, sendAmount0Min, account, deadlineVal]
         sendValue = sendAmount0
       }
-      if (secondAsset.address === 'BNB') {
+      if (secondAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [firstAsset.address, isStable, sendAmount0, sendAmount0Min, sendAmount1Min, account, deadlineVal]
         sendValue = sendAmount1

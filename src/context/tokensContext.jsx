@@ -66,7 +66,7 @@ const useTokens = () => {
         const found = assets.find(ele => ele.address.toLowerCase() === token.address)
         return {
           ...token,
-          symbol: token.symbol === 'WBNB' ? 'BNB' : token.symbol,
+          symbol: token.symbol === 'WETH' ? 'ETH' : token.symbol,
           name: found?.name || 'UNKNOWN',
           logoURI: found?.logoURI || UNKNOWN_LOGO,
         }

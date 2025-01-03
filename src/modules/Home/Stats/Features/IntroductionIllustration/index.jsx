@@ -140,7 +140,7 @@ export function IntroductionIllustration() {
         <div className='relative flex flex-col space-y-1.5'>
           <MotionSwapableCoin
             id='swappable-coin-1'
-            coin='BNB'
+            coin='ETH'
             balance={12.33}
             className='pt-2 md:pt-4'
             price1={1.124}

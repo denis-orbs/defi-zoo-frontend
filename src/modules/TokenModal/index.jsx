@@ -59,7 +59,7 @@ function TokenModal({
     () =>
       baseAssets.filter(
         asset =>
-          asset.address === 'BNB' || TrendingTokens.some(ele => ele.toLowerCase() === asset.address.toLowerCase()),
+          asset.address === 'ETH' || TrendingTokens.some(ele => ele.toLowerCase() === asset.address.toLowerCase()),
       ),
     [baseAssets],
   )
@@ -133,7 +133,7 @@ function TokenModal({
                 <div className='flex flex-col'>
                   <div className='flex items-center space-x-1'>
                     <TextHeading>{item.symbol}</TextHeading>
-                    {item.address !== 'BNB' && (
+                    {item.address !== 'ETH' && (
                       <div className='flex items-center gap-1'>
                         {account && (
                           <PlusCircleIcon
