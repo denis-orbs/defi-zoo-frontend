@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux'
 import { ContractFunctionParameters } from 'viem'
 import { useChainId } from 'wagmi'
 
+import { SupportedChainIds } from '@/config'
 import { TXN_STATUS } from '@/constant'
 import { sendCall, waitCall, writeCall } from '@/lib/contractActions'
 import { errorToast, successToast } from '@/lib/notify'
@@ -18,7 +19,7 @@ import {
 } from './actions'
 
 export const useTxn = () => {
-  const chainId = useChainId()
+  const chainId = useChainId() as SupportedChainIds
   const dispatch = useDispatch()
 
   const startTxn = useCallback(

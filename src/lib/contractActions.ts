@@ -1,3 +1,4 @@
+/* eslint-disable default-param-last */
 import {
   multicall,
   readContract,
@@ -8,8 +9,8 @@ import {
   writeContract,
 } from '@wagmi/core'
 import { ContractFunctionParameters, SignTypedDataParameters } from 'viem'
-import { bsc, zircuit } from 'viem/chains'
 
+import { SupportedChainIds } from '@/config'
 import { EvmAddress, HexData, TxHash } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -26,7 +27,7 @@ export const readCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = zircuit.id,
+  chainId: SupportedChainIds,
 ) => {
   console.log('readCall chainId:', chainId)
   console.log(contract)
@@ -44,7 +45,7 @@ export const writeCall = async (
   functionName: string,
   args = [],
   value = 0n,
-  chainId = bsc.id,
+  chainId: SupportedChainIds,
 ) =>
   await writeContract(wagmiConfig, {
     ...contract,
@@ -54,7 +55,7 @@ export const writeCall = async (
     chainId,
   })
 
-export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId = bsc.id) =>
+export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId: SupportedChainIds) =>
   await sendTransaction(wagmiConfig, {
     to,
     data,
@@ -71,7 +72,7 @@ export const simulateCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = bsc.id,
+  chainId: SupportedChainIds,
 ) => {
   const res = await simulateContract(wagmiConfig, {
     ...contract,

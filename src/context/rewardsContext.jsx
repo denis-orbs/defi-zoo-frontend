@@ -28,7 +28,7 @@ const fetchCurrentRewards = async (_, account, chainId, pools) => {
     pools.map(pool => ({
       address: CONTRACTS.veTHEAPI[chainId],
       abi: veTHEApiAbi,
-      functionName: 'singlePairRewardAddress',
+      functionName: 'singlePairReward',
       args: [account, pool],
       chainId,
     })),
