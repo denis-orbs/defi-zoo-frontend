@@ -713,7 +713,7 @@ export const useGetOdosTxSwap = (account, quote) => {
       const recursiveDecoded = recursivelyDecodeResult(decoded)
       return { data: recursiveDecoded, isLoading: isFetching }
     } catch (error) {
-      console.log('error')
+      console.error(error)
       return { data: undefined, isLoading: false }
     }
   }

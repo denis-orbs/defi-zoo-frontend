@@ -8,6 +8,7 @@ export function validateAndParseAddress(address: string): string {
   try {
     return getAddress(address)
   } catch (error) {
+    console.error(error)
     throw new Error(`${address} is not a valid address.`)
   }
 }

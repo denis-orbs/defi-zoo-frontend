@@ -64,8 +64,8 @@ export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
       heroTitle: 'The Native Liquidity Layer Of Linea',
       heroText:
         "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
-      heroDesktopBackground: '/images/home/hero/background.png',
-      heroLogo: '/images/home/hero/hero-logo.png',
+      heroDesktopBackground: '/lynex-background.png',
+      heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
     },
     socials: {
       twitter: 'https://x.com/LynexFi',

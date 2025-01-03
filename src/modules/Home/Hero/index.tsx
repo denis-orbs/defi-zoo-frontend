@@ -1,5 +1,6 @@
 'use client'
 
+import Spline from '@splinetool/react-spline/next'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -21,7 +22,7 @@ function Hero() {
         <HomeImage
           alt='background'
           src={currentProject.homeContent.heroDesktopBackground}
-          className='absolute z-[25] hidden h-[944px] w-full opacity-40 lg:block'
+          className='absolute z-[25] hidden h-[944px] w-full border object-cover opacity-40 lg:block'
         />
         {/* mobile backgrounds */}
         <HomeImage
@@ -45,13 +46,20 @@ function Hero() {
           </TrailingButton>
           {/* <MainHero /> */}
         </div>
-        <Image
-          src={currentProject.homeContent.heroLogo}
-          width={100}
-          height={100}
-          className='mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
-          alt='logo'
-        />
+        {currentProject.homeContent.heroLogo.includes('spline.design') ? (
+          <Spline
+            scene={currentProject.homeContent.heroLogo}
+            className='mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] border md:min-w-[50%]'
+          />
+        ) : (
+          <Image
+            src={currentProject.homeContent.heroLogo}
+            width={100}
+            height={100}
+            className='mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
+            alt='logo'
+          />
+        )}
       </div>
     </>
   )

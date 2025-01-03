@@ -35,6 +35,7 @@ const fetchUser = async search => {
     const { users } = await v4Client.request(V4_USERS, { search })
     return users
   } catch (error) {
+    console.error(error)
     return []
   }
 }

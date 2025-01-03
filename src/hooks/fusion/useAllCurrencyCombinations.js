@@ -12,8 +12,8 @@ export const useAllCurrencyCombinations = (currencyA, currencyB) => {
     if (!chainId) return []
 
     const common = BASES_TO_CHECK_TRADES_AGAINST[chainId] ?? []
-    const additionalA = tokenA ? ADDITIONAL_BASES[chainId]?.[tokenA.address] ?? [] : []
-    const additionalB = tokenB ? ADDITIONAL_BASES[chainId]?.[tokenB.address] ?? [] : []
+    const additionalA = tokenA ? (ADDITIONAL_BASES[chainId]?.[tokenA.address] ?? []) : []
+    const additionalB = tokenB ? (ADDITIONAL_BASES[chainId]?.[tokenB.address] ?? []) : []
 
     return [...common, ...additionalA, ...additionalB]
   }, [chainId, tokenA, tokenB])

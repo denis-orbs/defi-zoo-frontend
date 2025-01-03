@@ -41,6 +41,7 @@ export const fetchCompetition = async id => {
 
     return competition
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }

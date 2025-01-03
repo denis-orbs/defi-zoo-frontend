@@ -130,7 +130,7 @@ export function RangeSelector({
   return (
     <div className='grid grid-cols-2 gap-3'>
       <RangePart
-        value={mintInfo.ticksAtLimit[Bound.LOWER] ? '0' : leftPrice?.toSignificant(5) ?? ''}
+        value={mintInfo.ticksAtLimit[Bound.LOWER] ? '0' : (leftPrice?.toSignificant(5) ?? '')}
         onUserInput={onLeftRangeInput}
         decrement={isSorted ? getDecrementLower : getIncrementUpper}
         increment={isSorted ? getIncrementLower : getDecrementUpper}
@@ -143,7 +143,7 @@ export function RangeSelector({
         title='Min Price'
       />
       <RangePart
-        value={mintInfo.ticksAtLimit[Bound.UPPER] ? '∞' : rightPrice?.toSignificant(5) ?? ''}
+        value={mintInfo.ticksAtLimit[Bound.UPPER] ? '∞' : (rightPrice?.toSignificant(5) ?? '')}
         onUserInput={onRightRangeInput}
         decrement={isSorted ? getDecrementUpper : getIncrementLower}
         increment={isSorted ? getIncrementUpper : getDecrementLower}

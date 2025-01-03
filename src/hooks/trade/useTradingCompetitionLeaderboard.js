@@ -59,6 +59,7 @@ const fetchCompetitionLeaderboard = async (id, searchText, orderBy) => {
 
     return competition
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -133,6 +134,7 @@ const fetchCompetitionLeaderboardByUser = async (id, userId) => {
 
     return competition
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -205,6 +207,7 @@ const fetchCompetitionByAccount = async (competitionId, account) => {
 
     return competition
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }

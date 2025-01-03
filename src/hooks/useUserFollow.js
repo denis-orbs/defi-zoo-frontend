@@ -67,9 +67,9 @@ const V4_FOLLOW = gql`
 export const fetchFollowing = async id => {
   try {
     const { userFollows } = await v4Client.request(V4_FOLLOWING, { followerId: id.toLowerCase() })
-
     return userFollows
   } catch (error) {
+    console.error('Error fetching following:', error)
     return undefined
   }
 }
@@ -77,9 +77,9 @@ export const fetchFollowing = async id => {
 export const fetchFollower = async id => {
   try {
     const { userFollows } = await v4Client.request(V4_FOLLOWERS, { userId: id.toLowerCase() })
-
     return userFollows
   } catch (error) {
+    console.error('Error fetching followers:', error)
     return undefined
   }
 }

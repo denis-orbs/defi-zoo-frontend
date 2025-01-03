@@ -192,6 +192,7 @@ export const recursivelyDecodeResult = result => {
     })
     return obj
   } catch (err) {
+    console.log(err)
     // Result is array.
     return result.toArray().map(item => recursivelyDecodeResult(item))
   }

@@ -36,6 +36,7 @@ export const fetchDataDailyVolume = async (user, day, pair) => {
     }
     return 0
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -59,6 +60,7 @@ export const fetchDataTotalVolume = async user => {
     }
     return 0
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -87,6 +89,7 @@ export const fetchDataEarnings = async (user, page) => {
 
     return userTradeToEarns
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -106,6 +109,7 @@ export const fetchDataTradeToEarnCount = async (user, day) => {
 
     return userTradeToEarnTotalCount
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -215,6 +219,7 @@ export const fetchTotalClaimedRewards = async user => {
     })
     return totalClaimedRewards
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }
@@ -224,6 +229,7 @@ export const fetchDataTotalClaimedRewards = async user => {
     const data = await fetchTotalClaimedRewards(user)
     return data
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }

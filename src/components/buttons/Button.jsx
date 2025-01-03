@@ -1,5 +1,3 @@
-import React from 'react'
-
 import { CompTypes } from '@/constant/type'
 import { cn } from '@/lib/utils'
 
@@ -14,8 +12,7 @@ function Button({
   children,
   disabled,
   leading = null,
-  // eslint-disable-next-line unused-imports/no-unused-vars
-  onClick = e => {},
+  onClick = () => {},
   ...rest
 }) {
   return (

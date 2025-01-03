@@ -49,6 +49,7 @@ export function useUSDTValue(currencyAmount, allLiquidity = false) {
     try {
       return price.quote(currencyAmount)
     } catch (error) {
+      console.error(error)
       return null
     }
   }, [currencyAmount, price])

@@ -1,7 +1,7 @@
 import { gql, GraphQLClient } from 'graphql-request'
 import orderBy from 'lodash/orderBy'
 
-import { blockGraphUrl } from '../graphql'
+import { blockClient } from '@/lib/graphql'
 
 const requestWithTimeout = (graphQLClient, request, variables, timeout = 30000) =>
   Promise.race([
@@ -79,7 +79,7 @@ export const getBlocksFromTimestamps = async (timestamps, sortDirection, skipCou
   const fetchedData = await multiQuery(
     blocksQueryConstructor,
     getBlockSubqueries(timestamps),
-    blockGraphUrl[chainId],
+    blockClient[chainId],
     skipCount,
   )
 

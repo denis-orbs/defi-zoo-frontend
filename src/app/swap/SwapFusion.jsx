@@ -95,8 +95,8 @@ export default function SwapFusion({
     return {
       [independentField]: typedValue,
       [dependentField]: showWrap
-        ? parsedAmounts[independentField]?.toExact() ?? ''
-        : parsedAmounts[dependentField]?.toExact() ?? '',
+        ? (parsedAmounts[independentField]?.toExact() ?? '')
+        : (parsedAmounts[dependentField]?.toExact() ?? ''),
     }
   }, [isExactIn, showWrap, parsedAmounts, independentField, typedValue])
 

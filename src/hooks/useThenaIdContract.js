@@ -59,6 +59,7 @@ const getCountThenaIdAvailables = async () => {
     const { thenaIdAvailableTotalCount } = await v4Client.request(V4_THENA_ID_COUNT_AVAILABLES)
     return thenaIdAvailableTotalCount
   } catch (error) {
+    console.error('Error getting Thena ID count:', error)
     return 0
   }
 }
@@ -68,6 +69,7 @@ const getThenaIdByOffset = async offset => {
     const { thenaIdAvailables } = await v4Client.request(V4_AVAILABLE_THENA_ID_BY_OFFSET, { offset })
     return thenaIdAvailables?.[0]?.name ?? null
   } catch (error) {
+    console.error('Error getting Thena ID by offset:', error)
     return null
   }
 }
@@ -97,6 +99,7 @@ const getThenaIdAvailables = async name => {
     const { thenaIdAvailables } = await v4Client.request(V4_THENA_ID_AVAILABLES, { name })
     return thenaIdAvailables
   } catch (error) {
+    console.error('Error getting available Thena IDs:', error)
     return []
   }
 }
@@ -120,6 +123,7 @@ export const useTraitsAndProofs = () => {
         proofs,
       }
     } catch (error) {
+      console.error('Error getting traits and proofs for merkle:', error)
       return {
         traits: [],
         proofs: [],
@@ -152,6 +156,7 @@ export const useTraitsAndProofs = () => {
         proofs,
       }
     } catch (error) {
+      console.error('Error getting traits and proofs for normal:', error)
       return {
         traits: DEFAULT_TRAITS,
         proofs: DEFAULT_PROOFS,

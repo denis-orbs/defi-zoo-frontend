@@ -128,6 +128,7 @@ class Analytics {
         console.log('Analytics error', e)
       })
     } catch (error) {
+      console.error(error)
       return undefined
     }
   }
@@ -365,6 +366,7 @@ const getTokens = async liquidityHubEnabled => {
     const data = await fetch(TOKEN_LIST).then(res => res.json())
     return data.tokens.map(it => ({ ...it, extended: true }))
   } catch (error) {
+    console.error(error)
     return []
   }
 }

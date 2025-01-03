@@ -29,6 +29,7 @@ const fetchTCTradeHistory = async (id, account) => {
 
     return tcTrades
   } catch (error) {
+    console.error(error)
     return { error: true }
   }
 }

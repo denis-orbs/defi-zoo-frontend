@@ -44,6 +44,7 @@ const fetchAdminNotifications = async () => {
     }
     return []
   } catch (error) {
+    console.error(error)
     return []
   }
 }

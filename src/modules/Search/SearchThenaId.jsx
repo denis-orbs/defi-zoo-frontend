@@ -102,6 +102,7 @@ const fetchMintedId = async search => {
       }
     }
   } catch (error) {
+    console.error(error)
     return []
   }
 }
