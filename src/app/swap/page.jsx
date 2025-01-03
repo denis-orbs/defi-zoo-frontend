@@ -7,10 +7,8 @@ import { SWAP_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
 import { useChainId } from 'wagmi'
-import CONTRACTS from '@/constant/contracts'
-import { bsc } from 'viem/chains'
+import { CONTRACTS } from '@/config'
 import SwapBest from './SwapBest'
-import SwapFusion from './SwapFusion'
 
 export default function SwapPage() {
   const [fromAsset, setFromAsset] = useState(null)
@@ -85,23 +83,7 @@ export default function SwapPage() {
 
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      {chainId === bsc.id && (
-        <SwapBest
-          fromAsset={fromAsset}
-          toAsset={toAsset}
-          setFromAddress={setFromAddress}
-          setToAddress={setToAddress}
-          isWrap={isWrap}
-          isUnwrap={isUnwrap}
-          onWrap={onWrap}
-          onUnwrap={onUnwrap}
-          wrapPending={wrapPending}
-          setSwapType={setSwapType}
-          swapType={swapType}
-        />
-      )}
-      {/* {chainId === opBNB.id && ( */}
-      <SwapFusion
+      <SwapBest
         fromAsset={fromAsset}
         toAsset={toAsset}
         setFromAddress={setFromAddress}
@@ -111,8 +93,20 @@ export default function SwapPage() {
         onWrap={onWrap}
         onUnwrap={onUnwrap}
         wrapPending={wrapPending}
+        setSwapType={setSwapType}
+        swapType={swapType}
       />
-      {/* )} */}
+      {/* <SwapFusion
+        fromAsset={fromAsset}
+        toAsset={toAsset}
+        setFromAddress={setFromAddress}
+        setToAddress={setToAddress}
+        isWrap={isWrap}
+        isUnwrap={isUnwrap}
+        onWrap={onWrap}
+        onUnwrap={onUnwrap}
+        wrapPending={wrapPending}
+      /> */}
     </div>
   )
 }

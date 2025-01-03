@@ -7,6 +7,7 @@ import { SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
 import { useNftFeesClaim } from '@/hooks/useTheNft'
 import useWallet from '@/hooks/useWallet'
+import { goToDoc } from '@/lib/utils'
 
 import VeTokenPage from './vetoken'
 import NotConnected from '../NotConnected'
@@ -44,7 +45,8 @@ export default function OptionsPage() {
             <TertiaryButton
               className='min-w-fit text-xs md:text-base'
               onClick={() => {
-                window.open('https://element.market/collections/thenian', '_blank')
+                // TODO: Update to dynamic docs
+                goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')
               }}
             >
               Earn {currentProject.oToken.name}

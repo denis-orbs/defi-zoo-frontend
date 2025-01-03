@@ -1,17 +1,20 @@
 import _ from 'lodash'
 
+import { CONTRACTS, serviceUrls } from '@/config'
 import { SupportedChainIds } from '@/constant'
-import CONTRACTS from '@/constant/contracts'
 import { liquidityHub } from '@/modules/LiquidityHub'
 
 import { ZERO_VALUE } from './utils'
 
-const backendApi = 'https://api.thena.fi/api/v1'
-
 export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean) => {
   try {
+    console.log(chainId, 'chainId')
+    console.log(chainId, 'chainId')
+    console.log(chainId, 'chainId')
+    console.log(chainId, 'chainId')
+
     const getTokens = async () => {
-      const response = await fetch('https://zircuit-mainnet-547811d6713b.herokuapp.com/tracking/assets', {
+      const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`, {
         method: 'get',
       })
       return response.json()
@@ -66,32 +69,26 @@ export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean)
 }
 
 // TODO: Params currently any
-export const fetchPools = (params: any) =>
+export const fetchPools = (chainId: SupportedChainIds) =>
   // TODO: Hardcoded ChainId.BSC
-  console.log(params)
-fetch('https://zircuit-mainnet-547811d6713b.herokuapp.com/tracking/pools')
-  .then(r => r.json())
-  .then(r => r)
+  fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
+    .then(r => r.json())
+    .then(r => r)
 
-export const fetchStats = () =>
-  fetch(`${backendApi}/stats`)
+export const fetchStats = (chainId: SupportedChainIds) =>
+  fetch(`${serviceUrls[chainId].backend}/stats`)
     .then(r => r.json())
     .then(r => r.data)
 
-export const fetchBscPairs = () =>
-  fetch('https://ocelex-api-staging-375149134278.herokuapp.com/tracking/topPairs')
-    .then(r => r.json())
-    .then(r => r.data)
-
-export const fetchOpPairs = () =>
-  fetch(`${backendApi}/topPairs/204`)
+export const fetchPairs = (chainId: SupportedChainIds) =>
+  fetch(`${serviceUrls[chainId].backend}/tracking/topPairs`)
     .then(r => r.json())
     .then(r => r.data)
 
 // TODO: Params currently any
-export const fetchTopTokens = async (chainId: number) => {
+export const fetchTopTokens = async (chainId: SupportedChainIds) => {
   try {
-    const response = await fetch('https://ocelex-api-staging-375149134278.herokuapp.com/tracking/topTokens')
+    const response = await fetch(`${serviceUrls[chainId].backend}/tracking/topTokens`)
     const data = await response.json()
     return data
   } catch (error) {

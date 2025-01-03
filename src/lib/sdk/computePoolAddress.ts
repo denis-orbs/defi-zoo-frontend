@@ -3,7 +3,7 @@ import { getCreate2Address } from '@ethersproject/address'
 import { keccak256 } from '@ethersproject/solidity'
 import { linea } from 'viem/chains'
 
-import CONTRACTS from '@/constant/contracts'
+import { CONTRACTS } from '@/config'
 
 // TODO: MAKE SURE TO MAKE THIS DYNAMIC
 

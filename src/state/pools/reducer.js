@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
 
-import { SUPPORTED_CHAIN_IDS } from '@/config/types'
+import { SUPPORTED_CHAIN_IDS } from '@/config'
 
 import { updatePools } from './actions'
 

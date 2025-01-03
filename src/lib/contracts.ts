@@ -1,5 +1,6 @@
 import { getChainId } from '@wagmi/core'
 
+import { CONTRACTS } from '@/config'
 import {
   bribeAbi,
   dibsAbi,
@@ -44,7 +45,6 @@ import {
   ichiVaultAbi,
   vaultDepositGaurdAbi,
 } from '@/constant/abi/fusion'
-import CONTRACTS from '@/constant/contracts'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const getContract = (abi, addressOrAddressMap) => {

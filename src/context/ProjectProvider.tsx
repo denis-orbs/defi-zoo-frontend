@@ -3,9 +3,14 @@
 import { createContext, useContext, useEffect, useMemo } from 'react'
 import { useChainId } from 'wagmi'
 
-import { colorThemes } from '@/config/colors'
-import { projects } from '@/config/projectConfigs'
-import { ProjectConfig, SUPPORTED_CHAIN_IDS, SupportedChainIds, ThemeColors } from '@/config/types'
+import {
+  colorThemes,
+  ProjectConfig,
+  projectContent,
+  SUPPORTED_CHAIN_IDS,
+  SupportedChainIds,
+  ThemeColors,
+} from '@/config'
 
 interface ProjectContextType {
   // Current colors should only be used when you cant update the color of an element with tailwind.
@@ -27,7 +32,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       currentColors: colorThemes[chainId],
-      currentProject: projects[chainId],
+      currentProject: projectContent[chainId],
     }),
     [chainId],
   )

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useAccount, useChainId } from 'wagmi'
 
-import { SUPPORTED_CHAIN_IDS } from '@/config/types'
+import { SUPPORTED_CHAIN_IDS } from '@/config'
 
 export default function useWallet() {
   const { address, isConnected, connector } = useAccount()

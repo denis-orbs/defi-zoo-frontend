@@ -13,7 +13,7 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Spinner from '@/components/spinner'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { SCAN_URLS } from '@/constant'
+import { getBlockExplorerUrl } from '@/config'
 import { usePairs } from '@/context/pairsContext'
 import { formatAmount, goScan } from '@/lib/utils'
 import { ArrowLeftIcon, ExternalIcon } from '@/svgs'
@@ -83,7 +83,7 @@ export default function PairDetailPage({ params }) {
                 className='hidden lg:flex'
                 Icon={ExternalIcon}
                 onClick={() => {
-                  window.open(`${SCAN_URLS[chainId]}/address/${pair.address}`, '_blank')
+                  window.open(`${getBlockExplorerUrl[chainId]}/address/${pair.address}`, '_blank')
                 }}
               />
               <SecondaryButton

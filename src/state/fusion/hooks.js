@@ -14,9 +14,9 @@ import {
 import { formatUnits, parseUnits } from 'viem'
 import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import { FusionRangeType } from '@/constant'
 import { gammaUniProxyAbi } from '@/constant/abi/fusion'
-import CONTRACTS from '@/constant/contracts'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance, useCurrencyBalances } from '@/hooks/fusion/useCurrencyBalances'
 import { PoolState, useFusion } from '@/hooks/fusion/useFusions'

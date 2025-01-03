@@ -8,7 +8,6 @@ import { ToastContainer, Zoom } from 'react-toastify'
 import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
 
-import { SUPPORTED_CHAIN_IDS } from '@/config/types'
 import { getActiveColors } from '@/config/utils'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
@@ -18,8 +17,6 @@ import { ManualsContextProvider } from '@/context/manualsContext'
 import { PairsContextProvider } from '@/context/pairsContext'
 import { ProjectProvider } from '@/context/ProjectProvider'
 import { RewardsContextProvider } from '@/context/rewardsContext'
-import { TCContextProvider } from '@/context/tcContext'
-import { THEStoryContextProvider } from '@/context/THEStoryContext'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
 import { VaultsContextProvider } from '@/context/vaultsContext'
@@ -43,11 +40,7 @@ function ContextProviders({ children }) {
                   <VeTHEsContextProvider>
                     <RewardsContextProvider>
                       <DibsRewarderContextProvider>
-                        <TitleNotiContextProvider>
-                          <TCContextProvider>
-                            <THEStoryContextProvider>{children}</THEStoryContextProvider>
-                          </TCContextProvider>
-                        </TitleNotiContextProvider>
+                        <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
                       </DibsRewarderContextProvider>
                     </RewardsContextProvider>
                   </VeTHEsContextProvider>
@@ -120,7 +113,6 @@ export function Providers({ children }) {
           visible: true,
           themeType: 'dark',
           customStyle: {
-            supportChains: SUPPORTED_CHAIN_IDS,
             dark: {
               colorAccent: currentActiveColors.primary[600],
               colorPrimary: currentActiveColors.neutral[900],
@@ -139,7 +131,6 @@ export function Providers({ children }) {
               messageColors: [currentActiveColors.error[600], currentActiveColors.error[600]],
               borderGlowColors: [`${currentActiveColors.tertiary[400]}40`, currentActiveColors.neutral[800]],
               modalMaskBackgroundColor: `${currentActiveColors.neutral[950]}b3`,
-              primaryTextColor: currentActiveColors.neutral[400],
             },
           },
         },

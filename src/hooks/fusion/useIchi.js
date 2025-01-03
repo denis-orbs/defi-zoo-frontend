@@ -5,8 +5,8 @@ import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import { TXN_STATUS } from '@/constant'
-import CONTRACTS from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall, simulateCall } from '@/lib/contractActions'
 import {

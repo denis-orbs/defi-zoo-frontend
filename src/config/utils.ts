@@ -1,9 +1,8 @@
 import { linea } from 'viem/chains'
 
-import { SupportedChainIds } from '@/config/types'
-
+import { SupportedChainIds } from './chains'
 import { colorThemes } from './colors'
-import { projects } from './projectConfigs'
+import { projectContent } from './content'
 
 const defaultProject = (Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID) as SupportedChainIds) ?? linea.id
 
@@ -25,6 +24,6 @@ export const getActiveChainId = (): SupportedChainIds => {
   return chainId as SupportedChainIds
 }
 
-export const getActiveProject = () => projects[getActiveChainId()]
+export const getActiveProject = () => projectContent[getActiveChainId()]
 
 export const getActiveColors = () => colorThemes[getActiveChainId()]

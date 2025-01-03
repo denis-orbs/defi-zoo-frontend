@@ -29,6 +29,7 @@ function Community() {
         <TrailingButton
           className='mt-4'
           onClick={() => {
+            // TODO: Update to dynamic docs
             window.open('https://discord.gg/thena', '_blank')
           }}
         >

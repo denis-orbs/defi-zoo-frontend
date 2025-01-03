@@ -1,5 +1,5 @@
 // a list of tokens by chain
-import { bsc, linea, opBNB } from 'viem/chains'
+import { bsc, linea, opBNB, zircuit } from 'viem/chains'
 
 import { Token, WBNB } from '@/lib/sdk'
 
@@ -166,17 +166,70 @@ const routeAssets = {
       decimals: 18,
     },
   },
+  [zircuit.id]: {
+    ETH: {
+      name: 'Wrapped ETH',
+      symbol: 'WETH',
+      address: '0x4200000000000000000000000000000000000006',
+      chainId: zircuit.id,
+      decimals: 18,
+    },
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x3b952c8C9C44e8Fe201e2b26F6B2200203214cfF',
+      chainId: zircuit.id,
+      decimals: 6,
+    },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0x46dDa6a5a559d861c06EC9a95Fb395f5C3Db0742',
+      chainId: zircuit.id,
+      decimals: 6,
+    },
+    USDe: {
+      name: 'USDe',
+      symbol: 'USDe',
+      address: '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34',
+      chainId: zircuit.id,
+      decimals: 18,
+    },
+    wstETH: {
+      name: 'Wrapped Staked ETH',
+      symbol: 'wstETH',
+      address: '0xf0e673Bc224A8Ca3ff67a61605814666b1234833',
+      chainId: zircuit.id,
+      decimals: 18,
+    },
+    ZRC: {
+      name: 'ZRC',
+      symbol: 'ZRC',
+      address: '0xfd418e42783382e86ae91e445406600ba144d162',
+      chainId: zircuit.id,
+      decimals: 18,
+    },
+    OCX: {
+      name: 'Ocelex Token',
+      symbol: 'OCX',
+      address: '0x58024021Fe3eF613fA76e2f36A3Da97eb1454C36',
+      chainId: zircuit.id,
+      decimals: 18,
+    },
+  },
 }
 
 export const USDT = {
   [bsc.id]: toToken(routeAssets[bsc.id].USDT),
   [opBNB.id]: toToken(routeAssets[opBNB.id].USDT),
   [linea.id]: toToken(routeAssets[linea.id].USDT),
+  [zircuit.id]: toToken(routeAssets[zircuit.id].USDT),
 }
 const ETH = {
   [bsc.id]: toToken(routeAssets[bsc.id].ETH),
   [opBNB.id]: toToken(routeAssets[opBNB.id].ETH),
   [linea.id]: toToken(routeAssets[linea.id].ETH),
+  [zircuit.id]: toToken(routeAssets[zircuit.id].ETH),
 }
 // const BTCB = {
 //   [bsc.id]: toToken(routeAssets[bsc.id].ETH),
@@ -200,6 +253,7 @@ export const BASES_TO_CHECK_TRADES_AGAINST = {
   [bsc.id]: [...WBNB_ONLY[bsc.id], BUSD, USDC, USDT[bsc.id], ETH[bsc.id], FRAX, BNBx, ankrBNB, stkBNB, THE, USDPlus],
   // [opBNB.id]: [...WBNB_ONLY[opBNB.id], USDT[opBNB.id], ETH[opBNB.id], BTCB[opBNB.id]],
   [linea.id]: [...WBNB_ONLY[linea.id], USDT[linea.id], ETH[linea.id]],
+  [zircuit.id]: [...WBNB_ONLY[zircuit.id], USDT[zircuit.id], ETH[zircuit.id]],
 }
 
 export const ADDITIONAL_BASES = {}

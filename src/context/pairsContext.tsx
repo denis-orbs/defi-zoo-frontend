@@ -2,10 +2,10 @@ import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
-import { SUPPORTED_CHAIN_IDS } from '@/config/types'
+import { SUPPORTED_CHAIN_IDS, SupportedChainIds } from '@/config'
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
-import { fetchBscPairs } from '@/lib/api'
+import { fetchPairs } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
 import { usePools } from '@/state/pools/hooks'
 
@@ -25,38 +25,13 @@ const initialState = Object.fromEntries(
 const PairsContext = createContext(initialState)
 
 function PairsContextProvider({ children }: { children: React.ReactNode }) {
-  const chainId = useChainId()
-
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
-  console.log(initialState)
+  const chainId = useChainId() as SupportedChainIds
 
   // You'll need to update this part to handle all supported chains
   // TODO: Make this dynamic
-  const { data: pairs, isLoading } = useSWR(
-    chainId ? `${chainId} pairs api` : null,
-    () => {
-      switch (chainId) {
-        case SUPPORTED_CHAIN_IDS[0]: // BSC
-          return fetchBscPairs()
-        case SUPPORTED_CHAIN_IDS[1]: // Linea
-          return fetchBscPairs() // Update this to proper Linea fetcher
-        case SUPPORTED_CHAIN_IDS[2]: // Zircuit
-          return fetchBscPairs() // Update this to proper Zircuit fetcher
-        default:
-          return []
-      }
-    },
-    {
-      refreshInterval: 60000,
-    },
-  )
+  const { data: pairs, isLoading } = useSWR(chainId ? `${chainId} pairs api` : null, () => fetchPairs(chainId), {
+    refreshInterval: 60000,
+  })
 
   const pairsData = useMemo(
     () =>
@@ -81,6 +56,10 @@ const usePairs = () => {
   const assets = useAssets()
   const pools = usePools()
   const vaults = useVaults()
+  console.log('pairs and pools')
+  console.log(chainId)
+  console.log(pairs)
+  console.log(pools)
 
   return useMemo(() => {
     const { data, isLoading } = pairs[chainId]

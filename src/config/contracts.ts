@@ -1,8 +1,8 @@
 /* eslint-disable unused-imports/no-unused-vars, no-shadow */
 import { Address } from 'viem'
-import { bsc, linea, opBNB, zircuit } from 'viem/chains'
+import { linea, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from '@/constant'
+import { SupportedChainIds } from './chains'
 
 export enum ContractName {
   ProtocolToken = 'protocolToken',
@@ -42,200 +42,134 @@ export enum ContractName {
 
 const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.ProtocolToken]: {
-    [bsc.id]: '0xf4c8e32eadec4bfe97e0f595add0f4450a863a11',
-    [opBNB.id]: '0x9d94a7ff461e83f161c8c040e78557e31d8cba72',
     [linea.id]: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
     [zircuit.id]: '0x58024021Fe3eF613fA76e2f36A3Da97eb1454C36',
   },
   [ContractName.WrappedNative]: {
-    [bsc.id]: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',
-    [opBNB.id]: '0x4200000000000000000000000000000000000006',
     [linea.id]: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
     [zircuit.id]: '0x4200000000000000000000000000000000000006',
   },
   [ContractName.Multicall]: {
-    [bsc.id]: '0xfF6FD90A470Aaa0c1B8A54681746b07AcdFedc9B',
-    [opBNB.id]: '0xD6f6e27e96535749587Ac77bfc83607A743e765f',
     [linea.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
     [zircuit.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
   },
   [ContractName.SolidlyRouter]: {
-    [bsc.id]: '0xd4ae6eca985340dd434d38f470accce4dc78d109',
-    [opBNB.id]: '0x4E02acCD83C09EaF2ff4b8346ED6a33A7a369b47',
     [linea.id]: '0x610D2f07b7EdC67565160F587F37636194C34E74',
     [zircuit.id]: '0xF163C8bE86FeE865D909CF2620a39f10000750Df',
   },
   [ContractName.Factory]: {
-    [bsc.id]: '0xAFD89d21BdB66d00817d4153E055830B1c2B3970',
-    [opBNB.id]: '0x0',
     [linea.id]: '0xBc7695Fd00E3b32D08124b7a4287493aEE99f9ee',
     [zircuit.id]: '0xDd018347C29a27088eb2d0BF0637d9A05b30666c',
   },
   [ContractName.ProtocolNFT]: {
-    [bsc.id]: '0x2Af749593978CB79Ed11B9959cD82FD128BA4f8d',
-    [opBNB.id]: '0x2Af749593978CB79Ed11B9959cD82FD128BA4f8d',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.VEToken]: {
-    [bsc.id]: '0xfBBF371C9B0B994EebFcC977CEf603F7f31c070D',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x3Bc834805980667D64C8f709535590fB6f8FD2A4',
     [zircuit.id]: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
   },
   [ContractName.VEDistributer]: {
-    [bsc.id]: '0xA6e0e731Cb1E99AedE0f9C9128d04F948E18727D',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
     [zircuit.id]: '0xcc40c2359B62Ce6ae501176da3198A0Cd170c407',
   },
   [ContractName.Voter]: {
-    [bsc.id]: '0x3A1D0952809F4948d15EBCe8d345962A282C4fCb',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0B2c83B6e39E32f694a86633B4d1Fe69d13b63c5',
     [zircuit.id]: '0x426bD5345B024a7E70CdEc62886417Ec715e78B5',
   },
   [ContractName.Minter]: {
-    [bsc.id]: '0x86069FEb223EE303085a1A505892c9D4BdBEE996',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x9030ae4D0997658de58D274f79d3074B1BeB19D4',
     [zircuit.id]: '0x4257EbC433872aFf46D9fc85920B6A373fc56B97',
   },
   [ContractName.PairAPI]: {
-    [bsc.id]: '0x53a67b6b57907aa1926e95b004578a9bacb72e15',
-    [opBNB.id]: '0xCB78f8d9DFb78CD43Bd2dC9Ffe75E39fBE7F2820',
     [linea.id]: '0x6c84329CC8c37376eb32db50a17F3bFc917c3665',
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
   },
   [ContractName.VETokenAPI]: {
-    [bsc.id]: '0xf13b61c40F7B2eEB43bFBb05c2a5c6867D99C84d',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x8297F18d1e55013620f46fDA07FF59f393796672',
     [zircuit.id]: '0x9D6676023e4566A5E600fCC998AF6c2439b95B03',
   },
   [ContractName.RewardsAPI]: {
-    [bsc.id]: '0xDb65C1C922632B8B62134d49785316818ade413c',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x6DC1dff60096195c9d4c2B89C4Bd64C3644F8b41',
     [zircuit.id]: '0x361936e61585DeaE3D7888D1CAec0EfA6F80588a',
   },
   [ContractName.Staking]: {
-    [bsc.id]: '0xe58E64fb76e3C3246C34Ee596fB8Da300b5Adfbb',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.NFTStaking]: {
-    [bsc.id]: '0x11746fd90091228a97974435d6bE5E10BDA92f7C',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.Royalty]: {
-    [bsc.id]: '0xBB2caf56BF29379e329dFED453cbe60E4d913882',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.Dibs]: {
-    [bsc.id]: '0x664cE330511653cB2744b8eD50DbA31C6c4C08ca',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.DibsLottery]: {
-    [bsc.id]: '0x287ed50e4c158dac38e1b7e16c50cd1b2551a300',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.Muon]: {
-    [bsc.id]: '0xBa079Ad36E48e75b8b37f17aF1Fc285bceB84391',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.OpenOcean]: {
-    [bsc.id]: '0x6352a56caadc4f1e25cd6c75970fa768a3304e64',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.Odos]: {
-    [bsc.id]: '0x89b8AA89FDd0507a99d334CBe3C808fAFC7d850E',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.TCManager]: {
-    [bsc.id]: '0x8D03FeBF03cD8E6F2388e587A6a1263360f639ec',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.TCPerpetualManager]: {
-    [bsc.id]: '0xc90992b9aE19ec04b9AA9878A510c2ae3203aEe7',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.FusionRouter]: {
-    [bsc.id]: '0x327Dd3208f0bCF590A66110aCB6e5e6941A4EfA0',
-    [opBNB.id]: '0x9356934eb3fBAE6274Eae6EfC905B292F04f0122',
     [linea.id]: '0x3921e8cb45B17fC029A0a6dE958330ca4e583390',
     [zircuit.id]: '0xf7dBA3A7270E5f2133608a927260593d0F71ea12',
   },
   [ContractName.FusionQuoter]: {
-    [bsc.id]: '0xeA68020D6A9532EeC42D4dB0f92B83580c39b2cA',
-    [opBNB.id]: '0xF15B76244C184b4CCD37F419e0F4591B3FAB9290',
     [linea.id]: '0x851d97Fd7823E44193d227682e32234ef8CaC83e',
     [zircuit.id]: '0xAc817700aDf3D5CE136186C173C8E0B2bfF566C1',
   },
   [ContractName.NonfungiblePositionManager]: {
-    [bsc.id]: '0xa51ADb08Cbe6Ae398046A23bec013979816B77Ab',
-    [opBNB.id]: '0x8089ED19D7CE5132003B9b135Bb4d8c3F36e3168',
     [linea.id]: '0x5D3D9E20ad27dd61182505230D1bD075bd249E4B',
     [zircuit.id]: '0x4AB74F39f260C31059F679A69F726C75cF3c2fea',
   },
   [ContractName.GammaUniProxy]: {
-    [bsc.id]: '0xF75c017E3b023a593505e281b565ED35Cc120efa',
-    [opBNB.id]: '0x0',
     [linea.id]: '0xFc13Ebe7FEB9595D70195E9168aA7F3acE153621',
     [zircuit.id]: '0x41Be49Fb2eB229722E40626E2D92A490979c53D9',
   },
   [ContractName.VaultDepositGuard]: {
-    [bsc.id]: '0xd9272a45BbF488816C6A5351894bCE7b04a66eE1',
-    [opBNB.id]: '0x7C6389714719C68cAAc8Ae06baE6E878B3605f6D',
     [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
     [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
   },
   [ContractName.VaultDeployer]: {
-    [bsc.id]: '0x05cC3CA6E768a68A7f86b09e3ceE754437bd5f12',
-    [opBNB.id]: '0xAAC397840fC57F6bE1e3d40496E0823Ff15e1C6D',
     [linea.id]: '0x75178e0a2829B73E3AE4C21eE64F4B684085392a',
     [zircuit.id]: '0x8fC4aFAA9B4C3cbE97F08e040e945411EFb18993',
   },
   [ContractName.ProtocolId]: {
-    [bsc.id]: '0xd8cd3f2e2c97d85bcd5bd47ff3f67ed0060f5b14',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.DibsRewarder]: {
-    [bsc.id]: '0x6e298908514c77c2dc1dc8faa150eef46ad7f03b',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.MultiAccount]: {
-    [bsc.id]: '0x9a9f48888600fc9c05f11e03eab575ebb2fc2c8f',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
   [ContractName.TcPerpRewarder]: {
-    [bsc.id]: '0xA2Bc09C290a260CDc6B63a5434ed81614A9624DE',
-    [opBNB.id]: '0x0',
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },

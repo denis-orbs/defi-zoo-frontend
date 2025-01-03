@@ -1,9 +1,8 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { bsc, linea } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
-import { SUPPORTED_CHAIN_IDS } from '@/config/types'
+import { SUPPORTED_CHAIN_IDS } from '@/config'
 import { UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { fetchTopTokens } from '@/lib/api'
@@ -21,48 +20,29 @@ const initialState = Object.fromEntries(
 const TokensContext = createContext(initialState)
 
 function TokensContextProvider({ children }) {
-  // const chainId = useChainId()
-  const { data: bscTokens, isLoading: bscLoading } = useSWR(
-    ['bsc top tokens', bsc.id],
-    { fetcher: fetchTopTokens },
+  const chainId = useChainId()
+
+  const { data: tokens, isLoading } = useSWR(
+    ['top tokens', chainId],
+    { fetcher: fetchTopTokens(chainId) },
     {
       refreshInterval: 60000,
     },
   )
-  console.log(bscTokens)
-  console.log(bscTokens)
-
-  // const { data: opTokens, isLoading: opLoading } = useSWR(
-  //   chainId === opBNB.id ? ['op top tokens api', opBNB.id] : null,
-  //   { fetcher: fetchTopTokens },
-  //   {
-  //     refreshInterval: 60000,
-  //   },
-  // )
 
   const assets = useMemo(
-    () => ({
-      [bsc.id]: { data: bscTokens || [], isLoading: bscLoading },
-      [linea.id]: { data: bscTokens || [], isLoading: bscLoading },
-    }),
-    [bscTokens, bscLoading],
+    () =>
+      Object.fromEntries(
+        SUPPORTED_CHAIN_IDS.map(id => [
+          id,
+          {
+            data: chainId === id ? tokens : [],
+            isLoading: chainId === id ? isLoading : false,
+          },
+        ]),
+      ),
+    [tokens, isLoading, chainId],
   )
-
-  console.log('assets')
-  console.log('assets')
-  console.log('assets')
-  console.log('assets')
-  console.log('assets')
-  console.log('assets')
-
-  console.log(assets)
-  console.log(assets)
-  console.log(assets)
-  console.log(assets)
-  console.log(assets)
-  console.log(assets)
-  console.log(assets)
-  console.log(assets)
 
   return <TokensContext.Provider value={assets}>{children}</TokensContext.Provider>
 }

@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { isNil, sample } from 'lodash'
 import { twMerge } from 'tailwind-merge'
 
-import { RPC_PROVIDERS, SCAN_URLS } from '@/constant'
+import { getBlockExplorerUrl, getSupportedChainById } from '@/config'
 import { WBNB } from '@/lib/sdk'
 
 BigNumber.config({
@@ -55,7 +55,7 @@ export function formatAddress(string) {
 }
 
 export function getRpcUrl(chainId) {
-  return sample(RPC_PROVIDERS[chainId])
+  return sample(getSupportedChainById(chainId).rpcUrls.default.http).toString()
 }
 
 export const formatAmount = (amount = null, shorted = false, fixed = 3, hideNegative = true) => {
@@ -100,9 +100,9 @@ export const goToDoc = url => {
 
 export const goScan = (chainId, address, isTxn) => {
   if (isTxn) {
-    window.open(`${SCAN_URLS[chainId]}/tx/${address}`, '_blank')
+    window.open(`${getBlockExplorerUrl(chainId)}/tx/${address}`, '_blank')
   } else {
-    window.open(`${SCAN_URLS[chainId]}/address/${address}`, '_blank')
+    window.open(`${getBlockExplorerUrl(chainId)}/address/${address}`, '_blank')
   }
 }
 

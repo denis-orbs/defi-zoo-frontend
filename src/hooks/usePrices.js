@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useChainId } from 'wagmi'
 
-import CONTRACTS from '@/constant/contracts'
+import { CONTRACTS } from '@/config'
 import { useAssets } from '@/context/assetsContext'
 
 const usePrices = () => {

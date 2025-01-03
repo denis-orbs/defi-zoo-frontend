@@ -11,7 +11,7 @@ import { TextIconButton } from '@/components/buttons/IconButton'
 import CircleImage from '@/components/image/CircleImage'
 import Spinner from '@/components/spinner'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { SCAN_URLS } from '@/constant'
+import { getBlockExplorerUrl } from '@/config'
 import { useTokens } from '@/context/tokensContext'
 import { formatAmount, goScan } from '@/lib/utils'
 import { ArrowLeftIcon, ExternalIcon } from '@/svgs'
@@ -72,7 +72,7 @@ export default function TokenDetailPage({ params }) {
                 className='hidden lg:flex'
                 Icon={ExternalIcon}
                 onClick={() => {
-                  window.open(`${SCAN_URLS[chainId]}/address/${token.address}`, '_blank')
+                  window.open(`${getBlockExplorerUrl(chainId)}/address/${token.address}`, '_blank')
                 }}
               />
               <SecondaryButton>{t('Add Liquidity')}</SecondaryButton>

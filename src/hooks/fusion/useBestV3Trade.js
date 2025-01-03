@@ -4,8 +4,8 @@ import useSWR from 'swr'
 import { encodeRouteToPath, Trade } from 'thena-fusion-sdk'
 import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
-import CONTRACTS from '@/constant/contracts'
 import { callMulti } from '@/lib/contractActions'
 import { CurrencyAmount, TradeType } from '@/lib/sdk'
 

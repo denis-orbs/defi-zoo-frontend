@@ -1,7 +1,34 @@
 import { createThemes } from 'tw-colors'
-import { bsc, linea, zircuit } from 'viem/chains'
+import { linea, zircuit } from 'viem/chains'
 
-import { SupportedChainIds, ThemeColors, ThemeIds } from './types'
+import { SupportedChainIds } from './chains'
+
+type ColorScale = {
+  [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
+}
+
+type GradientColors = {
+  start: string
+  end: string
+}
+
+export interface ThemeColors {
+  [key: string]: string | Record<string, string> | Record<string, GradientColors>
+  primary: ColorScale
+  secondary: Pick<ColorScale, 200 | 400 | 600 | 800>
+  tertiary: Pick<ColorScale, 200 | 400 | 600 | 800>
+  neutral: ColorScale
+  success: ColorScale
+  warn: ColorScale
+  error: ColorScale
+  rose: string
+  focus: string
+  gradient: Record<'primary' | 'secondary' | 'tertiary', GradientColors>
+  social: Record<'discord' | 'telegram' | 'reddit' | 'facebook' | 'instagram', string>
+  backgroundImage: {
+    'custom-gradient': string
+  }
+}
 
 const sharedColors = {
   success: {
@@ -109,315 +136,73 @@ export const lynexColors: ThemeColors = {
   },
 }
 
-// 1. Deep Ocean Theme
-export const oceanTheme: ThemeColors = {
+export const ocelexTheme: ThemeColors = {
   ...sharedColors,
   primary: {
-    100: '#E6F0FF',
-    200: '#B3D1FF',
-    300: '#80B3FF',
-    400: '#4D94FF',
-    500: '#1A75FF',
-    600: '#0052CC',
-    700: '#003D99',
-    800: '#002966',
-    900: '#001433',
-    950: '#000D1A',
+    100: '#E6F0FF', // Lighter blue
+    200: '#CCE20C', // Theme orange
+    300: '#D7E33D', // Theme orange light
+    400: '#CCE20C',
+    500: '#D7E33D', // Blue
+    600: '#D7E33D', // Green
+    700: '#1D023B', // Left purple
+    800: '#17023E', // Right purple
+    900: '#141414', // Theme black
+    950: '#0f0d09',
   },
   secondary: {
-    200: '#B3E6E6',
-    400: '#66CCCC',
-    600: '#339999',
-    800: '#006666',
+    200: '#ED00C9', // Pink
+    400: '#BD00ED', // Purple
+    600: '#757384', // Placeholder
+    800: '#4E0042', // Box shadow color
   },
   tertiary: {
-    200: '#B3CCFF',
-    400: '#809FFF',
-    600: '#4D73FF',
-    800: '#1A46FF',
+    200: '#FAF0F0', // Body
+    400: '#B8B6CB', // Dim gray
+    600: '#ABB549', // Warn
+    800: '#cf3a41', // Error
   },
   neutral: {
-    50: '#F5F7FA',
-    100: '#E4E7EB',
-    200: '#CBD2D9',
-    300: '#9AA5B1',
-    400: '#7B8794',
-    500: '#616E7C',
-    600: '#52606D',
-    700: '#3E4C59',
-    800: '#323F4B',
-    900: '#1F2933',
-    950: '#151D24',
+    50: '#f4f3f2',
+    100: '#edecea',
+    200: '#dbd9d5',
+    300: '#b7b2ab',
+    400: '#948f81',
+    500: '#706757',
+    600: '#4c402d',
+    700: '#3d3324',
+    800: '#2e261b',
+    900: '#1e1812',
+    950: '#0f0d09',
   },
   rose: '#FFE4E6',
-  focus: '#3B82F6',
+  focus: '#006cff',
   gradient: {
     primary: {
-      start: '#1A75FF',
-      end: '#00C6FF',
+      start: '#1D023B',
+      end: '#17023E',
     },
     secondary: {
-      start: 'rgba(26, 117, 255, 0.5)',
-      end: 'rgba(0, 198, 255, 0)',
+      start: 'rgba(29, 2, 59, 0.5)',
+      end: 'rgba(23, 2, 62, 0)',
     },
     tertiary: {
-      start: '#0052CC',
-      end: '#339999',
+      start: '#ED00C9',
+      end: '#BD00ED',
     },
   },
   backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #1A75FF 0%, #00C6FF 100%)',
-  },
-}
-
-// 2. Forest Emerald Theme
-export const forestTheme: ThemeColors = {
-  ...sharedColors,
-  primary: {
-    100: '#E6F5EC',
-    200: '#C3E6D1',
-    300: '#9FD7B6',
-    400: '#7CC89B',
-    500: '#58B980',
-    600: '#3FA065',
-    700: '#2E774B',
-    800: '#1E4F32',
-    900: '#0F2719',
-    950: '#071310',
-  },
-  secondary: {
-    200: '#D1E6C3',
-    400: '#A3C986',
-    600: '#75AC49',
-    800: '#476B2D',
-  },
-  tertiary: {
-    200: '#E6D1C3',
-    400: '#C9A386',
-    600: '#AC7549',
-    800: '#6B472D',
-  },
-  neutral: {
-    50: '#F8FAF8',
-    100: '#EDF2ED',
-    200: '#D5E2D5',
-    300: '#B3C9B3',
-    400: '#92AF92',
-    500: '#719571',
-    600: '#577B57',
-    700: '#406140',
-    800: '#2A472A',
-    900: '#152E15',
-    950: '#0A170A',
-  },
-  rose: '#FFE4E6',
-  focus: '#58B980',
-  gradient: {
-    primary: {
-      start: '#58B980',
-      end: '#3FA065',
-    },
-    secondary: {
-      start: 'rgba(88, 185, 128, 0.5)',
-      end: 'rgba(63, 160, 101, 0)',
-    },
-    tertiary: {
-      start: '#2E774B',
-      end: '#75AC49',
-    },
-  },
-  backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #58B980 0%, #3FA065 100%)',
-  },
-}
-
-// 3. Royal Purple Theme
-export const royalTheme: ThemeColors = {
-  ...sharedColors,
-  primary: {
-    100: '#F3E8FF',
-    200: '#E4D0FF',
-    300: '#D1B1FF',
-    400: '#BD93FF',
-    500: '#A875FF',
-    600: '#9457FF',
-    700: '#7E3AFF',
-    800: '#6B1DFF',
-    900: '#5700FF',
-    950: '#4400CC',
-  },
-  secondary: {
-    200: '#FFE4D0',
-    400: '#FFB980',
-    600: '#FF8F30',
-    800: '#CC6000',
-  },
-  tertiary: {
-    200: '#D0FFED',
-    400: '#80FFD1',
-    600: '#30FF9F',
-    800: '#00CC6B',
-  },
-  neutral: {
-    50: '#F8F7FC',
-    100: '#F0EEFA',
-    200: '#E2DDF5',
-    300: '#C5BEE8',
-    400: '#A79EDB',
-    500: '#8A7ECE',
-    600: '#6D5EC1',
-    700: '#5647A6',
-    800: '#413582',
-    900: '#2B235D',
-    950: '#161133',
-  },
-  rose: '#FFE6F7',
-  focus: '#A875FF',
-  gradient: {
-    primary: {
-      start: '#A875FF',
-      end: '#FF8F30',
-    },
-    secondary: {
-      start: 'rgba(168, 117, 255, 0.5)',
-      end: 'rgba(255, 143, 48, 0)',
-    },
-    tertiary: {
-      start: '#7E3AFF',
-      end: '#30FF9F',
-    },
-  },
-  backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #A875FF 0%, #FF8F30 100%)',
-  },
-}
-
-// 4. Crimson Theme
-export const crimsonTheme: ThemeColors = {
-  ...sharedColors,
-  primary: {
-    100: '#FFE8E8',
-    200: '#FFD1D1',
-    300: '#FFB4B4',
-    400: '#FF9797',
-    500: '#FF7A7A',
-    600: '#FF5D5D',
-    700: '#FF4040',
-    800: '#FF2323',
-    900: '#FF0606',
-    950: '#CC0000',
-  },
-  secondary: {
-    200: '#FFE8D1',
-    400: '#FFB980',
-    600: '#FF8A30',
-    800: '#CC5B00',
-  },
-  tertiary: {
-    200: '#D1FFE8',
-    400: '#80FFB9',
-    600: '#30FF8A',
-    800: '#00CC5B',
-  },
-  neutral: {
-    50: '#FCF7F7',
-    100: '#FAF0F0',
-    200: '#F5E2E2',
-    300: '#E8C5C5',
-    400: '#DBA7A7',
-    500: '#CE8A8A',
-    600: '#C16D6D',
-    700: '#A65656',
-    800: '#824141',
-    900: '#5D2B2B',
-    950: '#331616',
-  },
-  rose: '#FFE6E6',
-  focus: '#FF7A7A',
-  gradient: {
-    primary: {
-      start: '#FF7A7A',
-      end: '#FF8A30',
-    },
-    secondary: {
-      start: 'rgba(255, 122, 122, 0.5)',
-      end: 'rgba(255, 138, 48, 0)',
-    },
-    tertiary: {
-      start: '#FF4040',
-      end: '#30FF8A',
-    },
-  },
-  backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #FF7A7A 0%, #FF8A30 100%)',
-  },
-}
-
-// 5. Golden Sunset Theme
-export const sunsetTheme: ThemeColors = {
-  ...sharedColors,
-  primary: {
-    100: '#FFF3E0',
-    200: '#FFE0B2',
-    300: '#FFCC80',
-    400: '#FFB74D',
-    500: '#FFA726',
-    600: '#FF9800',
-    700: '#FB8C00',
-    800: '#F57C00',
-    900: '#EF6C00',
-    950: '#E65100',
-  },
-  secondary: {
-    200: '#FFCCBC',
-    400: '#FF8A65',
-    600: '#FF5722',
-    800: '#D84315',
-  },
-  tertiary: {
-    200: '#FFF9C4',
-    400: '#FFF176',
-    600: '#FDD835',
-    800: '#F9A825',
-  },
-  neutral: {
-    50: '#FDFBF6',
-    100: '#FAF6ED',
-    200: '#F5EDDB',
-    300: '#E8DAB7',
-    400: '#DBC694',
-    500: '#CEB271',
-    600: '#C19E4E',
-    700: '#A6833D',
-    800: '#82672F',
-    900: '#5D4A22',
-    950: '#332813',
-  },
-  rose: '#FFF0E6',
-  focus: '#FFA726',
-  gradient: {
-    primary: {
-      start: '#FFA726',
-      end: '#FF5722',
-    },
-    secondary: {
-      start: 'rgba(255, 167, 38, 0.5)',
-      end: 'rgba(255, 87, 34, 0)',
-    },
-    tertiary: {
-      start: '#FB8C00',
-      end: '#FDD835',
-    },
-  },
-  backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #FFA726 0%, #FF5722 100%)',
+    'custom-gradient': 'linear-gradient(90deg, #1D023B 0%, #17023E 100%)',
   },
 }
 
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
-  [bsc.id]: oceanTheme,
-  [zircuit.id]: forestTheme,
+  [zircuit.id]: ocelexTheme,
+}
+
+export type ThemeIds = {
+  [_K in SupportedChainIds as `theme-${_K}`]: ThemeColors
 }
 
 const mappedColorThemes = Object.entries(colorThemes).reduce(

@@ -2,30 +2,14 @@ import dayjs from 'dayjs'
 import request from 'graphql-request'
 import mapValues from 'lodash/mapValues'
 import orderBy from 'lodash/orderBy'
-import { bsc, linea, opBNB } from 'viem/chains'
 
 import { FUSION_MULTI_CHAIN_START_TIME } from '@/constant'
-import { fusionGraphUrl, v1GraphUrl } from '@/lib/graphql'
+import { fusionClient, v1Client } from '@/lib/graphql'
 import { getBlocksFromTimestamps, multiQuery } from '@/lib/subgraph'
 
 import { getDerivedPrices, getDerivedPricesQueryConstructor, getTVL } from './queries'
 
 const PROTOCOL = ['v1', 'fusion']
-
-const SWAP_INFO_BY_CHAIN = {
-  [bsc.id]: {
-    v1: v1GraphUrl[bsc.id],
-    fusion: fusionGraphUrl[bsc.id],
-  },
-  [opBNB.id]: {
-    v1: v1GraphUrl[opBNB.id],
-    fusion: fusionGraphUrl[opBNB.id],
-  },
-  [linea.id]: {
-    v1: v1GraphUrl[linea.id],
-    fusion: fusionGraphUrl[linea.id],
-  },
-}
 
 export const PairDataTimeWindow = {
   DAY: 'DAY',
@@ -35,13 +19,12 @@ export const PairDataTimeWindow = {
 }
 
 export const getTokenBestTvlProtocol = async (tokenAddress, chainId) => {
-  const infos = SWAP_INFO_BY_CHAIN[chainId]
   const [v1, fusion] = await Promise.allSettled([
-    request(infos.v1, getTVL(tokenAddress.toLowerCase())),
-    request(infos.fusion, getTVL(tokenAddress.toLowerCase(), true)),
+    request(v1Client[chainId].url, getTVL(tokenAddress.toLowerCase())),
+    request(fusionClient[chainId].url, getTVL(tokenAddress.toLowerCase(), true)),
   ])
 
-  const results = [v1, fusion]
+  const results: any[] = [v1, fusion]
   let bestProtocol = 'v1'
   let bestTVL = 0
   for (const [index, result] of results.entries()) {
@@ -69,7 +52,7 @@ const getTokenDerivedUSDCPrices = async (tokenAddress, blocks, endpoint, isFusio
     return null
   }
 
-  const prices = mapValues(rawPrices, value => value.derivedUSD)
+  const prices = mapValues(rawPrices, (value: any) => value.derivedUSD)
 
   // format token BNB price results
   const tokenPrices = []
@@ -138,9 +121,7 @@ export const fetchDerivedPriceData = async (
   )
   const timestamps = []
   let time = startTimestamp
-  if (!SWAP_INFO_BY_CHAIN[chainId][protocol0] || !SWAP_INFO_BY_CHAIN[chainId][protocol1]) {
-    return null
-  }
+
   while (time <= endTimestampUnix) {
     timestamps.push(time)
     time += interval
@@ -151,10 +132,12 @@ export const fetchDerivedPriceData = async (
     console.error('Error fetching blocks for timestamps', timestamps)
     return null
   }
-  blocks.pop() // the bsc graph is 32 block behind so pop the last
+  console.log(token0Address, token1Address, timeWindow, protocol0, protocol1, chainId)
+  console.log(token0Address, token1Address, timeWindow, protocol0, protocol1, chainId)
+  console.log(token0Address, token1Address, timeWindow, protocol0, protocol1, chainId)
   const [token0DerivedUSD, token1DerivedUSD] = await Promise.all([
-    getTokenDerivedUSDCPrices(token0Address, blocks, SWAP_INFO_BY_CHAIN[chainId][protocol0], protocol0 === PROTOCOL[1]),
-    getTokenDerivedUSDCPrices(token1Address, blocks, SWAP_INFO_BY_CHAIN[chainId][protocol1], protocol1 === PROTOCOL[1]),
+    getTokenDerivedUSDCPrices(token0Address, blocks, v1Client[chainId].url, protocol0 === PROTOCOL[1]),
+    getTokenDerivedUSDCPrices(token1Address, blocks, fusionClient[chainId].url, protocol1 === PROTOCOL[1]),
   ])
   return { token0DerivedUSD, token1DerivedUSD }
 }

@@ -9,16 +9,14 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
-import { bsc, opBNB } from 'viem/chains'
 import { useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
-import { projects } from '@/config/projectConfigs'
+import { projectContent, SUPPORTED_CHAINS } from '@/config'
 import { LOCALES, ThenaAuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
-import { useTHEStory } from '@/context/THEStoryContext'
 import usePrices from '@/hooks/usePrices'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
@@ -36,20 +34,11 @@ import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
 import { HeaderSearch } from '../../modules/Search/HeaderSearch'
 
-const chains = Object.entries(projects).map(([chainId, project]) => {
-  const chain = Number(chainId)
-  return {
-    img: project.branding.tokenLogo,
-    chainId: chain,
-    label: project.title,
-  }
-})
-
-chains.push({
-  img: '/images/bridge.png',
-  label: 'Bridge',
-  url: 'https://thena.zkbridge.com/',
-})
+const chains = SUPPORTED_CHAINS.map(chain => ({
+  img: projectContent[chain.id].branding.tokenLogo,
+  chainId: chain.id,
+  label: chain.name,
+}))
 
 const langs = [
   { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
@@ -61,8 +50,6 @@ function ChainSelect({ t }) {
   const wrapperRef = useRef(null)
   const chainId = useChainId()
   const { switchChain } = useSwitchChain()
-
-  const selected = useMemo(() => chains[chainId === bsc.id ? 0 : 1], [chainId])
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -86,7 +73,11 @@ function ChainSelect({ t }) {
         key={`dropdown-${idx}`}
         onClick={async () => {
           if (item.chainId) {
-            switchChain(item.chainId)
+            try {
+              await switchChain({ chainId: item.chainId })
+            } catch (error) {
+              console.error('Failed to switch chain:', error)
+            }
           }
           setOpen(false)
         }}
@@ -106,7 +97,7 @@ function ChainSelect({ t }) {
         className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4 lg:pl-1.5 lg:pr-2.5 xl:pl-3 xl:pr-4'
         onClick={() => setOpen(!open)}
       >
-        <CircleImage src={selected.img} alt='' className='h-5 w-5' />
+        <CircleImage src={projectContent[chainId].branding.tokenLogo} alt='' className='h-5 w-5' />
         <ChevronDownIcon
           className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
         />
@@ -141,8 +132,6 @@ function ChainMobileSelect({ t }) {
   const chainId = useChainId()
   const { switchChain } = useSwitchChain()
 
-  const selected = useMemo(() => chains[chainId === bsc.id ? 0 : 1], [chainId])
-
   useEffect(() => {
     function handleClickOutside(event) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -162,8 +151,8 @@ function ChainMobileSelect({ t }) {
         onClick={() => setOpen(!open)}
       >
         <div className='flex items-center gap-2'>
-          <CircleImage src={selected.img} alt='' className='h-5 w-5' />
-          <TextHeading>{t(selected.label)}</TextHeading>
+          <CircleImage src={projectContent[chainId].branding.tokenLogo} alt='' className='h-5 w-5' />
+          <TextHeading>{projectContent[chainId].branding.name}</TextHeading>
         </div>
         <ChevronDownIcon
           className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
@@ -186,7 +175,11 @@ function ChainMobileSelect({ t }) {
             key={`dropdown-${idx}`}
             onClick={async () => {
               if (item.chainId) {
-                switchChain(item.chainId)
+                try {
+                  await switchChain({ chainId: item.chainId })
+                } catch (error) {
+                  console.error('Failed to switch chain:', error)
+                }
               }
               setOpen(false)
             }}
@@ -273,7 +266,7 @@ function Header() {
   const router = useRouter()
   const { push } = router
   const pathname = usePathname()
-  const { account, chainId } = useWallet()
+  const { account } = useWallet()
   const prices = usePrices()
   const t = useTranslations()
   // start: fix social auth login
@@ -297,7 +290,6 @@ function Header() {
   }, [connect, connectionStatus, disconnect])
   // end: fix social auth login
 
-  const { isUpcoming, isRegistered } = useTHEStory()
   const { signWallet } = useSignWallet()
 
   useEffect(() => {
@@ -340,44 +332,23 @@ function Header() {
       {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols'),
-        sub:
-          chainId === bsc.id
-            ? [
-                {
-                  heading: t('Analytics'),
-                  subheading: t('See platform data'),
-                  onClickHandler: () => push('/analytics'),
-                },
-                {
-                  heading: t('Gauges'),
-                  subheading: t('Add gauges and voting incentives'),
-                  onClickHandler: () => push('/protocols'),
-                },
-                {
-                  heading: t('Docs'),
-                  subheading: t('Learn more about THENA'),
-                  onClickHandler: () => {
-                    goToDoc()
-                  },
-                },
-              ]
-            : [
-                {
-                  heading: t('Analytics'),
-                  subheading: t('See platform data'),
-                  onClickHandler: () => push('/analytics'),
-                },
-                {
-                  heading: t('Docs'),
-                  subheading: t('Learn more about THENA'),
-                  onClickHandler: () => {
-                    goToDoc()
-                  },
-                },
-              ],
+        sub: [
+          {
+            heading: t('Analytics'),
+            subheading: t('See platform data'),
+            onClickHandler: () => push('/analytics'),
+          },
+          {
+            heading: t('Docs'),
+            subheading: t('Learn more about THENA'),
+            onClickHandler: () => {
+              goToDoc()
+            },
+          },
+        ],
       },
     ],
-    [t, pathname, chainId, push],
+    [t, pathname, push],
   )
 
   const submenus = useMemo(() => {
@@ -425,8 +396,8 @@ function Header() {
         },
       },
     ]
-    return chainId === opBNB.id ? subs.slice(0, 1) : subs
-  }, [pathname, chainId, push])
+    return subs
+  }, [pathname, push])
 
   const arenaSubmenus = useMemo(
     () =>
@@ -492,79 +463,6 @@ function Header() {
     [account, pathname, userInfo],
   )
 
-  // isRegister, !isUpcoming
-  const storySubmenus1 = useMemo(
-    () =>
-      compact([
-        {
-          label: 'Chapters',
-          active: pathname === '/story',
-          onClickHandler: () => {
-            push('/story')
-          },
-        },
-        {
-          label: 'Profile',
-          active: pathname === '/story/profile',
-          onClickHandler: () => {
-            push('/story/profile')
-          },
-        },
-        {
-          label: 'Leaderboard',
-          active: pathname === '/story/leaderboard',
-          onClickHandler: () => {
-            push('/story/leaderboard')
-          },
-        },
-        {
-          label: 'Referral',
-          active: pathname === '/story/referral',
-          onClickHandler: () => {
-            push('/story/referral')
-          },
-        },
-        {
-          label: 'Rewards',
-          active: pathname === '/story/rewards',
-          onClickHandler: () => {
-            push('/story/rewards')
-          },
-        },
-        account && userInfo && userInfo.id && (userInfo.isAdmin || userInfo.isSuperAdmin)
-          ? {
-              label: 'User Stats',
-              active: pathname === '/story/userstats',
-              isLink: true,
-              href: '/story/userstats',
-            }
-          : undefined,
-      ]),
-    [account, pathname, push, userInfo],
-  )
-
-  // isRegister && isUpcoming
-  const storySubmenus2 = useMemo(
-    () =>
-      compact([
-        {
-          label: 'Home',
-          active: pathname === '/story',
-          onClickHandler: () => {
-            push('/story')
-          },
-        },
-        {
-          label: 'Chapters',
-          active: pathname === '/story/chapters',
-          onClickHandler: () => {
-            push('/story/chapters')
-          },
-        },
-      ]),
-    [pathname, push],
-  )
-
   const onLogoClick = () => {
     push('/')
     setIsOpen(false)
@@ -578,7 +476,6 @@ function Header() {
     router.prefetch('/dashboard')
     router.prefetch('/analytics')
     router.prefetch('/protocols')
-    router.prefetch('/arena')
   }, [router])
 
   return (
@@ -796,18 +693,6 @@ function Header() {
                   isSmallScreen={isSmallScreen()}
                 />
               </>
-            )}
-          </div>
-        </div>
-      )}
-      {pathname.startsWith('/story') && isRegistered && (
-        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 py-4 backdrop-blur-2xl max-sm:overflow-x-scroll lg:top-[92px] lg:py-5'>
-          <div className='layout-menu-container flex flex-row justify-between backdrop-blur-2xl'>
-            {!isUpcoming && (
-              <Tabs data={storySubmenus1} size={SizeTypes.Medium} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
-            )}
-            {isUpcoming && (
-              <Tabs data={storySubmenus2} size={SizeTypes.Medium} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
             )}
           </div>
         </div>
