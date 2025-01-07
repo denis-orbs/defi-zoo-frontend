@@ -17,7 +17,8 @@ export const fromWei = (number, decimals = 18) => new BigNumber(number).div(new 
 export const toWei = (number, decimals = 18) => new BigNumber(number).times(new BigNumber(10).pow(decimals))
 
 export const addToken = async asset => {
-  const provider = window.stargate?.wallet?.ethereum?.signer?.provider?.provider ?? window.ethereum
+  // @ts-ignore
+  const provider = window?.stargate?.wallet?.ethereum?.signer?.provider?.provider ?? window.ethereum
   if (provider) {
     try {
       // wasAdded is a boolean. Like any RPC method, an error can be thrown.
