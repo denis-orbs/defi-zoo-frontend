@@ -47,6 +47,7 @@ export const writeCall = async (
   value = 0n,
   chainId: SupportedChainIds,
 ) =>
+  // @ts-ignore
   await writeContract(wagmiConfig, {
     ...contract,
     functionName,

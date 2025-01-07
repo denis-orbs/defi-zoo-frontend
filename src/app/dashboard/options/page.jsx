@@ -3,18 +3,14 @@
 import React from 'react'
 
 import { Info } from '@/components/alert'
-import { SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
-import { useNftFeesClaim } from '@/hooks/useTheNft'
 import useWallet from '@/hooks/useWallet'
-import { goToDoc } from '@/lib/utils'
 
 import VeTokenPage from './vetoken'
 import NotConnected from '../NotConnected'
 
 export default function OptionsPage() {
   const { account } = useWallet()
-  const { onHarvest, pending } = useNftFeesClaim()
   const { currentProject } = useProject()
 
   return (
@@ -40,26 +36,6 @@ export default function OptionsPage() {
                 {currentProject.veToken.name}
               </p>
             </div>
-          </div>
-          <div className='flex flex-col space-y-2'>
-            <TertiaryButton
-              className='min-w-fit text-xs md:text-base'
-              onClick={() => {
-                // TODO: Update to dynamic docs
-                goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')
-              }}
-            >
-              Earn {currentProject.oToken.name}
-            </TertiaryButton>
-            <SecondaryButton
-              className='min-w-fit text-xs md:text-base'
-              disabled={pending || !account}
-              onClick={() => {
-                onHarvest()
-              }}
-            >
-              Claim {currentProject.oToken.name}
-            </SecondaryButton>
           </div>
         </Info>
       </div>
