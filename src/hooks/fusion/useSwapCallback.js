@@ -13,7 +13,7 @@ import { isZero } from '@/lib/fusion'
 import { SwapRouter } from '@/lib/fusion/entities/swapRouter'
 import { TradeType } from '@/lib/sdk'
 import { fromWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 /**
  * Returns the swap calls that can be used to make the trade

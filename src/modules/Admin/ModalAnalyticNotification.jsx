@@ -11,7 +11,7 @@ import { Paragraph } from '@/components/typography'
 import dayjs from '@/lib/arenaDayjs'
 import { v4Client } from '@/lib/graphql'
 import { formatNumberDecimals } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 dayjs.extend(localizedFormat)
 

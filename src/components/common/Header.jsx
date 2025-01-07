@@ -22,7 +22,7 @@ import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 import { particleWagmiWallet } from '@/wallets/particleWallet/particleWagmiWallet'
 

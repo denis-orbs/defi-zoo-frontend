@@ -18,8 +18,8 @@ import { readCall, signCall, waitCall } from '@/lib/contractActions'
 import { getERC20Contract, getWBNBContract } from '@/lib/contracts'
 import { errorToast, successToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount, toWei } from '@/lib/utils'
-import { useSettings } from '@/state/settings/hooks'
-import { useTxn } from '@/state/transactions/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 // TODO MAKE THIS DYNAMIC
 const permit2Address = '0x000000000022D473030F116dDEE9F6B43aC78BA3'

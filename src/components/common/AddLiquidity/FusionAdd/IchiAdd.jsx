@@ -14,7 +14,7 @@ import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function IchiAdd({ strategy, isAdd, isModal }) {
   const [amount, setAmount] = useState('')

@@ -18,7 +18,7 @@ import { warnToast } from '@/lib/notify'
 import { WBNB } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function V1Add({
   pairType,

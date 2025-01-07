@@ -7,7 +7,7 @@ import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { fetchPairs } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
-import { usePools } from '@/state/pools/hooks'
+import { usePools } from '@/stateV1/pools/hooks'
 
 import { useVaults } from './vaultsContext'
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import Skeleton from '../skeleton'
 

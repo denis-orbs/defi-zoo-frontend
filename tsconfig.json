@@ -30,7 +30,7 @@
     ".next/types/**/*.ts",
     "**/*.ts",
     "**/*.tsx",
-    "src/state/pools/updater.js",
+    "src/stateV1/pools/updater.js",
     "src/app/dashboard/options/vetoken.jsx"
   ],
   "exclude": ["node_modules"]

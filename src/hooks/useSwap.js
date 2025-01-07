@@ -17,7 +17,7 @@ import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getTcSpotContract, getWBNBContract } from '@/lib/contracts'
 import { errorToast } from '@/lib/notify'
 import { fromWei, isInvalidAmount, recursivelyDecodeResult, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 const EnabledDexIds = '43,47'
 const Connectors =

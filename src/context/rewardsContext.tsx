@@ -3,12 +3,12 @@ import React, { useMemo } from 'react'
 import useSWRImmutable from 'swr/immutable'
 
 import { CONTRACTS } from '@/config'
-import { rewardsAPIAbi, veTHEApiAbi } from '@/constant/abi'
+import { rewardsAPIAbi, veNFTAPIAbi } from '@/constant/abi'
 import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { callMulti } from '@/lib/contractActions'
 import { fromWei } from '@/lib/utils'
-import { usePoolsWithGauge } from '@/state/pools/hooks'
+import { usePoolsWithGauge } from '@/stateV1/pools/hooks'
 
 const rewardsContext = React.createContext({
   current: {
@@ -21,12 +21,36 @@ const rewardsContext = React.createContext({
   },
 })
 
+interface Reward {
+  amount: number
+  decimals: number
+  token: string
+}
+
+// interface BribeData {
+//   tokens: string[]
+//   decimals: number[]
+//   amounts: number[]
+// }
+
+interface NextReward {
+  bribes: {
+    tokens: string[]
+    decimals: number[]
+    amounts: number[]
+  }[]
+}
+
+// TODO: Make NFT specific
+// TODO: Possible claim selected
+// TODO: Claim specific token
 const fetchCurrentRewards = async (_, account, chainId, pools) => {
   console.log('--------------current start---------------')
+  // const { veTHEs } = useVeTHEsContext()
   const res = await callMulti(
     pools.map(pool => ({
-      address: CONTRACTS.veTHEAPI[chainId],
-      abi: veTHEApiAbi,
+      address: CONTRACTS.veNFTAPI[chainId],
+      abi: veNFTAPIAbi,
       functionName: 'singlePairReward',
       args: [account, pool],
       chainId,
@@ -34,9 +58,13 @@ const fetchCurrentRewards = async (_, account, chainId, pools) => {
   )
   console.log(res)
   console.log('-------------current end--------')
-  return res
+  return res as Reward[][]
 }
 
+// TODO
+// This is thena specific
+// lynex
+// accumulates rewards
 const fetchNextRewards = async (_, account, chainId, pools) => {
   console.log('--------------next---------------')
   return await callMulti(
@@ -96,7 +124,8 @@ function RewardsContextProvider({ children }) {
         let isFeeExist = false
         let isBribeExist = false
         if (current[index]) {
-          current[index].forEach((reward, idx) => {
+          // eslint-disable-next-line no-extra-semi
+          ;(current[index] as Reward[])?.forEach((reward, idx) => {
             const { amount, decimals, token } = reward
             if (idx < 2) {
               isFeeExist = isFeeExist || amount > 0
@@ -152,13 +181,13 @@ function RewardsContextProvider({ children }) {
       .map((pool, index) => {
         const result = {}
         // bribes
-        if (!next[index] || !next[index].length) {
+        if (!next[index] || !(next[index] as NextReward[]).length) {
           return {
             ...pool,
             rewards: Object.values(result),
           }
         }
-        const { tokens, decimals, amounts } = next[index][0].bribes[0]
+        const { tokens, decimals, amounts } = (next[index][0] as NextReward).bribes[0]
         tokens.forEach((token, idx) => {
           if (amounts[idx] > 0) {
             result[token] = {
@@ -171,7 +200,11 @@ function RewardsContextProvider({ children }) {
         })
 
         // fees
-        const { tokens: feeTokens, decimals: feeDecimals, amounts: feeAmounts } = next[index][0].bribes[1]
+        const {
+          tokens: feeTokens,
+          decimals: feeDecimals,
+          amounts: feeAmounts,
+        } = (next[index][0] as NextReward).bribes[1]
         feeTokens.forEach((token, idx) => {
           if (Number(feeAmounts[idx]) > 0) {
             result[token] = {

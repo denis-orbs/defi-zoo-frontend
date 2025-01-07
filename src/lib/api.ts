@@ -71,7 +71,6 @@ export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean)
 
 // TODO: Params currently any
 export const fetchPools = (chainId: SupportedChainIds) =>
-  // TODO: Hardcoded ChainId.BSC
   fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
     .then(r => r.json())
     .then(r => r)

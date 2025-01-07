@@ -11,7 +11,6 @@ import styles from 'tailwind.config'
 import { getActiveColors } from '@/config/utils'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
-import { DibsRewarderContextProvider } from '@/context/dibsRewarderContext'
 import { FusionsContextProvider } from '@/context/fusionsContext'
 import { ManualsContextProvider } from '@/context/manualsContext'
 import { PairsContextProvider } from '@/context/pairsContext'
@@ -24,8 +23,8 @@ import { VeTHEsContextProvider } from '@/context/veTHEsContext'
 import enMessage from '@/lang/en.json'
 import zhMessage from '@/lang/zh.json'
 import { swrGCMiddleware } from '@/lib/swrMiddlewares'
-import store from '@/state'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import store from '@/stateV1'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ParticleProvider } from '@/wallets/rainbowkit'
 
 function ContextProviders({ children }) {
@@ -39,9 +38,7 @@ function ContextProviders({ children }) {
                 <TokensContextProvider>
                   <VeTHEsContextProvider>
                     <RewardsContextProvider>
-                      <DibsRewarderContextProvider>
-                        <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
-                      </DibsRewarderContextProvider>
+                      <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
                     </RewardsContextProvider>
                   </VeTHEsContextProvider>
                 </TokensContextProvider>

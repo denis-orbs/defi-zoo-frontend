@@ -9,8 +9,8 @@ import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getDefiedgeStrategyContract, getERC20Contract, getGaugeContract, getWBNBContract } from '@/lib/contracts'
 import { fromWei, toWei } from '@/lib/utils'
-import { useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { useTxn } from '@/state/transactions/hooks'
+import { useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useDefiedgeAdd = () => {
   const [pending, setPending] = useState(false)

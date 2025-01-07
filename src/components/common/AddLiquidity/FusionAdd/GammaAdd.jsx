@@ -22,8 +22,8 @@ import { warnToast } from '@/lib/notify'
 import { JSBI, WBNB } from '@/lib/sdk'
 import { cn, formatAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { Field, updateSelectedPreset } from '@/state/fusion/actions'
-import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/state/fusion/hooks'
+import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
+import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 
 import { EnterAmounts } from './containers/EnterAmounts'
 

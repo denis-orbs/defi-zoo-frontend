@@ -5,8 +5,8 @@ import { useDispatch } from 'react-redux'
 import { OutlineIconButton } from '@/components/buttons/IconButton'
 import { Paragraph, TextSubHeading } from '@/components/typography'
 import { unwrappedSymbol } from '@/lib/utils'
-import { Bound, updateSelectedPreset } from '@/state/fusion/actions'
-import { useInitialTokenPrice } from '@/state/fusion/hooks'
+import { Bound, updateSelectedPreset } from '@/stateV1/fusion/actions'
+import { useInitialTokenPrice } from '@/stateV1/fusion/hooks'
 import { MinusIcon, PlusIcon } from '@/svgs'
 
 const inputRegex = /^\d*(?:\\[.])?\d*$/ // match escaped "." characters via in a non-capturing group

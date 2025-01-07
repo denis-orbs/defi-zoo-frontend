@@ -12,7 +12,7 @@ import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getGaugeContract, getPairContract, getRouterContract } from '@/lib/contracts'
 import { WBNB } from '@/lib/sdk'
 import { fromWei, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useV1Add = () => {
   const [pending, setPending] = useState(false)

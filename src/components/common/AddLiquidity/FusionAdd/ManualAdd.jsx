@@ -8,8 +8,8 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import { useAlgebraAdd } from '@/hooks/fusion/useAlgebra'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
-import { Field } from '@/state/fusion/actions'
-import { useSettings } from '@/state/settings/hooks'
+import { Field } from '@/stateV1/fusion/actions'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function ManualAdd({ baseCurrency, quoteCurrency, mintInfo }) {
   const { account } = useWallet()

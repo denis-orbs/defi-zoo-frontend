@@ -23,7 +23,7 @@ import { unwrappedToken } from '@/lib/fusion'
 import { formatTickPrice } from '@/lib/fusion/formatTickPrice'
 import { CurrencyAmount } from '@/lib/sdk'
 import { formatAmount, fromWei, unwrappedSymbol } from '@/lib/utils'
-import { Bound } from '@/state/fusion/actions'
+import { Bound } from '@/stateV1/fusion/actions'
 import { InfoIcon } from '@/svgs'
 
 import AddManualModal from './AddManualModal'

@@ -114,6 +114,8 @@ function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
       refreshInterval: 10000,
     },
   )
+
+  console.log('USER ASSETS', userAssets)
   const final = useMemo(() => {
     if (!account) {
       return {

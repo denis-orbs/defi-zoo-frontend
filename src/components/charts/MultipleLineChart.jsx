@@ -3,7 +3,7 @@ import { createChart } from 'lightweight-charts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { formatAmount } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import Skeleton from '../skeleton'
 

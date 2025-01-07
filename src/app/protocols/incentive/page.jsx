@@ -21,7 +21,7 @@ import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount } from '@/lib/utils'
 import PairModal from '@/modules/PairModal'
 import TokenModal from '@/modules/TokenModal'
-import { usePools } from '@/state/pools/hooks'
+import { usePools } from '@/stateV1/pools/hooks'
 import { ArrowLeftIcon, ChevronDownIcon } from '@/svgs'
 
 export default function IncentivePage() {

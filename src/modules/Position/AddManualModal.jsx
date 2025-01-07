@@ -19,8 +19,8 @@ import { formatTickPrice } from '@/lib/fusion/formatTickPrice'
 import { warnToast } from '@/lib/notify'
 import { CurrencyAmount } from '@/lib/sdk'
 import { unwrappedSymbol } from '@/lib/utils'
-import { Bound, Field } from '@/state/fusion/actions'
-import { useSettings } from '@/state/settings/hooks'
+import { Bound, Field } from '@/stateV1/fusion/actions'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function AddManualModal({
   popup,

@@ -18,8 +18,8 @@ import {
 } from '@/lib/contracts'
 import { successToast, warnToast } from '@/lib/notify'
 import { fromWei, toWei } from '@/lib/utils'
-import { useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { useTxn } from '@/state/transactions/hooks'
+import { useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useGammaAdd = () => {
   const [pending, setPending] = useState(false)

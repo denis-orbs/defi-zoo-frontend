@@ -94,6 +94,7 @@ export const formatAmount = (amount = null, shorted = false, fixed = 3, hideNega
   return bigAmount.dp(fixed).toFormat()
 }
 
+// TODO: Update docs
 export const goToDoc = url => {
   window.open(url ?? 'https://docs.thena.fi/', '_blank')
 }
@@ -106,7 +107,7 @@ export const goScan = (chainId, address, isTxn) => {
   }
 }
 
-export const isInvalidAmount = amount => !amount || Number(amount) === Number.isNaN || Number(amount) <= 0
+export const isInvalidAmount = amount => !amount || Number.isNaN(Number(amount)) || Number(amount) <= 0
 
 export const wrappedAddress = asset =>
   !asset ? null : asset.address === 'ETH' ? WBNB[asset.chainId].address.toLowerCase() : asset.address
@@ -227,3 +228,47 @@ export const sortAchievements = (a, b) => {
 }
 
 export const rewriteS3Host = host => (host ? host.split('amazonaws.com/')[1] : null)
+
+// Helper function to convert bigint and BigNumber values to strings recursively
+export const serializeBigInts = <T extends object>(obj: T): any =>
+  Object.entries(obj).reduce((acc, [key, value]) => {
+    let serializedValue = value
+
+    if (typeof value === 'bigint') {
+      serializedValue = value.toString()
+    } else if (value instanceof BigNumber) {
+      serializedValue = value.toString()
+    } else if (Array.isArray(value)) {
+      serializedValue = value.map(item => (typeof item === 'object' && item !== null ? serializeBigInts(item) : item))
+    } else if (typeof value === 'object' && value !== null) {
+      serializedValue = serializeBigInts(value)
+    }
+
+    return { ...acc, [key]: serializedValue }
+  }, {} as T)
+
+// helper function to deserialize bigints and big numbers
+export const deserializeBigInts = <T extends object | any[]>(obj: T): any => {
+  // Handle arrays
+  if (Array.isArray(obj)) {
+    return obj.map(item => (typeof item === 'object' && item !== null ? deserializeBigInts(item) : item))
+  }
+
+  // Handle objects
+  return Object.entries(obj).reduce((acc, [key, value]) => {
+    let deserializedValue = value
+
+    if (typeof value === 'string' && /^-?\d*\.?\d+$/.test(value)) {
+      // Convert any valid numeric string to BigNumber
+      deserializedValue = new BigNumber(value)
+    } else if (Array.isArray(value)) {
+      deserializedValue = value.map(item =>
+        typeof item === 'object' && item !== null ? deserializeBigInts(item) : item,
+      )
+    } else if (typeof value === 'object' && value !== null) {
+      deserializedValue = deserializeBigInts(value)
+    }
+
+    return { ...acc, [key]: deserializedValue }
+  }, {} as T)
+}

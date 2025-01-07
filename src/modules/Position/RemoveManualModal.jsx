@@ -14,7 +14,7 @@ import useDebounce from '@/hooks/useDebounce'
 import { warnToast } from '@/lib/notify'
 import { Percent } from '@/lib/sdk'
 import { formatAmount, unwrappedSymbol } from '@/lib/utils'
-import { useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function RemoveManualModal({
   popup,

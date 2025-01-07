@@ -11,7 +11,7 @@ import { getERC20Contract } from '@/lib/contracts'
 import { NonfungiblePositionManager } from '@/lib/fusion/entities/nonfungiblePositionManager'
 import { JSBI, Percent } from '@/lib/sdk'
 import { fromWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useAlgebraAdd = () => {
   const [pending, setPending] = useState(false)

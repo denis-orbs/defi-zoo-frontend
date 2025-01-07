@@ -5,7 +5,7 @@ import useSWR from 'swr'
 
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
-import { getVeTHEAPIContract } from '@/lib/contracts'
+import { getVeNFTAPIContract } from '@/lib/contracts'
 import { fromWei } from '@/lib/utils'
 
 const veTHEsContext = React.createContext({
@@ -14,7 +14,7 @@ const veTHEsContext = React.createContext({
 
 async function fetchVeTHEsFromAddress([_, account, chainId]) {
   console.log('------------------ vethes from address --------------------------')
-  const contract = getVeTHEAPIContract()
+  const contract = getVeNFTAPIContract()
   const veTHEInfos = await readCall(contract, 'getNFTFromAddress', [account], chainId)
   console.log('veTHEInfos :>> ', veTHEInfos)
   console.log('veTHEInfos :>> ', veTHEInfos)
@@ -52,7 +52,7 @@ async function fetchVeTHEsFromAddress([_, account, chainId]) {
 
 export async function fetchVeTHEFromId(veTHEId, chainId) {
   console.log('------------------ vethes id --------------------------')
-  const contract = getVeTHEAPIContract(chainId)
+  const contract = getVeNFTAPIContract(chainId)
   console.log('contract :>> ', contract)
   const veTHEInfo = await readCall(contract, 'getNFTFromId', [veTHEId], chainId)
   const { votes, vote_ts, voted, id, amount, voting_amount, rebase_amount, lockEnd } = veTHEInfo

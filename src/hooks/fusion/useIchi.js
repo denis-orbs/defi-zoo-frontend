@@ -18,7 +18,7 @@ import {
 } from '@/lib/contracts'
 import { errorToast, warnToast } from '@/lib/notify'
 import { fromWei, isInvalidAmount, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useIchiManage = () => {
   const [pending, setPending] = useState(false)

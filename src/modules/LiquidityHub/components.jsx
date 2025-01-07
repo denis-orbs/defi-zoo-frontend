@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import NextImage from '@/components/image/NextImage'
 import Toggle from '@/components/toggle'
 import { LOCALES } from '@/constant'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import { usePersistedStore } from '.'
 

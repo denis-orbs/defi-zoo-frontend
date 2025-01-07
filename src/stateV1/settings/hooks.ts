@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { LOCALES } from '@/constant'
-import { RootState } from '@/state'
+import { RootState } from '@/stateV1'
 
 import { closeWallet, openWallet, updateDeadline, updateLocale, updateSlippage } from './actions'
 

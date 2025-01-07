@@ -3,36 +3,20 @@ import { getChainId } from '@wagmi/core'
 import { CONTRACTS } from '@/config'
 import {
   bribeAbi,
-  dibsAbi,
-  dibsLotteryAbi,
-  dibsRewarderAbi,
   ERC20Abi,
   gaugeAbi,
   minterAbi,
   multiCallAbi,
-  muonAbi,
   pairAbi,
   rewardsAPIAbi,
   routerAbi,
-  royaltyAbi,
-  stakingAbi,
-  ThenianAbi,
   veDistAbi,
+  veNFTAPIAbi,
   veTHEAbi,
-  veTHEApiAbi,
   voterAbi,
   wbnbAbi,
 } from '@/constant/abi'
-import {
-  multiAccountAbi,
-  oldTcSpotAbi,
-  tcManagerAbi,
-  tcPerpetualAbi,
-  tcPerpetualManagerAbi,
-  tcPerpRewarderAbi,
-  tcSpotAbi,
-  thenaIdAbi,
-} from '@/constant/abi/core'
+import { oldTcSpotAbi, tcPerpetualAbi, tcSpotAbi } from '@/constant/abi/core'
 import {
   algebraAbi,
   defiedgeStrategyAbi,
@@ -80,7 +64,7 @@ export const getGaugeSimpleContract = address => getContract(gaugeSimpleAbi, add
 
 export const getRouterContract = () => getContract(routerAbi, CONTRACTS.solidlyRouter)
 
-export const getVeTHEContract = () => getContract(veTHEAbi, CONTRACTS.veToken)
+export const getVeNFTContract = () => getContract(veTHEAbi, CONTRACTS.veNFT)
 
 export const getVeDistContract = () => getContract(veDistAbi, CONTRACTS.veDistributor)
 
@@ -98,27 +82,9 @@ export const getPairContract = address => getContract(pairAbi, address)
                                             API contracts
  ************************************************************************************************** */
 
-export const getVeTHEAPIContract = () => getContract(veTHEApiAbi, CONTRACTS.veTokenAPI)
+export const getVeNFTAPIContract = () => getContract(veNFTAPIAbi, CONTRACTS.veNFTAPI)
 
 export const getRewardsAPIContract = () => getContract(rewardsAPIAbi, CONTRACTS.rewardsAPI)
-
-/** **************************************************************************************************
-                                          theNFT (THENIANs)
- ************************************************************************************************** */
-export const getTheNftContract = () => getContract(ThenianAbi, CONTRACTS.protocolNFT)
-
-export const getNftStakingContract = () => getContract(stakingAbi, CONTRACTS.nftStaking)
-
-export const getRoyaltyContract = () => getContract(royaltyAbi, CONTRACTS.royalty)
-
-/** **************************************************************************************************
-                                          DIBS
- ************************************************************************************************** */
-export const getDibsContract = () => getContract(dibsAbi, CONTRACTS.dibs)
-
-export const getDibsLotteryContract = () => getContract(dibsLotteryAbi, CONTRACTS.dibsLottery)
-
-export const getMuonContract = () => getContract(muonAbi, CONTRACTS.muon)
 
 /** **************************************************************************************************
                                           FUSION (Algebra)
@@ -158,27 +124,7 @@ export const getIchiVaultContract = address => getContract(ichiVaultAbi, address
                                             TC (Trading Competition)
   ************************************************************************************************** */
 
-export const getTCContract = () => getContract(tcManagerAbi, CONTRACTS.tcManager)
-
-export const getTCPerpetualManagerContract = () => getContract(tcPerpetualManagerAbi, CONTRACTS.tcPerpetualManager)
-
 export const getTcSpotContract = address => getContract(tcSpotAbi, address)
 export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address)
 
 export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, address)
-
-/** **************************************************************************************************
-                                            Thena ID
-  ************************************************************************************************** */
-
-export const getThenaIDContract = () => getContract(thenaIdAbi, CONTRACTS.protocolId)
-
-/** **************************************************************************************************
-                                            DibsRewarder
-  ************************************************************************************************** */
-
-export const getDibsRewarderContract = () => getContract(dibsRewarderAbi, CONTRACTS.dibsRewarder)
-
-export const getMultiAccountContract = () => getContract(multiAccountAbi, CONTRACTS.multiAccount)
-
-export const getTCPerpRewarderContract = () => getContract(tcPerpRewarderAbi, CONTRACTS.tcPerpRewarder)

@@ -31,7 +31,7 @@ import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
 import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
-import { usePools } from '@/state/pools/hooks'
+import { usePools } from '@/stateV1/pools/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
 import NotConnected from './NotConnected'

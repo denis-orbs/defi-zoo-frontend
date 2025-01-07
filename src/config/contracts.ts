@@ -10,35 +10,29 @@ export enum ContractName {
   Multicall = 'multicall',
   SolidlyRouter = 'solidlyRouter',
   Factory = 'factory',
-  ProtocolNFT = 'protocolNFT',
-  VEToken = 'veToken',
+  VENFT = 'veNFT',
   VEDistributer = 'veDistributor',
   Voter = 'voter',
   Minter = 'minter',
   PairAPI = 'pairAPI',
-  VETokenAPI = 'veTokenAPI',
+  PairApiSimple = 'pairApiSimple',
+  VENFTAPI = 'veNFTAPI',
   RewardsAPI = 'rewardsAPI',
-  Staking = 'staking',
-  NFTStaking = 'nftStaking',
-  Royalty = 'royalty',
-  Dibs = 'dibs',
-  DibsLottery = 'dibsLottery',
-  Muon = 'muon',
+  MerkleTreeKey = 'merkleTreeKey',
+  AirdropClaim = 'airdropClaim',
   OpenOcean = 'openOcean',
   Odos = 'odos',
-  TCManager = 'tcManager',
-  TCPerpetualManager = 'tcPerpetualManager',
+  KyberSwap = 'kyberSwap',
   FusionRouter = 'fusionRouter',
   FusionQuoter = 'fusionQuoter',
   NonfungiblePositionManager = 'nonfungiblePositionManager',
   GammaUniProxy = 'gammaUniProxy',
   VaultDepositGuard = 'vaultDepositGuard',
   VaultDeployer = 'vaultDeployer',
-  ProtocolId = 'protocolId',
-  DibsRewarder = 'dibsRewarder',
-  MultiAccount = 'multiAccount',
-  TcPerpRewarder = 'tcPerpRewarder',
 }
+
+// oLYNX
+// bveLYNX
 
 const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.ProtocolToken]: {
@@ -61,11 +55,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0xBc7695Fd00E3b32D08124b7a4287493aEE99f9ee',
     [zircuit.id]: '0xDd018347C29a27088eb2d0BF0637d9A05b30666c',
   },
-  [ContractName.ProtocolNFT]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.VEToken]: {
+  [ContractName.VENFT]: {
     [linea.id]: '0x3Bc834805980667D64C8f709535590fB6f8FD2A4',
     [zircuit.id]: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
   },
@@ -85,7 +75,20 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x6c84329CC8c37376eb32db50a17F3bFc917c3665',
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
   },
-  [ContractName.VETokenAPI]: {
+  // TODO: Add pairApiSimple for linea & zircuit
+  [ContractName.PairApiSimple]: {
+    [linea.id]: '0x0',
+    [zircuit.id]: '0x0',
+  },
+  [ContractName.MerkleTreeKey]: {
+    [linea.id]: '0x0',
+    [zircuit.id]: '0x0',
+  },
+  [ContractName.AirdropClaim]: {
+    [linea.id]: '0x0',
+    [zircuit.id]: '0x0',
+  },
+  [ContractName.VENFTAPI]: {
     [linea.id]: '0x8297F18d1e55013620f46fDA07FF59f393796672',
     [zircuit.id]: '0x9D6676023e4566A5E600fCC998AF6c2439b95B03',
   },
@@ -93,30 +96,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x6DC1dff60096195c9d4c2B89C4Bd64C3644F8b41',
     [zircuit.id]: '0x361936e61585DeaE3D7888D1CAec0EfA6F80588a',
   },
-  [ContractName.Staking]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.NFTStaking]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.Royalty]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.Dibs]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.DibsLottery]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.Muon]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
+  // Need to add contracts for linea not zircuit
   [ContractName.OpenOcean]: {
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
@@ -125,14 +105,11 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
-  [ContractName.TCManager]: {
+  [ContractName.KyberSwap]: {
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
   },
-  [ContractName.TCPerpetualManager]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
+  // END
   [ContractName.FusionRouter]: {
     [linea.id]: '0x3921e8cb45B17fC029A0a6dE958330ca4e583390',
     [zircuit.id]: '0xf7dBA3A7270E5f2133608a927260593d0F71ea12',
@@ -156,22 +133,6 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.VaultDeployer]: {
     [linea.id]: '0x75178e0a2829B73E3AE4C21eE64F4B684085392a',
     [zircuit.id]: '0x8fC4aFAA9B4C3cbE97F08e040e945411EFb18993',
-  },
-  [ContractName.ProtocolId]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.DibsRewarder]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.MultiAccount]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
-  },
-  [ContractName.TcPerpRewarder]: {
-    [linea.id]: '0x0',
-    [zircuit.id]: '0x0',
   },
 }
 

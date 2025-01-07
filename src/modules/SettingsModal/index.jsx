@@ -7,7 +7,7 @@ import { TextIconButton } from '@/components/buttons/IconButton'
 import Input from '@/components/input'
 import Modal, { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
-import { useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 import { SettingsIcon } from '@/svgs'
 
 import { LiquidityHubSettings } from '../LiquidityHub/components'
