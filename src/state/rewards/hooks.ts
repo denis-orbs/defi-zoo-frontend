@@ -3,22 +3,29 @@ import { Address } from 'viem'
 
 import { useUserBalances } from '@/state/assets'
 import { useGauges } from '@/state/pools'
-import useUserVeNFTs from '@/state/veNFT/hooks'
+import { VeNFT } from '@/state/veNFT'
 
-import { fetchGetVeRewards } from './queries'
+import { fetchGetVeNFTRewards } from './queries'
 
-export const useSinglePairReward = ({ chainId, account }: { chainId: number; account: Address }) => {
+export const useSinglePairReward = ({
+  chainId,
+  account,
+  veNft,
+}: {
+  chainId: number
+  account: Address
+  veNft: VeNFT
+}) => {
   // Get gauges data internally
   const { data: gauges } = useGauges({ chainId })
   const { data: assets } = useUserBalances({ chainId, account })
-  const { data: userVeNfts } = useUserVeNFTs({ chainId, account })
 
   return useQuery({
     queryKey: ['rewards', chainId, account],
-    queryFn: () => fetchGetVeRewards({ chainId, gauges, assets, veNfts: userVeNfts }),
+    queryFn: () => fetchGetVeNFTRewards({ chainId, gauges, assets, veNftId: veNft.id }),
     // staleTime: 30_000,
     // Only enable the query when we have the required data
-    enabled: !!gauges && !!assets && !!userVeNfts,
+    enabled: !!gauges && !!assets && !!veNft,
   })
 }
 
