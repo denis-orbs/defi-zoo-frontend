@@ -495,7 +495,7 @@ export const useVote = () => {
       const voterContract = getVoterContract(chainId)
 
       setPending(true)
-      const params = [Number(veTheId), tokens, voteCounts]
+      const params = [tokens, voteCounts]
       const isSuccess = await writeTxn(key, voteuuid, voterContract, 'vote', params)
       if (!isSuccess) {
         setPending(false)

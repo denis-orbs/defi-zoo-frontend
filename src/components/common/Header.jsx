@@ -2,13 +2,11 @@
 
 import { AuthCoreEvent, getLatestAuthType, isSocialAuthType, particleAuth } from '@particle-network/auth-core'
 import { useConnect as useParticleConnect } from '@particle-network/auth-core-modal'
-import { compact } from 'lodash'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import useSWR from 'swr'
 import { useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
@@ -32,7 +30,6 @@ import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
-import { HeaderSearch } from '../../modules/Search/HeaderSearch'
 
 const chains = SUPPORTED_CHAINS.map(chain => ({
   img: projectContent[chain.id].branding.tokenLogo,
@@ -260,7 +257,6 @@ function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
-  const [toggleSearch, setToggleSearch] = useState(false)
   const { currentProject } = useProject()
 
   const router = useRouter()
@@ -297,8 +293,6 @@ function Header() {
       localStorage.removeItem(ThenaAuthToken)
     }
   }, [account, signWallet])
-
-  const { data: userInfo } = useSWR(['fetchUserInfo', account])
 
   const menus = useMemo(
     () => [
@@ -398,70 +392,6 @@ function Header() {
     ]
     return subs
   }, [pathname, push])
-
-  const arenaSubmenus = useMemo(
-    () =>
-      compact([
-        {
-          label: 'Competitions',
-          active: pathname === '/arena',
-          isLink: true,
-          href: '/arena',
-        },
-        {
-          label: 'Rankings',
-          active: pathname === '/arena/rankings' || pathname === '/arena/rankings/competitions',
-          isLink: true,
-          href: '/arena/rankings',
-        },
-        {
-          label: 'Analytics',
-          active: pathname.includes('/arena/analytics'),
-          isLink: true,
-          href: '/arena/analytics',
-        },
-        account
-          ? {
-              label: 'Achievements',
-              active: pathname === '/arena/achievements',
-              isLink: true,
-              href: '/arena/achievements',
-            }
-          : undefined,
-        account
-          ? {
-              label: 'Profile',
-              active:
-                pathname === '/arena/profile' ||
-                pathname === '/arena/profile/edit' ||
-                pathname === '/arena/profile/following' ||
-                pathname === '/arena/profile/followers',
-              isLink: true,
-              href: '/arena/profile',
-            }
-          : undefined,
-        {
-          label: 'THENA ID',
-          active:
-            pathname === '/arena/thena-id/mint' ||
-            pathname === '/arena/thena-id/gift' ||
-            pathname === '/arena/thena-id/recently-minted' ||
-            pathname === '/arena/thena-id/recently-gifted' ||
-            pathname.includes('/arena/thena-id/browse'),
-          isLink: true,
-          href: '/arena/thena-id/mint',
-        },
-        account && userInfo && userInfo.id && (userInfo.isAdmin || userInfo.isSuperAdmin)
-          ? {
-              label: 'Admin',
-              active: pathname === '/arena/admin',
-              isLink: true,
-              href: '/arena/admin',
-            }
-          : undefined,
-      ]),
-    [account, pathname, userInfo],
-  )
 
   const onLogoClick = () => {
     push('/')
@@ -673,28 +603,6 @@ function Header() {
       {pathname.startsWith('/dashboard') && (
         <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[92px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
-        </div>
-      )}
-      {pathname.includes('/arena') && (
-        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 py-4 backdrop-blur-2xl max-sm:overflow-x-scroll lg:top-[92px] lg:py-5'>
-          <div className='layout-menu-container flex flex-row items-center justify-between backdrop-blur-2xl'>
-            {toggleSearch && isSmallScreen() ? (
-              <HeaderSearch
-                setToggleSearch={setToggleSearch}
-                toggleSearch={toggleSearch}
-                isSmallScreen={isSmallScreen()}
-              />
-            ) : (
-              <>
-                <Tabs data={arenaSubmenus} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
-                <HeaderSearch
-                  setToggleSearch={setToggleSearch}
-                  toggleSearch={toggleSearch}
-                  isSmallScreen={isSmallScreen()}
-                />
-              </>
-            )}
-          </div>
         </div>
       )}
     </div>
