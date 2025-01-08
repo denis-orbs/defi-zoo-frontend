@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { useChainId } from 'wagmi'
 
-import { ADDITIONAL_BASES, BASES_TO_CHECK_TRADES_AGAINST } from '@/constant/fusion/routing'
+import { BASES_TO_CHECK_TRADES_AGAINST } from '@/config/routing'
 
 export const useAllCurrencyCombinations = (currencyA, currencyB) => {
+  console.log('currencyA', currencyA)
+  console.log('currencyB', currencyB)
   const chainId = useChainId()
 
   const [tokenA, tokenB] = chainId ? [currencyA?.wrapped, currencyB?.wrapped] : [undefined, undefined]
@@ -12,11 +14,13 @@ export const useAllCurrencyCombinations = (currencyA, currencyB) => {
     if (!chainId) return []
 
     const common = BASES_TO_CHECK_TRADES_AGAINST[chainId] ?? []
-    const additionalA = tokenA ? (ADDITIONAL_BASES[chainId]?.[tokenA.address] ?? []) : []
-    const additionalB = tokenB ? (ADDITIONAL_BASES[chainId]?.[tokenB.address] ?? []) : []
+    // const additionalA = tokenA ? (ADDITIONAL_BASES[chainId]?.[tokenA.address] ?? []) : []
+    // const additionalB = tokenB ? (ADDITIONAL_BASES[chainId]?.[tokenB.address] ?? []) : []
 
-    return [...common, ...additionalA, ...additionalB]
-  }, [chainId, tokenA, tokenB])
+    return common // [...common, ...additionalA, ...additionalB]
+  }, [chainId])
+
+  console.log('bases', bases)
 
   const basePairs = useMemo(
     () => bases.flatMap(base => bases.map(otherBase => [base, otherBase])).filter(([t0, t1]) => !t0.equals(t1)),

@@ -22,8 +22,8 @@ import { tryParseAmount } from '@/lib/fusion'
 import { computeRealizedLPFeePercent } from '@/lib/fusion/computeRealizedLPFeePercent'
 import { JSBI, Percent, TradeType } from '@/lib/sdk'
 import { formatAmount } from '@/lib/utils'
+import ChartDexscreener from '@/modules/ChartDexscreener'
 import TxnSettings from '@/modules/SettingsModal'
-import SwapChart from '@/modules/SwapChart'
 import { Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
@@ -298,7 +298,7 @@ export default function SwapFusion({
         )}
       </Box>
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
-        <SwapChart asset0={toAsset} asset1={fromAsset} />
+        <ChartDexscreener asset0={toAsset} asset1={fromAsset} />
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between'>
             <TextHeading className='text-xl'>Order Routing</TextHeading>

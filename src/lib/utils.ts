@@ -4,7 +4,7 @@ import { isNil, sample } from 'lodash'
 import { twMerge } from 'tailwind-merge'
 
 import { getBlockExplorerUrl, getSupportedChainById } from '@/config'
-import { WBNB } from '@/lib/sdk'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 
 BigNumber.config({
   EXPONENTIAL_AT: 1000,
@@ -111,7 +111,7 @@ export const goScan = (chainId, address, isTxn) => {
 export const isInvalidAmount = amount => !amount || Number.isNaN(Number(amount)) || Number(amount) <= 0
 
 export const wrappedAddress = asset =>
-  !asset ? null : asset.address === 'ETH' ? WBNB[asset.chainId].address.toLowerCase() : asset.address
+  !asset ? null : asset.address === 'ETH' ? NATIVE_WRAPPED[asset.chainId].address.toLowerCase() : asset.address
 
 export const unwrappedSymbol = asset => (!asset ? null : asset.symbol === 'WETH' ? 'ETH' : asset.symbol)
 

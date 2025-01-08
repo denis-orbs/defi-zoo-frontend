@@ -1,8 +1,9 @@
+/* eslint-disable simple-import-sort/imports */
 import { useMemo } from 'react'
 import { useChainId } from 'wagmi'
 
-import { USDT as USDT_V3_TOKEN } from '@/constant/fusion/routing'
 import { CurrencyAmount, Price } from '@/lib/sdk'
+import { USDT as USDT_V3_TOKEN } from '@/constant/fusion/routing'
 
 import { useBestV3TradeExactOut } from './useBestV3Trade'
 

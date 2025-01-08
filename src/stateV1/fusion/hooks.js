@@ -1,16 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import useSWR from 'swr'
-import {
-  encodeSqrtRatioX96,
-  nearestUsableTick,
-  Pool,
-  Position,
-  priceToClosestTick,
-  TICK_SPACING,
-  TickMath,
-  tickToPrice,
-} from 'thena-fusion-sdk'
 import { formatUnits, parseUnits } from 'viem'
 import { useChainId } from 'wagmi'
 
@@ -22,7 +12,17 @@ import { useCurrencyBalance, useCurrencyBalances } from '@/hooks/fusion/useCurre
 import { PoolState, useFusion } from '@/hooks/fusion/useFusions'
 import { callMulti } from '@/lib/contractActions'
 import { getTickToPrice, maxAmountSpend, tryParseAmount } from '@/lib/fusion'
-import { CurrencyAmount, JSBI, Price, Rounding, WBNB } from '@/lib/sdk'
+import {
+  encodeSqrtRatioX96,
+  nearestUsableTick,
+  Pool,
+  Position,
+  priceToClosestTick,
+  TICK_SPACING,
+  TickMath,
+  tickToPrice,
+} from '@/lib/fusion-sdk'
+import { CurrencyAmount, JSBI, NATIVE_WRAPPED, Price, Rounding } from '@/lib/sdk'
 import { toWei } from '@/lib/utils'
 
 import {
@@ -194,7 +194,7 @@ export const useV3DerivedMintInfo = (
   )
 
   const ethBalance = useCurrencyBalance(bnb)
-  const wethBalance = useCurrencyBalance(WBNB[chainId])
+  const wethBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const maxSpendETH = maxAmountSpend(ethBalance)
   // balances
   const balances = useCurrencyBalances([currencies[Field.CURRENCY_A], currencies[Field.CURRENCY_B]])
@@ -204,7 +204,7 @@ export const useV3DerivedMintInfo = (
       [FusionRangeType.GAMMA_RANGE, FusionRangeType.DEFIEDGE_RANGE].includes(liquidityRangeType) &&
       currencyA &&
       chainId &&
-      currencyA.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase()
+      currencyA.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
         ? CurrencyAmount.fromRawAmount(
             currencyA,
             JSBI.ADD(
@@ -217,7 +217,7 @@ export const useV3DerivedMintInfo = (
       [FusionRangeType.GAMMA_RANGE, FusionRangeType.DEFIEDGE_RANGE].includes(liquidityRangeType) &&
       currencyB &&
       chainId &&
-      currencyB.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase()
+      currencyB.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
         ? CurrencyAmount.fromRawAmount(
             currencyB,
             JSBI.ADD(

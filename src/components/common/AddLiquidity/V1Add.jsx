@@ -15,7 +15,7 @@ import { usePairs } from '@/context/pairsContext'
 import { useV1Add, useV1AddAndStake } from '@/hooks/useV1Liquidity'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
-import { WBNB } from '@/lib/sdk'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { useSettings } from '@/stateV1/settings/hooks'
@@ -52,12 +52,12 @@ export default function V1Add({
   )
 
   const isFromBNB = useMemo(
-    () => ['ETH', WBNB[chainId].address.toLowerCase()].includes(firstAsset?.address),
+    () => ['ETH', NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(firstAsset?.address),
     [chainId, firstAsset],
   )
 
   const isToBNB = useMemo(
-    () => ['ETH', WBNB[chainId].address.toLowerCase()].includes(secondAsset?.address),
+    () => ['ETH', NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(secondAsset?.address),
     [chainId, secondAsset],
   )
 

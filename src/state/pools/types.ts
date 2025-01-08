@@ -1,5 +1,8 @@
-export interface Token {
-  address: string
+import { Address } from 'viem'
+
+import { Asset } from '@/state/assets'
+
+export interface Token extends Asset {
   reserve: number
 }
 
@@ -21,9 +24,9 @@ export interface Gauge {
   projectedApr: number
   voteApr: number
   totalSupply: number
-  address: string
-  fee: string
-  bribe: string
+  address: Address
+  fee: Address
+  bribe: Address
   weight: number
   bribes: Bribes | null
   isAlive: boolean

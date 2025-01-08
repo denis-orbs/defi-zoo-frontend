@@ -3,6 +3,8 @@ import { Address } from 'viem'
 import { linea, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
+import { PROTOCOL_BRIBE_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_TOKEN, WRAPPED_NATIVE } from './tokens'
+import { createChainAddressMap } from './utils'
 
 export enum ContractName {
   ProtocolToken = 'protocolToken',
@@ -12,6 +14,8 @@ export enum ContractName {
   Factory = 'factory',
   VENFT = 'veNFT',
   VEDistributer = 'veDistributor',
+  OptionsToken = 'optionsToken',
+  BribeVoteEscrowToken = 'bribeVoteEscrowToken',
   Voter = 'voter',
   Minter = 'minter',
   PairAPI = 'pairAPI',
@@ -29,20 +33,19 @@ export enum ContractName {
   GammaUniProxy = 'gammaUniProxy',
   VaultDepositGuard = 'vaultDepositGuard',
   VaultDeployer = 'vaultDeployer',
+  PoolDeployer = 'poolDeployer',
+  // Not a contract but important for each franchise
+  PoolInitCodeHash = 'poolInitCodeHash',
 }
 
 // oLYNX
 // bveLYNX
 
 const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
-  [ContractName.ProtocolToken]: {
-    [linea.id]: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
-    [zircuit.id]: '0x58024021Fe3eF613fA76e2f36A3Da97eb1454C36',
-  },
-  [ContractName.WrappedNative]: {
-    [linea.id]: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
-    [zircuit.id]: '0x4200000000000000000000000000000000000006',
-  },
+  [ContractName.ProtocolToken]: createChainAddressMap(PROTOCOL_TOKEN),
+  [ContractName.OptionsToken]: createChainAddressMap(PROTOCOL_OPTIONS_TOKEN),
+  [ContractName.BribeVoteEscrowToken]: createChainAddressMap(PROTOCOL_BRIBE_TOKEN),
+  [ContractName.WrappedNative]: createChainAddressMap(WRAPPED_NATIVE),
   [ContractName.Multicall]: {
     [linea.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
     [zircuit.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
@@ -133,6 +136,14 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.VaultDeployer]: {
     [linea.id]: '0x75178e0a2829B73E3AE4C21eE64F4B684085392a',
     [zircuit.id]: '0x8fC4aFAA9B4C3cbE97F08e040e945411EFb18993',
+  },
+  [ContractName.PoolDeployer]: {
+    [linea.id]: '0x9A89490F1056A7BC607EC53F93b921fE666A2C48',
+    [zircuit.id]: '0xaCe08222DDC8e57a8c86c6229901405d4EEE6673',
+  },
+  [ContractName.PoolInitCodeHash]: {
+    [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
+    [zircuit.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
   },
 }
 

@@ -1,3 +1,4 @@
+import { Address } from 'viem'
 import { linea } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
@@ -22,6 +23,15 @@ export const getActiveChainId = (): SupportedChainIds => {
   // Parse out the chain ID from theme-{chainId}
   const chainId = themeClass ? Number(themeClass.replace('theme-', '')) : defaultProject
   return chainId as SupportedChainIds
+}
+
+export function createChainAddressMap<T extends { address: Address }>(
+  tokenMap: Record<string | number, T>,
+): Record<SupportedChainIds, Address> {
+  return Object.fromEntries(Object.entries(tokenMap).map(([chainId, token]) => [chainId, token.address])) as Record<
+    SupportedChainIds,
+    Address
+  >
 }
 
 export const getActiveProject = () => projectContent[getActiveChainId()]

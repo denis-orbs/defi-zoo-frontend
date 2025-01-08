@@ -8,7 +8,6 @@ import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
 import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
-import { useSinglePairReward } from '@/state/rewards'
 import SwapBest from './SwapBest'
 
 export default function SwapPage() {
@@ -22,15 +21,6 @@ export default function SwapPage() {
   const { push } = useRouter()
   const assets = useAssets()
   const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
-  const { data: rewards } = useSinglePairReward({
-    chainId,
-    fusions: [],
-    baseAssets: assets,
-    veToken: '2',
-  })
-
-  console.log('EREWADS')
-  console.log(rewards)
 
   // TODO: Instead of using ETH hardocded please use the dynamic native currency
   useEffect(() => {
@@ -91,6 +81,18 @@ export default function SwapPage() {
     }
     return false
   }, [fromAsset, toAsset])
+
+  console.log('swap', {
+    fromAsset,
+    toAsset,
+    setFromAddress,
+    setToAddress,
+    isWrap,
+    isUnwrap,
+    onWrap,
+    onUnwrap,
+    wrapPending,
+  })
 
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>

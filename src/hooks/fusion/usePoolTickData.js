@@ -1,11 +1,11 @@
 import { gql } from 'graphql-request'
 import { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { Pool, TICK_SPACING, tickToPrice } from 'thena-fusion-sdk'
 import { useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import computeSurroundingTicks from '@/lib/fusion/computeSurroundingTicks'
+import { Pool, TICK_SPACING, tickToPrice } from '@/lib/fusion-sdk'
 import { fusionClient } from '@/lib/graphql'
 import { JSBI } from '@/lib/sdk'
 

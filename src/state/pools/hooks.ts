@@ -1,12 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { useAssets } from '@/state/assets'
+
 import { fetchPools } from './queries'
 import { Pool } from './types'
 
 export function usePools({ chainId }: { chainId: number }) {
+  const { data: assets } = useAssets({ chainId })
   return useQuery<Pool[], Error>({
     queryKey: ['pools', chainId],
-    queryFn: () => fetchPools({ chainId }),
+    queryFn: () => fetchPools({ chainId, assets }),
+    enabled: !!assets,
+    placeholderData: [],
     // staleTime: 30000,
     // refetchInterval: 60000,
   })

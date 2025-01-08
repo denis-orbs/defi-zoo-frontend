@@ -50,6 +50,5 @@ export async function fetchUserAssets({ assets, account }: { assets: Asset[]; ac
     ...assets[index],
     balance: result.result?.toString(),
   }))
-  console.log('RESPONSE', response)
   return results
 }

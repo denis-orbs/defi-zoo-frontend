@@ -1,5 +1,4 @@
-import { encodeSqrtRatioX96, nearestUsableTick, priceToClosestTick, TICK_SPACING, TickMath } from 'thena-fusion-sdk'
-
+import { encodeSqrtRatioX96, nearestUsableTick, priceToClosestTick, TICK_SPACING, TickMath } from '@/lib/fusion-sdk'
 import { JSBI, Price } from '@/lib/sdk'
 
 export function tryParsePrice(baseToken, quoteToken, value) {

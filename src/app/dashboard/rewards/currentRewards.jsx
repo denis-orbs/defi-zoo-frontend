@@ -14,6 +14,7 @@ import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
 import { useClaimBribes, useClaimRebase } from '@/hooks/useVeThe'
 import { formatAmount } from '@/lib/utils'
+import { useClaimBribesAndFees } from '@/state/rewards'
 import { InfoIcon } from '@/svgs'
 
 import { NoRewards } from './NoRewards'
@@ -45,16 +46,21 @@ const sortOptions = [
   },
 ]
 
-export default function CurrentRewards({ rewards, currentMutate }) {
+export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
   const prices = usePrices()
-  const { onClaimBribes, pending: bribePending } = useClaimBribes()
+  const { pending: bribePending } = useClaimBribes()
   const { onClaimRebase, pending: rebasePending } = useClaimRebase()
   const { updateVeTHEs } = useVeTHEsContext()
   const t = useTranslations()
   const { currentProject } = useProject()
+  const { mutateAsync: claimBribesAndFees } = useClaimBribesAndFees()
 
+  // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
+  // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
+
+  console.log(rewards)
   const finalVeTHEs = useMemo(
     () =>
       rewards.map(pool => {
@@ -125,7 +131,7 @@ export default function CurrentRewards({ rewards, currentMutate }) {
           action: (
             <EmphasisButton
               className='w-full lg:w-fit'
-              onClick={() => onClaimBribes(pool, () => currentMutate())}
+              onClick={() => claimBribesAndFees({ pool, veNft })}
               disabled={bribePending}
             >
               {t('Claim')}

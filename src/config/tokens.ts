@@ -3,6 +3,8 @@ import { linea, zircuit } from 'viem/chains'
 import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
 
+// TODO: Remove redundant chainIds, but needs code refactor from previous strategies
+// TODO: Remove thena logoURI
 export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
   [linea.id]: {
     name: 'Ethereum',
@@ -40,3 +42,164 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     address: '0x4200000000000000000000000000000000000006',
   },
 }
+
+// PROTOCOL TOKENS
+// Three protocol tokens. veNFT is defined in contracts.ts
+export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
+  [linea.id]: {
+    name: 'Linex',
+    symbol: 'LYNX',
+    chainId: linea.id,
+    decimals: 18,
+    logoURI: 'https://app.lynex.fi/logo.png',
+    address: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
+  },
+  [zircuit.id]: {
+    name: 'Ocelex',
+    symbol: 'OCX',
+    chainId: zircuit.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
+}
+
+export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
+  [linea.id]: {
+    name: 'Bribe Vote Escrow Lynex',
+    symbol: 'bveLYNX',
+    chainId: linea.id,
+    decimals: 18,
+    logoURI: 'https://alpha.lynex.fi/images/tokens/bveLYNX.png',
+    address: '0xe8a4c9b6a2b79fd844c9e3adbc8dc841eece557b',
+  },
+  [zircuit.id]: {
+    name: 'Bribe Vote Escrow Ocelex',
+    symbol: 'bveOCX',
+    chainId: zircuit.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/bveOCX.png',
+    address: '0x2af315fccbd9dca3a76b704a159a4a80124532df',
+  },
+}
+
+export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
+  [linea.id]: {
+    name: 'Options Lynex',
+    symbol: 'oLYNX',
+    chainId: linea.id,
+    decimals: 18,
+    logoURI: 'https://app.lynex.fi/images/tokens/oLYNX.png',
+    address: '0x63349ba5e1f71252ecd56e8f950d1a518b400b60',
+  },
+  [zircuit.id]: {
+    name: 'Option Ocelex',
+    symbol: 'oOCX',
+    chainId: zircuit.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/oOCX.png',
+    address: '0x5b77baa28e134444ca5cbb67e4e5691087ed28fa',
+  },
+}
+
+// TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes
+// These will not be typesafed so they will be optional. The routing file pulls these tokens to create routing paths
+// Stables
+export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset>>> = {
+  [linea.id]: {
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x176211869cA2b568f2A7D4EE941E073a821EE1ff',
+      chainId: linea.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0xA219439258ca9da29E9Cc4cE5596924745e12B93',
+      chainId: linea.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+    BUSD: {
+      name: 'BUSD',
+      symbol: 'BUSD',
+      address: '0x7d43AABC515C356145049227CeE54B608342c0ad',
+      chainId: linea.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/BUSD.png',
+    },
+  },
+  [zircuit.id]: {
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x3b952c8C9C44e8Fe201e2b26F6B2200203214cfF',
+      chainId: zircuit.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0x46dDa6a5a559d861c06EC9a95Fb395f5C3Db0742',
+      chainId: zircuit.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+    USDe: {
+      name: 'USDe',
+      symbol: 'USDe',
+      address: '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34',
+      chainId: zircuit.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/USDe.png',
+    },
+  },
+}
+
+// Bluechips
+export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>> = {
+  [linea.id]: {
+    wstETH: {
+      name: 'Wrapped Staked ETH',
+      symbol: 'wstETH',
+      address: '0xB5beDd42000b71FddE22D3eE8a79Bd49A568fC8F',
+      chainId: linea.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/wstETH.png',
+    },
+    ankrETH: {
+      name: 'Ankr ETH',
+      symbol: 'ankrETH',
+      address: '0x11d8680c7f8f82f623e840130eb06c33d9f90c89',
+      chainId: linea.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/ankrETH.png',
+    },
+  },
+  [zircuit.id]: {
+    wstETH: {
+      name: 'Wrapped Staked ETH',
+      symbol: 'wstETH',
+      address: '0xf0e673Bc224A8Ca3ff67a61605814666b1234833',
+      chainId: zircuit.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/wstETH.png',
+    },
+    ZRC: {
+      name: 'ZRC',
+      symbol: 'ZRC',
+      address: '0xfd418e42783382e86ae91e445406600ba144d162',
+      chainId: zircuit.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/ZRC.png',
+    },
+  },
+}
+// End routing tokens
+
+// Custom tokens. These can be used one off for chains import directly into the routing file
+export const CUSTOM_TOKENS: Partial<Record<SupportedChainIds, Record<string, Asset>>> = {}

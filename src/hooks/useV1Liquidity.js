@@ -10,7 +10,7 @@ import { TAX_ASSETS, TXN_STATUS } from '@/constant'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getGaugeContract, getPairContract, getRouterContract } from '@/lib/contracts'
-import { WBNB } from '@/lib/sdk'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { fromWei, toWei } from '@/lib/utils'
 import { useTxn } from '@/stateV1/transactions/hooks'
 
@@ -400,13 +400,13 @@ export const useV1Remove = () => {
         deadlineVal,
       ]
 
-      if (pair.token0.address.toLowerCase() === WBNB[chainId].address.toLowerCase()) {
+      if (pair.token0.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
         func = TAX_ASSETS[chainId].includes(pair.token1.address.toLowerCase())
           ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
           : 'removeLiquidityETH'
         params = [pair.token1.address, pair.stable, sendAmount, sendAmount1Min, sendAmount0Min, account, deadlineVal]
       }
-      if (pair.token1.address.toLowerCase() === WBNB[chainId].address.toLowerCase()) {
+      if (pair.token1.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
         func = TAX_ASSETS[chainId].includes(pair.token0.address.toLowerCase())
           ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
           : 'removeLiquidityETH'

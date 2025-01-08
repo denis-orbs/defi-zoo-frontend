@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { Route } from 'thena-fusion-sdk'
 import { useChainId } from 'wagmi'
+
+import { Route } from '@/lib/fusion-sdk'
 
 import { useFusionSwapPools } from './useFusionSwapPools'
 
@@ -62,6 +63,8 @@ const computeAllRoutes = (
  */
 export const useAllV3Routes = (currencyIn, currencyOut) => {
   const { pools, loading: poolsLoading } = useFusionSwapPools(currencyIn, currencyOut)
+  console.log('poolsSwap', pools)
+  console.log('poolsLoadingSwap', poolsLoading)
   const chainId = useChainId()
 
   const singleHopOnly = false

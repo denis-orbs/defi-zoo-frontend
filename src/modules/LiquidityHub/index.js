@@ -24,11 +24,11 @@ import { useTxn } from '@/stateV1/transactions/hooks'
 // TODO MAKE THIS DYNAMIC
 const permit2Address = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
 const WBNB_ADDRESS = CONTRACTS.wrappedNative[linea.id]
-const NATIVE_TOKEN_SYMBOL = linea.nativeCurrency.symbol
+const NATIVE_TOKEN_SYMBOL = linea.nativeCurrency.symbol.toLowerCase()
 const CHAIN_ID = linea.id
 const PARTNER = 'Lynex'
 const API_ENDPOINT = 'https://hub.orbs.network'
-const TOKEN_LIST = 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-mainnet-lists/tokens/main.json'
+const TOKEN_LIST = 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/main.json'
 const zero = BN(0)
 const QUOTE_REFETCH_INTERVAL = 10_000
 
@@ -70,6 +70,7 @@ const dexAmountOutWithSlippage = (outAmount, slippage) => {
 
 const nativeTokenAddresses = [
   zeroAddress,
+  '0x0',
   '0x0000000000000000000000000000000000001010',
   '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
   '0x000000000000000000000000000000000000dEaD',

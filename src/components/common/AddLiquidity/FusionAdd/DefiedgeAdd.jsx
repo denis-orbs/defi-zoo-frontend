@@ -19,7 +19,7 @@ import { readCall, simulateCall } from '@/lib/contractActions'
 import { getDefiedgeStrategyContract } from '@/lib/contracts'
 import { maxAmountSpend, tryParseAmount } from '@/lib/fusion'
 import { warnToast } from '@/lib/notify'
-import { JSBI, WBNB } from '@/lib/sdk'
+import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, fromWei, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { Field } from '@/stateV1/fusion/actions'
@@ -73,7 +73,7 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
       refreshInterval: 0,
     },
   )
-  const wbnbBalance = useCurrencyBalance(WBNB[chainId])
+  const wbnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const { onDefiedgeAdd, pending } = useDefiedgeAdd()
   const { onDefiedgeAddAndStake, pendingStake } = useDefiedgeAddAndStake()
   const t = useTranslations()
@@ -132,13 +132,16 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
 
   const amountToWrap = useMemo(() => {
     if (!baseCurrency || !quoteCurrency || !amountA || !amountB) return
-    if (baseCurrency.isNative || baseCurrency.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase()) {
+    if (
+      baseCurrency.isNative ||
+      baseCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
+    ) {
       if (wbnbBalance && JSBI.greaterThan(amountA.numerator, wbnbBalance.numerator)) {
         return JSBI.subtract(amountA.numerator, wbnbBalance.numerator)
       }
     } else if (
       quoteCurrency.isNative ||
-      quoteCurrency.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase()
+      quoteCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
     ) {
       if (wbnbBalance && JSBI.greaterThan(amountB.numerator, wbnbBalance.numerator)) {
         return JSBI.subtract(amountB.numerator, wbnbBalance.numerator)

@@ -11,7 +11,7 @@ import { FusionRangeType } from '@/constant'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
-import { WBNB } from '@/lib/sdk'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 import { LockIcon } from '@/svgs'
 
@@ -28,7 +28,7 @@ export function TokenAmountCard({
   const bnb = useCurrency('ETH')
   const balance = useCurrencyBalance(currency)
   const bnbBalance = useCurrencyBalance(bnb)
-  const wBnbBalance = useCurrencyBalance(WBNB[chainId])
+  const wBnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const t = useTranslations()
@@ -39,7 +39,7 @@ export function TokenAmountCard({
         liquidityRangeType,
       ) &&
       chainId &&
-      currency?.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase(),
+      currency?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
     [liquidityRangeType, currency, chainId],
   )
 
@@ -125,7 +125,7 @@ export function TokenAmountCard({
                 ) : (
                   <CircleImage alt='' className='h-6 w-6' src={logoURI} />
                 )}
-                <span className='text-nowrap'>{isDouble ? 'BNB + WBNB' : currency.symbol}</span>
+                <span className='text-nowrap'>{isDouble ? 'ETH + WETH' : currency.symbol}</span>
               </div>
             </div>
             <div className='flex items-center justify-between gap-2'>

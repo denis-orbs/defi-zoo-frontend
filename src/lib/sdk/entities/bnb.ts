@@ -5,29 +5,28 @@
 
 import invariant from 'tiny-invariant'
 
+import { NATIVE_CURRENCY } from '@/config/tokens'
+
 import { Currency } from './currency'
 import { NativeCurrency } from './nativeCurrency'
+import { NATIVE_WRAPPED } from './nativeWrapped'
 import { Token } from './token'
-import { WBNB } from './wbnb'
 
-/**
- * Bnb is the main usage of a 'native' currency, i.e. for Ethereum mainnet and all testnets
- */
-export class BNB extends NativeCurrency {
-  private static _etherCache: { [chainId: number]: BNB } = {}
+export class NATIVE extends NativeCurrency {
+  private static _etherCache: { [chainId: number]: NATIVE } = {}
 
   protected constructor(chainId: number) {
-    super(chainId, 18, 'ETH', 'Ethereum')
+    super(chainId, 18, NATIVE_CURRENCY[chainId].symbol, NATIVE_CURRENCY[chainId].name)
   }
 
   public get wrapped(): Token {
-    const wbnb = WBNB[this.chainId]
-    invariant(!!wbnb, 'WRAPPED')
-    return wbnb
+    const wNative = NATIVE_WRAPPED[this.chainId]
+    invariant(!!wNative, 'WRAPPED')
+    return wNative
   }
 
-  public static onChain(chainId: number): BNB {
-    return this._etherCache[chainId] ?? (this._etherCache[chainId] = new BNB(chainId))
+  public static onChain(chainId: number): NATIVE {
+    return this._etherCache[chainId] ?? (this._etherCache[chainId] = new NATIVE(chainId))
   }
 
   public equals(other: Currency): boolean {

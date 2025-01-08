@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 
 import { useAssets } from '@/context/assetsContext'
-import { WBNB } from '@/lib/sdk'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 
 import AssetDropdown from '../dropdown/AssetDropdown'
@@ -20,7 +20,10 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
 
   const max = useMemo(() => (!maxBalance ? asset?.balance : maxBalance), [asset, maxBalance])
   const data = useMemo(
-    () => assets.filter(item => item.address === 'ETH' || item.address === WBNB[item.chainId].address.toLowerCase()),
+    () =>
+      assets.filter(
+        item => item.address === 'ETH' || item.address === NATIVE_WRAPPED[item.chainId].address.toLowerCase(),
+      ),
     [assets],
   )
   // const errorMsg = useMemo(() => {
@@ -92,7 +95,7 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
               ) : (
                 <CircleImage alt='thena' className='h-6 w-6' src={asset.logoURI} />
               )}
-              <span className='text-nowrap'>{maxBalance ? 'BNB + WBNB' : asset.symbol}</span>
+              <span className='text-nowrap'>{maxBalance ? 'ETH + WETH' : asset.symbol}</span>
             </div>
           ) : (
             <Skeleton className='h-6 w-10' />

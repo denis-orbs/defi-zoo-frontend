@@ -17,6 +17,7 @@ interface ProjectSocials {
 
 export interface ProjectConfig {
   title: string
+  dexscreener: string
   token: TokenConfig
   veToken: TokenConfig
   oToken: TokenConfig
@@ -39,6 +40,7 @@ export interface ProjectConfig {
 export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
   [linea.id]: {
     title: 'Lynex',
+    dexscreener: 'linea',
     token: {
       name: 'LYNX',
       address: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
@@ -77,6 +79,7 @@ export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
   },
   [zircuit.id]: {
     title: 'Ocelex',
+    dexscreener: 'zircuit',
     token: {
       name: 'OCX',
       address: '0x0000000000000000000000000000000000000005',

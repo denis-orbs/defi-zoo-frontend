@@ -10,6 +10,7 @@ export default function useUserVeNFTs({ chainId, account }: { chainId: number; a
     queryKey: ['veNFTs', chainId, account],
     queryFn: () => fetchVeNFTsFromAddress({ chainId, account }),
     enabled: !!chainId && !!account,
+    placeholderData: [],
   })
 }
 

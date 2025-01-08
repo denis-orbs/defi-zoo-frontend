@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
+// import { useChainId } from 'wagmi'
 import { NeutralBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
@@ -70,6 +71,7 @@ const sortOptions: SortOption[] = [
 
 export default function PoolsPage() {
   const [searchText, setSearchText] = useState('')
+  // const chainId = useChainId()
   const [isInactive, setIsInactive] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [sort, setSort] = useState(sortOptions[2])
@@ -78,6 +80,8 @@ export default function PoolsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
   const { pairs } = usePairs()
+  // const { pools } = usePools({ chainId })
+  console.log('pairs', pairs)
   const vaults = useVaults()
   const t = useTranslations()
   const assets = useAssets()

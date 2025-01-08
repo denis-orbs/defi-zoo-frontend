@@ -1,4 +1,4 @@
-import bribeAbi from './bribe.json'
+import bribeAbi from './bribe'
 import dibsAbi from './dibs.json'
 import dibsLotteryAbi from './dibsLottery.json'
 import dibsRewarderAbi from './dibsRewarder.json'
@@ -26,7 +26,7 @@ import ThenianAbi from './thenian.json'
 import veDistAbi from './veDist.json'
 import veNFTAPIAbi from './veNFTAPI'
 import veTHEAbi from './veTHE.json'
-import voterAbi from './voter.json'
+import voterAbi from './voter'
 import wbnbAbi from './wbnb.json'
 
 export {

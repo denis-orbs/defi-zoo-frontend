@@ -1,12 +1,12 @@
 import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import useSWR from 'swr'
-import { encodeRouteToPath, Trade } from 'thena-fusion-sdk'
 import { useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
 import { callMulti } from '@/lib/contractActions'
+import { encodeRouteToPath, Trade } from '@/lib/fusion-sdk'
 import { CurrencyAmount, TradeType } from '@/lib/sdk'
 
 import { useAllV3Routes } from './useAllV3Routes'
@@ -28,6 +28,7 @@ export const useBestV3TradeExactIn = (amountIn, currencyOut) => {
   const chainId = useChainId()
 
   const { routes, loading: routesLoading } = useAllV3Routes(amountIn?.currency, currencyOut)
+  console.log('routes', routes)
 
   const quoteExactInInputs = useMemo(
     () =>

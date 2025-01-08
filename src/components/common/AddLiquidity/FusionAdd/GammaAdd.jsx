@@ -19,7 +19,7 @@ import { useGammaAdd, useGammaAddAndStake } from '@/hooks/fusion/useGamma'
 import useWallet from '@/hooks/useWallet'
 import { callMulti } from '@/lib/contractActions'
 import { warnToast } from '@/lib/notify'
-import { JSBI, WBNB } from '@/lib/sdk'
+import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
@@ -76,7 +76,7 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
   const { errorMessage } = mintInfo
   const amountA = mintInfo.parsedAmounts[Field.CURRENCY_A]
   const amountB = mintInfo.parsedAmounts[Field.CURRENCY_B]
-  const wbnbBalance = useCurrencyBalance(WBNB[chainId])
+  const wbnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const { onGammaAdd, pending } = useGammaAdd()
   const { onGammaAddAndStake, pendingStake } = useGammaAddAndStake()
   const dispatch = useDispatch()
@@ -117,13 +117,16 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
 
   const amountToWrap = useMemo(() => {
     if (!baseCurrency || !quoteCurrency || !amountA || !amountB) return
-    if (baseCurrency.isNative || baseCurrency.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase()) {
+    if (
+      baseCurrency.isNative ||
+      baseCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
+    ) {
       if (wbnbBalance && JSBI.greaterThan(amountA.numerator, wbnbBalance.numerator)) {
         return JSBI.subtract(amountA.numerator, wbnbBalance.numerator)
       }
     } else if (
       quoteCurrency.isNative ||
-      quoteCurrency.wrapped.address.toLowerCase() === WBNB[chainId].address.toLowerCase()
+      quoteCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
     ) {
       if (wbnbBalance && JSBI.greaterThan(amountB.numerator, wbnbBalance.numerator)) {
         return JSBI.subtract(amountB.numerator, wbnbBalance.numerator)
