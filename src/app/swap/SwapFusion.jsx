@@ -1,7 +1,9 @@
 'use client'
 
+import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
 import Box from '@/components/box'
@@ -13,17 +15,13 @@ import TokenInput from '@/components/input/TokenInput'
 import Skeleton from '@/components/skeleton'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useAssets, useMutateAssets } from '@/context/assetsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
-import { useBestV3TradeExactIn, useBestV3TradeExactOut } from '@/hooks/fusion/useBestV3Trade'
-import { useSwapCallback } from '@/hooks/fusion/useSwapCallback'
 import useWallet from '@/hooks/useWallet'
 import { tryParseAmount } from '@/lib/fusion'
-import { computeRealizedLPFeePercent } from '@/lib/fusion/computeRealizedLPFeePercent'
-import { JSBI, Percent, TradeType } from '@/lib/sdk'
 import { formatAmount } from '@/lib/utils'
 import ChartDexscreener from '@/modules/ChartDexscreener'
 import TxnSettings from '@/modules/SettingsModal'
+import { useBestQuote, useSwap } from '@/state/quotes/hooks'
 import { Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
@@ -41,40 +39,32 @@ export default function SwapFusion({
   onUnwrap,
   wrapPending,
 }) {
-  const [independentField, setIndependentField] = useState(Field.CURRENCY_A)
-  const [isWarning, setIsWarning] = useState(false)
   const [typedValue, setTypedValue] = useState('')
+  const [isWarning, setIsWarning] = useState(false)
   const { slippage, deadline } = useSettings()
   const { account } = useWallet()
-  const inCurrency = useCurrency(fromAsset ? fromAsset.address : undefined)
-  const outCurrency = useCurrency(toAsset ? toAsset.address : undefined)
-  const assets = useAssets()
-  const mutateAssets = useMutateAssets()
+  const currencyIn = useCurrency(fromAsset ? fromAsset.address : undefined)
+  const currencyOut = useCurrency(toAsset ? toAsset.address : undefined)
+  const chainId = useChainId()
   const t = useTranslations()
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])
 
-  const isExactIn = independentField === Field.CURRENCY_A
-  const parsedAmount = tryParseAmount(typedValue, (isExactIn ? inCurrency : outCurrency) ?? undefined)
-  const bestV3TradeExactIn = useBestV3TradeExactIn(isExactIn ? parsedAmount : undefined, outCurrency ?? undefined)
-  const bestV3TradeExactOut = useBestV3TradeExactOut(inCurrency ?? undefined, !isExactIn ? parsedAmount : undefined)
-  const v3Trade = (isExactIn ? bestV3TradeExactIn : bestV3TradeExactOut) ?? undefined
-  const bestTrade = v3Trade.trade ?? undefined
+  const parsedAmount = tryParseAmount(typedValue, currencyIn ?? undefined)
 
-  const allowedSlippage = new Percent(JSBI.BigInt(slippage * 100), JSBI.BigInt(10000))
+  const {
+    data: bestQuote,
+    isLoading,
+    refetch,
+  } = useBestQuote({
+    assetIn: fromAsset,
+    assetOut: toAsset,
+    amountIn: parsedAmount,
+    fromAmount: typedValue,
+    slippage,
+  })
 
-  const { callback: swapCallback, pending: swapPending } = useSwapCallback(bestTrade, allowedSlippage, deadline)
-
-  const { realizedLPFee, priceImpact } = useMemo(() => {
-    if (!bestTrade) return { realizedLPFee: undefined, priceImpact: undefined }
-
-    const realizedLpFeePercent = computeRealizedLPFeePercent(bestTrade)
-    const realizedLPFeeVal = bestTrade.inputAmount.multiply(realizedLpFeePercent)
-    const priceImpactVal = bestTrade.priceImpact.subtract(realizedLpFeePercent)
-    return { priceImpact: priceImpactVal, realizedLPFee: realizedLPFeeVal }
-  }, [bestTrade])
-
-  const priceImpactInNumber = useMemo(() => (priceImpact ? Number(priceImpact.toSignificant()) : 0), [priceImpact])
+  const { mutateAsync: swap } = useSwap()
 
   const parsedAmounts = useMemo(
     () =>
@@ -84,21 +74,23 @@ export default function SwapFusion({
             [Field.CURRENCY_B]: parsedAmount,
           }
         : {
-            [Field.CURRENCY_A]: independentField === Field.CURRENCY_A ? parsedAmount : bestTrade?.inputAmount,
-            [Field.CURRENCY_B]: independentField === Field.CURRENCY_B ? parsedAmount : bestTrade?.outputAmount,
+            [Field.CURRENCY_A]: parsedAmount,
+            [Field.CURRENCY_B]: bestQuote?.outputAmount
+              ? tryParseAmount(bestQuote.outputAmount, currencyOut ?? undefined)
+              : undefined,
           },
-    [independentField, parsedAmount, showWrap, bestTrade],
+    [parsedAmount, showWrap, bestQuote?.outputAmount, currencyOut],
   )
 
-  const formattedAmounts = useMemo(() => {
-    const dependentField = isExactIn ? Field.CURRENCY_B : Field.CURRENCY_A
-    return {
-      [independentField]: typedValue,
-      [dependentField]: showWrap
-        ? (parsedAmounts[independentField]?.toExact() ?? '')
-        : (parsedAmounts[dependentField]?.toExact() ?? ''),
-    }
-  }, [isExactIn, showWrap, parsedAmounts, independentField, typedValue])
+  const formattedAmounts = useMemo(
+    () => ({
+      [Field.CURRENCY_A]: typedValue,
+      [Field.CURRENCY_B]: showWrap
+        ? (parsedAmounts[Field.CURRENCY_A]?.toExact() ?? '')
+        : (bestQuote?.outputAmount ?? ''),
+    }),
+    [showWrap, parsedAmounts, typedValue, bestQuote?.outputAmount],
+  )
 
   const btnMsg = useMemo(() => {
     if (!fromAsset || !toAsset) {
@@ -136,7 +128,7 @@ export default function SwapFusion({
       }
     }
 
-    if (!bestTrade) {
+    if (!bestQuote) {
       return {
         isError: true,
         label: 'Insufficient liquidity for this trade',
@@ -147,15 +139,9 @@ export default function SwapFusion({
       isError: false,
       label: 'Swap',
     }
-  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestTrade, isWrap, isUnwrap])
+  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isWrap, isUnwrap])
 
   const onInputFieldChange = val => {
-    setIndependentField(Field.CURRENCY_A)
-    setTypedValue(val)
-  }
-
-  const onOutputFieldChange = val => {
-    setIndependentField(Field.CURRENCY_B)
     setTypedValue(val)
   }
 
@@ -183,6 +169,29 @@ export default function SwapFusion({
     ],
     [fromAsset],
   )
+
+  const onSwapClick = () => {
+    if (parseFloat(bestQuote.priceImpact) > 5) {
+      setIsWarning(true)
+    } else if (isWrap) {
+      onWrap(parsedAmount?.toExact())
+    } else if (isUnwrap) {
+      onUnwrap(parsedAmount?.toExact())
+    } else {
+      if (!bestQuote) {
+        console.error('No valid trade found')
+        return
+      }
+      swap({
+        trade: bestQuote.trade,
+        source: bestQuote.quoteSource,
+        account,
+        chainId,
+        allowedSlippage: slippage,
+        deadline,
+      })
+    }
+  }
 
   return (
     <>
@@ -214,10 +223,9 @@ export default function SwapFusion({
               otherAsset={fromAsset}
               setOtherAsset={asset => setFromAddress(asset.address)}
               amount={formattedAmounts[Field.CURRENCY_B]}
-              setAmount={val => {
-                onOutputFieldChange(val)
-              }}
+              disabled
             />
+            {isLoading && <Skeleton className='h-[48px] w-full' />}
             <EmphasisIconButton
               className='absolute bottom-0 left-0 right-0 top-0 z-10 m-auto'
               Icon={SwitchVerticalIcon}
@@ -228,69 +236,39 @@ export default function SwapFusion({
             />
           </div>
         </div>
-        {bestTrade && !showWrap && (
+        {bestQuote && !showWrap && (
           <div className='flex flex-col gap-2 py-3'>
             <div className='flex items-center justify-between'>
               <TextHeading>{t('Rate')}</TextHeading>
               <Paragraph>
-                {`${
-                  Number(bestTrade.executionPrice.toSignificant()) === 0
-                    ? 0
-                    : bestTrade.executionPrice.invert().toSignificant(4)
-                } ${t('[symbolA] per [symbolB]', {
+                {`${bestQuote.invertedRate} ${t('[symbolA] per [symbolB]', {
                   symbolA: fromAsset.symbol,
                   symbolB: toAsset.symbol,
                 })}`}
               </Paragraph>
             </div>
             <div className='flex items-center justify-between'>
-              <TextHeading>
-                {bestTrade.tradeType === TradeType.EXACT_INPUT ? 'Minimum Received' : 'Maximum Sold'}
-              </TextHeading>
-              <Paragraph>
-                {bestTrade.tradeType === TradeType.EXACT_INPUT
-                  ? `${bestTrade.minimumAmountOut(allowedSlippage).toSignificant(6)} ${
-                      bestTrade.outputAmount.currency.symbol
-                    }`
-                  : `${bestTrade.maximumAmountIn(allowedSlippage).toSignificant(6)} ${
-                      bestTrade.inputAmount.currency.symbol
-                    }`}
-              </Paragraph>
+              <TextHeading>Minimum Received</TextHeading>
+              <Paragraph>{new BigNumber(bestQuote?.minimumAmountOut ?? 0).toFixed(6)}</Paragraph>
             </div>
-            <div className='flex items-center justify-between'>
-              <TextHeading>{t('Liquidity Provider Fee')}</TextHeading>
-              <Paragraph>
-                {realizedLPFee ? `${realizedLPFee.toSignificant(4)} ${realizedLPFee.currency.symbol}` : '-'}
-              </Paragraph>
-            </div>
-            <div className='flex items-center justify-between'>
-              <TextHeading>{t('Price Impact')}</TextHeading>
-              <Paragraph>{formatAmount(priceImpactInNumber)}%</Paragraph>
-            </div>
-            {priceImpactInNumber > 5 && (
-              <Alert>
-                <InfoIcon className='h-4 w-4 stroke-error-600' />
-                <p>{t('Price impact too high')}</p>
-              </Alert>
+            {bestQuote.priceImpact && (
+              <>
+                <div className='flex items-center justify-between'>
+                  <TextHeading>{t('Price Impact')}</TextHeading>
+                  <Paragraph>{bestQuote.priceImpact}%</Paragraph>
+                </div>
+                {parseFloat(bestQuote.priceImpact) > 5 && (
+                  <Alert>
+                    <InfoIcon className='h-4 w-4 stroke-error-600' />
+                    <p>{t('Price impact too high')}</p>
+                  </Alert>
+                )}
+              </>
             )}
           </div>
         )}
         {account ? (
-          <EmphasisButton
-            className='mt-3 w-full'
-            disabled={btnMsg.isError || wrapPending || swapPending}
-            onClick={() => {
-              if (priceImpactInNumber > 5) {
-                setIsWarning(true)
-              } else if (isWrap) {
-                onWrap(parsedAmount?.toExact())
-              } else if (isUnwrap) {
-                onUnwrap(parsedAmount?.toExact())
-              } else {
-                swapCallback(mutateAssets)
-              }
-            }}
-          >
+          <EmphasisButton className='mt-3 w-full' disabled={btnMsg.isError || wrapPending} onClick={onSwapClick}>
             {btnMsg.label}
           </EmphasisButton>
         ) : (
@@ -300,13 +278,13 @@ export default function SwapFusion({
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
         <ChartDexscreener asset0={toAsset} asset1={fromAsset} />
         <Box className='flex flex-col gap-4'>
-          <div className='flex justify-between'>
+          <div className='flex justify-between' onClick={() => refetch()}>
             <TextHeading className='text-xl'>Order Routing</TextHeading>
             <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
               Refresh Quote
             </TextButton>
           </div>
-          {bestV3TradeExactIn.isLoading ? (
+          {isLoading ? (
             <Skeleton className='h-[100px] w-full' />
           ) : (
             <div>
@@ -325,7 +303,8 @@ export default function SwapFusion({
                 </div>
               </div>
               <div className='px-2.5'>
-                {bestTrade && !showWrap && (
+                {/* <RouteVisualizer route={bestV3TradeExactIn.data} inputToken={fromAsset} outputToken={toAsset} /> */}
+                {/* {bestTrade && !showWrap && (
                   <div
                     // eslint-disable-next-line max-len
                     className='relative flex px-4 py-4 before:absolute before:left-0 before:top-0 before:h-[48px] before:w-full before:border-x before:border-b before:border-neutral-700 after:w-[60px]'
@@ -353,7 +332,7 @@ export default function SwapFusion({
                       </div>
                     </div>
                   </div>
-                )}
+                )} */}
               </div>
             </div>
           )}
@@ -362,8 +341,8 @@ export default function SwapFusion({
       <WarningModal
         popup={isWarning}
         setPopup={setIsWarning}
-        priceImpact={priceImpactInNumber}
-        handleSwap={swapCallback}
+        priceImpact={bestQuote.priceImpact}
+        handleSwap={onSwapClick}
       />
     </>
   )

@@ -203,3 +203,15 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
 
 // Custom tokens. These can be used one off for chains import directly into the routing file
 export const CUSTOM_TOKENS: Partial<Record<SupportedChainIds, Record<string, Asset>>> = {}
+
+// Tax assets for V1. Must config to be compatible
+// Not manditory
+export const TAX_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
+  [linea.id]: [
+    '0x74ccbe53f77b08632ce0cb91d3a545bf6b8e0979',
+    '0x8cf881799e3b5ab24271a9b66b6ca2b0e575b1ef',
+    '0x5ba62cbdab03ac70652293e5f5f8afc919cffd78',
+    '0x889400fB9BDE04BFdf353cC718fED3d6dDcF735F',
+  ],
+  [zircuit.id]: [],
+}

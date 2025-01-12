@@ -15,7 +15,7 @@ function SwapChart({ asset0, asset1 }: { asset0: Asset; asset1: Asset }) {
 
   const dexscreenerUrl =
     token0Address && token1Address
-      ? `https://dexscreener.com/${currentProject.dexscreener}/${token0Address}?embed=1&theme=dark`
+      ? `https://dexscreener.com/${currentProject.dexscreener}/${token0Address}?embed=1&theme=dark&trades=0&info=0`
       : null
 
   return (

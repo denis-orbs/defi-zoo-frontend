@@ -1,6 +1,6 @@
-export * from './bnb'
 export * from './currency'
 export * from './fractions'
+export * from './native'
 export * from './nativeCurrency'
 export * from './nativeWrapped'
 export * from './token'

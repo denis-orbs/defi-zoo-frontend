@@ -24,9 +24,9 @@ export enum ContractName {
   RewardsAPI = 'rewardsAPI',
   MerkleTreeKey = 'merkleTreeKey',
   AirdropClaim = 'airdropClaim',
-  OpenOcean = 'openOcean',
-  Odos = 'odos',
-  KyberSwap = 'kyberSwap',
+  OpenOceanRouter = 'openOceanRouter',
+  OdosRouter = 'odosRouter',
+  KyberRouter = 'kyberRouter',
   FusionRouter = 'fusionRouter',
   FusionQuoter = 'fusionQuoter',
   NonfungiblePositionManager = 'nonfungiblePositionManager',
@@ -35,7 +35,10 @@ export enum ContractName {
   VaultDeployer = 'vaultDeployer',
   PoolDeployer = 'poolDeployer',
   // Not a contract but important for each franchise
+  // Fusion
   PoolInitCodeHash = 'poolInitCodeHash',
+  // V1
+  PairInitCodeHash = 'pairInitCodeHash',
 }
 
 // oLYNX
@@ -100,16 +103,16 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x361936e61585DeaE3D7888D1CAec0EfA6F80588a',
   },
   // Need to add contracts for linea not zircuit
-  [ContractName.OpenOcean]: {
-    [linea.id]: '0x0',
+  [ContractName.OpenOceanRouter]: {
+    [linea.id]: '0x6352a56caadC4F1E25CD6c75970Fa768A3304e64',
     [zircuit.id]: '0x0',
   },
-  [ContractName.Odos]: {
-    [linea.id]: '0x0',
+  [ContractName.OdosRouter]: {
+    [linea.id]: '0x2d8879046f1559E53eb052E949e9544bCB72f414',
     [zircuit.id]: '0x0',
   },
-  [ContractName.KyberSwap]: {
-    [linea.id]: '0x0',
+  [ContractName.KyberRouter]: {
+    [linea.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [zircuit.id]: '0x0',
   },
   // END
@@ -144,6 +147,10 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PoolInitCodeHash]: {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
     [zircuit.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
+  },
+  [ContractName.PairInitCodeHash]: {
+    [linea.id]: '0xf40e8808230a29863f9f7f99beb90d28bca2c60094e78d93cca67f746dbfd142',
+    [zircuit.id]: '0xf206c05263bc9c6e871952d25765d40c8f80f8b8b8e0336e5ea33068092eedc8',
   },
 }
 

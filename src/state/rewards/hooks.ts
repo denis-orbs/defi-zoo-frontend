@@ -21,7 +21,7 @@ export const useGetVeNFTRewards = ({
 }) => {
   // Get gauges data internally
   const { data: gauges } = useGauges({ chainId })
-  const { data: assets } = useUserBalances({ chainId, account })
+  const { data: assets } = useUserBalances()
 
   return useQuery<PoolWithRewards[], Error>({
     queryKey: ['rewards', chainId, account, veNft?.id],

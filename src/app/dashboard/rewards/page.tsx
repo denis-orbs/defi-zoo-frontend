@@ -106,7 +106,7 @@ export default function RewardsPage() {
               setApprovedId={setVeNft}
             />
           </>
-          <CurrentRewards rewards={currentRewards} currentMutate={currentMutate} veNft={veNft} />
+          <CurrentRewards rewards={currentRewards} veNft={veNft} />
         </>
       )}
     </div>

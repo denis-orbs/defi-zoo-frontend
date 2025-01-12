@@ -63,8 +63,6 @@ const computeAllRoutes = (
  */
 export const useAllV3Routes = (currencyIn, currencyOut) => {
   const { pools, loading: poolsLoading } = useFusionSwapPools(currencyIn, currencyOut)
-  console.log('poolsSwap', pools)
-  console.log('poolsLoadingSwap', poolsLoading)
   const chainId = useChainId()
 
   const singleHopOnly = false

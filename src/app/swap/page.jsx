@@ -8,7 +8,7 @@ import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
 import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
-import SwapBest from './SwapBest'
+import SwapFusion from './SwapFusion'
 
 export default function SwapPage() {
   const [fromAsset, setFromAsset] = useState(null)
@@ -16,7 +16,7 @@ export default function SwapPage() {
   const [fromAddress, setFromAddress] = useState(null)
   const [toAddress, setToAddress] = useState(null)
   const searchParams = useSearchParams()
-  const [swapType, setSwapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
+  const [swapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
   const chainId = useChainId()
   const { push } = useRouter()
   const assets = useAssets()
@@ -97,7 +97,7 @@ export default function SwapPage() {
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
       {/* TODO: Add swap fusion & classic */}
-      <SwapBest
+      {/* <SwapBest
         fromAsset={fromAsset}
         toAsset={toAsset}
         setFromAddress={setFromAddress}
@@ -109,8 +109,8 @@ export default function SwapPage() {
         wrapPending={wrapPending}
         setSwapType={setSwapType}
         swapType={swapType}
-      />
-      {/* <SwapFusion
+      /> */}
+      <SwapFusion
         fromAsset={fromAsset}
         toAsset={toAsset}
         setFromAddress={setFromAddress}
@@ -120,7 +120,7 @@ export default function SwapPage() {
         onWrap={onWrap}
         onUnwrap={onUnwrap}
         wrapPending={wrapPending}
-      /> */}
+      />
     </div>
   )
 }

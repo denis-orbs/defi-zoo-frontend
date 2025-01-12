@@ -1,4 +1,4 @@
-import { getBalance, GetBalanceReturnType, readContracts } from '@wagmi/core'
+import { getBalance, GetBalanceReturnType, readContract, readContracts } from '@wagmi/core'
 import { Address, erc20Abi } from 'viem'
 
 import { serviceUrls } from '@/config'
@@ -51,4 +51,30 @@ export async function fetchUserAssets({ assets, account }: { assets: Asset[]; ac
     balance: result.result?.toString(),
   }))
   return results
+}
+
+export const checkTokenAllowance = async ({
+  tokenAddress,
+  owner,
+  spender,
+  amount,
+}: {
+  tokenAddress: Address
+  owner: Address
+  spender: Address
+  amount: string
+}): Promise<boolean> => {
+  try {
+    const allowance = await readContract(wagmiConfig, {
+      address: tokenAddress,
+      abi: erc20Abi,
+      functionName: 'allowance',
+      args: [owner, spender],
+    })
+
+    return allowance >= BigInt(amount)
+  } catch (error) {
+    console.error('Error checking token allowance:', error)
+    return false
+  }
 }
