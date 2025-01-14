@@ -1,8 +1,9 @@
+/* eslint-disable simple-import-sort/imports */
 import { useMemo } from 'react'
-import { CurrencyAmount, Price } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
+import { CurrencyAmount, Price } from '@/lib/sdk'
 import { USDT as USDT_V3_TOKEN } from '@/constant/fusion/routing'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import { useBestV3TradeExactOut } from './useBestV3Trade'
 
@@ -11,13 +12,13 @@ import { useBestV3TradeExactOut } from './useBestV3Trade'
  * @param currency currency to compute the USDT price of
  */
 export default function useUSDTPrice(currency, allLiquidity) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   const amountOut = useMemo(() => {
-    const STABLECOIN_AMOUNT_OUT_ALL = CurrencyAmount.fromRawAmount(USDT_V3_TOKEN[networkId], 1)
-    const STABLECOIN_AMOUNT_OUT_FILTERED = CurrencyAmount.fromRawAmount(USDT_V3_TOKEN[networkId], 1_000e1)
+    const STABLECOIN_AMOUNT_OUT_ALL = CurrencyAmount.fromRawAmount(USDT_V3_TOKEN[chainId], 1)
+    const STABLECOIN_AMOUNT_OUT_FILTERED = CurrencyAmount.fromRawAmount(USDT_V3_TOKEN[chainId], 1_000e1)
     return allLiquidity ? STABLECOIN_AMOUNT_OUT_ALL : STABLECOIN_AMOUNT_OUT_FILTERED
-  }, [networkId, allLiquidity])
+  }, [chainId, allLiquidity])
 
   const v3USDTTrade = useBestV3TradeExactOut(currency, amountOut)
 
@@ -49,6 +50,7 @@ export function useUSDTValue(currencyAmount, allLiquidity = false) {
     try {
       return price.quote(currencyAmount)
     } catch (error) {
+      console.error(error)
       return null
     }
   }, [currencyAmount, price])

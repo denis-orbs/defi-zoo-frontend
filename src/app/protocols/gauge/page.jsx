@@ -14,7 +14,7 @@ import { useGaugeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { cn } from '@/lib/utils'
 import PairModal from '@/modules/PairModal'
-import { usePools } from '@/state/pools/hooks'
+import { usePools } from '@/stateV1/pools/hooks'
 import { ArrowLeftIcon, ChevronDownIcon } from '@/svgs'
 
 export default function GaugePage() {

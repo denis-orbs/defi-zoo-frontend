@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import { algebraAbi } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
 import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { callMulti, readCall } from '@/lib/contractActions'
 import { getAlgebraNPMContract } from '@/lib/contracts'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const initialState = []
 
@@ -21,7 +21,7 @@ const fetchManualInfo = async (account, chainId) => {
   }
   const tokenIds = await callMulti(
     tokenRequests.map(id => ({
-      address: Contracts.nonfungiblePositionManager[chainId],
+      address: CONTRACTS.nonfungiblePositionManager[chainId],
       abi: algebraAbi,
       functionName: 'tokenOfOwnerByIndex',
       args: [account, id],
@@ -30,7 +30,7 @@ const fetchManualInfo = async (account, chainId) => {
   )
   const positions = await callMulti(
     tokenIds.map(id => ({
-      address: Contracts.nonfungiblePositionManager[chainId],
+      address: CONTRACTS.nonfungiblePositionManager[chainId],
       abi: algebraAbi,
       functionName: 'positions',
       args: [id],
@@ -50,12 +50,12 @@ const fetchManualInfo = async (account, chainId) => {
 const ManualsContext = createContext(initialState)
 
 function ManualsContextProvider({ children }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const assets = useAssets()
   const { account } = useWallet()
   const { data, mutate } = useSWR(
-    account && networkId ? ['manuals/info', networkId, account] : null,
-    () => fetchManualInfo(account, networkId),
+    account && chainId ? ['manuals/info', chainId, account] : null,
+    () => fetchManualInfo(account, chainId),
     {
       refreshInterval: 60000,
     },

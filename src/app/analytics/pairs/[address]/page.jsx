@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useChainId } from 'wagmi'
 
 import { NeutralBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -12,10 +13,9 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Spinner from '@/components/spinner'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { SCAN_URLS } from '@/constant'
+import { getBlockExplorerUrl } from '@/config'
 import { usePairs } from '@/context/pairsContext'
 import { formatAmount, goScan } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { ArrowLeftIcon, ExternalIcon } from '@/svgs'
 
 import PairChart from './PairChart'
@@ -24,7 +24,7 @@ import TransactionTable from './PairTransaction'
 export default function PairDetailPage({ params }) {
   const { address } = params
   const { push } = useRouter()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { pairs, isLoading } = usePairs()
   const t = useTranslations()
 
@@ -72,7 +72,7 @@ export default function PairDetailPage({ params }) {
                     className='lg:hidden'
                     Icon={ExternalIcon}
                     onClick={() => {
-                      goScan(networkId, pair.address)
+                      goScan(chainId, pair.address)
                     }}
                   />
                 </div>
@@ -83,7 +83,7 @@ export default function PairDetailPage({ params }) {
                 className='hidden lg:flex'
                 Icon={ExternalIcon}
                 onClick={() => {
-                  window.open(`${SCAN_URLS[networkId]}/address/${pair.address}`, '_blank')
+                  window.open(`${getBlockExplorerUrl[chainId]}/address/${pair.address}`, '_blank')
                 }}
               />
               <SecondaryButton

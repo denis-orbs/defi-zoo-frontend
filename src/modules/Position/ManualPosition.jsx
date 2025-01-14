@@ -2,8 +2,6 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useContext, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { nearestUsableTick, Position, TICK_SPACING, TickMath } from 'thena-fusion-sdk'
-import { CurrencyAmount } from 'thena-sdk-core'
 import { maxUint128 } from 'viem'
 
 import { GreenBadge, PrimaryBadge, YellowBadge } from '@/components/badges/Badge'
@@ -22,8 +20,10 @@ import { simulateCall } from '@/lib/contractActions'
 import { getAlgebraNPMContract } from '@/lib/contracts'
 import { unwrappedToken } from '@/lib/fusion'
 import { formatTickPrice } from '@/lib/fusion/formatTickPrice'
+import { nearestUsableTick, Position, TICK_SPACING, TickMath } from '@/lib/fusion-sdk'
+import { CurrencyAmount } from '@/lib/sdk'
 import { formatAmount, fromWei, unwrappedSymbol } from '@/lib/utils'
-import { Bound } from '@/state/fusion/actions'
+import { Bound } from '@/stateV1/fusion/actions'
 import { InfoIcon } from '@/svgs'
 
 import AddManualModal from './AddManualModal'
@@ -64,8 +64,8 @@ export default function ManualPosition({ pool }) {
   )
   const t = useTranslations()
   const { pending, onAlgebraBurn } = useAlgebraBurn()
-  const currency0 = useCurrency(asset0.address)
-  const currency1 = useCurrency(asset1.address)
+  const currency0 = useCurrency(asset0?.address)
+  const currency1 = useCurrency(asset1?.address)
   const [fusionState, fusion] = useFusion(currency0, currency1)
   const tickAtLimit = useMemo(
     () => ({

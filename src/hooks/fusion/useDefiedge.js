@@ -2,20 +2,20 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { TXN_STATUS } from '@/constant'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getDefiedgeStrategyContract, getERC20Contract, getGaugeContract, getWBNBContract } from '@/lib/contracts'
 import { fromWei, toWei } from '@/lib/utils'
-import { useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
-import { useTxn } from '@/state/transactions/hooks'
+import { useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useDefiedgeAdd = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn } = useTxn()
   const t = useTranslations()
 
@@ -34,11 +34,11 @@ export const useDefiedgeAdd = () => {
       const approve1uuid = uuidv4()
       const approve2uuid = uuidv4()
       const supplyuuid = uuidv4()
-      const firstContract = getERC20Contract(baseCurrencyAddress, networkId)
-      const secondContract = getERC20Contract(quoteCurrencyAddress, networkId)
-      const baseAllowance = await readCall(firstContract, 'allowance', [account, strategyAddress], networkId)
+      const firstContract = getERC20Contract(baseCurrencyAddress, chainId)
+      const secondContract = getERC20Contract(quoteCurrencyAddress, chainId)
+      const baseAllowance = await readCall(firstContract, 'allowance', [account, strategyAddress], chainId)
       const isFirstApproved = fromWei(baseAllowance, baseCurrency.decimals).gte(amountA.toExact())
-      const quoteAllowance = await readCall(secondContract, 'allowance', [account, strategyAddress], networkId)
+      const quoteAllowance = await readCall(secondContract, 'allowance', [account, strategyAddress], chainId)
       const isSecondApproved = fromWei(quoteAllowance, quoteCurrency.decimals).gte(amountB.toExact())
       startTxn({
         key,
@@ -74,7 +74,7 @@ export const useDefiedgeAdd = () => {
       })
       setPending(true)
       if (amountToWrap) {
-        const wbnbContract = getWBNBContract(networkId)
+        const wbnbContract = getWBNBContract(chainId)
         if (!(await writeTxn(key, wrapuuid, wbnbContract, 'deposit', [], amountToWrap.toString(10)))) {
           setPending(false)
           return
@@ -101,7 +101,7 @@ export const useDefiedgeAdd = () => {
         baseCurrencyAddress === strategy.token0.address.toLowerCase() ? amountB : amountA
       ).numerator.toString()
 
-      const defiedgeStrategyContract = getDefiedgeStrategyContract(strategyAddress, networkId)
+      const defiedgeStrategyContract = getDefiedgeStrategyContract(strategyAddress, chainId)
       if (
         !(await writeTxn(key, supplyuuid, defiedgeStrategyContract, 'mint', [firstParam, secondParam, '0', '0', '0']))
       ) {
@@ -116,7 +116,7 @@ export const useDefiedgeAdd = () => {
       })
       setPending(false)
     },
-    [account, startTxn, writeTxn, endTxn, networkId, onFieldAInput, onFieldBInput, t],
+    [account, startTxn, writeTxn, endTxn, chainId, onFieldAInput, onFieldBInput, t],
   )
 
   return { onDefiedgeAdd, pending }
@@ -125,7 +125,7 @@ export const useDefiedgeAdd = () => {
 export const useDefiedgeAddAndStake = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn, updateTxn } = useTxn()
   const t = useTranslations()
 
@@ -146,11 +146,11 @@ export const useDefiedgeAddAndStake = () => {
       const approve3uuid = uuidv4()
       const supplyuuid = uuidv4()
       const stakeuuid = uuidv4()
-      const firstContract = getERC20Contract(baseCurrencyAddress, networkId)
-      const secondContract = getERC20Contract(quoteCurrencyAddress, networkId)
-      const baseAllowance = await readCall(firstContract, 'allowance', [account, strategyAddress], networkId)
+      const firstContract = getERC20Contract(baseCurrencyAddress, chainId)
+      const secondContract = getERC20Contract(quoteCurrencyAddress, chainId)
+      const baseAllowance = await readCall(firstContract, 'allowance', [account, strategyAddress], chainId)
       const isFirstApproved = fromWei(baseAllowance, baseCurrency.decimals).gte(amountA.toExact())
-      const quoteAllowance = await readCall(secondContract, 'allowance', [account, strategyAddress], networkId)
+      const quoteAllowance = await readCall(secondContract, 'allowance', [account, strategyAddress], chainId)
       const isSecondApproved = fromWei(quoteAllowance, quoteCurrency.decimals).gte(amountB.toExact())
       startTxn({
         key,
@@ -196,7 +196,7 @@ export const useDefiedgeAddAndStake = () => {
       })
       setPending(true)
       if (amountToWrap) {
-        const wbnbContract = getWBNBContract(networkId)
+        const wbnbContract = getWBNBContract(chainId)
         if (!(await writeTxn(key, wrapuuid, wbnbContract, 'deposit', [], amountToWrap.toString(10)))) {
           setPending(false)
           return
@@ -223,7 +223,7 @@ export const useDefiedgeAddAndStake = () => {
         baseCurrencyAddress === strategy.token0.address.toLowerCase() ? amountB : amountA
       ).numerator.toString()
 
-      const defiedgeStrategyContract = getDefiedgeStrategyContract(strategyAddress, networkId)
+      const defiedgeStrategyContract = getDefiedgeStrategyContract(strategyAddress, chainId)
       if (
         !(await writeTxn(key, supplyuuid, defiedgeStrategyContract, 'mint', [firstParam, secondParam, '0', '0', '0']))
       ) {
@@ -231,9 +231,9 @@ export const useDefiedgeAddAndStake = () => {
         return
       }
 
-      const lpContract = getERC20Contract(strategyAddress, networkId)
-      const allowance = await readCall(lpContract, 'allowance', [account, strategy.gauge.address], networkId)
-      const lpBalance = await readCall(lpContract, 'balanceOf', [account], networkId)
+      const lpContract = getERC20Contract(strategyAddress, chainId)
+      const allowance = await readCall(lpContract, 'allowance', [account, strategy.gauge.address], chainId)
+      const lpBalance = await readCall(lpContract, 'balanceOf', [account], chainId)
       const isLpApproved = fromWei(allowance).gte(lpBalance)
 
       if (!isLpApproved) {
@@ -249,7 +249,7 @@ export const useDefiedgeAddAndStake = () => {
         })
       }
 
-      const gaugeContract = getGaugeContract(strategy.gauge.address, networkId)
+      const gaugeContract = getGaugeContract(strategy.gauge.address, chainId)
       if (!(await writeTxn(key, stakeuuid, gaugeContract, 'deposit', [lpBalance]))) {
         setPending(false)
         return
@@ -263,7 +263,7 @@ export const useDefiedgeAddAndStake = () => {
       })
       setPending(false)
     },
-    [account, startTxn, writeTxn, updateTxn, endTxn, networkId, onFieldAInput, onFieldBInput, t],
+    [account, startTxn, writeTxn, updateTxn, endTxn, chainId, onFieldAInput, onFieldBInput, t],
   )
 
   return { onDefiedgeAddAndStake, pending }
@@ -271,7 +271,7 @@ export const useDefiedgeAddAndStake = () => {
 
 export const useDefiedgeRemove = () => {
   const [pending, setPending] = useState(false)
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn } = useTxn()
   const { onFieldAInput, onFieldBInput } = useV3MintActionHandlers()
   const t = useTranslations()
@@ -292,7 +292,7 @@ export const useDefiedgeRemove = () => {
         },
       })
       setPending(true)
-      const contract = getDefiedgeStrategyContract(pool.address, networkId)
+      const contract = getDefiedgeStrategyContract(pool.address, chainId)
 
       if (!(await writeTxn(key, removeuuid, contract, 'burn', [toWei(amount).toFixed(0), '0', '0']))) {
         setPending(false)
@@ -307,7 +307,7 @@ export const useDefiedgeRemove = () => {
       callback()
       setPending(false)
     },
-    [startTxn, writeTxn, endTxn, networkId, onFieldAInput, onFieldBInput, t],
+    [startTxn, writeTxn, endTxn, chainId, onFieldAInput, onFieldBInput, t],
   )
 
   return { onDefiedgeRemove, pending }

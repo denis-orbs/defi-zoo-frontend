@@ -1,9 +1,9 @@
 'use client'
 
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 
 export function Grid() {
-  const { currentColors } = useTheme()
+  const { currentColors } = useProject()
 
   return (
     <svg

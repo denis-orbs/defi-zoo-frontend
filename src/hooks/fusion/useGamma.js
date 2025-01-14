@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { TXN_STATUS } from '@/constant'
 import useWallet from '@/hooks/useWallet'
@@ -17,14 +18,13 @@ import {
 } from '@/lib/contracts'
 import { successToast, warnToast } from '@/lib/notify'
 import { fromWei, toWei } from '@/lib/utils'
-import { useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
-import { useTxn } from '@/state/transactions/hooks'
+import { useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useGammaAdd = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn } = useTxn()
   const t = useTranslations()
 
@@ -38,10 +38,10 @@ export const useGammaAdd = () => {
       const quoteCurrencyAddress = quoteCurrency.wrapped ? quoteCurrency.wrapped.address.toLowerCase() : ''
       const gammaPairAddress = gammaPair ? gammaPair.address : undefined
       if (!amountA || !amountB || !gammaPairAddress) return
-      const gammaUNIProxyContract = getGammaUNIProxyContract(networkId)
-      const clearingAddress = await readCall(gammaUNIProxyContract, 'clearance', [], networkId)
-      const clearingContract = getGammaClearingContract(clearingAddress, networkId)
-      const positionsResp = await readCall(clearingContract, 'positions', [gammaPairAddress], networkId)
+      const gammaUNIProxyContract = getGammaUNIProxyContract(chainId)
+      const clearingAddress = await readCall(gammaUNIProxyContract, 'clearance', [], chainId)
+      const clearingContract = getGammaClearingContract(clearingAddress, chainId)
+      const positionsResp = await readCall(clearingContract, 'positions', [gammaPairAddress], chainId)
       const deposit0MaxRes = positionsResp?.[8] || 0n
       const deposit1MaxRes = positionsResp?.[9] || 0n
       const key = uuidv4()
@@ -49,11 +49,11 @@ export const useGammaAdd = () => {
       const approve1uuid = uuidv4()
       const approve2uuid = uuidv4()
       const supplyuuid = uuidv4()
-      const firstContract = getERC20Contract(baseCurrencyAddress, networkId)
-      const secondContract = getERC20Contract(quoteCurrencyAddress, networkId)
-      const baseAllowance = await readCall(firstContract, 'allowance', [account, gammaPairAddress], networkId)
+      const firstContract = getERC20Contract(baseCurrencyAddress)
+      const secondContract = getERC20Contract(quoteCurrencyAddress)
+      const baseAllowance = await readCall(firstContract, 'allowance', [account, gammaPairAddress], chainId)
       const isFirstApproved = fromWei(baseAllowance, baseCurrency.decimals).gte(amountA.toExact())
-      const quoteAllowance = await readCall(secondContract, 'allowance', [account, gammaPairAddress], networkId)
+      const quoteAllowance = await readCall(secondContract, 'allowance', [account, gammaPairAddress], chainId)
       const isSecondApproved = fromWei(quoteAllowance, quoteCurrency.decimals).gte(amountB.toExact())
 
       const firstParam = (
@@ -129,7 +129,7 @@ export const useGammaAdd = () => {
       })
       setPending(true)
       if (amountToWrap) {
-        const wbnbContract = getWBNBContract(networkId)
+        const wbnbContract = getWBNBContract(chainId)
         if (!(await writeTxn(key, wrapuuid, wbnbContract, 'deposit', [], amountToWrap.toString(10)))) {
           setPending(false)
           return
@@ -194,7 +194,7 @@ export const useGammaAdd = () => {
       })
       setPending(false)
     },
-    [account, startTxn, writeTxn, endTxn, networkId, onFieldAInput, onFieldBInput, t],
+    [account, startTxn, writeTxn, endTxn, chainId, onFieldAInput, onFieldBInput, t],
   )
 
   return { onGammaAdd, pending }
@@ -203,7 +203,7 @@ export const useGammaAdd = () => {
 export const useGammaAddAndStake = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn, updateTxn } = useTxn()
   const t = useTranslations()
 
@@ -217,14 +217,14 @@ export const useGammaAddAndStake = () => {
       const quoteCurrencyAddress = quoteCurrency.wrapped ? quoteCurrency.wrapped.address.toLowerCase() : ''
       const gammaPairAddress = gammaPair ? gammaPair.address : undefined
       if (!amountA || !amountB || !gammaPairAddress) return
-      const gammaUNIProxyContract = getGammaUNIProxyContract(networkId)
-      const clearingAddress = await readCall(gammaUNIProxyContract, 'clearance', [], networkId)
-      const clearingContract = getGammaClearingContract(clearingAddress, networkId)
+      const gammaUNIProxyContract = getGammaUNIProxyContract(chainId)
+      const clearingAddress = await readCall(gammaUNIProxyContract, 'clearance', [], chainId)
+      const clearingContract = getGammaClearingContract(clearingAddress, chainId)
       const { deposit0Max: deposit0MaxRes, deposit1Max: deposit1MaxRes } = await readCall(
         clearingContract,
         'positions',
         [gammaPairAddress],
-        networkId,
+        chainId,
       )
       const deposit0Max = fromWei(deposit0MaxRes, gammaPair.token0.decimals)
       const deposit1Max = fromWei(deposit1MaxRes, gammaPair.token1.decimals)
@@ -247,11 +247,11 @@ export const useGammaAddAndStake = () => {
       const approve3uuid = uuidv4()
       const supplyuuid = uuidv4()
       const stakeuuid = uuidv4()
-      const firstContract = getERC20Contract(baseCurrencyAddress, networkId)
-      const secondContract = getERC20Contract(quoteCurrencyAddress, networkId)
-      const baseAllowance = await readCall(firstContract, 'allowance', [account, gammaPairAddress], networkId)
+      const firstContract = getERC20Contract(baseCurrencyAddress, chainId)
+      const secondContract = getERC20Contract(quoteCurrencyAddress, chainId)
+      const baseAllowance = await readCall(firstContract, 'allowance', [account, gammaPairAddress], chainId)
       const isFirstApproved = fromWei(baseAllowance, baseCurrency.decimals).gte(amountA.toExact())
-      const quoteAllowance = await readCall(secondContract, 'allowance', [account, gammaPairAddress], networkId)
+      const quoteAllowance = await readCall(secondContract, 'allowance', [account, gammaPairAddress], chainId)
       const isSecondApproved = fromWei(quoteAllowance, quoteCurrency.decimals).gte(amountB.toExact())
       startTxn({
         key,
@@ -297,7 +297,7 @@ export const useGammaAddAndStake = () => {
       })
       setPending(true)
       if (amountToWrap) {
-        const wbnbContract = getWBNBContract(networkId)
+        const wbnbContract = getWBNBContract(chainId)
         if (!(await writeTxn(key, wrapuuid, wbnbContract, 'deposit', [], amountToWrap.toString(10)))) {
           setPending(false)
           return
@@ -337,9 +337,9 @@ export const useGammaAddAndStake = () => {
         return
       }
 
-      const lpContract = getERC20Contract(gammaPairAddress, networkId)
-      const allowance = await readCall(lpContract, 'allowance', [account, gammaPair.gauge.address], networkId)
-      const lpBalance = await readCall(lpContract, 'balanceOf', [account], networkId)
+      const lpContract = getERC20Contract(gammaPairAddress, chainId)
+      const allowance = await readCall(lpContract, 'allowance', [account, gammaPair.gauge.address], chainId)
+      const lpBalance = await readCall(lpContract, 'balanceOf', [account], chainId)
       const isLpApproved = fromWei(allowance).gte(lpBalance)
 
       if (!isLpApproved) {
@@ -355,7 +355,7 @@ export const useGammaAddAndStake = () => {
         })
       }
 
-      const gaugeContract = getGaugeContract(gammaPair.gauge.address, networkId)
+      const gaugeContract = getGaugeContract(gammaPair.gauge.address, chainId)
       if (!(await writeTxn(key, stakeuuid, gaugeContract, 'deposit', [lpBalance]))) {
         setPending(false)
         return
@@ -369,7 +369,7 @@ export const useGammaAddAndStake = () => {
       })
       setPending(false)
     },
-    [account, startTxn, writeTxn, updateTxn, endTxn, networkId, onFieldAInput, onFieldBInput, t],
+    [account, startTxn, writeTxn, updateTxn, endTxn, chainId, onFieldAInput, onFieldBInput, t],
   )
 
   return { onGammaAddAndStake, pending }
@@ -378,7 +378,7 @@ export const useGammaAddAndStake = () => {
 export const useGammaRemove = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { startTxn, endTxn, writeTxn } = useTxn()
   const t = useTranslations()
 
@@ -400,7 +400,7 @@ export const useGammaRemove = () => {
         },
       })
       setPending(true)
-      const gammaUNIProxyContract = getGammaHyperVisorContract(pool.address, networkId)
+      const gammaUNIProxyContract = getGammaHyperVisorContract(pool.address, chainId)
 
       if (
         !(await writeTxn(key, removeuuid, gammaUNIProxyContract, 'withdraw', [
@@ -422,7 +422,7 @@ export const useGammaRemove = () => {
       })
       setPending(false)
     },
-    [account, startTxn, writeTxn, endTxn, networkId, onFieldAInput, onFieldBInput, t],
+    [account, startTxn, writeTxn, endTxn, chainId, onFieldAInput, onFieldBInput, t],
   )
 
   return { onGammaRemove, pending }

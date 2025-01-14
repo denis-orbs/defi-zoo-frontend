@@ -9,8 +9,8 @@ import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
 import { TXN_STATUS } from '@/constant'
-import { clearRetryParams, closeRetryTransactionModal } from '@/state/transactions/actions'
-import { useTxn } from '@/state/transactions/hooks'
+import { clearRetryParams, closeRetryTransactionModal } from '@/stateV1/transactions/actions'
+import { useTxn } from '@/stateV1/transactions/hooks'
 import { CheckCircleIcon, InfoIcon } from '@/svgs'
 
 function TxnModal() {

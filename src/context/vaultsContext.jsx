@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import { PAIR_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
@@ -7,27 +8,26 @@ import useWallet from '@/hooks/useWallet'
 import { fromWei, ZERO_VALUE } from '@/lib/utils'
 import { fetchUserVaultsData } from '@/lib/vaults/fetchUserVaults'
 import { fetchVaultsData } from '@/lib/vaults/fetchVaults'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const VaultsContext = createContext([])
 
 export function VaultsContextProvider({ children }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { account } = useWallet()
   const assets = useAssets()
-  const { data: vaultsData, error } = useSWR(['vaults/total', networkId], () => fetchVaultsData(networkId), {
+  const { data: vaultsData, error } = useSWR(['vaults/total', chainId], () => fetchVaultsData(chainId), {
     refreshInterval: 60000,
   })
   const { data: userInfo, error: userError } = useSWR(
-    account ? ['vaults/user', account, networkId] : null,
-    () => fetchUserVaultsData(account, networkId),
+    account ? ['vaults/user', account, chainId] : null,
+    () => fetchUserVaultsData(account, chainId),
     {
       refreshInterval: 60000,
     },
   )
 
   const vaults = useMemo(() => {
-    if (!vaultsData || vaultsData.chainId !== networkId || error || userError || !assets || !assets.length) return []
+    if (!vaultsData || vaultsData.chainId !== chainId || error || userError || !assets || !assets.length) return []
     return vaultsData.vaults.map(vault => {
       const asset0 = assets.find(asset => asset.address.toLowerCase() === vault.token0Address.toLowerCase())
       const asset1 = assets.find(asset => asset.address.toLowerCase() === vault.token1Address.toLowerCase())
@@ -133,7 +133,7 @@ export function VaultsContextProvider({ children }) {
         gauge: {
           address: vault.gaugeAddress,
           tvl: gaugeTvl,
-          apr,
+          apr: apr.toNumber(),
           apr_list,
           pooled0: vault.totalSupply ? reserve0.times(vault.gaugeSupply).div(vault.totalSupply) : ZERO_VALUE,
           pooled1: vault.totalSupply ? reserve1.times(vault.gaugeSupply).div(vault.totalSupply) : ZERO_VALUE,
@@ -142,7 +142,7 @@ export function VaultsContextProvider({ children }) {
         algebra: vault.algebraAddress,
       }
     })
-  }, [vaultsData, userInfo, assets, error, userError, networkId])
+  }, [vaultsData, userInfo, assets, error, userError, chainId])
 
   return <VaultsContext.Provider value={vaults}>{children}</VaultsContext.Provider>
 }

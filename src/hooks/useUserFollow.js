@@ -2,7 +2,7 @@ import { gql } from 'graphql-request'
 import { useTranslations } from 'next-intl'
 import { useCallback } from 'react'
 import useSWR, { mutate as mutateSWR } from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
 import { ThenaAuthToken } from '@/constant'
 import { actionWithAuthentication, useSignWallet } from '@/hooks/useSignWallet'
@@ -67,9 +67,9 @@ const V4_FOLLOW = gql`
 export const fetchFollowing = async id => {
   try {
     const { userFollows } = await v4Client.request(V4_FOLLOWING, { followerId: id.toLowerCase() })
-
     return userFollows
   } catch (error) {
+    console.error('Error fetching following:', error)
     return undefined
   }
 }
@@ -77,9 +77,9 @@ export const fetchFollowing = async id => {
 export const fetchFollower = async id => {
   try {
     const { userFollows } = await v4Client.request(V4_FOLLOWERS, { userId: id.toLowerCase() })
-
     return userFollows
   } catch (error) {
+    console.error('Error fetching followers:', error)
     return undefined
   }
 }
@@ -119,7 +119,7 @@ export const useFollow = (userId, username = null, isFollowed = false) => {
         successToast(
           t('You successfully followed', { user: username || userId.toLowerCase() }),
           null,
-          ChainId.BSC,
+          bsc.id,
           null,
           false,
         )
@@ -128,7 +128,7 @@ export const useFollow = (userId, username = null, isFollowed = false) => {
       successToast(
         t('You successfully unfollowed', { user: username || userId.toLowerCase() }),
         null,
-        ChainId.BSC,
+        bsc.id,
         null,
         false,
       )

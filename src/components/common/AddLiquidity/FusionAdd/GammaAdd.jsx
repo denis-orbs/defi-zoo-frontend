@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
-import { JSBI, WBNB } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
@@ -19,11 +19,11 @@ import { useGammaAdd, useGammaAddAndStake } from '@/hooks/fusion/useGamma'
 import useWallet from '@/hooks/useWallet'
 import { callMulti } from '@/lib/contractActions'
 import { warnToast } from '@/lib/notify'
+import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { Field, updateSelectedPreset } from '@/state/fusion/actions'
-import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
+import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
+import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 
 import { EnterAmounts } from './containers/EnterAmounts'
 
@@ -69,20 +69,20 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
   const baseCurrency = useCurrency(strategy.token0.address)
   const quoteCurrency = useCurrency(strategy.token1.address)
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const mintInfo = useV3DerivedMintInfo(baseCurrency, quoteCurrency, feeAmount, baseCurrency, undefined)
   const { onChangePresetRange, onLeftRangeInput, onRightRangeInput, onChangeLiquidityRangeType } =
     useV3MintActionHandlers(mintInfo.noLiquidity)
   const { errorMessage } = mintInfo
   const amountA = mintInfo.parsedAmounts[Field.CURRENCY_A]
   const amountB = mintInfo.parsedAmounts[Field.CURRENCY_B]
-  const wbnbBalance = useCurrencyBalance(WBNB[networkId])
+  const wbnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const { onGammaAdd, pending } = useGammaAdd()
   const { onGammaAddAndStake, pendingStake } = useGammaAddAndStake()
   const dispatch = useDispatch()
   const { data: preset } = useSWR(
     strategy && ['gamma/info', strategy.address],
-    () => fetchGammaInfo(networkId, strategy),
+    () => fetchGammaInfo(chainId, strategy),
     {
       refreshInterval: 0,
     },
@@ -117,19 +117,22 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
 
   const amountToWrap = useMemo(() => {
     if (!baseCurrency || !quoteCurrency || !amountA || !amountB) return
-    if (baseCurrency.isNative || baseCurrency.wrapped.address.toLowerCase() === WBNB[networkId].address.toLowerCase()) {
+    if (
+      baseCurrency.isNative ||
+      baseCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
+    ) {
       if (wbnbBalance && JSBI.greaterThan(amountA.numerator, wbnbBalance.numerator)) {
         return JSBI.subtract(amountA.numerator, wbnbBalance.numerator)
       }
     } else if (
       quoteCurrency.isNative ||
-      quoteCurrency.wrapped.address.toLowerCase() === WBNB[networkId].address.toLowerCase()
+      quoteCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
     ) {
       if (wbnbBalance && JSBI.greaterThan(amountB.numerator, wbnbBalance.numerator)) {
         return JSBI.subtract(amountB.numerator, wbnbBalance.numerator)
       }
     }
-  }, [amountA, amountB, baseCurrency, quoteCurrency, wbnbBalance, networkId])
+  }, [amountA, amountB, baseCurrency, quoteCurrency, wbnbBalance, chainId])
 
   const onAddLiquidity = useCallback(() => {
     if (errorMessage) {

@@ -1,8 +1,7 @@
-import { projects } from '@/theme/projectConfigs'
-import { getActiveTheme } from '@/theme/utils'
+import { getActiveProject } from '@/config/utils'
 
 export const getSiteConfig = () => {
-  const project = projects[getActiveTheme()]
+  const project = getActiveProject()
 
   return {
     title: project.title,

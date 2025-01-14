@@ -1,18 +1,15 @@
 import _ from 'lodash'
-import { ChainId } from 'thena-sdk-core/dist'
 
-import { SupportedChainsIds } from '@/constant'
-import Contracts from '@/constant/contracts'
+import { CONTRACTS, serviceUrls } from '@/config'
+import { SupportedChainIds } from '@/constant'
 import { liquidityHub } from '@/modules/LiquidityHub'
 
 import { ZERO_VALUE } from './utils'
 
-const backendApi = 'https://api.thena.fi/api/v1'
-
-export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEnabled: boolean) => {
+export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean) => {
   try {
     const getTokens = async () => {
-      const response = await fetch(`${backendApi}/assets`, {
+      const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`, {
         method: 'get',
       })
       return response.json()
@@ -22,27 +19,27 @@ export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEna
       getTokens(),
       liquidityHub.getTokens(liquidityHubEnabled),
     ])
-    const assets = _.filter(
-      _.uniqBy([...assetsCall.data, ...liquidityHubTokens], it => it.address.toLowerCase()),
-      it => it.chainId === networkId,
-    )
+
+    const assets = _.uniqBy([...assetsCall, ...liquidityHubTokens], it => it.address.toLowerCase())
 
     const wbnbPrice = assets.find(
-      asset => asset.address.toLowerCase() === Contracts.WBNB[networkId as ChainId].toLowerCase(),
+      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId as SupportedChainIds].toLowerCase(),
     )?.price
 
+    // TODO: get this fixed
     const nativeBNB = {
-      address: 'BNB',
-      name: 'Binance Coin',
-      symbol: 'BNB',
+      address: 'ETH',
+      name: 'Ethereum',
+      symbol: 'ETH',
       decimals: 18,
-      logoURI: 'https://cdn.thena.fi/assets/WBNB.png',
+      logoURI: 'https://cdn.thena.fi/assets/ETH.png',
       price: wbnbPrice,
     }
     assets.unshift(nativeBNB)
+
     return assets.map(item => ({
       ...item,
-      chainId: networkId,
+      chainId,
       balance: ZERO_VALUE,
     }))
   } catch (ex) {
@@ -52,32 +49,46 @@ export const fetchAssets = async (networkId: SupportedChainsIds, liquidityHubEna
 }
 
 // TODO: Params currently any
-export const fetchPools = (params: any) =>
-  // TODO: Hardcoded ChainId.BSC
-  fetch(`${backendApi}/${params[1] === ChainId.BSC ? 'fusions' : 'opfusions'}`)
+export const fetchPools = (chainId: SupportedChainIds) =>
+  fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
     .then(r => r.json())
-    .then(r => r.data)
+    .then(r => r)
 
-export const fetchStats = () =>
-  fetch(`${backendApi}/stats`)
-    .then(r => r.json())
-    .then(r => r.data)
+export const fetchStats = (chainId: SupportedChainIds) => async () => {
+  try {
+    const response = await fetch(`${serviceUrls[chainId].backend}/stats`)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+    const json = await response.json()
+    console.log('fetchStats response:', json)
+    return json.data
+  } catch (error) {
+    console.error('Error fetching stats:', error)
+    return null
+  }
+}
 
-export const fetchBscPairs = () =>
-  fetch(`${backendApi}/topPairs/56`)
-    .then(r => r.json())
-    .then(r => r.data)
-
-export const fetchOpPairs = () =>
-  fetch(`${backendApi}/topPairs/204`)
+export const fetchPairs = (chainId: SupportedChainIds) =>
+  fetch(`${serviceUrls[chainId].backend}/tracking/topPairs`)
     .then(r => r.json())
     .then(r => r.data)
 
 // TODO: Params currently any
-export const fetchTopTokens = (params: any) =>
-  fetch(`${backendApi}/topTokens/${params[1]}`)
-    .then(r => r.json())
-    .then(r => r.data)
+export const fetchTopTokens = (chainId: SupportedChainIds) => async () => {
+  try {
+    const response = await fetch(`${serviceUrls[chainId].backend}/tracking/topTokens`)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+    const data = await response.json()
+    console.log('fetchTopTokens response:', data)
+    return data
+  } catch (error) {
+    console.error('Error fetching top tokens:', error)
+    return []
+  }
+}
 
 export const fetchNfts = (nftId: number) =>
   fetch(`https://ipfs.io/ipfs/QmYG7JJcLxxewgCD9Az2zcnS7CCCZKa6s2738ZC2547eTn/${nftId}`).then(r => r.json())

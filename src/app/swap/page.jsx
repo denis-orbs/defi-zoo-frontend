@@ -3,15 +3,11 @@
 /* eslint-disable simple-import-sort/imports */
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
-
-import Contracts from '@/constant/contracts'
 import { SWAP_TYPES } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { useWrap } from '@/hooks/useSwap'
-import { useChainSettings } from '@/state/settings/hooks'
-
-import SwapBest from './SwapBest'
+import { useChainId } from 'wagmi'
+import { CONTRACTS } from '@/config'
 import SwapFusion from './SwapFusion'
 
 export default function SwapPage() {
@@ -20,11 +16,18 @@ export default function SwapPage() {
   const [fromAddress, setFromAddress] = useState(null)
   const [toAddress, setToAddress] = useState(null)
   const searchParams = useSearchParams()
-  const [swapType, setSwapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
-  const { networkId } = useChainSettings()
+  const [swapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
+  const chainId = useChainId()
   const { push } = useRouter()
   const assets = useAssets()
   const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
+
+  // TODO: Instead of using ETH hardocded please use the dynamic native currency
+  useEffect(() => {
+    setFromAddress('ETH')
+    setToAddress(CONTRACTS.protocolToken[chainId])
+    push(`/swap?swapType=${swapType}`)
+  }, [chainId, push, swapType])
 
   useEffect(() => {
     if (!assets || !assets.length) return
@@ -42,14 +45,14 @@ export default function SwapPage() {
       if (!fromAddress) setFromAddress(from.address)
       if (!toAddress) setToAddress(to.address)
     } else if (!from && to) {
-      setFromAddress('BNB')
-    } else if (from && from.address !== 'BNB' && !to) {
-      setToAddress('BNB')
+      setFromAddress('ETH')
+    } else if (from && from.address !== 'ETH' && !to) {
+      setToAddress('ETH')
     } else {
-      setFromAddress('BNB')
-      setToAddress(Contracts.THE[networkId])
+      setFromAddress('ETH')
+      setToAddress(CONTRACTS.protocolToken[chainId])
     }
-  }, [assets, searchParams, fromAddress, toAddress, networkId])
+  }, [assets, searchParams, fromAddress, toAddress, chainId])
 
   useEffect(() => {
     if (!fromAddress || !toAddress) {
@@ -65,8 +68,8 @@ export default function SwapPage() {
     if (
       fromAsset &&
       toAsset &&
-      fromAsset.address === 'BNB' &&
-      toAsset.address.toLowerCase() === Contracts.WBNB[fromAsset.chainId].toLowerCase()
+      fromAsset.address === 'ETH' &&
+      toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
     }
@@ -77,44 +80,53 @@ export default function SwapPage() {
     if (
       fromAsset &&
       toAsset &&
-      toAsset.address === 'BNB' &&
-      fromAsset.address.toLowerCase() === Contracts.WBNB[fromAsset.chainId].toLowerCase()
+      toAsset.address === 'ETH' &&
+      fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
     }
     return false
   }, [fromAsset, toAsset])
 
+  console.log('swap', {
+    fromAsset,
+    toAsset,
+    setFromAddress,
+    setToAddress,
+    isWrap,
+    isUnwrap,
+    onWrap,
+    onUnwrap,
+    wrapPending,
+  })
+
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      {networkId === ChainId.BSC && (
-        <SwapBest
-          fromAsset={fromAsset}
-          toAsset={toAsset}
-          setFromAddress={setFromAddress}
-          setToAddress={setToAddress}
-          isWrap={isWrap}
-          isUnwrap={isUnwrap}
-          onWrap={onWrap}
-          onUnwrap={onUnwrap}
-          wrapPending={wrapPending}
-          setSwapType={setSwapType}
-          swapType={swapType}
-        />
-      )}
-      {networkId === ChainId.OPBNB && (
-        <SwapFusion
-          fromAsset={fromAsset}
-          toAsset={toAsset}
-          setFromAddress={setFromAddress}
-          setToAddress={setToAddress}
-          isWrap={isWrap}
-          isUnwrap={isUnwrap}
-          onWrap={onWrap}
-          onUnwrap={onUnwrap}
-          wrapPending={wrapPending}
-        />
-      )}
+      {/* TODO: Add swap fusion & classic */}
+      {/* <SwapBest
+        fromAsset={fromAsset}
+        toAsset={toAsset}
+        setFromAddress={setFromAddress}
+        setToAddress={setToAddress}
+        isWrap={isWrap}
+        isUnwrap={isUnwrap}
+        onWrap={onWrap}
+        onUnwrap={onUnwrap}
+        wrapPending={wrapPending}
+        setSwapType={setSwapType}
+        swapType={swapType}
+      /> */}
+      <SwapFusion
+        fromAsset={fromAsset}
+        toAsset={toAsset}
+        setFromAddress={setFromAddress}
+        setToAddress={setToAddress}
+        isWrap={isWrap}
+        isUnwrap={isUnwrap}
+        onWrap={onWrap}
+        onUnwrap={onUnwrap}
+        wrapPending={wrapPending}
+      />
     </div>
   )
 }

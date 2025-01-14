@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import ReactModal from 'react-modal'
 
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { cn, isSmallScreen } from '@/lib/utils'
 import { ArrowLeftIcon, XIcon } from '@/svgs'
 
@@ -37,7 +37,7 @@ function Modal({
   ...rest
 }) {
   const t = useTranslations()
-  const { currentColors } = useTheme()
+  const { currentColors } = useProject()
 
   const customStyles = useMemo(
     () => ({

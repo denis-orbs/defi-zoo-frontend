@@ -10,14 +10,12 @@ import Highlight from '@/components/highlight'
 import Spinner from '@/components/spinner'
 import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import Contracts from '@/constant/contracts'
-import { useAssets } from '@/context/assetsContext'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useWithdrawLock } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
+import { useProtocolToken } from '@/state/assets'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
 import CreateLockModal from './createLockModal'
@@ -71,12 +69,10 @@ export default function LockPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
-  const assets = useAssets()
-  const { networkId } = useChainSettings()
-  const theAsset = useMemo(() => assets.find(asset => asset.address === Contracts.THE[networkId]), [assets, networkId])
+  const { data: theAsset } = useProtocolToken()
   const selected = useMemo(() => veTHEs.find(veTHE => veTHE.id === selectedId), [veTHEs, selectedId])
   const { onWithdrawLock, pending } = useWithdrawLock()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   const t = useTranslations()
 
@@ -219,10 +215,10 @@ export default function LockPage() {
                 <InfoCircleWhite className='h-4 w-4' />
               </Highlight>
               <div className='flex flex-col items-center gap-3'>
-                <h2>No {currentProject.veToken.name} found</h2>
+                <h2>No {currentProject.veNft.symbol} found</h2>
                 <Paragraph className='mt-3 text-center'>{t('You have no voting power')}</Paragraph>
               </div>
-              <PrimaryButton onClick={openModal}>Get {currentProject.veToken.name}</PrimaryButton>
+              <PrimaryButton onClick={openModal}>Get {currentProject.veNft.symbol}</PrimaryButton>
             </div>
           )}
         </div>

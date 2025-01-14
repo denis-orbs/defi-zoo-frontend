@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React from 'react'
 
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
 import NextImage from '../image/NextImage'
@@ -77,7 +77,7 @@ const footerLinks = [[], []]
 function Footer({ isHomePage = false }) {
   const { push } = useRouter()
   const t = useTranslations()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   const footerSocialLinks = [
     {

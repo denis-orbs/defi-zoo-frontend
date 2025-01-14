@@ -2,11 +2,10 @@ import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
 import React, { useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core/dist'
 
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
-import { getVeTHEAPIContract } from '@/lib/contracts'
+import { getVeNFTAPIContract } from '@/lib/contracts'
 import { fromWei } from '@/lib/utils'
 
 const veTHEsContext = React.createContext({
@@ -15,8 +14,9 @@ const veTHEsContext = React.createContext({
 
 async function fetchVeTHEsFromAddress([_, account, chainId]) {
   console.log('------------------ vethes from address --------------------------')
-  const contract = getVeTHEAPIContract(chainId)
+  const contract = getVeNFTAPIContract()
   const veTHEInfos = await readCall(contract, 'getNFTFromAddress', [account], chainId)
+
   return veTHEInfos.map(veTHE => {
     const { votes, vote_ts, voted, id, amount, voting_amount, rebase_amount, lockEnd } = veTHE
     const totalWeight = votes.reduce((sum, current) => sum + current.weight, 0n)
@@ -46,7 +46,8 @@ async function fetchVeTHEsFromAddress([_, account, chainId]) {
 
 export async function fetchVeTHEFromId(veTHEId, chainId) {
   console.log('------------------ vethes id --------------------------')
-  const contract = getVeTHEAPIContract(chainId)
+  const contract = getVeNFTAPIContract(chainId)
+  console.log('contract :>> ', contract)
   const veTHEInfo = await readCall(contract, 'getNFTFromId', [veTHEId], chainId)
   const { votes, vote_ts, voted, id, amount, voting_amount, rebase_amount, lockEnd } = veTHEInfo
   const totalWeight = votes.reduce((sum, current) => sum + current.weight, 0n)
@@ -75,12 +76,10 @@ export async function fetchVeTHEFromId(veTHEId, chainId) {
 
 function VeTHEsContextProvider({ children }) {
   const { account, chainId } = useWallet()
-  const { data, isLoading, error, mutate } = useSWR(
-    account && chainId === ChainId.BSC ? ['vethes api', account, chainId] : null,
-    {
-      fetcher: fetchVeTHEsFromAddress,
-    },
-  )
+  // TODO: Make this dynamic
+  const { data, isLoading, error, mutate } = useSWR(['vethes api', account, chainId], {
+    fetcher: fetchVeTHEsFromAddress,
+  })
 
   const result = useMemo(() => {
     if (error) {

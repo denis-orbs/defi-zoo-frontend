@@ -1,3 +1,4 @@
+/* eslint-disable default-param-last */
 import {
   multicall,
   readContract,
@@ -7,9 +8,9 @@ import {
   waitForTransactionReceipt,
   writeContract,
 } from '@wagmi/core'
-import { ChainId } from 'thena-sdk-core/dist'
 import { ContractFunctionParameters, SignTypedDataParameters } from 'viem'
 
+import { SupportedChainIds } from '@/config'
 import { EvmAddress, HexData, TxHash } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -26,22 +27,27 @@ export const readCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = ChainId.BSC,
-) =>
-  await readContract(wagmiConfig, {
+  chainId: SupportedChainIds,
+) => {
+  console.log('readCall chainId:', chainId)
+  console.log(contract)
+  console.log(functionName)
+  return await readContract(wagmiConfig, {
     ...contract,
     functionName,
     args,
     chainId,
   })
+}
 
 export const writeCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
   value = 0n,
-  chainId = ChainId.BSC,
+  chainId: SupportedChainIds,
 ) =>
+  // @ts-ignore
   await writeContract(wagmiConfig, {
     ...contract,
     functionName,
@@ -50,7 +56,7 @@ export const writeCall = async (
     chainId,
   })
 
-export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId = ChainId.BSC) =>
+export const sendCall = async (to: EvmAddress, data: HexData, value = 0n, chainId: SupportedChainIds) =>
   await sendTransaction(wagmiConfig, {
     to,
     data,
@@ -67,7 +73,7 @@ export const simulateCall = async (
   contract: ContractFunctionParameters,
   functionName: string,
   args = [],
-  chainId = ChainId.BSC,
+  chainId: SupportedChainIds,
 ) => {
   const res = await simulateContract(wagmiConfig, {
     ...contract,

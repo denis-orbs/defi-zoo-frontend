@@ -43,6 +43,7 @@ export const useSignWallet = () => {
         }
       }
     } catch (error) {
+      console.error(error)
       localStorage.removeItem(ThenaAuthToken)
     }
   }, [])

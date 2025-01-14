@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
 import PercentBadge from '@/components/badges/PercentBadge'
 import Box from '@/components/box'
@@ -19,34 +19,30 @@ import { useTokens } from '@/context/tokensContext'
 import { useGlobalChartData } from '@/hooks/useGraph'
 import { fetchStats } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import PairsTable from './pairs/PairsTable'
 import TokensTable from './tokens/TokensTable'
 
 export default function AnalyticsPage() {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: stats } = useSWR(
-    'stats api',
-    { fetcher: fetchStats },
+    ['stats api', chainId],
+    { fetcher: fetchStats(chainId) },
     {
       refreshInterval: 60000,
     },
   )
+
   const chartData = useGlobalChartData()
+
   const { pairs } = usePairs()
   const { push } = useRouter()
   const { tokens } = useTokens()
   const t = useTranslations()
 
   const totalStats = useMemo(
-    () =>
-      !stats
-        ? undefined
-        : networkId === ChainId.BSC
-          ? stats.find(ele => ele.type === 'bsc-total')
-          : stats.find(ele => ele.type === 'op-total'),
-    [networkId, stats],
+    () => (!stats ? undefined : stats.find(ele => ele.type === `${chainId}-total`)),
+    [chainId, stats],
   )
 
   return (

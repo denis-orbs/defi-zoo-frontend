@@ -10,7 +10,6 @@ import { PoolState, useFusions } from './useFusions'
  */
 export const useFusionSwapPools = (currencyIn, currencyOut) => {
   const allCurrencyCombinations = useAllCurrencyCombinations(currencyIn, currencyOut)
-
   const pools = useFusions(allCurrencyCombinations)
 
   return useMemo(

@@ -9,12 +9,14 @@ import Skeleton from '@/components/skeleton'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount, wrappedAddress } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import { PairDataTimeWindow } from './fetch'
 import { useFetchPairPrices } from './hooks'
 import SwapLineChart from './SwapLineChart'
 import { getTimeWindowChange } from './utils'
+
+// TODO: Swap to dexscreener
 
 function SwapChart({ asset0, asset1, currentSwapPrice }) {
   const [timeWindow, setTimeWindow] = useState()

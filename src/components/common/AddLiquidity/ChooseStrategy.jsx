@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import { NeutralBadge, PrimaryBadge } from '@/components/badges/Badge'
 import { EmphasisButton } from '@/components/buttons/Button'
@@ -19,9 +20,8 @@ import { usePairs } from '@/context/pairsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { callMulti } from '@/lib/contractActions'
 import { cn, formatAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
-import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/state/fusion/actions'
-import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
+import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
+import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { InfoCircleWhite, InfoIcon } from '@/svgs'
 
 import { fetchDefiedgeInfo } from './FusionAdd/DefiedgeAdd'
@@ -111,10 +111,10 @@ export default function ChooseStrategy({
   }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
 
   const dispatch = useDispatch()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: preset } = useSWR(
     strategy && pair && ['strategy/info', strategy.address],
-    () => fetchStrategyInfo(networkId, strategy, pair.currentTick),
+    () => fetchStrategyInfo(chainId, strategy, pair.currentTick),
     {
       refreshInterval: 0,
     },

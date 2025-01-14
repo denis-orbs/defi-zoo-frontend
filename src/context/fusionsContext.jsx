@@ -1,10 +1,10 @@
 import BigNumber from 'bignumber.js'
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import { poolAbi } from '@/constant/abi/fusion'
 import { callMulti } from '@/lib/contractActions'
-import { useChainSettings } from '@/state/settings/hooks'
 
 import { PairsContext } from './pairsContext'
 
@@ -43,16 +43,16 @@ const fetchFusionInfo = async (fusionPairs, chainId) => {
 const FusionsContext = createContext(initialState)
 
 function FusionsContextProvider({ children }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const pairs = useContext(PairsContext)
   const fusionPairs = useMemo(() => {
-    const { data } = pairs[networkId]
+    const { data } = pairs[chainId]
     if (!data.length) return []
     return data.filter(ele => ele.isFusion)
-  }, [pairs, networkId])
+  }, [pairs, chainId])
   const { data } = useSWR(
-    fusionPairs.length > 0 ? ['fusion/pairs', networkId] : null,
-    () => fetchFusionInfo(fusionPairs, networkId),
+    fusionPairs.length > 0 ? ['fusion/pairs', chainId] : null,
+    () => fetchFusionInfo(fusionPairs, chainId),
     {
       refreshInterval: 60000,
     },

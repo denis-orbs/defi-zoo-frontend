@@ -4,13 +4,13 @@ import React, { createContext, useContext, useMemo } from 'react'
 import { KeyedMutator } from 'swr'
 import useSWRImmutable from 'swr/immutable'
 import { Abi, formatEther, formatUnits } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { ERC20Abi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
 import { fetchAssets } from '@/lib/api'
 import { callMulti } from '@/lib/contractActions'
 import { liquidityHub } from '@/modules/LiquidityHub'
-import { useChainSettings } from '@/state/settings/hooks'
 import { EvmAddress } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -34,7 +34,7 @@ const initialState: AssetsContextState = {
   assets: [],
 }
 
-const fetchAssetsBalances = async (assets: Asset[], account: EvmAddress, networkId: number) => {
+const fetchAssetsBalances = async (assets: Asset[], account: EvmAddress, chainId: number) => {
   console.log('----------------- user assets ------------------')
   const res = await callMulti(
     assets.map(asset => ({
@@ -42,18 +42,18 @@ const fetchAssetsBalances = async (assets: Asset[], account: EvmAddress, network
       abi: ERC20Abi as Abi,
       functionName: 'balanceOf',
       args: [account],
-      chainId: networkId,
+      chainId,
     })),
   )
   return res.map((ele, index) => formatUnits((ele as bigint) ?? 0n, assets[index].decimals || 18))
 }
 
-const fetchUserAssetsData = async (assets: Asset[], account: EvmAddress, networkId: number) => {
+const fetchUserAssetsData = async (assets: Asset[], account: EvmAddress, chainId: number) => {
   const nonBnbAssets = assets.slice(1)
   const { value: bnbBalance } = await getBalance(wagmiConfig, {
     address: account,
   })
-  const userBalances = await fetchAssetsBalances(nonBnbAssets, account, networkId)
+  const userBalances = await fetchAssetsBalances(nonBnbAssets, account, chainId)
 
   const bnbAssetInfo = {
     ...assets[0],
@@ -71,16 +71,17 @@ const AssetsContext = createContext(initialState)
 
 function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { liquidityHubEnabled } = liquidityHub.useLiquidityHubSettings()
-  const { data: assets } = useSWRImmutable(['assets/total', networkId, liquidityHubEnabled], async () => {
-    const data = await fetchAssets(networkId, liquidityHubEnabled)
+  const { data: assets } = useSWRImmutable(['assets/total', chainId, liquidityHubEnabled], async () => {
+    const data = await fetchAssets(chainId, liquidityHubEnabled)
     return data
   })
+
   const { data: userAssets, mutate: mutateAssets } = useSWRImmutable(
-    assets && assets.length > 0 && account && ['assets/user', account, networkId],
+    assets && assets.length > 0 && account && ['assets/user', account, chainId],
     async () => {
-      const data = await fetchUserAssetsData(assets, account, networkId)
+      const data = await fetchUserAssetsData(assets, account, chainId)
       return data
         .map(ele => ({
           ...ele,
@@ -96,6 +97,8 @@ function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
       refreshInterval: 10000,
     },
   )
+
+  console.log('USER ASSETS', userAssets)
   const final = useMemo(() => {
     if (!account) {
       return {

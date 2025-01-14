@@ -3,7 +3,7 @@ import { batch } from 'react-redux'
 
 import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
-import { Bound } from '@/state/fusion/actions'
+import { Bound } from '@/stateV1/fusion/actions'
 
 import { Chart } from './Chart'
 import { useDensityChartData } from './hooks'

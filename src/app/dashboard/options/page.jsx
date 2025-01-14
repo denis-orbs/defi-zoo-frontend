@@ -3,9 +3,7 @@
 import React from 'react'
 
 import { Info } from '@/components/alert'
-import { SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
-import { useTheme } from '@/context/ThemeProvider'
-import { useNftFeesClaim } from '@/hooks/useTheNft'
+import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
 
 import VeTokenPage from './vetoken'
@@ -13,8 +11,7 @@ import NotConnected from '../NotConnected'
 
 export default function OptionsPage() {
   const { account } = useWallet()
-  const { onHarvest, pending } = useNftFeesClaim()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   return (
     <div className='flex flex-col gap-10'>
@@ -31,33 +28,14 @@ export default function OptionsPage() {
                 {currentProject.token.name} at a discounted rate.
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem for {currentProject.veToken.name}: Exchange {currentProject.oToken.name} for{' '}
-                {currentProject.veToken.name} with 1:1 rate.
+                - Redeem for {currentProject.veNft.symbol}: Exchange {currentProject.oToken.name} for{' '}
+                {currentProject.veNft.symbol} with 1:1 rate.
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem {currentProject.bToken.name} (bribe {currentProject.veToken.name}) for{' '}
-                {currentProject.veToken.name}
+                - Redeem {currentProject.bToken.name} (bribe {currentProject.veNft.symbol}) for{' '}
+                {currentProject.veNft.symbol}
               </p>
             </div>
-          </div>
-          <div className='flex flex-col space-y-2'>
-            <TertiaryButton
-              className='min-w-fit text-xs md:text-base'
-              onClick={() => {
-                window.open('https://element.market/collections/thenian', '_blank')
-              }}
-            >
-              Earn {currentProject.oToken.name}
-            </TertiaryButton>
-            <SecondaryButton
-              className='min-w-fit text-xs md:text-base'
-              disabled={pending || !account}
-              onClick={() => {
-                onHarvest()
-              }}
-            >
-              Claim {currentProject.oToken.name}
-            </SecondaryButton>
           </div>
         </Info>
       </div>

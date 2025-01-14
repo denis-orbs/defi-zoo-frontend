@@ -25,6 +25,15 @@
       }
     ]
   },
-  "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx"],
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "src/stateV1/pools/updater.js",
+    "src/app/dashboard/options/vetoken.jsx",
+    "src/hooks/fusion/useSteer.js",
+    "src/components/common/AddLiquidity/SelectPair.jsx"
+  ],
   "exclude": ["node_modules"]
 }

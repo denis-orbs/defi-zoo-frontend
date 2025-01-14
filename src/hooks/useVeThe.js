@@ -3,14 +3,14 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
+import { CONTRACTS } from '@/config'
 import { TXN_STATUS } from '@/constant'
 import { rewardEarnedAbi } from '@/constant/abi'
-import Contracts from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { callMulti, readCall } from '@/lib/contractActions'
-import { getTheContract, getVeDistContract, getVeTHEContract, getVoterContract } from '@/lib/contracts'
+import { getTheContract, getVeDistContract, getVeNFTContract, getVoterContract } from '@/lib/contracts'
 import { fromWei, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useCreateLock = () => {
   const [pending, setPending] = useState(false)
@@ -26,7 +26,7 @@ export const useCreateLock = () => {
       const unlockString = dayjs(date).format('MMM D, YYYY')
       const unlockTime = dayjs(date).diff(dayjs(), 'second')
       const theContract = getTheContract(chainId)
-      const veTHEaddress = Contracts.veTHE[chainId]
+      const veTHEaddress = CONTRACTS.VEToken[chainId]
       setPending(true)
       const allowance = await readCall(theContract, 'allowance', [account, veTHEaddress])
       const isApproved = fromWei(allowance).gte(amount)
@@ -60,7 +60,7 @@ export const useCreateLock = () => {
         }
       }
 
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
       const params = [toWei(amount).toFixed(0), unlockTime]
       const isSuccess = await writeTxn(key, createuuid, veTHEContract, 'create_lock', params)
       if (!isSuccess) {
@@ -104,7 +104,7 @@ export const useExtendLock = () => {
           },
         },
       })
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
 
       setPending(true)
       const params = [veTheId, unlockTime]
@@ -138,7 +138,7 @@ export const useIncreaseLock = () => {
       const approveuuid = uuidv4()
       const increaseuuid = uuidv4()
       const theContract = getTheContract(chainId)
-      const veTHEaddress = Contracts.veTHE[chainId]
+      const veTHEaddress = CONTRACTS.VEToken[chainId]
 
       setPending(true)
 
@@ -168,7 +168,7 @@ export const useIncreaseLock = () => {
           return
         }
       }
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
       const params = [id, toWei(amount).toFixed(0)]
       if (!(await writeTxn(key, increaseuuid, veTHEContract, 'increase_amount', params))) {
         setPending(false)
@@ -245,7 +245,7 @@ export const useMerge = () => {
         }
       }
 
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
       const params = [from.id, to.id]
       if (!(await writeTxn(key, mergeuuid, veTHEContract, 'merge', params))) {
         setPending(false)
@@ -322,7 +322,7 @@ export const useSplit = () => {
         }
       }
 
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
       const params = [weights, from.id]
       if (!(await writeTxn(key, splituuid, veTHEContract, 'split', params))) {
         setPending(false)
@@ -382,7 +382,7 @@ export const useTransfer = () => {
         }
       }
 
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
       const params = [account, to, from.id]
       if (!(await writeTxn(key, transferuuid, veTHEContract, 'transferFrom', params))) {
         setPending(false)
@@ -443,7 +443,7 @@ export const useWithdrawLock = () => {
         }
       }
 
-      const veTHEContract = getVeTHEContract(chainId)
+      const veTHEContract = getVeNFTContract(chainId)
       if (!(await writeTxn(key, withdrawuuid, veTHEContract, 'withdraw', params))) {
         setPending(false)
         return
@@ -495,7 +495,7 @@ export const useVote = () => {
       const voterContract = getVoterContract(chainId)
 
       setPending(true)
-      const params = [Number(veTheId), tokens, voteCounts]
+      const params = [tokens, voteCounts]
       const isSuccess = await writeTxn(key, voteuuid, voterContract, 'vote', params)
       if (!isSuccess) {
         setPending(false)

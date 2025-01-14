@@ -1,10 +1,10 @@
 'use client'
 
 import ConnectButton from '@/components/buttons/ConnectButton'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 
 export default function NotConnected() {
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   return (
     <div className='px-6'>

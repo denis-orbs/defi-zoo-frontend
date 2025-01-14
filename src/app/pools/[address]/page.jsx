@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import Loading from '@/app/loading'
 import { NeutralBadge } from '@/components/badges/Badge'
@@ -19,7 +20,6 @@ import { useAssets } from '@/context/assetsContext'
 import { usePairs } from '@/context/pairsContext'
 import { formatAmount, goScan } from '@/lib/utils'
 import Position from '@/modules/Position'
-import { useChainSettings } from '@/state/settings/hooks'
 import { AnalyticsIcon, ArrowLeftIcon, ExternalIcon, InfoCircleWhite } from '@/svgs'
 
 import { listPoolAddressSpecial } from '../poolConstants'
@@ -31,7 +31,7 @@ export default function SpecificPoolPage({ params }) {
   const { push } = useRouter()
   const { pairs, isLoading } = usePairs()
   const assets = useAssets()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const pool = useMemo(() => pairs.find(ele => ele?.address.toLowerCase() === address.toLowerCase()), [pairs, address])
   const userPools = pool ? pool.subpools.filter(ele => ele.account.totalLp.gt(0)) : []
   const [tvlUSD, setTvlUSD] = useState(0)
@@ -104,7 +104,7 @@ export default function SpecificPoolPage({ params }) {
                 </CustomTooltip>
                 <TextIconButton
                   Icon={ExternalIcon}
-                  onClick={() => goScan(networkId, pool?.address)}
+                  onClick={() => goScan(chainId, pool?.address)}
                   data-tooltip-id='contract-tooltip'
                 />
                 <CustomTooltip id='contract-tooltip' className='rounded-md !py-2' place='top'>

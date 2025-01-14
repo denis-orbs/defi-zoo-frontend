@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
-import { WBNB } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
 import Highlight from '@/components/highlight'
 import IconGroup from '@/components/icongroup'
@@ -11,8 +11,8 @@ import { FusionRangeType } from '@/constant'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { LockIcon } from '@/svgs'
 
 export function TokenAmountCard({
@@ -24,11 +24,11 @@ export function TokenAmountCard({
   liquidityRangeType = FusionRangeType.MANUAL_RANGE,
   title,
 }) {
-  const { networkId } = useChainSettings()
-  const bnb = useCurrency('BNB')
+  const chainId = useChainId()
+  const bnb = useCurrency('ETH')
   const balance = useCurrencyBalance(currency)
   const bnbBalance = useCurrencyBalance(bnb)
-  const wBnbBalance = useCurrencyBalance(WBNB[networkId])
+  const wBnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const t = useTranslations()
@@ -38,9 +38,9 @@ export function TokenAmountCard({
       [FusionRangeType.GAMMA_RANGE, FusionRangeType.DEFIEDGE_RANGE, FusionRangeType.ICHI_RANGE].includes(
         liquidityRangeType,
       ) &&
-      networkId &&
-      currency?.wrapped.address.toLowerCase() === WBNB[networkId].address.toLowerCase(),
-    [liquidityRangeType, currency, networkId],
+      chainId &&
+      currency?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
+    [liquidityRangeType, currency, chainId],
   )
 
   const balanceString = useMemo(() => {
@@ -125,7 +125,7 @@ export function TokenAmountCard({
                 ) : (
                   <CircleImage alt='' className='h-6 w-6' src={logoURI} />
                 )}
-                <span className='text-nowrap'>{isDouble ? 'BNB + WBNB' : currency.symbol}</span>
+                <span className='text-nowrap'>{isDouble ? 'ETH + WETH' : currency.symbol}</span>
               </div>
             </div>
             <div className='flex items-center justify-between gap-2'>

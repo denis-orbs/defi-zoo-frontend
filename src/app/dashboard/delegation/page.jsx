@@ -152,6 +152,7 @@ export default function DelegationPage() {
             </div>
             <TertiaryButton
               className='min-w-fit text-xs md:text-base'
+              // TODO: Update to dynamic docs
               onClick={() => goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')}
             >
               {t('Learn More')}

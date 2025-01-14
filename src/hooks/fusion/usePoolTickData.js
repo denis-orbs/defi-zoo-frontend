@@ -1,12 +1,13 @@
 import { gql } from 'graphql-request'
 import { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { Pool, TICK_SPACING, tickToPrice } from 'thena-fusion-sdk'
-import { FUSION_FACTORY_ADDRESSES, JSBI } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import computeSurroundingTicks from '@/lib/fusion/computeSurroundingTicks'
+import { Pool, TICK_SPACING, tickToPrice } from '@/lib/fusion-sdk'
 import { fusionClient } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
+import { JSBI } from '@/lib/sdk'
 
 import { PoolState, useFusion } from './useFusions'
 
@@ -40,7 +41,7 @@ const fetchTicksData = async (chainId, address, skip = 0) => {
 }
 
 function useTicksFromSubgraph(currencyA, currencyB, feeAmount, skip = 0) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const poolAddress =
     currencyA && currencyB && feeAmount
       ? Pool.getAddress(
@@ -48,11 +49,11 @@ function useTicksFromSubgraph(currencyA, currencyB, feeAmount, skip = 0) {
           currencyB?.wrapped,
           feeAmount,
           undefined,
-          networkId ? FUSION_FACTORY_ADDRESSES[networkId] : undefined,
+          chainId ? CONTRACTS.factory[chainId] : undefined,
         )
       : undefined
   return useSWR(poolAddress && ['fusion/ticks', poolAddress], () =>
-    fetchTicksData(networkId, poolAddress?.toLowerCase(), skip),
+    fetchTicksData(chainId, poolAddress?.toLowerCase(), skip),
   )
 }
 

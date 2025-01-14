@@ -9,7 +9,7 @@ import { useCallback, useMemo } from 'react'
 import 'moment/locale/zh-cn'
 
 import { cn, formatAddress, isHexColor } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { AnnouncementIcon, Verified } from '@/svgs'
 
 import Highlight from '../highlight'

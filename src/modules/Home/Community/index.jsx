@@ -4,13 +4,13 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
 import { TrailingButton } from '@/components/buttons/Button'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 
 import { CommunityStars } from './CommunityStars'
 
 function Community() {
   const t = useTranslations()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
 
   return (
     <div className='relative mx-auto flex max-h-[1152px] flex-col items-center justify-center overflow-hidden px-10 py-[80px] md:py-[138px]'>
@@ -29,6 +29,7 @@ function Community() {
         <TrailingButton
           className='mt-4'
           onClick={() => {
+            // TODO: Update to dynamic docs
             window.open('https://discord.gg/thena', '_blank')
           }}
         >

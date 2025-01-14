@@ -14,7 +14,7 @@ import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function IchiAdd({ strategy, isAdd, isModal }) {
   const [amount, setAmount] = useState('')
@@ -22,11 +22,11 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
   const { account } = useWallet()
   const assets = useAssets()
   const { slippage } = useSettings()
-  const bnbBalance = assets.find(ele => ele.address === 'BNB').balance
+  const bnbBalance = assets.find(ele => ele.address === 'ETH').balance
   const depositToken = assets.find(ele => ele.address.toLowerCase() === strategy.allowed.address)
   const t = useTranslations()
 
-  const isDouble = useMemo(() => depositToken.symbol === 'WBNB', [depositToken])
+  const isDouble = useMemo(() => depositToken.symbol === 'WETH', [depositToken])
 
   const balance = useMemo(() => {
     if (isDouble) {

@@ -4,8 +4,8 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
+import { useAccount, useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -19,19 +19,18 @@ import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { useTheme } from '@/context/ThemeProvider'
-import { fetchVeTHEFromId, useVeTHEsContext } from '@/context/veTHEsContext'
+import { useProject } from '@/context/ProjectProvider'
+import { fetchVeTHEFromId } from '@/context/veTHEsContext'
 import useDebounce from '@/hooks/useDebounce'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
 import { usePoke, useReset, useVote } from '@/hooks/useVeThe'
-import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
-import { getVeTHEContract } from '@/lib/contracts'
+import { getVeNFTContract } from '@/lib/contracts'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
-import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
+import useUserVeNFTs from '@/state/veNFT/hooks'
+import { usePools } from '@/stateV1/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
 const sortOptions = [
@@ -86,38 +85,38 @@ const HIDDEN_POOLS = [
 
 export default function VotePage() {
   const [searchText, setSearchText] = useState('')
+  const { address: account } = useAccount()
+  const chainId = useChainId()
   const [isVoted, setIsVoted] = useState(false)
   const [veTHEId, setVeTHEId] = useState(null)
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
-  const { account } = useWallet()
-  const { veTHEs, updateVeTHEs } = useVeTHEsContext()
+  const { data: userVeNFTs } = useUserVeNFTs({ chainId, account })
   const pools = usePools()
   const prices = usePrices()
   const { voteEmssions } = useVoteEmissions()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
   const { days, hours, mins, epoch } = useEpochTimer()
   const { onVote, pending: votePending } = useVote()
   const { onReset, pending: resetPending } = useReset()
   const { onPoke, pending: pokePending } = usePoke()
   const [approvedId, setApprovedId] = useState('')
-  const { networkId } = useChainSettings()
   const debouncedId = useDebounce(approvedId)
   const t = useTranslations()
   const { data: isApproved } = useSWR(
-    debouncedId && account && networkId === ChainId.BSC && ['vethe/approved', debouncedId, account],
+    debouncedId && account && ['vethe/approved', debouncedId, account],
     async () => {
-      const veTHEContract = getVeTHEContract(networkId)
-      return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], networkId)
+      const veTHEContract = getVeNFTContract(chainId)
+      return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], chainId)
     },
     {
       refreshInterval: 0,
     },
   )
   const { data: approvedInfo } = useSWR(
-    account && isApproved && networkId === ChainId.BSC ? ['vethes/approved api', debouncedId, networkId] : null,
-    () => fetchVeTHEFromId(debouncedId, networkId),
+    account && isApproved ? ['vethes/approved api', debouncedId, chainId] : null,
+    () => fetchVeTHEFromId(debouncedId, chainId),
   )
 
   useEffect(() => {
@@ -127,9 +126,32 @@ export default function VotePage() {
   }, [isApproved, approvedId])
 
   const veTHE = useMemo(() => {
-    const list = [...veTHEs, approvedInfo]
-    return veTHEId ? list.find(item => Number(item?.id) === Number(veTHEId)) : null
-  }, [veTHEs, veTHEId, approvedInfo])
+    if (!veTHEId) return null
+
+    // Check userVeNFTs first
+    if (userVeNFTs?.length) {
+      const found = userVeNFTs.find(nft => Number(nft.id) === Number(veTHEId))
+      if (found) return found
+    }
+
+    // Then check approvedInfo
+    if (approvedInfo && Number(approvedInfo.id) === Number(veTHEId)) {
+      return approvedInfo
+    }
+
+    return null
+  }, [userVeNFTs, veTHEId, approvedInfo])
+
+  useEffect(() => {
+    console.log('Data Debug:', {
+      userVeNFTs,
+      veTHEId,
+      approvedInfo,
+      isApproved,
+      debouncedId,
+      veTHE,
+    })
+  }, [userVeNFTs, veTHEId, approvedInfo, isApproved, debouncedId, veTHE])
 
   const totalPercent = useMemo(
     () => Object.values(percent).reduce((sum, current) => sum + (!current || current === '' ? 0 : Number(current)), 0),
@@ -374,7 +396,7 @@ export default function VotePage() {
 
   const errorMsg = useMemo(() => {
     if (!veTHE) {
-      return `Select ${currentProject.veToken.name}`
+      return `Select ${currentProject.veNft.symbol}`
     }
     if (veTHE.voting_amount.isZero()) {
       return 'Voting power is zero'
@@ -383,13 +405,13 @@ export default function VotePage() {
       return 'Total should be 100%'
     }
     return null
-  }, [totalPercent, veTHE, currentProject.veToken.name])
+  }, [totalPercent, veTHE, currentProject.veNft.symbol])
 
   useEffect(() => {
-    if (!veTHEId && !!veTHEs.length) {
-      setVeTHEId(veTHEs[0].id)
+    if (!veTHEId && !!userVeNFTs?.length) {
+      setVeTHEId(userVeNFTs[0].id)
     }
-  }, [veTHEId, veTHEs])
+  }, [veTHEId, userVeNFTs])
 
   useEffect(() => {
     setCurrentPage(1)
@@ -411,7 +433,7 @@ export default function VotePage() {
               <CircleImage className='h-5 w-5' src={currentProject.branding.tokenLogo} alt='thena logo' />
               <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{currentProject.veToken.name} Balance</Paragraph>
+            <Paragraph className='text-sm'>{currentProject.veNft.symbol} Balance</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <TextHeading className='text-2xl'>{`$${formatAmount(voteEmssions)}`}</TextHeading>
@@ -458,13 +480,23 @@ export default function VotePage() {
               />
               <VeTheDropdown
                 className='w-full lg:w-[220px]'
-                data={veTHEs.map(item => ({
-                  ...item,
-                  label: `${currentProject.veToken.name} #${item.id}`,
-                }))}
-                selected={veTHE ? `${currentProject.veToken.name} #${veTHE.id}` : ''}
-                setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={`Select ${currentProject.veToken.name}`}
+                data={
+                  userVeNFTs?.length > 0
+                    ? userVeNFTs.map(item => ({
+                        id: item.id,
+                        label: `${currentProject.veNft.symbol} #${item.id}`,
+                        value: item.id,
+                      }))
+                    : []
+                }
+                selected={veTHE ? `${currentProject.veNft.symbol} #${veTHE.id}` : ''}
+                setSelected={ele => {
+                  console.log('Selected element:', ele)
+                  if (ele?.id) {
+                    setVeTHEId(ele.id)
+                  }
+                }}
+                placeHolder={`Select ${currentProject.veNft.symbol}`}
                 isLocale={false}
                 isApproved={isApproved}
                 approvedId={approvedId}
@@ -502,7 +534,7 @@ export default function VotePage() {
                     return
                   }
                   onVote(veTHE.id, percent, () => {
-                    updateVeTHEs()
+                    // Add your callback logic here if needed
                   })
                 }}
               >
@@ -513,7 +545,7 @@ export default function VotePage() {
                   className='w-full px-2.5 py-2'
                   onClick={() => {
                     onReset(veTHE.id, () => {
-                      updateVeTHEs()
+                      // Add your callback logic here if needed
                     })
                   }}
                   disabled={!veTHE || !veTHE.voted || resetPending}
@@ -524,7 +556,7 @@ export default function VotePage() {
                   className='w-full px-2.5 py-2'
                   onClick={() => {
                     onPoke(veTHE.id, () => {
-                      updateVeTHEs()
+                      // Add your callback logic here if needed
                     })
                   }}
                   disabled={!veTHE || !veTHE.voted || pokePending}

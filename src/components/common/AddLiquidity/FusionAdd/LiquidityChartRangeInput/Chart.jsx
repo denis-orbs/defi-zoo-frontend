@@ -1,7 +1,7 @@
 import { max, scaleLinear } from 'd3'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Bound } from '@/state/fusion/actions'
+import { Bound } from '@/stateV1/fusion/actions'
 
 import { Area } from './Area'
 import { AxisBottom } from './AxisBottom'

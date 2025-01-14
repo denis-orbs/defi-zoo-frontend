@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl'
 import React from 'react'
-import { ChainId } from 'thena-sdk-core'
 import { bsc, opBNB } from 'viem/chains'
 
+import { SupportedChainIds } from '@/constant'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
 
 import { EmphasisButton } from '../buttons/Button'
@@ -15,7 +15,7 @@ interface SuccessMessageProps {
   title: string
   desc?: string
   hash?: string | null
-  chainId: ChainId
+  chainId: SupportedChainIds
   icon?: React.ReactNode | null
   translate?: boolean
 }
@@ -44,7 +44,7 @@ export function SuccessMessage({
               onClick={() => {
                 window.open(
                   `${
-                    chainId === ChainId.BSC ? bsc.blockExplorers.default.url : opBNB.blockExplorers.default.url
+                    chainId === bsc.id ? bsc.blockExplorers.default.url : opBNB.blockExplorers.default.url
                   }/tx/${hash}`,
                   '_blank',
                 )

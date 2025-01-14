@@ -1,7 +1,7 @@
-import { toHex } from 'thena-fusion-sdk'
 import { encodeFunctionData } from 'viem'
 
 import { selfPermitAbi } from '@/constant/abi/fusion'
+import { toHex } from '@/lib/fusion-sdk'
 
 function isAllowedPermit(permitOptions) {
   return 'nonce' in permitOptions

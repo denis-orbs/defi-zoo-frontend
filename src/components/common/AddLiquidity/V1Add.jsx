@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
-import { WBNB } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
@@ -15,9 +15,10 @@ import { usePairs } from '@/context/pairsContext'
 import { useV1Add, useV1AddAndStake } from '@/hooks/useV1Liquidity'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { useChainSettings, useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function V1Add({
   pairType,
@@ -32,7 +33,7 @@ export default function V1Add({
   const [firstAmount, setFirstAmount] = useState('')
   const [secondAmount, setSecondAmount] = useState('')
   const { account } = useWallet()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { slippage, deadline } = useSettings()
   const { onV1Add, pending } = useV1Add()
   const { onV1AddAndStake, pending: stakePending } = useV1AddAndStake()
@@ -51,13 +52,13 @@ export default function V1Add({
   )
 
   const isFromBNB = useMemo(
-    () => ['BNB', WBNB[networkId].address.toLowerCase()].includes(firstAsset?.address),
-    [networkId, firstAsset],
+    () => ['ETH', NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(firstAsset?.address),
+    [chainId, firstAsset],
   )
 
   const isToBNB = useMemo(
-    () => ['BNB', WBNB[networkId].address.toLowerCase()].includes(secondAsset?.address),
-    [networkId, secondAsset],
+    () => ['ETH', NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(secondAsset?.address),
+    [chainId, secondAsset],
   )
 
   const strategy = useMemo(() => (pair ? pair.subpools[0] : undefined), [pair])

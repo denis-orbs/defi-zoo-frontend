@@ -1,0 +1,38 @@
+import { linea, zircuit } from 'viem/chains'
+
+// Add supported chains here
+export const SUPPORTED_CHAINS = [linea, zircuit] as const
+
+export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
+
+export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
+
+// Helper functions for chains
+export function getSupportedChainById(chainId: SupportedChainIds) {
+  const chain = SUPPORTED_CHAINS.find(supportedChain => supportedChain.id === chainId)
+  if (!chain) {
+    throw new Error(`Chain ID ${chainId} is not supported`)
+  }
+  return chain
+}
+
+export function getBlockExplorerUrl(chainId: SupportedChainIds): string {
+  const chain = getSupportedChainById(chainId)
+  if (!chain.blockExplorers?.default) {
+    throw new Error(`No block explorer found for chain ID ${chainId}`)
+  }
+  return chain.blockExplorers.default.url
+}
+
+// Orders chains so that the default chain (from env) appears first
+// This is crucial for Wagmi's initialization as it attempts to connect
+// to chains in the order they are provided
+export function getOrderedChains() {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+
+  return [...SUPPORTED_CHAINS].sort((a, b) => {
+    if (a.id === defaultChainId) return -1
+    if (b.id === defaultChainId) return 1
+    return 0
+  })
+}

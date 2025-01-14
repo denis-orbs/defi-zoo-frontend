@@ -1,0 +1,276 @@
+import { getPublicClient, sendTransaction, waitForTransactionReceipt } from '@wagmi/core'
+import { encodeFunctionData, parseUnits } from 'viem'
+
+import { CONTRACTS } from '@/config'
+import { TAX_ASSETS } from '@/config/tokens'
+import { routerAbi } from '@/constant/abi'
+import { isZero } from '@/lib/fusion'
+import { SwapRouter } from '@/lib/fusion/entities/swapRouter'
+import swapErrorToUserReadableMessage from '@/lib/fusion/swapErrorToUserReadableMessage'
+import { JSBI, Percent, TradeType } from '@/lib/sdk'
+import { wagmiConfig } from '@/wallets/rainbowkit'
+
+const KYBER_API = 'https://aggregator-api.kyberswap.com/linea/api/v1'
+
+export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadline, chainId }) => {
+  const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
+  const routerAddress = CONTRACTS.fusionRouter[chainId]
+  const publicClient = getPublicClient(wagmiConfig)
+
+  // Convert allowedSlippage to Percent object
+  const slippageTolerance = new Percent(JSBI.BigInt(allowedSlippage * 100), JSBI.BigInt(10000))
+
+  // Generate swap calls
+  const swapCalls = []
+  swapCalls.push(
+    SwapRouter.swapCallParameters(trade.executionData, {
+      feeOnTransfer: false,
+      recipient: account,
+      slippageTolerance,
+      deadline: timestamp.toString(),
+    }),
+  )
+
+  if (trade.tradeType === TradeType.EXACT_INPUT) {
+    swapCalls.push(
+      SwapRouter.swapCallParameters(trade.executionData, {
+        feeOnTransfer: true,
+        recipient: account,
+        slippageTolerance,
+        deadline: timestamp.toString(),
+      }),
+    )
+  }
+
+  // Estimate gas for all possible paths
+  const estimatedCalls = await Promise.all(
+    swapCalls.map(async ({ calldata, value }) => {
+      const tx = {
+        account,
+        to: routerAddress,
+        data: calldata,
+        ...(value && !isZero(value) ? { value } : {}),
+      }
+
+      try {
+        const gasEstimate = await publicClient.estimateGas(tx)
+        return { calldata, value, gasEstimate }
+      } catch (gasError) {
+        console.debug('Gas estimate failed, trying eth_call to extract error')
+
+        try {
+          await publicClient.call(tx)
+          console.debug('Unexpected successful call after failed estimate gas', gasError)
+          return {
+            calldata,
+            value,
+            error: new Error('Unexpected issue with estimating the gas. Please try again.'),
+          }
+        } catch (callError) {
+          console.debug('Call threw error', callError)
+          return {
+            calldata,
+            value,
+            error: new Error(swapErrorToUserReadableMessage(callError)),
+          }
+        }
+      }
+    }),
+  )
+
+  // Find best call option
+  let bestCallOption = estimatedCalls.find(
+    (el, ix, list) => 'gasEstimate' in el && (ix === list.length - 1 || 'gasEstimate' in list[ix + 1]),
+  )
+
+  if (!bestCallOption) {
+    const errorCalls = estimatedCalls.filter(call => 'error' in call)
+    if (errorCalls.length > 0) throw errorCalls[errorCalls.length - 1].error
+    const firstNoErrorCall = estimatedCalls.find(call => !('error' in call))
+    if (!firstNoErrorCall) throw new Error('Unexpected error. Could not estimate gas for the swap.')
+    bestCallOption = firstNoErrorCall
+  }
+
+  // Execute the swap using the raw calldata
+  const hash = await sendTransaction(wagmiConfig, {
+    account,
+    to: routerAddress,
+    data: bestCallOption.calldata,
+    value: bestCallOption.value && !isZero(bestCallOption.value) ? bestCallOption.value : undefined,
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
+  const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
+  const routerAddress = CONTRACTS.solidlyRouter[chainId]
+  const publicClient = getPublicClient(wagmiConfig)
+
+  // Determine the function name based on token types and tax status
+  const getFunctionName = () => {
+    const inputCurrency = trade.inputAmount.currency
+    const outputCurrency = trade.outputAmount.currency
+    const hasTaxToken = [inputCurrency.address, outputCurrency.address].some(
+      addr => addr && TAX_ASSETS?.[chainId]?.includes(addr.toLowerCase()),
+    )
+
+    if (inputCurrency.isNative) {
+      return hasTaxToken ? 'swapExactETHForTokensSupportingFeeOnTransferTokens' : 'swapExactETHForTokens'
+    }
+
+    if (outputCurrency.isNative) {
+      return hasTaxToken ? 'swapExactTokensForETHSupportingFeeOnTransferTokens' : 'swapExactTokensForETH'
+    }
+
+    return hasTaxToken ? 'swapExactTokensForTokensSupportingFeeOnTransferTokens' : 'swapExactTokensForTokens'
+  }
+
+  // Prepare swap parameters
+  const functionName = getFunctionName()
+  const amountIn = trade.inputAmount.quotient.toString()
+  // Convert the decimal string to wei
+  const amountOut = parseUnits(trade.minimumAmountOut, trade.outputAmount.currency.decimals).toString()
+
+  // Build parameters based on function type
+  const getParameters = () => {
+    // Convert route to array of addresses
+    const baseParams = [amountOut, trade.executionData, account, timestamp.toString()]
+
+    if (!trade.inputAmount.currency.isNative) {
+      return [amountIn, ...baseParams]
+    }
+
+    return baseParams
+  }
+
+  const params = getParameters()
+  console.log('params', params)
+  const value = trade.inputAmount.currency.isNative ? amountIn : '0'
+
+  // Estimate gas and execute swap
+  const tx = {
+    account,
+    to: routerAddress,
+    data: encodeFunctionData({
+      abi: routerAbi,
+      functionName,
+      args: params as any,
+    }),
+    value: value !== '0' ? value : undefined,
+  }
+
+  try {
+    const gasEstimate = await publicClient.estimateGas(tx)
+
+    const hash = await sendTransaction(wagmiConfig, {
+      ...tx,
+      gas: gasEstimate,
+    })
+
+    const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+    return receipt
+  } catch (error) {
+    console.error('V1 swap failed:', error)
+    throw new Error(swapErrorToUserReadableMessage(error))
+  }
+}
+
+export const executeOpenOceanSwap = async ({
+  trade,
+  account,
+  chainId,
+}: {
+  trade: any
+  account: string
+  chainId: number
+}) => {
+  // Execute the swap using the trade data
+  const hash = await sendTransaction(wagmiConfig, {
+    account,
+    to: CONTRACTS.openOceanRouter[chainId],
+    data: trade.executionData,
+    value: trade.value && !isZero(trade.value) ? trade.value : undefined,
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainId }) => {
+  // Build the swap route using Kyber's API
+  const buildPayload = {
+    routeSummary: trade.executionData,
+    sender: account,
+    recipient: account,
+    slippageTolerance: allowedSlippage * 100, // Convert to basis points
+  }
+
+  const response = await fetch(`${KYBER_API}/route/build`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(buildPayload),
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to build KyberSwap route')
+  }
+
+  const { data } = await response.json()
+
+  // Execute the swap using the built route data
+  const hash = await sendTransaction(wagmiConfig, {
+    account,
+    to: CONTRACTS.kyberRouter[chainId],
+    data: data.data,
+    value: trade.inputAmount.currency.isNative ? trade.inputAmount.quotient : undefined,
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const executeOdosSwap = async ({
+  trade,
+  account,
+  chainId,
+}: {
+  trade: any
+  account: string
+  chainId: number
+}) => {
+  // Build the swap route using Odos's API
+  const assembleRequestBody = {
+    userAddr: account,
+    pathId: trade.executionData, // From the quote response
+    simulate: true, // For gas estimation
+  }
+
+  const assembleUrl = 'https://api.odos.xyz/sor/assemble'
+
+  const response = await fetch(assembleUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(assembleRequestBody),
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to assemble Odos route')
+  }
+
+  const assembledTransaction = await response.json()
+  console.log('assembledTransaction', assembledTransaction)
+  const { transaction } = assembledTransaction
+
+  // Execute the swap using the assembled transaction data
+  const hash = await sendTransaction(wagmiConfig, {
+    account,
+    to: CONTRACTS.odosRouter[chainId],
+    data: transaction.data,
+    value: transaction.value && !isZero(transaction.value) ? transaction.value : undefined,
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}

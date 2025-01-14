@@ -3,13 +3,13 @@
 import { gql } from 'graphql-request'
 import { useMemo } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import BarChart from '@/components/charts/BarChart'
 import HoverableChart from '@/components/charts/HoverableChart'
 import LineChart from '@/components/charts/LineChart'
 import { FUSION_MULTI_CHAIN_START_TIME, V1_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionClient, v1Client } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const V1_DAY_DATAS = gql`
   query v1TokenCharts($address: String!, $startTime: Int!, $skip: Int!) {
@@ -105,10 +105,10 @@ const fetchTokenChartData = async (chainId, token) => {
 }
 
 export default function TokenChart({ token }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: chartData } = useSWR(
     token && ['analytics/token/chart', token.address],
-    () => fetchTokenChartData(networkId, token),
+    () => fetchTokenChartData(chainId, token),
     {
       refreshInterval: 0,
     },

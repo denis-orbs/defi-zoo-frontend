@@ -2,10 +2,10 @@ import dayjs from 'dayjs'
 import { gql } from 'graphql-request'
 import { fromPairs } from 'lodash'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import { FUSION_MULTI_CHAIN_START_TIME, ONE_DAY_UNIX, V1_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionClient, v1Client } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
 
 export const fetchChartData = async (getEntityDayDatas, params = [], isFusion = false) => {
   const chainId = params[0]
@@ -80,8 +80,8 @@ const V1_DAY_DATAS = gql`
 `
 
 const FUSION_DAY_DATAS = gql`
-  query overviewCharts($startTime: Int!, $skip: Int!) {
-    fusionDayDatas(first: 1000, skip: $skip, where: { date_gte: $startTime }, orderBy: date, orderDirection: asc) {
+  query fusionDayDatas($startTime: Int!, $skip: Int!) {
+    algebraDayDatas(first: 500, skip: $skip, where: { date_gt: $startTime }, orderBy: date, orderDirection: asc) {
       date
       volumeUSD
       tvlUSD
@@ -95,56 +95,89 @@ const getV1OverviewChartData = async (chainId, skip) => {
       startTime: V1_MULTI_CHAIN_START_TIME[chainId],
       skip,
     })
-    const data = dayDatas.map(ele => ({
-      date: ele.date,
-      volumeUSD: parseFloat(ele.dailyVolumeUSD),
-      tvlUSD: parseFloat(ele.totalLiquidityUSD),
-    }))
+    const data =
+      dayDatas?.map(ele => ({
+        date: ele.date,
+        volumeUSD: parseFloat(ele.dailyVolumeUSD),
+        tvlUSD: parseFloat(ele.totalLiquidityUSD),
+      })) || []
     return { data, error: false }
   } catch (error) {
-    console.error('Failed to fetch overview chart data', error)
-    return { error: true }
+    console.error('Failed to fetch v1 overview chart data', error)
+    return { data: [], error: true }
   }
 }
 
 const getFusionOverviewChartData = async (chainId, skip) => {
   try {
-    const res = await fusionClient[chainId].request(FUSION_DAY_DATAS, {
+    const { algebraDayDatas } = await fusionClient[chainId].request(FUSION_DAY_DATAS, {
       startTime: FUSION_MULTI_CHAIN_START_TIME[chainId],
       skip,
     })
-    const result = res.fusionDayDatas
-    const data = result.map(ele => ({
-      date: ele.date,
-      volumeUSD: parseFloat(ele.volumeUSD),
-      tvlUSD: parseFloat(ele.tvlUSD),
-    }))
+    console.log('Fusion data received:', algebraDayDatas) // Debug log
+    const data =
+      algebraDayDatas?.map(ele => ({
+        date: parseInt(ele.date, 10), // Ensure date is an integer
+        volumeUSD: parseFloat(ele.volumeUSD),
+        tvlUSD: parseFloat(ele.tvlUSD),
+      })) || []
     return { data, error: false }
   } catch (error) {
-    console.error('Failed to fetch overview chart data', error)
-    return { error: true }
+    console.error('Failed to fetch fusion overview chart data', error)
+    return { data: [], error: true }
   }
 }
 
 const fetchGlobalChartData = async chainId => {
   console.log('fetch global chart data ======================')
-  const [{ data: v1data }, { data: fusiondata }] = await Promise.all([
+  const [{ data: v1data, error: v1Error }, { data: fusiondata, error: fusionError }] = await Promise.all([
     fetchChartData(getV1OverviewChartData, [chainId], false),
     fetchChartData(getFusionOverviewChartData, [chainId], true),
   ])
-  return v1data.map(ele => {
-    const found = fusiondata.find(fusion => fusion.date === ele.date)
-    return {
-      ...ele,
-      volumeUSD: ele.volumeUSD + (found?.volumeUSD ?? 0),
-      tvlUSD: ele.tvlUSD + (found?.tvlUSD ?? 0),
+
+  if (v1Error && fusionError) {
+    return []
+  }
+
+  console.log('V1 data:', v1data?.length, 'entries') // Debug log
+  console.log('Fusion data:', fusiondata?.length, 'entries') // Debug log
+
+  // Create a map of all unique dates
+  const allDates = new Set([
+    ...(v1data || []).map(item => parseInt(item.date, 10)),
+    ...(fusiondata || []).map(item => parseInt(item.date, 10)),
+  ])
+
+  // Convert to array and sort dates
+  const sortedDates = Array.from(allDates).sort((a, b) => a - b)
+
+  // Merge data for each date
+  const mergedData = sortedDates.map(date => {
+    const v1Entry = (v1data || []).find(item => parseInt(item.date, 10) === date) || {
+      volumeUSD: 0,
+      tvlUSD: 0,
     }
+    const fusionEntry = (fusiondata || []).find(item => parseInt(item.date, 10) === date) || {
+      volumeUSD: 0,
+      tvlUSD: 0,
+    }
+
+    const result = {
+      date,
+      volumeUSD: (v1Entry.volumeUSD || 0) + (fusionEntry.volumeUSD || 0),
+      tvlUSD: (v1Entry.tvlUSD || 0) + (fusionEntry.tvlUSD || 0),
+    }
+
+    console.log(`Date ${date}: V1(${v1Entry.volumeUSD}) + Fusion(${fusionEntry.volumeUSD}) = ${result.volumeUSD}`) // Debug log
+    return result
   })
+
+  return mergedData
 }
 
 export const useGlobalChartData = () => {
-  const { networkId } = useChainSettings()
-  const { data: chartData } = useSWR(['analytics/global', networkId], () => fetchGlobalChartData(networkId), {
+  const chainId = useChainId()
+  const { data: chartData } = useSWR(['analytics/global', chainId], () => fetchGlobalChartData(chainId), {
     refreshInterval: 0,
   })
   return chartData ?? undefined

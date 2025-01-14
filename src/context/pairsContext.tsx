@@ -1,60 +1,68 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
+import { SUPPORTED_CHAIN_IDS, SupportedChainIds } from '@/config'
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
-import { fetchBscPairs, fetchOpPairs } from '@/lib/api'
+import { fetchPairs } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
-import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
+import { usePools } from '@/stateV1/pools/hooks'
 
 import { useVaults } from './vaultsContext'
 
-const initialState = {
-  [ChainId.BSC]: {
-    data: [],
-    isLoading: false,
-  },
-  [ChainId.OPBNB]: {
-    data: [],
-    isLoading: false,
-  },
-}
+// Create initial state dynamically from supported chains
+const initialState = Object.fromEntries(
+  SUPPORTED_CHAIN_IDS.map(chainId => [
+    chainId,
+    {
+      data: [],
+      isLoading: false,
+    },
+  ]),
+)
 
 const PairsContext = createContext(initialState)
 
 function PairsContextProvider({ children }: { children: React.ReactNode }) {
-  const { networkId } = useChainSettings()
-  const { data: bscPairs, isLoading: bscLoading } = useSWR(networkId === ChainId.BSC ? 'bsc pairs api' : null, {
-    fetcher: fetchBscPairs,
-    refreshInterval: 60000,
-  })
-  const { data: opPairs, isLoading: opLoading } = useSWR(networkId === ChainId.OPBNB ? 'opbnb pairs api' : null, {
-    fetcher: fetchOpPairs,
+  const chainId = useChainId() as SupportedChainIds
+
+  // You'll need to update this part to handle all supported chains
+  // TODO: Make this dynamic
+  const { data: pairs, isLoading } = useSWR(chainId ? `${chainId} pairs api` : null, () => fetchPairs(chainId), {
     refreshInterval: 60000,
   })
 
-  const pairs = useMemo(
-    () => ({
-      [ChainId.BSC]: { data: bscPairs || [], isLoading: bscLoading },
-      [ChainId.OPBNB]: { data: opPairs || [], isLoading: opLoading },
-    }),
-    [bscPairs, bscLoading, opPairs, opLoading],
+  const pairsData = useMemo(
+    () =>
+      Object.fromEntries(
+        SUPPORTED_CHAIN_IDS.map(id => [
+          id,
+          {
+            data: chainId === id ? pairs || [] : [],
+            isLoading: chainId === id ? isLoading : false,
+          },
+        ]),
+      ),
+    [pairs, isLoading, chainId],
   )
 
-  return <PairsContext.Provider value={pairs}>{children}</PairsContext.Provider>
+  return <PairsContext.Provider value={pairsData}>{children}</PairsContext.Provider>
 }
 
 const usePairs = () => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const pairs = useContext(PairsContext)
   const assets = useAssets()
   const pools = usePools()
   const vaults = useVaults()
+  console.log('pairs and pools')
+  console.log(chainId)
+  console.log(pairs)
+  console.log(pools)
 
   return useMemo(() => {
-    const { data, isLoading } = pairs[networkId]
+    const { data, isLoading } = pairs[chainId]
     if (!assets.length || !pools.length || !data) {
       return {
         pairs: [],
@@ -65,8 +73,8 @@ const usePairs = () => {
       .map(ele => {
         const asset0 = assets.find(asset => asset.address.toLowerCase() === ele.token0)
         const asset1 = assets.find(asset => asset.address.toLowerCase() === ele.token1)
-        const symbol0 = asset0?.symbol === 'WBNB' ? 'BNB' : asset0?.symbol || 'UNKNOWN'
-        const symbol1 = asset1?.symbol === 'WBNB' ? 'BNB' : asset1?.symbol || 'UNKNOWN'
+        const symbol0 = asset0?.symbol === 'WETH' ? 'ETH' : asset0?.symbol || 'UNKNOWN'
+        const symbol1 = asset1?.symbol === 'WETH' ? 'ETH' : asset1?.symbol || 'UNKNOWN'
         return {
           ...ele,
           type: ele.isFusion ? PAIR_TYPES.LSD : ele.isStable ? PAIR_TYPES.STABLE : PAIR_TYPES.CLASSIC,
@@ -115,7 +123,7 @@ const usePairs = () => {
       pairs: result,
       isLoading,
     }
-  }, [pairs, assets, pools, vaults, networkId])
+  }, [pairs, assets, pools, vaults, chainId])
 }
 
 export { PairsContext, PairsContextProvider, usePairs }

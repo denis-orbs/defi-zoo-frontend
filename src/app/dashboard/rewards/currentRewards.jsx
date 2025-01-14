@@ -9,11 +9,11 @@ import CircleImage from '@/components/image/CircleImage'
 import Table from '@/components/table'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
-import { useClaimBribes, useClaimRebase } from '@/hooks/useVeThe'
 import { formatAmount } from '@/lib/utils'
+import { useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
 import { InfoIcon } from '@/svgs'
 
 import { NoRewards } from './NoRewards'
@@ -45,16 +45,20 @@ const sortOptions = [
   },
 ]
 
-export default function CurrentRewards({ rewards, currentMutate }) {
+export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
   const prices = usePrices()
-  const { onClaimBribes, pending: bribePending } = useClaimBribes()
-  const { onClaimRebase, pending: rebasePending } = useClaimRebase()
+  const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
   const { updateVeTHEs } = useVeTHEsContext()
   const t = useTranslations()
-  const { currentProject } = useTheme()
+  const { currentProject } = useProject()
+  const { mutateAsync: claimBribesAndFees, isPending } = useClaimBribesAndFees()
 
+  // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
+  // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
+
+  console.log(rewards)
   const finalVeTHEs = useMemo(
     () =>
       rewards.map(pool => {
@@ -82,7 +86,7 @@ export default function CurrentRewards({ rewards, currentMutate }) {
             action: (
               <EmphasisButton
                 className='w-full lg:w-fit'
-                onClick={() => onClaimRebase(pool, () => updateVeTHEs())}
+                onClick={() => claimRebase({ veNft: pool }, { onSuccess: () => updateVeTHEs() })}
                 disabled={rebasePending}
               >
                 {t('Claim')}
@@ -125,8 +129,8 @@ export default function CurrentRewards({ rewards, currentMutate }) {
           action: (
             <EmphasisButton
               className='w-full lg:w-fit'
-              onClick={() => onClaimBribes(pool, () => currentMutate())}
-              disabled={bribePending}
+              onClick={() => claimBribesAndFees({ pool, veNft })}
+              disabled={isPending}
             >
               {t('Claim')}
             </EmphasisButton>

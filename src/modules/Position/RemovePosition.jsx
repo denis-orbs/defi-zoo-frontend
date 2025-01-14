@@ -15,7 +15,7 @@ import { useIchiRemove } from '@/hooks/fusion/useIchi'
 import { useV1Remove } from '@/hooks/useV1Liquidity'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
-import { useSettings } from '@/state/settings/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 import PoolTitle from '../PoolTitle'
 

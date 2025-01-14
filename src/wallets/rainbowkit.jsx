@@ -12,12 +12,10 @@ import {
 } from '@rainbow-me/rainbowkit/wallets'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import merge from 'lodash/merge'
-import { ChainId } from 'thena-sdk-core'
 import { createConfig, http, WagmiProvider } from 'wagmi'
-import { bsc, opBNB } from 'wagmi/chains'
 
-import { getRpcUrl } from '@/lib/utils'
-import { getActiveColors } from '@/theme/utils'
+import { getOrderedChains } from '@/config'
+import { getActiveColors } from '@/config/utils'
 
 import { particleAppleWallet, particleGoogleWallet, particleTwitterWallet, particleWallet } from './particleWallet'
 
@@ -46,13 +44,11 @@ const connectors = connectorsForWallets(
   },
 )
 
+// Made chains and transports dynamic
 export const wagmiConfig = createConfig({
   connectors,
-  chains: [bsc, opBNB],
-  transports: {
-    [bsc.id]: http(getRpcUrl(ChainId.BSC)),
-    [opBNB.id]: http(getRpcUrl(ChainId.OPBNB)),
-  },
+  chains: getOrderedChains(),
+  transports: Object.fromEntries(getOrderedChains().map(chain => [chain.id, http()])),
   ssr: true,
 })
 

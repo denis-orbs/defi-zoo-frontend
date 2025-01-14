@@ -1,0 +1,107 @@
+import { getChainId, waitForTransactionReceipt, writeContract } from '@wagmi/core'
+import { Address } from 'viem'
+
+import { CONTRACTS } from '@/config'
+import { bribeAbi, veDistAbi, voterAbi } from '@/constant/abi'
+import { VeNFT } from '@/state/veNFT'
+import { wagmiConfig } from '@/wallets/rainbowkit'
+
+import { PoolWithRewards } from './types'
+
+export const claimBribeRewards = async ({
+  pool,
+  veNft,
+  bribeTokens,
+}: {
+  pool: PoolWithRewards
+  veNft: VeNFT
+  bribeTokens: Address[]
+}) => {
+  if (bribeTokens.length === 0) return
+
+  // @ts-ignore - Ignore type checking for the contract calls
+  const hash = await writeContract(wagmiConfig, {
+    address: pool.gauge.bribe,
+    abi: bribeAbi,
+    functionName: 'getReward',
+    args: [BigInt(veNft.id), bribeTokens],
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const claimFeeRewards = async ({
+  pool,
+  veNft,
+  feeTokens,
+}: {
+  pool: PoolWithRewards
+  veNft: VeNFT
+  feeTokens: Address[]
+}) => {
+  if (feeTokens.length === 0) return
+
+  // @ts-ignore - Ignore type checking for the contract calls
+  const hash = await writeContract(wagmiConfig, {
+    address: pool.gauge.fee,
+    abi: bribeAbi,
+    functionName: 'getReward',
+    args: [BigInt(veNft.id), feeTokens],
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+// TODO: Make chunks
+export const claimAllBribeRewards = async ({ pools, veNft }: { pools: PoolWithRewards[]; veNft: VeNFT }) => {
+  const bribeRewards = pools.filter(pool => pool.isBribeExist)
+  if (bribeRewards.length === 0) return
+  const bribeAddresses = bribeRewards.map(pool => pool.gauge.bribe)
+  const bribeTokens = bribeRewards.map(pool => pool.rewards.map(reward => reward.address))
+  const chainId = getChainId(wagmiConfig)
+
+  // @ts-ignore - Ignore type checking for the contract calls
+  const hash = await writeContract(wagmiConfig, {
+    address: CONTRACTS[chainId].voter,
+    abi: voterAbi,
+    functionName: 'claimBribes',
+    args: [bribeAddresses, bribeTokens, BigInt(veNft.id)],
+  })
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const claimAllFeeRewards = async ({ pools, veNft }: { pools: PoolWithRewards[]; veNft: VeNFT }) => {
+  const feeRewards = pools.filter(pool => pool.isFeeExist)
+  if (feeRewards.length === 0) return
+  const chainId = getChainId(wagmiConfig)
+  const feeAddresses = feeRewards.map(pool => pool.gauge.fee)
+  const feeTokens = feeRewards.map(pool => pool.rewards.map(reward => reward.address))
+
+  // @ts-ignore - Ignore type checking for the contract calls
+  const hash = await writeContract(wagmiConfig, {
+    address: CONTRACTS[chainId].voter,
+    abi: voterAbi,
+    functionName: 'claimFees',
+    args: [feeAddresses, feeTokens, BigInt(veNft.id)],
+  })
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const claimRebase = async ({ veNft }: { veNft: VeNFT }) => {
+  const chainId = getChainId(wagmiConfig)
+
+  // @ts-ignore - Ignore type checking for the contract calls
+  const hash = await writeContract(wagmiConfig, {
+    address: CONTRACTS.veDistributor[chainId],
+    abi: veDistAbi,
+    functionName: 'claim',
+    args: [BigInt(veNft.id)],
+  })
+
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}

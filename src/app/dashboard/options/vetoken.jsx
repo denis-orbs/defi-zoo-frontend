@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
@@ -10,13 +11,12 @@ import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import TokenInput from '@/components/input/TokenInput'
 import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
-import Contracts from '@/constant/contracts'
+import { CONTRACTS } from '@/config'
 import { useAssets } from '@/context/assetsContext'
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { SwitchVerticalIcon } from '@/svgs'
 
 export default function VeTokenPage() {
@@ -28,8 +28,8 @@ export default function VeTokenPage() {
   const [toAddress, setToAddress] = useState(null)
   const assets = useAssets()
   const searchParams = useSearchParams()
-  const { networkId } = useChainSettings()
-  const { currentProject } = useTheme()
+  const chainId = useChainId()
+  const { currentProject } = useProject()
   const date = new Date()
   const unlockAt = new Date(date.getFullYear() + 2, date.getMonth(), date.getDate())
   const [choseVeLynx, setChoseVeLynx] = useState(false)
@@ -59,14 +59,14 @@ export default function VeTokenPage() {
       if (!fromAddress) setFromAddress(from.address)
       if (!toAddress) setToAddress(to.address)
     } else if (!from && to) {
-      setFromAddress('BNB')
-    } else if (from && from.address !== 'BNB' && !to) {
-      setToAddress('BNB')
+      setFromAddress('ETH')
+    } else if (from && from.address !== 'ETH' && !to) {
+      setToAddress('ETH')
     } else {
-      setFromAddress('BNB')
-      setToAddress(Contracts.THE[networkId])
+      setFromAddress('ETH')
+      setToAddress(CONTRACTS.veToken[chainId])
     }
-  }, [assets, searchParams, fromAddress, toAddress, networkId])
+  }, [assets, searchParams, fromAddress, toAddress, chainId])
 
   const percents = useMemo(
     () => [
@@ -141,11 +141,11 @@ export default function VeTokenPage() {
                 className='w-full lg:w-[220px]'
                 data={veTHEs.map(item => ({
                   ...item,
-                  label: `${currentProject.veToken.name} #${item.id}`,
+                  label: `${currentProject.veNft.symbol} #${item.id}`,
                 }))}
-                selected={veTHE ? `${currentProject.veToken.name} #${veTHE.id}` : ''}
+                selected={veTHE ? `${currentProject.veNft.symbol} #${veTHE.id}` : ''}
                 setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={`Select ${currentProject.veToken.name}`}
+                placeHolder={`Select ${currentProject.veNft.symbol}`}
                 isLocale={false}
                 noSearch
               />

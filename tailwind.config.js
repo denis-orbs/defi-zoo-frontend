@@ -1,4 +1,4 @@
-import { themes } from './src/theme/colors'
+import { themes } from './src/config/colors'
 
 const config = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],

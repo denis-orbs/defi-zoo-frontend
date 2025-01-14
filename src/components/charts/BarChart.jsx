@@ -2,16 +2,16 @@ import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { useTheme } from '@/context/ThemeProvider'
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import Skeleton from '../skeleton'
 
 function BarChart({ data, setHoverValue, setHoverDate }) {
   const chartRef = useRef(null)
   const [chartCreated, setChart] = useState()
-  const { currentColors } = useTheme()
+  const { currentColors } = useProject()
   const { locale } = useLocaleSettings()
   console.log(currentColors)
 

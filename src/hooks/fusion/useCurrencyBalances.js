@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
-import { BNB, CurrencyAmount, JSBI } from 'thena-sdk-core'
 
+import { NATIVE_CURRENCY } from '@/config/tokens'
 import { useAssets } from '@/context/assetsContext'
+import { CurrencyAmount, JSBI, NATIVE } from '@/lib/sdk'
 import { toWei } from '@/lib/utils'
 
 export function useCurrencyBalances(currencies) {
@@ -20,10 +21,10 @@ export function useCurrencyBalances(currencies) {
           return amount ? CurrencyAmount.fromRawAmount(currency, amount) : undefined
         }
         if (currency.isNative) {
-          const found = assets.find(asset => asset.address === 'BNB')
+          const found = assets.find(asset => asset.address === NATIVE_CURRENCY[currency.chainId].symbol)
           if (!found) return undefined
           const val = toWei(found.balance).toString(10)
-          return CurrencyAmount.fromRawAmount(BNB.onChain(found.chainId), JSBI.BigInt(val))
+          return CurrencyAmount.fromRawAmount(NATIVE.onChain(found.chainId), JSBI.BigInt(val))
         }
         return undefined
       }) ?? [],

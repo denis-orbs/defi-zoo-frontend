@@ -4,33 +4,33 @@ import { ethers } from 'ethers'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
+import { bsc } from 'viem/chains'
 
+import { CONTRACTS } from '@/config'
+import { getActiveColors } from '@/config/utils'
 import { TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
 import { oneInchApiKey } from '@/constant/env'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getTcSpotContract, getWBNBContract } from '@/lib/contracts'
 import { errorToast } from '@/lib/notify'
 import { fromWei, isInvalidAmount, recursivelyDecodeResult, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
-import { getActiveColors } from '@/theme/utils'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 const EnabledDexIds = '43,47'
 const Connectors =
   '0xf4c8e32eadec4bfe97e0f595add0f4450a863a11,0x52f24a5e03aee338da5fd9df68d2b6fae1178827,0x90c97f71e18723b0cf0dfa30ee176ab653e89f40,0x1bdd3cf7f79cfb8edbb955f20ad99211551ba275'
 const quoteUrl = 'https://api.odos.xyz/sor/quote/v2'
 
-export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippage, networkId) => {
+export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippage, chainId) => {
   const activeColors = getActiveColors()
   console.log(activeColors)
   const res = useSWR(
     fromAsset &&
       toAsset &&
-      networkId === ChainId.BSC &&
+      chainId === bsc.id &&
       !isInvalidAmount(fromAmount) && [
         'useBestQuoteSwap',
         account,
@@ -43,16 +43,16 @@ export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippa
       const inputAmount = toWei(fromAmount, fromAsset.decimals).dp(0).toString(10)
 
       const quoteRequestBody = {
-        chainId: networkId, // Replace with desired chainId
+        chainId, // Replace with desired chainId
         inputTokens: [
           {
-            tokenAddress: getAddress(fromAsset.address === 'BNB' ? zeroAddress : fromAsset.address), // checksummed input token address
+            tokenAddress: getAddress(fromAsset.address === 'ETH' ? zeroAddress : fromAsset.address), // checksummed input token address
             amount: inputAmount, // input amount as a string in fixed integer precision
           },
         ],
         outputTokens: [
           {
-            tokenAddress: getAddress(toAsset.address === 'BNB' ? zeroAddress : toAsset.address), // checksummed output token address
+            tokenAddress: getAddress(toAsset.address === 'ETH' ? zeroAddress : toAsset.address), // checksummed output token address
             proportion: 1,
           },
         ],
@@ -108,10 +108,10 @@ export const useOdosSwap = (autoClose = false) => {
       const key = uuidv4()
       const approveuuid = uuidv4()
       const swapuuid = uuidv4()
-      const routerAddress = Contracts.odos[chainId]
+      const routerAddress = CONTRACTS.odos[chainId]
       let isApproved = true
       let tokenContract
-      if (fromAsset.address !== 'BNB') {
+      if (fromAsset.address !== 'ETH') {
         tokenContract = getERC20Contract(fromAsset.address, chainId)
         const allowance = await readCall(tokenContract, 'allowance', [account, routerAddress])
         isApproved = fromWei(allowance, fromAsset.decimals).gte(fromAmount)
@@ -182,18 +182,18 @@ export const useOdosSwap = (autoClose = false) => {
   return { onOdosSwap, pending }
 }
 
-export const useBestQuoteSwap = (fromAddress, toAddress, fromAmount, slippage, networkId) =>
+export const useBestQuoteSwap = (fromAddress, toAddress, fromAmount, slippage, chainId) =>
   useSWR(
     Boolean(
       fromAddress &&
         toAddress &&
         !isInvalidAmount(fromAmount) &&
         fromAddress.toLowerCase() !== toAddress.toLowerCase() &&
-        networkId === ChainId.BSC,
+        chainId === bsc.id,
     ) && ['useBestQuoteSwap', fromAddress, toAddress, fromAmount, slippage],
     async () => {
-      const inTokenAddress = fromAddress === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAddress
-      const outTokenAddress = toAddress === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAddress
+      const inTokenAddress = fromAddress === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAddress
+      const outTokenAddress = toAddress === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAddress
       const response = await fetch(
         // eslint-disable-next-line max-len
         `https://open-api.openocean.finance/v3/bsc/quote?chain=bsc&inTokenAddress=${inTokenAddress}&outTokenAddress=${outTokenAddress}&amount=${Number(
@@ -224,10 +224,10 @@ export const useBestSwap = () => {
       const key = uuidv4()
       const approveuuid = uuidv4()
       const swapuuid = uuidv4()
-      const routerAddress = Contracts.openOcean[chainId]
+      const routerAddress = CONTRACTS.openOcean[chainId]
       let isApproved = true
       let tokenContract
-      if (fromAsset.address !== 'BNB') {
+      if (fromAsset.address !== 'ETH') {
         tokenContract = getERC20Contract(fromAsset.address, chainId)
         const allowance = await readCall(tokenContract, 'allowance', [account, routerAddress])
         isApproved = fromWei(allowance, fromAsset.decimals).gte(fromAmount)
@@ -259,8 +259,8 @@ export const useBestSwap = () => {
         }
       }
       const inTokenAddress =
-        fromAsset.address === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAsset.address
-      const outTokenAddress = toAsset.address === 'BNB' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAsset.address
+        fromAsset.address === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : fromAsset.address
+      const outTokenAddress = toAsset.address === 'ETH' ? '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' : toAsset.address
       const response = await fetch(
         // eslint-disable-next-line max-len
         `https://open-api.openocean.finance/v3/bsc/swap_quote?inTokenAddress=${inTokenAddress}&outTokenAddress=${outTokenAddress}&amount=${new BigNumber(
@@ -372,16 +372,16 @@ export const useWrap = () => {
   return { onWrap, onUnwrap, pending }
 }
 
-export const useGetOOESwapData = (fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot, enabled) => {
+export const useGetOOESwapData = (fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot, enabled) => {
   const gasPrice = 3
   const enabledDexIds = '44,47'
 
   const { data, isFetching } = useQuery({
-    queryKey: ['useGetOOESwapQuery', fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot],
+    queryKey: ['useGetOOESwapQuery', fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot],
     queryFn: async () => {
       const response = await fetch(
         // eslint-disable-next-line max-len
-        `https://open-api.openocean.finance/v3/${networkId}/swap_quote?inTokenAddress=${fromAddress}&outTokenAddress=${toAddress}&account=${tcSpot}&amount=${fromAmount}&gasPrice=${gasPrice}&slippage=${slippage}&enabledDexIds=${enabledDexIds}`,
+        `https://open-api.openocean.finance/v3/${chainId}/swap_quote?inTokenAddress=${fromAddress}&outTokenAddress=${toAddress}&account=${tcSpot}&amount=${fromAmount}&gasPrice=${gasPrice}&slippage=${slippage}&enabledDexIds=${enabledDexIds}`,
         {
           method: 'GET',
         },
@@ -505,12 +505,12 @@ export const useTCSpotAlgebraSwap = () => {
   return { onSwap, pending }
 }
 
-export const useGet1InchSwapData = (fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot, enabled) => {
+export const useGet1InchSwapData = (fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot, enabled) => {
   const { data, isFetching } = useQuery({
-    queryKey: ['useGet1InchSwapQuery', fromAddress, toAddress, fromAmount, slippage, networkId, tcSpot],
+    queryKey: ['useGet1InchSwapQuery', fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot],
     queryFn: async () => {
       const response = await fetch(
-        `/api/proxy/1inch/swap/v5.2/${networkId}/swap?${new URLSearchParams({
+        `/api/proxy/1inch/swap/v5.2/${chainId}/swap?${new URLSearchParams({
           src: fromAddress,
           dst: toAddress,
           amount: fromAmount,
@@ -588,7 +588,7 @@ export const useOdosQuoteSwapTradeTC = (
   toAddress,
   fromAmount,
   slippage,
-  networkId,
+  chainId,
   enabled = true,
   fromAssetDecimals = 18,
 ) => {
@@ -596,22 +596,22 @@ export const useOdosQuoteSwapTradeTC = (
     enabled &&
       fromAddress &&
       toAddress &&
-      networkId === ChainId.BSC &&
+      chainId === bsc.id &&
       !isInvalidAmount(fromAmount) && ['useOdosQuoteSwap', tcAddress, fromAddress, toAddress, fromAmount, slippage],
     async () => {
       const inputAmount = toWei(fromAmount, fromAssetDecimals).dp(0).toString(10)
 
       const quoteRequestBody = {
-        chainId: networkId,
+        chainId,
         inputTokens: [
           {
-            tokenAddress: getAddress(fromAddress === 'BNB' ? zeroAddress : fromAddress),
+            tokenAddress: getAddress(fromAddress === 'ETH' ? zeroAddress : fromAddress),
             amount: inputAmount,
           },
         ],
         outputTokens: [
           {
-            tokenAddress: getAddress(toAddress === 'BNB' ? zeroAddress : toAddress),
+            tokenAddress: getAddress(toAddress === 'ETH' ? zeroAddress : toAddress),
             proportion: 1,
           },
         ],
@@ -713,7 +713,7 @@ export const useGetOdosTxSwap = (account, quote) => {
       const recursiveDecoded = recursivelyDecodeResult(decoded)
       return { data: recursiveDecoded, isLoading: isFetching }
     } catch (error) {
-      console.log('error')
+      console.error(error)
       return { data: undefined, isLoading: false }
     }
   }

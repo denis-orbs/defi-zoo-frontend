@@ -2,17 +2,17 @@ import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
-import { WBNB } from 'thena-sdk-core'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 
+import { CONTRACTS } from '@/config'
 import { TAX_ASSETS, TXN_STATUS } from '@/constant'
-import Contracts from '@/constant/contracts'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getGaugeContract, getPairContract, getRouterContract } from '@/lib/contracts'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { fromWei, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useV1Add = () => {
   const [pending, setPending] = useState(false)
@@ -26,16 +26,17 @@ export const useV1Add = () => {
       const approve1uuid = uuidv4()
       const approve2uuid = uuidv4()
       const adduuid = uuidv4()
-      const routerAddress = Contracts.solidlyRouter[chainId]
+      const routerAddress = CONTRACTS.solidlyRouter[chainId]
       let isFirstApproved = true
       let isSecondApproved = true
-      const firstContract = firstAsset.address !== 'BNB' ? getERC20Contract(firstAsset.address, chainId) : null
-      const secondContract = secondAsset.address !== 'BNB' ? getERC20Contract(secondAsset.address, chainId) : null
-      if (firstAsset.address !== 'BNB') {
+      // TODO: This is being indexed by the protocol asset BNB
+      const firstContract = firstAsset.address !== 'ETH' ? getERC20Contract(firstAsset.address, chainId) : null
+      const secondContract = secondAsset.address !== 'ETH' ? getERC20Contract(secondAsset.address, chainId) : null
+      if (firstAsset.address !== 'ETH') {
         const allowance = await readCall(firstContract, 'allowance', [account, routerAddress], chainId)
         isFirstApproved = fromWei(allowance, firstAsset.decimals).gte(firstAmount)
       }
-      if (secondAsset.address !== 'BNB') {
+      if (secondAsset.address !== 'ETH') {
         const allowance = await readCall(secondContract, 'allowance', [account, routerAddress], chainId)
         isSecondApproved = fromWei(allowance, secondAsset.decimals).gte(secondAmount)
       }
@@ -103,12 +104,12 @@ export const useV1Add = () => {
       ]
       let sendValue = '0'
 
-      if (firstAsset.address === 'BNB') {
+      if (firstAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [secondAsset.address, isStable, sendAmount1, sendAmount1Min, sendAmount0Min, account, deadlineVal]
         sendValue = sendAmount0
       }
-      if (secondAsset.address === 'BNB') {
+      if (secondAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [firstAsset.address, isStable, sendAmount0, sendAmount0Min, sendAmount1Min, account, deadlineVal]
         sendValue = sendAmount1
@@ -145,16 +146,16 @@ export const useV1AddAndStake = () => {
       const approve3uuid = uuidv4()
       const adduuid = uuidv4()
       const stakeuuid = uuidv4()
-      const routerAddress = Contracts.solidlyRouter[chainId]
+      const routerAddress = CONTRACTS.solidlyRouter[chainId]
       let isFirstApproved = true
       let isSecondApproved = true
-      const firstContract = firstAsset.address !== 'BNB' ? getERC20Contract(firstAsset.address, chainId) : null
-      const secondContract = secondAsset.address !== 'BNB' ? getERC20Contract(secondAsset.address, chainId) : null
-      if (firstAsset.address !== 'BNB') {
+      const firstContract = firstAsset.address !== 'ETH' ? getERC20Contract(firstAsset.address, chainId) : null
+      const secondContract = secondAsset.address !== 'ETH' ? getERC20Contract(secondAsset.address, chainId) : null
+      if (firstAsset.address !== 'ETH') {
         const allowance = await readCall(firstContract, 'allowance', [account, routerAddress], chainId)
         isFirstApproved = fromWei(allowance, firstAsset.decimals).gte(firstAmount)
       }
-      if (secondAsset.address !== 'BNB') {
+      if (secondAsset.address !== 'ETH') {
         const allowance = await readCall(secondContract, 'allowance', [account, routerAddress], chainId)
         isSecondApproved = fromWei(allowance, secondAsset.decimals).gte(secondAmount)
       }
@@ -232,12 +233,12 @@ export const useV1AddAndStake = () => {
       ]
       let sendValue = '0'
 
-      if (firstAsset.address === 'BNB') {
+      if (firstAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [secondAsset.address, isStable, sendAmount1, sendAmount1Min, sendAmount0Min, account, deadlineVal]
         sendValue = sendAmount0
       }
-      if (secondAsset.address === 'BNB') {
+      if (secondAsset.address === 'ETH') {
         func = 'addLiquidityETH'
         params = [firstAsset.address, isStable, sendAmount0, sendAmount0Min, sendAmount1Min, account, deadlineVal]
         sendValue = sendAmount1
@@ -337,7 +338,7 @@ export const useV1Remove = () => {
       const approveuuid = uuidv4()
       const removeuuid = uuidv4()
       const claimuuid = uuidv4()
-      const routerAddress = Contracts.solidlyRouter[chainId]
+      const routerAddress = CONTRACTS.solidlyRouter[chainId]
       const lpContract = getERC20Contract(pair.address, chainId)
       const allowance = await readCall(lpContract, 'allowance', [account, routerAddress], chainId)
       const isApproved = fromWei(allowance).gte(withdrawAmount)
@@ -399,13 +400,13 @@ export const useV1Remove = () => {
         deadlineVal,
       ]
 
-      if (pair.token0.address.toLowerCase() === WBNB[chainId].address.toLowerCase()) {
+      if (pair.token0.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
         func = TAX_ASSETS[chainId].includes(pair.token1.address.toLowerCase())
           ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
           : 'removeLiquidityETH'
         params = [pair.token1.address, pair.stable, sendAmount, sendAmount1Min, sendAmount0Min, account, deadlineVal]
       }
-      if (pair.token1.address.toLowerCase() === WBNB[chainId].address.toLowerCase()) {
+      if (pair.token1.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
         func = TAX_ASSETS[chainId].includes(pair.token0.address.toLowerCase())
           ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
           : 'removeLiquidityETH'

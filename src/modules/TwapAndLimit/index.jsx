@@ -47,6 +47,8 @@ export function Twap({
   const maxFeePerGas = estimate?.maxFeePerGas.toString()
   const maxPriorityFeePerGas = estimate?.maxPriorityFeePerGas.toString()
 
+  console.log('twap'.fromAsset, toAsset)
+
   return (
     <ThenaTwap
       connect={connect}
