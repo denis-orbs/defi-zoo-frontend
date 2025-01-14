@@ -394,18 +394,25 @@ export default function VotePage() {
     return new BigNumber(0)
   }, [userPools, prices])
 
-  const errorMsg = useMemo(() => {
-    if (!veTHE) {
-      return `Select ${currentProject.veNft.symbol}`
+  const totalVotingPower = useMemo(() => {
+    if (userVeNFTs && userVeNFTs.length > 0) {
+      return userVeNFTs.reduce((total, nft) => total.plus(nft.voting_amount), new BigNumber(0))
     }
-    if (veTHE.voting_amount.isZero()) {
-      return 'Voting power is zero'
+    return new BigNumber(0)
+  }, [userVeNFTs])
+
+  const errorMsg = useMemo(() => {
+    if (!userVeNFTs || userVeNFTs.length === 0) {
+      return `No ${currentProject.veNft.symbol} found`
+    }
+    if (totalVotingPower.isZero()) {
+      return 'Total voting power is zero'
     }
     if (totalPercent !== 100) {
       return 'Total should be 100%'
     }
     return null
-  }, [totalPercent, veTHE, currentProject.veNft.symbol])
+  }, [totalPercent, userVeNFTs, totalVotingPower, currentProject.veNft.symbol])
 
   useEffect(() => {
     if (!veTHEId && !!userVeNFTs?.length) {
@@ -431,9 +438,9 @@ export default function VotePage() {
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
               <CircleImage className='h-5 w-5' src={currentProject.branding.tokenLogo} alt='thena logo' />
-              <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
+              <TextHeading className='text-2xl'>{formatAmount(totalVotingPower)}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{currentProject.veNft.symbol} Balance</Paragraph>
+            <Paragraph className='text-sm'>{currentProject.veNft.symbol} Total Balance</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <TextHeading className='text-2xl'>{`$${formatAmount(voteEmssions)}`}</TextHeading>
