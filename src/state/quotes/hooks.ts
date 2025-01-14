@@ -51,7 +51,7 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
   }
 
 const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, QuoteSource[]> = {
-  [linea.id]: [QuoteSource.OPENOCEAN, QuoteSource.ODOS, QuoteSource.KYBER, QuoteSource.FUSION],
+  [linea.id]: [QuoteSource.ODOS, QuoteSource.KYBER, QuoteSource.FUSION], // QuoteSource.OPENOCEAN,
   [zircuit.id]: [QuoteSource.FUSION, QuoteSource.V1],
 }
 
