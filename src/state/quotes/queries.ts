@@ -3,7 +3,7 @@ import { readContracts } from '@wagmi/core'
 import { BigNumber } from 'bignumber.js'
 import { Address } from 'viem'
 
-import { CONTRACTS } from '@/config'
+import { colorThemes, CONTRACTS } from '@/config'
 import { ZERO_ADDRESS } from '@/constant'
 import { routerAbi } from '@/constant/abi'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
@@ -20,7 +20,13 @@ import {
   V1QuoteParams,
   V3QuoteParams,
 } from '@/state/quotes/types'
-import { calculateQuoteDetails } from '@/state/quotes/utils'
+import {
+  calculateQuoteDetails,
+  getFusionRoutes,
+  getKyberRoutes,
+  getOpenOceanRoutes,
+  getV1Routes,
+} from '@/state/quotes/utils'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 // API configuration for different aggregators
@@ -81,11 +87,12 @@ export const fetchKyberQuote = async ({
     return {
       quoteSource: QuoteSource.KYBER,
       ...quoteDetails,
+      routes: getKyberRoutes(routeSummary),
       trade: {
-        route: routeSummary,
         inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
         outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(routeSummary.amountOut)),
         minimumAmountOut: quoteDetails.minimumAmountOut,
+        executionData: routeSummary,
       },
     }
   } catch (error) {
@@ -127,10 +134,23 @@ export const fetchOdosQuote = async ({
       ],
       userAddr: account,
       slippageLimitPercent: slippage,
+      pathVizImage: true,
       disableRFQs: true,
-      compact: true,
+      compact: false,
       sourceWhitelist: AGGREGATOR_CONFIG.ODOS.SOURCES,
       referralCode: AGGREGATOR_CONFIG.ODOS.REFERRAL_CODE,
+      pathVizImageConfig: {
+        linkColors: [
+          colorThemes[chainId].secondary[200],
+          colorThemes[chainId].tertiary[200],
+          colorThemes[chainId].warn[400],
+          colorThemes[chainId].primary[600],
+        ],
+        nodeColor: colorThemes[chainId].neutral[600],
+        nodeTextColor: colorThemes[chainId].neutral[200],
+        legendTextColor: colorThemes[chainId].neutral[50],
+        height: 300,
+      },
     }
 
     const response = await fetch(AGGREGATOR_CONFIG.ODOS.API, {
@@ -162,7 +182,9 @@ export const fetchOdosQuote = async ({
         outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(data.outAmounts[0])),
         minimumAmountOut: quoteDetails.minimumAmountOut,
         route: data.pathId,
+        executionData: data.pathId,
       },
+      routeImage: data?.pathVizImage,
     }
   } catch (error) {
     console.error('Odos quote error:', error)
@@ -197,7 +219,7 @@ export const fetchOpenOceanQuote = async ({
       connectors: AGGREGATOR_CONFIG.OPENOCEAN.CONNECTORS,
     })
 
-    const response = await fetch(`${AGGREGATOR_CONFIG.OPENOCEAN.API}/swap_quote?${params.toString()}`)
+    const response = await fetch(`${AGGREGATOR_CONFIG.OPENOCEAN.API}/quote?${params.toString()}`)
     const { data } = await response.json()
     if (!data?.outAmount) return null
 
@@ -214,12 +236,12 @@ export const fetchOpenOceanQuote = async ({
     return {
       quoteSource: QuoteSource.OPENOCEAN,
       ...quoteDetails,
+      routes: getOpenOceanRoutes(data.path),
       trade: {
-        ...data,
         inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
         outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(data.outAmount)),
         minimumAmountOut: quoteDetails.minimumAmountOut,
-        route: data.data,
+        executionData: data.data,
       },
     }
   } catch (error) {
@@ -302,7 +324,13 @@ export const fetchV3Quote = async ({
       quoteSource: QuoteSource.FUSION,
       ...quoteDetails,
       fee: realizedLPFee.toSignificant(6),
-      trade,
+      routes: getFusionRoutes(trade),
+      trade: {
+        inputAmount: trade.inputAmount,
+        outputAmount: trade.outputAmount,
+        minimumAmountOut: quoteDetails.minimumAmountOut,
+        executionData: trade,
+      },
     }
   } catch (error) {
     console.error('V3 Fusion quote error:', error)
@@ -329,6 +357,7 @@ export const fetchV1Quote = async ({
       args: [amountIn.quotient, route],
     }))
 
+    // @ts-ignore
     const results = await readContracts(wagmiConfig, { contracts: contractCalls })
 
     const bestRoute = results.reduce(
@@ -355,12 +384,12 @@ export const fetchV1Quote = async ({
     return {
       quoteSource: QuoteSource.V1,
       ...quoteDetails,
+      routes: getV1Routes(v1Routes[bestRoute.index]),
       trade: {
         inputAmount: amountIn,
         outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(bestRoute.amount.toString())),
         minimumAmountOut: quoteDetails.minimumAmountOut,
-        inputCurrency: amountIn.currency,
-        route: v1Routes[bestRoute.index],
+        executionData: v1Routes[bestRoute.index],
       },
     }
   } catch (error) {

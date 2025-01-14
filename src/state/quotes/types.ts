@@ -11,15 +11,31 @@ export enum QuoteSource {
   OPENOCEAN = 'OpenOcean',
 }
 
+export type RouteHop = {
+  tokenIn: string
+  tokenOut: string
+  percentage: number
+}
+
+export type Route = {
+  percentage: number
+  path: RouteHop[]
+}
+
 export type QuoteReponse = {
   quoteSource: QuoteSource
   outputAmount: string
-  minimumAmountOut?: string
-  priceImpact?: string
-  rate?: string
-  invertedRate?: string
+  minimumAmountOut: string
+  priceImpact: string
   fee?: string
-  trade?: any
+  routeImage?: string
+  routes?: Route[]
+  trade: {
+    inputAmount: CurrencyAmount<Currency>
+    outputAmount: CurrencyAmount<Currency>
+    minimumAmountOut: string
+    executionData: any
+  }
 }
 
 export type BaseQuoteParams = {

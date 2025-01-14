@@ -12,22 +12,6 @@ import useWallet from '@/hooks/useWallet'
 import { addToken, formatAmount, goScan } from '@/lib/utils'
 import { ExternalIcon, PlusCircleIcon } from '@/svgs'
 
-const TrendingTokens = [
-  '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', // usdc
-  '0x55d398326f99059fF775485246999027B3197955', // usdt
-  '0x2170Ed0880ac9A755fd29B2688956BD959F933F8', // eth
-  '0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c', // btc
-  '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56', // busd
-  '0x90c97f71e18723b0cf0dfa30ee176ab653e89f40', // frax
-  '0xF4C8E32EaDEC4BFe97E0F595AdD0f4450a863a11', // the
-  '0x4200000000000000000000000000000000000006',
-  '0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3',
-  '0xe7798f023fc62146e8aa1b36da45fb70855a77ea',
-  '0x7c6b91d9be155a6db01f749217d76ff02a7227f2',
-  '0x9d94A7fF461e83F161c8c040E78557e31d8Cba72',
-  '0x50c5725949a6f0c72e6c4a641f24049a917db0cb',
-]
-
 function TokenModal({
   popup,
   setPopup,
@@ -37,6 +21,8 @@ function TokenModal({
   setOtherAsset,
   onAssetSelect = () => {},
 }) {
+  // TODO: Add trending assets
+
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
   const baseAssets = useAssets()
@@ -55,14 +41,7 @@ function TokenModal({
     [baseAssets, searchText],
   )
 
-  const trendingAssets = useMemo(
-    () =>
-      baseAssets.filter(
-        asset =>
-          asset.address === 'ETH' || TrendingTokens.some(ele => ele.toLowerCase() === asset.address.toLowerCase()),
-      ),
-    [baseAssets],
-  )
+  const trendingAssets = useMemo(() => baseAssets.filter(asset => asset.address === 'ETH'), [baseAssets])
 
   return (
     <Modal

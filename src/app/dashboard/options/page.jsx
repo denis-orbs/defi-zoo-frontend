@@ -28,12 +28,12 @@ export default function OptionsPage() {
                 {currentProject.token.name} at a discounted rate.
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem for {currentProject.veToken.name}: Exchange {currentProject.oToken.name} for{' '}
-                {currentProject.veToken.name} with 1:1 rate.
+                - Redeem for {currentProject.veNft.symbol}: Exchange {currentProject.oToken.name} for{' '}
+                {currentProject.veNft.symbol} with 1:1 rate.
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem {currentProject.bToken.name} (bribe {currentProject.veToken.name}) for{' '}
-                {currentProject.veToken.name}
+                - Redeem {currentProject.bToken.name} (bribe {currentProject.veNft.symbol}) for{' '}
+                {currentProject.veNft.symbol}
               </p>
             </div>
           </div>

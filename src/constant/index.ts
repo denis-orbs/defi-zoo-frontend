@@ -18,8 +18,9 @@ export const LOCALES = {
   zh: 'zh',
 }
 
-export type TxnStatus = 'WAITING' | 'PENDING' | 'SUCCESS' | 'FAILED'
+export type TxnStatus = 'WAITING' | 'PENDING' | 'SUCCESS' | 'FAILED' | 'START'
 export const TXN_STATUS: Record<TxnStatus, TxnStatus> = {
+  START: 'START',
   WAITING: 'WAITING',
   PENDING: 'PENDING',
   SUCCESS: 'SUCCESS',
@@ -177,15 +178,15 @@ export const ONE_DAY_UNIX = 86400
 export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1672790400,
   [opBNB.id]: 1701993600,
-  [linea.id]: 1672790400,
-  [zircuit.id]: 1701993600,
+  [linea.id]: 1707955200,
+  [zircuit.id]: 1733961600,
 }
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1681862400,
   [opBNB.id]: 1702339200,
-  [linea.id]: 1672790400,
-  [zircuit.id]: 1701993600,
+  [linea.id]: 1707955200,
+  [zircuit.id]: 1733961600,
 }
 
 export const NEW_POOLS: ChainRecord<string[]> = {

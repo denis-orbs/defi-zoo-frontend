@@ -27,6 +27,7 @@ import {
   gammaUniProxyAbi,
   gaugeSimpleAbi,
   ichiVaultAbi,
+  steerManagerAbi,
   vaultDepositGaurdAbi,
 } from '@/constant/abi/fusion'
 import { wagmiConfig } from '@/wallets/rainbowkit'
@@ -128,3 +129,5 @@ export const getTcSpotContract = address => getContract(tcSpotAbi, address)
 export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address)
 
 export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, address)
+
+export const getSteerManager = address => getContract(steerManagerAbi, address)

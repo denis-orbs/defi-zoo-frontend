@@ -17,11 +17,13 @@ export const fetchGetVeNFTRewards = async ({
   gauges,
   assets,
   veNft,
+  batchSize = 256,
 }: {
   chainId: number
   gauges: Pool[]
   assets: Asset[]
   veNft: VeNFT
+  batchSize?: number
 }): Promise<PoolWithRewards[]> => {
   const callsRewards = gauges.map(
     pool =>
@@ -36,6 +38,8 @@ export const fetchGetVeNFTRewards = async ({
   // @ts-ignore - Ignore type checking for the contract calls
   const rewards = await readContracts(wagmiConfig, {
     contracts: callsRewards,
+    batchSize,
+    allowFailure: true,
   })
 
   const processRewards = gauges
@@ -139,6 +143,8 @@ export const fetchBribeRewards = async ({ pool, veNft }: { pool: PoolWithRewards
   // @ts-ignore - Ignore type checking for the contract calls
   const response = await readContracts(wagmiConfig, {
     contracts: bribeCalls,
+    batchSize: 256,
+    allowFailure: true,
   })
   console.log('response', response)
 
@@ -169,6 +175,8 @@ export const fetchFeeRewards = async ({ pool, veNft }: { pool: PoolWithRewards; 
   // @ts-ignore - Ignore type checking for the contract calls
   const response = await readContracts(wagmiConfig, {
     contracts: feeCalls,
+    batchSize: 256,
+    allowFailure: true,
   })
 
   console.log('response', response)

@@ -1,5 +1,6 @@
 'use client'
 
+import { BigNumber } from '@ethersproject/bignumber'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
@@ -16,6 +17,8 @@ import { formatAmount } from '@/lib/utils'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from '../pools/addLiquidityModal'
+
+const BIG_ZERO = BigNumber.from('0')
 
 const poolDescription =
   'This strategy maintains a Target Exposure of 70%+ towards WETH only, by depositing WETH lopsided into WETH/LYNX concentrated liquidity pool. Aims to give back 70%+ WETH and ~30% LYNX during redemptions. Low to Medium exposure to Impermanent Loss.'
@@ -67,8 +70,8 @@ export default function SingleDepositsPage() {
   const [sort, setSort] = useState(sortOptions[2])
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
-  const vaults = useVaults()
   const t = useTranslations()
+  const vaults = useVaults()
 
   const filteredPools = useMemo(
     () =>
@@ -199,10 +202,54 @@ export default function SingleDepositsPage() {
     setCurrentPage(1)
   }, [searchText])
 
+  const stats = useMemo(() => {
+    let myStake = BIG_ZERO
+    let myUnstaked = BIG_ZERO
+    let total = BIG_ZERO
+    let earnings = BIG_ZERO
+    let tvl = BIG_ZERO
+
+    filteredPools?.forEach(pool => {
+      myStake = myStake.add(pool.account.stakedUsd ?? BIG_ZERO)
+      total = total.add(pool.account.totalUsd ?? BIG_ZERO)
+      earnings = earnings.add(pool.account.earnedUsd ?? BIG_ZERO)
+      tvl = tvl.add(pool.tvl ?? BIG_ZERO)
+    })
+
+    myUnstaked = total.sub(myStake)
+    return { myStake, myUnstaked, earnings, tvl }
+  }, [filteredPools])
+
   return (
     <div>
       <div className='flex items-center justify-between'>
-        <h2>{t('Single Sided Vaults')}</h2>
+        <div className='w-full max-w-[480px]'>
+          <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single Sided Vaults')}</h1>
+          <p className='mt-1 text-base md:text-lg'>
+            {t('Deposit single-sided liquidity and let us handle the rest. Sit back and start earning!')}
+          </p>
+        </div>
+
+        <div className='mt-6 flex flex-col justify-between lg:mt-0 lg:flex-row'>
+          <div className='flex w-full items-center justify-between space-x-6'>
+            <div className='flex flex-col items-center'>
+              <p className='text-xs'>My Staked</p>
+              <p className='text-xl'>${formatAmount(stats.myStake, 2)}</p>
+            </div>
+            <div className='flex flex-col items-center'>
+              <p className='text-xs'>My Unstaked</p>
+              <p className='text-xl'>${formatAmount(stats.myUnstaked, 2)}</p>
+            </div>
+            <div className='flex flex-col items-center'>
+              <p className='text-xs'>My Earnings</p>
+              <p className='text-xl'>${formatAmount(stats.earnings, 2)}</p>
+            </div>
+            <div className='flex flex-col items-center'>
+              <p className='text-xs'>Total TVL</p>
+              <p className='text-xl'>${formatAmount(stats.tvl, true, 2)}</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>

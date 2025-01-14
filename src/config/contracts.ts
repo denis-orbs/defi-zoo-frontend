@@ -32,6 +32,7 @@ export enum ContractName {
   NonfungiblePositionManager = 'nonfungiblePositionManager',
   GammaUniProxy = 'gammaUniProxy',
   VaultDepositGuard = 'vaultDepositGuard',
+  SteerPeriphery = 'steerPeriphery',
   VaultDeployer = 'vaultDeployer',
   PoolDeployer = 'poolDeployer',
   // Not a contract but important for each franchise
@@ -82,6 +83,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
   },
   // TODO: Add pairApiSimple for linea & zircuit
+  // PairAPISimple is the same as PairApi we can remove
   [ContractName.PairApiSimple]: {
     [linea.id]: '0x0',
     [zircuit.id]: '0x0',
@@ -143,6 +145,10 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PoolDeployer]: {
     [linea.id]: '0x9A89490F1056A7BC607EC53F93b921fE666A2C48',
     [zircuit.id]: '0xaCe08222DDC8e57a8c86c6229901405d4EEE6673',
+  },
+  [ContractName.SteerPeriphery]: {
+    [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
+    [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
   },
   [ContractName.PoolInitCodeHash]: {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',

@@ -2,7 +2,7 @@ import { getChainId, waitForTransactionReceipt, writeContract } from '@wagmi/cor
 import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
-import { bribeAbi, voterAbi } from '@/constant/abi'
+import { bribeAbi, veDistAbi, voterAbi } from '@/constant/abi'
 import { VeNFT } from '@/state/veNFT'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -87,6 +87,21 @@ export const claimAllFeeRewards = async ({ pools, veNft }: { pools: PoolWithRewa
     functionName: 'claimFees',
     args: [feeAddresses, feeTokens, BigInt(veNft.id)],
   })
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
+  return receipt
+}
+
+export const claimRebase = async ({ veNft }: { veNft: VeNFT }) => {
+  const chainId = getChainId(wagmiConfig)
+
+  // @ts-ignore - Ignore type checking for the contract calls
+  const hash = await writeContract(wagmiConfig, {
+    address: CONTRACTS.veDistributor[chainId],
+    abi: veDistAbi,
+    functionName: 'claim',
+    args: [BigInt(veNft.id)],
+  })
+
   const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
   return receipt
 }

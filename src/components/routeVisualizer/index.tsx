@@ -1,83 +1,154 @@
+import * as d3 from 'd3'
+import { Address } from 'viem'
+
+import { useProject } from '@/context/ProjectProvider'
 import { Asset } from '@/state/assets'
+import { useAssets } from '@/state/assets/hooks'
+import { Route } from '@/state/quotes/types'
 
 import { SankeyChart } from './SankeyChart'
 
 interface RouteVisualizerProps {
-  route: any
+  routes: Route[]
   inputToken: Asset
   outputToken: Asset
 }
 
-export function RouteVisualizer({ route, inputToken, outputToken }: RouteVisualizerProps) {
-  const width = 800
-  const height = 250
+interface PathHop {
+  tokenIn: string | Address | { address: string }
+  tokenOut: string | Address | { address: string }
+  percentage: number
+}
 
-  if (!route) return null
-  const formatNodesAndLinks = () => {
-    const uniqueNodes = new Set<string>()
-    const nodes = []
-    const links = []
+export function RouteVisualizer({ routes, inputToken, outputToken }: RouteVisualizerProps) {
+  const { data: assets } = useAssets()
+  const { currentColors } = useProject()
 
-    // Create a deterministic color generator based on token symbol
-    const getTokenColor = (token: string) => {
-      // Generate a simple hash of the token symbol without bitwise operations
-      const hash = Math.abs(token.split('').reduce((acc, char) => acc * 31 + char.charCodeAt(0), 0)) % 360
+  try {
+    if (!routes?.length || !assets?.length) return <></>
 
-      // Use the hash to generate HSL color with good saturation and lightness
-      return `hsl(${hash}, 70%, 50%)`
-    }
+    const formatNodesAndLinks = () => {
+      try {
+        const uniqueNodes = new Set<string>()
+        const nodes = []
+        const links = []
 
-    // Add input token
-    uniqueNodes.add(inputToken.symbol)
-    nodes.push({ id: inputToken.symbol, name: inputToken.symbol })
+        const themeColors = [
+          currentColors.secondary[200],
+          currentColors.tertiary[200],
+          currentColors.warn[400],
+          currentColors.primary[600],
+        ]
 
-    // Process each route
-    route.routes.forEach(subRoute => {
-      let prevToken = inputToken.symbol
-
-      // Add nodes and links for each pool in the route
-      subRoute.pools.forEach(pool => {
-        if (!uniqueNodes.has(pool.tokenOut)) {
-          uniqueNodes.add(pool.tokenOut)
-          nodes.push({ id: pool.tokenOut, name: pool.tokenOut })
+        const getRouteColor = (index: number) => {
+          const baseColor = themeColors[index % themeColors.length]
+          return d3.color(baseColor)?.copy({ opacity: 0.8 })?.toString() || baseColor
         }
 
-        // Color based on the source token
-        links.push({
-          source: prevToken,
-          target: pool.tokenOut,
-          value: subRoute.percentage,
-          color: getTokenColor(prevToken), // Use token-based color
+        const getTokenDisplay = (tokenAddress: string | Address) => {
+          if (typeof tokenAddress !== 'string') return ''
+          const asset = assets.find(a => a.address.toLowerCase() === tokenAddress.toLowerCase())
+          if (asset?.logoURI) {
+            return asset.logoURI
+          }
+          return `${tokenAddress.slice(0, 6)}...${tokenAddress.slice(-4)}`
+        }
+
+        const getTokenAddress = (token: string | Address | { address: string }): string => {
+          if (typeof token === 'string') return token
+          if ('address' in token) return token.address
+          return token as string
+        }
+
+        // Add input token node
+        const inputNodeId = `${inputToken.address}-input` as Address
+        uniqueNodes.add(inputNodeId)
+        nodes.push({
+          id: inputNodeId,
+          name: inputToken.symbol,
+          logo: inputToken.logoURI || getTokenDisplay(inputToken.address as Address),
         })
 
-        prevToken = pool.tokenOut
-      })
-
-      if (!uniqueNodes.has(outputToken.symbol)) {
-        uniqueNodes.add(outputToken.symbol)
-        nodes.push({ id: outputToken.symbol, name: outputToken.symbol })
-      }
-
-      if (prevToken !== outputToken.symbol) {
-        links.push({
-          source: prevToken,
-          target: outputToken.symbol,
-          value: subRoute.percentage,
-          color: getTokenColor(prevToken), // Use token-based color
+        // Add output token node
+        const outputNodeId = `${outputToken.address}-output` as Address
+        uniqueNodes.add(outputNodeId)
+        nodes.push({
+          id: outputNodeId,
+          name: outputToken.symbol,
+          logo: outputToken.logoURI || getTokenDisplay(outputToken.address as Address),
         })
-      }
-    })
 
-    return { nodes, links }
+        // Process each route
+        routes.forEach((route, routeIndex) => {
+          let prevToken = inputNodeId
+
+          const pathColor = getRouteColor(routeIndex)
+
+          if (route.path.length === 1) {
+            links.push({
+              source: prevToken,
+              target: outputNodeId,
+              value: route.percentage,
+              color: pathColor,
+            })
+            return
+          }
+
+          route.path.forEach((hop: PathHop, hopIndex) => {
+            if (hopIndex === route.path.length - 1) {
+              links.push({
+                source: prevToken,
+                target: outputNodeId,
+                value: route.percentage,
+                color: pathColor,
+              })
+              return
+            }
+
+            const tokenOutAddress = getTokenAddress(hop.tokenOut)
+            if (!tokenOutAddress) return
+
+            const nodeId = `${tokenOutAddress}-${routeIndex}-${hopIndex}` as Address
+
+            if (!uniqueNodes.has(nodeId)) {
+              uniqueNodes.add(nodeId)
+              const asset = assets.find(a => a.address.toLowerCase() === tokenOutAddress.toLowerCase())
+              nodes.push({
+                id: nodeId,
+                name: asset?.symbol || getTokenDisplay(tokenOutAddress),
+                logo: asset?.logoURI || getTokenDisplay(tokenOutAddress),
+              })
+            }
+
+            links.push({
+              source: prevToken,
+              target: nodeId,
+              value: route.percentage,
+              color: pathColor,
+            })
+
+            prevToken = nodeId
+          })
+        })
+
+        return { nodes, links }
+      } catch (error) {
+        console.error('Error formatting nodes and links:', error)
+        return { nodes: [], links: [] }
+      }
+    }
+
+    const { nodes, links } = formatNodesAndLinks()
+
+    if (!nodes.length || !links.length) return <></>
+
+    return (
+      <div className='border-1 relative h-[175px] w-full'>
+        <SankeyChart width={1000} height={100} nodes={nodes} links={links} />
+      </div>
+    )
+  } catch (error) {
+    console.error('Error in RouteVisualizer:', error)
+    return <></>
   }
-
-  if (!route) return null
-
-  const { nodes, links } = formatNodesAndLinks()
-
-  return (
-    <div className='relative h-[200px] w-full rounded-lg bg-slate-800/50 p-4'>
-      <SankeyChart width={width} height={height} nodes={nodes} links={links} />
-    </div>
-  )
 }

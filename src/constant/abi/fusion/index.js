@@ -8,10 +8,12 @@ import gammaHypervisorAbi from './gammaHypervisor.json'
 import gammaUniProxyAbi from './gammaUniProxy.json'
 import gaugeSimpleAbi from './gaugeSimple.json'
 import gaugev2Abi from './gaugev2.json'
-import ichiVaultAbi from './ichiVault.json'
+import ichiVaultAbi from './ichiVault'
 import selfPermitAbi from './ISelfPermit.json'
 import multicallV3Abi from './multicallv3.json'
 import poolAbi from './pool.json'
+import steerManagerAbi from './steerManager'
+import steerPeripheryAbi from './steerPeriphery'
 import vaultDepositGaurdAbi from './vaultDepositGaurd.json'
 
 export {
@@ -29,5 +31,7 @@ export {
   multicallV3Abi,
   poolAbi,
   selfPermitAbi,
+  steerManagerAbi,
+  steerPeripheryAbi,
   vaultDepositGaurdAbi,
 }

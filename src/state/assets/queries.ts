@@ -1,5 +1,6 @@
 import { getBalance, GetBalanceReturnType, readContract, readContracts } from '@wagmi/core'
-import { Address, erc20Abi } from 'viem'
+import BigNumber from 'bignumber.js'
+import { Address, erc20Abi, formatUnits } from 'viem'
 
 import { serviceUrls } from '@/config'
 import { NATIVE_CURRENCY } from '@/config/tokens'
@@ -48,7 +49,10 @@ export async function fetchUserAssets({ assets, account }: { assets: Asset[]; ac
   const response = await readContracts(wagmiConfig, { contracts: calls })
   const results = response.map((result, index) => ({
     ...assets[index],
-    balance: result.result?.toString(),
+    balance: new BigNumber(result.result.toString()),
+    formattedBalance: result.result?.toString()
+      ? formatUnits(BigInt(result.result.toString()), assets[index].decimals)
+      : undefined,
   }))
   return results
 }

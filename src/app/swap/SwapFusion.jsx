@@ -1,6 +1,7 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
@@ -12,6 +13,7 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import { EmphasisIconButton } from '@/components/buttons/IconButton'
 import NextImage from '@/components/image/NextImage'
 import TokenInput from '@/components/input/TokenInput'
+import { RouteVisualizer } from '@/components/routeVisualizer'
 import Skeleton from '@/components/skeleton'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -22,6 +24,7 @@ import { formatAmount } from '@/lib/utils'
 import ChartDexscreener from '@/modules/ChartDexscreener'
 import TxnSettings from '@/modules/SettingsModal'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
+import { QuoteSource } from '@/state/quotes/types'
 import { Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
@@ -63,6 +66,8 @@ export default function SwapFusion({
     fromAmount: typedValue,
     slippage,
   })
+
+  console.log('bestQuote', bestQuote)
 
   const { mutateAsync: swap } = useSwap()
 
@@ -171,7 +176,7 @@ export default function SwapFusion({
   )
 
   const onSwapClick = () => {
-    if (parseFloat(bestQuote.priceImpact) > 5) {
+    if (parseFloat(bestQuote?.priceImpact) > 5) {
       setIsWarning(true)
     } else if (isWrap) {
       onWrap(parsedAmount?.toExact())
@@ -183,8 +188,8 @@ export default function SwapFusion({
         return
       }
       swap({
-        trade: bestQuote.trade,
-        source: bestQuote.quoteSource,
+        trade: bestQuote?.trade,
+        source: bestQuote?.quoteSource,
         account,
         chainId,
         allowedSlippage: slippage,
@@ -192,6 +197,8 @@ export default function SwapFusion({
       })
     }
   }
+
+  console.log('bestQuote', isLoading)
 
   return (
     <>
@@ -225,7 +232,7 @@ export default function SwapFusion({
               amount={formattedAmounts[Field.CURRENCY_B]}
               disabled
             />
-            {isLoading && <Skeleton className='h-[48px] w-full' />}
+            {isLoading && <Skeleton className='mt-4 h-[76px] w-full' />}
             <EmphasisIconButton
               className='absolute bottom-0 left-0 right-0 top-0 z-10 m-auto'
               Icon={SwitchVerticalIcon}
@@ -241,7 +248,7 @@ export default function SwapFusion({
             <div className='flex items-center justify-between'>
               <TextHeading>{t('Rate')}</TextHeading>
               <Paragraph>
-                {`${bestQuote.invertedRate} ${t('[symbolA] per [symbolB]', {
+                {`${bestQuote?.invertedRate} ${t('[symbolA] per [symbolB]', {
                   symbolA: fromAsset.symbol,
                   symbolB: toAsset.symbol,
                 })}`}
@@ -251,13 +258,13 @@ export default function SwapFusion({
               <TextHeading>Minimum Received</TextHeading>
               <Paragraph>{new BigNumber(bestQuote?.minimumAmountOut ?? 0).toFixed(6)}</Paragraph>
             </div>
-            {bestQuote.priceImpact && (
+            {bestQuote?.priceImpact && (
               <>
                 <div className='flex items-center justify-between'>
                   <TextHeading>{t('Price Impact')}</TextHeading>
-                  <Paragraph>{bestQuote.priceImpact}%</Paragraph>
+                  <Paragraph>{bestQuote?.priceImpact}%</Paragraph>
                 </div>
-                {parseFloat(bestQuote.priceImpact) > 5 && (
+                {parseFloat(bestQuote?.priceImpact) > 5 && (
                   <Alert>
                     <InfoIcon className='h-4 w-4 stroke-error-600' />
                     <p>{t('Price impact too high')}</p>
@@ -285,7 +292,7 @@ export default function SwapFusion({
             </TextButton>
           </div>
           {isLoading ? (
-            <Skeleton className='h-[100px] w-full' />
+            <Skeleton className='h-[200px] w-full' />
           ) : (
             <div>
               <div className='flex items-center justify-between'>
@@ -302,8 +309,21 @@ export default function SwapFusion({
                   <NextImage src={toAsset?.logoURI} alt='' className='h-5 w-5' />
                 </div>
               </div>
-              <div className='px-2.5'>
-                {/* <RouteVisualizer route={bestV3TradeExactIn.data} inputToken={fromAsset} outputToken={toAsset} /> */}
+              <div className='-mx-4 lg:-mx-6'>
+                {bestQuote?.quoteSource === QuoteSource.ODOS ? (
+                  <div className='relative h-[200px] w-full'>
+                    <Image
+                      className='h-[300px] w-full'
+                      src={bestQuote?.routeImage}
+                      alt='best route'
+                      width={920}
+                      height={300}
+                      priority
+                    />
+                  </div>
+                ) : (
+                  <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
+                )}
                 {/* {bestTrade && !showWrap && (
                   <div
                     // eslint-disable-next-line max-len
@@ -316,7 +336,7 @@ export default function SwapFusion({
                           return (
                             <div
                               className='h-fit w-fit space-y-1 rounded bg-neutral-600 px-2 py-2'
-                              key={`subroute-${idx}`}
+                              key={`subroute-${idx}`}˝
                             >
                               <div className='flex items-center space-x-1 py-1'>
                                 <NextImage src={found?.logoURI} alt='' className='h-4 w-4' />
@@ -341,7 +361,7 @@ export default function SwapFusion({
       <WarningModal
         popup={isWarning}
         setPopup={setIsWarning}
-        priceImpact={bestQuote.priceImpact}
+        priceImpact={bestQuote?.priceImpact}
         handleSwap={onSwapClick}
       />
     </>

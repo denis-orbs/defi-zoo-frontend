@@ -16,12 +16,6 @@ async function fetchVeTHEsFromAddress([_, account, chainId]) {
   console.log('------------------ vethes from address --------------------------')
   const contract = getVeNFTAPIContract()
   const veTHEInfos = await readCall(contract, 'getNFTFromAddress', [account], chainId)
-  console.log('veTHEInfos :>> ', veTHEInfos)
-  console.log('veTHEInfos :>> ', veTHEInfos)
-  console.log('veTHEInfos :>> ', veTHEInfos)
-  console.log('veTHEInfos :>> ', veTHEInfos)
-  console.log('veTHEInfos :>> ', veTHEInfos)
-  console.log('veTHEInfos :>> ', veTHEInfos)
 
   return veTHEInfos.map(veTHE => {
     const { votes, vote_ts, voted, id, amount, voting_amount, rebase_amount, lockEnd } = veTHE

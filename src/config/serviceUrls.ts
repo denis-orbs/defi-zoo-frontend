@@ -8,6 +8,7 @@ interface ProjectServiceUrls {
   v1Graph: string
   fusionGraph: string
   blockGraph: string
+  fusionKey?: string
 }
 // TODO: Setup environments for staging and production
 const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
@@ -15,15 +16,16 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     backend: 'https://staging-api.lynex.fi',
     docs: 'https://docs.thena.fi',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
-    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.1/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
     blockGraph: 'https://graph-query.linea.build/subgraphs/name/blocklytics/ethereum-blocks',
   },
   [zircuit.id]: {
     backend: 'https://staging-api.ocelex.fi',
     docs: 'https://docs.thena.fi',
-    v1Graph: 'https://zircuit-mainnet-547811d6713b.herokuapp.com/tracking/assets',
-    fusionGraph: 'https://api.thena.fi/api/v1',
-    blockGraph: 'https://api.thena.fi/api/v1',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://app.sentio.xyz/api/v1/graphql/ocelex/ocelex-cl',
+    fusionKey: process.env.NEXT_PUBLIC_OCELEX_FUSION_KEY,
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
   },
 }
 

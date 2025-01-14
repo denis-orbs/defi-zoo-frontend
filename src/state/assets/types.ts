@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 
 export interface Asset {
@@ -10,6 +11,7 @@ export interface Asset {
   price?: number
   symbol: string
   updatedAt?: string
-  balance?: string
+  balance?: BigNumber
+  formattedBalance?: string
   isNative?: boolean
 }

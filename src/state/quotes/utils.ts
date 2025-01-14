@@ -1,7 +1,9 @@
 // import { Asset } from '@/state/assets'
 import BigNumber from 'bignumber.js'
 
+import { V1Route } from '@/hooks/v1/useV1Routes'
 import { Currency, CurrencyAmount, JSBI } from '@/lib/sdk'
+import { Route } from '@/state/quotes/types'
 
 // Helper function to calculate price impact using USD prices
 const calculatePriceImpact = (
@@ -55,5 +57,85 @@ export const calculateQuoteDetails = (
     rate: rate.toFixed(4),
     invertedRate: new BigNumber(1).div(rate).toFixed(8),
     priceImpact: calculatePriceImpact(fromAmount, currencyInUsdPrice, outputAmount, currencyOutUsdPrice),
+  }
+}
+
+export const getKyberRoutes = (routeSummary: any): Route[] | null => {
+  try {
+    const routes = routeSummary?.route
+    if (!routes?.length) return null
+
+    const totalInput = routes.reduce((sum, hops) => sum + Number(hops[0].swapAmount), 0)
+    if (!totalInput) return null
+
+    return routes.map(hops => ({
+      percentage: (Number(hops[0].swapAmount) / totalInput) * 100,
+      path: hops.map(hop => ({
+        tokenIn: hop.tokenIn,
+        tokenOut: hop.tokenOut,
+        percentage: (Number(hop.swapAmount) / totalInput) * 100,
+      })),
+    }))
+  } catch (error) {
+    console.error('Error in getKyberRoutes:', error)
+    return null
+  }
+}
+
+export const getOpenOceanRoutes = (pathData: any): Route[] | null => {
+  try {
+    if (!pathData?.routes?.length) return null
+
+    return pathData.routes.map(route => ({
+      percentage: route.percentage,
+      path: route.subRoutes.map(hop => ({
+        tokenIn: hop.from,
+        tokenOut: hop.to,
+        percentage: route.percentage,
+      })),
+    }))
+  } catch (error) {
+    console.error('Error in getOpenOceanRoutes:', error)
+    return null
+  }
+}
+
+export const getFusionRoutes = (trade: any): Route[] | null => {
+  try {
+    if (!trade?.swaps?.length) return null
+
+    return [
+      {
+        percentage: 100,
+        path: trade.swaps[0].route.tokenPath.slice(0, -1).map((token, i, tokens) => ({
+          tokenIn: token,
+          tokenOut: tokens[i + 1],
+          percentage: 100,
+        })),
+      },
+    ]
+  } catch (error) {
+    console.error('Error in getFusionRoutes:', error)
+    return null
+  }
+}
+
+export const getV1Routes = (route: V1Route[]): Route[] | null => {
+  try {
+    if (!route?.length) return null
+
+    return [
+      {
+        percentage: 100,
+        path: route.slice(0, -1).map(token => ({
+          tokenIn: token.from,
+          tokenOut: token.to,
+          percentage: 100,
+        })),
+      },
+    ]
+  } catch (error) {
+    console.error('Error in getV1Routes:', error)
+    return null
   }
 }

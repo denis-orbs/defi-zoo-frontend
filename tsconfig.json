@@ -31,7 +31,9 @@
     "**/*.ts",
     "**/*.tsx",
     "src/stateV1/pools/updater.js",
-    "src/app/dashboard/options/vetoken.jsx"
+    "src/app/dashboard/options/vetoken.jsx",
+    "src/hooks/fusion/useSteer.js",
+    "src/components/common/AddLiquidity/SelectPair.jsx"
   ],
   "exclude": ["node_modules"]
 }

@@ -8,11 +8,6 @@ import { ZERO_VALUE } from './utils'
 
 export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean) => {
   try {
-    console.log(chainId, 'chainId')
-    console.log(chainId, 'chainId')
-    console.log(chainId, 'chainId')
-    console.log(chainId, 'chainId')
-
     const getTokens = async () => {
       const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`, {
         method: 'get',
@@ -25,26 +20,12 @@ export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean)
       liquidityHub.getTokens(liquidityHubEnabled),
     ])
 
-    console.log(assetsCall, 'assetsCall')
-    console.log(liquidityHubTokens, 'liquidityHubTokens')
-
-    console.log(assetsCall, 'assetsCall')
-    console.log(liquidityHubTokens, 'liquidityHubTokens')
-
     const assets = _.uniqBy([...assetsCall, ...liquidityHubTokens], it => it.address.toLowerCase())
-
-    console.log(chainId, 'in assets')
-    console.log(chainId)
-    console.log(chainId)
-    console.log(chainId)
-    console.log(chainId)
 
     const wbnbPrice = assets.find(
       asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId as SupportedChainIds].toLowerCase(),
     )?.price
 
-    console.log('ASSETS i call', assets)
-    console.log('ASSETS i call', assets)
     // TODO: get this fixed
     const nativeBNB = {
       address: 'ETH',
@@ -55,8 +36,6 @@ export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean)
       price: wbnbPrice,
     }
     assets.unshift(nativeBNB)
-    console.log('ASSETS i shift', assets)
-    console.log('ASSETS i shift', assets)
 
     return assets.map(item => ({
       ...item,
@@ -75,10 +54,20 @@ export const fetchPools = (chainId: SupportedChainIds) =>
     .then(r => r.json())
     .then(r => r)
 
-export const fetchStats = (chainId: SupportedChainIds) =>
-  fetch(`${serviceUrls[chainId].backend}/stats`)
-    .then(r => r.json())
-    .then(r => r.data)
+export const fetchStats = (chainId: SupportedChainIds) => async () => {
+  try {
+    const response = await fetch(`${serviceUrls[chainId].backend}/stats`)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
+    const json = await response.json()
+    console.log('fetchStats response:', json)
+    return json.data
+  } catch (error) {
+    console.error('Error fetching stats:', error)
+    return null
+  }
+}
 
 export const fetchPairs = (chainId: SupportedChainIds) =>
   fetch(`${serviceUrls[chainId].backend}/tracking/topPairs`)
@@ -86,13 +75,17 @@ export const fetchPairs = (chainId: SupportedChainIds) =>
     .then(r => r.data)
 
 // TODO: Params currently any
-export const fetchTopTokens = async (chainId: SupportedChainIds) => {
+export const fetchTopTokens = (chainId: SupportedChainIds) => async () => {
   try {
     const response = await fetch(`${serviceUrls[chainId].backend}/tracking/topTokens`)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
+    }
     const data = await response.json()
+    console.log('fetchTopTokens response:', data)
     return data
   } catch (error) {
-    console.error('Error fetching top tokens:', error, chainId)
+    console.error('Error fetching top tokens:', error)
     return []
   }
 }

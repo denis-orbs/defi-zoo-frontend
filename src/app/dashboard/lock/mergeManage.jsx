@@ -9,27 +9,29 @@ import Dropdown from '@/components/dropdown'
 import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useVeTHEsContext } from '@/context/veTHEsContext'
+import { useProject } from '@/context/ProjectProvider'
 import { useMerge } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
 import { formatAmount } from '@/lib/utils'
+import useUserVeNFTs from '@/state/veNFT/hooks'
 
 export default function MergeManage({ selected }) {
   const [veTHE, setVeTHE] = useState(null)
-  const { veTHEs, updateVeTHEs } = useVeTHEsContext()
+  const { data: veNfts } = useUserVeNFTs()
+  const { currentProject } = useProject()
   const t = useTranslations()
 
   const { onMerge, pending } = useMerge()
 
   const filtered = useMemo(
     () =>
-      veTHEs
+      veNfts
         .filter(item => item.id !== selected.id && item.voting_amount.gt(0))
         .map(item => ({
           ...item,
-          label: `veTHE #${item.id}`,
+          label: `${currentProject.veNft.symbol} #${item.id}`,
         })),
-    [veTHEs, selected],
+    [veNfts, currentProject.veNft.symbol, selected],
   )
 
   const votingPower = useMemo(() => {
@@ -79,7 +81,7 @@ export default function MergeManage({ selected }) {
               <div>
                 <TextHeading>{formatAmount(votingPower)}&nbsp;</TextHeading>
                 <span className='font-medium text-success-600'>
-                  {`(+${formatAmount(votingPower.minus(selected.voting_amount))})`}
+                  {`(+${formatAmount(votingPower.minus(selected))})`}
                 </span>
               </div>
             </div>
@@ -96,7 +98,6 @@ export default function MergeManage({ selected }) {
             }
             onMerge(veTHE, selected, () => {
               setVeTHE(null)
-              updateVeTHEs()
             })
           }}
         >

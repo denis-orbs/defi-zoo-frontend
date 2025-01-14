@@ -138,7 +138,6 @@ export const useBestQuote = (props: {
       CHAIN_QUOTE_SOURCES[chainId]?.length > 0 // Add check for enabled sources
     ),
     refetchInterval: 10000,
-    placeholderData: null,
   })
 }
 

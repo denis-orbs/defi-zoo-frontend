@@ -4,7 +4,7 @@ import { gql } from 'graphql-request'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import useSWR from 'swr'
-import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import Skeleton from '@/components/skeleton'
 import { fetchRevenue } from '@/lib/api'
@@ -35,8 +35,7 @@ const V1_STATS = gql`
   }
 `
 
-const fetchStats = async () => {
-  const chainId = bsc.id
+const fetchStats = async chainId => {
   const [fusionData, v1Data] = await Promise.all([
     fusionClient[chainId].request(FUSION_STATS),
     v1Client[chainId].request(V1_STATS),
@@ -57,7 +56,8 @@ const fetchStats = async () => {
 }
 
 function Stats() {
-  const { data: chartData } = useSWR('thena total stats', () => fetchStats())
+  const chainId = useChainId()
+  const { data: chartData } = useSWR('thena total stats', () => fetchStats(chainId))
   const t = useTranslations()
 
   const statsData = useMemo(

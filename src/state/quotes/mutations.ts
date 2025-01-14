@@ -23,7 +23,7 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
   // Generate swap calls
   const swapCalls = []
   swapCalls.push(
-    SwapRouter.swapCallParameters(trade, {
+    SwapRouter.swapCallParameters(trade.executionData, {
       feeOnTransfer: false,
       recipient: account,
       slippageTolerance,
@@ -33,7 +33,7 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
 
   if (trade.tradeType === TradeType.EXACT_INPUT) {
     swapCalls.push(
-      SwapRouter.swapCallParameters(trade, {
+      SwapRouter.swapCallParameters(trade.executionData, {
         feeOnTransfer: true,
         recipient: account,
         slippageTolerance,
@@ -136,7 +136,7 @@ export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
   // Build parameters based on function type
   const getParameters = () => {
     // Convert route to array of addresses
-    const baseParams = [amountOut, trade.route, account, timestamp.toString()]
+    const baseParams = [amountOut, trade.executionData, account, timestamp.toString()]
 
     if (!trade.inputAmount.currency.isNative) {
       return [amountIn, ...baseParams]
@@ -190,7 +190,7 @@ export const executeOpenOceanSwap = async ({
   const hash = await sendTransaction(wagmiConfig, {
     account,
     to: CONTRACTS.openOceanRouter[chainId],
-    data: trade.route,
+    data: trade.executionData,
     value: trade.value && !isZero(trade.value) ? trade.value : undefined,
   })
 
@@ -201,7 +201,7 @@ export const executeOpenOceanSwap = async ({
 export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainId }) => {
   // Build the swap route using Kyber's API
   const buildPayload = {
-    routeSummary: trade.route,
+    routeSummary: trade.executionData,
     sender: account,
     recipient: account,
     slippageTolerance: allowedSlippage * 100, // Convert to basis points
@@ -243,7 +243,7 @@ export const executeOdosSwap = async ({
   // Build the swap route using Odos's API
   const assembleRequestBody = {
     userAddr: account,
-    pathId: trade.route, // From the quote response
+    pathId: trade.executionData, // From the quote response
     simulate: true, // For gas estimation
   }
 

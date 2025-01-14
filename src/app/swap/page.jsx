@@ -24,6 +24,12 @@ export default function SwapPage() {
 
   // TODO: Instead of using ETH hardocded please use the dynamic native currency
   useEffect(() => {
+    setFromAddress('ETH')
+    setToAddress(CONTRACTS.protocolToken[chainId])
+    push(`/swap?swapType=${swapType}`)
+  }, [chainId, push, swapType])
+
+  useEffect(() => {
     if (!assets || !assets.length) return
     const inputCurrency = searchParams.get('inputCurrency')
     const outputCurrency = searchParams.get('outputCurrency')

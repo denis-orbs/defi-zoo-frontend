@@ -64,8 +64,8 @@ export default function ManualPosition({ pool }) {
   )
   const t = useTranslations()
   const { pending, onAlgebraBurn } = useAlgebraBurn()
-  const currency0 = useCurrency(asset0.address)
-  const currency1 = useCurrency(asset1.address)
+  const currency0 = useCurrency(asset0?.address)
+  const currency1 = useCurrency(asset1?.address)
   const [fusionState, fusion] = useFusion(currency0, currency1)
   const tickAtLimit = useMemo(
     () => ({

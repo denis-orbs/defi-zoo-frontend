@@ -1,108 +1,116 @@
+import { readContracts } from '@wagmi/core'
+import BigNumber from 'bignumber.js'
 import { useCallback, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
-import useSWR from 'swr'
 import useSWRImmutable from 'swr/immutable'
-import { formatEther, formatUnits } from 'viem'
-import { useChainId } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { PAIR_TYPES, UNKNOWN_LOGO } from '@/constant'
 import { pairAPIAbi } from '@/constant/abi'
-import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useAssets } from '@/context/assetsContext'
-import { useExtraRewardsInfo } from '@/hooks/useGeneral'
+// import { useExtraRewardsInfo } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
-import useWallet from '@/hooks/useWallet'
-import { fetchPools } from '@/lib/api'
-import { callMulti } from '@/lib/contractActions'
 import { fromWei } from '@/lib/utils'
+import { usePools } from '@/state/pools'
+import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { updatePools } from './actions'
 
-const fetchUserFusions = async (url, account, pools, chainId) => {
-  const pairInfos = await callMulti(
-    pools.map(pool => ({
+const fetchUserFusions = async (account, pools, chainId) => {
+  try {
+    if (!pools?.length || !account || !chainId) {
+      console.warn('Missing required params:', { pools: !!pools, account: !!account, chainId: !!chainId })
+      return []
+    }
+
+    const contracts = pools.map(pool => ({
       address: CONTRACTS.pairAPI[chainId],
       abi: pairAPIAbi,
       functionName: 'getPair',
       args: [pool.address, account],
       chainId,
-    })),
-    true,
-  )
+    }))
 
-  return pairInfos.map(pool => {
-    const { pair_address, claimable0, claimable1, account_lp_balance, account_gauge_earned, account_gauge_balance } =
-      pool
-    return {
-      address: pair_address, // pair contract address
-      walletBalance: account_lp_balance, // account LP tokens balance
-      gaugeBalance: account_gauge_balance, // account pair staked in gauge balance
-      totalLp: account_lp_balance + account_gauge_balance, // account total LP tokens balance
-      gaugeEarned: account_gauge_earned, // account earned emissions for this pair
-      token0claimable: claimable0, // claimable 1st token from fees (for unstaked positions)
-      token1claimable: claimable1, // claimable 2nd token from fees (for unstaked positions)
-    }
-  })
-}
+    const pairInfos = await readContracts(wagmiConfig, { contracts })
 
-const fetchIchiAllowed = async (_, pools, chainId) => {
-  const ichi = pools.filter(pool => pool.type === 'ICHI')
-  const allowed0 = await callMulti(
-    ichi.map(pool => ({
-      address: pool.address,
-      abi: ichiVaultAbi,
-      functionName: 'allowToken0',
-      args: [],
-      chainId,
-    })),
-  )
-  let index = 0
-  const result = []
-  pools.forEach(pool => {
-    const isIchi = pool.type === 'ICHI'
-    const deposit = !isIchi ? null : allowed0[index] ? pool.token0 : pool.token1
-    if (isIchi) {
-      index++
-    }
-    result.push({
-      ...pool,
-      allowed: deposit,
+    const processedPairs = pairInfos
+      .map((response, index) => {
+        if (!response?.result) {
+          console.warn(`No result for pool ${pools[index].address}`)
+          return null
+        }
+
+        const pool = response.result
+        const {
+          pair_address,
+          account_lp_balance,
+          account_gauge_balance,
+          account_gauge_earned,
+          claimable0,
+          claimable1,
+          decimals: lpDecimals,
+          token0_decimals,
+          token1_decimals,
+          emissions_token_decimals,
+        } = pool
+
+        return {
+          address: pair_address,
+          lpBalance: new BigNumber(fromWei(account_lp_balance, lpDecimals)),
+          gaugeBalance: new BigNumber(fromWei(account_gauge_balance)),
+          gaugeEarned: new BigNumber(fromWei(account_gauge_earned, emissions_token_decimals)),
+          totalLp: new BigNumber(fromWei(account_lp_balance, lpDecimals)).plus(
+            new BigNumber(fromWei(account_gauge_balance)),
+          ),
+          token0claimable: new BigNumber(fromWei(claimable0, token0_decimals)),
+          token1claimable: new BigNumber(fromWei(claimable1, token1_decimals)),
+        }
+      })
+      .filter(Boolean)
+
+    console.log('Processed pairs:', {
+      total: processedPairs.length,
+      firstPair: processedPairs[0],
     })
-  })
-  return result
+
+    return processedPairs
+  } catch (err) {
+    console.error('Error fetching user fusions:', err)
+    return []
+  }
 }
 
 function Updater() {
   const dispatch = useDispatch()
-  const { account } = useWallet()
+  const { address: account } = useAccount()
   const assets = useAssets()
   const prices = usePrices()
-  const extraRewardsInfo = useExtraRewardsInfo()
+  // const extraRewardsInfo = useExtraRewardsInfo()
   const chainId = useChainId()
-  const { data: pools } = useSWR(['pools api', chainId], ([_, currentChainId]) => fetchPools(currentChainId))
-  console.log('user pools')
-  console.log('pools')
-  console.log(pools)
-  const { data: userInfos } = useSWRImmutable(account && pools ? ['pools user api', account, chainId] : null, url =>
-    fetchUserFusions(url, account, pools, chainId),
+  const { data: pools } = usePools()
+
+  const { data: userInfos } = useSWRImmutable(
+    account && pools?.length > 0 ? ['pools user api', account, pools.length, chainId] : null,
+    () => fetchUserFusions(account, pools, chainId),
+    {
+      onError: err => console.error('SWR Error:', err),
+      onSuccess: data =>
+        console.log('SWR Success:', {
+          dataLength: data?.length,
+          firstItem: data?.[0],
+        }),
+    },
   )
-  const { data: poolsWithAllowed } = useSWR(pools && pools.length > 0 ? ['vaults/allowed', chainId] : null, url =>
-    fetchIchiAllowed(url, pools, chainId),
-  )
+
+  console.log('userInfos', userInfos)
 
   const fetchInfo = useCallback(() => {
-    if (!poolsWithAllowed) return
+    if (!pools) return
 
-    const bnbTheNarrow = '0xed044cd5654ad208b1bc594fd108c132224e3f3c'
-    const bnbTheWide = '0xe8ec29b75d98d3cdc47db9797b00dcaabea2b15b'
-    const livetheThe = '0x3765476bffe43cf4c0656bf3a7529c54ae247056' // livethe/the
-    const theUsdtWide = '0xb420adb29afd0a4e771739f0a29a4e077eff1acb' // the/usdt wide
-    const ankrBnbTheNarrow = '0xd2f1045b4e5ba91ee725e8bf50740617a92e4a5f' // ankrbnb/the wide
+    const totalWeight = pools.reduce((sum, current) => sum + (current.gauge?.weight || 0), 0)
 
-    const totalWeight = poolsWithAllowed.reduce((sum, current) => sum + current.gauge.weight, 0)
-
-    const userInfo = poolsWithAllowed
+    const userInfo = pools
       .map(fusion => {
         const { lpPrice, gauge } = fusion
         let kind
@@ -111,9 +119,10 @@ function Updater() {
         } else {
           kind = fusion.type === 'Stable' ? PAIR_TYPES.STABLE : PAIR_TYPES.CLASSIC
         }
+
         const asset0 = assets.find(ele => ele.address.toLowerCase() === fusion.token0.address.toLowerCase())
         const asset1 = assets.find(ele => ele.address.toLowerCase() === fusion.token1.address.toLowerCase())
-        const allowed = assets.find(ele => ele.address.toLowerCase() === fusion.allowed?.address.toLowerCase())
+
         const token0 = {
           address: asset0?.address || fusion.token0.address,
           symbol: asset0?.symbol || 'UNKNOWN',
@@ -128,145 +137,106 @@ function Updater() {
           logoURI: asset1?.logoURI || UNKNOWN_LOGO,
           price: asset1?.price || 0,
         }
-        const token0Reserve = fusion.token0.reserve
-        const token1Reserve = fusion.token1.reserve
-        let totalTvl
+
+        const token0Reserve = new BigNumber(fusion.token0.reserve)
+        const token1Reserve = new BigNumber(fusion.token1.reserve)
+
+        let totalTvl = new BigNumber(0)
         if (token0.price > 0 && token1.price > 0) {
-          totalTvl = token0Reserve * token0.price + token1Reserve * token1.price
+          totalTvl = token0Reserve.times(token0.price).plus(token1Reserve.times(token1.price))
         } else if (token0.price > 0) {
-          totalTvl = token0Reserve * token0.price * 2
+          totalTvl = token0Reserve.times(token0.price).times(2)
         } else if (token1.price > 0) {
-          totalTvl = token1Reserve * token1.price * 2
-        } else {
-          totalTvl = 0
+          totalTvl = token1Reserve.times(token1.price).times(2)
         }
-        const gaugeTvl = lpPrice * gauge.totalSupply
+
+        const lpPriceBN = new BigNumber(lpPrice || 0)
+        const gaugeTvl = lpPriceBN.times(new BigNumber(gauge.totalSupply || 0))
         const weightPercent = totalWeight > 0 ? (gauge.weight / totalWeight) * 100 : 0
-        let bribeUsd = 0
-        const poolBribes = gauge.bribes
-        let finalBribes = { fee: null, bribe: null }
-        if (poolBribes) {
-          if (poolBribes.bribe) {
-            finalBribes.bribe = []
-            poolBribes.bribe.forEach(ele => {
-              const found = assets.find(asset => asset.address.toLowerCase() === ele.address.toLowerCase())
-              bribeUsd += ele.amount * (found?.price || 0)
-              finalBribes = {
-                bribe: [
-                  ...finalBribes.bribe,
-                  {
-                    address: ele.address,
-                    decimals: found?.decimals || 18,
-                    amount: ele.amount,
-                    symbol: found?.symbol || 'UNKNOWN',
-                  },
-                ],
-              }
-            })
-          }
-          if (poolBribes.fee) {
-            finalBribes.fee = []
-            poolBribes.fee.forEach(ele => {
-              const found = assets.find(asset => asset.address.toLowerCase() === ele.address.toLowerCase())
-              bribeUsd += ele.amount * (found?.price || 0)
-              finalBribes = {
-                ...finalBribes,
-                fee: [
-                  ...finalBribes.fee,
-                  {
-                    address: ele.address,
-                    decimals: found?.decimals || 18,
-                    amount: ele.amount,
-                    symbol: found?.symbol || 'UNKNOWN',
-                  },
-                ],
-              }
-            })
-          }
-        }
-        const found = (userInfos ?? []).find(item => item.address.toLowerCase() === fusion.address.toLowerCase())
+
+        const found = (userInfos ?? []).find(item => item?.address?.toLowerCase() === fusion?.address?.toLowerCase())
+
         let user = {
-          walletBalance: 0,
-          gaugeBalance: 0,
-          gaugeEarned: 0,
-          totalLp: 0,
-          token0claimable: 0,
-          token1claimable: 0,
-          staked0: 0,
-          staked1: 0,
-          stakedUsd: 0,
-          earnedUsd: 0,
-          total0: 0,
-          total1: 0,
-          totalUsd: 0,
+          lpBalance: new BigNumber(0),
+          gaugeBalance: new BigNumber(0),
+          gaugeEarned: new BigNumber(0),
+          totalLp: new BigNumber(0),
+          token0claimable: new BigNumber(0),
+          token1claimable: new BigNumber(0),
+          staked0: new BigNumber(0),
+          staked1: new BigNumber(0),
+          stakedUsd: new BigNumber(0),
+          earnedUsd: new BigNumber(0),
+          total0: new BigNumber(0),
+          total1: new BigNumber(0),
+          totalUsd: new BigNumber(0),
         }
-        let extraApr = 0
-        let extraRewards = null
-        let extraRewardsInUsd = 0
-        const foundExtra = (extraRewardsInfo ?? []).find(ele => ele.pairAddress === fusion.address)
-        if (foundExtra) {
-          extraApr = ((foundExtra.rewardRate * 31536000 * prices[foundExtra.doubleRewarderSymbol]) / gaugeTvl) * 100
-          extraRewards = {
-            amount: foundExtra.pendingReward,
-            symbol: foundExtra.doubleRewarderSymbol,
-          }
-          extraRewardsInUsd = extraRewards.amount * prices[foundExtra.doubleRewarderSymbol]
-        }
+
         if (found) {
+          const totalLp = found.totalLp || new BigNumber(0)
           user = {
             ...found,
-            token0claimable: formatUnits(found.token0claimable, token0.decimals),
-            token1claimable: formatUnits(found.token1claimable, token1.decimals),
-            walletBalance: formatEther(found.walletBalance),
-            gaugeBalance: formatEther(found.gaugeBalance),
-            totalLp: formatEther(found.totalLp),
-            gaugeEarned: formatEther(found.gaugeEarned),
-            stakedUsd: fromWei(found.gaugeBalance).times(lpPrice).toNumber(),
-            earnedUsd: fromWei(found.gaugeEarned).times(prices.THE).plus(extraRewardsInUsd).toNumber(),
-            totalUsd: fromWei(found.totalLp).times(lpPrice).toNumber(),
-            extraRewards,
+            staked0: fusion.totalSupply
+              ? found.gaugeBalance.times(token0Reserve).div(fusion.totalSupply)
+              : new BigNumber(0),
+            staked1: fusion.totalSupply
+              ? found.gaugeBalance.times(token1Reserve).div(fusion.totalSupply)
+              : new BigNumber(0),
+            stakedUsd: found.gaugeBalance.times(lpPriceBN),
+            earnedUsd: found.gaugeEarned.times(new BigNumber(prices.THE || 0)),
+            total0: fusion.totalSupply ? totalLp.times(token0Reserve).div(fusion.totalSupply) : new BigNumber(0),
+            total1: fusion.totalSupply ? totalLp.times(token1Reserve).div(fusion.totalSupply) : new BigNumber(0),
+            totalUsd: totalLp.times(lpPriceBN),
           }
         }
+
         return {
           ...fusion,
-          stable: fusion.type === 'Stable',
           type: kind,
-          title: fusion.type,
-          tvl: totalTvl,
+          tvl: totalTvl.toNumber(),
           token0: {
             ...token0,
-            reserve: fusion.token0.reserve,
+            reserve: token0Reserve.toNumber(),
           },
           token1: {
             ...token1,
-            reserve: fusion.token1.reserve,
-          },
-          allowed: {
-            address: allowed?.address,
-            symbol: allowed?.symbol,
-            decimals: allowed?.decimals,
-            logoURI: allowed?.logoURI,
-            price: allowed?.price,
+            reserve: token1Reserve.toNumber(),
           },
           gauge: {
-            ...fusion.gauge,
-            bribes: finalBribes,
-            tvl: gaugeTvl,
-            apr: fusion.gauge.apr + extraApr,
+            ...gauge,
+            tvl: gaugeTvl.toNumber(),
             weightPercent,
-            bribeUsd,
-            pooled0: fusion.totalSupply ? (fusion.token0.reserve * fusion.gauge.totalSupply) / fusion.totalSupply : 0,
-            pooled1: fusion.totalSupply ? (fusion.token1.reserve * fusion.gauge.totalSupply) / fusion.totalSupply : 0,
+            pooled0: fusion.totalSupply
+              ? token0Reserve
+                  .times(new BigNumber(gauge.totalSupply || 0))
+                  .div(fusion.totalSupply)
+                  .toNumber()
+              : 0,
+            pooled1: fusion.totalSupply
+              ? token1Reserve
+                  .times(new BigNumber(gauge.totalSupply || 0))
+                  .div(fusion.totalSupply)
+                  .toNumber()
+              : 0,
           },
-          account: user,
+          account: {
+            lpBalance: user.lpBalance.toNumber(),
+            gaugeBalance: user.gaugeBalance.toNumber(),
+            gaugeEarned: user.gaugeEarned.toNumber(),
+            totalLp: user.totalLp.toNumber(),
+            token0claimable: user.token0claimable.toNumber(),
+            token1claimable: user.token1claimable.toNumber(),
+            staked0: user.staked0.toNumber(),
+            staked1: user.staked1.toNumber(),
+            stakedUsd: user.stakedUsd.toNumber(),
+            earnedUsd: user.earnedUsd.toNumber(),
+            total0: user.total0.toNumber(),
+            total1: user.total1.toNumber(),
+            totalUsd: user.totalUsd.toNumber(),
+          },
         }
       })
-      .sort((a, b) => (a.gauge.tvl - b.gauge.tvl) * -1)
-      .sort((x, y) => (x.address === ankrBnbTheNarrow.toLowerCase() ? -1 : y.address === ankrBnbTheNarrow ? 1 : 0))
-      .sort((x, y) => (x.address === livetheThe.toLowerCase() ? -1 : y.address === livetheThe ? 1 : 0))
-      .sort((x, y) => (x.address === theUsdtWide.toLowerCase() ? -1 : y.address === theUsdtWide ? 1 : 0))
-      .sort((x, y) => (x.address === bnbTheWide.toLowerCase() ? -1 : y.address === bnbTheWide ? 1 : 0))
-      .sort((x, y) => (x.address === bnbTheNarrow.toLowerCase() ? -1 : y.address === bnbTheNarrow ? 1 : 0))
+      .sort((a, b) => b.gauge.tvl - a.gauge.tvl)
 
     dispatch(
       updatePools({
@@ -274,11 +244,20 @@ function Updater() {
         chainId,
       }),
     )
-  }, [dispatch, assets, extraRewardsInfo, chainId, poolsWithAllowed, userInfos, prices])
+  }, [dispatch, pools, assets, userInfos, prices, chainId])
 
   useEffect(() => {
     fetchInfo()
   }, [fetchInfo])
+
+  useEffect(() => {
+    console.log('Current state:', {
+      hasAccount: !!account,
+      poolsLength: pools?.length,
+      chainId,
+      userInfosLength: userInfos?.length,
+    })
+  }, [account, pools, chainId, userInfos])
 
   return null
 }

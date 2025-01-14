@@ -133,7 +133,7 @@ export function VaultsContextProvider({ children }) {
         gauge: {
           address: vault.gaugeAddress,
           tvl: gaugeTvl,
-          apr,
+          apr: apr.toNumber(),
           apr_list,
           pooled0: vault.totalSupply ? reserve0.times(vault.gaugeSupply).div(vault.totalSupply) : ZERO_VALUE,
           pooled1: vault.totalSupply ? reserve1.times(vault.gaugeSupply).div(vault.totalSupply) : ZERO_VALUE,

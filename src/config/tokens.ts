@@ -102,6 +102,25 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
   },
 }
 
+export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
+  [linea.id]: {
+    name: 'veLYNX',
+    symbol: 'veLYNX',
+    chainId: linea.id,
+    decimals: 18,
+    logoURI: 'https://app.lynex.fi/images/tokens/veLynx.svg',
+    address: '0x3Bc834805980667D64C8f709535590fB6f8FD2A4',
+  },
+  [zircuit.id]: {
+    name: 'veOCX',
+    symbol: 'veOCX',
+    chainId: zircuit.id,
+    decimals: 18,
+    logoURI: 'https://app.lynex.fi/images/tokens/veOCX.png',
+    address: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
+  },
+}
+
 // TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes
 // These will not be typesafed so they will be optional. The routing file pulls these tokens to create routing paths
 // Stables

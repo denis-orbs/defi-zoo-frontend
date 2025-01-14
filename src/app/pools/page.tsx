@@ -80,8 +80,7 @@ export default function PoolsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
   const { pairs } = usePairs()
-  // const { pools } = usePools({ chainId })
-  console.log('pairs', pairs)
+
   const vaults = useVaults()
   const t = useTranslations()
   const assets = useAssets()
@@ -168,166 +167,162 @@ export default function PoolsPage() {
     [filteredPools, sort],
   )
 
-  const finalPools = useMemo(
-    () => {
-      let data = []
+  const finalPools = useMemo(() => {
+    let data = []
 
-      const pinnedPools = ['0xab6f06a33f38cba5a5312de24151cb91da2b0eb0', '0xcfac0990700ed9b67fefbd4b26a79e426468a419']
-      // const pinnedPools = []
-      if (Array.isArray(sortedData) && sortedData.length) {
-        if (pinnedPools.length) {
-          data = sortedData
-            .filter(item => pinnedPools.includes(item.address))
-            .concat(sortedData.filter(item => !pinnedPools.includes(item.address)))
-        } else {
-          data = [...sortedData]
-        }
+    const pinnedPools = ['0xab6f06a33f38cba5a5312de24151cb91da2b0eb0', '0xcfac0990700ed9b67fefbd4b26a79e426468a419']
+    // const pinnedPools = []
+    if (Array.isArray(sortedData) && sortedData.length) {
+      if (pinnedPools.length) {
+        data = sortedData
+          .filter(item => pinnedPools.includes(item.address))
+          .concat(sortedData.filter(item => !pinnedPools.includes(item.address)))
+      } else {
+        data = [...sortedData]
       }
+    }
 
-      const weETHPoolAddress = '0xc0e1c9fec0d8888039095da014382d027f27069d'
-      const ynBNBPoolAddress = '0xcfac0990700ed9b67fefbd4b26a79e426468a419'
+    const weETHPoolAddress = '0xc0e1c9fec0d8888039095da014382d027f27069d'
+    const ynBNBPoolAddress = '0xcfac0990700ed9b67fefbd4b26a79e426468a419'
 
-      return data.map(pool => ({
-        pair: (
-          <div className='flex items-center gap-3'>
-            <IconGroup
-              className='-space-x-2'
-              classNames={{
-                image: 'outline-2 w-7 h-7',
-              }}
-              logo1={pool.token0.logoURI}
-              logo2={pool.token1.logoURI}
-            />
-            <div className='flex flex-col'>
-              <TextHeading>{pool.symbol}</TextHeading>
-              <Paragraph className='text-sm'>{t(pool.type)}</Paragraph>
+    return data.map(pool => ({
+      pair: (
+        <div className='flex items-center gap-3'>
+          <IconGroup
+            className='-space-x-2'
+            classNames={{
+              image: 'outline-2 w-7 h-7',
+            }}
+            logo1={pool.token0.logoURI}
+            logo2={pool.token1.logoURI}
+          />
+          <div className='flex flex-col'>
+            <TextHeading>{pool.symbol}</TextHeading>
+            <Paragraph className='text-sm'>{t(pool.type)}</Paragraph>
+          </div>
+          {pool.address === weETHPoolAddress && (
+            <div className='flex items-center gap-2'>
+              <div className='size-6' data-tooltip-id='etherBadgeIcon'>
+                <NextImage
+                  className='h-full w-full rounded-full object-cover'
+                  alt='EtherFi'
+                  src='/images/Etherfi.png'
+                />
+              </div>
+
+              <div className='size-6' data-tooltip-id='eigenBadgeIcon'>
+                <NextImage
+                  className='h-full w-full rounded-full object-cover'
+                  alt='EigenLayer'
+                  src='/images/Eigenlayer.png'
+                />
+              </div>
+
+              <CustomTooltip id='etherBadgeIcon' className='rounded-md !py-2' place='top'>
+                <TextHeading className='text-xs'>{t('EtherFi tooltip')}</TextHeading>
+              </CustomTooltip>
+              <CustomTooltip id='eigenBadgeIcon' className='rounded-md !py-2' place='top'>
+                <TextHeading className='text-xs'>{t('Eigen tooltip')}</TextHeading>
+              </CustomTooltip>
             </div>
-            {pool.address === weETHPoolAddress && (
+          )}
+          {listPoolAddressSpecial.includes(pool.address) && (
+            <div className='flex items-center gap-2'>
+              <div className='size-6' data-tooltip-id={`pool-special-${pool.address}`}>
+                <NextImage
+                  className='h-full w-full rounded-full object-cover'
+                  alt='EtherFi'
+                  src='/images/GQhgnIEbUAA4gjewe.jpeg'
+                />
+              </div>
+              <CustomTooltip id={`pool-special-${pool.address}`} className='rounded-md !py-2' place='top'>
+                <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
+              </CustomTooltip>
+            </div>
+          )}
+
+          {pool.address === ynBNBPoolAddress && (
+            <>
               <div className='flex items-center gap-2'>
-                <div className='size-6' data-tooltip-id='etherBadgeIcon'>
+                <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip1`}>
                   <NextImage
                     className='h-full w-full rounded-full object-cover'
                     alt='EtherFi'
-                    src='/images/Etherfi.png'
+                    src='/images/yieldnest_seed_3d__1__360.png'
                   />
                 </div>
-
-                <div className='size-6' data-tooltip-id='eigenBadgeIcon'>
-                  <NextImage
-                    className='h-full w-full rounded-full object-cover'
-                    alt='EigenLayer'
-                    src='/images/Eigenlayer.png'
-                  />
-                </div>
-
-                <CustomTooltip id='etherBadgeIcon' className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>{t('EtherFi tooltip')}</TextHeading>
-                </CustomTooltip>
-                <CustomTooltip id='eigenBadgeIcon' className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>{t('Eigen tooltip')}</TextHeading>
+                <CustomTooltip id={`pool-special-${pool.address}-tooltip1`} className='rounded-md !py-2' place='top'>
+                  <TextHeading className='text-xs'>
+                    {t('Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost')}
+                  </TextHeading>
                 </CustomTooltip>
               </div>
-            )}
-            {listPoolAddressSpecial.includes(pool.address) && (
               <div className='flex items-center gap-2'>
-                <div className='size-6' data-tooltip-id={`pool-special-${pool.address}`}>
+                <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip2`}>
                   <NextImage
                     className='h-full w-full rounded-full object-cover'
                     alt='EtherFi'
-                    src='/images/GQhgnIEbUAA4gjewe.jpeg'
+                    src='/images/Turtle-Seeds.svg'
                   />
                 </div>
-                <CustomTooltip id={`pool-special-${pool.address}`} className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
+                <CustomTooltip id={`pool-special-${pool.address}-tooltip2`} className='rounded-md !py-2' place='top'>
+                  <TextHeading className='text-xs'>
+                    {t('Liquidity providers in this pool are eligible for Turtle Club 10% emission boost')}
+                  </TextHeading>
                 </CustomTooltip>
               </div>
-            )}
-
-            {pool.address === ynBNBPoolAddress && (
-              <>
-                <div className='flex items-center gap-2'>
-                  <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip1`}>
-                    <NextImage
-                      className='h-full w-full rounded-full object-cover'
-                      alt='EtherFi'
-                      src='/images/yieldnest_seed_3d__1__360.png'
-                    />
-                  </div>
-                  <CustomTooltip id={`pool-special-${pool.address}-tooltip1`} className='rounded-md !py-2' place='top'>
-                    <TextHeading className='text-xs'>
-                      {t('Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost')}
-                    </TextHeading>
-                  </CustomTooltip>
-                </div>
-                <div className='flex items-center gap-2'>
-                  <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip2`}>
-                    <NextImage
-                      className='h-full w-full rounded-full object-cover'
-                      alt='EtherFi'
-                      src='/images/Turtle-Seeds.svg'
-                    />
-                  </div>
-                  <CustomTooltip id={`pool-special-${pool.address}-tooltip2`} className='rounded-md !py-2' place='top'>
-                    <TextHeading className='text-xs'>
-                      {t('Liquidity providers in this pool are eligible for Turtle Club 10% emission boost')}
-                    </TextHeading>
-                  </CustomTooltip>
-                </div>
-              </>
-            )}
-          </div>
-        ),
-        apr: (
-          <div className='flex items-center gap-1'>
-            <Paragraph>{pool.apr}</Paragraph>
-            {pool.subpools.length > 0 && (
-              <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
-            )}
-            <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
+            </>
+          )}
+        </div>
+      ),
+      apr: (
+        <div className='flex items-center gap-1'>
+          <Paragraph>{pool.apr}</Paragraph>
+          {pool.subpools.length > 0 && (
+            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
+          )}
+          <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
+            <div className='flex flex-col gap-1'>
+              <TextHeading className='text-sm'>APR</TextHeading>
               <div className='flex flex-col gap-1'>
-                <TextHeading className='text-sm'>APR</TextHeading>
-                <div className='flex flex-col gap-1'>
-                  {pool.subpools.map((sub, idx) => (
-                    <div className='flex justify-between gap-2' key={`pair-${idx}`}>
-                      <div className='flex gap-1'>
-                        <TextHeading className='text-xs'>
-                          {GAMMA_TYPES.includes(sub.title) ? 'Gamma' : sub.title}
-                        </TextHeading>
-                        {GAMMA_TYPES.includes(sub.title) && <Paragraph className='text-xs'>{sub.title}</Paragraph>}
-                        {sub.title === 'ICHI' && <Paragraph className='text-xs'>{sub.allowed.symbol}</Paragraph>}
-                      </div>
-                      <Paragraph className='text-xs'>{formatAmount(sub.gauge.apr)}%</Paragraph>
+                {pool.subpools.map((sub, idx) => (
+                  <div className='flex justify-between gap-2' key={`pair-${idx}`}>
+                    <div className='flex gap-1'>
+                      <TextHeading className='text-xs'>
+                        {GAMMA_TYPES.includes(sub.title) ? 'Gamma' : sub.title}
+                      </TextHeading>
+                      {GAMMA_TYPES.includes(sub.title) && <Paragraph className='text-xs'>{sub.title}</Paragraph>}
+                      {sub.title === 'ICHI' && <Paragraph className='text-xs'>{sub.allowed.symbol}</Paragraph>}
                     </div>
-                  ))}
-                </div>
+                    <Paragraph className='text-xs'>{formatAmount(sub.gauge.apr)}%</Paragraph>
+                  </div>
+                ))}
               </div>
-            </CustomTooltip>
-          </div>
-        ),
-        tvl: (
-          <div className='flex w-full items-center gap-1'>
-            <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pool.tvlUSD)}</Paragraph>
-            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
-            <CustomTooltip id={`tvl-${pool.address}`}>
-              <div className='flex flex-col gap-1'>
-                <p>{`${formatAmount(pool.reserve0)} ${pool.token0.symbol}`}</p>
-                <p>{`${formatAmount(pool.reserve1)} ${pool.token1.symbol}`}</p>
-              </div>
-            </CustomTooltip>
-          </div>
-        ),
-        volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayVolume)}</Paragraph>,
-        fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayFees)}</Paragraph>,
-        action: (
-          <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pool.address}`)}>
-            {t('Manage')}
-          </EmphasisButton>
-        ),
-      }))
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(sortedData), push, t],
-  )
+            </div>
+          </CustomTooltip>
+        </div>
+      ),
+      tvl: (
+        <div className='flex w-full items-center gap-1'>
+          <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pool.tvlUSD)}</Paragraph>
+          <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
+          <CustomTooltip id={`tvl-${pool.address}`}>
+            <div className='flex flex-col gap-1'>
+              <p>{`${formatAmount(pool.reserve0)} ${pool.token0.symbol}`}</p>
+              <p>{`${formatAmount(pool.reserve1)} ${pool.token1.symbol}`}</p>
+            </div>
+          </CustomTooltip>
+        </div>
+      ),
+      volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayVolume)}</Paragraph>,
+      fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayFees)}</Paragraph>,
+      action: (
+        <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pool.address}`)}>
+          {t('Manage')}
+        </EmphasisButton>
+      ),
+    }))
+  }, [sortedData, push, t])
   const strategySelections = useMemo(
     () =>
       Object.values(STRATEGIES).map(ele => ({

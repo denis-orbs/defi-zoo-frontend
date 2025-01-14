@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import useSWR from 'swr'
-import { bsc } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 import PercentBadge from '@/components/badges/PercentBadge'
@@ -27,25 +26,22 @@ import TokensTable from './tokens/TokensTable'
 export default function AnalyticsPage() {
   const chainId = useChainId()
   const { data: stats } = useSWR(
-    'stats api',
-    { fetcher: fetchStats },
+    ['stats api', chainId],
+    { fetcher: fetchStats(chainId) },
     {
       refreshInterval: 60000,
     },
   )
+
   const chartData = useGlobalChartData()
+
   const { pairs } = usePairs()
   const { push } = useRouter()
   const { tokens } = useTokens()
   const t = useTranslations()
 
   const totalStats = useMemo(
-    () =>
-      !stats
-        ? undefined
-        : chainId === bsc.id
-          ? stats.find(ele => ele.type === 'bsc-total')
-          : stats.find(ele => ele.type === 'op-total'),
+    () => (!stats ? undefined : stats.find(ele => ele.type === `${chainId}-total`)),
     [chainId, stats],
   )
 

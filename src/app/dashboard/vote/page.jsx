@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
 import { zeroAddress } from 'viem'
-import { bsc } from 'viem/chains'
+import { useAccount, useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -25,7 +25,6 @@ import useDebounce from '@/hooks/useDebounce'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
 import { usePoke, useReset, useVote } from '@/hooks/useVeThe'
-import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getVeNFTContract } from '@/lib/contracts'
 import { warnToast } from '@/lib/notify'
@@ -86,7 +85,8 @@ const HIDDEN_POOLS = [
 
 export default function VotePage() {
   const [searchText, setSearchText] = useState('')
-  const { chainId, account } = useWallet()
+  const { address: account } = useAccount()
+  const chainId = useChainId()
   const [isVoted, setIsVoted] = useState(false)
   const [veTHEId, setVeTHEId] = useState(null)
   const [sort, setSort] = useState(sortOptions[3])
@@ -105,7 +105,7 @@ export default function VotePage() {
   const debouncedId = useDebounce(approvedId)
   const t = useTranslations()
   const { data: isApproved } = useSWR(
-    debouncedId && account && chainId === bsc.id && ['vethe/approved', debouncedId, account],
+    debouncedId && account && ['vethe/approved', debouncedId, account],
     async () => {
       const veTHEContract = getVeNFTContract(chainId)
       return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], chainId)
@@ -115,7 +115,7 @@ export default function VotePage() {
     },
   )
   const { data: approvedInfo } = useSWR(
-    account && isApproved && chainId === bsc.id ? ['vethes/approved api', debouncedId, chainId] : null,
+    account && isApproved ? ['vethes/approved api', debouncedId, chainId] : null,
     () => fetchVeTHEFromId(debouncedId, chainId),
   )
 
@@ -396,7 +396,7 @@ export default function VotePage() {
 
   const errorMsg = useMemo(() => {
     if (!veTHE) {
-      return `Select ${currentProject.veToken.name}`
+      return `Select ${currentProject.veNft.symbol}`
     }
     if (veTHE.voting_amount.isZero()) {
       return 'Voting power is zero'
@@ -405,7 +405,7 @@ export default function VotePage() {
       return 'Total should be 100%'
     }
     return null
-  }, [totalPercent, veTHE, currentProject.veToken.name])
+  }, [totalPercent, veTHE, currentProject.veNft.symbol])
 
   useEffect(() => {
     if (!veTHEId && !!userVeNFTs?.length) {
@@ -433,7 +433,7 @@ export default function VotePage() {
               <CircleImage className='h-5 w-5' src={currentProject.branding.tokenLogo} alt='thena logo' />
               <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{currentProject.veToken.name} Balance</Paragraph>
+            <Paragraph className='text-sm'>{currentProject.veNft.symbol} Balance</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <TextHeading className='text-2xl'>{`$${formatAmount(voteEmssions)}`}</TextHeading>
@@ -484,19 +484,19 @@ export default function VotePage() {
                   userVeNFTs?.length > 0
                     ? userVeNFTs.map(item => ({
                         id: item.id,
-                        label: `${currentProject.veToken.name} #${item.id}`,
+                        label: `${currentProject.veNft.symbol} #${item.id}`,
                         value: item.id,
                       }))
                     : []
                 }
-                selected={veTHE ? `${currentProject.veToken.name} #${veTHE.id}` : ''}
+                selected={veTHE ? `${currentProject.veNft.symbol} #${veTHE.id}` : ''}
                 setSelected={ele => {
                   console.log('Selected element:', ele)
                   if (ele?.id) {
                     setVeTHEId(ele.id)
                   }
                 }}
-                placeHolder={`Select ${currentProject.veToken.name}`}
+                placeHolder={`Select ${currentProject.veNft.symbol}`}
                 isLocale={false}
                 isApproved={isApproved}
                 approvedId={approvedId}

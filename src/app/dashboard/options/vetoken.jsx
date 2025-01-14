@@ -141,11 +141,11 @@ export default function VeTokenPage() {
                 className='w-full lg:w-[220px]'
                 data={veTHEs.map(item => ({
                   ...item,
-                  label: `${currentProject.veToken.name} #${item.id}`,
+                  label: `${currentProject.veNft.symbol} #${item.id}`,
                 }))}
-                selected={veTHE ? `${currentProject.veToken.name} #${veTHE.id}` : ''}
+                selected={veTHE ? `${currentProject.veNft.symbol} #${veTHE.id}` : ''}
                 setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={`Select ${currentProject.veToken.name}`}
+                placeHolder={`Select ${currentProject.veNft.symbol}`}
                 isLocale={false}
                 noSearch
               />

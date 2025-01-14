@@ -54,14 +54,25 @@ const useTokens = () => {
 
   return useMemo(() => {
     const { data, isLoading } = tokens[chainId]
+    console.log('useTokens debug:', {
+      hasAssets: !!assets.length,
+      data,
+      isLoading,
+      chainId,
+    })
+
     if (!assets.length || !data) {
       return {
-        pairs: [],
+        tokens: [],
         isLoading,
       }
     }
-    const result = data
-      .sort((a, b) => b.volume - a.volume)
+
+    // Check if data is an array directly or needs to be accessed via .data property
+    const tokenArray = Array.isArray(data) ? data : data.data
+
+    const result = tokenArray
+      ?.sort((a, b) => (b.volume || 0) - (a.volume || 0))
       .map(token => {
         const found = assets.find(ele => ele.address.toLowerCase() === token.address)
         return {
@@ -72,25 +83,8 @@ const useTokens = () => {
         }
       })
 
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log('tokens')
-    console.log(result)
-    console.log(result)
-    console.log(result)
-    console.log(result)
-    console.log(result)
-
     return {
-      tokens: result,
+      tokens: result || [],
       isLoading,
     }
   }, [tokens, assets, chainId])

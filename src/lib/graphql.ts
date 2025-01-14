@@ -9,7 +9,11 @@ export const v1Client = Object.fromEntries(
 ) as Record<SupportedChainIds, GraphQLClient>
 
 export const fusionClient = Object.fromEntries(
-  SUPPORTED_CHAINS.map(chain => [chain.id, new GraphQLClient(serviceUrls[chain.id].fusionGraph)]),
+  SUPPORTED_CHAINS.map(chain => {
+    const headers = serviceUrls[chain.id].fusionKey ? { 'api-key': serviceUrls[chain.id].fusionKey } : {}
+
+    return [chain.id, new GraphQLClient(serviceUrls[chain.id].fusionGraph, { headers })]
+  }),
 ) as Record<SupportedChainIds, GraphQLClient>
 
 export const blockClient = Object.fromEntries(

@@ -12,9 +12,8 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
-import { useClaimBribes, useClaimRebase } from '@/hooks/useVeThe'
 import { formatAmount } from '@/lib/utils'
-import { useClaimBribesAndFees } from '@/state/rewards'
+import { useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
 import { InfoIcon } from '@/svgs'
 
 import { NoRewards } from './NoRewards'
@@ -50,12 +49,11 @@ export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
   const prices = usePrices()
-  const { pending: bribePending } = useClaimBribes()
-  const { onClaimRebase, pending: rebasePending } = useClaimRebase()
+  const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
   const { updateVeTHEs } = useVeTHEsContext()
   const t = useTranslations()
   const { currentProject } = useProject()
-  const { mutateAsync: claimBribesAndFees } = useClaimBribesAndFees()
+  const { mutateAsync: claimBribesAndFees, isPending } = useClaimBribesAndFees()
 
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
@@ -88,7 +86,7 @@ export default function CurrentRewards({ rewards, veNft }) {
             action: (
               <EmphasisButton
                 className='w-full lg:w-fit'
-                onClick={() => onClaimRebase(pool, () => updateVeTHEs())}
+                onClick={() => claimRebase({ veNft: pool }, { onSuccess: () => updateVeTHEs() })}
                 disabled={rebasePending}
               >
                 {t('Claim')}
@@ -132,7 +130,7 @@ export default function CurrentRewards({ rewards, veNft }) {
             <EmphasisButton
               className='w-full lg:w-fit'
               onClick={() => claimBribesAndFees({ pool, veNft })}
-              disabled={bribePending}
+              disabled={isPending}
             >
               {t('Claim')}
             </EmphasisButton>

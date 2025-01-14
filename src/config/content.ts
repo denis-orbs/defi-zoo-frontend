@@ -1,11 +1,9 @@
 import { linea, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { Asset } from '@/state/assets/types'
 
-interface TokenConfig {
-  name: string
-  address: string
-}
+import { SupportedChainIds } from './chains'
+import { PROTOCOL_BRIBE_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_TOKEN, PROTOCOL_VE_NFT } from './tokens'
 
 interface ProjectSocials {
   twitter: string
@@ -18,10 +16,10 @@ interface ProjectSocials {
 export interface ProjectConfig {
   title: string
   dexscreener: string
-  token: TokenConfig
-  veToken: TokenConfig
-  oToken: TokenConfig
-  bToken: TokenConfig
+  token: Asset
+  veNft: Asset
+  oToken: Asset
+  bToken: Asset
   branding: {
     tokenLogo: string
     appUrl: string
@@ -37,26 +35,11 @@ export interface ProjectConfig {
   socials: ProjectSocials
 }
 
-export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
+// Define chain-specific content without tokens
+const projectContentConfig: Record<SupportedChainIds, Omit<ProjectConfig, 'token' | 'oToken' | 'bToken' | 'veNft'>> = {
   [linea.id]: {
     title: 'Lynex',
     dexscreener: 'linea',
-    token: {
-      name: 'LYNX',
-      address: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
-    },
-    veToken: {
-      name: 'veLYNX',
-      address: '',
-    },
-    oToken: {
-      name: 'oLYNX',
-      address: '0x63349BA5E1F71252eCD56E8F950D1A518B400b60',
-    },
-    bToken: {
-      name: 'bveLYNX',
-      address: '0xe8a4c9B6a2b79Fd844c9e3AdBc8Dc841eEce557B',
-    },
     branding: {
       tokenLogo: 'https://app.lynex.fi/logo.png',
       appUrl: 'https://app.lynex.fi/',
@@ -64,8 +47,7 @@ export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
     },
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Linea',
-      heroText:
-        "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
+      heroText: "Step into the heart of Linea's intrinsic on-chain liquidity marketplace...",
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
     },
@@ -80,22 +62,6 @@ export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
   [zircuit.id]: {
     title: 'Ocelex',
     dexscreener: 'zircuit',
-    token: {
-      name: 'OCX',
-      address: '0x0000000000000000000000000000000000000005',
-    },
-    veToken: {
-      name: 'veOCX',
-      address: '0x0000000000000000000000000000000000000006',
-    },
-    oToken: {
-      name: 'oOCX',
-      address: '0x0000000000000000000000000000000000000007',
-    },
-    bToken: {
-      name: 'bveOCX',
-      address: '0x0000000000000000000000000000000000000008',
-    },
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://forest.example.com',
@@ -117,5 +83,19 @@ export const projectContent: Record<SupportedChainIds, ProjectConfig> = {
     },
   },
 }
+
+// Automatically combine with token configurations
+export const projectContent = Object.fromEntries(
+  Object.entries(projectContentConfig).map(([chainId, content]) => [
+    Number(chainId),
+    {
+      ...content,
+      token: PROTOCOL_TOKEN[Number(chainId) as SupportedChainIds],
+      oToken: PROTOCOL_OPTIONS_TOKEN[Number(chainId) as SupportedChainIds],
+      bToken: PROTOCOL_BRIBE_TOKEN[Number(chainId) as SupportedChainIds],
+      veNft: PROTOCOL_VE_NFT[Number(chainId) as SupportedChainIds],
+    },
+  ]),
+) as Record<SupportedChainIds, ProjectConfig>
 
 export default projectContent

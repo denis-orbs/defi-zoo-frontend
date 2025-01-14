@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Address } from 'viem'
+import { useAccount } from 'wagmi'
 
 import { fetchUserVotingAccountInfo, fetchVeNFTsFromAddress } from '@/state/veNFT/queries'
 
 import { VeNFT, VotingAccountInfo } from './types'
 
-export default function useUserVeNFTs({ chainId, account }: { chainId: number; account: Address }) {
+export default function useUserVeNFTs() {
+  const { chainId, address: account } = useAccount()
   return useQuery<VeNFT[], Error>({
     queryKey: ['veNFTs', chainId, account],
     queryFn: () => fetchVeNFTsFromAddress({ chainId, account }),
@@ -14,7 +15,8 @@ export default function useUserVeNFTs({ chainId, account }: { chainId: number; a
   })
 }
 
-export function useUserVotingAccountInfo({ chainId, account }: { chainId: number; account: Address }) {
+export function useUserVotingAccountInfo() {
+  const { chainId, address: account } = useAccount()
   return useQuery<VotingAccountInfo, Error>({
     queryKey: ['votingAccountInfo', chainId, account],
     queryFn: () => fetchUserVotingAccountInfo({ chainId, account }),

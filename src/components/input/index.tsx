@@ -9,6 +9,7 @@ interface InputProps {
     input?: string
   }
   onChange?: (_e: React.ChangeEvent<HTMLInputElement>) => void
+  onClick?: () => void
   val: string
   LeadingIcon?: React.ReactNode
   suffix?: string
@@ -26,6 +27,7 @@ function Input({
   className,
   classNames,
   onChange,
+  onClick,
   val,
   LeadingIcon,
   suffix,
@@ -46,6 +48,7 @@ function Input({
         type={type}
         lang='en'
         onChange={onChange}
+        onClick={onClick}
         className={cn(
           'w-full rounded-lg border border-neutral-700 bg-neutral-700 py-3 text-neutral-50 placeholder-neutral-400 transition-all duration-150 ease-out focus:border-neutral-500',
           LeadingIcon ? 'pl-12' : prefix ? 'pl-7' : 'pl-4',
