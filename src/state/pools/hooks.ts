@@ -1,42 +1,55 @@
 import { useQuery } from '@tanstack/react-query'
-import { useChainId } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
+import usePrices from '@/hooks/usePrices'
 import { useAssets } from '@/state/assets'
 
-import { fetchPools } from './queries'
+import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData } from './queries'
 import { Pool } from './types'
 
 export function usePools() {
   const chainId = useChainId()
+  const { address } = useAccount()
   const { data: assets } = useAssets()
+  const prices = usePrices()
 
-  // Base pools query
-  const poolsQuery = useQuery<Pool[], Error>({
+  // Base pools: stays fresh for 10 minutes
+  // - No auto-refetch during this time
+  // - After 10 mins, will refetch on remount/refocus
+  const { data: enrichedPools, isLoading: isBaseLoading } = useQuery<Pool[], Error>({
     queryKey: ['pools', chainId],
-    queryFn: () => fetchPools({ chainId, assets }),
+    queryFn: async () => {
+      const pools = await fetchPools({ chainId, assets })
+      return enrichPoolsWithGaugeData(pools, assets)
+    },
     enabled: !!assets,
-    placeholderData: [],
+    staleTime: 600_000,
   })
 
-  // // User data query
-  // const userPoolsQuery = useQuery({
-  //   queryKey: ['pools', chainId, 'user', address],
-  //   queryFn: () =>
-  //     fetchUserPoolData({
-  //       chainId,
-  //       address: address!,
-  //       pools: poolsQuery.data || [],
-  //     }),
-  //   enabled: !!address && !!poolsQuery.data?.length,
-  // })
+  // User data: stays fresh for 60 seconds
+  // - No auto-refetch during this time
+  // - After 60s, will refetch on remount/refocus
+  const { data: finalPools, isLoading: isUserLoading } = useQuery<Pool[], Error>({
+    queryKey: ['pools', chainId, 'user', address],
+    queryFn: () =>
+      fetchUserPoolData({
+        chainId,
+        address: address!,
+        pools: enrichedPools || [],
+        prices,
+      }),
+    enabled: !!address && !!enrichedPools?.length && !isBaseLoading,
+    placeholderData: enrichedPools,
+    staleTime: 60_000,
+  })
 
-  // Return combined data
   return {
-    ...poolsQuery,
-    data: poolsQuery.data,
+    data: finalPools ?? [],
+    isLoading: address ? isUserLoading : isBaseLoading,
   }
 }
 
+// Filtered views
 export function useGauges() {
   const { data: pools, ...rest } = usePools()
   return {

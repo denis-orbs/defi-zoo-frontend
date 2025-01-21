@@ -1,3 +1,4 @@
+import { BigNumber } from 'bignumber.js'
 import { Address } from 'viem'
 
 import { Asset } from '@/state/assets'
@@ -27,11 +28,16 @@ export interface Gauge {
   address: Address
   fee: Address
   bribe: Address
-  weight: number
+  weight: BigNumber
   bribes: Bribes | null
   isAlive: boolean
   rewardPerSecond: number
-  tvl: number
+  tvl?: BigNumber
+  bribeUsd?: BigNumber
+  perRewards?: BigNumber
+  weightPercent?: number
+  pooled0?: BigNumber
+  pooled1?: BigNumber
 }
 
 export interface ExtraReward {
@@ -41,6 +47,23 @@ export interface ExtraReward {
   rewardPerSecondUsd: string
   rewardPerSecond: string
   apr: number
+}
+
+export interface PoolAccount {
+  earnedUsd: BigNumber
+  gaugeBalance: BigNumber
+  gaugeEarned: BigNumber
+  lpBalance: BigNumber
+  staked0: BigNumber
+  staked1: BigNumber
+  stakedUsd: BigNumber
+  token0claimable: BigNumber
+  token1claimable: BigNumber
+  total0: BigNumber
+  total1: BigNumber
+  totalLp: BigNumber
+  totalUsd: BigNumber
+  walletBalance?: BigNumber
 }
 
 export interface Pool {
@@ -60,4 +83,6 @@ export interface Pool {
   volume: number
   fee: number
   pairAddress: string
+  tvl?: BigNumber
+  account?: PoolAccount
 }

@@ -1,16 +1,18 @@
+import { readContracts } from '@wagmi/core'
+import BigNumber from 'bignumber.js'
 import { useEffect, useState } from 'react'
 import { formatEther } from 'viem'
 import { bsc } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import { DoubleRewarders } from '@/constant'
-import { extraRewarderAbi } from '@/constant/abi'
+import { extraRewarderAbi, minterAbi, voterAbi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
-import { callMulti, readCall } from '@/lib/contractActions'
-import { getMinterContract } from '@/lib/contracts'
+import { callMulti } from '@/lib/contractActions'
 import { fromWei } from '@/lib/utils'
-
-import usePrices from './usePrices'
+import { useProtocolToken } from '@/state/assets'
+import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const useExtraRewardsInfo = () => {
   const [extraRewardsInfo, setExtraRewardsInfo] = useState([])
@@ -68,53 +70,111 @@ export const useExtraRewardsInfo = () => {
   return extraRewardsInfo
 }
 
-export const useVoteEmissions = () => {
-  const [voteEmssions, setVoteEmissions] = useState(null)
-  const prices = usePrices()
-  const chainId = useChainId()
-
-  useEffect(() => {
-    const fetchSupply = async () => {
-      const minterContract = getMinterContract()
-      const weekly_emission = await readCall(minterContract, 'weekly_emission')
-      const lpEmissionRes = fromWei(weekly_emission).times(0.675)
-      setVoteEmissions(lpEmissionRes.times(prices.THE).div(100))
-    }
-    fetchSupply()
-  }, [prices, chainId])
-  return { voteEmssions }
-}
+const PRECISION = 1000
+export const epoch0 = 1696464000 // Your epoch start timestamp
+export const epochDuration = 604800 // 7 days in seconds
 
 export const useEpochTimer = () => {
-  const [epochInfo, setEpochInfo] = useState({
-    days: 0,
-    hours: 0,
-    mins: 0,
-    epoch: 0,
-  })
+  const [days, setDays] = useState(0)
+  const [hours, setHours] = useState(0)
+  const [mins, setMins] = useState(0)
+  const [epoch, setEpoch] = useState(0)
 
   useEffect(() => {
-    const epochTimer = () => {
-      const curTime = new Date().getTime() / 1000
-      const epoch5 = 1675900800
-      const epoch = Math.floor((curTime - epoch5) / 604800) + 5
-      const nextEpoch = Math.ceil(curTime / (86400 * 7)) * (86400 * 7)
-      const days = Math.floor((nextEpoch - curTime) / 86400)
-      const hours = Math.floor((nextEpoch - curTime - days * 86400) / 3600)
-      const mins = Math.floor((nextEpoch - curTime - days * 86400 - hours * 3600) / 60)
-      setEpochInfo({
-        days,
-        hours: hours < 10 ? `0${hours}` : hours,
-        mins: mins < 10 ? `0${mins}` : mins,
-        epoch,
-      })
-    }
-    const timer = setInterval(() => epochTimer(), 1000)
+    const timer = setInterval(() => {
+      const currentTime = Math.floor(Date.now() / 1000)
+      const currentEpoch = Math.floor((currentTime - epoch0) / epochDuration)
+      const nextEpochTime = epoch0 + (currentEpoch + 1) * epochDuration
+      const timeLeft = nextEpochTime - currentTime
 
-    return () => {
-      clearInterval(timer)
-    }
+      const daysLeft = Math.floor(timeLeft / (24 * 60 * 60))
+      const hoursLeft = Math.floor((timeLeft % (24 * 60 * 60)) / (60 * 60))
+      const minsLeft = Math.floor((timeLeft % (60 * 60)) / 60)
+
+      setDays(daysLeft)
+      setHours(hoursLeft)
+      setMins(minsLeft)
+      setEpoch(currentEpoch)
+    }, 1000)
+
+    return () => clearInterval(timer)
   }, [])
 
-  return epochInfo
+  return { days, hours, mins, epoch }
+}
+
+export const useVoteEmissions = () => {
+  const [voteEmissions, setVoteEmissions] = useState(null)
+  const [lpEmission, setLpEmission] = useState(new BigNumber(0))
+  const chainId = useChainId()
+  const { data: protocolToken } = useProtocolToken()
+
+  useEffect(() => {
+    const fetchEmissions = async () => {
+      try {
+        const contracts = [
+          {
+            address: CONTRACTS.voter[chainId],
+            abi: voterAbi,
+            functionName: 'totalWeight',
+          },
+          {
+            address: CONTRACTS.minter[chainId],
+            abi: minterAbi,
+            functionName: 'weekly_emission',
+          },
+          {
+            address: CONTRACTS.minter[chainId],
+            abi: minterAbi,
+            functionName: 'teamRate',
+          },
+          {
+            address: CONTRACTS.minter[chainId],
+            abi: minterAbi,
+            functionName: 'REBASEMAX',
+          },
+        ]
+
+        const results = await readContracts(wagmiConfig, {
+          contracts,
+        })
+
+        const hasError = results.some(result => result.status === 'failure')
+        if (hasError) return
+
+        const [totalWeightResult, weeklyEmissionResult, teamRateResult, rebaseMaxResult] = results
+
+        const totalWeight = totalWeightResult.result
+        const weeklyEmission = weeklyEmissionResult.result
+        const teamRate = teamRateResult.result
+        const rebaseMax = rebaseMaxResult.result
+
+        if (!totalWeight || !weeklyEmission || !teamRate || !rebaseMax) return
+
+        const lpWeight = new BigNumber(PRECISION - Number(teamRate) - Number(rebaseMax)).div(PRECISION)
+        const lpEmissionRes = fromWei(weeklyEmission.toString()).times(lpWeight)
+
+        setLpEmission(lpEmissionRes)
+        setVoteEmissions(
+          new BigNumber(totalWeight.toString()).gt(0)
+            ? lpEmissionRes.times(protocolToken?.price || 0).div(100)
+            : new BigNumber(0),
+        )
+      } catch (error) {
+        console.error('Error in fetchEmissions:', error)
+      }
+    }
+
+    if (chainId && protocolToken) {
+      fetchEmissions()
+    }
+  }, [chainId, protocolToken])
+
+  return { voteEmissions, lpEmission }
+}
+
+export const getCurrentEpochStartTime = () => {
+  const curTime = Math.floor(Date.now() / 1000)
+  const currentEpoch = Math.floor((curTime - epoch0) / epochDuration)
+  return epoch0 + currentEpoch * epochDuration
 }
