@@ -469,7 +469,7 @@ export const useVote = () => {
   const t = useTranslations()
 
   const handleVote = useCallback(
-    async (veTheId, votes, callback) => {
+    async (votes, callback) => {
       const key = uuidv4()
       const voteuuid = uuidv4()
       startTxn({
@@ -522,7 +522,7 @@ export const useReset = () => {
   const t = useTranslations()
 
   const handleReset = useCallback(
-    async (veTheId, callback) => {
+    async callback => {
       const key = uuidv4()
       const resetuuid = uuidv4()
       startTxn({
@@ -539,7 +539,7 @@ export const useReset = () => {
       const voterContract = getVoterContract(chainId)
 
       setPending(true)
-      const isSuccess = await writeTxn(key, resetuuid, voterContract, 'reset', [veTheId])
+      const isSuccess = await writeTxn(key, resetuuid, voterContract, 'reset')
       if (!isSuccess) {
         setPending(false)
         return
@@ -565,7 +565,7 @@ export const usePoke = () => {
   const t = useTranslations()
 
   const handlePoke = useCallback(
-    async (veTheId, callback) => {
+    async callback => {
       const key = uuidv4()
       const pokeuuid = uuidv4()
       startTxn({
@@ -582,7 +582,7 @@ export const usePoke = () => {
       const voterContract = getVoterContract(chainId)
 
       setPending(true)
-      const isSuccess = await writeTxn(key, pokeuuid, voterContract, 'poke', [veTheId])
+      const isSuccess = await writeTxn(key, pokeuuid, voterContract, 'poke')
       if (!isSuccess) {
         setPending(false)
         return
