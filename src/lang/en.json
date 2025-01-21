@@ -149,6 +149,9 @@
   "THE Single Sided Vaults": "THE Single Sided Vaults",
   "Classic": "Classic",
   "Conc Liquidity": "Conc. Liquidity",
+  "Classic (Stable)": "Classic (Stable)",
+  "Classic (Volatile)": "Classic (Volatile)",
+  "Fusion": "Fusion",
   "Stable": "Stable",
   "Fee": "Fee",
   "APR": "APR",
@@ -1126,5 +1129,8 @@
   "Gauges": "Gauges",
   "Delegate": "Delegate",
   "Options": "Options",
-  "Active Votes": "Active Votes"
+  "Active Votes": "Active Votes",
+  "Choose Sort": "Choose Sort",
+  "Zircuit Mainnet": "Zircuit Mainnet",
+  "Linea Mainnet": "Linea Mainnet"
 }
