@@ -11,9 +11,6 @@ export const usePools = () => {
   const { data } = useSelector(state => state.pools)
   const chainId = useChainId()
 
-  console.log('POOOOOLS')
-  console.log(data)
-
   return useMemo(
     () =>
       data[chainId].map(fusion => {
@@ -90,8 +87,5 @@ export const useDefiedges = () => {
 
 export const usePoolsWithGauge = () => {
   const pools = usePools()
-  console.log('pools', pools)
-  console.log('pools with gauges')
-  console.log(pools.filter(pool => pool.gauge.address !== zeroAddress))
   return useMemo(() => (pools ? pools.filter(pool => pool.gauge.address !== zeroAddress) : []), [pools])
 }

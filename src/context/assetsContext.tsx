@@ -98,7 +98,6 @@ function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
     },
   )
 
-  console.log('USER ASSETS', userAssets)
   const final = useMemo(() => {
     if (!account) {
       return {

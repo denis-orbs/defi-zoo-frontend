@@ -103,8 +103,6 @@ function Updater() {
     },
   )
 
-  console.log('userInfos', userInfos)
-
   const fetchInfo = useCallback(() => {
     if (!pools) return
 

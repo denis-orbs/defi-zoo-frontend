@@ -149,6 +149,9 @@
   "THE Single Sided Vaults": "THE 单币质押金库",
   "Classic": "经典",
   "Conc Liquidity": "集中流动性",
+  "Classic (Stable)": "Classic (Stable)",
+  "Classic (Volatile)": "Classic (Volatile)",
+  "Fusion": "融合",
   "Stable": "稳定",
   "Fee": "费用",
   "APR": "APR",
@@ -1120,5 +1123,14 @@
   "Learn more": "Learn more",
   "Leaderboard is updated every 30-60s": "Leaderboard is updated every 30-60s",
   "Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost": "Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost",
-  "Liquidity providers in this pool are eligible for Turtle Club 10% emission boost": "Liquidity providers in this pool are eligible for Turtle Club 10% emission boost"
+  "Liquidity providers in this pool are eligible for Turtle Club 10% emission boost": "Liquidity providers in this pool are eligible for Turtle Club 10% emission boost",
+  "Active Votes": "活跃投票",
+  "Delegate": "委托",
+  "Earnings": "收益",
+  "Gauges": "Gauges",
+  "Options": "选项",
+  "Single Deposits": "单币存款",
+  "Choose Sort": "选择排序",
+  "Zircuit Mainnet": "Zircuit 主网",
+  "Linea Mainnet": "Linea 主网"
 }

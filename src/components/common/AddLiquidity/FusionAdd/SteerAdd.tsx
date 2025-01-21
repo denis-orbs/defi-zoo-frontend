@@ -24,9 +24,6 @@ import { EnterAmounts } from './containers/EnterAmounts'
 const feeAmount = 3000
 
 export default function SteerAdd({ strategy, isModal, isAdd }) {
-  console.log('strategy', strategy)
-  console.log('WE ARE IN THE STEER MODAL WITH THIS', strategy)
-
   const baseCurrency = useCurrency(strategy.token0.address)
   const quoteCurrency = useCurrency(strategy.token1.address)
   const { account } = useWallet()
