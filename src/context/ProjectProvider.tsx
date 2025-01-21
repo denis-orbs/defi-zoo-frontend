@@ -22,7 +22,6 @@ const ProjectContext = createContext<ProjectContextType | undefined>(undefined)
 
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const chainId = useChainId() as SupportedChainIds
-  console.log(chainId)
 
   useEffect(() => {
     document.documentElement.classList.remove(...SUPPORTED_CHAIN_IDS.map(id => `theme-${id}`))

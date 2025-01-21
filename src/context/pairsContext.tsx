@@ -56,10 +56,6 @@ const usePairs = () => {
   const assets = useAssets()
   const pools = usePools()
   const vaults = useVaults()
-  console.log('pairs and pools')
-  console.log(chainId)
-  console.log(pairs)
-  console.log(pools)
 
   return useMemo(() => {
     const { data, isLoading } = pairs[chainId]
