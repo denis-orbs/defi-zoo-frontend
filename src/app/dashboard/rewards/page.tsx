@@ -31,7 +31,6 @@ export default function RewardsPage() {
   const { onClaimAll, pending: allPending } = useClaimAll()
   const t = useTranslations()
   const { data: protocolToken } = useProtocolToken()
-
   const { data: userVeNFTs } = useUserVeNFTs()
   const { data: veNFTRewards } = useGetVeNFTRewards({ veNft })
 
