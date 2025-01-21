@@ -1,44 +1,17 @@
-import { Address, Hash } from 'viem'
+import { Address } from 'viem'
 import { waitForTransactionReceipt, writeContract } from 'wagmi/actions'
 
+import {
+  isFinalStatus,
+  isPendingStatus,
+  Transaction,
+  TransactionStatus,
+  TransactionStore,
+} from '@/state/transactions/types'
 import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
 
-// Expanded transaction status types
-type TransactionStatus =
-  | 'request_signature' // Waiting for user to sign
-  | 'signature_rejected' // User rejected the signature
-  | 'submitted' // Transaction submitted to network
-  | 'pending' // Transaction pending confirmations
-  | 'confirmed' // Transaction confirmed
-  | 'failed' // Transaction failed
-  | 'error' // Other errors
-
-// Export the Transaction type so it can be used elsewhere
-export interface Transaction {
-  hash?: Hash
-  status: TransactionStatus
-  timestamp: number
-  method: string
-  args?: any[]
-  contractAddress?: Address
-  error?: string
-  blockNumber?: number
-  confirmations?: number
-  title?: string
-  description?: string
-}
-
-export interface TransactionStore {
-  transactions: Record<string, Transaction>
-}
-
-const PENDING_STALE_TIME = 15_000 // 15 seconds
-const FINAL_STALE_TIME = 10_000 // Increased to 10 seconds for better visibility
-
-const isFinalStatus = (status: TransactionStatus) =>
-  ['confirmed', 'failed', 'error', 'signature_rejected'].includes(status)
-
-const isPendingStatus = (status: TransactionStatus) => ['request_signature', 'submitted', 'pending'].includes(status)
+const PENDING_STALE_TIME = 10_000 // 10 seconds
+const FINAL_STALE_TIME = 10_000 // 10 seconds
 
 // Query key for transactions
 export const TRANSACTIONS_KEY = ['transactions'] as const
@@ -91,13 +64,13 @@ export const writeAndWatchContract = async ({
   console.log('TRANSACTION ID', transactionId)
 
   try {
-    // Now use queryClient directly instead of from a hook
+    // Update initial state with timestamp
     queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
       transactions: {
         ...old?.transactions,
         [transactionId]: {
           status: 'request_signature',
-          timestamp: Date.now(),
+          timestamp: Date.now(), // Initial timestamp
           method: functionName,
           args,
           contractAddress: address,
@@ -123,13 +96,14 @@ export const writeAndWatchContract = async ({
             ...old?.transactions[transactionId]!,
             status: 'signature_rejected',
             error: error.message,
+            timestamp: Date.now(), // Reset timestamp on status change
           },
         },
       }))
       throw error
     })
 
-    // Update status to submitted with hash
+    // Update status to submitted with hash and new timestamp
     queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
       transactions: {
         ...old?.transactions,
@@ -137,6 +111,7 @@ export const writeAndWatchContract = async ({
           ...old?.transactions[transactionId]!,
           hash,
           status: 'submitted',
+          timestamp: Date.now(), // Reset timestamp on status change
         },
       },
     }))
@@ -151,7 +126,7 @@ export const writeAndWatchContract = async ({
     const receipt = await waitForTransactionReceipt(wagmiConfig, {
       hash,
       onReplaced: replacement => {
-        // Handle speed up or cancellation
+        // Handle speed up or cancellation with new timestamp
         queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
           transactions: {
             ...old?.transactions,
@@ -159,13 +134,14 @@ export const writeAndWatchContract = async ({
               ...old?.transactions[hash]!,
               hash: replacement.transaction.hash,
               status: 'pending',
+              timestamp: Date.now(), // Reset timestamp on status change
             },
           },
         }))
       },
     })
 
-    // Update final status
+    // Update final status with new timestamp
     queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
       transactions: {
         ...old?.transactions,
@@ -173,13 +149,14 @@ export const writeAndWatchContract = async ({
           ...old?.transactions[hash]!,
           status: receipt.status === 'success' ? 'confirmed' : 'failed',
           blockNumber: receipt.blockNumber,
+          timestamp: Date.now(), // Reset timestamp on status change
         },
       },
     }))
 
     return receipt
   } catch (error: any) {
-    // Handle any other errors
+    // Handle any other errors with new timestamp
     queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
       transactions: {
         ...old?.transactions,
@@ -187,6 +164,7 @@ export const writeAndWatchContract = async ({
           ...old?.transactions[transactionId]!,
           status: 'error',
           error: error.message,
+          timestamp: Date.now(), // Reset timestamp on status change
         },
       },
     }))

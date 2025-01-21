@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react'
 import { toast } from 'react-toastify'
 
 import { useTransactions } from '@/state/transactions/hooks'
-import { getTransactionStatusText, Transaction } from '@/state/transactions/index'
+import { getTransactionStatusText } from '@/state/transactions/index'
+import { isPendingStatus, Transaction } from '@/state/transactions/types'
 
 export function TransactionWatcher() {
   const { data } = useTransactions()
@@ -17,13 +18,24 @@ export function TransactionWatcher() {
       const title = tx.title || 'Transaction'
       const description = tx.description || statusText
 
-      const isLoading = ['request_signature', 'submitted', 'pending'].includes(tx.status)
+      const isLoading = isPendingStatus(tx.status)
       const type =
         tx.status === 'error' || tx.status === 'failed' ? 'error' : tx.status === 'confirmed' ? 'success' : 'info'
 
-      // Only create/update toast if transaction exists or status changed
-      const prevTx = prevTransactions.current[id]
-      if (!prevTx || prevTx.status !== tx.status) {
+      // Always update the toast if it exists, create only if it doesn't
+      if (toast.isActive(id)) {
+        toast.update(id, {
+          render: (
+            <div>
+              <div className='font-medium'>{title}</div>
+              <div className='text-sm'>{description}</div>
+            </div>
+          ),
+          type,
+          isLoading,
+          autoClose: false,
+        })
+      } else {
         toast(
           <div>
             <div className='font-medium'>{title}</div>
@@ -34,7 +46,6 @@ export function TransactionWatcher() {
             type,
             autoClose: false,
             isLoading,
-            updateId: id,
             closeButton: true,
           },
         )
@@ -44,11 +55,7 @@ export function TransactionWatcher() {
     // Clean up disappeared transactions
     Object.keys(prevTransactions.current).forEach(id => {
       if (!data.transactions[id]) {
-        // Only dismiss if it's not a final status
-        const prevTx = prevTransactions.current[id]
-        if (!prevTx || !['confirmed', 'failed', 'error'].includes(prevTx.status)) {
-          toast.dismiss(id)
-        }
+        toast.dismiss(id)
       }
     })
 

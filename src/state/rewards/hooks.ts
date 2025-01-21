@@ -3,7 +3,6 @@ import { Address } from 'viem'
 import { useAccount } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { errorToast, successToast } from '@/lib/notify'
 import { useUserBalances } from '@/state/assets'
 import { useGauges } from '@/state/pools'
 import { VeNFT } from '@/state/veNFT'
@@ -109,13 +108,11 @@ export const useClaimBribes = () => {
     mutationFn: async (params: Parameters<typeof claimBribeRewards>[0]) => {
       try {
         const receipt = await claimBribeRewards(params)
-        successToast('Bribe Rewards Claimed', receipt?.transactionHash)
         queryClient.invalidateQueries({ queryKey: ['rewards'] })
         queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
         return receipt
       } catch (error) {
-        errorToast('Failed to claim bribe rewards', error)
-        throw error
+        console.error('Error claiming bribes', error)
       }
     },
   })
@@ -128,13 +125,11 @@ export const useClaimFees = () => {
     mutationFn: async (params: Parameters<typeof claimFeeRewards>[0]) => {
       try {
         const receipt = await claimFeeRewards(params)
-        successToast('Fee Rewards Claimed', receipt.transactionHash)
         queryClient.invalidateQueries({ queryKey: ['rewards'] })
         queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
         return receipt
       } catch (error) {
-        errorToast('Failed to claim fee rewards', error)
-        throw error
+        console.error('Error claiming fees', error)
       }
     },
   })
@@ -169,12 +164,11 @@ export const useClaimAllBribes = () => {
     mutationFn: async (params: Parameters<typeof claimAllBribeRewards>[0]) => {
       try {
         const receipt = await claimAllBribeRewards(params)
-        successToast('All Bribe Rewards Claimed', receipt?.transactionHash)
         queryClient.invalidateQueries({ queryKey: ['rewards'] })
         queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
         return receipt
       } catch (error) {
-        errorToast('Failed to claim all bribe rewards', error)
+        console.error('Error claiming all bribes', error)
         throw error
       }
     },
@@ -187,13 +181,11 @@ export const useClaimAllFees = () => {
     mutationFn: async (params: Parameters<typeof claimAllFeeRewards>[0]) => {
       try {
         const receipt = await claimAllFeeRewards(params)
-        successToast('All Fee Rewards Claimed', receipt?.transactionHash)
         queryClient.invalidateQueries({ queryKey: ['rewards'] })
         queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
         return receipt
       } catch (error) {
-        errorToast('Failed to claim all fee rewards', error)
-        throw error
+        console.error('Error claiming all fees', error)
       }
     },
   })
