@@ -16,7 +16,7 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const callMulti = async (contracts: ContractFunctionParameters[]) => {
   // TODO: figure out why typescript is throwing an excessively deep error
-  // @ts-expect-error Type instantiation is excessively deep
+  // @ts-ignore
   const res = await multicall(wagmiConfig, {
     contracts,
   })
