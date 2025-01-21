@@ -9,6 +9,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 import '@rainbow-me/rainbowkit/styles.css'
 
+import { TransactionWatcher } from '@/components/transactionWatcher'
 import { siteConfig } from '@/constant/config'
 
 import Loading from './loading'
@@ -60,6 +61,7 @@ export default function RootLayout({ children }) {
           <Updaters />
           <Header />
           <Suspense fallback={<Loading />}>{children}</Suspense>
+          <TransactionWatcher />
           <SpeedInsights />
         </Providers>
         <Analytics />

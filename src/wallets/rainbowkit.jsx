@@ -66,7 +66,7 @@ const walletTheme = merge(darkTheme(), {
   },
 })
 
-const queryClient = new QueryClient()
+export const queryClient = new QueryClient()
 
 export function ParticleProvider({ children }) {
   return (
