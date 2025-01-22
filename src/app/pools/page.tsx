@@ -4,13 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
-// import { useChainId } from 'wagmi'
-import { NeutralBadge } from '@/components/badges/Badge'
-import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
-import CircleImage from '@/components/image/CircleImage'
 import NextImage from '@/components/image/NextImage'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
@@ -20,10 +16,9 @@ import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
-import { useAssets } from '@/context/assetsContext'
-import { usePairs } from '@/context/pairsContext'
-import { useVaults } from '@/context/vaultsContext'
 import { formatAmount } from '@/lib/utils'
+import { usePairs } from '@/state/pairs/hooks'
+import { Pair } from '@/state/pairs/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -71,7 +66,6 @@ const sortOptions: SortOption[] = [
 
 export default function PoolsPage() {
   const [searchText, setSearchText] = useState('')
-  // const chainId = useChainId()
   const [isInactive, setIsInactive] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [sort, setSort] = useState(sortOptions[2])
@@ -79,39 +73,13 @@ export default function PoolsPage() {
   const [strategy, setStrategy] = useState(STRATEGIES.All)
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
-  const { pairs } = usePairs()
-
-  const vaults = useVaults()
+  const { data: pairs } = usePairs()
   const t = useTranslations()
-  const assets = useAssets()
 
   const filteredPools = useMemo(() => {
-    let final
-    if (isInactive) {
-      final = pairs.filter(ele => !ele.highApr)
-    } else {
-      final = pairs.filter(ele => ele.highApr > 0)
-    }
-    final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
-    // TODO: hard-coded for SOLVBTC & USDT/arcUSD & QUO
-    final = final.map(pool => {
-      if (
-        [
-          '0x575a951ad021d4297ac125be88ee4620652d5c12',
-          '0xab6f06a33f38cba5a5312de24151cb91da2b0eb0',
-          '0xfd60a2b164c86751df65c8cf895f7b07e5a48c35',
-          '0x0c7671978669a5fcea2875373c9402976071efe1',
-        ].includes(pool.address)
-      ) {
-        const token0 = assets.find(item => item.address === pool.token0.address)
-        const token1 = assets.find(item => item.address === pool.token1.address)
+    let final = pairs.filter(pair => pair.highApr > 0)
 
-        if (token0 && token1 && token0.price && token1.price) {
-          return { ...pool, tvlUSD: pool.reserve0 * token0.price + pool.reserve1 * token1.price }
-        }
-      }
-      return pool
-    })
+    final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
 
     const res =
       filter !== PAIR_TYPES.LSD || strategy === STRATEGIES.All
@@ -119,7 +87,7 @@ export default function PoolsPage() {
         : final.filter(
             item =>
               !!item.subpools.find(
-                ele => ele.title === strategy || (strategy === STRATEGIES.Gamma && GAMMA_TYPES.includes(ele.title)),
+                ele => ele.type === strategy || (strategy === STRATEGIES.Gamma && GAMMA_TYPES.includes(ele.type)),
               ),
           )
     return !searchText
@@ -134,44 +102,41 @@ export default function PoolsPage() {
               withComma.toLowerCase().includes(searchText.toLowerCase())
             )
           })
-  }, [isInactive, filter, strategy, searchText, pairs, assets])
+  }, [filter, strategy, searchText, pairs])
 
   const sortedData = useMemo(
     () =>
-      // TODO: Pool types are still not defined. Setting to any for now.
-      filteredPools.sort((a: any, b: any) => {
-        let res = 0
+      [...filteredPools].sort((a: Pair, b: Pair) => {
         switch (sort.value) {
           case 'pair':
-            res = a.symbol.localeCompare(b.symbol) * (sort.isDesc ? -1 : 1)
-            break
+            return sort.isDesc ? b.symbol.localeCompare(a.symbol) : a.symbol.localeCompare(b.symbol)
           case 'apr':
-            res = (a.highApr - b.highApr) * (sort.isDesc ? -1 : 1)
-            break
+            return sort.isDesc
+              ? (Number(b.highApr) || 0) - (Number(a.highApr) || 0)
+              : (Number(a.highApr) || 0) - (Number(b.highApr) || 0)
           case 'tvl':
-            res = (a.tvlUSD - b.tvlUSD) * (sort.isDesc ? -1 : 1)
-            break
+            return sort.isDesc
+              ? (Number(b.tvlUSD) || 0) - (Number(a.tvlUSD) || 0)
+              : (Number(a.tvlUSD) || 0) - (Number(b.tvlUSD) || 0)
           case 'volume':
-            res = (a.dayVolume - b.dayVolume) * (sort.isDesc ? -1 : 1)
-            break
-
+            return sort.isDesc
+              ? (Number(b.dayVolume) || 0) - (Number(a.dayVolume) || 0)
+              : (Number(a.dayVolume) || 0) - (Number(b.dayVolume) || 0)
           case 'fee':
-            res = (a.dayFees - b.dayFees) * (sort.isDesc ? -1 : 1)
-            break
-
+            return sort.isDesc
+              ? (Number(b.dayFees) || 0) - (Number(a.dayFees) || 0)
+              : (Number(a.dayFees) || 0) - (Number(b.dayFees) || 0)
           default:
-            break
+            return 0
         }
-        return res
       }),
-    [filteredPools, sort],
+    [filteredPools, sort.value, sort.isDesc],
   )
 
   const finalPools = useMemo(() => {
     let data = []
 
-    const pinnedPools = ['0xab6f06a33f38cba5a5312de24151cb91da2b0eb0', '0xcfac0990700ed9b67fefbd4b26a79e426468a419']
-    // const pinnedPools = []
+    const pinnedPools = []
     if (Array.isArray(sortedData) && sortedData.length) {
       if (pinnedPools.length) {
         data = sortedData
@@ -182,10 +147,7 @@ export default function PoolsPage() {
       }
     }
 
-    const weETHPoolAddress = '0xc0e1c9fec0d8888039095da014382d027f27069d'
-    const ynBNBPoolAddress = '0xcfac0990700ed9b67fefbd4b26a79e426468a419'
-
-    return data.map(pool => ({
+    return data.map(pair => ({
       pair: (
         <div className='flex items-center gap-3'>
           <IconGroup
@@ -193,108 +155,50 @@ export default function PoolsPage() {
             classNames={{
               image: 'outline-2 w-7 h-7',
             }}
-            logo1={pool.token0.logoURI}
-            logo2={pool.token1.logoURI}
+            logo1={pair.token0?.logoURI}
+            logo2={pair.token1?.logoURI}
           />
           <div className='flex flex-col'>
-            <TextHeading>{pool.symbol}</TextHeading>
-            <Paragraph className='text-sm'>{t(pool.type)}</Paragraph>
+            <TextHeading>{pair.symbol}</TextHeading>
+            <Paragraph className='text-sm'>{t(pair.type)}</Paragraph>
           </div>
-          {pool.address === weETHPoolAddress && (
-            <div className='flex items-center gap-2'>
-              <div className='size-6' data-tooltip-id='etherBadgeIcon'>
-                <NextImage
-                  className='h-full w-full rounded-full object-cover'
-                  alt='EtherFi'
-                  src='/images/Etherfi.png'
-                />
-              </div>
 
-              <div className='size-6' data-tooltip-id='eigenBadgeIcon'>
-                <NextImage
-                  className='h-full w-full rounded-full object-cover'
-                  alt='EigenLayer'
-                  src='/images/Eigenlayer.png'
-                />
-              </div>
-
-              <CustomTooltip id='etherBadgeIcon' className='rounded-md !py-2' place='top'>
-                <TextHeading className='text-xs'>{t('EtherFi tooltip')}</TextHeading>
-              </CustomTooltip>
-              <CustomTooltip id='eigenBadgeIcon' className='rounded-md !py-2' place='top'>
-                <TextHeading className='text-xs'>{t('Eigen tooltip')}</TextHeading>
-              </CustomTooltip>
-            </div>
-          )}
-          {listPoolAddressSpecial.includes(pool.address) && (
+          {listPoolAddressSpecial.includes(pair.address) && (
             <div className='flex items-center gap-2'>
-              <div className='size-6' data-tooltip-id={`pool-special-${pool.address}`}>
+              <div className='size-6' data-tooltip-id={`pool-special-${pair.address}`}>
                 <NextImage
                   className='h-full w-full rounded-full object-cover'
                   alt='EtherFi'
                   src='/images/GQhgnIEbUAA4gjewe.jpeg'
                 />
               </div>
-              <CustomTooltip id={`pool-special-${pool.address}`} className='rounded-md !py-2' place='top'>
+              <CustomTooltip id={`pool-special-${pair.address}`} className='rounded-md !py-2' place='top'>
                 <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
               </CustomTooltip>
             </div>
-          )}
-
-          {pool.address === ynBNBPoolAddress && (
-            <>
-              <div className='flex items-center gap-2'>
-                <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip1`}>
-                  <NextImage
-                    className='h-full w-full rounded-full object-cover'
-                    alt='EtherFi'
-                    src='/images/yieldnest_seed_3d__1__360.png'
-                  />
-                </div>
-                <CustomTooltip id={`pool-special-${pool.address}-tooltip1`} className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>
-                    {t('Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost')}
-                  </TextHeading>
-                </CustomTooltip>
-              </div>
-              <div className='flex items-center gap-2'>
-                <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip2`}>
-                  <NextImage
-                    className='h-full w-full rounded-full object-cover'
-                    alt='EtherFi'
-                    src='/images/Turtle-Seeds.svg'
-                  />
-                </div>
-                <CustomTooltip id={`pool-special-${pool.address}-tooltip2`} className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>
-                    {t('Liquidity providers in this pool are eligible for Turtle Club 10% emission boost')}
-                  </TextHeading>
-                </CustomTooltip>
-              </div>
-            </>
           )}
         </div>
       ),
       apr: (
         <div className='flex items-center gap-1'>
-          <Paragraph>{pool.apr}</Paragraph>
-          {pool.subpools.length > 0 && (
-            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
+          <Paragraph>{pair.apr}</Paragraph>
+          {pair.subpools?.length > 0 && (
+            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pair.address}`} />
           )}
-          <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
+          <CustomTooltip className='min-w-[130px]' id={`pair-${pair.address}`}>
             <div className='flex flex-col gap-1'>
               <TextHeading className='text-sm'>APR</TextHeading>
               <div className='flex flex-col gap-1'>
-                {pool.subpools.map((sub, idx) => (
+                {pair.subpools?.map((sub, idx) => (
                   <div className='flex justify-between gap-2' key={`pair-${idx}`}>
                     <div className='flex gap-1'>
                       <TextHeading className='text-xs'>
-                        {GAMMA_TYPES.includes(sub.title) ? 'Gamma' : sub.title}
+                        {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
                       </TextHeading>
-                      {GAMMA_TYPES.includes(sub.title) && <Paragraph className='text-xs'>{sub.title}</Paragraph>}
-                      {sub.title === 'ICHI' && <Paragraph className='text-xs'>{sub.allowed.symbol}</Paragraph>}
+                      {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
+                      {sub?.title === 'ICHI' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
                     </div>
-                    <Paragraph className='text-xs'>{formatAmount(sub.gauge.apr)}%</Paragraph>
+                    <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>
                 ))}
               </div>
@@ -304,25 +208,26 @@ export default function PoolsPage() {
       ),
       tvl: (
         <div className='flex w-full items-center gap-1'>
-          <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pool.tvlUSD)}</Paragraph>
-          <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
-          <CustomTooltip id={`tvl-${pool.address}`}>
+          <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair.tvlUSD)}</Paragraph>
+          <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair.address}`} />
+          <CustomTooltip id={`tvl-${pair.address}`}>
             <div className='flex flex-col gap-1'>
-              <p>{`${formatAmount(pool.reserve0)} ${pool.token0.symbol}`}</p>
-              <p>{`${formatAmount(pool.reserve1)} ${pool.token1.symbol}`}</p>
+              <p>{`${formatAmount(pair.reserve0)} ${pair.token0?.symbol}`}</p>
+              <p>{`${formatAmount(pair.reserve1)} ${pair.token1?.symbol}`}</p>
             </div>
           </CustomTooltip>
         </div>
       ),
-      volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayVolume)}</Paragraph>,
-      fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pool.dayFees)}</Paragraph>,
+      volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair.dayVolume)}</Paragraph>,
+      fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair.dayFees)}</Paragraph>,
       action: (
-        <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pool.address}`)}>
+        <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pair.address}`)}>
           {t('Manage')}
         </EmphasisButton>
       ),
     }))
   }, [sortedData, push, t])
+
   const strategySelections = useMemo(
     () =>
       Object.values(STRATEGIES).map(ele => ({
@@ -341,72 +246,6 @@ export default function PoolsPage() {
 
   return (
     <div>
-      {vaults.length > 0 && (
-        <>
-          <div className='flex items-center justify-between'>
-            <h2>{t('Single Sided Vaults')}</h2>
-          </div>
-          <div className='mt-4 flex items-center gap-8 overflow-auto pb-4'>
-            {vaults.map(trending => (
-              <Box
-                className='flex w-full cursor-pointer flex-col gap-4'
-                key={trending.address}
-                onClick={() => push(`/pools/${trending.algebra}`)}
-              >
-                <div className='flex items-start justify-between gap-4'>
-                  <div className='flex items-center gap-3'>
-                    <IconGroup
-                      className='-space-x-3'
-                      classNames={{
-                        image: 'outline-4 w-10 h-10',
-                      }}
-                      logo1={trending.token0.logoURI}
-                      logo2={trending.token1.logoURI}
-                    />
-                    <div className='flex flex-col'>
-                      <div className='flex items-start gap-5'>
-                        <TextHeading className='text-lg'>{trending.symbol}</TextHeading>
-                        <NeutralBadge className='text-nowrap'>ICHI</NeutralBadge>
-                      </div>
-                      <Paragraph className='text-sm'>{t(PAIR_TYPES.LSD)}</Paragraph>
-                    </div>
-                  </div>
-                </div>
-                <div className='flex flex-col gap-2'>
-                  <div className='flex items-center justify-between'>
-                    <Paragraph className='text-sm'>{t('Deposit Token')}</Paragraph>
-                    <div className='flex items-center gap-1'>
-                      <CircleImage className='h-4 w-4' src={trending.allowed.logoURI} alt='thena logo' />
-                      <TextHeading className='text-sm'>{trending.allowed.symbol}</TextHeading>
-                    </div>
-                  </div>
-                  <div className='flex items-center justify-between'>
-                    <Paragraph className='text-sm'>{t('APR')}</Paragraph>
-                    <div className='flex items-center gap-1'>
-                      <TextHeading className='text-sm'>{formatAmount(trending.gauge.apr)}%</TextHeading>
-                      <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`tvl-${trending.address}`} />
-                      <CustomTooltip id={`tvl-${trending.address}`}>
-                        <div className='flex flex-col gap-1'>
-                          {trending.gauge.apr_list.map(ele => (
-                            <div className='flex justify-between gap-1' key={`${ele.symbol}`}>
-                              <span>{ele.symbol}</span>
-                              <span>{formatAmount(ele.apr)}%</span>
-                            </div>
-                          ))}
-                        </div>
-                      </CustomTooltip>
-                    </div>
-                  </div>
-                  <div className='flex items-center justify-between'>
-                    <Paragraph className='text-sm'>{t('TVL')}</Paragraph>
-                    <TextHeading className='text-sm'>${formatAmount(trending.gauge.tvl)}</TextHeading>
-                  </div>
-                </div>
-              </Box>
-            ))}
-          </div>
-        </>
-      )}
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <TextHeading className='text-xl'>{isInactive ? t('Inactive Pools') : t('Active Pools')}</TextHeading>

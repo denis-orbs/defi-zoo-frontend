@@ -14,11 +14,11 @@ import HoverableChart from '@/components/charts/HoverableChart'
 import LineChart from '@/components/charts/LineChart'
 import Skeleton from '@/components/skeleton'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { usePairs } from '@/context/pairsContext'
 import { useTokens } from '@/context/tokensContext'
 import { useGlobalChartData } from '@/hooks/useGraph'
 import { fetchStats } from '@/lib/api'
 import { formatAmount } from '@/lib/utils'
+import { usePairs } from '@/state/pairs'
 
 import PairsTable from './pairs/PairsTable'
 import TokensTable from './tokens/TokensTable'
@@ -35,7 +35,7 @@ export default function AnalyticsPage() {
 
   const chartData = useGlobalChartData()
 
-  const { pairs } = usePairs()
+  const { data: pairs } = usePairs()
   const { push } = useRouter()
   const { tokens } = useTokens()
   const t = useTranslations()

@@ -11,13 +11,13 @@ import BalanceInput from '@/components/input/BalanceInput'
 import Selection from '@/components/selection'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { PAIR_TYPES } from '@/constant'
-import { usePairs } from '@/context/pairsContext'
 import { useV1Add, useV1AddAndStake } from '@/hooks/useV1Liquidity'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
+import { usePairs } from '@/state/pairs'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function V1Add({
@@ -37,7 +37,7 @@ export default function V1Add({
   const { slippage, deadline } = useSettings()
   const { onV1Add, pending } = useV1Add()
   const { onV1AddAndStake, pending: stakePending } = useV1AddAndStake()
-  const { pairs } = usePairs()
+  const { data: pairs } = usePairs()
   const t = useTranslations()
 
   const pair = useMemo(

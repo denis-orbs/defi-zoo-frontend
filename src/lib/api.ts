@@ -77,7 +77,7 @@ export const fetchPairs = (chainId: SupportedChainIds) =>
 // TODO: Params currently any
 export const fetchTopTokens = (chainId: SupportedChainIds) => async () => {
   try {
-    const response = await fetch(`${serviceUrls[chainId].backend}/tracking/topTokens`)
+    const response = await fetch(`${serviceUrls[chainId].backend}/stats/topTokens`)
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)
     }

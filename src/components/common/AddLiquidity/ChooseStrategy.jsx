@@ -16,10 +16,10 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { FusionRangeType, GAMMA_TYPES } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
-import { usePairs } from '@/context/pairsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { callMulti } from '@/lib/contractActions'
 import { cn, formatAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
+import { usePairs } from '@/state/pairs'
 import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { InfoCircleWhite, InfoIcon } from '@/svgs'
@@ -91,7 +91,7 @@ export default function ChooseStrategy({
   setIsReverse,
   isModal,
 }) {
-  const { pairs } = usePairs()
+  const { data: pairs } = usePairs()
   const fusionPairs = useFusionPairs()
   const t = useTranslations()
 

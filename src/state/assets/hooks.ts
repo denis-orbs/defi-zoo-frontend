@@ -17,7 +17,10 @@ export function useAssets() {
   const { chainId } = useAccount()
   return useQuery<Asset[], Error>({
     queryKey: ['assets', chainId],
-    queryFn: () => fetchAssets({ chainId }),
+    queryFn: async () => {
+      const data = await fetchAssets({ chainId })
+      return data ?? []
+    },
   })
 }
 

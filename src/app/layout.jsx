@@ -14,7 +14,6 @@ import { siteConfig } from '@/constant/config'
 
 import Loading from './loading'
 import { Providers } from './providers'
-import { Updaters } from './updaters'
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 
@@ -58,7 +57,6 @@ export default function RootLayout({ children }) {
       <head />
       <body suppressHydrationWarning>
         <Providers>
-          <Updaters />
           <Header />
           <Suspense fallback={<Loading />}>{children}</Suspense>
           <TransactionWatcher />

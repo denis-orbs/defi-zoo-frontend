@@ -7,8 +7,8 @@ import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
 import { TextHeading } from '@/components/typography'
-import { usePairs } from '@/context/pairsContext'
 import { fusionClient, v1Client } from '@/lib/graphql'
+import { usePairs } from '@/state/pairs'
 
 import PairsTable from '../../pairs/PairsTable'
 
@@ -72,7 +72,7 @@ const fetchTokenPairsData = async (chainId, token) => {
 }
 
 export default function TokenPairs({ token }) {
-  const { pairs } = usePairs()
+  const { data: pairs } = usePairs()
   const chainId = useChainId()
   const t = useTranslations()
 

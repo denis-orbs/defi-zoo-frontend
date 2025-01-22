@@ -14,6 +14,7 @@ export async function fetchPools({ chainId, assets }: { chainId: number; assets:
   if (!response.ok) {
     throw new Error('Failed to fetch pools, Network response was not ok')
   }
+
   const pools = await response.json()
   const combinedPools = pools?.map(pool => {
     const token0 = assets.find(asset => asset.address.toLowerCase() === pool.token0.address.toLowerCase())
@@ -73,19 +74,35 @@ export async function fetchUserPoolData({
     return {
       ...pool,
       account: {
-        lpBalance,
-        gaugeBalance,
-        gaugeEarned: new BigNumber(userInfo.account_gauge_earned.toString()),
-        totalLp,
-        token0claimable: new BigNumber(userInfo.claimable0.toString()),
-        token1claimable: new BigNumber(userInfo.claimable1.toString()),
-        staked0: pool.totalSupply ? gaugeBalance.times(pool.token0.reserve).div(pool.totalSupply) : new BigNumber(0),
-        staked1: pool.totalSupply ? gaugeBalance.times(pool.token1.reserve).div(pool.totalSupply) : new BigNumber(0),
-        stakedUsd: gaugeBalance.times(lpPrice),
-        earnedUsd: new BigNumber(userInfo.account_gauge_earned.toString()).times(prices.THE || 0),
-        total0: pool.totalSupply ? totalLp.times(pool.token0.reserve).div(pool.totalSupply) : new BigNumber(0),
-        total1: pool.totalSupply ? totalLp.times(pool.token1.reserve).div(pool.totalSupply) : new BigNumber(0),
-        totalUsd: totalLp.times(lpPrice),
+        lpBalance: lpBalance.div(new BigNumber(10).pow(18)),
+        gaugeBalance: gaugeBalance.div(new BigNumber(10).pow(18)),
+        gaugeEarned: new BigNumber(userInfo.account_gauge_earned.toString()).div(new BigNumber(10).pow(18)),
+        totalLp: totalLp.div(new BigNumber(10).pow(18)),
+        token0claimable: new BigNumber(userInfo.claimable0.toString()).div(new BigNumber(10).pow(pool.token0.decimals)),
+        token1claimable: new BigNumber(userInfo.claimable1.toString()).div(new BigNumber(10).pow(pool.token1.decimals)),
+        staked0: pool.totalSupply
+          ? gaugeBalance
+              .times(pool.token0.reserve)
+              .div(pool.totalSupply)
+              .div(new BigNumber(10).pow(pool.token0.decimals))
+          : new BigNumber(0),
+        staked1: pool.totalSupply
+          ? gaugeBalance
+              .times(pool.token1.reserve)
+              .div(pool.totalSupply)
+              .div(new BigNumber(10).pow(pool.token1.decimals))
+          : new BigNumber(0),
+        stakedUsd: gaugeBalance.times(lpPrice).div(new BigNumber(10).pow(18)),
+        earnedUsd: new BigNumber(userInfo.account_gauge_earned.toString())
+          .div(new BigNumber(10).pow(18))
+          .times(prices.THE || 0),
+        total0: pool.totalSupply
+          ? totalLp.times(pool.token0.reserve).div(pool.totalSupply).div(new BigNumber(10).pow(pool.token0.decimals))
+          : new BigNumber(0),
+        total1: pool.totalSupply
+          ? totalLp.times(pool.token1.reserve).div(pool.totalSupply).div(new BigNumber(10).pow(pool.token1.decimals))
+          : new BigNumber(0),
+        totalUsd: totalLp.times(lpPrice).div(new BigNumber(10).pow(18)),
       },
     }
   })

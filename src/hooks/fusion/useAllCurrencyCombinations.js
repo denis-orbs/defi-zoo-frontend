@@ -20,8 +20,6 @@ export const useAllCurrencyCombinations = (currencyA, currencyB) => {
     return common // [...common, ...additionalA, ...additionalB]
   }, [chainId])
 
-  console.log('bases', bases)
-
   const basePairs = useMemo(
     () => bases.flatMap(base => bases.map(otherBase => [base, otherBase])).filter(([t0, t1]) => !t0.equals(t1)),
     [bases],
