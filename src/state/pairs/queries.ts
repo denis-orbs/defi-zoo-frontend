@@ -9,7 +9,7 @@ import { Pool } from '@/state/pools'
 import { BasePair, Pair } from './types'
 
 export async function fetchPairs({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<BasePair[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/topPairs`)
+  const response = await fetch(`${serviceUrls[chainId].backend}/stats/topPairs`)
   if (!response.ok) {
     throw new Error('Failed to fetch pairs, Network response was not ok')
   }
