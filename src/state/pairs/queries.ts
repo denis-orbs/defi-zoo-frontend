@@ -101,19 +101,7 @@ export async function buildPairs({
       apr,
       lowApr,
       highApr,
-      subpools: matchingPools.map(pool => ({
-        address: pool.address,
-        type: pool.type,
-        title: pool.title || pool.type,
-        tvlUSD: Number(pool.tvl || 0),
-        reserve0: Number(pool.token0?.reserve || 0),
-        reserve1: Number(pool.token1?.reserve || 0),
-        tvl: Number(pool.totalSupply || 0),
-        gauge: pool.gauge,
-        token0: pool.token0,
-        token1: pool.token1,
-        account: pool?.account,
-      })),
+      subpools: matchingPools,
     }
   })
 }

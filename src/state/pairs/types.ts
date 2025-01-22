@@ -1,6 +1,6 @@
 import { PAIR_TYPES } from '@/constant'
 import { Asset } from '@/state/assets'
-import { Gauge, PoolAccount } from '@/state/pools'
+import { Pool } from '@/state/pools'
 
 // Base pair data from API
 export interface BasePair {
@@ -32,17 +32,5 @@ export interface Pair extends BasePair {
   apr: string
   lowApr: number
   highApr: number
-  subpools: Array<{
-    address: string
-    type: string
-    title: string
-    tvlUSD: number
-    reserve0: number
-    reserve1: number
-    tvl: number
-    gauge?: Gauge
-    token0: Asset
-    token1: Asset
-    account?: PoolAccount
-  }>
+  subpools: Pool[]
 }

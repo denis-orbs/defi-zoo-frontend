@@ -31,6 +31,7 @@ export function usePairs() {
       }),
     enabled: Boolean(basePairs?.length > 0 && assets.length > 0 && pools.length > 0),
     staleTime: 60_000,
+    placeholderData: old => old,
   })
 
   return {
