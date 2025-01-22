@@ -16,10 +16,10 @@ import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useAssets } from '@/context/assetsContext'
-import { usePairs } from '@/context/pairsContext'
 import { formatAmount, goScan } from '@/lib/utils'
 import Position from '@/modules/Position'
+import { useAssets } from '@/state/assets'
+import { usePairs } from '@/state/pairs'
 import { AnalyticsIcon, ArrowLeftIcon, ExternalIcon, InfoCircleWhite } from '@/svgs'
 
 import { listPoolAddressSpecial } from '../poolConstants'
@@ -29,34 +29,32 @@ export default function SpecificPoolPage({ params }) {
   const t = useTranslations()
   const { address } = params
   const { push } = useRouter()
-  const { pairs, isLoading } = usePairs()
-  const assets = useAssets()
+  const { data: pairs, isLoading } = usePairs()
+  const { data: assets } = useAssets()
   const chainId = useChainId()
-  const pool = useMemo(() => pairs.find(ele => ele?.address.toLowerCase() === address.toLowerCase()), [pairs, address])
-  const userPools = pool ? pool.subpools.filter(ele => ele.account.totalLp.gt(0)) : []
+  const pool = useMemo(
+    () => pairs?.find(ele => ele?.address?.toLowerCase() === address?.toLowerCase()),
+    [pairs, address],
+  )
+  console.log('pool :>> ', pool)
+  const userPools = pool?.subpools?.filter(ele => ele?.account?.totalLp?.gt(0)) || []
   const [tvlUSD, setTvlUSD] = useState(0)
 
   useEffect(() => {
     if (pool) {
-      // TODO: hard-coded for SOLVBTC & USDT/arcUSD & QUO
-      if (
-        [
-          '0x575a951ad021d4297ac125be88ee4620652d5c12',
-          '0xab6f06a33f38cba5a5312de24151cb91da2b0eb0',
-          '0xfd60a2b164c86751df65c8cf895f7b07e5a48c35',
-          '0x0c7671978669a5fcea2875373c9402976071efe1',
-        ].includes(pool.address)
-      ) {
-        const token0 = assets.find(item => item.address === pool.token0.address)
-        const token1 = assets.find(item => item.address === pool.token1.address)
+      const token0 = assets?.find(item => item?.address?.toLowerCase() === pool?.token0?.address?.toLowerCase())
+      const token1 = assets?.find(item => item?.address?.toLowerCase() === pool?.token1?.address?.toLowerCase())
 
-        if (token0 && token1) {
-          setTvlUSD(pool.reserve0 * token0.price + pool.reserve1 * token1.price)
-        } else {
-          setTvlUSD(pool.tvlUSD)
-        }
+      // Safely calculate TVL with null coalescing
+      const reserve0 = Number(pool?.reserve0 ?? 0)
+      const reserve1 = Number(pool?.reserve1 ?? 0)
+      const price0 = Number(token0?.price ?? 0)
+      const price1 = Number(token1?.price ?? 0)
+
+      if (token0 && token1) {
+        setTvlUSD(reserve0 * price0 + reserve1 * price1)
       } else {
-        setTvlUSD(pool.tvlUSD)
+        setTvlUSD(pool?.tvlUSD ?? 0)
       }
     }
   }, [pool, assets])
@@ -157,13 +155,13 @@ export default function SpecificPoolPage({ params }) {
                   <div className='size-6' data-tooltip-id={`pool-special-${pool.address}-tooltip1`}>
                     <NextImage
                       className='h-full w-full rounded-full object-cover'
-                      alt='YieldNest’s'
+                      alt="YieldNest's"
                       src='/images/yieldnest_seed_3d__1__360.png'
                     />
                   </div>
                   <CustomTooltip id={`pool-special-${pool.address}-tooltip1`} className='rounded-md !py-2' place='top'>
                     <TextHeading className='text-xs'>
-                      {t('Liquidity providers in this pool are eligible for YieldNest’s 8X Seeds Boost')}
+                      {t("Liquidity providers in this pool are eligible for YieldNest's 8X Seeds Boost")}
                     </TextHeading>
                   </CustomTooltip>
                 </div>

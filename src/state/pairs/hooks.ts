@@ -2,23 +2,44 @@ import { useQuery } from '@tanstack/react-query'
 import { useChainId } from 'wagmi'
 
 import { useAssets } from '@/state/assets'
+import { usePools } from '@/state/pools'
 
-import { fetchPairs } from './queries'
-import { Pair } from './types'
+import { buildPairs, fetchPairs } from './queries'
+import { BasePair, Pair } from './types'
 
-// Not used yet
 export function usePairs() {
   const chainId = useChainId()
-  const { data: assets } = useAssets()
+  const { data: assets = [] } = useAssets()
+  const { data: pools = [] } = usePools()
 
-  return useQuery<Pair[], Error>({
+  // Base pairs: stays fresh for 10 minutes
+  const { data: basePairs, isLoading: isBaseLoading } = useQuery<BasePair[], Error>({
     queryKey: ['pairs', chainId],
-    queryFn: () => fetchPairs({ chainId, assets: assets! }),
-    enabled: !!assets,
-    placeholderData: [],
+    queryFn: () => fetchPairs({ chainId, assets }),
+    enabled: Boolean(chainId && assets.length > 0),
+    staleTime: 600_000,
   })
+
+  // Enriched pairs with additional data
+  const { data: enrichedPairs, isLoading: isEnrichLoading } = useQuery<Pair[], Error>({
+    queryKey: ['pairs', chainId, 'enriched', pools],
+    queryFn: () =>
+      buildPairs({
+        basePairs: basePairs || [],
+        assets,
+        pools,
+      }),
+    enabled: Boolean(basePairs?.length > 0 && assets.length > 0 && pools.length > 0),
+    staleTime: 60_000,
+  })
+
+  return {
+    data: enrichedPairs ?? [],
+    isLoading: isBaseLoading || isEnrichLoading,
+  }
 }
 
+// Filtered views
 export function useFusionPairs() {
   const { data: pairs, ...rest } = usePairs()
   return {

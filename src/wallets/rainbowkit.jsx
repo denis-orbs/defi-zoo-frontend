@@ -39,8 +39,9 @@ const connectors = connectorsForWallets(
     },
   ],
   {
-    appName: 'THENA',
-    projectId: 'ef887b5d8b57dc20643189f60792dc3d',
+    // TODO: Make dynamic
+    appName: 'Lynex',
+    projectId: '3640d0bf5a1aa2386759bbd5019fe083',
   },
 )
 

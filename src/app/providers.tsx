@@ -13,9 +13,7 @@ import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
 import { FusionsContextProvider } from '@/context/fusionsContext'
 import { ManualsContextProvider } from '@/context/manualsContext'
-import { PairsContextProvider } from '@/context/pairsContext'
 import { ProjectProvider } from '@/context/ProjectProvider'
-import { RewardsContextProvider } from '@/context/rewardsContext'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
 import { VaultsContextProvider } from '@/context/vaultsContext'
@@ -32,19 +30,15 @@ function ContextProviders({ children }) {
     <ProjectProvider>
       <AssetsContextProvider>
         <VaultsContextProvider>
-          <PairsContextProvider>
-            <FusionsContextProvider>
-              <ManualsContextProvider>
-                <TokensContextProvider>
-                  <VeTHEsContextProvider>
-                    <RewardsContextProvider>
-                      <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
-                    </RewardsContextProvider>
-                  </VeTHEsContextProvider>
-                </TokensContextProvider>
-              </ManualsContextProvider>
-            </FusionsContextProvider>
-          </PairsContextProvider>
+          <FusionsContextProvider>
+            <ManualsContextProvider>
+              <TokensContextProvider>
+                <VeTHEsContextProvider>
+                  <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
+                </VeTHEsContextProvider>
+              </TokensContextProvider>
+            </ManualsContextProvider>
+          </FusionsContextProvider>
         </VaultsContextProvider>
       </AssetsContextProvider>
     </ProjectProvider>

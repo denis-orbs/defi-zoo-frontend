@@ -2,14 +2,13 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useContext, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import { Paragraph } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { rewardsContext } from '@/context/rewardsContext'
 import { useClaimAll } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount } from '@/lib/utils'
@@ -26,8 +25,6 @@ export default function RewardsPage() {
   const [veNft, setVeNft] = useState<VeNFT | null>(null)
   const { account, chainId } = useWallet()
   const { currentProject } = useProject()
-  const { current } = useContext(rewardsContext)
-  const { currentMutate } = current
   const { onClaimAll, pending: allPending } = useClaimAll()
   const t = useTranslations()
   const { data: protocolToken } = useProtocolToken()
@@ -78,11 +75,11 @@ export default function RewardsPage() {
             <TertiaryButton
               className='min-w-fit'
               onClick={() => {
-                onClaimAll(veNFTRewards, filteredVeTHEs, () => currentMutate())
+                onClaimAll(veNFTRewards, filteredVeTHEs, () => null)
               }}
               disabled={allPending || totalUsd.isZero()}
             >
-              {t('Claim All')}
+              {t('Claim All *Need to implement')}
             </TertiaryButton>
           </Info>
         )}

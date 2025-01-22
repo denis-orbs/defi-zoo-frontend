@@ -3,7 +3,6 @@ import { FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } fro
 import createWebStorage from 'redux-persist/lib/storage/createWebStorage'
 
 import fusionReducer from './fusion/reducer'
-import poolsReducer from './pools/reducer'
 import settingsReducer from './settings/reducer'
 import transactionsReducer from './transactions/reducer'
 
@@ -20,7 +19,7 @@ const createNoopStorage = () => ({
 })
 
 const storage = typeof window !== 'undefined' ? createWebStorage('local') : createNoopStorage()
-const PERSISTED_KEYS = ['transactions', 'settings', 'pools']
+const PERSISTED_KEYS = ['transactions', 'settings']
 
 const persistConfig = {
   key: 'primary',
@@ -34,7 +33,6 @@ const persistedReducer = persistReducer(
   persistConfig,
   combineReducers({
     settings: settingsReducer,
-    pools: poolsReducer,
     transactions: transactionsReducer,
     fusion: fusionReducer,
   }),

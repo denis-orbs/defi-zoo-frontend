@@ -14,8 +14,8 @@ import CircleImage from '@/components/image/CircleImage'
 import Spinner from '@/components/spinner'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { getBlockExplorerUrl } from '@/config'
-import { usePairs } from '@/context/pairsContext'
 import { formatAmount, goScan } from '@/lib/utils'
+import { usePairs } from '@/state/pairs'
 import { ArrowLeftIcon, ExternalIcon } from '@/svgs'
 
 import PairChart from './PairChart'
@@ -25,7 +25,7 @@ export default function PairDetailPage({ params }) {
   const { address } = params
   const { push } = useRouter()
   const chainId = useChainId()
-  const { pairs, isLoading } = usePairs()
+  const { data: pairs, isLoading } = usePairs()
   const t = useTranslations()
 
   const pair = useMemo(

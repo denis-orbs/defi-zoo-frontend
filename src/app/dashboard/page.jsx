@@ -25,9 +25,9 @@ import ManualPosition from '@/modules/Position/ManualPosition'
 import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
 import { useProtocolTokens } from '@/state/assets'
+import { usePools } from '@/state/pools'
 import { useGetAllRewards } from '@/state/rewards'
 import useUserVeNFTs from '@/state/veNFT/hooks'
-import { usePools } from '@/stateV1/pools/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
 import NotConnected from './NotConnected'
@@ -55,7 +55,7 @@ export default function HoldingsPage() {
   const {
     data: { totalUsd },
   } = useGetAllRewards()
-  const pools = usePools()
+  const { data: pools } = usePools()
 
   const userPools = useMemo(
     () => [...pools, ...vaults].filter(item => item?.account?.totalLp?.gt(0) ?? false),
@@ -235,8 +235,8 @@ export default function HoldingsPage() {
                     <ManualPosition pool={pool} key={`pool-${idx}`} />
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
-                      {pool.account.gaugeBalance.gt(0) && <Staked pool={pool} />}
-                      {!stakedOnly && pool.account.walletBalance.gt(0) && <NotStaked pool={pool} />}
+                      {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}
+                      {!stakedOnly && pool.account?.walletBalance?.gt(0) && <NotStaked pool={pool} />}
                     </React.Fragment>
                   ),
                 )}

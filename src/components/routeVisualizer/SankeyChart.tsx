@@ -1,5 +1,5 @@
 import * as d3 from 'd3'
-import { sankey, sankeyJustify, sankeyLinkHorizontal } from 'd3-sankey'
+import { sankey, sankeyJustify } from 'd3-sankey'
 import React, { useEffect, useRef } from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
@@ -32,7 +32,6 @@ interface SankeyChartProps {
 }
 
 export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
-  console.log('links', links, 'nodes', nodes)
   const svgRef = useRef<SVGSVGElement>(null)
   const { currentColors } = useProject()
 
@@ -120,44 +119,30 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
     const defs = svg.append('defs')
 
     // Draw the links with curved paths and animation
-    console.log('Drawing links:', sankeyData.links)
+    // const linkGroup = svg
+    //   .append('g')
+    //   .selectAll('.link-group')
+    //   .data(sankeyData.links)
+    //   .join('g')
+    //   .attr('class', 'link-group')
 
-    const linkGroup = svg
-      .append('g')
-      .selectAll('.link-group')
-      .data(sankeyData.links)
-      .join('g')
-      .attr('class', 'link-group')
+    // // Base paths
+    // const basePaths = linkGroup
+    //   .append('path')
+    //   .attr('d', sankeyLinkHorizontal())
+    //   .attr('stroke', d => d.color)
+    //   .attr('stroke-width', d => Math.max(2, d.width || 0))
+    //   .attr('fill', 'none')
+    //   .attr('opacity', 0.3)
 
-    console.log('Link groups created:', linkGroup.size())
-
-    // Base paths
-    const basePaths = linkGroup
-      .append('path')
-      .attr('d', sankeyLinkHorizontal())
-      .attr('stroke', d => d.color)
-      .attr('stroke-width', d => {
-        console.log('Base path width:', d.width)
-        return Math.max(2, d.width || 0)
-      })
-      .attr('fill', 'none')
-      .attr('opacity', 0.3)
-
-    console.log('Base paths created:', basePaths.size())
-
-    // Animated pulse paths
-    const pulsePaths = linkGroup
-      .append('path')
-      .attr('d', sankeyLinkHorizontal())
-      .attr('stroke', 'url(#pulseGradient)')
-      .attr('stroke-width', d => {
-        console.log('Pulse path width:', d.width)
-        return Math.max(2, d.width || 0)
-      })
-      .attr('fill', 'none')
-      .attr('opacity', 1)
-
-    console.log('Pulse paths created:', pulsePaths.size())
+    // // Animated pulse paths
+    // const pulsePaths = linkGroup
+    //   .append('path')
+    //   .attr('d', sankeyLinkHorizontal())
+    //   .attr('stroke', 'url(#pulseGradient)')
+    //   .attr('stroke-width', d => Math.max(2, d.width || 0))
+    //   .attr('fill', 'none')
+    //   .attr('opacity', 1)
 
     // Remove any existing animations and recreate them
     defs.selectAll('animate').remove()
@@ -217,8 +202,8 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
     const nodeGroup = node
       .append('g')
       .attr('transform', d => {
-        const x = ((d.x1 || 0) - (d.x0 || 0)) / 2
-        const y = ((d.y1 || 0) - (d.y0 || 0)) / 2
+        const x = ((d.x1 ?? 0) - (d.x0 ?? 0)) / 2
+        const y = ((d.y1 ?? 0) - (d.y0 ?? 0)) / 2
         return `translate(${x},${y})`
       })
       .style('opacity', 1)

@@ -80,6 +80,8 @@ export const useGuageUnstake = () => {
 
   const onGaugeUnstake = useCallback(
     async (pair, amount, callback) => {
+      console.log('pair :>> ', pair)
+      console.log('amount :>> ', amount)
       const key = uuidv4()
       const unstakeuuid = uuidv4()
       const shouldHarvest = pair.account.earnedUsd.gt(0) && pair.account.gaugeBalance.eq(amount)
@@ -126,6 +128,11 @@ export const useGuageHarvset = () => {
 
   const onGaugeHarvest = useCallback(
     async pair => {
+      if (!pair?.gauge?.address) {
+        console.error('Invalid pair or gauge address')
+        return
+      }
+
       const key = uuidv4()
       const harvestuuid = uuidv4()
 

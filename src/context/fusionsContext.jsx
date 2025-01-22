@@ -1,12 +1,11 @@
 import BigNumber from 'bignumber.js'
-import React, { createContext, useContext, useMemo } from 'react'
+import React, { createContext, useContext } from 'react'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
 import { poolAbi } from '@/constant/abi/fusion'
 import { callMulti } from '@/lib/contractActions'
-
-import { PairsContext } from './pairsContext'
+import { useFusionPairs as useFusionPairsFromState } from '@/state/pairs'
 
 const initialState = []
 
@@ -44,12 +43,7 @@ const FusionsContext = createContext(initialState)
 
 function FusionsContextProvider({ children }) {
   const chainId = useChainId()
-  const pairs = useContext(PairsContext)
-  const fusionPairs = useMemo(() => {
-    const { data } = pairs[chainId]
-    if (!data.length) return []
-    return data.filter(ele => ele.isFusion)
-  }, [pairs, chainId])
+  const { data: fusionPairs } = useFusionPairsFromState()
   const { data } = useSWR(
     fusionPairs.length > 0 ? ['fusion/pairs', chainId] : null,
     () => fetchFusionInfo(fusionPairs, chainId),

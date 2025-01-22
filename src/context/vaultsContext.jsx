@@ -3,18 +3,18 @@ import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
 import { PAIR_TYPES } from '@/constant'
-import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { fromWei, ZERO_VALUE } from '@/lib/utils'
 import { fetchUserVaultsData } from '@/lib/vaults/fetchUserVaults'
 import { fetchVaultsData } from '@/lib/vaults/fetchVaults'
+import { useAssets } from '@/state/assets'
 
 const VaultsContext = createContext([])
 
 export function VaultsContextProvider({ children }) {
   const chainId = useChainId()
   const { account } = useWallet()
-  const assets = useAssets()
+  const { data: assets } = useAssets()
   const { data: vaultsData, error } = useSWR(['vaults/total', chainId], () => fetchVaultsData(chainId), {
     refreshInterval: 60000,
   })
