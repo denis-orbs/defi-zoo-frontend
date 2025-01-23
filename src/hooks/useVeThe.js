@@ -19,14 +19,14 @@ export const useCreateLock = () => {
   const t = useTranslations()
 
   const handleCreate = useCallback(
-    async (amount, date, callback) => {
+    async (amount, date, isPermanent, callback) => {
       const key = uuidv4()
       const approveuuid = uuidv4()
       const createuuid = uuidv4()
       const unlockString = dayjs(date).format('MMM D, YYYY')
       const unlockTime = dayjs(date).diff(dayjs(), 'second')
       const theContract = getTheContract(chainId)
-      const veTHEaddress = CONTRACTS.VEToken[chainId]
+      const veTHEaddress = CONTRACTS.protocolToken[chainId]
       setPending(true)
       const allowance = await readCall(theContract, 'allowance', [account, veTHEaddress])
       const isApproved = fromWei(allowance).gte(amount)
@@ -61,8 +61,12 @@ export const useCreateLock = () => {
       }
 
       const veTHEContract = getVeNFTContract(chainId)
-      const params = [toWei(amount).toFixed(0), unlockTime]
-      const isSuccess = await writeTxn(key, createuuid, veTHEContract, 'create_lock', params)
+      console.log('veTHEContract', veTHEContract)
+      console.log('amount', amount)
+      console.log('am', toWei(amount).toFixed(0))
+      console.log('unlockTime', unlockTime)
+      const params = [toWei(amount).toFixed(0), unlockTime, isPermanent]
+      const isSuccess = await writeTxn(key, createuuid, veTHEContract, 'createLock', params)
       if (!isSuccess) {
         setPending(false)
         return
@@ -108,7 +112,7 @@ export const useExtendLock = () => {
 
       setPending(true)
       const params = [veTheId, unlockTime]
-      if (!(await writeTxn(key, extenduuid, veTHEContract, 'increase_unlock_time', params))) {
+      if (!(await writeTxn(key, extenduuid, veTHEContract, 'increaseUnlockTime', params))) {
         setPending(false)
         return
       }
@@ -170,7 +174,7 @@ export const useIncreaseLock = () => {
       }
       const veTHEContract = getVeNFTContract(chainId)
       const params = [id, toWei(amount).toFixed(0)]
-      if (!(await writeTxn(key, increaseuuid, veTHEContract, 'increase_amount', params))) {
+      if (!(await writeTxn(key, increaseuuid, veTHEContract, 'increaseAmount', params))) {
         setPending(false)
         return
       }

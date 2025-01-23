@@ -3,6 +3,7 @@
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useAccount } from 'wagmi'
 
 import { Info } from '@/components/alert'
 import { EmphasisButton, PrimaryButton, SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
@@ -13,102 +14,106 @@ import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { useVeTHEsContext } from '@/context/veTHEsContext'
 import { useWithdrawLock } from '@/hooks/useVeThe'
-import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
+import useUserVeNFTs from '@/state/veNFT/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
 import CreateLockModal from './createLockModal'
 import ManageModal from './manageModal'
 import NotConnected from '../NotConnected'
 
-const sortOptions = [
-  {
-    label: 'veTHE ID',
-    value: 'id',
-    width: 'lg:w-[18%]',
-    isDesc: true,
-  },
-  {
-    label: 'Lock Value',
-    value: 'value',
-    width: 'lg:w-[18%]',
-    isDesc: true,
-  },
-  {
-    label: 'Locked Amount',
-    value: 'amount',
-    width: 'lg:w-[18%]',
-    isDesc: true,
-  },
-  {
-    label: 'Lock Expire',
-    value: 'expire',
-    width: 'lg:w-[18%]',
-    isDesc: true,
-  },
-  {
-    label: 'Votes Used',
-    value: 'used',
-    width: 'lg:flex-1',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:w-[150px]',
-    disabled: true,
-  },
-]
-
 export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
-  const { account } = useWallet()
-  const { veTHEs, isLoading, updateVeTHEs } = useVeTHEsContext()
+  const { address: account } = useAccount()
+  const { updateVeTHEs } = useVeTHEsContext()
+  const { data: veNFTs, isLoading } = useUserVeNFTs()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
-  const { data: theAsset } = useProtocolToken()
-  const selected = useMemo(() => veTHEs.find(veTHE => veTHE.id === selectedId), [veTHEs, selectedId])
+  const { data: protocolToken } = useProtocolToken()
+  const selected = useMemo(() => veNFTs.find(veTHE => veTHE.id === selectedId), [veNFTs, selectedId])
   const { onWithdrawLock, pending } = useWithdrawLock()
   const { currentProject } = useProject()
-
   const t = useTranslations()
+
+  const sortOptions = [
+    {
+      label: `${currentProject.veNft.symbol} ID`,
+      value: 'id',
+      width: 'lg:w-[18%]',
+      isDesc: true,
+    },
+    {
+      label: 'Lock Value',
+      value: 'value',
+      width: 'lg:w-[18%]',
+      isDesc: true,
+    },
+    {
+      label: 'Locked Amount',
+      value: 'amount',
+      width: 'lg:w-[18%]',
+      isDesc: true,
+    },
+    {
+      label: 'Lock Expire',
+      value: 'expire',
+      width: 'lg:w-[18%]',
+      isDesc: true,
+    },
+    {
+      label: 'Delegated',
+      value: 'delegated',
+      width: 'lg:flex-1',
+      isDesc: true,
+    },
+    {
+      label: '',
+      value: 'action',
+      width: 'lg:w-[150px]',
+      disabled: true,
+    },
+  ]
 
   const sortedData = useMemo(
     () =>
-      veTHEs.sort((a, b) => {
+      veNFTs.sort((a, b) => {
         let res
         switch (sort.value) {
           case 'id':
             res = (a.id - b.id) * (sort.isDesc ? -1 : 1)
             break
-          case 'value':
+          case 'value': {
             res = a.voting_amount
               .minus(b.voting_amount)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
-          case 'amount':
+          }
+          case 'amount': {
             res = a.amount
               .minus(b.amount)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
+          }
           case 'expire':
             res = (a.lockedEnd - b.lockedEnd) * (sort.isDesc ? -1 : 1)
             break
-          case 'used':
-            res = (a.votedCurrentEpoch - b.votedCurrentEpoch) * (sort.isDesc ? -1 : 1)
+          case 'delegated': {
+            const aDelegated = a.delegatee && a.delegatee.toLowerCase() !== account?.toLowerCase()
+            const bDelegated = b.delegatee && b.delegatee.toLowerCase() !== account?.toLowerCase()
+            res = (aDelegated - bDelegated) * (sort.isDesc ? -1 : 1)
             break
-
+          }
           default:
             break
         }
         return res
       }),
-    [veTHEs, sort],
+    [veNFTs, sort, account],
   )
 
   const finalVeTHEs = useMemo(
@@ -118,28 +123,40 @@ export default function LockPage() {
         value: (
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(veTHE.voting_amount)}</Paragraph>
-            <TextSubHeading>${formatAmount(veTHE.voting_amount.times(theAsset?.price ?? 0))}</TextSubHeading>
+            <TextSubHeading>${formatAmount(veTHE.voting_amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
           </div>
         ),
         amount: (
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(veTHE.amount)}</Paragraph>
-            <TextSubHeading>${formatAmount(veTHE.amount.times(theAsset?.price ?? 0))}</TextSubHeading>
+            <TextSubHeading>${formatAmount(veTHE.amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
           </div>
         ),
         expire: (
           <div className='flex flex-col'>
-            <Paragraph>{dayjs.unix(veTHE.lockedEnd).format('MMM D, YYYY')}</Paragraph>
+            <Paragraph>
+              {veTHE.expire <= 0 ? 'Permanent Lock' : dayjs(veTHE.lockEnd * 1000).format('MM/DD/YYYY')}
+            </Paragraph>
             <TextSubHeading>
-              {veTHE.expire > 0
-                ? t('Expires in [x] days', { x: veTHE.expire })
-                : `Expired ${veTHE.expire * -1} days ago`}
+              {veTHE.expire <= 0
+                ? ''
+                : veTHE.expire > 0
+                  ? t('Expires in [x] days', { x: veTHE.expire })
+                  : `Expired ${veTHE.expire * -1} days ago`}
             </TextSubHeading>
           </div>
         ),
-        used: (
-          <Paragraph className={veTHE.votedCurrentEpoch ? 'text-success-600' : 'text-error-600'}>
-            {veTHE.votedCurrentEpoch ? t('Yes') : t('No')}
+        delegated: (
+          <Paragraph
+            className={
+              veTHE.delegatee && veTHE.delegatee.toLowerCase() !== account?.toLowerCase()
+                ? 'text-success-600'
+                : 'text-error-600'
+            }
+          >
+            {veTHE.delegatee && veTHE.delegatee.toLowerCase() !== account?.toLowerCase()
+              ? t('Delegated')
+              : t('Not Delegated')}
           </Paragraph>
         ),
         action: veTHE.voting_amount.isZero() ? (
@@ -165,8 +182,7 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(sortedData), theAsset, t],
+    [sortedData, protocolToken, t, account, onWithdrawLock, pending, updateVeTHEs],
   )
 
   const openModal = () => {
@@ -194,13 +210,13 @@ export default function LockPage() {
           </Info>
           <div className='mb-4 mt-10 flex items-center justify-between'>
             <TextHeading className='text-xl'>{t('Locked Positions')}</TextHeading>
-            {veTHEs.length > 0 && <PrimaryButton onClick={openModal}>{t('Create Lock')}</PrimaryButton>}
+            {veNFTs.length > 0 && <PrimaryButton onClick={openModal}>{t('Create Lock')}</PrimaryButton>}
           </div>
           {isLoading ? (
             <div className='flex w-full flex-col items-center justify-center gap-4 px-6 py-[120px]'>
               <Spinner />
             </div>
-          ) : veTHEs.length > 0 ? (
+          ) : veNFTs.length > 0 ? (
             <Table
               sortOptions={sortOptions}
               data={finalVeTHEs}
@@ -228,14 +244,14 @@ export default function LockPage() {
       <CreateLockModal
         popup={isCreateOpen}
         setPopup={setIsCreateOpen}
-        theAsset={theAsset}
+        protocolToken={protocolToken}
         updateVeTHEs={updateVeTHEs}
       />
       <ManageModal
         veTHE={selected}
         popup={isManageOpen}
         setPopup={setIsManageOpen}
-        theAsset={theAsset}
+        protocolToken={protocolToken}
         updateVeTHEs={updateVeTHEs}
       />
     </div>

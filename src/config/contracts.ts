@@ -63,7 +63,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xDd018347C29a27088eb2d0BF0637d9A05b30666c',
   },
   [ContractName.VENFT]: {
-    [linea.id]: '0x3Bc834805980667D64C8f709535590fB6f8FD2A4',
+    [linea.id]: '0x8D95f56b0Bac46e8ac1d3A3F12FB1E5BC39b4c0c',
     [zircuit.id]: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
   },
   [ContractName.VEDistributer]: {

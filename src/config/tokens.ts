@@ -109,7 +109,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: linea.id,
     decimals: 18,
     logoURI: 'https://app.lynex.fi/images/tokens/veLynx.svg',
-    address: '0x3Bc834805980667D64C8f709535590fB6f8FD2A4',
+    address: '0x8D95f56b0Bac46e8ac1d3A3F12FB1E5BC39b4c0c',
   },
   [zircuit.id]: {
     name: 'veOCX',

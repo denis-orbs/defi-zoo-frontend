@@ -26,31 +26,35 @@ export const fetchVeNFTsFromAddress = async ({
   })
 
   return veNFTInfos.map(veNFT => {
-    const { votes, vote_ts, voted, id, amount, voting_amount, rebase_amount, lockEnd } = veNFT
+    const { votes, vote_ts, voted, id, amount, voting_amount, rebase_amount, lockEnd, delegatee } = veNFT
     const totalWeight = votes.reduce((sum, current) => sum + current.weight, 0n)
     const votedWeek = Math.floor(Number(vote_ts) / (86400 * 7))
     const currentWeek = Math.floor(new Date().getTime() / (86400 * 7 * 1000))
     const votedCurrentEpoch = votedWeek === currentWeek && voted
     const diff = dayjs.unix(Number(lockEnd)).diff(dayjs(), 'days')
+    const isPermanent = amount === voting_amount
 
     return {
       voted,
       votedCurrentEpoch,
       id: Number(id),
-      amount: fromWei(amount),
-      voting_amount: fromWei(voting_amount),
-      rebase_amount: fromWei(rebase_amount),
+      amount: new BigNumber(fromWei(amount)),
+      voting_amount: new BigNumber(fromWei(voting_amount)),
+      rebase_amount: new BigNumber(fromWei(rebase_amount)),
       lockEnd: Number(lockEnd),
       vote_ts: Number(vote_ts),
+      isPermanent,
+      delegatee,
       votes: votes.map(ele => ({
-        address: ele.pair,
-        weight: fromWei(ele.weight),
+        address: ele.pair as Address,
+        weight: new BigNumber(fromWei(ele.weight)),
         weightPercent:
           totalWeight > 0
             ? new BigNumber(ele.weight.toString()).div(totalWeight.toString()).times(100)
             : new BigNumber(0),
       })),
       expire: diff,
+      diffDates: diff > 0 ? `Expires in ${diff} days` : `Expired ${diff * -1} days ago`,
     }
   })
 }

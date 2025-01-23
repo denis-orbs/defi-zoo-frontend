@@ -20,6 +20,9 @@ export interface VeNFT {
   vote_ts: number
   votes: PairVote[]
   expire: number
+  isPermanent: boolean
+  delegatee?: Address
+  diffDates: string
 }
 
 export interface VotingAccountInfo {

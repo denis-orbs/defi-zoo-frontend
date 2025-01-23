@@ -23,7 +23,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     backend: 'https://staging-api.ocelex.fi',
     docs: 'https://docs.thena.fi',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
-    fusionGraph: 'https://app.sentio.xyz/api/v1/graphql/ocelex/ocelex-cl',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
     fusionKey: process.env.NEXT_PUBLIC_OCELEX_FUSION_KEY,
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
   },

@@ -9,6 +9,7 @@ import BalanceInput from '@/components/input/BalanceInput'
 import DateInput from '@/components/input/DateInput'
 import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import Tabs from '@/components/tabs'
+import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { PERIOD_LEVELS } from '@/constant'
 import { useMutateAssets } from '@/context/assetsContext'
@@ -23,10 +24,11 @@ const maxTimeStamp = 86400 * 728 * 1000
 const minDate = new Date(Math.floor((new Date().getTime() + minTimeStamp) / week) * week)
 const maxDate = new Date(Math.floor((new Date().getTime() + maxTimeStamp) / week) * week)
 
-export default function CreateLockModal({ popup, setPopup, theAsset, updateVeTHEs }) {
+export default function CreateLockModal({ popup, setPopup, protocolToken, updateVeTHEs }) {
   const [selectedDate, setSelectedDate] = useState(minDate)
   const [amount, setAmount] = useState('')
   const [periodLevel, setPeriodLevel] = useState(0)
+  const [isPermanent, setIsPermanent] = useState(false)
   const { onCreateLock, pending } = useCreateLock(amount, selectedDate)
   const mutateAssets = useMutateAssets()
   const t = useTranslations()
@@ -44,10 +46,10 @@ export default function CreateLockModal({ popup, setPopup, theAsset, updateVeTHE
 
   const votingPower = useMemo(() => {
     if (amount && amount > 0) {
-      return formatAmount((amount * unlockTime) / (86400 * 365 * 2))
+      return isPermanent ? formatAmount(amount) : formatAmount((amount * unlockTime) / (86400 * 365 * 2))
     }
     return '-'
-  }, [amount, unlockTime])
+  }, [amount, unlockTime, isPermanent])
 
   useEffect(() => {
     let timestamp = 0
@@ -69,25 +71,33 @@ export default function CreateLockModal({ popup, setPopup, theAsset, updateVeTHE
       default:
         break
     }
+    if (periodLevel !== 3) setIsPermanent(false)
     const date = new Date(Math.floor((new Date().getTime() + timestamp) / week) * week)
     setSelectedDate(date)
   }, [periodLevel])
+
+  useEffect(() => {
+    if (isPermanent) {
+      setPeriodLevel(3)
+    }
+  }, [isPermanent])
 
   const errorMsg = useMemo(() => {
     if (isInvalidAmount(amount)) {
       return 'Invalid Amount'
     }
-    if (!theAsset || theAsset.balance.lt(amount)) {
+    if (!protocolToken || protocolToken.balance.lt(amount)) {
       return 'Insufficient Balance'
     }
     return null
-  }, [amount, theAsset])
+  }, [amount, protocolToken])
 
   const onClear = useCallback(() => {
     setAmount('')
     setSelectedDate(minDate)
     setPeriodLevel(0)
-  }, [setAmount])
+    setIsPermanent(false)
+  }, [])
 
   return (
     <Modal
@@ -99,7 +109,7 @@ export default function CreateLockModal({ popup, setPopup, theAsset, updateVeTHE
       onAfterClose={onClear}
     >
       <ModalBody>
-        <BalanceInput title={t('Amount')} asset={theAsset} amount={amount} onAmountChange={setAmount} autoFocus />
+        <BalanceInput title={t('Amount')} asset={protocolToken} amount={amount} onAmountChange={setAmount} autoFocus />
         <div className='flex flex-col gap-2'>
           <div className='flex flex-col items-start justify-between gap-1 lg:flex-row lg:items-center'>
             <p className='font-medium text-white'>{t('Lock Until')}</p>
@@ -121,6 +131,17 @@ export default function CreateLockModal({ popup, setPopup, theAsset, updateVeTHE
             }}
           />
         </div>
+        <div className='mt-4 flex items-center gap-2'>
+          <Toggle
+            checked={isPermanent}
+            onChange={() => {
+              setIsPermanent(!isPermanent)
+              if (!isPermanent) setPeriodLevel(3)
+            }}
+            id='permanent'
+          />
+          <Paragraph>{t(`Max lock this ${protocolToken?.symbol} automatically every epoch`)}</Paragraph>
+        </div>
         <div className='my-3 flex items-center justify-between'>
           <Paragraph>{t('veTHE Voting Power')}</Paragraph>
           <TextHeading>{votingPower}</TextHeading>
@@ -135,7 +156,7 @@ export default function CreateLockModal({ popup, setPopup, theAsset, updateVeTHE
               warnToast(errorMsg)
               return
             }
-            onCreateLock(amount, selectedDate, () => {
+            onCreateLock(amount, selectedDate, isPermanent, () => {
               updateVeTHEs()
               mutateAssets()
               onClear()

@@ -18,7 +18,10 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
   const assets = useAssets()
   const t = useTranslations()
 
-  const max = useMemo(() => (!maxBalance ? asset?.balance : maxBalance), [asset, maxBalance])
+  const max = useMemo(
+    () => (!maxBalance ? (asset?.formattedBalance ? Number(asset.formattedBalance) : asset?.balance) : maxBalance),
+    [asset, maxBalance],
+  )
   const data = useMemo(
     () =>
       assets.filter(
@@ -36,22 +39,34 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
     () => [
       {
         label: '10%',
-        onClickHandler: () => onAmountChange(max.times(0.1).dp(asset.decimals).toString(10)),
+        onClickHandler: () => {
+          if (!max) return
+          onAmountChange((max * 0.1).toString())
+        },
       },
       {
         label: '25%',
-        onClickHandler: () => onAmountChange(max.times(0.25).dp(asset.decimals).toString(10)),
+        onClickHandler: () => {
+          if (!max) return
+          onAmountChange((max * 0.25).toString())
+        },
       },
       {
         label: '50%',
-        onClickHandler: () => onAmountChange(max.times(0.5).dp(asset.decimals).toString(10)),
+        onClickHandler: () => {
+          if (!max) return
+          onAmountChange((max * 0.5).toString())
+        },
       },
       {
         label: 'Max',
-        onClickHandler: () => onAmountChange(max.dp(asset.decimals).toString(10)),
+        onClickHandler: () => {
+          if (!max) return
+          onAmountChange(max.toString())
+        },
       },
     ],
-    [asset, max, onAmountChange],
+    [max, onAmountChange],
   )
 
   return (
@@ -104,7 +119,7 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
         <div className='flex items-center justify-between gap-2'>
           <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
           <TextSubHeading>
-            {t('Balance')}: {formatAmount(max)}
+            {t('Balance')}: {asset?.formattedBalance || formatAmount(asset?.balance?.toString() || '0')}
           </TextSubHeading>
         </div>
       </div>
