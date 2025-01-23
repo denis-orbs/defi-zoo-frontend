@@ -36,7 +36,7 @@ export default function MergeManage({ selected }) {
 
   const votingPower = useMemo(() => {
     if (veTHE) {
-      const end = Math.max(selected.lockedEnd, veTHE.lockedEnd)
+      const end = Math.max(selected.lockEnd, veTHE.lockEnd)
       const current = new Date().getTime() / 1000
       return selected.amount
         .plus(veTHE.amount)
@@ -79,9 +79,9 @@ export default function MergeManage({ selected }) {
             <div className='my-3 flex items-center justify-between'>
               <Paragraph>{t('veTHE #[Number] Balance Will Be:', { id: selected.id })}</Paragraph>
               <div>
-                <TextHeading>{formatAmount(votingPower)}&nbsp;</TextHeading>
-                <span className='font-medium text-success-600'>
-                  {`(+${formatAmount(votingPower.minus(selected))})`}
+                <TextHeading>{formatAmount(selected?.amount.plus(veTHE?.amount))}&nbsp;</TextHeading>
+                <span className='text-dimGray font-light lg:text-sm'>
+                  (+{formatAmount(votingPower.minus(veTHE.voting_amount))} voting power)
                 </span>
               </div>
             </div>
