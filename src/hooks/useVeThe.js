@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
+import { useAccount } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { TXN_STATUS } from '@/constant'
@@ -61,10 +62,6 @@ export const useCreateLock = () => {
       }
 
       const veTHEContract = getVeNFTContract(chainId)
-      console.log('veTHEContract', veTHEContract)
-      console.log('amount', amount)
-      console.log('am', toWei(amount).toFixed(0))
-      console.log('unlockTime', unlockTime)
       const params = [toWei(amount).toFixed(0), unlockTime, isPermanent]
       const isSuccess = await writeTxn(key, createuuid, veTHEContract, 'createLock', params)
       if (!isSuccess) {
@@ -92,7 +89,7 @@ export const useExtendLock = () => {
   const t = useTranslations()
 
   const onExtend = useCallback(
-    async (veTheId, selectedDate, callback) => {
+    async (veTheId, selectedDate, isPermanent, callback) => {
       const key = uuidv4()
       const extenduuid = uuidv4()
 
@@ -111,7 +108,7 @@ export const useExtendLock = () => {
       const veTHEContract = getVeNFTContract(chainId)
 
       setPending(true)
-      const params = [veTheId, unlockTime]
+      const params = [veTheId, unlockTime, isPermanent]
       if (!(await writeTxn(key, extenduuid, veTHEContract, 'increaseUnlockTime', params))) {
         setPending(false)
         return
@@ -142,7 +139,7 @@ export const useIncreaseLock = () => {
       const approveuuid = uuidv4()
       const increaseuuid = uuidv4()
       const theContract = getTheContract(chainId)
-      const veTHEaddress = CONTRACTS.VEToken[chainId]
+      const veTHEaddress = CONTRACTS.veNFT[chainId]
 
       setPending(true)
 
@@ -828,4 +825,50 @@ export const useClaimAll = () => {
   )
 
   return { onClaimAll: handleClaimAll, pending }
+}
+
+export const useUnlockPermanent = () => {
+  const [pending, setPending] = useState(false)
+  const { chainId } = useAccount()
+  const { startTxn, endTxn, writeTxn } = useTxn()
+  const t = useTranslations()
+
+  const onUnlock = useCallback(
+    async (id, callback) => {
+      const key = uuidv4()
+      const unlockuuid = uuidv4()
+
+      startTxn({
+        key,
+        title: t('Unlock Permanent veTHE #[id]', { id }),
+        transactions: {
+          [unlockuuid]: {
+            desc: t('Start Unlock Time'),
+            status: TXN_STATUS.START,
+            hash: null,
+          },
+        },
+      })
+
+      setPending(true)
+      const veTHEContract = getVeNFTContract(chainId)
+      const params = [id]
+
+      if (!(await writeTxn(key, unlockuuid, veTHEContract, 'unlockPermanent', params))) {
+        setPending(false)
+        return
+      }
+
+      endTxn({
+        key,
+        final: 'Permalock Undone',
+      })
+
+      callback?.()
+      setPending(false)
+    },
+    [chainId, startTxn, writeTxn, endTxn, t],
+  )
+
+  return { onUnlock, pending }
 }
