@@ -1136,5 +1136,6 @@
   "Delegated": "Delegated",
   "veLYNX ID": "veLYNX ID",
   "Not Delegated": "Not Delegated",
-  "Max lock this LYNX automatically every epoch": "Max lock this LYNX automatically every epoch"
+  "Max lock this LYNX automatically every epoch": "Max lock this LYNX automatically every epoch",
+  "Max lock this undefined automatically every epoch": "Max lock this undefined automatically every epoch"
 }
