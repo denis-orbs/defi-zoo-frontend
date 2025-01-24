@@ -27,7 +27,7 @@ export function useAssets() {
 export function useUserNativeBalance() {
   const { chainId, address } = useAccount()
   return useQuery<Asset, Error>({
-    queryKey: ['userNativeBalance', chainId, address],
+    queryKey: ['userBalances', chainId, address],
     queryFn: () => fetchUserNativeBalance({ chainId, account: address }),
   })
 }
@@ -48,7 +48,7 @@ export function useUserBalances() {
 }
 
 export function useAsset() {
-  const { data: assets, ...rest } = useAssets()
+  const { data: assets, ...rest } = useUserBalances()
   const { address } = useAccount()
   return {
     ...rest,
@@ -57,11 +57,12 @@ export function useAsset() {
 }
 
 export function useAssetsByAddresses({ addresses }: { addresses: string[] }) {
-  const { data: assets, ...rest } = useAssets()
+  const { data: assets, ...rest } = useUserBalances()
   return {
     ...rest,
     data:
-      assets?.filter(asset => addresses.some(address => address.toLowerCase() === asset.address.toLowerCase())) ?? [],
+      assets?.filter(asset => addresses?.some(address => address?.toLowerCase() === asset?.address?.toLowerCase())) ??
+      [],
   }
 }
 
@@ -140,42 +141,33 @@ export function useProtocolToken() {
   const { chainId } = useAccount()
   const { data: userBalances } = useUserBalances()
 
-  return useQuery<Asset | undefined>({
-    queryKey: ['protocolToken', chainId],
-    queryFn: () => {
-      if (!chainId || !userBalances) return undefined
-      return findTokenBalance(userBalances, CONTRACTS.protocolToken[chainId])
-    },
-    enabled: !!chainId && !!userBalances,
-  })
+  if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
+  return {
+    data: findTokenBalance(userBalances, CONTRACTS.protocolToken[chainId]),
+    isLoading: false,
+  }
 }
 
 export function useOptionsToken() {
   const { chainId } = useAccount()
   const { data: userBalances } = useUserBalances()
 
-  return useQuery<Asset | undefined>({
-    queryKey: ['optionsToken', chainId],
-    queryFn: () => {
-      if (!chainId || !userBalances) return undefined
-      return findTokenBalance(userBalances, CONTRACTS.optionsToken[chainId])
-    },
-    enabled: !!chainId && !!userBalances,
-  })
+  if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
+  return {
+    data: findTokenBalance(userBalances, CONTRACTS.optionsToken[chainId]),
+    isLoading: false,
+  }
 }
 
 export function useBribeToken() {
   const { chainId } = useAccount()
   const { data: userBalances } = useUserBalances()
 
-  return useQuery<Asset | undefined>({
-    queryKey: ['bribeToken', chainId],
-    queryFn: () => {
-      if (!chainId || !userBalances) return undefined
-      return findTokenBalance(userBalances, CONTRACTS.bribeVoteEscrowToken[chainId])
-    },
-    enabled: !!chainId && !!userBalances,
-  })
+  if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
+  return {
+    data: findTokenBalance(userBalances, CONTRACTS.bribeVoteEscrowToken[chainId]),
+    isLoading: false,
+  }
 }
 
 interface ProtocolTokensResponse {
@@ -183,12 +175,13 @@ interface ProtocolTokensResponse {
   optionsToken?: Asset
   bribeToken?: Asset
   totalValue: BigNumber
+  isLoading: boolean
 }
 
 export function useProtocolTokens(): ProtocolTokensResponse {
-  const { data: protocolToken } = useProtocolToken()
-  const { data: optionsToken } = useOptionsToken()
-  const { data: bribeToken } = useBribeToken()
+  const { data: protocolToken, isLoading: isLoadingProtocol } = useProtocolToken()
+  const { data: optionsToken, isLoading: isLoadingOptions } = useOptionsToken()
+  const { data: bribeToken, isLoading: isLoadingBribe } = useBribeToken()
 
   return {
     protocolToken,
@@ -197,5 +190,6 @@ export function useProtocolTokens(): ProtocolTokensResponse {
     totalValue: new BigNumber(protocolToken?.balance || 0)
       .plus(optionsToken?.balance || 0)
       .plus(bribeToken?.balance || 0),
+    isLoading: isLoadingProtocol || isLoadingOptions || isLoadingBribe,
   }
 }

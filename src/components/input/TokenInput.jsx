@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import React, { useState } from 'react'
 
+import AssetDropdown from '@/components/dropdown/AssetDropdown'
 import { formatAmount } from '@/lib/utils'
 
 import TokenBadge from '../badges/TokenBadge'
@@ -11,12 +12,17 @@ import TokenModal from '../../modules/TokenModal'
 function TokenInput({
   asset,
   setAsset,
-  otherAsset,
-  setOtherAsset,
+  otherAsset = null,
+  setOtherAsset = () => {},
   amount,
   setAmount,
   autoFocus = false,
   disabled = false,
+  disableSelect = false,
+  useFormattedAmount = false,
+  showBalance = true,
+  showUsdValue = true,
+  assetsToShow = null,
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
   const t = useTranslations()
@@ -35,25 +41,58 @@ function TokenInput({
           disabled={disabled}
         />
         {asset ? (
-          <TokenBadge asset={asset} onClick={() => setTokenPopup(true)} />
+          assetsToShow ? (
+            <AssetDropdown
+              data={assetsToShow}
+              selected={asset}
+              showLogos
+              setSelected={address => {
+                const selectedAsset = assetsToShow.find(a => a.address === address)
+                setAsset(selectedAsset)
+              }}
+              // className='min-w-[120px]'
+            />
+          ) : (
+            <TokenBadge
+              asset={asset}
+              onClick={() => !disableSelect && setTokenPopup(true)}
+              className={disableSelect ? 'cursor-default' : 'cursor-pointer'}
+            />
+          )
         ) : (
           <Skeleton className='h-[36px] w-[100px]' />
         )}
       </div>
       <div className='flex items-center justify-between gap-2'>
-        <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
-        <TextSubHeading>
-          {t('Balance')}: {formatAmount(asset?.balance)}
-        </TextSubHeading>
+        {showUsdValue ? (
+          <>
+            <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
+            {showBalance && (
+              <TextSubHeading>
+                {t('Balance')}:{' '}
+                {useFormattedAmount ? formatAmount(asset?.formattedBalance) : formatAmount(asset?.balance)}
+              </TextSubHeading>
+            )}
+          </>
+        ) : (
+          showBalance && (
+            <TextSubHeading className='ml-auto'>
+              {t('Balance')}:{' '}
+              {useFormattedAmount ? formatAmount(asset?.formattedBalance) : formatAmount(asset?.balance)}
+            </TextSubHeading>
+          )
+        )}
       </div>
-      <TokenModal
-        popup={tokenPopup}
-        setPopup={setTokenPopup}
-        selectedAsset={asset}
-        setSelectedAsset={setAsset}
-        otherAsset={otherAsset}
-        setOtherAsset={setOtherAsset}
-      />
+      {!disableSelect && !assetsToShow && (
+        <TokenModal
+          popup={tokenPopup}
+          setPopup={setTokenPopup}
+          selectedAsset={asset}
+          setSelectedAsset={setAsset}
+          otherAsset={otherAsset}
+          setOtherAsset={setOtherAsset}
+        />
+      )}
     </div>
   )
 }

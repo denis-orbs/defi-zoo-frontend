@@ -2,15 +2,11 @@
 
 import React from 'react'
 
+import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import { Info } from '@/components/alert'
 import { useProject } from '@/context/ProjectProvider'
-import useWallet from '@/hooks/useWallet'
-
-import VeTokenPage from './vetoken'
-import NotConnected from '../NotConnected'
 
 export default function OptionsPage() {
-  const { account } = useWallet()
   const { currentProject } = useProject()
 
   return (
@@ -39,7 +35,7 @@ export default function OptionsPage() {
           </div>
         </Info>
       </div>
-      {account ? <VeTokenPage /> : <NotConnected />}
+      <OptionsSwap />
     </div>
   )
 }
