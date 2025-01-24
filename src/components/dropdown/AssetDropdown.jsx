@@ -1,12 +1,13 @@
 'use client'
 
+import Image from 'next/image'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
 import TokenBadge from '../badges/TokenBadge'
 
-function AssetDropdown({ className, data, selected, setSelected }) {
+function AssetDropdown({ className, data, selected, setSelected, showLogos = false }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
 
@@ -37,7 +38,7 @@ function AssetDropdown({ className, data, selected, setSelected }) {
         {data.map((item, idx) => (
           <div
             className={cn(
-              'inline-flex w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-md p-1.5',
+              'inline-flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5',
               'text-sm text-neutral-300 transition-all duration-150 ease-out hover:bg-neutral-700 hover:text-neutral-50',
             )}
             key={`dropdown-${idx}`}
@@ -46,7 +47,10 @@ function AssetDropdown({ className, data, selected, setSelected }) {
               setOpen(false)
             }}
           >
-            {item.symbol}
+            {showLogos && (
+              <Image src={item.logoURI} alt={item.symbol} width={20} height={20} className='rounded-full' />
+            )}
+            <span>{item.symbol}</span>
           </div>
         ))}
       </div>
