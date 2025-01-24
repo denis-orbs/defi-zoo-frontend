@@ -1137,5 +1137,6 @@
   "veLYNX ID": "veLYNX ID",
   "Not Delegated": "Not Delegated",
   "Max lock this LYNX automatically every epoch": "Max lock this LYNX automatically every epoch",
-  "Max lock this undefined automatically every epoch": "Max lock this undefined automatically every epoch"
+  "Max lock this undefined automatically every epoch": "Max lock this undefined automatically every epoch",
+  "Single-side text": "Deposit single-sided liquidity and let us handle the rest. Sit back and start earning!"
 }

@@ -120,7 +120,7 @@ export const useGuageUnstake = () => {
   return { onGaugeUnstake, pending }
 }
 
-export const useGuageHarvset = () => {
+export const useGuageHarvest = () => {
   const [pending, setPending] = useState(false)
   const { chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
@@ -167,7 +167,7 @@ export const useGuageHarvset = () => {
   return { onGaugeHarvest, pending }
 }
 
-export const useGuageAllHarvset = () => {
+export const useGuageAllHarvest = () => {
   const [pending, setPending] = useState(false)
   const { chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()

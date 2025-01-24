@@ -18,7 +18,7 @@ import { GAMMA_TYPES } from '@/constant'
 import { useManuals } from '@/context/manualsContext'
 import { useProject } from '@/context/ProjectProvider'
 import { useVaults } from '@/context/vaultsContext'
-import { useGuageAllHarvset } from '@/hooks/useGauge'
+import { useGuageAllHarvest } from '@/hooks/useGauge'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
@@ -63,7 +63,7 @@ export default function HoldingsPage() {
   )
 
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
-  const { onGaugeAllHarvest, pending } = useGuageAllHarvset()
+  const { onGaugeAllHarvest, pending } = useGuageAllHarvest()
   const t = useTranslations()
   const { currentProject } = useProject()
 
@@ -163,14 +163,14 @@ export default function HoldingsPage() {
             </Box>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='veToken logo' />
                 <TextHeading className='text-2xl'>{formatAmount(veTHEholdings)}</TextHeading>
               </div>
               <Paragraph className='text-sm'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
             </Box>
             <Box className='flex w-full flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt='token logo' />
                 <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
               <Paragraph className='text-sm'>{`${currentProject.token.symbol} Farmed`}</Paragraph>
