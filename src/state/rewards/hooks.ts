@@ -101,6 +101,11 @@ export const useGetAllRewards = () => {
 }
 
 // MUTATIONS
+/**
+ * Hook to claim bribe rewards for a specific pool and veNFT
+ * Invalidates relevant queries after successful claim
+ * @returns Mutation for claiming bribe rewards
+ */
 export const useClaimBribes = () => {
   const queryClient = useQueryClient()
 
@@ -108,16 +113,28 @@ export const useClaimBribes = () => {
     mutationFn: async (params: Parameters<typeof claimBribeRewards>[0]) => {
       try {
         const receipt = await claimBribeRewards(params)
-        queryClient.invalidateQueries({ queryKey: ['rewards'] })
-        queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
         return receipt
       } catch (error) {
         console.error('Error claiming bribes', error)
+        throw error
       }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
     },
   })
 }
 
+/**
+ * Hook to claim fee rewards for a specific pool and veNFT
+ * Invalidates relevant queries after successful claim
+ * @returns Mutation for claiming fee rewards
+ */
 export const useClaimFees = () => {
   const queryClient = useQueryClient()
 
@@ -125,17 +142,28 @@ export const useClaimFees = () => {
     mutationFn: async (params: Parameters<typeof claimFeeRewards>[0]) => {
       try {
         const receipt = await claimFeeRewards(params)
-        queryClient.invalidateQueries({ queryKey: ['rewards'] })
-        queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
         return receipt
       } catch (error) {
         console.error('Error claiming fees', error)
+        throw error
       }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
     },
   })
 }
 
-// Combined claim for bribes and fees
+/**
+ * Combined hook to claim both bribe and fee rewards
+ * Executes both claim transactions in parallel
+ * @returns Mutation for claiming both bribe and fee rewards
+ */
 export const useClaimBribesAndFees = () => {
   const { mutateAsync: claimBribes } = useClaimBribes()
   const { mutateAsync: claimFees } = useClaimFees()
@@ -158,39 +186,67 @@ export const useClaimBribesAndFees = () => {
   })
 }
 
+/**
+ * Hook to claim bribe rewards for all pools of a veNFT
+ * Handles batch claiming of all available bribe rewards
+ * @returns Mutation for claiming all bribe rewards
+ */
 export const useClaimAllBribes = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: Parameters<typeof claimAllBribeRewards>[0]) => {
       try {
         const receipt = await claimAllBribeRewards(params)
-        queryClient.invalidateQueries({ queryKey: ['rewards'] })
-        queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
         return receipt
       } catch (error) {
         console.error('Error claiming all bribes', error)
         throw error
       }
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
+    },
   })
 }
 
+/**
+ * Hook to claim fee rewards for all pools of a veNFT
+ * Handles batch claiming of all available fee rewards
+ * @returns Mutation for claiming all fee rewards
+ */
 export const useClaimAllFees = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: Parameters<typeof claimAllFeeRewards>[0]) => {
       try {
         const receipt = await claimAllFeeRewards(params)
-        queryClient.invalidateQueries({ queryKey: ['rewards'] })
-        queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
         return receipt
       } catch (error) {
         console.error('Error claiming all fees', error)
+        throw error
       }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
     },
   })
 }
 
+/**
+ * Combined hook to claim all bribe and fee rewards
+ * Executes both batch claim transactions in sequence
+ * @returns Mutation for claiming all bribe and fee rewards
+ */
 export const useClaimAllBribesAndFees = () => {
   const { mutateAsync: claimAllBribes } = useClaimAllBribes()
   const { mutateAsync: claimAllFees } = useClaimAllFees()
@@ -204,13 +260,136 @@ export const useClaimAllBribesAndFees = () => {
   })
 }
 
+/**
+ * Hook to claim rebase rewards for veNFTs
+ * Handles claiming of protocol token rebase rewards
+ * @returns Mutation for claiming rebase rewards
+ */
 export const useClaimRebase = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: claimRebase,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
+    },
+  })
+}
+
+/**
+ * Hook to claim all available rewards (bribes, fees, and rebases)
+ * Executes all claim transactions in sequence
+ * @returns Mutation for claiming all reward types
+ */
+export const useClaimAllRewards = () => {
+  const queryClient = useQueryClient()
+  const { mutateAsync: claimAllBribes } = useClaimAllBribes()
+  const { mutateAsync: claimAllFees } = useClaimAllFees()
+  const { mutateAsync: claimRebaseMutation } = useClaimRebase()
+
+  return useMutation({
+    mutationFn: async ({ pools, veNfts }: { pools: PoolWithRewards[]; veNfts: VeNFT[] }) => {
+      console.log('claimAllRewards', pools, veNfts)
+      try {
+        const bribeRewards = pools.filter(pool => pool.isBribeExist)
+        const feeRewards = pools.filter(pool => pool.isFeeExist)
+
+        // Claim bribes if any exist
+        if (bribeRewards.length > 0) {
+          for (const veNft of veNfts) {
+            await claimAllBribes({ pools: bribeRewards, veNft })
+          }
+        }
+
+        // Claim fees if any exist
+        if (feeRewards.length > 0) {
+          for (const veNft of veNfts) {
+            await claimAllFees({ pools: feeRewards, veNft })
+          }
+        }
+
+        // Claim rebases for all veNFTs
+        if (veNfts.length > 0) {
+          for (const veNft of veNfts) {
+            await claimRebaseMutation({ veNft })
+          }
+        }
+
+        return true
+      } catch (error) {
+        console.error('Error claiming all rewards', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['rewards'] })
       queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
+    },
+  })
+}
+
+/**
+ * Hook to claim all rewards for a specific veNFT
+ * Executes bribe, fee, and rebase claims in sequence
+ * @returns Mutation for claiming all rewards for one veNFT
+ */
+export const useClaimAllVeNFTRewards = () => {
+  const queryClient = useQueryClient()
+  const { mutateAsync: claimAllBribes } = useClaimAllBribes()
+  const { mutateAsync: claimAllFees } = useClaimAllFees()
+  const { mutateAsync: claimRebaseMutation } = useClaimRebase()
+
+  return useMutation({
+    mutationFn: async ({ pools, veNft }: { pools: PoolWithRewards[]; veNft: VeNFT }) => {
+      try {
+        const bribeRewards = pools.filter(pool => pool.isBribeExist)
+        const feeRewards = pools.filter(pool => pool.isFeeExist)
+
+        // Claim bribes if any exist
+        if (bribeRewards.length > 0) {
+          await claimAllBribes({
+            pools: bribeRewards,
+            veNft,
+          })
+        }
+
+        // Claim fees if any exist
+        if (feeRewards.length > 0) {
+          await claimAllFees({
+            pools: feeRewards,
+            veNft,
+          })
+        }
+
+        // Claim rebase if available
+        if (veNft.rebase_amount?.gt(0)) {
+          await claimRebaseMutation({
+            veNft,
+          })
+        }
+
+        return true
+      } catch (error) {
+        console.error('Error claiming all veNFT rewards', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
     },
   })
 }
