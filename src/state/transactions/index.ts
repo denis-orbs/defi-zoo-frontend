@@ -1,6 +1,7 @@
 import { Address } from 'viem'
-import { waitForTransactionReceipt, writeContract } from 'wagmi/actions'
+import { getAccount, waitForTransactionReceipt, writeContract } from 'wagmi/actions'
 
+import { FINAL_STALE_TIME, PENDING_STALE_TIME, TRANSACTIONS_KEY } from '@/state/transactions/constants'
 import {
   isFinalStatus,
   isPendingStatus,
@@ -10,11 +11,7 @@ import {
 } from '@/state/transactions/types'
 import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
 
-const PENDING_STALE_TIME = 10_000 // 10 seconds
-const FINAL_STALE_TIME = 10_000 // 10 seconds
-
-// Query key for transactions
-export const TRANSACTIONS_KEY = ['transactions'] as const
+import { estimateGasWithBuffer, removeTransaction, setupTransactionCleanup, updateTransactionState } from './utils'
 
 // Setup automatic cleanup of stale transactions
 setInterval(() => {
@@ -61,113 +58,94 @@ export const writeAndWatchContract = async ({
   description?: string
 }) => {
   const transactionId = `${address}-${functionName}-${Date.now()}`
-  console.log('TRANSACTION ID', transactionId)
+  const { chainId, address: account } = getAccount(wagmiConfig)
+
+  if (!chainId || !account) {
+    throw new Error('Missing chainId or account')
+  }
 
   try {
-    // Update initial state with timestamp
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-      transactions: {
-        ...old?.transactions,
-        [transactionId]: {
-          status: 'request_signature',
-          timestamp: Date.now(), // Initial timestamp
+    // Initialize transaction state
+    updateTransactionState(transactionId, {
+      status: 'request_signature',
+      method: functionName,
+      args,
+      contractAddress: address,
+      title,
+      description,
+    })
+
+    // Estimate gas
+    const gasLimit = await estimateGasWithBuffer({
+      address,
+      abi,
+      functionName,
+      args,
+      account,
+      chainId,
+    })
+
+    // Submit transaction
+    const hash = await writeContract(
+      wagmiConfig,
+      // @ts-ignore
+      {
+        address,
+        abi,
+        functionName,
+        args,
+        chainId,
+        account,
+        ...(gasLimit && { gas: gasLimit }),
+      },
+    ).catch(error => {
+      updateTransactionState(transactionId, {
+        status: 'signature_rejected',
+        error: error.message,
+      })
+      throw error
+    })
+
+    // Update state with hash
+    updateTransactionState(hash, {
+      hash,
+      status: 'submitted',
+      method: functionName,
+      args,
+      contractAddress: address,
+      title,
+      description,
+    })
+    removeTransaction(transactionId)
+
+    // Wait for confirmation
+    const receipt = await waitForTransactionReceipt(wagmiConfig, {
+      hash,
+      onReplaced: replacement => {
+        updateTransactionState(replacement.transaction.hash, {
+          hash: replacement.transaction.hash,
+          status: 'pending',
           method: functionName,
           args,
           contractAddress: address,
           title,
           description,
-        },
-      },
-    }))
-
-    // Request signature and submit transaction
-    // @ts-ignore - Ignore type checking for the contract calls
-    const hash = await writeContract(wagmiConfig, {
-      address,
-      abi,
-      functionName,
-      args,
-    }).catch(error => {
-      // Handle signature rejection
-      queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-        transactions: {
-          ...old?.transactions,
-          [transactionId]: {
-            ...old?.transactions[transactionId]!,
-            status: 'signature_rejected',
-            error: error.message,
-            timestamp: Date.now(), // Reset timestamp on status change
-          },
-        },
-      }))
-      throw error
-    })
-
-    // Update status to submitted with hash and new timestamp
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-      transactions: {
-        ...old?.transactions,
-        [hash]: {
-          ...old?.transactions[transactionId]!,
-          hash,
-          status: 'submitted',
-          timestamp: Date.now(), // Reset timestamp on status change
-        },
-      },
-    }))
-
-    // Delete the temporary transaction ID entry
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
-      const { [transactionId]: _, ...rest } = old?.transactions || {}
-      return { transactions: rest }
-    })
-
-    // Wait for transaction and update status
-    const receipt = await waitForTransactionReceipt(wagmiConfig, {
-      hash,
-      onReplaced: replacement => {
-        // Handle speed up or cancellation with new timestamp
-        queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-          transactions: {
-            ...old?.transactions,
-            [replacement.transaction.hash]: {
-              ...old?.transactions[hash]!,
-              hash: replacement.transaction.hash,
-              status: 'pending',
-              timestamp: Date.now(), // Reset timestamp on status change
-            },
-          },
-        }))
+        })
       },
     })
 
-    // Update final status with new timestamp
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-      transactions: {
-        ...old?.transactions,
-        [hash]: {
-          ...old?.transactions[hash]!,
-          status: receipt.status === 'success' ? 'confirmed' : 'failed',
-          blockNumber: receipt.blockNumber,
-          timestamp: Date.now(), // Reset timestamp on status change
-        },
-      },
-    }))
+    // Update final status
+    updateTransactionState(hash, {
+      status: receipt.status === 'success' ? 'confirmed' : 'failed',
+      blockNumber: receipt.blockNumber,
+    })
 
     return receipt
   } catch (error: any) {
-    // Handle any other errors with new timestamp
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-      transactions: {
-        ...old?.transactions,
-        [transactionId]: {
-          ...old?.transactions[transactionId]!,
-          status: 'error',
-          error: error.message,
-          timestamp: Date.now(), // Reset timestamp on status change
-        },
-      },
-    }))
+    updateTransactionState(transactionId, {
+      status: 'error',
+      error: error.message,
+    })
     throw error
   }
 }
@@ -193,3 +171,8 @@ export const getTransactionStatusText = (status: TransactionStatus): string => {
       return 'Unknown status'
   }
 }
+
+// Initialize cleanup on module load
+setupTransactionCleanup()
+
+export * from './types'

@@ -10,6 +10,15 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 const DEFAULT_SLIPPAGE = 2
 
+/**
+ * Exercises an option token for the underlying asset
+ * Applies default slippage to principal amount
+ * @param optionAmount Amount of options to exercise
+ * @param principalAmount Amount of principal token required
+ * @param principalToken Principal token asset details
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const exerciseOption = async ({
   optionAmount,
   principalAmount,
@@ -53,6 +62,12 @@ export const exerciseOption = async ({
   return receipt
 }
 
+/**
+ * Exercises a Bribe Vote Escrow token
+ * @param bribeAmount Amount of BVE tokens to exercise
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const exerciseBribeVoteEscrowToken = async ({
   bribeAmount,
   account,
@@ -77,6 +92,14 @@ export const exerciseBribeVoteEscrowToken = async ({
   return receipt
 }
 
+/**
+ * Exercises a Bribe Vote Escrow token and merges the resulting veNFT
+ * Handles both exercise and merge transactions
+ * @param bribeAmount Amount of BVE tokens to exercise
+ * @param targetId Target veNFT ID to merge into
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const exerciseBribeVoteEscrowTokenAndMerge = async ({
   bribeAmount,
   targetId,
@@ -141,6 +164,12 @@ export const exerciseBribeVoteEscrowTokenAndMerge = async ({
   return { exerciseReceipt, mergeReceipt }
 }
 
+/**
+ * Exercises an option token directly into a veNFT
+ * @param optionAmount Amount of options to exercise
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const exerciseOptionToVeNFT = async ({
   optionAmount,
   account,
@@ -165,6 +194,14 @@ export const exerciseOptionToVeNFT = async ({
   return receipt
 }
 
+/**
+ * Exercises an option token into a veNFT and merges it with an existing one
+ * Handles both exercise and merge transactions
+ * @param optionAmount Amount of options to exercise
+ * @param targetId Target veNFT ID to merge into
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const exerciseOptionToVeNFTAndMerge = async ({
   optionAmount,
   targetId,
@@ -205,7 +242,6 @@ export const exerciseOptionToVeNFTAndMerge = async ({
   // Then get the token ID using the balance
   const [currentTokenId] = await readContracts(wagmiConfig, {
     contracts: [
-      // @ts-ignore
       {
         address: CONTRACTS.veNFT[chainId],
         abi: veTHEAbi,

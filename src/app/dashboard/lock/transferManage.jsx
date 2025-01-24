@@ -8,13 +8,13 @@ import { PrimaryButton } from '@/components/buttons/Button'
 import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { TextHeading } from '@/components/typography'
-import { useTransfer } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
+import { useTransferVeNFT } from '@/state/veNFT/hooks'
 import { CheckCircleIcon } from '@/svgs'
 
-export default function TransferManage({ selected, setPopup, updateVeTHEs }) {
+export default function TransferManage({ selected, setPopup }) {
   const [address, setAddress] = useState('')
-  const { onTransfer, pending } = useTransfer()
+  const { mutate: transfer, isPending } = useTransferVeNFT()
   const t = useTranslations()
 
   const errorMsg = useMemo(() => {
@@ -43,20 +43,24 @@ export default function TransferManage({ selected, setPopup, updateVeTHEs }) {
       <ModalFooter className='flex flex-col-reverse gap-4 lg:flex-row'>
         <PrimaryButton
           className='w-full'
-          disabled={pending}
+          disabled={isPending}
           onClick={() => {
             if (errorMsg) {
               warnToast(errorMsg)
               return
             }
-            onTransfer(selected, address, () => {
-              setAddress('')
-              setPopup(false)
-              updateVeTHEs()
-            })
+            transfer(
+              { fromVeNFT: selected, to: address },
+              {
+                onSuccess: () => {
+                  setAddress('')
+                  setPopup(false)
+                },
+              },
+            )
           }}
         >
-          {t('Transfer')}
+          {isPending ? t('Transferring...') : t('Transfer')}
         </PrimaryButton>
       </ModalFooter>
     </>

@@ -12,11 +12,9 @@ import Spinner from '@/components/spinner'
 import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { useVeTHEsContext } from '@/context/veTHEsContext'
-import { useWithdrawLock } from '@/hooks/useVeThe'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import useUserVeNFTs from '@/state/veNFT/hooks'
+import useUserVeNFTs, { useWithdrawVeNFTLock } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
 import CreateLockModal from './createLockModal'
@@ -27,14 +25,13 @@ export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
   const { address: account } = useAccount()
-  const { updateVeTHEs } = useVeTHEsContext()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
   const { data: protocolToken } = useProtocolToken()
   const selected = useMemo(() => veNFTs.find(veTHE => veTHE.id === selectedId), [veNFTs, selectedId])
-  const { onWithdrawLock, pending } = useWithdrawLock()
+  const { mutate: withdrawLock, isPending: isWithdrawPending } = useWithdrawVeNFTLock()
   const { currentProject } = useProject()
   const t = useTranslations()
 
@@ -161,14 +158,12 @@ export default function LockPage() {
         ),
         action: veTHE.voting_amount.isZero() ? (
           <SecondaryButton
-            disabled={pending}
+            disabled={isWithdrawPending}
             onClick={() => {
-              onWithdrawLock(veTHE, () => {
-                updateVeTHEs()
-              })
+              withdrawLock({ veNFT: veTHE })
             }}
           >
-            {t('Withdraw')}
+            {isWithdrawPending ? t('Withdrawing...') : t('Withdraw')}
           </SecondaryButton>
         ) : (
           <EmphasisButton
@@ -182,7 +177,7 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, onWithdrawLock, pending, updateVeTHEs],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending],
   )
 
   const openModal = () => {
@@ -241,19 +236,8 @@ export default function LockPage() {
       ) : (
         <NotConnected />
       )}
-      <CreateLockModal
-        popup={isCreateOpen}
-        setPopup={setIsCreateOpen}
-        protocolToken={protocolToken}
-        updateVeTHEs={updateVeTHEs}
-      />
-      <ManageModal
-        veTHE={selected}
-        popup={isManageOpen}
-        setPopup={setIsManageOpen}
-        protocolToken={protocolToken}
-        updateVeTHEs={updateVeTHEs}
-      />
+      <CreateLockModal popup={isCreateOpen} setPopup={setIsCreateOpen} protocolToken={protocolToken} />
+      <ManageModal veTHE={selected} popup={isManageOpen} setPopup={setIsManageOpen} protocolToken={protocolToken} />
     </div>
   )
 }
