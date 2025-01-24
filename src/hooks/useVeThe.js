@@ -10,6 +10,7 @@ import { rewardEarnedAbi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
 import { callMulti, readCall } from '@/lib/contractActions'
 import { getTheContract, getVeDistContract, getVeNFTContract, getVoterContract } from '@/lib/contracts'
+import { truncateEthAddress } from '@/lib/helper'
 import { fromWei, toWei } from '@/lib/utils'
 import { useTxn } from '@/stateV1/transactions/hooks'
 
@@ -461,6 +462,48 @@ export const useWithdrawLock = () => {
   )
 
   return { onWithdrawLock, pending }
+}
+
+export const useDelegate = () => {
+  const [pending, setPending] = useState(false)
+  const { account, chainId } = useWallet()
+  const { startTxn, endTxn, writeTxn } = useTxn()
+  const veTHEContract = getVeNFTContract(chainId)
+  const t = useTranslations()
+
+  const handleDelegate = useCallback(
+    async (id, to) => {
+      const isUndelegate = to.toLowerCase() === account.toLowerCase()
+      const key = uuidv4()
+      const transferuuid = uuidv4()
+
+      startTxn({
+        key,
+        title: `${isUndelegate ? t('Undelegate') : t('Delegate')} veOCX #${id}`,
+        transactions: {
+          [transferuuid]: {
+            desc: `${t('Delegate')} veOCX #${id} ${t('to')} ${truncateEthAddress(to)}`,
+            status: TXN_STATUS.START,
+            hash: null,
+          },
+        },
+      })
+      setPending(true)
+      const isSuccess = await writeTxn(key, transferuuid, veTHEContract, 'delegate', [id, to], account)
+      if (!isSuccess) {
+        setPending(false)
+        return
+      }
+      endTxn({
+        key,
+        final: `${isUndelegate ? t('Undelegate') : t('Delegate')} ${t('Successful')}`,
+      })
+      setPending(false)
+    },
+    [startTxn, endTxn, writeTxn, account, veTHEContract, t],
+  )
+
+  return { onDelegate: handleDelegate, pending }
 }
 
 export const useVote = () => {

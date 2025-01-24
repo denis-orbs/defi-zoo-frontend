@@ -11,6 +11,7 @@ interface ProjectSocials {
   telegram: string
   medium: string
   legalDisclaimer: string
+  analyticsUrl: string
 }
 
 export interface ProjectConfig {
@@ -57,6 +58,7 @@ const projectContentConfig: Record<SupportedChainIds, Omit<ProjectConfig, 'token
       telegram: 'https://t.me/lynexfi',
       medium: 'https://medium.com/@lynexfi',
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
+      analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
     },
   },
   [zircuit.id]: {
@@ -80,6 +82,7 @@ const projectContentConfig: Record<SupportedChainIds, Omit<ProjectConfig, 'token
       telegram: 'https://t.me/forestdex',
       medium: 'https://blog.forestdex.com',
       legalDisclaimer: 'https://forestdex.com/legal',
+      analyticsUrl: null,
     },
   },
 }
