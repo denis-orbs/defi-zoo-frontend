@@ -12,6 +12,15 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 const KYBER_API = 'https://aggregator-api.kyberswap.com/linea/api/v1'
 
+/**
+ * Executes a swap using the Fusion router
+ * Handles gas estimation and error handling for both FOT and non-FOT trades
+ * @param trade Trade details including execution data
+ * @param account User's address
+ * @param allowedSlippage Slippage tolerance in percentage
+ * @param deadline Transaction deadline in minutes
+ * @param chainId Current chain ID
+ */
 export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadline, chainId }) => {
   const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
   const routerAddress = CONTRACTS.fusionRouter[chainId]
@@ -103,6 +112,14 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
   return receipt
 }
 
+/**
+ * Executes a swap using the Solidly V1 router
+ * Handles tax token detection and appropriate function selection
+ * @param trade Trade details including execution data
+ * @param account User's address
+ * @param deadline Transaction deadline in minutes
+ * @param chainId Current chain ID
+ */
 export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
   const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
   const routerAddress = CONTRACTS.solidlyRouter[chainId]
@@ -177,6 +194,13 @@ export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
   }
 }
 
+/**
+ * Executes a swap using the OpenOcean router
+ * Uses pre-built execution data from OpenOcean API
+ * @param trade Trade details including execution data
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const executeOpenOceanSwap = async ({
   trade,
   account,
@@ -198,6 +222,14 @@ export const executeOpenOceanSwap = async ({
   return receipt
 }
 
+/**
+ * Executes a swap using the KyberSwap router
+ * Handles route building through Kyber's API
+ * @param trade Trade details including execution data
+ * @param account User's address
+ * @param allowedSlippage Slippage tolerance in percentage
+ * @param chainId Current chain ID
+ */
 export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainId }) => {
   // Build the swap route using Kyber's API
   const buildPayload = {
@@ -231,6 +263,13 @@ export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainI
   return receipt
 }
 
+/**
+ * Executes a swap using the Odos router
+ * Handles route assembly through Odos's API
+ * @param trade Trade details including execution data
+ * @param account User's address
+ * @param chainId Current chain ID
+ */
 export const executeOdosSwap = async ({
   trade,
   account,

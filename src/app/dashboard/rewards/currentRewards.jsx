@@ -10,7 +10,6 @@ import Table from '@/components/table'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { useVeTHEsContext } from '@/context/veTHEsContext'
 import usePrices from '@/hooks/usePrices'
 import { formatAmount } from '@/lib/utils'
 import { useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
@@ -48,12 +47,12 @@ const sortOptions = [
 export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
+  const [claimingId, setClaimingId] = useState(null)
   const prices = usePrices()
   const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
-  const { updateVeTHEs } = useVeTHEsContext()
   const t = useTranslations()
   const { currentProject } = useProject()
-  const { mutateAsync: claimBribesAndFees, isPending } = useClaimBribesAndFees()
+  const { mutateAsync: claimBribesAndFees, isPending: isBribesAndFeesPending } = useClaimBribesAndFees()
 
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
@@ -86,10 +85,21 @@ export default function CurrentRewards({ rewards, veNft }) {
             action: (
               <EmphasisButton
                 className='w-full lg:w-fit'
-                onClick={() => claimRebase({ veNft: pool }, { onSuccess: () => updateVeTHEs() })}
-                disabled={rebasePending}
+                onClick={() => {
+                  setClaimingId(pool.id)
+                  claimRebase(
+                    { veNft: pool },
+                    {
+                      onSuccess: () => {
+                        setClaimingId(null)
+                      },
+                      onError: () => setClaimingId(null),
+                    },
+                  )
+                }}
+                disabled={claimingId === pool.id}
               >
-                {t('Claim')}
+                {claimingId === pool.id ? t('Claiming...') : t('Claim')}
               </EmphasisButton>
             ),
           }
@@ -129,22 +139,37 @@ export default function CurrentRewards({ rewards, veNft }) {
           action: (
             <EmphasisButton
               className='w-full lg:w-fit'
-              onClick={() => claimBribesAndFees({ pool, veNft })}
-              disabled={isPending}
+              onClick={() => {
+                setClaimingId(pool.address)
+                claimBribesAndFees(
+                  { pool, veNft },
+                  {
+                    onSuccess: () => setClaimingId(null),
+                    onError: () => setClaimingId(null),
+                  },
+                )
+              }}
+              disabled={claimingId === pool.address}
             >
-              {t('Claim')}
+              {claimingId === pool.address ? t('Claiming...') : t('Claim')}
             </EmphasisButton>
           ),
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(rewards), prices.THE, t],
+    [JSON.stringify(rewards), prices.THE, t, claimingId],
   )
 
   return rewards.length > 0 ? (
     <Table
       sortOptions={sortOptions}
-      data={finalVeTHEs}
+      data={finalVeTHEs.map(pool => ({
+        ...pool,
+        action: React.cloneElement(pool.action, {
+          disabled:
+            (claimingId === pool.id && rebasePending) || (claimingId === pool.address && isBribesAndFeesPending),
+        }),
+      }))}
       sort={sort}
       setSort={setSort}
       currentPage={currentPage}

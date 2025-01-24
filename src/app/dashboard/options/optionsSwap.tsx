@@ -31,7 +31,6 @@ export default function OptionsSwap() {
   const { address: account } = useAccount()
   const { currentProject } = useProject()
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
-  console.log(protocolToken, optionsToken, bribeToken)
   const { data: optionsData } = useOptionsData()
   const { data: veNFTs } = useUserVeNFTs()
   const { mutateAsync: exerciseOptions, isPending: isExercisingOptions } = useExercise()
@@ -120,7 +119,7 @@ export default function OptionsSwap() {
   }, [])
 
   const handlePercentageClick = percentage => {
-    const balance = selectedInputSymbol?.formattedBalance || '0'
+    const balance = currentInputToken?.formattedBalance || '0'
     const amount = new BigNumber(balance).times(percentage)
     setInputAmount(amount.toString())
   }

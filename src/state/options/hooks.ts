@@ -16,7 +16,11 @@ import {
 import { fetchOptionsData, fetchOptionsUserData } from './queries'
 import { ExerciseParams, OptionsData, OptionsUserData } from './types'
 
-// Query for fetching options contract data
+/**
+ * Hook to fetch global options contract data
+ * Includes payment token, total supply, etc.
+ * @returns Query result containing options contract data
+ */
 export const useOptionsData = () => {
   const chainId = useChainId()
 
@@ -29,7 +33,11 @@ export const useOptionsData = () => {
   })
 }
 
-// Query for fetching user-specific options data
+/**
+ * Hook to fetch user-specific options data
+ * Includes balances, allowances, etc.
+ * @returns Query result containing user's options data
+ */
 export const useOptionsUserData = () => {
   const chainId = useChainId()
   const { address: account } = useAccount()
@@ -49,7 +57,11 @@ export const useOptionsUserData = () => {
   })
 }
 
-// Combined hook for both options and user data
+/**
+ * Combined hook for both options and user data
+ * Merges global and user-specific data into a single object
+ * @returns Combined options and user data with loading state
+ */
 export const useOptions = () => {
   const { data: optionsData, isLoading: isOptionsLoading } = useOptionsData()
   const { data: userData, isLoading: isUserDataLoading } = useOptionsUserData()
@@ -63,8 +75,11 @@ export const useOptions = () => {
   }
 }
 
-// Mutations
-
+/**
+ * Hook to exercise options for underlying assets
+ * Handles token approval flow before exercise
+ * Applies default slippage to principal amount
+ */
 export const useExercise = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
@@ -111,7 +126,10 @@ export const useExercise = () => {
   })
 }
 
-// Hook for exercising bribe vote escrow token
+/**
+ * Hook to exercise Bribe Vote Escrow tokens
+ * Creates a new veNFT from BVE tokens
+ */
 export const useExerciseBribeVoteEscrowToken = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
@@ -136,7 +154,10 @@ export const useExerciseBribeVoteEscrowToken = () => {
   })
 }
 
-// Hook for exercising bribe vote escrow token and merging
+/**
+ * Hook to exercise BVE tokens and merge the resulting veNFT
+ * Handles both exercise and merge transactions in sequence
+ */
 export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
@@ -163,6 +184,10 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
   })
 }
 
+/**
+ * Hook to exercise options directly into a veNFT
+ * Creates a new veNFT from exercised options
+ */
 export const useExerciseOptionToVeNFT = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
@@ -185,6 +210,10 @@ export const useExerciseOptionToVeNFT = () => {
   })
 }
 
+/**
+ * Hook to exercise options into a veNFT and merge with existing one
+ * Handles both exercise and merge transactions in sequence
+ */
 export const useExerciseOptionToVeNFTAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()

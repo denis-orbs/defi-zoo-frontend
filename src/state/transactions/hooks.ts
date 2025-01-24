@@ -1,10 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Hash } from 'viem'
 
+import { TRANSACTIONS_KEY } from '@/state/transactions/constants'
 import { TransactionStore } from '@/state/transactions/types'
-
-import { TRANSACTIONS_KEY } from './index'
-
 // Hook to get all transactions
 export const useTransactions = () =>
   useQuery<TransactionStore>({
