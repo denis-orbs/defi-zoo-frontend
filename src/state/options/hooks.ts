@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { maxUint256 } from 'viem'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { useApproveToken } from '@/state/assets/hooks'
@@ -18,7 +18,7 @@ import { ExerciseParams, OptionsData, OptionsUserData } from './types'
 
 // Query for fetching options contract data
 export const useOptionsData = () => {
-  const { chainId } = useAccount()
+  const chainId = useChainId()
 
   return useQuery<OptionsData, Error>({
     queryKey: ['options', chainId],
@@ -31,7 +31,8 @@ export const useOptionsData = () => {
 
 // Query for fetching user-specific options data
 export const useOptionsUserData = () => {
-  const { chainId, address: account } = useAccount()
+  const chainId = useChainId()
+  const { address: account } = useAccount()
   const { data: optionsData } = useOptionsData()
 
   return useQuery<OptionsUserData, Error>({

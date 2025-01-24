@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { v4 as uuidv4 } from 'uuid'
 import { Address } from 'viem'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import CONTRACTS from '@/config/contracts'
 import { TXN_STATUS } from '@/constant'
@@ -14,7 +14,7 @@ import { checkTokenAllowance, fetchAssets, fetchUserAssets, fetchUserNativeBalan
 import { Asset } from './types'
 
 export function useAssets() {
-  const { chainId } = useAccount()
+  const chainId = useChainId()
   return useQuery<Asset[], Error>({
     queryKey: ['assets', chainId],
     queryFn: async () => {
@@ -33,17 +33,18 @@ export function useUserNativeBalance() {
 }
 
 export function useUserBalances() {
-  const { chainId, address } = useAccount()
+  const { address } = useAccount()
+  const chainId = useChainId()
   const { data: nativeBalance } = useUserNativeBalance()
   const { data: assets } = useAssets()
-
   return useQuery<Asset[], Error>({
     queryKey: ['userBalances', chainId, address, assets?.length],
     queryFn: async () => {
+      if (!address) return assets ?? []
       const tokenBalances = await fetchUserAssets({ assets, account: address })
       return nativeBalance ? [nativeBalance, ...tokenBalances] : tokenBalances
     },
-    enabled: !!assets && !!nativeBalance,
+    enabled: !!assets && (address ? !!nativeBalance : true),
   })
 }
 
@@ -138,7 +139,7 @@ export function useApproveToken() {
 }
 
 export function useProtocolToken() {
-  const { chainId } = useAccount()
+  const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
 
   if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
@@ -149,7 +150,7 @@ export function useProtocolToken() {
 }
 
 export function useOptionsToken() {
-  const { chainId } = useAccount()
+  const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
 
   if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
@@ -160,7 +161,7 @@ export function useOptionsToken() {
 }
 
 export function useBribeToken() {
-  const { chainId } = useAccount()
+  const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
 
   if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
