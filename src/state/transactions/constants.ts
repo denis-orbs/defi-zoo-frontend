@@ -1,7 +1,7 @@
 /**
  * Time in milliseconds before a pending transaction is considered stale
  */
-export const PENDING_STALE_TIME = 30_000 // 30 seconds
+export const PENDING_STALE_TIME = 60_000 // 60 seconds
 
 /**
  * Time in milliseconds before a final (confirmed/failed) transaction is considered stale
