@@ -64,7 +64,6 @@ export default function DelegationPage() {
   const { account } = useWallet()
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
-  // const { veTHEs, isLoading } = useVeTHEsContext()
   const t = useTranslations()
   const dummyData = [
     {

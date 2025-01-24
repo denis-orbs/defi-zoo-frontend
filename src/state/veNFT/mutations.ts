@@ -310,3 +310,64 @@ export const unlockPermanentVeNFT = async ({ veNFT, chainId }: { veNFT: VeNFT; c
 
   return receipt
 }
+
+/**
+ * Casts votes for gauges using veNFT voting power
+ * @param tokens Array of gauge addresses to vote for
+ * @param weights Array of vote weights to assign
+ * @param chainId Current chain ID
+ */
+export const voteForGauges = async ({
+  tokens,
+  weights,
+  chainId,
+}: {
+  tokens: Address[]
+  weights: number[]
+  chainId: number
+}) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.voter[chainId],
+    abi: voterAbi,
+    functionName: 'vote',
+    args: [tokens, weights],
+    title: 'Cast Votes',
+    description: 'Casting votes for gauges',
+  })
+
+  return receipt
+}
+
+/**
+ * Resets all votes for the caller's veNFTs
+ * @param chainId Current chain ID
+ */
+export const resetVotes = async ({ chainId }: { chainId: number }) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.voter[chainId],
+    abi: voterAbi,
+    functionName: 'reset',
+    args: [],
+    title: 'Reset Votes',
+    description: 'Resetting all votes',
+  })
+
+  return receipt
+}
+
+/**
+ * Pokes (re-applies) existing votes to update voting power
+ * @param chainId Current chain ID
+ */
+export const pokeVotes = async ({ chainId }: { chainId: number }) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.voter[chainId],
+    abi: voterAbi,
+    functionName: 'poke',
+    args: [],
+    title: 'Revote',
+    description: 'Reapplying votes',
+  })
+
+  return receipt
+}
