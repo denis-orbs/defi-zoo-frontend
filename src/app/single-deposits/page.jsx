@@ -76,7 +76,6 @@ export default function SingleDepositsPage() {
   const { onGaugeAllHarvest, pending: pendingAll } = useGuageAllHarvest()
   const { onGaugeHarvest, pending } = useGuageHarvest()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
-  console.log(ichiPools)
 
   const filteredPools = useMemo(
     () =>
