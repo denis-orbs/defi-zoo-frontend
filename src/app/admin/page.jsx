@@ -24,22 +24,51 @@ export default function AdminPage() {
   const { address: userAddress, isConnected } = useAccount()
   const { protocolToken, optionsToken, bribeToken, isLoading } = useProtocolTokens()
   const [mintAmount, setMintAmount] = useState('')
-  const [fromToken, setFromToken] = useState('protocol')
+  const [txStatus, setTxStatus] = useState({})
   const [password, setPassword] = useState('')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [error, setError] = useState('')
   const chainId = useChainId()
 
-  const activeFromToken = fromToken === 'protocol' ? protocolToken : optionsToken
-  const activeToToken = fromToken === 'protocol' ? optionsToken : bribeToken
-
-  // Approval hooks
-  const { mutateAsync: approve } = useApproveToken()
-  const { data: isApproved, isLoading: isCheckingAllowance } = useCheckTokenAllowance({
-    tokenAddress: activeFromToken?.address,
-    spender: activeToToken?.address,
+  // Approval hooks for both steps
+  const { mutateAsync: approveProtocol } = useApproveToken()
+  const { data: isProtocolApproved, isLoading: isCheckingProtocolAllowance } = useCheckTokenAllowance({
+    tokenAddress: protocolToken?.address,
+    spender: optionsToken?.address,
     amount: maxUint256.toString(),
   })
+
+  const { mutateAsync: approveOptions } = useApproveToken()
+  const { data: isOptionsApproved, isLoading: isCheckingOptionsAllowance } = useCheckTokenAllowance({
+    tokenAddress: optionsToken?.address,
+    spender: bribeToken?.address,
+    amount: maxUint256.toString(),
+  })
+
+  const steps = [
+    {
+      id: 'protocol_approve',
+      title: 'Approve Protocol',
+      description: 'Approve Protocol tokens',
+      condition: () => !isProtocolApproved,
+    },
+    {
+      id: 'protocol_convert',
+      title: 'Protocol → Options',
+      description: 'Convert Protocol to Options tokens',
+    },
+    {
+      id: 'options_approve',
+      title: 'Approve Options',
+      description: 'Approve Options tokens',
+      condition: () => !isOptionsApproved,
+    },
+    {
+      id: 'options_convert',
+      title: 'Options → Bribe',
+      description: 'Convert Options to Bribe tokens',
+    },
+  ]
 
   const handlePasswordSubmit = async e => {
     e.preventDefault()
@@ -53,55 +82,131 @@ export default function AdminPage() {
   }
 
   const handleMint = async () => {
-    if (!chainId || !activeFromToken || !activeToToken || !userAddress) return
+    if (!chainId || !protocolToken || !optionsToken || !bribeToken || !userAddress) return
+
+    const refreshBalances = async () => {
+      await Promise.all([
+        queryClient.invalidateQueries(['userBalances']),
+        queryClient.invalidateQueries(['assets']),
+        queryClient.invalidateQueries(['protocolToken']),
+        queryClient.invalidateQueries(['optionsToken']),
+        queryClient.invalidateQueries(['bribeToken']),
+        queryClient.invalidateQueries(['checkTokenAllowance']),
+      ])
+    }
 
     try {
-      if (!isApproved) {
-        await approve({
-          tokenAddress: activeFromToken.address,
-          spender: activeToToken.address,
-          amount: maxUint256.toString(),
-          symbol: activeFromToken.symbol,
-        })
-        // Invalidate allowance check after approval
-        await queryClient.invalidateQueries(['checkTokenAllowance'])
+      const amount = parseUnits(mintAmount, protocolToken.decimals)
+
+      // Step 1: Protocol Approval (if needed)
+      if (!isProtocolApproved) {
+        setTxStatus({ protocol_approve: 'pending' })
+        try {
+          await approveProtocol({
+            tokenAddress: protocolToken.address,
+            spender: optionsToken.address,
+            amount: maxUint256.toString(),
+            symbol: protocolToken.symbol,
+          })
+          await refreshBalances()
+          setTxStatus(prev => ({ ...prev, protocol_approve: 'success' }))
+        } catch (err) {
+          setTxStatus({})
+          throw err
+        }
       }
 
-      const amount = parseUnits(mintAmount, activeFromToken.decimals)
+      // Step 2: Protocol -> Options
+      setTxStatus(prev => ({ ...prev, protocol_convert: 'pending' }))
+      try {
+        const receipt = await writeAndWatchContract({
+          address: optionsToken.address,
+          abi: [
+            {
+              inputs: [
+                { name: '_to', type: 'address' },
+                { name: '_amount', type: 'uint256' },
+              ],
+              name: 'mint',
+              outputs: [],
+              stateMutability: 'nonpayable',
+              type: 'function',
+            },
+          ],
+          functionName: 'mint',
+          args: [userAddress.toLowerCase(), amount],
+          title: `Convert to ${optionsToken.symbol}`,
+          description: `Converting ${mintAmount} ${protocolToken.symbol} to ${optionsToken.symbol}`,
+        })
 
-      await writeAndWatchContract({
-        address: activeToToken.address,
-        abi: [
-          {
-            inputs: [
-              { name: '_to', type: 'address' },
-              { name: '_amount', type: 'uint256' },
-            ],
-            name: 'mint',
-            outputs: [],
-            stateMutability: 'nonpayable',
-            type: 'function',
-          },
-        ],
-        functionName: 'mint',
-        args: [userAddress.toLowerCase(), amount],
-        title: `Mint ${activeToToken.symbol}`,
-        description: `Minting ${mintAmount} ${activeToToken.symbol}`,
-        onSuccess: async () => {
-          // Invalidate all relevant queries
-          await Promise.all([
-            queryClient.invalidateQueries(['userBalances']),
-            queryClient.invalidateQueries(['assets']),
-            queryClient.invalidateQueries(['protocolToken']),
-            queryClient.invalidateQueries(['optionsToken']),
-            queryClient.invalidateQueries(['bribeToken']),
-            queryClient.invalidateQueries(['checkTokenAllowance']),
-          ])
+        if (receipt.status === 'success') {
+          await refreshBalances()
+          setTxStatus(prev => ({ ...prev, protocol_convert: 'success' }))
+        } else {
+          setTxStatus({})
+          throw new Error('Transaction failed')
+        }
+      } catch (err) {
+        setTxStatus({})
+        throw err
+      }
+
+      // Step 3: Options Approval (if needed)
+      if (!isOptionsApproved) {
+        setTxStatus(prev => ({ ...prev, options_approve: 'pending' }))
+        try {
+          await approveOptions({
+            tokenAddress: optionsToken.address,
+            spender: bribeToken.address,
+            amount: maxUint256.toString(),
+            symbol: optionsToken.symbol,
+          })
+          await refreshBalances()
+          setTxStatus(prev => ({ ...prev, options_approve: 'success' }))
+        } catch (err) {
+          setTxStatus({})
+          throw err
+        }
+      }
+
+      // Step 4: Options -> Bribe
+      setTxStatus(prev => ({ ...prev, options_convert: 'pending' }))
+      try {
+        const receipt = await writeAndWatchContract({
+          address: bribeToken.address,
+          abi: [
+            {
+              inputs: [
+                { name: '_to', type: 'address' },
+                { name: '_amount', type: 'uint256' },
+              ],
+              name: 'mint',
+              outputs: [],
+              stateMutability: 'nonpayable',
+              type: 'function',
+            },
+          ],
+          functionName: 'mint',
+          args: [userAddress.toLowerCase(), amount],
+          title: `Convert to ${bribeToken.symbol}`,
+          description: `Converting ${mintAmount} ${optionsToken.symbol} to ${bribeToken.symbol}`,
+        })
+
+        if (receipt.status === 'success') {
+          await refreshBalances()
+          setTxStatus(prev => ({ ...prev, options_convert: 'success' }))
           setMintAmount('')
-        },
-      })
+        } else {
+          setTxStatus({})
+          throw new Error('Transaction failed')
+        }
+      } catch (err) {
+        setTxStatus({})
+        throw err
+      }
     } catch (err) {
       console.error('Mint error:', err)
+      setTxStatus({}) // Reset all statuses on any error
       throw err
     }
   }
@@ -145,31 +250,58 @@ export default function AdminPage() {
     )
   }
 
-  const buttonText = isCheckingAllowance ? 'Checking Approval...' : isApproved ? 'Mint' : 'Approve & Mint'
-
   return (
     <div className='container mx-auto px-4 py-8'>
       <h1 className='mb-8 text-3xl font-bold'>Admin Panel</h1>
 
       <div className='space-y-4'>
-        {/* Mint Section */}
         <div className='rounded-lg bg-gray-800 p-6'>
-          <h2 className='mb-4 text-xl'>Token Minting</h2>
+          <h2 className='mb-4 text-xl'>Protocol → Bribe Conversion</h2>
+
+          {/* Stepper */}
+          <div className='mb-6 flex items-center justify-center'>
+            {steps
+              .filter(step => !step.condition || step.condition())
+              .map((step, index, filteredSteps) => (
+                <div key={step.id} className='flex items-center'>
+                  <div
+                    className={`flex flex-col items-center ${
+                      txStatus[step.id] === 'success'
+                        ? 'text-green-500'
+                        : txStatus[step.id] === 'pending'
+                          ? 'text-blue-500'
+                          : txStatus[step.id] === 'failed'
+                            ? 'text-red-500'
+                            : 'text-gray-500'
+                    }`}
+                  >
+                    <div
+                      className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${
+                        txStatus[step.id] === 'success'
+                          ? 'border-green-500 bg-green-500'
+                          : txStatus[step.id] === 'pending'
+                            ? 'border-blue-500 bg-blue-500'
+                            : txStatus[step.id] === 'failed'
+                              ? 'border-red-500 bg-red-500'
+                              : 'border-gray-500'
+                      }`}
+                    >
+                      {txStatus[step.id] === 'success' ? '✓' : index + 1}
+                    </div>
+                    <span className='mt-2 text-sm'>{step.title}</span>
+                  </div>
+                  {index < filteredSteps.length - 1 && <div className='mx-4 h-0.5 w-16 bg-gray-500' />}
+                </div>
+              ))}
+          </div>
+
           <div className='space-y-4'>
             <div className='flex items-center space-x-4'>
-              <select
-                value={fromToken}
-                onChange={e => setFromToken(e.target.value)}
-                className='rounded-lg bg-gray-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
-              >
-                <option value='protocol'>Protocol → Options</option>
-                <option value='options'>Options → Bribe</option>
-              </select>
               <input
                 type='number'
                 value={mintAmount}
                 onChange={e => setMintAmount(e.target.value)}
-                placeholder='Amount to mint'
+                placeholder='Amount to convert'
                 className='flex-1 rounded-lg bg-gray-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
               />
               <button
@@ -178,13 +310,16 @@ export default function AdminPage() {
                 disabled={
                   !mintAmount ||
                   mintAmount === '0' ||
-                  isCheckingAllowance ||
-                  (activeFromToken?.balance &&
-                    parseUnits(mintAmount, activeFromToken.decimals) > activeFromToken.balance)
+                  isCheckingProtocolAllowance ||
+                  isCheckingOptionsAllowance ||
+                  Object.values(txStatus).some(status => status === 'pending') ||
+                  (protocolToken?.balance && parseUnits(mintAmount, protocolToken.decimals) > protocolToken.balance)
                 }
                 className='rounded-lg bg-blue-600 px-4 py-2 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'
               >
-                {buttonText}
+                {Object.values(txStatus).some(status => status === 'pending')
+                  ? 'Converting...'
+                  : 'Convert Protocol to Bribe'}
               </button>
             </div>
             <div className='space-y-2 text-sm text-gray-400'>
