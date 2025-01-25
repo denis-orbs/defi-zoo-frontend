@@ -13,13 +13,12 @@ import Table from '@/components/table'
 import { Paragraph, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
-import { useDelegate } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
 import { useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
-import useUserVeNFTs from '@/state/veNFT/hooks'
+import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary } from '@/svgs'
 
 import NotConnected from '../NotConnected'
@@ -81,7 +80,7 @@ export default function DelegationPage() {
   const { data: protocolToken } = useProtocolToken()
   const { days, hours, mins, epoch } = useEpochTimer()
   const { voteEmissions } = useVoteEmissions()
-  const { onDelegate, pending } = useDelegate()
+  const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
   const t = useTranslations()
   const isDelegatedToManager = useMemo(
     () => managers.find(man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase()),
@@ -174,18 +173,18 @@ export default function DelegationPage() {
         action:
           veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
             <PrimaryButton
-              disabled={pending}
+              disabled={delegationPending}
               onClick={() => {
-                onDelegate(veNft.id, account)
+                onDelegate({ id: veNft.id, to: account })
               }}
             >
               Undelegate
             </PrimaryButton>
           ) : (
             <PrimaryButton
-              disabled={pending || isDelegatedToManager}
+              disabled={delegationPending || isDelegatedToManager}
               onClick={() => {
-                onDelegate(veNft.id, manager.address)
+                onDelegate({ id: veNft.id, to: manager.address })
               }}
             >
               Delegate

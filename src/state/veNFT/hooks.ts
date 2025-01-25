@@ -12,6 +12,7 @@ import { fetchTotalVotingPower, fetchUserVotingAccountInfo, fetchVeNFTsFromAddre
 
 import {
   createVeNFTLock,
+  delegate,
   extendVeNFTLock,
   increaseVeNFTAmount,
   mergeVeNFT,
@@ -409,5 +410,29 @@ export function useTotalVotingPower() {
     enabled: !!chainId,
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     placeholderData: new BigNumber(0),
+  })
+}
+
+/**
+ * Hook to delegate an veNFT
+ */
+export function useDelegate() {
+  const queryClient = useQueryClient()
+  const { chainId, address: account } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ id, to }: { id: string; to: Address }) => {
+      if (!chainId || !account) throw new Error('Missing chainId or account')
+
+      return delegate({
+        chainId,
+        id,
+        to,
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+    },
   })
 }
