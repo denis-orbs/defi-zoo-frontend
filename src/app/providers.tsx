@@ -17,7 +17,6 @@ import { ProjectProvider } from '@/context/ProjectProvider'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
 import { VaultsContextProvider } from '@/context/vaultsContext'
-import { VeTHEsContextProvider } from '@/context/veTHEsContext'
 import enMessage from '@/lang/en.json'
 import zhMessage from '@/lang/zh.json'
 import { swrGCMiddleware } from '@/lib/swrMiddlewares'
@@ -33,9 +32,7 @@ function ContextProviders({ children }) {
           <FusionsContextProvider>
             <ManualsContextProvider>
               <TokensContextProvider>
-                <VeTHEsContextProvider>
-                  <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
-                </VeTHEsContextProvider>
+                <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
               </TokensContextProvider>
             </ManualsContextProvider>
           </FusionsContextProvider>

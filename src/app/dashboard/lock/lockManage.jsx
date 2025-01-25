@@ -11,10 +11,9 @@ import Selection from '@/components/selection'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { PERIOD_LEVELS } from '@/constant'
-import { useMutateAssets } from '@/context/assetsContext'
-import { useExtendLock, useIncreaseLock, useUnlockPermanent } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useExtendVeNFTLock, useIncreaseVeNFTAmount, useUnlockPermanentVeNFT } from '@/state/veNFT/hooks'
 
 const week = 86400 * 7 * 1000
 const minTimeStamp = 86400 * 14 * 1000
@@ -24,16 +23,15 @@ const maxDate = new Date(maxTimes)
 
 const timeStamps = [minTimeStamp, 3600 * 24 * (30 * 6) * 1000, 3600 * 24 * 364 * 1000, maxTimeStamp]
 
-export default function LockManage({ selected, protocolToken, updateVeTHEs }) {
+export default function LockManage({ selected, protocolToken }) {
   const [isExtend, setIsExtend] = useState(true)
   const [amount, setAmount] = useState('')
   const [periodLevel, setPeriodLevel] = useState(3)
   const [isPermanent] = useState(false)
 
-  const mutateAssets = useMutateAssets()
-  const { onExtend, pending: extendPending } = useExtendLock()
-  const { onIncreaseAmount, pending: increasePending } = useIncreaseLock()
-  const { onUnlock, pending: unlockPending } = useUnlockPermanent()
+  const { mutateAsync: extendLock, isPending: extendPending } = useExtendVeNFTLock()
+  const { mutateAsync: increaseLock, isPending: increasePending } = useIncreaseVeNFTAmount()
+  const { mutateAsync: unlockPermanent, isPending: unlockPending } = useUnlockPermanentVeNFT()
   const t = useTranslations()
 
   const minDate = useMemo(() => {
@@ -273,6 +271,30 @@ export default function LockManage({ selected, protocolToken, updateVeTHEs }) {
                 </div>
               </div>
             )}
+            <SecondaryButton
+              className='w-full'
+              disabled={extendPending || !hasVotingPowerIncrease}
+              onClick={() => {
+                if (selectedDate.getTime() / 1000 === selected.lockedEnd) {
+                  warnToast('Can only increase lock duration')
+                  return
+                }
+                extendLock(
+                  {
+                    tokenId: selected.id,
+                    selectedDate,
+                    isPermanent: false,
+                  },
+                  {
+                    onSuccess: () => {
+                      setSelectedDate(minDate)
+                    },
+                  },
+                )
+              }}
+            >
+              {t('Extend Duration')}
+            </SecondaryButton>
           </div>
         ) : (
           <div className='flex flex-col gap-5'>
@@ -291,12 +313,18 @@ export default function LockManage({ selected, protocolToken, updateVeTHEs }) {
                   warnToast(errorMsg, 'warn')
                   return
                 }
-                onIncreaseAmount(selected.id, amount, () => {
-                  setAmount('')
-                  setSelectedDate(minDate)
-                  updateVeTHEs()
-                  mutateAssets()
-                })
+                increaseLock(
+                  {
+                    tokenId: selected.id,
+                    amount,
+                  },
+                  {
+                    onSuccess: () => {
+                      setAmount('')
+                      setSelectedDate(minDate)
+                    },
+                  },
+                )
               }}
             >
               {t('Increase Amount')}
@@ -306,9 +334,7 @@ export default function LockManage({ selected, protocolToken, updateVeTHEs }) {
                 className='w-full'
                 disabled={unlockPending}
                 onClick={() => {
-                  onUnlock(selected.id, () => {
-                    updateVeTHEs()
-                  })
+                  unlockPermanent({ veNFT: selected })
                 }}
               >
                 {t('Unlock Permanent')}
@@ -329,34 +355,23 @@ export default function LockManage({ selected, protocolToken, updateVeTHEs }) {
                     warnToast('Can only increase lock duration')
                     return
                   }
-                  onExtend(selected.id, selectedDate, false, () => {
-                    setSelectedDate(minDate)
-                    updateVeTHEs()
-                  })
+                  extendLock(
+                    {
+                      tokenId: selected.id,
+                      selectedDate,
+                      isPermanent: true,
+                    },
+                    {
+                      onSuccess: () => {
+                        setSelectedDate(minDate)
+                      },
+                    },
+                  )
                 }}
               >
-                {t('Extend Duration')}
+                {t('Max Lock')}
               </SecondaryButton>
             )}
-            <PrimaryButton
-              className='w-full'
-              disabled={extendPending || !hasVotingPowerIncrease || periodLevel !== 3}
-              onClick={() => {
-                const period = new Date().getTime() + maxTimeStamp
-                const date = new Date(Math.min(Math.floor(period / week) * week, maxDate.getTime()))
-                setSelectedDate(date)
-                if (date.getTime() / 1000 === selected.lockedEnd) {
-                  warnToast('Can only increase lock duration')
-                  return
-                }
-                onExtend(selected.id, date, true, () => {
-                  setSelectedDate(minDate)
-                  updateVeTHEs()
-                })
-              }}
-            >
-              {t('Max Lock')}
-            </PrimaryButton>
           </>
         ) : null}
       </ModalFooter>

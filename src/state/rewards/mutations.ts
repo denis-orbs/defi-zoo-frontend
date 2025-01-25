@@ -66,7 +66,7 @@ export const claimAllBribeRewards = async ({ pools, veNft }: { pools: PoolWithRe
 
   // @ts-ignore - Ignore type checking for the contract calls
   const receipt = await writeAndWatchContract({
-    address: CONTRACTS[chainId].voter,
+    address: CONTRACTS.voter[chainId],
     abi: voterAbi,
     functionName: 'claimBribes',
     args: [bribeAddresses, bribeTokens, BigInt(veNft.id)],
@@ -85,7 +85,7 @@ export const claimAllFeeRewards = async ({ pools, veNft }: { pools: PoolWithRewa
 
   // @ts-ignore - Ignore type checking for the contract calls
   const receipt = await writeAndWatchContract({
-    address: CONTRACTS[chainId].voter,
+    address: CONTRACTS.voter[chainId],
     abi: voterAbi,
     functionName: 'claimFees',
     args: [feeAddresses, feeTokens, BigInt(veNft.id)],

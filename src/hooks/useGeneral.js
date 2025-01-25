@@ -6,7 +6,7 @@ import { bsc } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { DoubleRewarders } from '@/constant'
+import { DoubleRewarders, V1_MULTI_CHAIN_START_TIME } from '@/constant'
 import { extraRewarderAbi, minterAbi, voterAbi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
 import { callMulti } from '@/lib/contractActions'
@@ -71,10 +71,12 @@ export const useExtraRewardsInfo = () => {
 }
 
 const PRECISION = 1000
-export const epoch0 = 1696464000 // Your epoch start timestamp
+// export const epoch0 = 1696464000 // Your epoch start timestamp
 export const epochDuration = 604800 // 7 days in seconds
 
 export const useEpochTimer = () => {
+  const chainId = useChainId()
+  const epoch0 = V1_MULTI_CHAIN_START_TIME[chainId]
   const [days, setDays] = useState(0)
   const [hours, setHours] = useState(0)
   const [mins, setMins] = useState(0)
@@ -98,11 +100,10 @@ export const useEpochTimer = () => {
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [])
+  }, [epoch0])
 
   return { days, hours, mins, epoch }
 }
-
 export const useVoteEmissions = () => {
   const [voteEmissions, setVoteEmissions] = useState(null)
   const [lpEmission, setLpEmission] = useState(new BigNumber(0))
@@ -173,7 +174,8 @@ export const useVoteEmissions = () => {
   return { voteEmissions, lpEmission }
 }
 
-export const getCurrentEpochStartTime = () => {
+export const getCurrentEpochStartTime = chainId => {
+  const epoch0 = V1_MULTI_CHAIN_START_TIME[chainId]
   const curTime = Math.floor(Date.now() / 1000)
   const currentEpoch = Math.floor((curTime - epoch0) / epochDuration)
   return epoch0 + currentEpoch * epochDuration

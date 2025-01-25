@@ -1,13 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
-import { v4 as uuidv4 } from 'uuid'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import CONTRACTS from '@/config/contracts'
-import { TXN_STATUS } from '@/constant'
 import { findTokenBalance } from '@/state/assets/utils'
-import { useTxn } from '@/stateV1/transactions/hooks'
 
 import { approveToken } from './mutations'
 import { checkTokenAllowance, fetchAssets, fetchUserAssets, fetchUserNativeBalance } from './queries'
@@ -84,8 +81,6 @@ export function useCheckTokenAllowance({
 }
 
 export function useApproveToken() {
-  const { startTxn, endTxn } = useTxn()
-
   return useMutation({
     mutationFn: async ({
       tokenAddress,
@@ -97,44 +92,13 @@ export function useApproveToken() {
       spender: Address
       amount: string
       symbol: string
-    }) => {
-      const key = uuidv4()
-
-      try {
-        startTxn({
-          key,
-          title: `Approve ${symbol}`,
-          transactions: {
-            [key]: {
-              desc: `Approve ${symbol} for trading`,
-              status: TXN_STATUS.PENDING,
-              hash: null,
-            },
-          },
-        })
-
-        const hash = await approveToken({
-          tokenAddress,
-          spender,
-          amount,
-        })
-
-        endTxn({
-          key,
-          final: 'Approve Successful',
-          link: '',
-        })
-
-        return hash
-      } catch (error) {
-        endTxn({
-          key,
-          final: 'Approve Failed',
-          link: '',
-        })
-        throw error
-      }
-    },
+    }) =>
+      approveToken({
+        tokenAddress,
+        spender,
+        amount,
+        symbol,
+      }),
   })
 }
 

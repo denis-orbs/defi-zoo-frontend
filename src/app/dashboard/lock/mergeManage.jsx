@@ -10,18 +10,16 @@ import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { useMerge } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
 import { formatAmount } from '@/lib/utils'
-import useUserVeNFTs from '@/state/veNFT/hooks'
+import useUserVeNFTs, { useMergeVeNFT } from '@/state/veNFT/hooks'
 
 export default function MergeManage({ selected }) {
   const [veTHE, setVeTHE] = useState(null)
   const { data: veNfts } = useUserVeNFTs()
   const { currentProject } = useProject()
   const t = useTranslations()
-
-  const { onMerge, pending } = useMerge()
+  const { mutate: merge, isPending } = useMergeVeNFT()
 
   const filtered = useMemo(
     () =>
@@ -91,17 +89,23 @@ export default function MergeManage({ selected }) {
       <ModalFooter className='flex flex-col-reverse gap-4 lg:flex-row'>
         <PrimaryButton
           className='w-full'
-          disabled={pending}
+          disabled={isPending}
           onClick={() => {
             if (!veTHE) {
               warnToast('Select veTHE')
+              return
             }
-            onMerge(veTHE, selected, () => {
-              setVeTHE(null)
-            })
+            merge(
+              { fromVeNFT: veTHE, toVeNFT: selected },
+              {
+                onSuccess: () => {
+                  setVeTHE(null)
+                },
+              },
+            )
           }}
         >
-          {t('Merge')}
+          {isPending ? t('Merging...') : t('Merge')}
         </PrimaryButton>
       </ModalFooter>
     </>
