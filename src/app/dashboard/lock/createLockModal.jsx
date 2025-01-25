@@ -12,10 +12,9 @@ import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { PERIOD_LEVELS } from '@/constant'
-import { useMutateAssets } from '@/context/assetsContext'
-import { useCreateLock } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useCreateVeNFTLock } from '@/state/veNFT'
 
 const week = 86400 * 7 * 1000
 
@@ -24,13 +23,12 @@ const maxTimeStamp = 86400 * 728 * 1000
 const minDate = new Date(Math.floor((new Date().getTime() + minTimeStamp) / week) * week)
 const maxDate = new Date(Math.floor((new Date().getTime() + maxTimeStamp) / week) * week)
 
-export default function CreateLockModal({ popup, setPopup, protocolToken, updateVeTHEs }) {
+export default function CreateLockModal({ popup, setPopup, protocolToken }) {
   const [selectedDate, setSelectedDate] = useState(minDate)
   const [amount, setAmount] = useState('')
   const [periodLevel, setPeriodLevel] = useState(0)
   const [isPermanent, setIsPermanent] = useState(false)
-  const { onCreateLock, pending } = useCreateLock(amount, selectedDate)
-  const mutateAssets = useMutateAssets()
+  const { mutate: createLock, isLoading: pending } = useCreateVeNFTLock()
   const t = useTranslations()
 
   const periods = useMemo(
@@ -151,19 +149,27 @@ export default function CreateLockModal({ popup, setPopup, protocolToken, update
         <PrimaryButton
           className='w-full'
           disabled={pending}
+          isLoading={pending}
           onClick={() => {
             if (errorMsg) {
               warnToast(errorMsg)
               return
             }
-            onCreateLock(amount, selectedDate, isPermanent, () => {
-              updateVeTHEs()
-              mutateAssets()
-              onClear()
-            })
+            createLock(
+              {
+                amount,
+                selectedDate,
+                isPermanent,
+              },
+              {
+                onSuccess: () => {
+                  onClear()
+                },
+              },
+            )
           }}
         >
-          {t('Create New Lock')}
+          {pending ? t('Creating...') : t('Create New Lock')}
         </PrimaryButton>
       </ModalFooter>
     </Modal>

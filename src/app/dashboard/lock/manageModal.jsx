@@ -21,7 +21,7 @@ const ManageTypes = {
   transfer: 'Transfer',
 }
 
-export default function ManageModal({ veTHE, popup, setPopup, protocolToken, updateVeTHEs }) {
+export default function ManageModal({ veTHE, popup, setPopup, protocolToken }) {
   const [type, setType] = useState(null)
   const t = useTranslations()
 
@@ -126,14 +126,10 @@ export default function ManageModal({ veTHE, popup, setPopup, protocolToken, upd
           </div>
         </ModalBody>
       )}
-      {type === ManageTypes.lock && (
-        <LockManage selected={veTHE} protocolToken={protocolToken} updateVeTHEs={updateVeTHEs} />
-      )}
+      {type === ManageTypes.lock && <LockManage selected={veTHE} protocolToken={protocolToken} />}
       {type === ManageTypes.merge && <MergeManage selected={veTHE} />}
-      {type === ManageTypes.split && <SplitManage selected={veTHE} setPopup={setPopup} updateVeTHEs={updateVeTHEs} />}
-      {type === ManageTypes.transfer && (
-        <TransferManage selected={veTHE} setPopup={setPopup} updateVeTHEs={updateVeTHEs} />
-      )}
+      {type === ManageTypes.split && <SplitManage selected={veTHE} setPopup={setPopup} />}
+      {type === ManageTypes.transfer && <TransferManage selected={veTHE} setPopup={setPopup} />}
     </Modal>
   )
 }
