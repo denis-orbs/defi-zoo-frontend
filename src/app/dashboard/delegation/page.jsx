@@ -216,7 +216,7 @@ export default function DelegationPage() {
               {t('Learn More')}
             </TertiaryButton>
           </Info>
-          <div className='flex flex-col-reverse items-center lg:flex-row lg:justify-between'>
+          <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between'>
             <VeTheDropdown
               className='w-full lg:w-[220px]'
               data={

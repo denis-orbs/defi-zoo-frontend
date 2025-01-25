@@ -11,7 +11,7 @@ function InfoBox({ className, arr }) {
           } ${idx > 0 && 'pt-3 lg:pl-5 lg:pt-0 '} `}
         >
           <p className='f-f-fg text-xs'>{item.title}</p>
-          <div className='flex items-center space-x-1'>
+          <div className='flex items-center justify-center space-x-1 lg:justify-start'>
             <p className='text-lg font-medium leading-8 text-[#E9E9F2] lg:text-[16px]'>{item.data}</p>
           </div>
         </div>
