@@ -22,5 +22,5 @@ export interface Manager {
   votedCurrentEpoch: boolean
   votes: Vote[]
   votingPower: BigNumber
-  voteApr: number
+  voteApr: BigNumber
 }

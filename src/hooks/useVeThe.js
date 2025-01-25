@@ -489,7 +489,7 @@ export const useDelegate = () => {
         },
       })
       setPending(true)
-      const isSuccess = await writeTxn(key, transferuuid, veTHEContract, 'delegate', [id, to], account)
+      const isSuccess = await writeTxn(key, transferuuid, veTHEContract, 'delegate', [id, to])
       if (!isSuccess) {
         setPending(false)
         return
