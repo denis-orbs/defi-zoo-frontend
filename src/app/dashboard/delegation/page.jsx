@@ -14,7 +14,6 @@ import { useDelegate } from '@/hooks/useVeThe'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useManagers } from '@/state/managers/hooks'
-import { VeNFT } from '@/state/veNFT'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 import { InfoCirclePrimary } from '@/svgs'
 
@@ -66,7 +65,7 @@ const sortOptions = [
 ]
 
 export default function DelegationPage() {
-  const [veNft, setVeNft] = useState<VeNFT | null>(null)
+  const [veNft, setVeNft] = useState(null)
   const { account, chainId } = useWallet()
   const [sort, setSort] = useState(sortOptions[4])
   const [currentPage, setCurrentPage] = useState(1)
@@ -75,8 +74,10 @@ export default function DelegationPage() {
   const { data: userVeNFTs } = useUserVeNFTs()
   const { onDelegate, pending } = useDelegate()
   const t = useTranslations()
-  console.log({ userVeNFTs })
-
+  const isDelegatedToManager = useMemo(
+    () => managers.find(man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase()),
+    [veNft, managers],
+  )
   console.log({ managers })
   console.log({ veNft })
 
@@ -86,8 +87,6 @@ export default function DelegationPage() {
       [], // Filter no value NFT and sort by position size
     [userVeNFTs],
   )
-
-  console.log({ filteredVeTHEs })
   useEffect(() => {
     if (!veNft && filteredVeTHEs.length > 0) {
       setVeNft(filteredVeTHEs[0])
@@ -144,12 +143,20 @@ export default function DelegationPage() {
               Undelegate
             </PrimaryButton>
           ) : (
-            <PrimaryButton disabled>Delegate</PrimaryButton>
+            <PrimaryButton
+              disabled={pending || isDelegatedToManager}
+              onClick={() => {
+                onDelegate(veNft.id, manager.address)
+              }}
+            >
+              Delegate
+            </PrimaryButton>
           ),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, veNft],
+    [managers, veNft, filteredVeTHEs],
   )
+  console.log({ finalManagers })
 
   return (
     <div className='flex flex-col gap-4'>
