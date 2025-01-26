@@ -77,7 +77,7 @@ export default function PoolsPage() {
   const t = useTranslations()
 
   const filteredPools = useMemo(() => {
-    let final = pairs.filter(pair => pair.highApr > 0)
+    let final = pairs.filter(pair => (isInactive ? pair.highApr === 0 : pair.highApr > 0))
 
     final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
 
@@ -102,7 +102,7 @@ export default function PoolsPage() {
               withComma.toLowerCase().includes(searchText.toLowerCase())
             )
           })
-  }, [filter, strategy, searchText, pairs])
+  }, [filter, strategy, searchText, pairs, isInactive])
 
   const sortedData = useMemo(
     () =>
