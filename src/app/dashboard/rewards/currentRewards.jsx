@@ -68,7 +68,7 @@ export default function CurrentRewards({ rewards, veNft }) {
                 <div className='flex items-center gap-3'>
                   <CircleImage className='h-7 w-7' src={currentProject.branding.tokenLogo} alt='token logo' />
                   <TextHeading>
-                    {`ve${currentProject.token.name}`} #{pool.id}
+                    {`${currentProject.veNft.name}`} #{pool.id}
                   </TextHeading>
                 </div>
               ),
