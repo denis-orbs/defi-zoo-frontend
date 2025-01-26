@@ -129,7 +129,6 @@ const getFusionOverviewChartData = async (chainId, skip) => {
 }
 
 const fetchGlobalChartData = async chainId => {
-  console.log('fetch global chart data ======================')
   const [{ data: v1data, error: v1Error }, { data: fusiondata, error: fusionError }] = await Promise.all([
     fetchChartData(getV1OverviewChartData, [chainId], false),
     fetchChartData(getFusionOverviewChartData, [chainId], true),

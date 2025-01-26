@@ -35,7 +35,6 @@ const initialState: AssetsContextState = {
 }
 
 const fetchAssetsBalances = async (assets: Asset[], account: EvmAddress, chainId: number) => {
-  console.log('----------------- user assets ------------------')
   const res = await callMulti(
     assets.map(asset => ({
       address: asset.address as EvmAddress,

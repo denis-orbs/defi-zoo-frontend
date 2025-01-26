@@ -155,9 +155,6 @@ export default function VotePage() {
   )
 
   const filteredPools = useMemo(() => {
-    const poolsWithBribes = userPools.filter(pool => pool.gauge?.bribeUsd?.toNumber() > 0)
-    console.log('Pools with bribes:', poolsWithBribes)
-
     const result = userPools.filter(pool => (isVoted && !pool.votes.weight.isZero()) || !isVoted)
     if (!searchText || searchText === '') {
       return result

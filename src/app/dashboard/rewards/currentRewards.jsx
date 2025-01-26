@@ -57,7 +57,6 @@ export default function CurrentRewards({ rewards, veNft }) {
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
 
-  console.log(rewards)
   const finalVeTHEs = useMemo(
     () =>
       rewards.map(pool => {

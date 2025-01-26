@@ -13,7 +13,6 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
   const [chartCreated, setChart] = useState()
   const { currentColors } = useProject()
   const { locale } = useLocaleSettings()
-  console.log(currentColors)
 
   const transformedData = useMemo(() => {
     if (data) {
