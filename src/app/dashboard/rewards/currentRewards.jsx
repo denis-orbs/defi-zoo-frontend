@@ -57,105 +57,109 @@ export default function CurrentRewards({ rewards, veNft }) {
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
 
-  console.log(rewards)
   const finalVeTHEs = useMemo(
     () =>
-      rewards.map(pool => {
-        const isVeTHE = pool && Number(pool.id) > 0
-        if (isVeTHE) {
-          return {
-            id: (
-              <div className='flex items-center gap-3'>
-                <CircleImage className='h-7 w-7' src={currentProject.branding.tokenLogo} alt='token logo' />
-                <TextHeading>
-                  {`ve${currentProject.token.name}`} #{pool.id}
-                </TextHeading>
-              </div>
-            ),
-            type: <Paragraph>{t('Rebase')}</Paragraph>,
-            tokens: (
-              <div className='flex items-center gap-1'>
-                <Paragraph>${formatAmount(pool.rebase_amount.times(prices.THE))}</Paragraph>
-                <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
-                <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
-                  {formatAmount(pool.rebase_amount)} {currentProject.token.name}
-                </CustomTooltip>
-              </div>
-            ),
-            action: (
-              <EmphasisButton
-                className='w-full lg:w-fit'
-                onClick={() => {
-                  setClaimingId(pool.id)
-                  claimRebase(
-                    { veNft: pool },
-                    {
-                      onSuccess: () => {
-                        setClaimingId(null)
-                      },
-                      onError: () => setClaimingId(null),
-                    },
-                  )
-                }}
-                disabled={claimingId === pool.id}
-              >
-                {claimingId === pool.id ? t('Claiming...') : t('Claim')}
-              </EmphasisButton>
-            ),
-          }
-        }
-        return {
-          id: (
-            <div className='flex items-center gap-3'>
-              <IconGroup
-                className='-space-x-2'
-                classNames={{
-                  image: 'outline-2 w-7 h-7',
-                }}
-                logo1={pool.token0.logoURI}
-                logo2={pool.token1.logoURI}
-              />
-              <div className='flex flex-col'>
-                <TextHeading>{pool.symbol}</TextHeading>
-                <Paragraph className='text-sm'>{t(pool.title)}</Paragraph>
-              </div>
-            </div>
-          ),
-          type: <Paragraph>{`${t('Incentives')} + ${t('Fees')}`}</Paragraph>,
-          tokens: (
-            <div className='flex items-center gap-1'>
-              <Paragraph>${formatAmount(pool.totalUsd)}</Paragraph>
-              <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`projected-${pool.address}`} />
-              <CustomTooltip className='min-w-[136px]' id={`projected-${pool.address}`}>
-                <div className='flex flex-col gap-1'>
-                  {pool.rewards &&
-                    pool.rewards.map((reward, index) => (
-                      <p key={`reward-${index}`}>{`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}</p>
-                    ))}
+      rewards
+        .map(pool => {
+          const isVeTHE = pool && Number(pool.id) > 0
+          if (isVeTHE && !pool.rebase_amount.isZero()) {
+            return {
+              id: (
+                <div className='flex items-center gap-3'>
+                  <CircleImage className='h-7 w-7' src={currentProject.branding.tokenLogo} alt='token logo' />
+                  <TextHeading>
+                    {`${currentProject.veNft.name}`} #{pool.id}
+                  </TextHeading>
                 </div>
-              </CustomTooltip>
-            </div>
-          ),
-          action: (
-            <EmphasisButton
-              className='w-full lg:w-fit'
-              onClick={() => {
-                setClaimingId(pool.address)
-                claimBribesAndFees(
-                  { pool, veNft },
-                  {
-                    onSuccess: () => setClaimingId(null),
-                    onError: () => setClaimingId(null),
-                  },
-                )
-              }}
-              disabled={claimingId === pool.address}
-            >
-              {claimingId === pool.address ? t('Claiming...') : t('Claim')}
-            </EmphasisButton>
-          ),
-        }
-      }),
+              ),
+              type: <Paragraph>{t('Rebase')}</Paragraph>,
+              tokens: (
+                <div className='flex items-center gap-1'>
+                  <Paragraph>${formatAmount(pool.rebase_amount.times(prices.THE))}</Paragraph>
+                  <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
+                  <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
+                    {formatAmount(pool.rebase_amount)} {currentProject.token.name}
+                  </CustomTooltip>
+                </div>
+              ),
+              action: (
+                <EmphasisButton
+                  className='w-full lg:w-fit'
+                  onClick={() => {
+                    setClaimingId(pool.id)
+                    claimRebase(
+                      { veNft: pool },
+                      {
+                        onSuccess: () => {
+                          setClaimingId(null)
+                        },
+                        onError: () => setClaimingId(null),
+                      },
+                    )
+                  }}
+                  disabled={claimingId === pool.id}
+                >
+                  {claimingId === pool.id ? t('Claiming...') : t('Claim')}
+                </EmphasisButton>
+              ),
+            }
+          }
+          if (!isVeTHE) {
+            return {
+              id: (
+                <div className='flex items-center gap-3'>
+                  <IconGroup
+                    className='-space-x-2'
+                    classNames={{
+                      image: 'outline-2 w-7 h-7',
+                    }}
+                    logo1={pool.token0.logoURI}
+                    logo2={pool.token1.logoURI}
+                  />
+                  <div className='flex flex-col'>
+                    <TextHeading>{pool.symbol}</TextHeading>
+                    <Paragraph className='text-sm'>{t(pool.title)}</Paragraph>
+                  </div>
+                </div>
+              ),
+              type: <Paragraph>{`${t('Incentives')} + ${t('Fees')}`}</Paragraph>,
+              tokens: (
+                <div className='flex items-center gap-1'>
+                  <Paragraph>${formatAmount(pool.totalUsd)}</Paragraph>
+                  <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`projected-${pool.address}`} />
+                  <CustomTooltip className='min-w-[136px]' id={`projected-${pool.address}`}>
+                    <div className='flex flex-col gap-1'>
+                      {pool.rewards &&
+                        pool.rewards.map((reward, index) => (
+                          <p key={`reward-${index}`}>{`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}</p>
+                        ))}
+                    </div>
+                  </CustomTooltip>
+                </div>
+              ),
+              action: (
+                <EmphasisButton
+                  className='w-full lg:w-fit'
+                  onClick={() => {
+                    setClaimingId(pool.address)
+                    claimBribesAndFees(
+                      { pool, veNft },
+                      {
+                        onSuccess: () => setClaimingId(null),
+                        onError: () => setClaimingId(null),
+                      },
+                    )
+                  }}
+                  disabled={claimingId === pool.address}
+                >
+                  {claimingId === pool.address ? t('Claiming...') : t('Claim')}
+                </EmphasisButton>
+              ),
+            }
+          }
+          return null
+        })
+        .filter(Boolean),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [JSON.stringify(rewards), prices.THE, t, claimingId],
   )

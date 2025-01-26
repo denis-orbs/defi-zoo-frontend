@@ -88,18 +88,6 @@ export default function SwapPage() {
     return false
   }, [fromAsset, toAsset])
 
-  console.log('swap', {
-    fromAsset,
-    toAsset,
-    setFromAddress,
-    setToAddress,
-    isWrap,
-    isUnwrap,
-    onWrap,
-    onUnwrap,
-    wrapPending,
-  })
-
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
       {/* TODO: Add swap fusion & classic */}

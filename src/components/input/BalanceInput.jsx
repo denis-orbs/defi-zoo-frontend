@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useChainId } from 'wagmi'
 
+import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
 import { useAssets } from '@/context/assetsContext'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
@@ -17,6 +19,7 @@ import { TextSubHeading } from '../typography'
 function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChange, title, autoFocus = false }) {
   const assets = useAssets()
   const t = useTranslations()
+  const chainId = useChainId()
 
   const max = useMemo(
     () => (!maxBalance ? (asset?.formattedBalance ? Number(asset.formattedBalance) : asset?.balance) : maxBalance),
@@ -104,8 +107,8 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
                   classNames={{
                     image: 'outline-2 w-6 h-6',
                   }}
-                  logo1='https://cdn.thena.fi/assets/BSC.png'
-                  logo2='https://cdn.thena.fi/assets/BNB.png'
+                  logo1={NATIVE_CURRENCY[chainId].logoURI}
+                  logo2={WRAPPED_NATIVE[chainId].logoURI}
                 />
               ) : (
                 <CircleImage alt='thena' className='h-6 w-6' src={asset.logoURI} />
