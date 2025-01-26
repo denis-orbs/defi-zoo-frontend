@@ -132,9 +132,15 @@ export default function OptionsSwap() {
       return
     }
     const amount = new BigNumber(inputAmount)
-    const principal = optionsData.discountPrice.times(amount)
+    const principal = optionsData.discountPrice.times(amount).div(10 ** (selectedPaymentToken?.decimals || 18)) // Adjust for payment token decimals
     setPayAmount(principal.toString())
-  }, [inputAmount, optionsData?.discountPrice, selectedInputSymbol, optionsToken?.symbol])
+  }, [
+    inputAmount,
+    optionsData?.discountPrice,
+    selectedInputSymbol,
+    optionsToken?.symbol,
+    selectedPaymentToken?.decimals,
+  ])
 
   const isDisabled = useMemo(() => {
     if (!account || !inputAmount || inputAmount === '0') {
@@ -290,7 +296,7 @@ export default function OptionsSwap() {
             <TokenInput
               asset={currentInputToken}
               setAsset={handleInputTokenChange}
-              amount={formatAmount(inputAmount)}
+              amount={inputAmount}
               setAmount={setInputAmount}
               useFormattedAmount
               autoFocus
@@ -309,7 +315,15 @@ export default function OptionsSwap() {
               <TokenInput
                 asset={selectedPaymentToken}
                 setAsset={() => {}}
-                amount={formatUnits(BigInt(payAmount || '0'), selectedPaymentToken?.decimals || 0)}
+                amount={formatUnits(
+                  BigInt(
+                    new BigNumber(payAmount || '0')
+                      .times(10 ** (selectedPaymentToken?.decimals || 0))
+                      .integerValue()
+                      .toString(),
+                  ),
+                  selectedPaymentToken?.decimals || 0,
+                )}
                 setAmount={() => {}}
                 disabled
                 disableSelect
@@ -329,7 +343,7 @@ export default function OptionsSwap() {
           <TokenInput
             asset={currentOutputToken}
             setAsset={currentInputToken?.symbol === optionsToken?.symbol ? handleOutputTokenChange : () => {}}
-            amount={formatAmount(inputAmount)}
+            amount={inputAmount}
             setAmount={() => {}}
             disabled
             disableSelect={currentInputToken?.symbol !== optionsToken?.symbol}
