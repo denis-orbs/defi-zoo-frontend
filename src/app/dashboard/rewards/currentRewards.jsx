@@ -117,7 +117,7 @@ export default function CurrentRewards({ rewards, veNft }) {
               />
               <div className='flex flex-col'>
                 <TextHeading>{pool.symbol}</TextHeading>
-                <Paragraph className='text-sm'>{t(pool.title)}</Paragraph>
+                <Paragraph className='text-sm'>{pool.title}</Paragraph>
               </div>
             </div>
           ),

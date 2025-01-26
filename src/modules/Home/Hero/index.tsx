@@ -22,7 +22,7 @@ function Hero() {
         <HomeImage
           alt='background'
           src={currentProject.homeContent.heroDesktopBackground}
-          className='absolute z-[25] hidden h-[944px] w-full border object-cover opacity-40 lg:block'
+          className='absolute z-[25] hidden h-[944px] w-full object-cover opacity-40 lg:block'
         />
         {/* mobile backgrounds */}
         <HomeImage
@@ -49,7 +49,7 @@ function Hero() {
         {currentProject.homeContent.heroLogo.includes('spline.design') ? (
           <Spline
             scene={currentProject.homeContent.heroLogo}
-            className='mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] border md:min-w-[50%]'
+            className='mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] md:min-w-[50%]'
           />
         ) : (
           <Image

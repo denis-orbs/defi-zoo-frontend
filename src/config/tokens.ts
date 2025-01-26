@@ -47,7 +47,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
 // Three protocol tokens. veNFT is defined in contracts.ts
 export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
   [linea.id]: {
-    name: 'Linex',
+    name: 'Lynex',
     symbol: 'LYNX',
     chainId: linea.id,
     decimals: 18,
@@ -116,7 +116,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     symbol: 'veOCX',
     chainId: zircuit.id,
     decimals: 18,
-    logoURI: 'https://app.lynex.fi/images/tokens/veOCX.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/veOCX.png',
     address: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
   },
 }
@@ -233,4 +233,18 @@ export const TAX_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
     '0x889400fB9BDE04BFdf353cC718fED3d6dDcF735F',
   ],
   [zircuit.id]: [],
+}
+
+// Add token addresses in lowercase
+export const TRENDING_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
+  [linea.id]: [
+    '0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f',
+    '0x1a51b19ce03dbe0cb44c1528e34a7edd7771e9af',
+    '0x176211869ca2b568f2a7d4ee941e073a821ee1ff',
+  ],
+  [zircuit.id]: [
+    '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    '0x4200000000000000000000000000000000000006',
+    '0xa219439258ca9da29e9cc4ce5596924745e12b93',
+  ],
 }

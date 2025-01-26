@@ -91,13 +91,14 @@ export default function RewardsPage() {
         <>
           <>
             <VeTheDropdown
-              className='w-full lg:w-[220px]'
+              className='w-full lg:w-[250px]'
               data={
                 filteredVeTHEs.length > 0
                   ? filteredVeTHEs.map(item => ({
                       id: item.id,
                       label: `${currentProject.veNft.symbol} #${item.id}`,
                       value: item.id,
+                      balance: formatAmount(item.voting_amount, false, 3),
                     }))
                   : []
               }
