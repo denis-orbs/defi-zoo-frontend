@@ -47,7 +47,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
 // Three protocol tokens. veNFT is defined in contracts.ts
 export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
   [linea.id]: {
-    name: 'Linex',
+    name: 'Lynex',
     symbol: 'LYNX',
     chainId: linea.id,
     decimals: 18,
