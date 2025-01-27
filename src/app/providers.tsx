@@ -47,7 +47,17 @@ function IntlProvider({ children }) {
 
   const messages = useMemo(() => (locale === LOCALES.en ? enMessage : zhMessage), [locale])
   return (
-    <NextIntlClientProvider locale={locale} messages={messages} timeZone='America/Los_Angeles'>
+    <NextIntlClientProvider
+      locale={locale}
+      messages={messages}
+      timeZone='America/Los_Angeles'
+      onError={err => {
+        if (err.code === 'MISSING_MESSAGE') {
+          return
+        }
+        throw err
+      }}
+    >
       {children}
     </NextIntlClientProvider>
   )
