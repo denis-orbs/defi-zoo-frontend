@@ -35,6 +35,7 @@ export default function useUserVeNFTs() {
     queryKey: ['veNFTs', chainId, account],
     queryFn: () => fetchVeNFTsFromAddress({ chainId, account }),
     enabled: !!chainId && !!account,
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     placeholderData: [],
   })
 }
