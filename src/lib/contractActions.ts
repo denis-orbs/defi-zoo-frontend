@@ -28,17 +28,13 @@ export const readCall = async (
   functionName: string,
   args = [],
   chainId: SupportedChainIds,
-) => {
-  console.log('readCall chainId:', chainId)
-  console.log(contract)
-  console.log(functionName)
-  return await readContract(wagmiConfig, {
+) =>
+  await readContract(wagmiConfig, {
     ...contract,
     functionName,
     args,
     chainId,
   })
-}
 
 export const writeCall = async (
   contract: ContractFunctionParameters,
