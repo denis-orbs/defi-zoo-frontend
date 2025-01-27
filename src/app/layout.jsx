@@ -2,6 +2,7 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import dynamic from 'next/dynamic'
+import { Montserrat } from 'next/font/google'
 import React, { Suspense } from 'react'
 
 import '@/styles/globals.css'
@@ -14,6 +15,12 @@ import { siteConfig } from '@/constant/config'
 
 import Loading from './loading'
 import { Providers } from './providers'
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-montserrat',
+})
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 
@@ -53,9 +60,9 @@ export const revalidate = 30
 export default function RootLayout({ children }) {
   const analyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
   return (
-    <html lang='en' className={`theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
+    <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />
-      <body suppressHydrationWarning>
+      <body suppressHydrationWarning className={montserrat.className}>
         <Providers>
           <Header />
           <Suspense fallback={<Loading />}>{children}</Suspense>

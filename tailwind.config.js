@@ -8,8 +8,8 @@ const config = {
         2: '2 2 0%',
       },
       fontFamily: {
-        archia: ['Archia', 'sans-serif'],
-        aeonik: ['Aeonik', 'sans-serif'],
+        sans: ['Montserrat', 'sans-serif'],
+        montserrat: ['Montserrat', 'sans-serif'],
       },
       keyframes: {
         'pulse-glow': {
