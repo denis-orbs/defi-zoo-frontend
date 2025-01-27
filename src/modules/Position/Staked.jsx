@@ -28,8 +28,6 @@ export default function Staked({ pool }) {
     return token0InUsd.div(pool.account.stakedUsd).times(100).toFixed(2)
   }, [pool])
 
-  console.log('pool :>> ', pool)
-
   return (
     <Box className='flex flex-col gap-4'>
       <div className='flex items-start justify-between'>
@@ -41,7 +39,7 @@ export default function Staked({ pool }) {
             logo2={pool.token1.logoURI}
           />
           <div className='flex flex-col'>
-            <TextHeading>{pool.symbol}</TextHeading>
+            <TextHeading>{pool.symbol.split(' ')[0]}</TextHeading>
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>

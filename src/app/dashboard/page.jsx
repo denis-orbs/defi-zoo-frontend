@@ -237,7 +237,7 @@ export default function HoldingsPage() {
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
                       {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}
-                      {!stakedOnly && pool.account?.walletBalance?.gt(0) && <NotStaked pool={pool} />}
+                      {!stakedOnly && pool.account?.lpBalance?.gt(0) && <NotStaked pool={pool} />}
                     </React.Fragment>
                   ),
                 )}

@@ -41,9 +41,12 @@ export default function RewardsPage() {
   )
 
   const totalUsd = useMemo(() => {
-    let total = [...veNFTRewards].reduce((sum, curr) => sum.plus(curr.totalUsd), new BigNumber(0))
-    total = total.plus(veNft?.rebase_amount?.times(protocolToken?.price))
-    return total
+    if (veNft && veNFTRewards && protocolToken) {
+      let total = [...veNFTRewards].reduce((sum, curr) => sum.plus(curr.totalUsd), new BigNumber(0))
+      total = total.plus(veNft?.rebase_amount?.times(protocolToken?.price))
+      return total
+    }
+    return new BigNumber(0)
   }, [veNFTRewards, veNft, protocolToken])
 
   useEffect(() => {
