@@ -36,7 +36,6 @@ export default function SpecificPoolPage({ params }) {
     () => pairs?.find(ele => ele?.address?.toLowerCase() === address?.toLowerCase()),
     [pairs, address],
   )
-  console.log('pool :>> ', pool)
   const userPools = pool?.subpools?.filter(ele => ele?.account?.totalLp?.gt(0)) || []
   const [tvlUSD, setTvlUSD] = useState(0)
 

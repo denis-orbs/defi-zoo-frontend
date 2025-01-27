@@ -82,7 +82,6 @@ export const fetchTopTokens = (chainId: SupportedChainIds) => async () => {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
     const data = await response.json()
-    console.log('fetchTopTokens response:', data)
     return data
   } catch (error) {
     console.error('Error fetching top tokens:', error)

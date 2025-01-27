@@ -77,19 +77,14 @@ export default function PoolsPage() {
   const t = useTranslations()
 
   const filteredPools = useMemo(() => {
-    let final = pairs.filter(pair => pair.highApr > 0)
+    let final = pairs.filter(pair => (isInactive ? pair.highApr === 0 : pair.highApr > 0))
 
     final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
 
     const res =
       filter !== PAIR_TYPES.LSD || strategy === STRATEGIES.All
         ? final
-        : final.filter(
-            item =>
-              !!item.subpools.find(
-                ele => ele.type === strategy || (strategy === STRATEGIES.Gamma && GAMMA_TYPES.includes(ele.type)),
-              ),
-          )
+        : final.filter(item => !!item.subpools.find(ele => ele.type === strategy))
     return !searchText
       ? res
       : res &&
@@ -102,7 +97,7 @@ export default function PoolsPage() {
               withComma.toLowerCase().includes(searchText.toLowerCase())
             )
           })
-  }, [filter, strategy, searchText, pairs])
+  }, [filter, strategy, searchText, pairs, isInactive])
 
   const sortedData = useMemo(
     () =>
@@ -207,7 +202,7 @@ export default function PoolsPage() {
         </div>
       ),
       tvl: (
-        <div className='flex w-full items-center gap-1'>
+        <div className='flex items-center gap-1'>
           <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair.tvlUSD)}</Paragraph>
           <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair.address}`} />
           <CustomTooltip id={`tvl-${pair.address}`}>

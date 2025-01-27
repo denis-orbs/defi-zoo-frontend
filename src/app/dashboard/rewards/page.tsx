@@ -41,9 +41,12 @@ export default function RewardsPage() {
   )
 
   const totalUsd = useMemo(() => {
-    let total = [...veNFTRewards].reduce((sum, curr) => sum.plus(curr.totalUsd), new BigNumber(0))
-    total = total.plus(veNft?.rebase_amount?.times(protocolToken?.price))
-    return total
+    if (veNft && veNFTRewards && protocolToken) {
+      let total = [...veNFTRewards].reduce((sum, curr) => sum.plus(curr.totalUsd), new BigNumber(0))
+      total = total.plus(veNft?.rebase_amount?.times(protocolToken?.price))
+      return total
+    }
+    return new BigNumber(0)
   }, [veNFTRewards, veNft, protocolToken])
 
   useEffect(() => {
@@ -91,13 +94,14 @@ export default function RewardsPage() {
         <>
           <>
             <VeTheDropdown
-              className='w-full lg:w-[220px]'
+              className='w-full lg:w-[250px]'
               data={
                 filteredVeTHEs.length > 0
                   ? filteredVeTHEs.map(item => ({
                       id: item.id,
                       label: `${currentProject.veNft.symbol} #${item.id}`,
                       value: item.id,
+                      balance: formatAmount(item.voting_amount, false, 3),
                     }))
                   : []
               }
