@@ -28,14 +28,14 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const { onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
   const t = useTranslations()
 
-  const balance = strategy.account.walletBalance
+  const balance = strategy.account.lpBalance
   const firstAmount = useMemo(
-    () => strategy.token0.reserve && strategy.token0.reserve.times(amount || 0).div(strategy.totalSupply),
+    () => strategy.token0.reserve && (strategy.token0.reserve * (amount || 0)) / strategy.totalSupply,
     [strategy, amount],
   )
 
   const secondAmount = useMemo(
-    () => strategy.token1.reserve.times(amount || 0).div(strategy.totalSupply),
+    () => (strategy.token1.reserve * (amount || 0)) / strategy.totalSupply,
     [strategy, amount],
   )
 

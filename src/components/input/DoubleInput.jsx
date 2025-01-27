@@ -67,7 +67,7 @@ function DoubleInput({ pair, balance, amount, onAmountChange, title, autoFocus =
                 logo1={pair.token0.logoURI}
                 logo2={pair.token1.logoURI}
               />
-              <span className='text-nowrap'>{pair.symbol}</span>
+              <span className='text-nowrap'>{pair.symbol.split(' ')[0]}</span>
             </div>
           ) : (
             <Skeleton className='h-6 w-10' />

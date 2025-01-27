@@ -411,44 +411,44 @@ export default function VotePage() {
     <div className='flex flex-col gap-4'>
       <h2>{t('Vote')}</h2>
       <div className='flex flex-col gap-10'>
-        <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-6'>
+        <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-4'>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{account ? `$${formatAmount(expectedRewards)}` : '-'} </TextHeading>
+              <TextHeading className='text-xl'>{account ? `$${formatAmount(expectedRewards)}` : '-'} </TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Expected Rewards')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Expected Rewards')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{formatAmount(totalVotingPower)}</TextHeading>
+              <TextHeading className='text-xl'>{formatAmount(totalVotingPower)}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Voting Power')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Voting Power')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>
+              <TextHeading className='text-xl'>
                 {votingAccountInformation ? formatAmount(votingAccountInformation.nextEpochVotes) : '-'}
               </TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Next Week Voting Power')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Next Week Voting Power')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>${formatAmount(voteEmissions)}</TextHeading>
+              <TextHeading className='text-xl'>${formatAmount(voteEmissions)}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Vote Emissions')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Vote Emissions')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{formatAmount(avgApr)}%</TextHeading>
+              <TextHeading className='text-xl'>{formatAmount(avgApr)}%</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Average Voting APR')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Average Voting APR')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
-            <TextHeading className='text-2xl'>
+            <TextHeading className='text-xl'>
               {days}d {hours}h {mins}m
             </TextHeading>
-            <Paragraph className='text-sm'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
 

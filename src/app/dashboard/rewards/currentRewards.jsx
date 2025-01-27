@@ -53,7 +53,10 @@ export default function CurrentRewards({ rewards, veNft }) {
   const t = useTranslations()
   const { currentProject } = useProject()
   const { mutateAsync: claimBribesAndFees, isPending: isBribesAndFeesPending } = useClaimBribesAndFees()
-
+  const hasRewards = useMemo(
+    () => (rewards.length > 1 ? true : rewards.length === 1 ? !rewards[0].rebase_amount.isZero() : false),
+    [rewards],
+  )
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
 
@@ -164,7 +167,7 @@ export default function CurrentRewards({ rewards, veNft }) {
     [JSON.stringify(rewards), prices.THE, t, claimingId],
   )
 
-  return rewards.length > 0 ? (
+  return hasRewards ? (
     <Table
       sortOptions={sortOptions}
       data={finalVeTHEs.map(pool => ({

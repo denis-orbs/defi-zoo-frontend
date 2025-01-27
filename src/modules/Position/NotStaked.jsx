@@ -48,12 +48,12 @@ export default function NotStaked({ pool }) {
         <div className='flex items-center gap-3'>
           <IconGroup
             className='-space-x-2'
-            classNames={{ image: 'w-8 h-8 outline-2' }}
+            classNames={{ image: 'w-7 h-7 outline-2 xl:w-8 xl:h-8' }}
             logo1={pool.token0.logoURI}
             logo2={pool.token1.logoURI}
           />
           <div className='flex flex-col'>
-            <TextHeading>{pool.symbol}</TextHeading>
+            <TextHeading>{pool.symbol.split(' ')[0]}</TextHeading>
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>
@@ -62,19 +62,19 @@ export default function NotStaked({ pool }) {
       <div className='flex flex-col gap-3'>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>APR</Paragraph>
-          <TextHeading>{formatAmount(pool.gauge.apr)}%</TextHeading>
+          <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
-          <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd))}</TextHeading>
+          <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd), true)}</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>
             {pool.token0.symbol} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(token0Amount)}`}</TextHeading>
-            <TextSubHeading>{`(${formatAmount(token0Percent)}%)`}</TextSubHeading>
+            <TextHeading>{`${formatAmount(token0Amount, true)}`}</TextHeading>
+            <TextSubHeading>{`(${formatAmount(token0Percent, true)}%)`}</TextSubHeading>
           </div>
         </div>
         <div className='flex items-center justify-between'>
@@ -82,8 +82,8 @@ export default function NotStaked({ pool }) {
             {pool.token1.symbol} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(token1Amount)}`}</TextHeading>
-            <TextSubHeading>({formatAmount(100 - token0Percent)}%)</TextSubHeading>
+            <TextHeading>{`${formatAmount(token1Amount, true)}`}</TextHeading>
+            <TextSubHeading>({formatAmount(100 - token0Percent, true)}%)</TextSubHeading>
           </div>
         </div>
         {isLegacy && (
