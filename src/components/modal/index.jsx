@@ -105,7 +105,7 @@ function Modal({
                 onClick={() => onClickHandler && onClickHandler()}
               />
             )}
-            <div className={`font-archia font-semibold text-neutral-50 ${fontSizeTitle || 'text-xl lg:text-3xl'}`}>
+            <div className={` font-semibold text-neutral-50 ${fontSizeTitle || 'text-xl lg:text-3xl'}`}>
               {isIntl ? title : title && typeof title === 'string' && t(title)}
             </div>
           </div>

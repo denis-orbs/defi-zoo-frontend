@@ -107,7 +107,7 @@ function Stats() {
                 <div className='flex flex-col gap-3'>
                   <p className='text-base leading-4 tracking-[-0.64px] text-white/40'>{t(item.description)}</p>
                   {item.value ? (
-                    <p className='font-archia text-xl font-semibold leading-[14px] tracking-[-0.8px] lg:text-4xl lg:leading-[25px] lg:tracking-[1.44px]'>
+                    <p className=' text-xl font-semibold leading-[14px] tracking-[-0.8px] lg:text-4xl lg:leading-[25px] lg:tracking-[1.44px]'>
                       {item.value}
                     </p>
                   ) : (

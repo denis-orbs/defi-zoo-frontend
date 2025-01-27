@@ -58,7 +58,7 @@ export default function ShareProfileStatsDetail({
               <div className='ml-3 flex items-center'>
                 <TextHeading
                   className={cn(
-                    'font-archia text-[26px] leading-[36px]',
+                    ' text-[26px] leading-[36px]',
                     userInfo.nameColor && !String(userInfo.nameColor).startsWith('#') ? userInfo.nameColor : '',
                   )}
                 >
@@ -116,7 +116,7 @@ export default function ShareProfileStatsDetail({
             <div className='ml-3 flex items-center'>
               <TextHeading
                 className={cn(
-                  'pb-5 font-archia text-[26px] leading-[36px]',
+                  'pb-5  text-[26px] leading-[36px]',
                   userInfo.nameColor && !String(userInfo.nameColor).startsWith('#') ? userInfo.nameColor : '',
                 )}
               >
