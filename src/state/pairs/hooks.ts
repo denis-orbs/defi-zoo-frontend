@@ -56,3 +56,11 @@ export function useStablePairs() {
     data: pairs?.filter(pair => pair.isStable) ?? [],
   }
 }
+
+export function useIchiPairs() {
+  const { data: pairs, ...rest } = usePairs()
+  return {
+    ...rest,
+    data: pairs?.flatMap(pair => pair.subpools.filter(subpool => subpool.type.toLowerCase() === 'yieldiq')) ?? [],
+  }
+}
