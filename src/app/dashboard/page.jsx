@@ -18,7 +18,6 @@ import { GAMMA_TYPES } from '@/constant'
 import { useManuals } from '@/context/manualsContext'
 import { useProject } from '@/context/ProjectProvider'
 import { useVaults } from '@/context/vaultsContext'
-import { useGuageAllHarvest } from '@/hooks/useGauge'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
@@ -26,6 +25,7 @@ import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
 import { useProtocolTokens } from '@/state/assets'
 import { usePools } from '@/state/pools'
+import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
 import { useGetAllRewards } from '@/state/rewards'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 import { InfoCircleWhite } from '@/svgs'
@@ -62,8 +62,8 @@ export default function HoldingsPage() {
     [pools, vaults],
   )
 
+  const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
-  const { onGaugeAllHarvest, pending } = useGuageAllHarvest()
   const t = useTranslations()
   const { currentProject } = useProject()
 

@@ -7,9 +7,9 @@ import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { useGuageStake } from '@/hooks/useGauge'
-import { useClaimFees } from '@/hooks/useV1Liquidity'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
+import { useClaimFees } from '@/state/pairs/hooks'
+import { useGaugeStake } from '@/state/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddPositionModal from './AddPositionModal'
@@ -22,8 +22,8 @@ export default function NotStaked({ pool }) {
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
   const [managePopup, setManagePopup] = useState(false)
-  const { onGaugeStake, pending: stakePending } = useGuageStake()
-  const { onClaimFees, pending: feesPending } = useClaimFees()
+  const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
+  const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const t = useTranslations()
 
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
@@ -41,6 +41,8 @@ export default function NotStaked({ pool }) {
   }, [pool])
 
   const isLegacy = useMemo(() => ['Stable', 'Volatile'].includes(pool.title), [pool])
+
+  console.log(pool)
 
   return (
     <Box className='flex flex-col gap-4'>
@@ -112,7 +114,7 @@ export default function NotStaked({ pool }) {
           <>
             <OutlinedButton
               className='w-full'
-              onClick={() => onClaimFees(pool)}
+              onClick={() => onClaimFees({ pair: pool })}
               disabled={feesInUsd.isZero() || feesPending}
             >
               {t('Claim')}
@@ -135,7 +137,7 @@ export default function NotStaked({ pool }) {
       <GaugeManageModal
         title='Stake LP'
         pair={pool}
-        balance={pool.account.walletBalance}
+        balance={pool.account.lpBalance}
         label='Stake'
         popup={popup}
         setPopup={setPopup}

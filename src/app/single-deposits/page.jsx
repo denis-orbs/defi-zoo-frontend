@@ -12,9 +12,9 @@ import SearchInput from '@/components/input/SearchInput'
 import Table from '@/components/table'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useGuageAllHarvest, useGuageHarvest } from '@/hooks/useGauge'
 import { formatAmount } from '@/lib/utils'
 import { useIchiPairs } from '@/state/pairs'
+import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from '../pools/addLiquidityModal'
@@ -73,8 +73,8 @@ export default function SingleDepositsPage() {
   const { push } = useRouter()
   const t = useTranslations()
   const { data: ichiPools } = useIchiPairs()
-  const { onGaugeAllHarvest, pending: pendingAll } = useGuageAllHarvest()
-  const { onGaugeHarvest, pending } = useGuageHarvest()
+  const { mutate: onGaugeHarvest, isPending: pending } = useClaimGaugeRewards()
+  const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
 
   const filteredPools = useMemo(
@@ -199,7 +199,7 @@ export default function SingleDepositsPage() {
             <EmphasisButton
               className='w-full p-2 text-sm lg:text-base'
               disabled={(!pending && pool.account?.earnedUsd?.isZero()) ?? true}
-              onClick={() => onGaugeHarvest(pool)}
+              onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
             >
               {t('Claim')}
             </EmphasisButton>
@@ -284,7 +284,11 @@ export default function SingleDepositsPage() {
             <PrimaryButton
               className='w-full lg:w-auto'
               onClick={() => {
-                if (!pendingAll) onGaugeAllHarvest(farmedPools)
+                if (!pendingAll) {
+                  onGaugeAllHarvest({
+                    gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                  })
+                }
               }}
             >
               {t('Claim All')}
