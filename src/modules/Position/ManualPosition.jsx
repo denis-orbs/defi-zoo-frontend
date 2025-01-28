@@ -158,14 +158,14 @@ export default function ManualPosition({ pool }) {
       <div className='flex flex-col gap-3'>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
-          <TextHeading>${formatAmount(fiatValueOfLiquidity)}</TextHeading>
+          <TextHeading>${formatAmount(fiatValueOfLiquidity, true)}</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>
             {unwrappedSymbol(asset0)} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(amount0)}`}</TextHeading>
+            <TextHeading>{`${formatAmount(amount0, true)}`}</TextHeading>
             {Number(liquidity) > 0 && <TextSubHeading>{`(${formatAmount(firstPercent)}%)`}</TextSubHeading>}
           </div>
         </div>
@@ -174,7 +174,7 @@ export default function ManualPosition({ pool }) {
             {unwrappedSymbol(asset1)} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(amount1)}`}</TextHeading>
+            <TextHeading>{`${formatAmount(amount1, true)}`}</TextHeading>
             {Number(liquidity) > 0 && <TextSubHeading>({formatAmount(100 - firstPercent)}%)</TextSubHeading>}
           </div>
         </div>

@@ -87,7 +87,6 @@ const getFusionChartData = async (chainId, address, skip = 0) => {
 }
 
 const fetchTokenChartData = async (chainId, token) => {
-  console.log('fetch token chart data ======================')
   const { data: fusiondata } = await getFusionChartData(chainId, token.address)
   const { data: v1data } = await getV1ChartData(chainId, token.address)
   const isFusionFirst = ((fusiondata && fusiondata[0]?.date) ?? 0) <= ((v1data && v1data[0]?.date) ?? 0)

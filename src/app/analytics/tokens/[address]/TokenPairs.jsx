@@ -65,7 +65,6 @@ const getFusionPairData = async (chainId, address) => {
 }
 
 const fetchTokenPairsData = async (chainId, token) => {
-  console.log('fetch token pair data ======================')
   const { data: fusiondata } = await getFusionPairData(chainId, token.address)
   const { data: v1data } = await getV1PairData(chainId, token.address)
   return (fusiondata ?? []).concat(v1data ?? [])

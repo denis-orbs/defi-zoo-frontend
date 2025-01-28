@@ -7,6 +7,7 @@ import SearchInput from '@/components/input/SearchInput'
 import Modal from '@/components/modal'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { TRENDING_ASSETS } from '@/config/tokens'
 import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { addToken, formatAmount, goScan } from '@/lib/utils'
@@ -41,7 +42,10 @@ function TokenModal({
     [baseAssets, searchText],
   )
 
-  const trendingAssets = useMemo(() => baseAssets.filter(asset => asset.address === 'ETH'), [baseAssets])
+  const trendingAssets = useMemo(
+    () => baseAssets.filter(asset => TRENDING_ASSETS?.[chainId]?.includes(asset.address.toLocaleLowerCase())),
+    [baseAssets, chainId],
+  )
 
   return (
     <Modal

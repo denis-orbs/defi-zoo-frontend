@@ -91,7 +91,9 @@ function VeTheDropdown({
               }}
               type='button'
             >
-              {isLocale && item.label ? t(item.label) : item.label}
+              <span className='pr-2'>{`${isLocale && item.label ? t(item.label) : item.label}`}</span>
+              <br />
+              {item.balance && <span className='text-xs text-neutral-400'>{`veNFT balance: ${item.balance}`}</span>}
             </button>
           ))}
 

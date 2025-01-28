@@ -152,7 +152,7 @@ export const ocelexTheme: ThemeColors = {
   },
   secondary: {
     200: '#ED00C9', // Pink
-    400: '#BD00ED', // Purple
+    400: '#D7E33D', // Purple
     600: '#757384', // Placeholder
     800: '#4E0042', // Box shadow color
   },
