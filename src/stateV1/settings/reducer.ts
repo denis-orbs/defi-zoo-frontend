@@ -1,34 +1,29 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
-import { bsc } from 'viem/chains'
 
-import { LOCALES, SupportedChainIds } from '@/constant'
+import { LOCALES } from '@/constant'
 
-import { closeWallet, openWallet, switchNetwork, updateDeadline, updateLocale, updateSlippage } from './actions'
+import { closeWallet, openWallet, toggleChart, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 interface SettingsState {
-  chainId: SupportedChainIds
   isWalletOpen: boolean
   slippage: number
   deadline: number
   locale: (typeof LOCALES)[keyof typeof LOCALES]
+  showChart: boolean
 }
 
 export const initialState: SettingsState = {
   // NEXT_PUBLIC_DEFAULT_CHAIN_ID
-  chainId: bsc.id,
   isWalletOpen: false,
   slippage: 0.5,
   deadline: 20,
   locale: LOCALES.en,
+  showChart: true,
 }
 
 export default createReducer(initialState, builder =>
   builder
-    .addCase(switchNetwork, (state, { payload }) => ({
-      ...state,
-      chainId: payload,
-    }))
     .addCase(openWallet, state => ({
       ...state,
       isWalletOpen: true,
@@ -48,5 +43,9 @@ export default createReducer(initialState, builder =>
     .addCase(updateLocale, (state, { payload }) => ({
       ...state,
       locale: payload,
+    }))
+    .addCase(toggleChart, state => ({
+      ...state,
+      showChart: !state.showChart,
     })),
 )

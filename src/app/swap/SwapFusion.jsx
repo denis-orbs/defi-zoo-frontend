@@ -3,7 +3,7 @@
 import BigNumber from 'bignumber.js'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
@@ -26,7 +26,7 @@ import TxnSettings from '@/modules/SettingsModal'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
 import { QuoteSource } from '@/state/quotes/types'
 import { Field } from '@/stateV1/fusion/actions'
-import { useSettings } from '@/stateV1/settings/hooks'
+import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
 
 import WarningModal from './WarningModal'
@@ -50,6 +50,7 @@ export default function SwapFusion({
   const currencyOut = useCurrency(toAsset ? toAsset.address : undefined)
   const chainId = useChainId()
   const t = useTranslations()
+  const { showChart } = useChartSettings()
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])
 
@@ -57,7 +58,7 @@ export default function SwapFusion({
 
   const {
     data: bestQuote,
-    isLoading,
+    isLoading: loadingQuote,
     refetch,
   } = useBestQuote({
     assetIn: fromAsset,
@@ -69,7 +70,7 @@ export default function SwapFusion({
 
   console.log('bestQuote', bestQuote)
 
-  const { mutateAsync: swap } = useSwap()
+  const { mutateAsync: swap, isPending: isSwapPending } = useSwap()
 
   const parsedAmounts = useMemo(
     () =>
@@ -133,6 +134,13 @@ export default function SwapFusion({
       }
     }
 
+    if (loadingQuote) {
+      return {
+        isError: false,
+        label: 'Fetching Quote...',
+      }
+    }
+
     if (!bestQuote) {
       return {
         isError: true,
@@ -140,39 +148,52 @@ export default function SwapFusion({
       }
     }
 
+    if (isSwapPending) {
+      return {
+        isError: false,
+        label: 'Swapping...',
+      }
+    }
+
     return {
       isError: false,
       label: 'Swap',
     }
-  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isWrap, isUnwrap])
+  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isSwapPending, loadingQuote, isWrap, isUnwrap])
 
-  const onInputFieldChange = val => {
+  const onInputFieldChange = useCallback(val => {
     setTypedValue(val)
-  }
+  }, [])
+
+  const handlePercentageClick = useCallback(
+    percentage => {
+      const balance = fromAsset?.formattedBalance || '0'
+      const amount = new BigNumber(balance).times(percentage)
+      onInputFieldChange(amount.toString())
+    },
+    [fromAsset?.formattedBalance, onInputFieldChange],
+  )
 
   const inputPercents = useMemo(
     () => [
       {
         label: '10%',
-        onClickHandler: () =>
-          onInputFieldChange(fromAsset?.balance?.times(0.1).dp(fromAsset.decimals).toString(10) || ''),
+        onClickHandler: () => handlePercentageClick(0.1),
       },
       {
         label: '25%',
-        onClickHandler: () =>
-          onInputFieldChange(fromAsset?.balance?.times(0.25).dp(fromAsset.decimals).toString(10) || ''),
+        onClickHandler: () => handlePercentageClick(0.25),
       },
       {
         label: '50%',
-        onClickHandler: () =>
-          onInputFieldChange(fromAsset?.balance?.times(0.5).dp(fromAsset.decimals).toString(10) || ''),
+        onClickHandler: () => handlePercentageClick(0.5),
       },
       {
         label: 'Max',
-        onClickHandler: () => onInputFieldChange(fromAsset?.balance?.toString(10) || ''),
+        onClickHandler: () => handlePercentageClick(1),
       },
     ],
-    [fromAsset],
+    [handlePercentageClick],
   )
 
   const onSwapClick = () => {
@@ -198,8 +219,6 @@ export default function SwapFusion({
     }
   }
 
-  console.log('bestQuote', isLoading)
-
   return (
     <>
       <Box className='w-full max-w-[480px]'>
@@ -219,10 +238,19 @@ export default function SwapFusion({
               otherAsset={toAsset}
               setOtherAsset={asset => setToAddress(asset.address)}
               amount={formattedAmounts[Field.CURRENCY_A]}
+              useFormattedAmount
               setAmount={val => {
                 onInputFieldChange(val)
               }}
               autoFocus
+            />
+            <EmphasisIconButton
+              className='absolute left-0 right-0 top-[84px] z-10 m-auto'
+              Icon={SwitchVerticalIcon}
+              onClick={() => {
+                setFromAddress(toAsset.address)
+                setToAddress(fromAsset.address)
+              }}
             />
             <TokenInput
               asset={toAsset}
@@ -230,17 +258,10 @@ export default function SwapFusion({
               otherAsset={fromAsset}
               setOtherAsset={asset => setFromAddress(asset.address)}
               amount={formattedAmounts[Field.CURRENCY_B]}
+              useFormattedAmount
               disabled
             />
-            {isLoading && <Skeleton className='mt-4 h-[76px] w-full' />}
-            <EmphasisIconButton
-              className='absolute bottom-0 left-0 right-0 top-0 z-10 m-auto'
-              Icon={SwitchVerticalIcon}
-              onClick={() => {
-                setFromAddress(toAsset.address)
-                setToAddress(fromAsset.address)
-              }}
-            />
+            {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
           </div>
         </div>
         {bestQuote && !showWrap && (
@@ -275,7 +296,12 @@ export default function SwapFusion({
           </div>
         )}
         {account ? (
-          <EmphasisButton className='mt-3 w-full' disabled={btnMsg.isError || wrapPending} onClick={onSwapClick}>
+          <EmphasisButton
+            className='mt-3 w-full'
+            isLoading={isSwapPending || loadingQuote}
+            disabled={btnMsg.isError || wrapPending || isSwapPending || loadingQuote}
+            onClick={onSwapClick}
+          >
             {btnMsg.label}
           </EmphasisButton>
         ) : (
@@ -283,7 +309,7 @@ export default function SwapFusion({
         )}
       </Box>
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
-        <ChartDexscreener asset0={toAsset} asset1={fromAsset} />
+        {showChart && <ChartDexscreener assetIn={toAsset} assetOut={fromAsset} />}
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between' onClick={() => refetch()}>
             <TextHeading className='text-xl'>Order Routing</TextHeading>
@@ -291,7 +317,7 @@ export default function SwapFusion({
               Refresh Quote
             </TextButton>
           </div>
-          {isLoading ? (
+          {loadingQuote ? (
             <Skeleton className='h-[200px] w-full' />
           ) : (
             <div>

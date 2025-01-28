@@ -22,10 +22,13 @@ export function useAssets() {
 }
 
 export function useUserNativeBalance() {
-  const { chainId, address } = useAccount()
+  const chainId = useChainId()
+  const { address } = useAccount()
+  const { data: assets } = useAssets()
   return useQuery<Asset, Error>({
-    queryKey: ['userBalances', chainId, address],
-    queryFn: () => fetchUserNativeBalance({ chainId, account: address }),
+    queryKey: ['userBalances', chainId, address, assets?.length],
+    queryFn: () => fetchUserNativeBalance({ chainId, assets, account: address }),
+    enabled: !!assets,
   })
 }
 
@@ -35,9 +38,9 @@ export function useUserBalances() {
   const { data: nativeBalance } = useUserNativeBalance()
   const { data: assets } = useAssets()
   return useQuery<Asset[], Error>({
-    queryKey: ['userBalances', chainId, address, assets?.length],
+    queryKey: ['userBalances', chainId, address, nativeBalance, assets?.length],
     queryFn: async () => {
-      if (!address) return assets ?? []
+      if (!address) return [nativeBalance, ...assets]
       const tokenBalances = await fetchUserAssets({ assets, account: address })
       return nativeBalance ? [nativeBalance, ...tokenBalances] : tokenBalances
     },

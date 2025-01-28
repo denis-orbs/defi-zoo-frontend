@@ -1,5 +1,5 @@
-import { Address } from 'viem'
-import { getAccount, waitForTransactionReceipt, writeContract } from 'wagmi/actions'
+import { Address, Hash } from 'viem'
+import { getAccount, sendTransaction, waitForTransactionReceipt, writeContract } from 'wagmi/actions'
 
 import { FINAL_STALE_TIME, PENDING_STALE_TIME, TRANSACTIONS_KEY } from '@/state/transactions/constants'
 import {
@@ -49,56 +49,311 @@ setInterval(() => {
 }, 1000) // Check every second
 
 /**
- * Handles contract write transactions with automatic chunking for gas-heavy operations.
+ * Initializes the transaction state and provides error handling utilities.
+ * This is an internal helper function used by both send and write transaction flows.
  *
- * This system automatically handles complex transactions that might exceed gas limits
- * by splitting them into smaller, manageable chunks. It's particularly useful for:
+ * @param {Object} params - The initialization parameters
+ * @param {string} params.id - Unique identifier for the transaction
+ * @param {string} params.method - The method name being called
+ * @param {any[]} [params.args] - Arguments passed to the method
+ * @param {Address} [params.contractAddress] - The contract address being interacted with
+ * @param {string} [params.title] - Human-readable title for the transaction
+ * @param {string} [params.description] - Detailed description of the transaction
  *
- * 1. Claiming Historical Rewards
- *    - When claiming rewards from multiple epochs
- *    - When processing extensive historical data
+ * @returns {Object} Utility functions for error handling and cleanup
+ * @returns {Function} .handleError - Handles signature rejection and other errors
+ * @returns {Function} .cleanup - Removes the temporary transaction state
  *
- * 2. Batch Operations
- *    - Multiple token approvals
- *    - Multiple reward claims
- *    - Batch transfers or swaps
+ * @internal
+ */
+const initializeTransaction = ({
+  id,
+  method,
+  args,
+  contractAddress,
+  title,
+  description,
+}: {
+  id: string
+  method: string
+  args?: any[]
+  contractAddress?: Address
+  title?: string
+  description?: string
+}) => {
+  updateTransactionState(id, {
+    status: 'request_signature',
+    method,
+    args,
+    contractAddress,
+    title,
+    description,
+  })
+
+  return {
+    handleError: (error: Error) => {
+      updateTransactionState(id, {
+        status: 'signature_rejected',
+        error: error.message,
+      })
+      throw error
+    },
+    cleanup: () => removeTransaction(id),
+  }
+}
+
+/**
+ * Monitors a transaction's progress from submission to confirmation.
+ * Handles transaction replacement (speedup/cancel) and updates transaction state accordingly.
  *
- * How it works:
- * 1. Estimates gas for the full transaction
- * 2. If gas > 12M, and first argument is an array:
- *    - Finds optimal chunk size through binary search
- *    - Splits operation into multiple transactions
- *    - Maintains relationships between related arrays
- *    - Shows progress in UI (e.g., "Claim Rewards (2/5)")
+ * @param {Object} params - The transaction parameters
+ * @param {Hash} params.hash - The transaction hash to monitor
+ * @param {string} params.method - The method name being called
+ * @param {any[]} [params.args] - Arguments passed to the method
+ * @param {Address} [params.contractAddress] - The contract address being interacted with
+ * @param {string} [params.title] - Human-readable title for the transaction
+ * @param {string} [params.description] - Detailed description of the transaction
+ *
+ * @returns {Promise<TransactionReceipt>} The final transaction receipt
+ *
+ * @internal
+ */
+const watchTransaction = async ({
+  hash,
+  method,
+  args,
+  contractAddress,
+  title,
+  description,
+}: {
+  hash: Hash
+  method: string
+  args?: any[]
+  contractAddress?: Address
+  title?: string
+  description?: string
+}) => {
+  console.log('🔄 Watching transaction:', {
+    hash,
+    method,
+    title,
+  })
+
+  // Update state with hash
+  updateTransactionState(hash, {
+    hash,
+    status: 'submitted',
+    method,
+    args,
+    contractAddress,
+    title,
+    description,
+  })
+
+  // Wait for confirmation
+  const receipt = await waitForTransactionReceipt(wagmiConfig, {
+    hash,
+    onReplaced: replacement => {
+      console.log('🔁 Transaction replaced:', {
+        oldHash: hash,
+        newHash: replacement.transaction.hash,
+        reason: replacement.reason,
+      })
+
+      updateTransactionState(replacement.transaction.hash, {
+        hash: replacement.transaction.hash,
+        status: 'pending',
+        method,
+        args,
+        contractAddress,
+        title,
+        description,
+      })
+    },
+  })
+
+  const status = receipt.status === 'success' ? 'confirmed' : 'failed'
+  console.log(`✅ Transaction ${status}:`, {
+    hash,
+    blockNumber: receipt.blockNumber,
+    gasUsed: receipt.gasUsed.toString(),
+  })
+
+  // Update final status
+  updateTransactionState(hash, {
+    status,
+    blockNumber: receipt.blockNumber,
+  })
+
+  return receipt
+}
+
+/**
+ * Sends and monitors a raw transaction with full state management.
+ * Includes automatic gas estimation with safety buffer.
+ *
+ * Features:
+ * - Full transaction lifecycle management
+ * - Automatic gas estimation with safety buffer
+ * - User-friendly status updates
+ * - Error handling with descriptive messages
+ * - Support for transaction replacement/speedup
+ *
+ * @param {Object} params - The transaction parameters
+ * @param {Address} params.to - The recipient address
+ * @param {string} params.data - The transaction calldata
+ * @param {bigint} [params.value] - The amount of native currency to send
+ * @param {Address} params.account - The sending account address
+ * @param {string} [params.title] - Human-readable title for the transaction
+ * @param {string} [params.description] - Detailed description of the transaction
+ *
+ * @returns {Promise<TransactionReceipt>} The final transaction receipt
+ *
+ * @throws {Error} If the transaction fails or is rejected
+ */
+export const sendAndWatchTransaction = async ({
+  to,
+  data,
+  value,
+  account,
+  title,
+  description,
+}: {
+  to: Address
+  data: string
+  value?: bigint
+  account: Address
+  title?: string
+  description?: string
+}) => {
+  console.log('📤 Preparing transaction:', {
+    to,
+    title,
+    value: value ? value.toString() : '0',
+  })
+
+  const { chainId } = getAccount(wagmiConfig)
+  if (!chainId) {
+    throw new Error('Missing chainId')
+  }
+
+  const transactionId = `${to}-send-${Date.now()}`
+  const { handleError, cleanup } = initializeTransaction({
+    id: transactionId,
+    method: 'sendTransaction',
+    contractAddress: to,
+    title,
+    description,
+  })
+
+  try {
+    // Estimate gas with buffer using existing utility
+    const gasLimit = await estimateGasWithBuffer({
+      address: to,
+      account,
+      chainId,
+      data,
+    })
+
+    console.log('⛽ Gas estimation:', {
+      gasLimit: gasLimit?.toString(),
+      to,
+      title,
+    })
+
+    const hash = await sendTransaction(wagmiConfig, {
+      account,
+      to,
+      data,
+      value,
+      ...(gasLimit && { gas: gasLimit }),
+    }).catch(handleError)
+
+    console.log('📝 Transaction submitted:', {
+      hash,
+      title,
+    })
+
+    cleanup()
+    return await watchTransaction({
+      hash,
+      method: 'sendTransaction',
+      contractAddress: to,
+      title,
+      description,
+    })
+  } catch (error: any) {
+    console.error('❌ Transaction failed:', {
+      to,
+      title,
+      error: error.message,
+    })
+
+    updateTransactionState(transactionId, {
+      status: 'error',
+      error: error.message,
+    })
+    throw error
+  }
+}
+
+/**
+ * Executes and monitors a contract interaction with automatic gas optimization and chunking.
+ *
+ * Key Features:
+ * 1. Automatic Gas Optimization
+ *    - Estimates gas with safety buffer
+ *    - Prevents common gas-related failures
+ *
+ * 2. Transaction Chunking
+ *    - Automatically splits large operations into manageable chunks
+ *    - Maintains data relationships between chunked arrays
+ *    - Shows progress (e.g., "Transaction 2/5")
+ *
+ * 3. State Management
+ *    - Full transaction lifecycle tracking
+ *    - Handles speedup/cancellation
+ *    - Provides user-friendly status updates
+ *
+ * Common Use Cases:
+ * - Large batch operations (claims, approvals)
+ * - Complex DeFi interactions
+ * - Any contract calls that might hit gas limits
+ *
+ * @param {Object} params - The contract interaction parameters
+ * @param {Address} params.address - The contract address
+ * @param {any} params.abi - The contract ABI
+ * @param {string} params.functionName - The function to call
+ * @param {any[]} params.args - The function arguments
+ * @param {string} [params.title] - Human-readable title for the transaction
+ * @param {string} [params.description] - Detailed description of the transaction
+ *
+ * @returns {Promise<TransactionReceipt>} The final transaction receipt
+ *
+ * @throws {Error} If the transaction fails or is rejected
  *
  * @example
  * ```ts
- * // Single call that might get split into multiple transactions
- * await writeAndWatchContract({
- *   address: rewardContract,
- *   abi: rewardABI,
+ * // Basic usage
+ * const receipt = await writeAndWatchContract({
+ *   address: tokenContract,
+ *   abi: erc20ABI,
+ *   functionName: 'approve',
+ *   args: [spender, amount],
+ *   title: 'Approve Token',
+ *   description: 'Approving USDC for trading'
+ * })
+ *
+ * // With automatic chunking
+ * const receipt = await writeAndWatchContract({
+ *   address: rewardsContract,
+ *   abi: rewardsABI,
  *   functionName: 'claimMultipleRewards',
- *   args: [
- *     bribeAddresses,    // Will be chunked if needed
- *     tokenAddresses,    // Will be chunked in sync with bribeAddresses
- *     accountId          // Stays the same for all chunks
- *   ],
+ *   args: [epochIds, rewardTypes],  // Large arrays will be automatically chunked
  *   title: 'Claim Rewards',
- *   description: 'Claiming accumulated rewards'
+ *   description: 'Claiming rewards from multiple epochs'
  * })
  * ```
- *
- * Important Notes:
- * 1. Only works when first argument is an array
- * 2. Maintains relationships between related arrays in args
- * 3. Each chunk requires separate user confirmation
- * 4. Progress is shown in transaction titles/descriptions
- * 5. Gas estimation failures trigger automatic chunking
- *
- * Common Error Prevention:
- * - "Bribes/Tokens length !=" - Ensures related arrays stay in sync
- * - "Gas estimation failed" - Automatically triggers chunking
- * - "Transaction exceeds block gas limit" - Prevented by chunking
  */
 export const writeAndWatchContract = async ({
   address,
@@ -115,6 +370,12 @@ export const writeAndWatchContract = async ({
   title?: string
   description?: string
 }) => {
+  console.log('📤 Preparing contract call:', {
+    address,
+    functionName,
+    title,
+  })
+
   const { chainId, address: account } = getAccount(wagmiConfig)
 
   if (!chainId || !account) {
@@ -122,7 +383,7 @@ export const writeAndWatchContract = async ({
   }
 
   // Check if we need to split based on gas estimation
-  const { needsSplit } = await checkContractCallLimits({
+  const { needsSplit, reason, estimatedGas } = await checkContractCallLimits({
     address,
     abi,
     functionName,
@@ -131,11 +392,25 @@ export const writeAndWatchContract = async ({
     account,
   })
 
+  console.log('🔍 Transaction analysis:', {
+    needsSplit,
+    reason,
+    estimatedGas: estimatedGas?.toString(),
+    functionName,
+    title,
+  })
+
   // If the first argument is an array and we need to split, automatically chunk it
   if (needsSplit && Array.isArray(args[0])) {
     const bribes = args[0]
     const tokens = args[1] // Assuming tokens array is the second argument
     const otherArgs = args.slice(2)
+
+    console.log('📦 Preparing to chunk transaction:', {
+      totalItems: bribes.length,
+      functionName,
+      title,
+    })
 
     // Create chunks that maintain the relationship between bribes and tokens
     const makeArgs = (chunk: any[]) => {
@@ -144,7 +419,7 @@ export const writeAndWatchContract = async ({
     }
 
     const chunkSize = await findOptimalChunkSize({
-      items: bribes, // Use bribes array length as reference
+      items: bribes,
       address,
       abi,
       functionName,
@@ -154,13 +429,27 @@ export const writeAndWatchContract = async ({
     })
 
     const totalChunks = Math.ceil(bribes.length / chunkSize)
+    console.log('🔢 Chunking details:', {
+      chunkSize,
+      totalChunks,
+      functionName,
+      title,
+    })
 
     // Process in chunks
     for (let i = 0; i < bribes.length; i += chunkSize) {
       const chunk = bribes.slice(i, i + chunkSize)
       const chunkNumber = Math.floor(i / chunkSize) + 1
-      const chunkArgs = makeArgs(chunk)
 
+      console.log(`\n🔄 Starting chunk ${chunkNumber}/${totalChunks}:`, {
+        itemsInChunk: chunk.length,
+        startIndex: i,
+        endIndex: i + chunk.length,
+        functionName,
+        title,
+      })
+
+      const chunkArgs = makeArgs(chunk)
       await writeAndWatchContract({
         address,
         abi,
@@ -169,24 +458,31 @@ export const writeAndWatchContract = async ({
         title: totalChunks > 1 ? `${title} (${chunkNumber}/${totalChunks})` : title,
         description: totalChunks > 1 ? `${description} (Batch ${chunkNumber} of ${totalChunks})` : description,
       })
+
+      console.log(`✅ Completed chunk ${chunkNumber}/${totalChunks}`)
     }
+
+    console.log('\n🎉 All chunks processed successfully:', {
+      totalChunks,
+      totalItems: bribes.length,
+      functionName,
+      title,
+    })
 
     return
   }
 
   const transactionId = `${address}-${functionName}-${Date.now()}`
+  const { handleError, cleanup } = initializeTransaction({
+    id: transactionId,
+    method: functionName,
+    args,
+    contractAddress: address,
+    title,
+    description,
+  })
 
   try {
-    // Initialize transaction state
-    updateTransactionState(transactionId, {
-      status: 'request_signature',
-      method: functionName,
-      args,
-      contractAddress: address,
-      title,
-      description,
-    })
-
     // Estimate gas
     const gasLimit = await estimateGasWithBuffer({
       address,
@@ -197,7 +493,12 @@ export const writeAndWatchContract = async ({
       chainId,
     })
 
-    // Submit transaction
+    console.log('⛽ Gas estimation:', {
+      gasLimit: gasLimit?.toString(),
+      functionName,
+      title,
+    })
+
     const hash = await writeContract(
       wagmiConfig,
       // @ts-ignore
@@ -210,50 +511,31 @@ export const writeAndWatchContract = async ({
         account,
         ...(gasLimit && { gas: gasLimit }),
       },
-    ).catch(error => {
-      updateTransactionState(transactionId, {
-        status: 'signature_rejected',
-        error: error.message,
-      })
-      throw error
+    ).catch(handleError)
+
+    console.log('📝 Contract call submitted:', {
+      hash,
+      functionName,
+      title,
     })
 
-    // Update state with hash
-    updateTransactionState(hash, {
+    cleanup()
+    return await watchTransaction({
       hash,
-      status: 'submitted',
       method: functionName,
       args,
       contractAddress: address,
       title,
       description,
     })
-    removeTransaction(transactionId)
-
-    // Wait for confirmation
-    const receipt = await waitForTransactionReceipt(wagmiConfig, {
-      hash,
-      onReplaced: replacement => {
-        updateTransactionState(replacement.transaction.hash, {
-          hash: replacement.transaction.hash,
-          status: 'pending',
-          method: functionName,
-          args,
-          contractAddress: address,
-          title,
-          description,
-        })
-      },
-    })
-
-    // Update final status
-    updateTransactionState(hash, {
-      status: receipt.status === 'success' ? 'confirmed' : 'failed',
-      blockNumber: receipt.blockNumber,
-    })
-
-    return receipt
   } catch (error: any) {
+    console.error('❌ Contract call failed:', {
+      address,
+      functionName,
+      title,
+      error: error.message,
+    })
+
     updateTransactionState(transactionId, {
       status: 'error',
       error: error.message,
@@ -262,7 +544,18 @@ export const writeAndWatchContract = async ({
   }
 }
 
-// Helper function to get transaction status text
+/**
+ * Converts a transaction status to a human-readable message.
+ *
+ * @param {TransactionStatus} status - The transaction status
+ * @returns {string} A user-friendly status message
+ *
+ * @example
+ * ```ts
+ * const message = getTransactionStatusText('pending')
+ * console.log(message) // "Transaction pending..."
+ * ```
+ */
 export const getTransactionStatusText = (status: TransactionStatus): string => {
   switch (status) {
     case 'request_signature':
