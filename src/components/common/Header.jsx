@@ -334,7 +334,7 @@ function Header() {
           },
           {
             heading: t('Docs'),
-            subheading: t('Learn more about THENA'),
+            subheading: `${t('Learn more about ')} ${currentProject.title}`,
             onClickHandler: () => {
               goToDoc()
             },
@@ -342,7 +342,7 @@ function Header() {
         ],
       },
     ],
-    [t, pathname, push],
+    [t, pathname, currentProject.title, push],
   )
 
   const submenus = useMemo(() => {

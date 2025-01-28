@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
 import { bsc, linea, opBNB, zircuit } from 'viem/chains'
 
@@ -451,3 +452,5 @@ export const trade2EarnStartTime = 1712534400
 
 export const ThenaAuthToken = 'thena-token'
 export const NotShowDiscoverArenaModal = 'not-show-discover-arena-modal'
+
+export const BIG_ZERO = BigNumber(0)
