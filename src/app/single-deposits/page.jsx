@@ -10,8 +10,10 @@ import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import Table from '@/components/table'
+import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useIchiPairs } from '@/state/pairs'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
@@ -66,7 +68,9 @@ const sortOptions = [
 ]
 
 export default function SingleDepositsPage() {
+  const { currentProject } = useProject()
   const [searchText, setSearchText] = useState('')
+  const [stakedOnly, setStakedOnly] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [sort, setSort] = useState(sortOptions[2])
   const [currentPage, setCurrentPage] = useState(1)
@@ -77,12 +81,15 @@ export default function SingleDepositsPage() {
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
 
-  const filteredPools = useMemo(
-    () =>
-      !searchText
-        ? ichiPools
-        : ichiPools &&
-          ichiPools.filter(item => {
+  const filteredPools = useMemo(() => {
+    let result = ichiPools
+    if (stakedOnly && result) {
+      result = result.filter(pool => !pool.account.gaugeBalance.isZero())
+    }
+    return !searchText
+      ? result
+      : result &&
+          result.filter(item => {
             const withSpace = item.symbol.replace('/', ' ')
             const withComma = item.symbol.replace('/', ',')
             return (
@@ -90,13 +97,12 @@ export default function SingleDepositsPage() {
               withSpace.toLowerCase().includes(searchText.toLowerCase()) ||
               withComma.toLowerCase().includes(searchText.toLowerCase())
             )
-          }),
-    [searchText, ichiPools],
-  )
+          })
+  }, [ichiPools, stakedOnly, searchText])
 
   const sortedData = useMemo(
     () =>
-      filteredPools.sort((a, b) => {
+      [...filteredPools].sort((a, b) => {
         let res
         switch (sort.value) {
           case 'pair':
@@ -125,7 +131,6 @@ export default function SingleDepositsPage() {
 
   const formattedVaults = useMemo(
     () =>
-      sortedData.length > 0 &&
       sortedData.map(pool => ({
         pair: (
           <div className='flex flex-col justify-start space-y-3'>
@@ -192,8 +197,43 @@ export default function SingleDepositsPage() {
             </CustomTooltip>
           </div>
         ),
-        mystake: <p className='w-full min-w-0 truncate'>${formatAmount(pool.account?.stakedUsd ?? 0)}</p>,
-        earnings: <p className='w-full min-w-0 truncate'>${formatAmount(pool.account?.earnedUsd ?? 0)}</p>,
+        mystake: (
+          <div className='flex w-full items-center gap-1'>
+            <p className='min-w-0 truncate'>${formatAmount(pool.account?.stakedUsd ?? 0)}</p>
+            {!pool.account?.stakedUsd.isZero() && (
+              <>
+                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`staked-${pool.address}`} />
+                <CustomTooltip id={`staked-${pool.address}`}>
+                  <div className='flex flex-col gap-1'>
+                    <p>
+                      {formatAmount(pool.account?.staked0 ?? 0, true)} {pool.token0.symbol}
+                    </p>
+                    <p>
+                      {formatAmount(pool.account?.staked1 ?? 0, true)} {pool.token1.symbol}
+                    </p>
+                  </div>
+                </CustomTooltip>
+              </>
+            )}
+          </div>
+        ),
+        earnings: (
+          <div className='flex w-full items-center gap-1'>
+            <p className='min-w-0 truncate'>${formatAmount(pool.account?.earnedUsd ?? 0)}</p>
+            {!pool.account?.earnedUsd.isZero() && (
+              <>
+                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`earnings-${pool.address}`} />
+                <CustomTooltip id={`earnings-${pool.address}`}>
+                  <div className='flex flex-col gap-1'>
+                    <p>
+                      {formatAmount(pool.account?.gaugeEarned ?? 0, true)} {currentProject.oToken.symbol}
+                    </p>
+                  </div>
+                </CustomTooltip>
+              </>
+            )}
+          </div>
+        ),
         action: (
           <>
             <EmphasisButton
@@ -227,7 +267,7 @@ export default function SingleDepositsPage() {
     let earnings = BIG_ZERO
     let tvl = BIG_ZERO
 
-    filteredPools?.forEach(pool => {
+    ichiPools?.forEach(pool => {
       myStake = myStake.plus(pool.account?.stakedUsd ?? BIG_ZERO)
       total = total.plus(pool.account?.totalUsd ?? BIG_ZERO)
       earnings = earnings.plus(pool.account?.earnedUsd ?? BIG_ZERO)
@@ -236,7 +276,7 @@ export default function SingleDepositsPage() {
 
     myUnstaked = total.minus(myStake)
     return { myStake, myUnstaked, earnings, tvl }
-  }, [filteredPools])
+  }, [ichiPools])
 
   return (
     <div>
@@ -279,6 +319,13 @@ export default function SingleDepositsPage() {
                 setSelected={ele => setSort(ele)}
               />
             </div>
+            <Toggle
+              className='flex justify-end whitespace-nowrap'
+              checked={stakedOnly}
+              onChange={() => setStakedOnly(!stakedOnly)}
+              toggleId='active'
+              label='Staked Only'
+            />
           </div>
           <div className='align-center flex w-full justify-end gap-2'>
             <PrimaryButton
