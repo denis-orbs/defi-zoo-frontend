@@ -82,10 +82,7 @@ export default function DelegationPage() {
   const { voteEmissions } = useVoteEmissions()
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
   const t = useTranslations()
-  const isDelegatedToManager = useMemo(
-    () => managers.find(man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase()),
-    [veNft, managers],
-  )
+  const isDelegatedToManager = managers.find(man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase())
 
   const filteredVeTHEs = useMemo(
     () =>

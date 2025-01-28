@@ -12,9 +12,7 @@ export function useManagers() {
   const { data: managers, isLoading: isManagersLoading } = useQuery<Manager[], Error>({
     queryKey: ['managers', chainId, gauges],
     queryFn: () => fetchManagers({ chainId, gauges }),
-    staleTime: 10_000, // 10 second
     enabled: true,
-    refetchInterval: 10_000,
   })
 
   return {

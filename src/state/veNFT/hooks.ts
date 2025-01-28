@@ -433,6 +433,7 @@ export function useDelegate() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['managers'] })
     },
   })
 }
