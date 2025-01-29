@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:fast": "next dev --precompile",
+    "dev:fast": "NEXT_PRECOMPILE=true next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -14,7 +14,8 @@
     "format:check": "prettier -c .",
     "lint:all": "yarn lint:fix && yarn format",
     "postbuild": "next-sitemap --config next-sitemap.config.js",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@ethereumjs/common": "^4.3.0",
@@ -97,7 +98,9 @@
     "husky": "^7.0.4",
     "lint-staged": "^12.5.0",
     "next-sitemap": "^2.5.28",
+    "patch-package": "^8.0.0",
     "postcss": "^8.4.32",
+    "postinstall-postinstall": "^2.1.0",
     "prettier": "^3.1.1",
     "prettier-airbnb-config": "^1.0.0",
     "prettier-plugin-tailwindcss": "^0.5.9",
