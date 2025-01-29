@@ -1,5 +1,5 @@
-import { getPublicClient, sendTransaction, waitForTransactionReceipt } from '@wagmi/core'
-import { encodeFunctionData, parseUnits } from 'viem'
+import { getPublicClient } from '@wagmi/core'
+import { Address, encodeFunctionData, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { TAX_ASSETS } from '@/config/tokens'
@@ -8,6 +8,7 @@ import { isZero } from '@/lib/fusion'
 import { SwapRouter } from '@/lib/fusion/entities/swapRouter'
 import swapErrorToUserReadableMessage from '@/lib/fusion/swapErrorToUserReadableMessage'
 import { JSBI, Percent, TradeType } from '@/lib/sdk'
+import { sendAndWatchTransaction } from '@/state/transactions'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 const KYBER_API = 'https://aggregator-api.kyberswap.com/linea/api/v1'
@@ -101,14 +102,15 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
   }
 
   // Execute the swap using the raw calldata
-  const hash = await sendTransaction(wagmiConfig, {
+  const receipt = await sendAndWatchTransaction({
     account,
     to: routerAddress,
     data: bestCallOption.calldata,
     value: bestCallOption.value && !isZero(bestCallOption.value) ? bestCallOption.value : undefined,
+    title: 'Fusion Swap',
+    description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
   })
 
-  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
   return receipt
 }
 
@@ -123,7 +125,6 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
 export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
   const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
   const routerAddress = CONTRACTS.solidlyRouter[chainId]
-  const publicClient = getPublicClient(wagmiConfig)
 
   // Determine the function name based on token types and tax status
   const getFunctionName = () => {
@@ -166,27 +167,21 @@ export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
   console.log('params', params)
   const value = trade.inputAmount.currency.isNative ? amountIn : '0'
 
-  // Estimate gas and execute swap
-  const tx = {
-    account,
-    to: routerAddress,
-    data: encodeFunctionData({
-      abi: routerAbi,
-      functionName,
-      args: params as any,
-    }),
-    value: value !== '0' ? value : undefined,
-  }
-
+  // Remove unused tx variable and directly execute swap
   try {
-    const gasEstimate = await publicClient.estimateGas(tx)
-
-    const hash = await sendTransaction(wagmiConfig, {
-      ...tx,
-      gas: gasEstimate,
+    const receipt = await sendAndWatchTransaction({
+      account,
+      to: routerAddress,
+      data: encodeFunctionData({
+        abi: routerAbi,
+        functionName,
+        args: params as any,
+      }),
+      value: value !== '0' ? value : undefined,
+      title: 'V1 Swap',
+      description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
     })
 
-    const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
     return receipt
   } catch (error) {
     console.error('V1 swap failed:', error)
@@ -207,18 +202,18 @@ export const executeOpenOceanSwap = async ({
   chainId,
 }: {
   trade: any
-  account: string
+  account: Address
   chainId: number
 }) => {
-  // Execute the swap using the trade data
-  const hash = await sendTransaction(wagmiConfig, {
+  const receipt = await sendAndWatchTransaction({
     account,
     to: CONTRACTS.openOceanRouter[chainId],
     data: trade.executionData,
     value: trade.value && !isZero(trade.value) ? trade.value : undefined,
+    title: 'OpenOcean Swap',
+    description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
   })
 
-  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
   return receipt
 }
 
@@ -252,14 +247,15 @@ export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainI
   const { data } = await response.json()
 
   // Execute the swap using the built route data
-  const hash = await sendTransaction(wagmiConfig, {
+  const receipt = await sendAndWatchTransaction({
     account,
     to: CONTRACTS.kyberRouter[chainId],
     data: data.data,
     value: trade.inputAmount.currency.isNative ? trade.inputAmount.quotient : undefined,
+    title: 'KyberSwap Swap',
+    description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
   })
 
-  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
   return receipt
 }
 
@@ -276,7 +272,7 @@ export const executeOdosSwap = async ({
   chainId,
 }: {
   trade: any
-  account: string
+  account: Address
   chainId: number
 }) => {
   // Build the swap route using Odos's API
@@ -303,13 +299,14 @@ export const executeOdosSwap = async ({
   const { transaction } = assembledTransaction
 
   // Execute the swap using the assembled transaction data
-  const hash = await sendTransaction(wagmiConfig, {
+  const receipt = await sendAndWatchTransaction({
     account,
     to: CONTRACTS.odosRouter[chainId],
     data: transaction.data,
     value: transaction.value && !isZero(transaction.value) ? transaction.value : undefined,
+    title: 'Odos Swap',
+    description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
   })
 
-  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash })
   return receipt
 }

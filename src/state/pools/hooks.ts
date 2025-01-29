@@ -1,9 +1,13 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Address, maxUint256 } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import usePrices from '@/hooks/usePrices'
 import { useAssets } from '@/state/assets'
+import { useApproveToken } from '@/state/assets/hooks'
+import { checkTokenAllowance } from '@/state/assets/queries'
 
+import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
 import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData } from './queries'
 import { Pool } from './types'
 
@@ -72,4 +76,138 @@ export function useConstantProducts() {
     ...rest,
     data: pools?.filter(pool => !pool.isFusion) ?? [],
   }
+}
+
+/**
+ * Hook to claim rewards from a single gauge
+ * @returns Mutation for claiming gauge rewards
+ */
+export function useClaimGaugeRewards() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ gaugeAddress }: { gaugeAddress: Address }) => {
+      try {
+        const receipt = await claimGaugeRewards({ gaugeAddress })
+        return receipt
+      } catch (error) {
+        console.error('Error claiming gauge rewards:', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pairs'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+    },
+  })
+}
+
+/**
+ * Hook to claim rewards from multiple gauges in a single transaction
+ * @returns Mutation for claiming all gauge rewards
+ */
+export function useClaimAllGaugeRewards() {
+  const queryClient = useQueryClient()
+  const chainId = useChainId()
+
+  return useMutation({
+    mutationFn: async ({ gaugeAddresses }: { gaugeAddresses: Address[] }) => {
+      if (!chainId) throw new Error('Missing chainId')
+
+      try {
+        const receipt = await claimAllGaugeRewards({
+          gaugeAddresses,
+          chainId,
+        })
+        return receipt
+      } catch (error) {
+        console.error('Error claiming all gauge rewards:', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pairs'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+    },
+  })
+}
+
+/**
+ * Hook to stake LP tokens in a gauge
+ * Handles token approval if needed
+ */
+export function useGaugeStake() {
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+  const { mutateAsync: approve } = useApproveToken()
+
+  return useMutation({
+    mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
+      if (!account) throw new Error('No account connected')
+
+      // Check allowance first
+      const hasAllowance = await checkTokenAllowance({
+        tokenAddress: pool.address as Address,
+        owner: account,
+        spender: pool.gauge.address,
+        amount: (amount * 1e18).toString(),
+      })
+
+      // Approve if needed
+      if (!hasAllowance) {
+        await approve({
+          tokenAddress: pool.address as Address,
+          spender: pool.gauge.address,
+          amount: maxUint256.toString(),
+          symbol: pool.symbol,
+        })
+      }
+
+      // Stake LP tokens
+      const receipt = await stakeInGauge({
+        gaugeAddress: pool.gauge.address,
+        amount,
+      })
+
+      return receipt
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['pairs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+    },
+  })
+}
+
+/**
+ * Hook to unstake LP tokens from a gauge
+ * Optionally harvests rewards when unstaking all tokens
+ */
+export function useGaugeUnstake() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
+      console.log('unstake', pool, amount)
+      if (!pool.account) throw new Error('No account data')
+
+      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account.gaugeBalance.eq(amount)
+
+      const receipt = await unstakeFromGauge({
+        gaugeAddress: pool.gauge.address,
+        amount,
+        shouldHarvest,
+      })
+
+      return receipt
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['pairs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['rewards'] })
+    },
+  })
 }

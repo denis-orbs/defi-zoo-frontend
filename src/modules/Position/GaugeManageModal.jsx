@@ -59,9 +59,14 @@ export default function GaugeManageModal({ popup, setPopup, pair, balance, title
               warnToast(errorMsg)
               return
             }
-            onGaugeManage(pair, amount, () => {
-              setPopup(false)
-            })
+            onGaugeManage(
+              { pool: pair, amount },
+              {
+                onSuccess: () => {
+                  setPopup(false)
+                },
+              },
+            )
           }}
         >
           {t(label)}

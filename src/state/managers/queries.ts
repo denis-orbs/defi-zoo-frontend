@@ -1,0 +1,32 @@
+import BigNumber from 'bignumber.js'
+
+import { serviceUrls } from '@/config'
+import { BIG_ZERO } from '@/constant'
+import { Pool } from '@/state/pools'
+
+import { Manager } from './types'
+
+export async function fetchManagers({ chainId, gauges }: { chainId: number; gauges: Pool[] }): Promise<Manager[]> {
+  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/managers`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch pools, Network response was not ok')
+  }
+  const managers = await response.json()
+  const enrichedManagers = managers.map((manager: Manager) => {
+    let apr = BIG_ZERO
+    if (manager.votes?.length > 0) {
+      gauges.forEach(ele => {
+        const found = manager.votes.find(vote => ele.address.toLowerCase() === vote.address.toLowerCase())
+        if (found) {
+          apr = new BigNumber(ele.gauge.voteApr * found.weightPercent).div(100).plus(apr)
+        }
+      })
+    }
+    return {
+      ...manager,
+      voteApr: apr,
+    }
+  })
+  const sortedManagers = enrichedManagers.sort((a: Manager, b: Manager) => Number(b.epochVotes) - Number(a.epochVotes))
+  return sortedManagers
+}

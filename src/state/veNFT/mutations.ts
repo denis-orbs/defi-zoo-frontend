@@ -371,3 +371,24 @@ export const pokeVotes = async ({ chainId }: { chainId: number }) => {
 
   return receipt
 }
+
+/**
+ * Delegates/Undelegates to a Manager or another wallet
+ * @param id veNFT id to delegate
+ * @param to address to delegate to
+ * @param account Current chain ID
+ * @param chainId Current chain ID
+ */
+
+export const delegate = async ({ chainId, id, to }: { chainId: number; id: string; to: Address }) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.veNFT[chainId],
+    abi: veTHEAbi,
+    functionName: 'delegate',
+    args: [id, to],
+    title: 'Delegate',
+    description: `Delegate veNFT #${id}`,
+  })
+
+  return receipt
+}

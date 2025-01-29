@@ -24,14 +24,6 @@ function VeTheDropdown({
   const wrapperRef = useRef(null)
   const t = useTranslations()
 
-  // Debug logs
-  console.log('VeTheDropdown render', {
-    open,
-    dataLength: data?.length,
-    selected,
-    isApproved,
-  })
-
   // Simplified click handler without preventDefault
   function handleClick() {
     console.log('Dropdown clicked, current state:', open)
@@ -72,7 +64,7 @@ function VeTheDropdown({
       {open && (
         <div
           className={cn(
-            'absolute z-50 mt-2 w-full flex-col items-start justify-start gap-1',
+            'absolute z-50 mt-2 max-h-[400px] w-full flex-col items-start justify-start gap-1 overflow-y-scroll',
             'rounded-xl border border-neutral-600 bg-neutral-800 p-2 shadow-lg',
           )}
         >

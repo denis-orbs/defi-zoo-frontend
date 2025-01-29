@@ -1,22 +1,18 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
-import { v4 as uuidv4 } from 'uuid'
 import { Address, maxUint256 } from 'viem'
 import { linea, zircuit } from 'viem/chains'
 import { useAccount, useChainId, useGasPrice } from 'wagmi'
 
 import { CONTRACTS, SupportedChainIds } from '@/config'
-import { TXN_STATUS } from '@/constant'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
-import { errorToast, successToast } from '@/lib/notify'
 import { Currency, CurrencyAmount } from '@/lib/sdk'
 import { Asset } from '@/state/assets'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { QuoteReponse, QuoteSource } from '@/state/quotes/types'
-import { useTxn } from '@/stateV1/transactions/hooks'
 
 import { executeFusionSwap, executeKyberSwap, executeOdosSwap, executeOpenOceanSwap, executeV1Swap } from './mutations'
 import { fetchKyberQuote, fetchOdosQuote, fetchOpenOceanQuote, fetchV1Quote, fetchV3Quote } from './queries'
@@ -51,7 +47,7 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
   }
 
 const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, QuoteSource[]> = {
-  [linea.id]: [QuoteSource.ODOS, QuoteSource.KYBER, QuoteSource.FUSION], // QuoteSource.OPENOCEAN,
+  [linea.id]: [QuoteSource.ODOS, QuoteSource.KYBER, QuoteSource.FUSION],
   [zircuit.id]: [QuoteSource.FUSION, QuoteSource.V1],
 }
 
@@ -142,9 +138,9 @@ export const useBestQuote = (props: {
 }
 
 export const useSwap = () => {
-  const { startTxn, endTxn } = useTxn()
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async ({
@@ -160,71 +156,43 @@ export const useSwap = () => {
       allowedSlippage: number
       deadline: number
     }) => {
-      const key = uuidv4()
-      const swapuuid = uuidv4()
+      // Check allowance only for non-native tokens
+      if (!trade.inputAmount.currency.isNative) {
+        const hasAllowance = await checkTokenAllowance({
+          tokenAddress: trade.inputAmount.currency.address as Address,
+          owner: account,
+          spender: QUOTE_CONFIG[source].router[chainId],
+          amount: trade.inputAmount.quotient.toString(),
+        })
 
-      try {
-        // Check allowance only for non-native tokens
-        if (!trade.inputAmount.currency.isNative) {
-          const hasAllowance = await checkTokenAllowance({
+        if (!hasAllowance) {
+          await approve({
             tokenAddress: trade.inputAmount.currency.address as Address,
-            owner: account,
             spender: QUOTE_CONFIG[source].router[chainId],
-            amount: trade.inputAmount.quotient.toString(),
+            amount: maxUint256.toString(),
+            symbol: trade.inputAmount.currency.symbol,
           })
-
-          if (!hasAllowance) {
-            await approve({
-              tokenAddress: trade.inputAmount.currency.address as Address,
-              spender: QUOTE_CONFIG[source].router[chainId],
-              amount: maxUint256.toString(),
-              symbol: trade.inputAmount.currency.symbol,
-            })
-          }
         }
-
-        startTxn({
-          key,
-          title: `Swap ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.currency.symbol}`,
-          transactions: {
-            [swapuuid]: {
-              desc: `Swap ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.currency.symbol}`,
-              status: TXN_STATUS.PENDING,
-              hash: null,
-            },
-          },
-        })
-
-        const config = QUOTE_CONFIG[source]
-        if (!config || !config.mutationFn) {
-          throw new Error(`Unsupported swap type: ${source}`)
-        }
-
-        const receipt = await config.mutationFn({
-          trade,
-          account,
-          allowedSlippage,
-          deadline,
-          chainId,
-        })
-
-        endTxn({
-          key,
-          final: 'Swap Successful',
-          link: '',
-        })
-        successToast(`Swap Successful ${source}`, receipt.transactionHash)
-
-        return receipt
-      } catch (error) {
-        endTxn({
-          key,
-          final: 'Swap Failed',
-          link: null,
-        })
-        errorToast('Swap Failed', error)
-        throw error
       }
+
+      const config = QUOTE_CONFIG[source]
+      if (!config || !config.mutationFn) {
+        throw new Error(`Unsupported swap type: ${source}`)
+      }
+
+      const receipt = await config.mutationFn({
+        trade,
+        account,
+        allowedSlippage,
+        deadline,
+        chainId,
+      })
+      return receipt
+    },
+    onSuccess: () => {
+      // Invalidate assets and userBalances queries after successful swap
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['configuredQuote'] })
     },
   })
 }

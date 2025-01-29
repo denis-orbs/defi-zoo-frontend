@@ -196,10 +196,7 @@ export default function LockPage() {
               {currentProject.veName} to earn voting incentives and trading fees. {currentProject.veName} can be
               transferred, merged and split. You can hold multiple positions.
             </p>
-            <TertiaryButton
-              className='min-w-fit'
-              onClick={() => goToDoc('https://docs.thena.fi/thena/the-tokenomics/vethe')}
-            >
+            <TertiaryButton className='min-w-fit' onClick={() => goToDoc(currentProject.socials.docs)}>
               {t('Learn More')}
             </TertiaryButton>
           </Info>
