@@ -8,9 +8,9 @@ import Modal from '@/components/modal'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { TRENDING_ASSETS } from '@/config/tokens'
-import { useAssets } from '@/context/assetsContext'
 import useWallet from '@/hooks/useWallet'
 import { addToken, formatAmount, goScan } from '@/lib/utils'
+import { useUserBalances } from '@/state/assets'
 import { ExternalIcon, PlusCircleIcon } from '@/svgs'
 
 function TokenModal({
@@ -26,21 +26,25 @@ function TokenModal({
 
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
-  const baseAssets = useAssets()
+  const { data: baseAssets = [] } = useUserBalances()
   const chainId = useChainId()
   const t = useTranslations()
 
-  const filteredAssets = useMemo(
-    () =>
-      searchText
-        ? baseAssets.filter(
-            asset =>
-              asset.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-              asset.address.toLowerCase().includes(searchText.toLowerCase()),
-          )
-        : baseAssets,
-    [baseAssets, searchText],
-  )
+  const filteredAssets = useMemo(() => {
+    const filtered = searchText
+      ? baseAssets.filter(
+          asset =>
+            asset.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
+            asset.address.toLowerCase().includes(searchText.toLowerCase()),
+        )
+      : baseAssets
+
+    return filtered.sort((a, b) => {
+      const aValue = Number(a?.formattedBalance || 0) * (a?.price || 0)
+      const bValue = Number(b?.formattedBalance || 0) * (b?.price || 0)
+      return bValue - aValue // Sort in descending order
+    })
+  }, [baseAssets, searchText])
 
   const trendingAssets = useMemo(
     () => baseAssets.filter(asset => TRENDING_ASSETS?.[chainId]?.includes(asset.address.toLocaleLowerCase())),
@@ -152,8 +156,10 @@ function TokenModal({
               </div>
               {account && (
                 <div className='flex flex-col items-end'>
-                  <TextHeading>{formatAmount(item.balance) || ''}</TextHeading>
-                  <TextSubHeading>${formatAmount(item.balance.times(item.price))}</TextSubHeading>
+                  <TextHeading>{formatAmount(item?.formattedBalance) || ''}</TextHeading>
+                  <TextSubHeading>
+                    ${formatAmount(Number(item?.formattedBalance || 0) * (item?.price || 0))}
+                  </TextSubHeading>
                 </div>
               )}
             </div>

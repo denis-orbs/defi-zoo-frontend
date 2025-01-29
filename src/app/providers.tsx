@@ -5,6 +5,8 @@ import { NextIntlClientProvider } from 'next-intl'
 import { useMemo } from 'react'
 import { Provider } from 'react-redux'
 import { ToastContainer, Zoom } from 'react-toastify'
+import { persistStore } from 'redux-persist'
+import { PersistGate } from 'redux-persist/integration/react'
 import { SWRConfig } from 'swr'
 import styles from 'tailwind.config'
 
@@ -62,6 +64,8 @@ function IntlProvider({ children }) {
     </NextIntlClientProvider>
   )
 }
+
+const persistor = persistStore(store)
 
 export function Providers({ children }) {
   const currentActiveColors = getActiveColors()
@@ -136,28 +140,30 @@ export function Providers({ children }) {
     >
       <ParticleProvider>
         <Provider store={store}>
-          <IntlProvider>
-            <SWRConfig
-              value={{
-                refreshInterval: 30000,
-                refreshWhenHidden: false,
-                refreshWhenOffline: false,
-                use: [swrGCMiddleware],
-              }}
-            >
-              <ToastContainer
-                className='notify-class'
-                position='bottom-left'
-                theme='dark'
-                closeOnClick={false}
-                transition={Zoom}
-                autoClose={5000}
-                hideProgressBar
-                closeButton={false}
-              />
-              <ContextProviders>{children}</ContextProviders>
-            </SWRConfig>
-          </IntlProvider>
+          <PersistGate loading={null} persistor={persistor}>
+            <IntlProvider>
+              <SWRConfig
+                value={{
+                  refreshInterval: 30000,
+                  refreshWhenHidden: false,
+                  refreshWhenOffline: false,
+                  use: [swrGCMiddleware],
+                }}
+              >
+                <ToastContainer
+                  className='notify-class'
+                  position='bottom-left'
+                  theme='dark'
+                  closeOnClick={false}
+                  transition={Zoom}
+                  autoClose={5000}
+                  hideProgressBar
+                  closeButton={false}
+                />
+                <ContextProviders>{children}</ContextProviders>
+              </SWRConfig>
+            </IntlProvider>
+          </PersistGate>
         </Provider>
       </ParticleProvider>
     </AuthCoreContextProvider>

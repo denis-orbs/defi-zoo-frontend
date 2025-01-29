@@ -13,8 +13,8 @@ import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
 import { isFinalStatus, isPendingStatus, Transaction, TransactionStore } from './types'
 
 /**
- * Estimates gas for a contract call with a safety buffer
- * @param params Contract call parameters
+ * Estimates gas for a contract call or raw transaction with a safety buffer
+ * @param params Contract call or raw transaction parameters
  * @returns Estimated gas limit with buffer, or undefined if estimation fails
  */
 export async function estimateGasWithBuffer({
@@ -24,24 +24,32 @@ export async function estimateGasWithBuffer({
   args,
   account,
   chainId,
+  data,
 }: {
   address: Address
-  abi: any
-  functionName: string
-  args: any[]
+  abi?: any
+  functionName?: string
+  args?: any[]
   account: Address
   chainId: number
+  data?: string
 }): Promise<bigint | undefined> {
   try {
-    const data = encodeFunctionData({
-      abi,
-      functionName,
-      args,
-    })
+    // If data is provided directly, use it (raw transaction)
+    // Otherwise encode function data from ABI (contract call)
+    const callData =
+      data ||
+      (abi && functionName && args
+        ? encodeFunctionData({
+            abi,
+            functionName,
+            args,
+          })
+        : '0x')
 
     const estimatedGas = await estimateGas(wagmiConfig, {
       to: address,
-      data,
+      data: callData,
       account,
       chainId,
     })

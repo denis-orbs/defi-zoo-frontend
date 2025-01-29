@@ -103,9 +103,7 @@ export const fetchGetVeNFTRewards = async ({
     let totalUsd = new BigNumber(0)
     const finalRewards = pool.rewards.map(reward => {
       const found = assets.find(asset => asset.address.toLowerCase() === reward.address.toLowerCase())
-      console.log('found', found)
       if (found) {
-        console.log('found reward', reward)
         totalUsd = totalUsd.plus(reward.amount.multipliedBy(found.price))
         return {
           ...reward,
@@ -123,13 +121,10 @@ export const fetchGetVeNFTRewards = async ({
     }
   })
 
-  console.log('made it here', processRewardsWithVotes, processRewards, gauges)
-
   return processRewardsWithVotes
 }
 
 export const fetchBribeRewards = async ({ pool, veNft }: { pool: PoolWithRewards; veNft: VeNFT }) => {
-  console.log('pool', pool)
   const bribeCalls = pool.rewards.map(
     reward =>
       ({
@@ -146,7 +141,6 @@ export const fetchBribeRewards = async ({ pool, veNft }: { pool: PoolWithRewards
     batchSize: 256,
     allowFailure: true,
   })
-  console.log('response', response)
 
   const bribeTokens = response
     .map(({ result }, index) => ({
@@ -156,12 +150,10 @@ export const fetchBribeRewards = async ({ pool, veNft }: { pool: PoolWithRewards
     .filter(({ amount }) => amount.gt(0))
     .map(({ address }) => address as Address)
 
-  console.log('bribeTokens', bribeTokens)
   return bribeTokens
 }
 
 export const fetchFeeRewards = async ({ pool, veNft }: { pool: PoolWithRewards; veNft: VeNFT }) => {
-  console.log('pool', pool)
   const feeCalls = pool.rewards.map(
     reward =>
       ({
@@ -179,7 +171,6 @@ export const fetchFeeRewards = async ({ pool, veNft }: { pool: PoolWithRewards; 
     allowFailure: true,
   })
 
-  console.log('response', response)
   const feeTokens = response
     .map(({ result }, index) => ({
       amount: new BigNumber(result?.toString() ?? 0),
@@ -188,6 +179,5 @@ export const fetchFeeRewards = async ({ pool, veNft }: { pool: PoolWithRewards; 
     .filter(({ amount }) => amount.gt(0))
     .map(({ address }) => address as Address)
 
-  console.log('feeTokens', feeTokens)
   return feeTokens
 }

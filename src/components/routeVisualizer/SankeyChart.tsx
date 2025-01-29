@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
 import { sankey, sankeyJustify } from 'd3-sankey'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
 
@@ -35,6 +35,9 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const { currentColors } = useProject()
 
+  // Create a memoized key that only changes when the data actually changes
+  const dataKey = useMemo(() => JSON.stringify({ nodes, links }), [nodes, links])
+
   useEffect(() => {
     if (!svgRef.current || nodes.length === 0 || links.length === 0) return
 
@@ -54,7 +57,7 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
     const nodeWidthText = svg
       .append('text')
       .style('visibility', 'hidden')
-      .style('font-size', '14px')
+      .style('font-size', '12px')
       .style('font-weight', '600')
 
     const maxTextWidth = d3.max(nodes, node => {
@@ -64,50 +67,52 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
 
     nodeWidthText.remove()
 
-    // Add padding for icon and spacing
-    const nodeWidth = Math.max(maxTextWidth + 20, 40) // minimum width of 40px
+    // Add minimal padding for icon and text
+    const nodeWidth = Math.max(maxTextWidth + 12, 24) // Reduced horizontal padding, minimum width for icon + padding
+
+    // Cap the maximum height of flows
+    const MAX_FLOW_HEIGHT = 5 // Maximum height in pixels
+    const maxValue = d3.max(links, d => d.value) || 1
+    const scaledLinks = links.map(link => ({
+      ...link,
+      value: (link.value / maxValue) * MAX_FLOW_HEIGHT,
+    }))
 
     const sankeyGenerator = sankey<NodeDatum, LinkDatum>()
       .nodeId(d => d.id)
       .nodeAlign(sankeyJustify)
       .nodeWidth(nodeWidth)
-      .nodePadding(50)
+      .nodePadding(60)
       .extent([
         [margin.left, margin.top],
         [innerWidth, innerHeight],
       ])
 
-    // First calculate the initial layout
+    // Calculate the layout with scaled values
     const sankeyData = sankeyGenerator({
       nodes: nodes.map(d => ({ ...d })),
-      links: links.map(d => ({ ...d })),
+      links: scaledLinks,
     })
 
-    // Adjust node heights to be slightly larger than paths
+    // Force all links to have a small height
+    sankeyData.links.forEach(link => {
+      if (typeof link.source === 'object' && typeof link.target === 'object') {
+        const sourceCenter = (link.source.y0! + link.source.y1!) / 2
+        link.y0 = sourceCenter - MAX_FLOW_HEIGHT / 2
+        link.y1 = sourceCenter + MAX_FLOW_HEIGHT / 2
+        link.width = MAX_FLOW_HEIGHT
+      }
+    })
+
+    // Force node heights to be compact
     sankeyData.nodes.forEach(node => {
-      // Find all connected links
-      const connectedLinks = sankeyData.links.filter(link => link.source === node || link.target === node)
+      // Calculate the exact height we want for the node
+      const desiredHeight = 44 // Icon (20px) + padding (12px top/bottom) + text (12px)
 
-      // Get the current node height
-      const currentHeight = (node.y1 || 0) - (node.y0 || 0)
+      // Get the vertical center position
+      const center = height / 2
 
-      // Calculate the maximum link width
-      const maxLinkWidth = Math.max(...connectedLinks.map(link => link.width || 0))
-
-      // Calculate minimum height needed for text and icon
-      const nodeTextMeasure = svg.append('text').style('font-size', '14px').style('font-weight', '600').text(node.name)
-
-      const textBBox = nodeTextMeasure.node()?.getBBox()
-      nodeTextMeasure.remove()
-
-      // Icon height (24px) + padding (12px) + text height + padding between icon and text (12px)
-      const minContentHeight = 24 + 12 + (textBBox?.height || 0) + 12
-
-      // Make node height the maximum of: content height, current height, or path width * 1.1
-      const desiredHeight = Math.max(minContentHeight, currentHeight, maxLinkWidth * 1.1)
-
-      // Adjust the node height while keeping it centered
-      const center = ((node.y0 || 0) + (node.y1 || 0)) / 2
+      // Set the node boundaries to be centered with our desired height
       node.y0 = center - desiredHeight / 2
       node.y1 = center + desiredHeight / 2
     })
@@ -115,151 +120,166 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
     // Recalculate the layout with adjusted heights
     sankeyGenerator(sankeyData)
 
-    // Add gradient and animation definitions
-    const defs = svg.append('defs')
+    // Draw the links with curved paths and particles
+    const linkGroup = svg
+      .append('g')
+      .selectAll('.link-group')
+      .data(sankeyData.links)
+      .join('g')
+      .attr('class', 'link-group')
 
-    // Draw the links with curved paths and animation
-    // const linkGroup = svg
-    //   .append('g')
-    //   .selectAll('.link-group')
-    //   .data(sankeyData.links)
-    //   .join('g')
-    //   .attr('class', 'link-group')
+    // Base paths (static background)
+    linkGroup
+      .append('path')
+      .attr('d', d => {
+        if (typeof d.source === 'object' && typeof d.target === 'object') {
+          const sourceX = d.source.x1
+          const targetX = d.target.x0
+          const sourceY = (d.source.y0! + d.source.y1!) / 2
+          const targetY = (d.target.y0! + d.target.y1!) / 2
 
-    // // Base paths
-    // const basePaths = linkGroup
-    //   .append('path')
-    //   .attr('d', sankeyLinkHorizontal())
-    //   .attr('stroke', d => d.color)
-    //   .attr('stroke-width', d => Math.max(2, d.width || 0))
-    //   .attr('fill', 'none')
-    //   .attr('opacity', 0.3)
+          return `M${sourceX},${sourceY}
+                  C${(sourceX + targetX) / 2},${sourceY}
+                   ${(sourceX + targetX) / 2},${targetY}
+                   ${targetX},${targetY}`
+        }
+        return ''
+      })
+      .attr('stroke', d => d.color)
+      .attr('stroke-width', MAX_FLOW_HEIGHT)
+      .attr('fill', 'none')
+      .attr('opacity', 0.15)
 
-    // // Animated pulse paths
-    // const pulsePaths = linkGroup
-    //   .append('path')
-    //   .attr('d', sankeyLinkHorizontal())
-    //   .attr('stroke', 'url(#pulseGradient)')
-    //   .attr('stroke-width', d => Math.max(2, d.width || 0))
-    //   .attr('fill', 'none')
-    //   .attr('opacity', 1)
+    // Function declarations at root level of effect
+    function createParticleAnimation(
+      particleElement: d3.Selection<SVGCircleElement, unknown, null, undefined>,
+      pathElement: d3.Selection<SVGPathElement, unknown, null, undefined>,
+    ) {
+      const pathLength = pathElement.node()!.getTotalLength()
 
-    // Remove any existing animations and recreate them
-    defs.selectAll('animate').remove()
+      particleElement
+        .style('opacity', 1)
+        .attr(
+          'transform',
+          `translate(${pathElement.node()!.getPointAtLength(0).x},${pathElement.node()!.getPointAtLength(0).y})`,
+        )
+        .transition()
+        .duration(3000)
+        .ease(d3.easeLinear)
+        .attrTween('transform', () => t => {
+          const point = pathElement.node()!.getPointAtLength(t * pathLength)
+          return `translate(${point.x},${point.y})`
+        })
+        .style('opacity', t => {
+          if (t < 0.1) return t * 10
+          if (t > 0.9) return (1 - t) * 10
+          return 1
+        })
+        .on('end', () => {
+          setTimeout(() => createParticleAnimation(particleElement, pathElement), Math.random() * 1000)
+        })
+    }
 
-    // Create gradient for the pulse effect
-    const gradient = defs.append('linearGradient').attr('id', 'pulseGradient').attr('x1', '0%').attr('x2', '100%')
+    // When creating particles:
+    linkGroup.each(function createParticlePath(d) {
+      if (typeof d.source !== 'object' || typeof d.target !== 'object') return
 
-    gradient.append('stop').attr('offset', '0%').attr('stop-color', 'transparent')
+      const sourceX = d.source.x1
+      const targetX = d.target.x0
+      const sourceY = (d.source.y0! + d.source.y1!) / 2
+      const targetY = (d.target.y0! + d.target.y1!) / 2
 
-    gradient
-      .append('stop')
-      .attr('offset', '50%')
-      .attr('stop-color', currentColors.primary[600])
-      .attr('stop-opacity', '0.3')
+      const pathData = `M${sourceX},${sourceY}
+                       C${(sourceX + targetX) / 2},${sourceY}
+                        ${(sourceX + targetX) / 2},${targetY}
+                        ${targetX},${targetY}`
 
-    gradient.append('stop').attr('offset', '100%').attr('stop-color', 'transparent')
+      const pathElement = d3.select(this).append('path').attr('d', pathData).style('display', 'none')
 
-    // Create animation with smoother transitions
-    defs
-      .append('animate')
-      .attr('xlink:href', '#pulseGradient')
-      .attr('attributeName', 'x1')
-      .attr('values', '-100%;200%')
-      .attr('dur', '3s')
-      .attr('repeatCount', 'indefinite')
-      .attr('calcMode', 'linear')
+      // Create multiple particles for each path
+      const numParticles = 3
+      for (let i = 0; i < numParticles; i++) {
+        const particleElement = d3
+          .select(this)
+          .append('circle')
+          .attr('r', MAX_FLOW_HEIGHT / 2)
+          .attr('fill', currentColors.primary[400])
+          .attr('filter', 'url(#glow)')
+          .style('opacity', 0)
 
-    defs
-      .append('animate')
-      .attr('xlink:href', '#pulseGradient')
-      .attr('attributeName', 'x2')
-      .attr('values', '0%;300%')
-      .attr('dur', '3s')
-      .attr('repeatCount', 'indefinite')
-      .attr('calcMode', 'linear')
+        // Start animation with staggered delay
+        setTimeout(() => createParticleAnimation(particleElement, pathElement), i * 1000 + Math.random() * 1000)
+      }
+    })
 
-    // Draw nodes
+    // Draw nodes with animations
     const node = svg
       .append('g')
       .selectAll('.node')
       .data(sankeyData.nodes)
       .join('g')
       .attr('class', 'node')
-      .attr('transform', d => `translate(${d.x0},${d.y0})`)
+      .attr('transform', d => {
+        // Use the Sankey-calculated y position for multiple paths
+        const yPos = ((d.y0 || 0) + (d.y1 || 0)) / 2
+        return `translate(${d.x0},${yPos})`
+      })
 
-    // Node rectangles
+    // Node rectangles with fixed height
     node
       .append('rect')
-      .attr('height', d => (d.y1 || 0) - (d.y0 || 0))
+      .attr('height', 46) // Reduced height: icon (20px) + gap (8px) + text (12px) + padding (4px)
       .attr('width', d => (d.x1 || 0) - (d.x0 || 0))
       .attr('fill', currentColors.neutral[800])
-      .attr('opacity', 1)
-      .attr('rx', 8)
-      .attr('ry', 8)
+      .attr('rx', 12)
+      .attr('ry', 12)
+      .attr('y', -22) // Half of new height to center
 
-    // Node labels and icons
-    const nodeGroup = node
-      .append('g')
-      .attr('transform', d => {
-        const x = ((d.x1 ?? 0) - (d.x0 ?? 0)) / 2
-        const y = ((d.y1 ?? 0) - (d.y0 ?? 0)) / 2
-        return `translate(${x},${y})`
-      })
-      .style('opacity', 1)
+    // Node content group
+    const nodeGroup = node.append('g').attr('transform', d => {
+      const x = ((d.x1 ?? 0) - (d.x0 ?? 0)) / 2
+      return `translate(${x},0)`
+    })
 
     // Token icons
     nodeGroup
       .append('image')
       .attr('href', d => d.logo)
-      .attr('width', 24)
-      .attr('height', 24)
-      .attr('x', -12)
-      .attr('y', -12)
-      .style('opacity', 1)
+      .attr('width', 20)
+      .attr('height', 20)
+      .attr('x', -10)
+      .attr('y', -18) // Keep same spacing from text
 
     // Token labels
     nodeGroup
       .append('text')
       .attr('x', 0)
-      .attr('y', 24)
+      .attr('y', 18) // Keep same spacing from icon
       .attr('text-anchor', 'middle')
       .attr('fill', currentColors.neutral[200])
-      .style('font-size', '14px')
+      .style('font-size', '12px')
       .style('font-weight', '600')
-      .style('opacity', 1)
       .text(d => d.name)
       .style('pointer-events', 'none')
 
-    // Calculate minimum node height based on text size and path width
-    sankeyData.nodes.forEach(sankeyNode => {
-      const heightMeasureText = svg
+    // Adjust node heights to fit content
+    sankeyData.nodes.forEach(currentNode => {
+      const nodeTextMeasure = svg
         .append('text')
-        .attr('visibility', 'hidden')
-        .style('font-size', '14px')
+        .style('font-size', '12px')
         .style('font-weight', '600')
-        .text(sankeyNode.name)
+        .text(currentNode.name)
 
-      const bbox = heightMeasureText.node()?.getBBox()
-      const textHeight = (bbox?.height || 0) + 40 // Base height for text + icon
+      const textBBox = nodeTextMeasure.node()?.getBBox()
+      nodeTextMeasure.remove()
 
-      // Find the maximum path width connected to this node
-      const connectedPaths = sankeyData.links.filter(link => link.source === sankeyNode || link.target === sankeyNode)
-      const maxPathWidth = Math.max(...connectedPaths.map(path => path.width || 0))
+      const contentHeight = 20 + (textBBox?.height || 0) + 8 + 16
 
-      // Make node slightly bigger than the paths
-      const minHeight = Math.max(textHeight, (maxPathWidth || 0) * 1.2) // 20% bigger than paths
-
-      heightMeasureText.remove()
-
-      // Adjust node height while maintaining center position
-      if ((sankeyNode.y1 || 0) - (sankeyNode.y0 || 0) < minHeight) {
-        const center = ((sankeyNode.y0 || 0) + (sankeyNode.y1 || 0)) / 2
-        sankeyNode.y0 = center - minHeight / 2
-        sankeyNode.y1 = center + minHeight / 2
-      }
+      const center = ((currentNode.y0 || 0) + (currentNode.y1 || 0)) / 2
+      currentNode.y0 = center - contentHeight / 2
+      currentNode.y1 = center + contentHeight / 2
     })
-  }, [width, height, nodes, links, currentColors])
+  }, [width, height, dataKey, currentColors, nodes, links])
 
   return (
     <svg
@@ -270,7 +290,6 @@ export function SankeyChart({ width, height, nodes, links }: SankeyChartProps) {
         height: '100%',
         cursor: 'crosshair',
         zIndex: 5,
-
         background: 'transparent',
       }}
       preserveAspectRatio='xMidYMid meet'
