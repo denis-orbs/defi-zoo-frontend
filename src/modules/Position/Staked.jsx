@@ -8,8 +8,8 @@ import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { useGuageHarvset, useGuageUnstake } from '@/hooks/useGauge'
 import { formatAmount } from '@/lib/utils'
+import { useClaimGaugeRewards, useGaugeUnstake } from '@/state/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddPositionModal from './AddPositionModal'
@@ -18,8 +18,8 @@ import GaugeManageModal from './GaugeManageModal'
 export default function Staked({ pool }) {
   const [popup, setPopup] = useState(false)
   const [addPopup, setAddPopup] = useState(false)
-  const { onGaugeUnstake, pending: unstakePending } = useGuageUnstake()
-  const { onGaugeHarvest, pending } = useGuageHarvset()
+  const { mutate: onGaugeUnstake, isPending: unstakePending } = useGaugeUnstake()
+  const { mutate: onGaugeHarvest, isPending: harvestPending } = useClaimGaugeRewards()
   const { currentProject } = useProject()
   const t = useTranslations()
 
@@ -97,8 +97,8 @@ export default function Staked({ pool }) {
         </TextButton>
         <OutlinedButton
           className='w-full'
-          onClick={() => onGaugeHarvest(pool)}
-          disabled={pending || pool.account.earnedUsd.isZero()}
+          onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
+          disabled={harvestPending || pool.account.earnedUsd.isZero()}
         >
           {t('Harvest')}
         </OutlinedButton>
