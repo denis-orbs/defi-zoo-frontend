@@ -10,6 +10,7 @@ import { Asset } from './types'
 
 export async function fetchAssets({ chainId }: { chainId: number }): Promise<Asset[]> {
   const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`)
+  console.log(response)
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }

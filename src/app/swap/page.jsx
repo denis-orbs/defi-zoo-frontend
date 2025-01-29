@@ -9,7 +9,7 @@ import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
 import { useUserBalances } from '@/state/assets'
 import { NATIVE_CURRENCY } from '@/config/tokens'
-import SwapFusion from './SwapFusion'
+import Swap from './Swap'
 
 export default function SwapPage() {
   const [fromAsset, setFromAsset] = useState(null)
@@ -21,28 +21,36 @@ export default function SwapPage() {
   const chainId = useChainId()
   const { push } = useRouter()
   const { data: assets } = useUserBalances()
-  console.log(assets)
-  console.log(fromAsset)
-  console.log(toAsset)
   const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
 
-  // TODO: Instead of using ETH hardocded please use the dynamic native currency
+  // Modify this useEffect to only set defaults if there are no URL parameters
   useEffect(() => {
-    setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-    setToAddress(CONTRACTS.protocolToken[chainId])
-    push(`/swap?swapType=${swapType}`)
-  }, [chainId, push, swapType])
+    const inputCurrency = searchParams.get('inputCurrency')
+    const outputCurrency = searchParams.get('outputCurrency')
+
+    // Only set defaults if both parameters are missing
+    if (!inputCurrency && !outputCurrency) {
+      setFromAddress(NATIVE_CURRENCY[chainId].symbol)
+      setToAddress(CONTRACTS.protocolToken[chainId])
+      push(`/swap?swapType=${swapType}`)
+    }
+  }, [chainId, push, swapType, searchParams])
 
   useEffect(() => {
-    console.log('assets', assets)
     if (!assets || !assets.length) return
-    console.log('assets', assets)
     const inputCurrency = searchParams.get('inputCurrency')
     const outputCurrency = searchParams.get('outputCurrency')
 
     const nativeAsset = assets.find(asset => asset.isNative)
     const isInputNative = inputCurrency?.toLowerCase() === NATIVE_CURRENCY[chainId].symbol.toLowerCase()
     const isOutputNative = outputCurrency?.toLowerCase() === NATIVE_CURRENCY[chainId].symbol.toLowerCase()
+
+    // Prevent same token selection
+    if (isInputNative && isOutputNative) {
+      setFromAddress(NATIVE_CURRENCY[chainId].symbol)
+      setToAddress(CONTRACTS.protocolToken[chainId])
+      return
+    }
 
     const from = isInputNative
       ? { ...nativeAsset, address: NATIVE_CURRENCY[chainId].symbol }
@@ -54,6 +62,13 @@ export default function SwapPage() {
       : outputCurrency
         ? assets.find(asset => asset.address.toLowerCase() === outputCurrency.toLowerCase())
         : null
+
+    // If both tokens are the same (could happen with non-native tokens too)
+    if (from && to && from.address.toLowerCase() === to.address.toLowerCase()) {
+      setFromAddress(from.address)
+      setToAddress(CONTRACTS.protocolToken[chainId])
+      return
+    }
 
     if (from && to) {
       setFromAsset(from)
@@ -104,9 +119,6 @@ export default function SwapPage() {
     return false
   }, [fromAsset, toAsset, chainId])
 
-  console.log('fron', fromAsset)
-  console.log('to', toAsset)
-
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
       {/* TODO: Add swap fusion & classic */}
@@ -123,7 +135,7 @@ export default function SwapPage() {
         setSwapType={setSwapType}
         swapType={swapType}
       /> */}
-      <SwapFusion
+      <Swap
         fromAsset={fromAsset}
         toAsset={toAsset}
         setFromAddress={setFromAddress}

@@ -13,10 +13,32 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { WRAPPED_NATIVE } from '@/config/tokens'
 import { fusionClient, v1Client } from '@/lib/graphql'
 import { formatAmount } from '@/lib/utils'
-import TokenChart from '@/modules/ChartDexscreener/TokenChart'
-import { getTimeWindowChange } from '@/modules/SwapChart/utils'
+import TokenChart from '@/modules/SwapChart/TokenChart'
 import { Asset } from '@/state/assets'
 import { useLocaleSettings } from '@/stateV1/settings/hooks'
+
+const MIN_VALUE_DISPLAYED = 0.001
+
+export const getTimeWindowChange = lineChartData => {
+  if (lineChartData.length > 0) {
+    const firstValue = lineChartData.find(({ value }) => !!value && value > 0)?.value ?? 0
+    const lastValue = lineChartData[lineChartData.length - 1].value
+    const changeValue = lastValue - firstValue
+
+    return {
+      changeValue:
+        changeValue > 0 ? Math.max(changeValue, MIN_VALUE_DISPLAYED) : Math.min(changeValue, MIN_VALUE_DISPLAYED * -1),
+      changePercentage: ((changeValue / firstValue) * 100).toFixed(2),
+      isChangePositive: changeValue >= 0,
+    }
+  }
+
+  return {
+    changeValue: 0,
+    changePercentage: 0,
+    isChangePositive: true,
+  }
+}
 
 // Update TIME_PERIODS to remove 1Y
 const TIME_PERIODS = {
@@ -163,7 +185,7 @@ async function fetchTokenData(chainId: number, address: string, period: TimePeri
   }
 }
 
-function ChartDexscreener({ assetIn, assetOut }: { assetIn: Asset; assetOut: Asset }) {
+function Chart({ assetIn, assetOut }: { assetIn: Asset; assetOut: Asset }) {
   const chainId = useChainId()
   const { locale } = useLocaleSettings()
   const [hoverValue, setHoverValue] = useState<number>()
@@ -173,7 +195,11 @@ function ChartDexscreener({ assetIn, assetOut }: { assetIn: Asset; assetOut: Ass
   const fromAsset = assetIn?.isNative ? WRAPPED_NATIVE[chainId]?.address : assetIn?.address
   const toAsset = assetOut?.isNative ? WRAPPED_NATIVE[chainId]?.address : assetOut?.address
 
-  const { data: chartData, isLoading } = useQuery({
+  const {
+    data: chartData,
+    isLoading,
+    isFetching,
+  } = useQuery({
     queryKey: ['swap/chart', fromAsset, toAsset, selectedPeriod],
     queryFn: async () => {
       const [inTokenData, outTokenData] = await Promise.all([
@@ -206,9 +232,17 @@ function ChartDexscreener({ assetIn, assetOut }: { assetIn: Asset; assetOut: Ass
     refetchInterval: false,
   })
 
-  console.log('chartDataLoading', isLoading)
+  const hasNoChartData = useMemo(
+    () => !isLoading && !isFetching && fromAsset && toAsset && selectedPeriod && (!chartData || chartData.length === 0),
+    [isLoading, isFetching, fromAsset, toAsset, selectedPeriod, chartData],
+  )
 
-  const valueToDisplay = useMemo(() => hoverValue || chartData?.[chartData.length - 1]?.value, [chartData, hoverValue])
+  const valueToDisplay = useMemo(() => {
+    if (hoverValue) return hoverValue
+    if (!hasNoChartData && chartData?.length > 0) return chartData[chartData.length - 1]?.value
+    if (hasNoChartData && assetIn?.price && assetOut?.price) return assetIn.price / assetOut.price
+    return null
+  }, [chartData, hoverValue, hasNoChartData, assetIn?.price, assetOut?.price])
 
   const { changePercentage, isChangePositive } = useMemo(() => getTimeWindowChange(chartData || []), [chartData])
 
@@ -261,11 +295,13 @@ function ChartDexscreener({ assetIn, assetOut }: { assetIn: Asset; assetOut: Ass
           {valueToDisplay ? (
             <div className='flex items-center gap-2'>
               <TextHeading className='text-xl'>{formatAmount(valueToDisplay, false, 5)}</TextHeading>
-              {isChangePositive ? (
-                <GreenBadge>{changePercentage}%</GreenBadge>
-              ) : (
-                <RedBadge>{changePercentage}%</RedBadge>
-              )}
+              {!hasNoChartData &&
+                chartData?.length > 0 &&
+                (isChangePositive ? (
+                  <GreenBadge>{changePercentage}%</GreenBadge>
+                ) : (
+                  <RedBadge>{changePercentage}%</RedBadge>
+                ))}
             </div>
           ) : (
             <Skeleton className='h-[28px] w-[150px]' />
@@ -292,17 +328,26 @@ function ChartDexscreener({ assetIn, assetOut }: { assetIn: Asset; assetOut: Ass
       </div>
 
       <div className='mt-2 flex h-[250px] w-full items-center justify-center'>
-        <TokenChart
-          data={filteredChartData}
-          locale={locale}
-          setHoverValue={setHoverValue}
-          setHoverDate={setHoverDate}
-          period={selectedPeriod}
-          isLoading={isLoading || !chartData}
-        />
+        {!isLoading &&
+        !isFetching &&
+        fromAsset &&
+        toAsset &&
+        selectedPeriod &&
+        (!chartData || chartData.length === 0) ? (
+          <TextHeading className='text-neutral-500'>No chart data available for this pair</TextHeading>
+        ) : (
+          <TokenChart
+            data={filteredChartData}
+            locale={locale}
+            setHoverValue={setHoverValue}
+            setHoverDate={setHoverDate}
+            period={selectedPeriod}
+            isLoading={isLoading}
+          />
+        )}
       </div>
     </Box>
   )
 }
 
-export default memo(ChartDexscreener)
+export default memo(Chart)

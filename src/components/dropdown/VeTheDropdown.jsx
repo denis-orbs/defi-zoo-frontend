@@ -24,14 +24,6 @@ function VeTheDropdown({
   const wrapperRef = useRef(null)
   const t = useTranslations()
 
-  // Debug logs
-  console.log('VeTheDropdown render', {
-    open,
-    dataLength: data?.length,
-    selected,
-    isApproved,
-  })
-
   // Simplified click handler without preventDefault
   function handleClick() {
     console.log('Dropdown clicked, current state:', open)

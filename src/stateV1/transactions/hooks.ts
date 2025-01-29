@@ -78,7 +78,6 @@ export const useTxn = () => {
           status: TXN_STATUS.PENDING,
           hash,
         })
-        const txnReceipt = await waitCall(hash)
         updateTxn({
           key,
           uuid,
@@ -86,11 +85,9 @@ export const useTxn = () => {
           hash,
         })
         successToast('Transaction confirmed', hash, chainId)
-        console.log('txnReceipt :>> ', txnReceipt)
         return hash
         // TODO: Provide better error handling
       } catch (error: any) {
-        console.log(error)
         console.log(error?.shortMessage)
         if (error && error.name === 'TransactionReceiptNotFoundError') {
           // Fix case if RPC error -> still shows tx

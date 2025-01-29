@@ -20,6 +20,14 @@ import {
   updateTransactionState,
 } from './utils'
 
+const DEBUG = false // Toggle this to enable/disable debug logs
+
+const debugLog = (...args: any[]) => {
+  if (DEBUG) {
+    console.log(...args)
+  }
+}
+
 // Setup automatic cleanup of stale transactions
 setInterval(() => {
   const now = Date.now()
@@ -133,7 +141,7 @@ const watchTransaction = async ({
   title?: string
   description?: string
 }) => {
-  console.log('🔄 Watching transaction:', {
+  debugLog('🔄 Watching transaction:', {
     hash,
     method,
     title,
@@ -151,41 +159,60 @@ const watchTransaction = async ({
   })
 
   // Wait for confirmation
-  const receipt = await waitForTransactionReceipt(wagmiConfig, {
-    hash,
-    onReplaced: replacement => {
-      console.log('🔁 Transaction replaced:', {
-        oldHash: hash,
-        newHash: replacement.transaction.hash,
-        reason: replacement.reason,
-      })
+  try {
+    const receipt = await waitForTransactionReceipt(wagmiConfig, {
+      hash,
+      onReplaced: replacement => {
+        debugLog('🔁 Transaction replaced:', {
+          oldHash: hash,
+          newHash: replacement.transaction.hash,
+          reason: replacement.reason,
+        })
 
-      updateTransactionState(replacement.transaction.hash, {
-        hash: replacement.transaction.hash,
-        status: 'pending',
-        method,
-        args,
-        contractAddress,
-        title,
-        description,
-      })
-    },
-  })
+        // Clean up the old transaction before updating with new hash
+        removeTransaction(hash)
 
-  const status = receipt.status === 'success' ? 'confirmed' : 'failed'
-  console.log(`✅ Transaction ${status}:`, {
-    hash,
-    blockNumber: receipt.blockNumber,
-    gasUsed: receipt.gasUsed.toString(),
-  })
+        updateTransactionState(replacement.transaction.hash, {
+          hash: replacement.transaction.hash,
+          status: 'pending',
+          method,
+          args,
+          contractAddress,
+          title,
+          description,
+        })
+      },
+    })
 
-  // Update final status
-  updateTransactionState(hash, {
-    status,
-    blockNumber: receipt.blockNumber,
-  })
+    const status = receipt.status === 'success' ? 'confirmed' : 'failed'
+    debugLog(`✅ Transaction ${status}:`, {
+      hash,
+      blockNumber: receipt.blockNumber,
+      gasUsed: receipt.gasUsed.toString(),
+    })
 
-  return receipt
+    // Update final status
+    updateTransactionState(hash, {
+      status,
+      blockNumber: receipt.blockNumber,
+    })
+
+    // If the transaction failed, remove it after a short delay
+    if (status === 'failed') {
+      setTimeout(() => removeTransaction(hash), 5000)
+    }
+
+    return receipt
+  } catch (error) {
+    debugLog('❌ Transaction watch failed:', {
+      hash,
+      error: error.message,
+    })
+
+    // Clean up the transaction on error
+    removeTransaction(hash)
+    throw error
+  }
 }
 
 /**
@@ -226,7 +253,7 @@ export const sendAndWatchTransaction = async ({
   title?: string
   description?: string
 }) => {
-  console.log('📤 Preparing transaction:', {
+  debugLog('📤 Preparing transaction:', {
     to,
     title,
     value: value ? value.toString() : '0',
@@ -255,7 +282,7 @@ export const sendAndWatchTransaction = async ({
       data,
     })
 
-    console.log('⛽ Gas estimation:', {
+    debugLog('⛽ Gas estimation:', {
       gasLimit: gasLimit?.toString(),
       to,
       title,
@@ -269,7 +296,7 @@ export const sendAndWatchTransaction = async ({
       ...(gasLimit && { gas: gasLimit }),
     }).catch(handleError)
 
-    console.log('📝 Transaction submitted:', {
+    debugLog('📝 Transaction submitted:', {
       hash,
       title,
     })
@@ -283,7 +310,7 @@ export const sendAndWatchTransaction = async ({
       description,
     })
   } catch (error: any) {
-    console.error('❌ Transaction failed:', {
+    debugLog('❌ Transaction failed:', {
       to,
       title,
       error: error.message,
@@ -370,7 +397,7 @@ export const writeAndWatchContract = async ({
   title?: string
   description?: string
 }) => {
-  console.log('📤 Preparing contract call:', {
+  debugLog('📤 Preparing contract call:', {
     address,
     functionName,
     title,
@@ -392,7 +419,7 @@ export const writeAndWatchContract = async ({
     account,
   })
 
-  console.log('🔍 Transaction analysis:', {
+  debugLog('🔍 Transaction analysis:', {
     needsSplit,
     reason,
     estimatedGas: estimatedGas?.toString(),
@@ -406,7 +433,7 @@ export const writeAndWatchContract = async ({
     const tokens = args[1] // Assuming tokens array is the second argument
     const otherArgs = args.slice(2)
 
-    console.log('📦 Preparing to chunk transaction:', {
+    debugLog('📦 Preparing to chunk transaction:', {
       totalItems: bribes.length,
       functionName,
       title,
@@ -429,7 +456,7 @@ export const writeAndWatchContract = async ({
     })
 
     const totalChunks = Math.ceil(bribes.length / chunkSize)
-    console.log('🔢 Chunking details:', {
+    debugLog('🔢 Chunking details:', {
       chunkSize,
       totalChunks,
       functionName,
@@ -441,7 +468,7 @@ export const writeAndWatchContract = async ({
       const chunk = bribes.slice(i, i + chunkSize)
       const chunkNumber = Math.floor(i / chunkSize) + 1
 
-      console.log(`\n🔄 Starting chunk ${chunkNumber}/${totalChunks}:`, {
+      debugLog(`\n🔄 Starting chunk ${chunkNumber}/${totalChunks}:`, {
         itemsInChunk: chunk.length,
         startIndex: i,
         endIndex: i + chunk.length,
@@ -459,10 +486,10 @@ export const writeAndWatchContract = async ({
         description: totalChunks > 1 ? `${description} (Batch ${chunkNumber} of ${totalChunks})` : description,
       })
 
-      console.log(`✅ Completed chunk ${chunkNumber}/${totalChunks}`)
+      debugLog(`✅ Completed chunk ${chunkNumber}/${totalChunks}`)
     }
 
-    console.log('\n🎉 All chunks processed successfully:', {
+    debugLog('\n🎉 All chunks processed successfully:', {
       totalChunks,
       totalItems: bribes.length,
       functionName,
@@ -493,7 +520,7 @@ export const writeAndWatchContract = async ({
       chainId,
     })
 
-    console.log('⛽ Gas estimation:', {
+    debugLog('⛽ Gas estimation:', {
       gasLimit: gasLimit?.toString(),
       functionName,
       title,
@@ -513,7 +540,7 @@ export const writeAndWatchContract = async ({
       },
     ).catch(handleError)
 
-    console.log('📝 Contract call submitted:', {
+    debugLog('📝 Contract call submitted:', {
       hash,
       functionName,
       title,
@@ -529,7 +556,7 @@ export const writeAndWatchContract = async ({
       description,
     })
   } catch (error: any) {
-    console.error('❌ Contract call failed:', {
+    debugLog('❌ Contract call failed:', {
       address,
       functionName,
       title,

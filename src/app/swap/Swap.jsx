@@ -21,8 +21,8 @@ import { useCurrency } from '@/hooks/fusion/Tokens'
 import useWallet from '@/hooks/useWallet'
 import { tryParseAmount } from '@/lib/fusion'
 import { formatAmount } from '@/lib/utils'
-import ChartDexscreener from '@/modules/ChartDexscreener'
 import TxnSettings from '@/modules/SettingsModal'
+import SwapChart from '@/modules/SwapChart'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
 import { QuoteSource } from '@/state/quotes/types'
 import { Field } from '@/stateV1/fusion/actions'
@@ -31,7 +31,7 @@ import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
 
 import WarningModal from './WarningModal'
 
-export default function SwapFusion({
+export default function Swap({
   fromAsset,
   toAsset,
   setFromAddress,
@@ -67,8 +67,6 @@ export default function SwapFusion({
     fromAmount: typedValue,
     slippage,
   })
-
-  console.log('bestQuote', bestQuote)
 
   const { mutateAsync: swap, isPending: isSwapPending } = useSwap()
 
@@ -196,7 +194,23 @@ export default function SwapFusion({
     [handlePercentageClick],
   )
 
-  const onSwapClick = () => {
+  const handleSwap = useCallback(async () => {
+    if (!bestQuote) {
+      console.error('No valid trade found')
+      return
+    }
+
+    await swap({
+      trade: bestQuote.trade,
+      source: bestQuote.quoteSource,
+      account,
+      chainId,
+      allowedSlippage: slippage,
+      deadline,
+    })
+  }, [bestQuote, swap, account, chainId, slippage, deadline])
+
+  const onSwapClick = useCallback(() => {
     if (parseFloat(bestQuote?.priceImpact) > 5) {
       setIsWarning(true)
     } else if (isWrap) {
@@ -204,20 +218,9 @@ export default function SwapFusion({
     } else if (isUnwrap) {
       onUnwrap(parsedAmount?.toExact())
     } else {
-      if (!bestQuote) {
-        console.error('No valid trade found')
-        return
-      }
-      swap({
-        trade: bestQuote?.trade,
-        source: bestQuote?.quoteSource,
-        account,
-        chainId,
-        allowedSlippage: slippage,
-        deadline,
-      })
+      handleSwap()
     }
-  }
+  }, [bestQuote, isWrap, isUnwrap, onWrap, onUnwrap, parsedAmount, handleSwap])
 
   return (
     <>
@@ -309,7 +312,7 @@ export default function SwapFusion({
         )}
       </Box>
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
-        {showChart && <ChartDexscreener assetIn={toAsset} assetOut={fromAsset} />}
+        {showChart && <SwapChart assetIn={toAsset} assetOut={fromAsset} />}
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between' onClick={() => refetch()}>
             <TextHeading className='text-xl'>Order Routing</TextHeading>
@@ -350,35 +353,6 @@ export default function SwapFusion({
                 ) : (
                   <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
                 )}
-                {/* {bestTrade && !showWrap && (
-                  <div
-                    // eslint-disable-next-line max-len
-                    className='relative flex px-4 py-4 before:absolute before:left-0 before:top-0 before:h-[48px] before:w-full before:border-x before:border-b before:border-neutral-700 after:w-[60px]'
-                  >
-                    <div className='relative flex grow px-3'>
-                      <div className='flex w-full justify-between space-x-4 overflow-hidden before:content-[""] after:content-[""]'>
-                        {bestTrade.route.tokenPath.slice(1).map((token, idx) => {
-                          const found = assets.find(ele => ele.address.toLowerCase() === token.address.toLowerCase())
-                          return (
-                            <div
-                              className='h-fit w-fit space-y-1 rounded bg-neutral-600 px-2 py-2'
-                              key={`subroute-${idx}`}˝
-                            >
-                              <div className='flex items-center space-x-1 py-1'>
-                                <NextImage src={found?.logoURI} alt='' className='h-4 w-4' />
-                                <span className='text-xs text-neutral-200'>{found?.symbol}</span>
-                              </div>
-                              <div className='flex w-full justify-between space-x-1 pl-1 text-xs'>
-                                <Paragraph className='text-xs'>FUSION</Paragraph>
-                                <TextHeading className='text-xs'>100%</TextHeading>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )} */}
               </div>
             </div>
           )}
@@ -388,7 +362,7 @@ export default function SwapFusion({
         popup={isWarning}
         setPopup={setIsWarning}
         priceImpact={bestQuote?.priceImpact}
-        handleSwap={onSwapClick}
+        handleSwap={handleSwap}
       />
     </>
   )
