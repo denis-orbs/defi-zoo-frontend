@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
+import ProjectPools from '@/app/pools/projectPools'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
@@ -241,6 +242,7 @@ export default function PoolsPage() {
 
   return (
     <div>
+      <ProjectPools />
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <TextHeading className='text-xl'>{isInactive ? t('Inactive Pools') : t('Active Pools')}</TextHeading>

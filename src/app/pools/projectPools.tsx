@@ -1,0 +1,64 @@
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import React from 'react'
+
+import Box from '@/components/box'
+import IconGroup from '@/components/icongroup'
+import { Paragraph, TextHeading } from '@/components/typography'
+import { formatAmount } from '@/lib/utils'
+import { useProjectPools } from '@/state/pools'
+
+export default function ProjectPools() {
+  const { data: pools } = useProjectPools()
+  const t = useTranslations()
+  const { push } = useRouter()
+
+  return (
+    pools.length > 0 && (
+      <>
+        <div className='flex items-center justify-between'>
+          <h2>{t('Our Top Pools')} </h2>
+        </div>
+        <div className='mt-4 flex items-center gap-8 overflow-auto pb-4'>
+          {pools.map(pool => (
+            <Box
+              className='flex w-full cursor-pointer flex-col gap-4'
+              key={pool.address}
+              onClick={() => push(`/pools/${pool.pairAddress}`)}
+            >
+              <div className='flex items-start justify-between gap-4'>
+                <div className='flex items-center gap-3'>
+                  <IconGroup
+                    className='-space-x-3'
+                    classNames={{
+                      image: 'outline-4 w-8 h-8',
+                    }}
+                    logo1={pool.token0.logoURI}
+                    logo2={pool.token1.logoURI}
+                  />
+                  <div className='flex flex-col'>
+                    <div className='flex items-start gap-5'>
+                      <TextHeading className='text-base'>{pool.symbol.split(' ')[0]}</TextHeading>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className='flex flex-col gap-2'>
+                <div className='flex items-center justify-between'>
+                  <Paragraph className='text-sm'>{t('APR')}</Paragraph>
+                  <div className='flex items-center gap-1'>
+                    <TextHeading className='text-sm'>{formatAmount(pool.gauge.apr)}%</TextHeading>
+                  </div>
+                </div>
+                <div className='flex items-center justify-between'>
+                  <Paragraph className='text-sm'>{t('TVL')}</Paragraph>
+                  <TextHeading className='text-sm'>${formatAmount(pool.gauge.tvl)}</TextHeading>
+                </div>
+              </div>
+            </Box>
+          ))}
+        </div>
+      </>
+    )
+  )
+}
