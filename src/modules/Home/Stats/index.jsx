@@ -1,9 +1,9 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { gql } from 'graphql-request'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
-import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
 import Skeleton from '@/components/skeleton'
@@ -57,7 +57,10 @@ const fetchStats = async chainId => {
 
 function Stats() {
   const chainId = useChainId()
-  const { data: chartData } = useSWR('thena total stats', () => fetchStats(chainId))
+  const { data: chartData } = useQuery({
+    queryKey: ['protocol total stats', chainId],
+    queryFn: () => fetchStats(chainId),
+  })
   const t = useTranslations()
 
   const statsData = useMemo(
@@ -72,22 +75,22 @@ function Stats() {
         description: 'Total Value Locked',
         svg: '/images/home/stats/dollar.svg',
       },
-      // {
-      //   value: chartData ? `${formatAmount(chartData.txCount, true)}` : null,
-      //   description: 'Total Swaps Made',
-      //   svg: '/images/home/stats/repeat.svg',
-      // },
       {
-        value: chartData ? `$${formatAmount(chartData.revenueData, true)}` : null,
-        description: 'Total Revenue',
-        svg: '/images/home/stats/dollar.svg',
+        value: chartData ? `${formatAmount(chartData.txCount, true)}` : null,
+        description: 'Total Swaps Made',
+        svg: '/images/home/stats/repeat.svg',
       },
+      // {
+      //   value: chartData ? `$${formatAmount(chartData.revenueData, true)}` : null,
+      //   description: 'Total Revenue',
+      //   svg: '/images/home/stats/dollar.svg',
+      // },
     ],
     [chartData],
   )
   return (
     <>
-      <div className='relative z-40 mx-auto max-w-[1152px] px-10 xl:px-0'>
+      <div className='relative z-40 mx-auto mt-28 max-w-[1152px] px-10 xl:px-0'>
         <StatsStars className='absolute inset-0 left-1/2 top-0 h-[179px] -translate-x-[46%] md:-top-4 md:h-[279px] md:-translate-x-1/2' />
 
         <div className='flex items-center justify-center'>

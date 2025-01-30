@@ -1,4 +1,4 @@
-import { linea, zircuit } from 'viem/chains'
+import { Chain, linea, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -23,7 +23,7 @@ interface ProjectSocials {
 
 export interface ProjectConfig {
   title: string
-  dexscreener: string
+  chain: Chain
   nativeToken: Asset
   token: Asset
   veNft: Asset
@@ -51,7 +51,7 @@ const projectContentConfig: Record<
 > = {
   [linea.id]: {
     title: 'Lynex',
-    dexscreener: 'linea',
+    chain: linea,
     branding: {
       tokenLogo: 'https://app.lynex.fi/logo.png',
       appUrl: 'https://app.lynex.fi/',
@@ -75,7 +75,7 @@ const projectContentConfig: Record<
   },
   [zircuit.id]: {
     title: 'Ocelex',
-    dexscreener: 'zircuit',
+    chain: zircuit,
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://forest.example.com',

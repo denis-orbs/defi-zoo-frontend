@@ -32,15 +32,15 @@ function Hero() {
           className='absolute w-full lg:hidden'
         /> */}
       </div>
-      <div className='flex w-full flex-col-reverse px-8 py-0 pt-[96px] lg:mx-auto lg:max-w-[1000px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1200px]'>
-        <div>
+      <div className='align-center flex w-full flex-col-reverse justify-start px-8 py-0 pt-[20px] lg:mx-auto lg:max-w-[1000px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1200px]'>
+        <div className='flex flex-col justify-center'>
           <h1 className='z-30 mb-[24px] text-left text-4xl font-bold lg:w-[550px] lg:text-5xl'>
             {currentProject.homeContent.heroTitle}
           </h1>
           <p className='color-neutral-200 heading-[30px]  text-left text-[16px] md:text-[18px] '>
             {currentProject.homeContent.heroText}
           </p>
-          <TrailingButton className='z-30 mt-8 lg:mt-10' onClick={() => push('/swap')}>
+          <TrailingButton className='z-30 mt-8 max-w-[180px] lg:mt-10' onClick={() => push('/swap')}>
             {t('Trade Now')}
           </TrailingButton>
           {/* <MainHero /> */}
