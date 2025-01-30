@@ -131,7 +131,7 @@ export default function DelegationPage() {
 
   const filteredVeTHEs = useMemo(
     () =>
-      userVeNFTs.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ??
+      userVeNFTs?.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ??
       [], // Filter no value NFT and sort by position size
     [userVeNFTs],
   )
