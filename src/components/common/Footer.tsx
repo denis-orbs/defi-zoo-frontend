@@ -5,7 +5,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
@@ -25,7 +24,7 @@ function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
           fill='none'
           xmlns='http://www.w3.org/2000/svg'
         >
-          <path d='M4.5 4L0.5 0H8.5L4.5 4Z' fill='#311530' />
+          <path d='M4.5 4L0.5 0H8.5L4.5 4Z' fill='currentColor' />
         </svg>
         <p dangerouslySetInnerHTML={{ __html: hoverData }} />
       </div>
@@ -76,8 +75,7 @@ const footerLinks = [[], []]
 // ]
 function Footer({ isHomePage = false }) {
   const { push } = useRouter()
-  const t = useTranslations()
-  const { currentProject } = useProject()
+  const { currentProject, currentColors } = useProject()
 
   const footerSocialLinks = [
     {
@@ -103,20 +101,43 @@ function Footer({ isHomePage = false }) {
   }
   return (
     <>
-      <div className='relative w-full'>
+      <div className='relative w-full overflow-y-visible'>
         <div
           className={cn(
-            'footer relative mx-auto mt-28 max-w-[1400px] px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[48px] lg:pt-[58px]',
+            'footer relative mx-auto mt-28 max-w-[1400px] overflow-y-hidden px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[48px] lg:pt-[58px]',
             !isHomePage ? 'mt-0 lg:mt-0' : '',
           )}
         >
-          <NextImage alt='linear gradient line' src='/images/footer/linearGradientLine.svg' className='w-full' />
+          <svg
+            xmlns='http://www.w3.org/2000/svg'
+            width='100%'
+            height='2'
+            viewBox='0 0 1136 2'
+            fill='none'
+            className='w-full'
+          >
+            <path d='M0 1L568 1.00005L1136 1.0001' stroke='url(#paint0_linear_footer)' strokeOpacity='0.35' />
+            <defs>
+              <linearGradient
+                id='paint0_linear_footer'
+                x1='0'
+                y1='2.027'
+                x2='1136.5'
+                y2='2.027'
+                gradientUnits='userSpaceOnUse'
+              >
+                <stop stopColor={currentColors.primary[600]} stopOpacity='0' />
+                <stop offset='0.506195' stopColor={currentColors.primary[600]} stopOpacity='0.493805' />
+                <stop offset='1' stopColor={currentColors.primary[600]} stopOpacity='0' />
+              </linearGradient>
+            </defs>
+          </svg>
           <Image
-            width={400}
-            height={400}
-            className='invisible absolute bottom-0 right-0 hidden max-w-[400px] pt-6 sm:visible sm:block'
-            src='/images/footer/bg-footer-logo.svg'
-            alt='logo'
+            width={500}
+            height={500}
+            className='invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] pt-6 opacity-[5%] sm:visible sm:block'
+            src={currentProject.branding.tokenLogo}
+            alt='background logo'
           />
           <div className='relative z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
             <div className='flex flex-col justify-between'>
@@ -129,13 +150,15 @@ function Footer({ isHomePage = false }) {
                   alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-sm leading-4 text-white/60'>{currentProject.homeContent.heroText}</p>
+                <p className='mt-4 text-sm leading-4 text-neutral-400'>{currentProject.homeContent.heroText}</p>
                 <div className='mt-10 text-sm hover:underline'>
                   <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
                     Legal Disclaimer
                   </Link>
                 </div>
-                <p className='mt-1 text-xs leading-4 text-white/50'>© {t('All rights reserved')}</p>
+                <p className='mt-1 text-xs leading-4 text-neutral-400'>
+                  © {new Date().getFullYear()} {currentProject.title}. All rights reserved
+                </p>
               </div>
               <div className='mt-4 hidden items-center space-x-3 lg:mt-0 lg:flex'>
                 {footerSocialLinks.map((item, idx) => (
@@ -154,14 +177,14 @@ function Footer({ isHomePage = false }) {
               <div className='flex space-x-12'>
                 <div className='flex flex-col space-y-3 text-sm leading-5'>
                   {footerLinks[0].map((item, idx) => (
-                    <span key={idx} className=' text-white/80' onClick={() => push(item.url)}>
+                    <span key={idx} className='text-neutral-200' onClick={() => push(item.url)}>
                       {item.link}
                     </span>
                   ))}
                 </div>
                 <div className='hidden flex-col space-y-3 text-sm leading-5 lg:flex'>
                   {footerLinks[1].map((item, idx) => (
-                    <span key={idx} className=' text-white/80' onClick={() => push(item.url)}>
+                    <span key={idx} className='text-neutral-200' onClick={() => push(item.url)}>
                       {item.link}
                     </span>
                   ))}
@@ -170,18 +193,52 @@ function Footer({ isHomePage = false }) {
             </div>
           </div>
         </div>
-        <NextImage
-          alt='background'
-          src='/images/footer/footer-glow.png'
-          className='absolute bottom-0 left-[50%] -z-10 hidden w-1/2 -translate-x-1/2 md:block'
-        />
-        <NextImage
-          alt='background'
-          src='/images/footer/footer-glow.png'
-          className='absolute bottom-0 h-full w-full md:hidden'
-        />
+        <div className='absolute bottom-0 left-[50%] -z-10 hidden w-1/2 -translate-x-1/2 md:block'>
+          <svg width='100%' height='400' viewBox='0 0 800 400' fill='none' xmlns='http://www.w3.org/2000/svg'>
+            <g filter='url(#filter0_f_footer)'>
+              <ellipse cx='400' cy='400' rx='200' ry='100' fill={currentColors.primary[600]} fillOpacity='0.15' />
+            </g>
+            <defs>
+              <filter
+                id='filter0_f_footer'
+                x='0'
+                y='100'
+                width='800'
+                height='600'
+                filterUnits='userSpaceOnUse'
+                colorInterpolationFilters='sRGB'
+              >
+                <feFlood floodOpacity='0' result='BackgroundImageFix' />
+                <feBlend mode='normal' in='SourceGraphic' in2='BackgroundImageFix' result='shape' />
+                <feGaussianBlur stdDeviation='100' result='effect1_foregroundBlur' />
+              </filter>
+            </defs>
+          </svg>
+        </div>
+        <div className='absolute bottom-0 h-full w-full md:hidden'>
+          <svg width='100%' height='100%' viewBox='0 0 400 400' fill='none' xmlns='http://www.w3.org/2000/svg'>
+            <g filter='url(#filter0_f_footer_mobile)'>
+              <ellipse cx='200' cy='400' rx='100' ry='50' fill={currentColors.primary[600]} fillOpacity='0.15' />
+            </g>
+            <defs>
+              <filter
+                id='filter0_f_footer_mobile'
+                x='0'
+                y='200'
+                width='400'
+                height='400'
+                filterUnits='userSpaceOnUse'
+                colorInterpolationFilters='sRGB'
+              >
+                <feFlood floodOpacity='0' result='BackgroundImageFix' />
+                <feBlend mode='normal' in='SourceGraphic' in2='BackgroundImageFix' result='shape' />
+                <feGaussianBlur stdDeviation='50' result='effect1_foregroundBlur' />
+              </filter>
+            </defs>
+          </svg>
+        </div>
       </div>
-      <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-white/[0.04] bg-[rgba(41,25,47,0.20)] px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
+      <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-neutral-200/[0.04] bg-primary-900/20 px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
         <AnimatedIcon
           externalLink={currentProject.socials.twitter}
           hoverData='X'

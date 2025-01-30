@@ -3,53 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-Regular.ttf') format('truetype');
-    font-weight: normal;
-  }
-
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-Medium.ttf') format('truetype');
-    font-weight: 500;
-  }
-
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-SemiBold.ttf') format('truetype');
-    font-weight: 600;
-  }
-
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-Bold.ttf') format('truetype');
-    font-weight: 700;
-  }
-
-  @font-face {
-    font-family: 'Archia';
-    src: url('/fonts/Archia-Regular.ttf') format('truetype');
-    font-weight: normal;
-  }
-
-  @font-face {
-    font-family: 'Archia';
-    src: url('/fonts/Archia-Medium.otf') format('opentype');
-    font-weight: 500;
-  }
-
-  @font-face {
-    font-family: 'Archia';
-    src: url('/fonts/Archia-Semibold.otf') format('opentype');
-    font-weight: 600;
-  }
-
-  @font-face {
-    font-family: 'Aeonik';
-    src: url('/fonts/Aeonikpro-Air.otf') format('opentype');
-  }
-
   /* #region  /**=========== Typography =========== */
   .h0 {
     @apply text-3xl font-bold lg:text-5xl;
@@ -57,12 +10,12 @@
 
   h1,
   .h1 {
-    @apply font-aeonik text-2xl font-semibold lg:text-4xl;
+    @apply text-2xl font-semibold lg:text-4xl;
   }
 
   h2,
   .h2 {
-    @apply font-archia text-xl font-semibold leading-6 text-neutral-50 lg:text-3xl;
+    @apply text-xl font-semibold leading-6 text-neutral-50 lg:text-3xl;
   }
 
   h3,
@@ -76,7 +29,6 @@
   }
 
   body {
-    font-family: Inter, sans-serif !important;
     @apply bg-neutral-950 text-base leading-tight text-neutral-50 antialiased;
   }
 

@@ -23,7 +23,7 @@ function Community() {
         alt={`${currentProject.title} logo`}
       />
       <div className='flex flex-col items-center justify-center'>
-        <div className='text-center font-archia text-[32px] font-semibold leading-[40px] tracking-[-0.96px] lg:text-5xl lg:leading-[56px] lg:tracking-[-1.44px]'>
+        <div className=' text-center text-[32px] font-semibold leading-[40px] tracking-[-0.96px] lg:text-5xl lg:leading-[56px] lg:tracking-[-1.44px]'>
           {t('Talk with us')}
         </div>
         <TrailingButton

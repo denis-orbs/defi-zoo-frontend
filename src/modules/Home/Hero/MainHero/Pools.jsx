@@ -29,7 +29,7 @@ export function Pools() {
         }}
         id='pools-heading'
       >
-        <TextHeading className='block px-4 py-3 font-archia text-[8px] font-semibold text-neutral-50 sm:text-xs md:px-[30px] md:text-lg'>
+        <TextHeading className='block px-4 py-3  text-[8px] font-semibold text-neutral-50 sm:text-xs md:px-[30px] md:text-lg'>
           Trending pools
         </TextHeading>
       </motion.span>
@@ -128,7 +128,7 @@ export function Pools() {
           }}
           id='pools-active-pools'
         >
-          <TextHeading className='font-archia text-[8px] font-semibold text-neutral-50 sm:text-xs md:text-lg'>
+          <TextHeading className=' text-[8px] font-semibold text-neutral-50 sm:text-xs md:text-lg'>
             Active Pools
           </TextHeading>
         </motion.span>

@@ -1,9 +1,15 @@
-import { linea, zircuit } from 'viem/chains'
+import { Chain, linea, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
 import { SupportedChainIds } from './chains'
-import { PROTOCOL_BRIBE_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_TOKEN, PROTOCOL_VE_NFT } from './tokens'
+import {
+  NATIVE_CURRENCY,
+  PROTOCOL_BRIBE_TOKEN,
+  PROTOCOL_OPTIONS_TOKEN,
+  PROTOCOL_TOKEN,
+  PROTOCOL_VE_NFT,
+} from './tokens'
 
 interface ProjectSocials {
   twitter: string
@@ -17,7 +23,8 @@ interface ProjectSocials {
 
 export interface ProjectConfig {
   title: string
-  dexscreener: string
+  chain: Chain
+  nativeToken: Asset
   token: Asset
   veNft: Asset
   oToken: Asset
@@ -38,10 +45,13 @@ export interface ProjectConfig {
 }
 
 // Define chain-specific content without tokens
-const projectContentConfig: Record<SupportedChainIds, Omit<ProjectConfig, 'token' | 'oToken' | 'bToken' | 'veNft'>> = {
+const projectContentConfig: Record<
+  SupportedChainIds,
+  Omit<ProjectConfig, 'token' | 'oToken' | 'bToken' | 'veNft' | 'nativeToken'>
+> = {
   [linea.id]: {
     title: 'Lynex',
-    dexscreener: 'linea',
+    chain: linea,
     branding: {
       tokenLogo: 'https://app.lynex.fi/logo.png',
       appUrl: 'https://app.lynex.fi/',
@@ -65,7 +75,7 @@ const projectContentConfig: Record<SupportedChainIds, Omit<ProjectConfig, 'token
   },
   [zircuit.id]: {
     title: 'Ocelex',
-    dexscreener: 'zircuit',
+    chain: zircuit,
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://forest.example.com',
@@ -76,7 +86,7 @@ const projectContentConfig: Record<SupportedChainIds, Omit<ProjectConfig, 'token
       heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
       infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!`,
       heroDesktopBackground: '/projects/ocelex/hero.png',
-      heroLogo: '/projects/ocelex/hero.png',
+      heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
     },
     socials: {
       twitter: 'https://x.com/forestdex',
@@ -96,6 +106,7 @@ export const projectContent = Object.fromEntries(
     Number(chainId),
     {
       ...content,
+      nativeToken: NATIVE_CURRENCY[Number(chainId) as SupportedChainIds],
       token: PROTOCOL_TOKEN[Number(chainId) as SupportedChainIds],
       oToken: PROTOCOL_OPTIONS_TOKEN[Number(chainId) as SupportedChainIds],
       bToken: PROTOCOL_BRIBE_TOKEN[Number(chainId) as SupportedChainIds],
