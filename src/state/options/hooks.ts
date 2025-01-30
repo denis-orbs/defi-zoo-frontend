@@ -88,12 +88,12 @@ export const useExercise = () => {
   return useMutation({
     mutationFn: async ({ principalToken, amount, optionAmount }: ExerciseParams) => {
       try {
-        // Check allowance
+        // Check allowance with string amount
         const hasAllowance = await checkTokenAllowance({
           tokenAddress: principalToken.address,
           owner: account,
           spender: CONTRACTS.optionsToken[chainId],
-          amount: amount.toString(),
+          amount, // Already a string
         })
 
         // Approve if needed
@@ -135,7 +135,7 @@ export const useExerciseBribeVoteEscrowToken = () => {
   const { address: account, chainId } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ bribeAmount }: { bribeAmount: number }) => {
+    mutationFn: async ({ bribeAmount }: { bribeAmount: string }) => {
       try {
         const receipt = await exerciseBribeVoteEscrowToken({
           bribeAmount,
@@ -163,7 +163,7 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
   const { address: account, chainId } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ bribeAmount, targetId }: { bribeAmount: number; targetId: number }) => {
+    mutationFn: async ({ bribeAmount, targetId }: { bribeAmount: string; targetId: number }) => {
       try {
         const receipts = await exerciseBribeVoteEscrowTokenAndMerge({
           bribeAmount,
@@ -193,7 +193,7 @@ export const useExerciseOptionToVeNFT = () => {
   const { address: account, chainId } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ optionAmount }: { optionAmount: number }) => {
+    mutationFn: async ({ optionAmount }: { optionAmount: string }) => {
       if (!account || !chainId) throw new Error('Missing required fields')
       return exerciseOptionToVeNFT({
         optionAmount,
@@ -219,7 +219,7 @@ export const useExerciseOptionToVeNFTAndMerge = () => {
   const { address: account, chainId } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ optionAmount, targetId }: { optionAmount: number; targetId: number }) => {
+    mutationFn: async ({ optionAmount, targetId }: { optionAmount: string; targetId: number }) => {
       if (!account || !chainId) throw new Error('Missing required fields')
       return exerciseOptionToVeNFTAndMerge({
         optionAmount,

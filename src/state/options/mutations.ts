@@ -1,5 +1,5 @@
 import { readContracts } from '@wagmi/core'
-import { Address, formatUnits } from 'viem'
+import { Address, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { bribeTokenAbi, optionsAbi, veTHEAbi } from '@/constant/abi'
@@ -26,26 +26,26 @@ export const exerciseOption = async ({
   account,
   chainId,
 }: {
-  optionAmount: number
-  principalAmount: number
+  optionAmount: string
+  principalAmount: string
   principalToken: Asset
   account: Address
   chainId: number
 }) => {
-  // Calculate amount with slippage
-  const amountWithSlippage = (principalAmount * (DEFAULT_SLIPPAGE + 100)) / 100
+  // Calculate amount with slippage using parseUnits to maintain precision
+  const principalAmountWei = parseUnits(principalAmount, principalToken.decimals)
+  const slippageAmountWei = (principalAmountWei * BigInt(DEFAULT_SLIPPAGE + 100)) / BigInt(100)
 
-  // Convert amounts to Wei
-  const optionAmountWei = BigInt(Math.floor(optionAmount * 10 ** 18))
-  const principalAmountWei = BigInt(Math.floor(amountWithSlippage * 10 ** principalToken.decimals))
+  // Convert amounts using viem's parseUnits
+  const optionAmountWei = parseUnits(optionAmount, 18)
 
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.optionsToken[chainId],
     abi: optionsAbi,
     functionName: 'exercise',
-    args: [optionAmountWei, principalAmountWei, account],
+    args: [optionAmountWei, slippageAmountWei, account],
     title: 'Exercise Option',
-    description: `Exercise ${optionAmount} option and ${formatUnits(BigInt(principalAmount), principalToken.decimals)} ${principalToken.symbol}`,
+    description: `Exercise ${optionAmount} option and ${principalAmount} ${principalToken.symbol}`,
   })
 
   // Track analytics after successful exercise
@@ -73,11 +73,11 @@ export const exerciseBribeVoteEscrowToken = async ({
   account,
   chainId,
 }: {
-  bribeAmount: number
+  bribeAmount: string
   account: Address
   chainId: number
 }) => {
-  const bribeAmountWei = BigInt(Math.floor(bribeAmount * 10 ** 18))
+  const bribeAmountWei = parseUnits(bribeAmount, 18)
   const timestamp = Math.floor(Date.now() / 1000) + 120
 
   const receipt = await writeAndWatchContract({
@@ -106,12 +106,12 @@ export const exerciseBribeVoteEscrowTokenAndMerge = async ({
   account,
   chainId,
 }: {
-  bribeAmount: number
+  bribeAmount: string
   targetId: number
   account: Address
   chainId: number
 }) => {
-  const bribeAmountWei = BigInt(Math.floor(bribeAmount * 10 ** 18))
+  const bribeAmountWei = parseUnits(bribeAmount, 18)
   const timestamp = Math.floor(Date.now() / 1000) + 120
 
   // First transaction: Exercise
@@ -175,11 +175,12 @@ export const exerciseOptionToVeNFT = async ({
   account,
   chainId,
 }: {
-  optionAmount: number
+  optionAmount: string
   account: Address
   chainId: number
 }) => {
-  const optionAmountWei = BigInt(Math.floor(optionAmount * 10 ** 18))
+  const optionAmountWei = parseUnits(optionAmount, 18)
+
   const timestamp = Math.floor(Date.now() / 1000) + 120
 
   const receipt = await writeAndWatchContract({
@@ -208,12 +209,12 @@ export const exerciseOptionToVeNFTAndMerge = async ({
   account,
   chainId,
 }: {
-  optionAmount: number
+  optionAmount: string
   targetId: number
   account: Address
   chainId: number
 }) => {
-  const optionAmountWei = BigInt(Math.floor(optionAmount * 10 ** 18))
+  const optionAmountWei = parseUnits(optionAmount, 18)
   const timestamp = Math.floor(Date.now() / 1000) + 120
 
   // First transaction: Exercise
@@ -229,6 +230,7 @@ export const exerciseOptionToVeNFTAndMerge = async ({
   // Get balance first
   const [balanceOfAccount] = await readContracts(wagmiConfig, {
     contracts: [
+      // @ts-ignore
       {
         address: CONTRACTS.veNFT[chainId],
         abi: veTHEAbi,

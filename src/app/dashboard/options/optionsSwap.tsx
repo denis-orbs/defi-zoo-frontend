@@ -199,18 +199,18 @@ export default function OptionsSwap() {
           if (selectedOutputSymbol === protocolToken?.symbol) {
             await exerciseOptions({
               principalToken: selectedPaymentToken,
-              amount: Number(payAmount),
-              optionAmount: Number(inputAmount),
+              amount: payAmount,
+              optionAmount: inputAmount,
             })
           } else if (selectedOutputSymbol === currentProject?.veNft?.symbol) {
             if (mergeIntoExisting && selectedVeNFT) {
               exerciseOptionToVeAndMerge({
-                optionAmount: Number(inputAmount),
+                optionAmount: inputAmount,
                 targetId: selectedVeNFT.id,
               })
             } else {
               exerciseOptionToVeNFT({
-                optionAmount: Number(inputAmount),
+                optionAmount: inputAmount,
               })
             }
           }
@@ -218,12 +218,12 @@ export default function OptionsSwap() {
         case bribeToken?.symbol:
           if (mergeIntoExisting && selectedVeNFT) {
             exerciseAndMerge({
-              bribeAmount: Number(inputAmount),
+              bribeAmount: inputAmount,
               targetId: selectedVeNFT.id,
             })
           } else {
             exerciseBribeToken({
-              bribeAmount: Number(inputAmount),
+              bribeAmount: inputAmount,
             })
           }
           break
