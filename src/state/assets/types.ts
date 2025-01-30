@@ -15,3 +15,16 @@ export interface Asset {
   formattedBalance?: string
   isNative?: boolean
 }
+
+export interface Token extends Pick<Asset, 'address' | 'symbol' | 'decimals'> {
+  balance?: BigNumber
+  name?: string
+  logoURI?: string
+}
+
+export interface TokenAllowance {
+  tokenAddress: Address
+  spender: Address
+  amount: string
+  enabled?: boolean
+}
