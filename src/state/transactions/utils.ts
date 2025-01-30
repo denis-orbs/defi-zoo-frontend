@@ -140,8 +140,8 @@ const GAS_LIMIT_FOR_SPLIT = 12_000_000n
  * Based on observations, when gas usage is high, ROM limits become
  * a concern on Linea and we need more aggressive chunking.
  */
-const LINEA_GAS_THRESHOLD = 5_000_000n // If gas is above this, apply ROM handling
-const LINEA_MAX_BATCH_SIZE = 6
+const LINEA_GAS_THRESHOLD = 4_000_000n // If gas is above this, apply ROM handling
+const LINEA_MAX_BATCH_SIZE = 3
 /**
  * Checks if a contract call needs to be split based on gas estimation.
  */
@@ -184,8 +184,9 @@ export async function checkContractCallLimits({
     if (
       chainId === linea.id &&
       estimatedGas > LINEA_GAS_THRESHOLD &&
-      Array.isArray(args[0]) &&
-      args[0].length > LINEA_MAX_BATCH_SIZE
+      // TODO: Updae this to some sort of heuristic for how many items we can process
+      args.some(Array.isArray) &&
+      args.reduce((sum, arg) => sum + (Array.isArray(arg) ? arg.length : 0), 0) > LINEA_MAX_BATCH_SIZE
     ) {
       return {
         estimatedGas,
