@@ -20,7 +20,7 @@ import {
   updateTransactionState,
 } from './utils'
 
-const DEBUG = false // Toggle this to enable/disable debug logs
+const DEBUG = true // Toggle this to enable/disable debug logs
 
 const debugLog = (...args: any[]) => {
   if (DEBUG) {

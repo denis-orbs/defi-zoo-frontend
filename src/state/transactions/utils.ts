@@ -140,7 +140,7 @@ const GAS_LIMIT_FOR_SPLIT = 12_000_000n
  * Based on observations, when gas usage is high, ROM limits become
  * a concern on Linea and we need more aggressive chunking.
  */
-const LINEA_GAS_THRESHOLD = 8_000_000n // If gas is above this, apply ROM handling
+const LINEA_GAS_THRESHOLD = 5_000_000n // If gas is above this, apply ROM handling
 const LINEA_MAX_BATCH_SIZE = 6
 /**
  * Checks if a contract call needs to be split based on gas estimation.
