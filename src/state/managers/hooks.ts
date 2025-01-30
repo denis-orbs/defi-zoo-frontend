@@ -3,7 +3,7 @@ import { useChainId } from 'wagmi'
 
 import { useGauges } from '@/state/pools'
 
-import { fetchManagers } from './queries'
+import { fetchAutoVoters, fetchManagers } from './queries'
 import { Manager } from './types'
 
 export function useManagers() {
@@ -18,5 +18,20 @@ export function useManagers() {
   return {
     data: managers ?? [],
     isLoading: isManagersLoading,
+  }
+}
+
+export function useAutoVoters() {
+  const chainId = useChainId()
+  const { data: gauges } = useGauges()
+  const { data: autoVoters, isLoading: isAutoVotersLoading } = useQuery<Manager[], Error>({
+    queryKey: ['autoVoters', chainId, gauges],
+    queryFn: () => fetchAutoVoters({ chainId, gauges }),
+    enabled: true,
+  })
+
+  return {
+    data: autoVoters ?? [],
+    isLoading: isAutoVotersLoading,
   }
 }
