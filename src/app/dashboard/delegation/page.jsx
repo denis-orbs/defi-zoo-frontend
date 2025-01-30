@@ -251,7 +251,7 @@ export default function DelegationPage() {
               logo2={autoVoter.pool.token1?.logoURI}
             />
             <div className='flex flex-col'>
-              <Paragraph className='text-xl font-semibold'>{autoVoter.name.split(' ')[0]}</Paragraph>
+              <Paragraph className='text-xl font-semibold'>{autoVoter.title.split(' ')[0]}</Paragraph>
               <Paragraph className='text-sm text-neutral-400'>{t('Single Voter')}</Paragraph>
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function DelegationPage() {
       <h2>{t('Delegate')}</h2>
       {account ? (
         <div className='flex flex-col space-y-4'>
-          <Info className='justify-between bg-primary-900/20 lg:p-6'>
+          <Info className='justify-between border-transparent bg-transparent lg:p-6'>
             <div className='flex items-center space-x-4'>
               <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
               <p className='text-xs md:text-base'>

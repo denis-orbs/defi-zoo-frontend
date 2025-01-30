@@ -2,7 +2,7 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
 
@@ -16,13 +16,12 @@ import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { useProject } from '@/context/ProjectProvider'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
 import { usePools } from '@/state/pools'
-import useUserVeNFTs, {
+import {
   usePokeVotes,
   useResetVotes,
   useTotalVotingPower,
@@ -88,12 +87,10 @@ export default function VotePage() {
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
-  const { data: userVeNFTs } = useUserVeNFTs()
   const { data: pools } = usePools()
   const prices = usePrices()
   const { voteEmissions } = useVoteEmissions()
   const { data: votingAccountInformation } = useUserVotingAccountInfo()
-  const { currentProject } = useProject()
   const { days, hours, mins, epoch } = useEpochTimer()
   const { data: epochTotalVotes = new BigNumber(0) } = useTotalVotingPower()
   const { mutateAsync: onVote, isPending: votePending } = useVoteForGauges()
@@ -384,14 +381,14 @@ export default function VotePage() {
   }, [userPools, prices])
 
   const errorMsg = useMemo(() => {
-    if (!userVeNFTs || userVeNFTs.length === 0) {
-      return `No ${currentProject.veNft.symbol} found`
+    if (votingAccountInformation?.votingPower?.isZero()) {
+      return 'No voting power'
     }
     if (totalPercent !== 100) {
       return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, userVeNFTs, currentProject.veNft.symbol])
+  }, [totalPercent, votingAccountInformation.votingPower])
 
   const totalEpochVotes = useMemo(
     () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),
