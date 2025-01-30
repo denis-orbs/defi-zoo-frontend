@@ -1,5 +1,7 @@
 import BigNumber from 'bignumber.js'
 
+import { Pool } from '@/state/pools'
+
 export interface Vote {
   address: string
   weight: BigNumber
@@ -23,4 +25,15 @@ export interface Manager {
   votes: Vote[]
   votingPower: BigNumber
   voteApr: BigNumber
+}
+
+export interface AutoVoter {
+  address: string
+  chainId: number
+  nextEpochVotes: BigNumber
+  name: string
+  votes: Vote[]
+  votingPower: BigNumber
+  voteApr: BigNumber
+  pool: Pool
 }

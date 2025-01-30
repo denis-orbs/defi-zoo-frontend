@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Info } from '@/components/alert'
 import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import InfoBox from '@/components/infobox'
 import Table from '@/components/table'
@@ -16,14 +17,14 @@ import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import useWallet from '@/hooks/useWallet'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useManagers } from '@/state/managers/hooks'
+import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary } from '@/svgs'
 
 import NotConnected from '../NotConnected'
 
-const sortOptions = [
+const managerSortOptions = [
   {
     label: '',
     value: 'alm',
@@ -68,12 +69,54 @@ const sortOptions = [
   },
 ]
 
+const autoVoterSortOptions = [
+  {
+    label: '',
+    value: 'title',
+    width: 'lg:w-[28%]',
+    disabled: true,
+  },
+  {
+    label: 'APR',
+    value: 'apr',
+    width: 'lg:w-[14%]',
+    disabled: true,
+  },
+  {
+    label: 'Rewards',
+    value: 'rewards',
+    width: 'lg:w-[14%]',
+    disabled: true,
+  },
+  {
+    label: 'Active Votes',
+    value: 'activeVotes',
+    width: 'lg:w-[14%]',
+    disabled: false,
+  },
+  {
+    label: 'Total Votes',
+    value: 'totalVotes',
+    width: 'lg:w-[14%]',
+    disabled: true,
+  },
+  {
+    label: '',
+    value: 'action',
+    width: 'lg:flex-1',
+    disabled: true,
+  },
+]
+
 export default function DelegationPage() {
   const [veNft, setVeNft] = useState(null)
   const { account, chainId } = useWallet()
-  const [sort, setSort] = useState(sortOptions[4])
-  const [currentPage, setCurrentPage] = useState(1)
+  const [managerSort, setManagerSort] = useState(managerSortOptions[4])
+  const [autoVoterSort, setAutoVoterSort] = useState(autoVoterSortOptions[4])
+  const [managerCurrentPage, setManagerCurrentPage] = useState(1)
+  const [autoVoterCurrentPage, setAutoVoterCurrentPage] = useState(1)
   const { data: managers } = useManagers()
+  const { data: autoVoters } = useAutoVoters()
   const { currentProject } = useProject()
   const { data: userVeNFTs } = useUserVeNFTs()
   const { data: pools } = usePools()
@@ -82,11 +125,13 @@ export default function DelegationPage() {
   const { voteEmissions } = useVoteEmissions()
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
   const t = useTranslations()
-  const isDelegatedToManager = managers.find(man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase())
+  const isDelegatedToManager = [...managers, ...autoVoters].find(
+    man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase(),
+  )
 
   const filteredVeTHEs = useMemo(
     () =>
-      userVeNFTs.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ??
+      userVeNFTs?.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ??
       [], // Filter no value NFT and sort by position size
     [userVeNFTs],
   )
@@ -192,6 +237,54 @@ export default function DelegationPage() {
     [managers, veNft, filteredVeTHEs],
   )
 
+  const finalAutoVoters = useMemo(
+    () =>
+      autoVoters.map(autoVoter => ({
+        title: (
+          <div className='flex items-center justify-start gap-3'>
+            <IconGroup
+              className='-space-x-1'
+              classNames={{
+                image: 'outline-2 w-8 h-8',
+              }}
+              logo1={autoVoter.pool.token0?.logoURI}
+              logo2={autoVoter.pool.token1?.logoURI}
+            />
+            <div className='flex flex-col'>
+              <Paragraph className='text-xl font-semibold'>{autoVoter.name.split(' ')[0]}</Paragraph>
+              <Paragraph className='text-sm text-neutral-400'>{t('Single Voter')}</Paragraph>
+            </div>
+          </div>
+        ),
+        apr: <Paragraph>{formatAmount(autoVoter.voteApr ?? 0)}%</Paragraph>,
+        rewards: <Paragraph>${formatAmount(autoVoter.pool.gauge.bribeUsd ?? 0)}</Paragraph>,
+        activeVotes: <Paragraph>{formatAmount(autoVoter.votingPower)}</Paragraph>,
+        totalVotes: <Paragraph>{formatAmount(autoVoter.nextEpochVotes)}</Paragraph>,
+        action:
+          veNft && veNft.delegatee?.toLowerCase() === autoVoter.address.toLowerCase() ? (
+            <PrimaryButton
+              disabled={delegationPending}
+              onClick={() => {
+                onDelegate({ id: veNft.id, to: account })
+              }}
+            >
+              Undelegate
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton
+              disabled={delegationPending || isDelegatedToManager}
+              onClick={() => {
+                onDelegate({ id: veNft.id, to: autoVoter.address })
+              }}
+            >
+              Delegate
+            </PrimaryButton>
+          ),
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [managers, veNft, filteredVeTHEs],
+  )
+
   return (
     <div className='flex flex-col gap-4'>
       <h2>{t('Delegate')}</h2>
@@ -239,15 +332,30 @@ export default function DelegationPage() {
             />
             <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[70%] xl:w-2/3' />
           </div>
+          <p className='text-2xl font-semibold'>Managers</p>
           <Table
-            sortOptions={sortOptions}
+            sortOptions={managerSortOptions}
             data={finalManagers}
             tableBasic
-            sort={sort}
-            setSort={setSort}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
+            sort={managerSort}
+            setSort={setManagerSort}
+            currentPage={managerCurrentPage}
+            setCurrentPage={setManagerCurrentPage}
           />
+          {finalAutoVoters.length > 0 && (
+            <>
+              <p className='text-2xl font-semibold'>Auto-voters</p>
+              <Table
+                sortOptions={autoVoterSortOptions}
+                data={finalAutoVoters}
+                tableBasic
+                sort={autoVoterSort}
+                setSort={setAutoVoterSort}
+                currentPage={autoVoterCurrentPage}
+                setCurrentPage={setAutoVoterCurrentPage}
+              />
+            </>
+          )}
         </div>
       ) : (
         <NotConnected />
