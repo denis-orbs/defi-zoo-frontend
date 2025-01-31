@@ -9,11 +9,11 @@ import DoubleInput from '@/components/input/DoubleInput'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
-import { useDefiedgeRemove } from '@/hooks/fusion/useDefiedge'
-import { useGammaRemove } from '@/hooks/fusion/useGamma'
 import { useV1Remove } from '@/hooks/useV1Liquidity'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useDefiedgeRemove } from '@/state/defiedge/hooks'
+import { useGammaRemove } from '@/state/gamma/hooks'
 import { useIchiRemove } from '@/state/ichi/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
@@ -23,9 +23,9 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const [amount, setAmount] = useState('')
   const { slippage, deadline } = useSettings()
   const { onV1Remove, pending: v1Pending } = useV1Remove()
-  const { onGammaRemove, pending: gammaPending } = useGammaRemove()
+  const { mutateAsync: onGammaRemove, pending: gammaPending } = useGammaRemove()
   const { mutateAsync: onIchiRemove, pending: ichiPending } = useIchiRemove()
-  const { onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
+  const { mutateAsync: onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
   const t = useTranslations()
 
   const balance = strategy.account.lpBalance
@@ -61,12 +61,12 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
     }
     if (['Stable', 'Volatile'].includes(strategy.title)) {
       onV1Remove(strategy, amount, slippage, deadline, firstAmount, secondAmount, callback)
-    } else if (GAMMA_TYPES.includes(strategy.title)) {
-      onGammaRemove(strategy, amount, callback)
+    } else if (GAMMA_TYPES.includes(strategy.type)) {
+      onGammaRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('Yield')) {
       onIchiRemove({ pool: strategy, amount }).then(callback)
-    } else if (strategy.title === 'DefiEdge') {
-      onDefiedgeRemove(strategy, amount, callback)
+    } else if (strategy.title.includes('DefiEdge')) {
+      onDefiedgeRemove({ pool: strategy, amount }).then(callback)
     }
   }, [
     strategy,

@@ -85,11 +85,11 @@ export default function HoldingsPage() {
 
     switch (filter) {
       case FILTERS.ICHI:
-        result = stakedPools.filter(ele => ele.title === 'ICHI')
+        result = stakedPools.filter(ele => ele.title.includes('Yield'))
         break
 
       case FILTERS.DefiEdge:
-        result = stakedPools.filter(ele => ele.title === 'DefiEdge')
+        result = stakedPools.filter(ele => ele.title.includes('DefiEdge'))
         break
 
       case FILTERS.Legacy:
@@ -97,7 +97,7 @@ export default function HoldingsPage() {
         break
 
       case FILTERS.Gamma:
-        result = stakedPools.filter(ele => GAMMA_TYPES.includes(ele.title))
+        result = stakedPools.filter(ele => GAMMA_TYPES.includes(ele.type))
         break
 
       case FILTERS.Manual:

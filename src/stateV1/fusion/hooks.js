@@ -199,6 +199,8 @@ export const useV3DerivedMintInfo = (
   // balances
   const balances = useCurrencyBalances([currencies[Field.CURRENCY_A], currencies[Field.CURRENCY_B]])
 
+  console.log(' THIS IS THE CURRENT LIQ RANGE TYPE', liquidityRangeType)
+
   const currencyBalances = {
     [Field.CURRENCY_A]:
       [FusionRangeType.GAMMA_RANGE, FusionRangeType.DEFIEDGE_RANGE].includes(liquidityRangeType) &&
