@@ -22,7 +22,7 @@ export default function ProjectPools() {
         <div className='mt-4 flex items-center gap-8 overflow-auto pb-4'>
           {pools.map(pool => (
             <Box
-              className='flex w-full cursor-pointer flex-col gap-4'
+              className='flex w-auto cursor-pointer flex-col gap-4'
               key={pool.address}
               onClick={() => push(`/pools/${pool.pairAddress}`)}
             >
