@@ -5,12 +5,14 @@ import React, { useCallback, useEffect, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import { formatUnits, zeroAddress } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
+import { readContract } from 'wagmi/actions'
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { NATIVE_CURRENCY } from '@/config'
 import { FusionRangeType } from '@/constant'
+import { gammaHypervisorAbi } from '@/constant/abi/fusion'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { warnToast } from '@/lib/notify'
@@ -20,10 +22,47 @@ import PoolTitle from '@/modules/PoolTitle'
 import { useGammaAddAndStake, useGammaDeposit, useGammaPoolRange } from '@/state/gamma/hooks'
 import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
+import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { EnterAmounts } from './containers/EnterAmounts'
 
 const feeAmount = 3000
+
+// TODO: Remove
+export const fetchGammaInfo = async (chainId, strategy) => {
+  const values = await readContract(wagmiConfig, [
+    {
+      address: strategy.address,
+      abi: gammaHypervisorAbi,
+      functionName: 'baseLower',
+      args: [],
+      chainId,
+    },
+    {
+      address: strategy.address,
+      abi: gammaHypervisorAbi,
+      functionName: 'baseUpper',
+      args: [],
+      chainId,
+    },
+    {
+      address: strategy.address,
+      abi: gammaHypervisorAbi,
+      functionName: 'currentTick',
+      args: [],
+      chainId,
+    },
+  ])
+  const lowerValue = 1.0001 ** Number(values[0] - values[2])
+  const upperValue = 1.0001 ** Number(values[1] - values[2])
+  return {
+    type: strategy.title,
+    title: strategy.title,
+    address: strategy.address,
+    min: lowerValue,
+    max: upperValue,
+  }
+}
 
 export default function GammaAdd({ strategy, isModal, isAdd }) {
   const baseCurrency = useCurrency(strategy.token0.address)
