@@ -564,9 +564,6 @@ export const useV3DerivedMintInfo = (
 
   const { [Field.CURRENCY_A]: currencyAAmount, [Field.CURRENCY_B]: currencyBAmount } = parsedAmounts
 
-  console.log('currencyAAmount', currencyAAmount)
-  console.log('currencyBalances', currencyBalances)
-
   if (currencyAAmount && currencyBalances?.[Field.CURRENCY_A]?.lessThan(currencyAAmount)) {
     errorMessage = `Insufficient ${currencies[Field.CURRENCY_A]?.symbol} balance`
     errorCode = errorCode ?? 4

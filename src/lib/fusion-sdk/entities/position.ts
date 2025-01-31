@@ -46,8 +46,9 @@ export class Position {
    */
   public constructor({ pool, liquidity, tickLower, tickUpper }: PositionConstructorArgs) {
     invariant(tickLower < tickUpper, 'TICK_ORDER')
-    invariant(tickLower >= TickMath.MIN_TICK && tickLower % pool.tickSpacing === 0, 'TICK_LOWER')
-    invariant(tickUpper <= TickMath.MAX_TICK && tickUpper % pool.tickSpacing === 0, 'TICK_UPPER')
+    // TODO: Add tick spacing validation, removed for now to allow for manual positions
+    // invariant(tickLower >= TickMath.MIN_TICK && tickLower % pool.tickSpacing === 0, 'TICK_LOWER')
+    // invariant(tickUpper <= TickMath.MAX_TICK && tickUpper % pool.tickSpacing === 0, 'TICK_UPPER')
 
     this.pool = pool
     this.tickLower = tickLower

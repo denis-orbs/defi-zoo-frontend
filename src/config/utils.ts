@@ -37,3 +37,6 @@ export function createChainAddressMap<T extends { address: Address }>(
 export const getActiveProject = () => projectContent[getActiveChainId()]
 
 export const getActiveColors = () => colorThemes[getActiveChainId()]
+
+export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
+export const isProduction = process.env.NEXT_PUBLIC_PRODUCTION === 'true'

@@ -84,7 +84,22 @@ export default function PoolsPage() {
     const res =
       filter !== PAIR_TYPES.LSD || strategy === STRATEGIES.All
         ? final
-        : final.filter(item => !!item.subpools.find(ele => ele.type === strategy))
+        : final.filter(
+            item =>
+              !!item.subpools.find(ele => {
+                switch (strategy) {
+                  case STRATEGIES.Gamma:
+                    return GAMMA_TYPES.includes(ele.type)
+                  case STRATEGIES.DefiEdge:
+                    return ele.title.includes('DefiEdge')
+                  case STRATEGIES.ICHI:
+                    return ele.title.includes('Yield')
+                  default:
+                    return false
+                }
+              }),
+          )
+
     return !searchText
       ? res
       : res &&
