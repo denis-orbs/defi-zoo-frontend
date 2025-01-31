@@ -36,7 +36,8 @@ export default function SpecificPoolPage({ params }) {
     () => pairs?.find(ele => ele?.address?.toLowerCase() === address?.toLowerCase()),
     [pairs, address],
   )
-  const userPools = pool?.subpools?.filter(ele => ele?.account?.lpBalance?.gt(0)) || []
+  const userPools =
+    pool?.subpools?.filter(ele => ele?.account?.lpBalance?.gt(0) || ele?.account?.stakedUsd?.gt(0)) || []
   const [tvlUSD, setTvlUSD] = useState(0)
 
   useEffect(() => {

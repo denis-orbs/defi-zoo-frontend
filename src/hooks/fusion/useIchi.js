@@ -30,8 +30,8 @@ export const useIchiManage = () => {
   const onIchiAdd = useCallback(
     async (vault, amount, slippage) => {
       const vaultContract = getIchiVaultContract(vault.address, chainId)
-      const { token0, token1 } = vault
-      if (token0.allowed) {
+      const { token0, allowed0, token1 } = vault
+      if (allowed0) {
         const maxRes = await readCall(vaultContract, 'deposit0Max', [], chainId)
         const deposit0Max = fromWei(maxRes, token0.decimals)
         if (deposit0Max.lt(amount)) {
@@ -49,7 +49,7 @@ export const useIchiManage = () => {
       const key = uuidv4()
       const approveuuid = uuidv4()
       const supplyuuid = uuidv4()
-      const depositToken = token0.allowed ? token0 : token1
+      const depositToken = allowed0 ? token0 : token1
       const tokenContract = getERC20Contract(depositToken.address, chainId)
       const depositGuardAddress = CONTRACTS.vaultDepositGuard[chainId]
       const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], chainId)
@@ -127,8 +127,8 @@ export const useIchiManage = () => {
   const onIchiAddAndStake = useCallback(
     async (vault, amount, amountToWrap, slippage) => {
       const vaultContract = getIchiVaultContract(vault.address, chainId)
-      const { token0, token1 } = vault
-      if (token0.address === vault.allowed.address) {
+      const { token0, token1, allowed0 } = vault
+      if (allowed0) {
         const maxRes = await readCall(vaultContract, 'deposit0Max', [], chainId)
         const deposit0Max = fromWei(maxRes, token0.decimals)
         if (deposit0Max.lt(amount)) {
@@ -149,7 +149,7 @@ export const useIchiManage = () => {
       const supplyuuid = uuidv4()
       const approve1uuid = uuidv4()
       const stakeuuid = uuidv4()
-      const depositToken = token0.address === vault.allowed.address ? token0 : token1
+      const depositToken = allowed0 ? token0 : token1
       const tokenContract = getERC20Contract(depositToken.address, chainId)
       const depositGuardAddress = CONTRACTS.vaultDepositGuard[chainId]
       const allowance = await readCall(tokenContract, 'allowance', [account, depositGuardAddress], chainId)

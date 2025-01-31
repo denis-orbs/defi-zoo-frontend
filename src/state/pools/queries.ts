@@ -9,6 +9,32 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { Pool } from './types'
 
+interface Strategy {
+  symbol: string
+  title: string
+  type: string
+  strategist: string
+  depositToken: string
+  startBlock: number
+  allowed0: boolean
+  allowed1: boolean
+  address: string
+  token0: {
+    address: string
+  }
+  token1: {
+    address: string
+  }
+}
+
+export async function fetchStrategies(chainId: number): Promise<Strategy[]> {
+  const response = await fetch(`https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/strategies/${chainId}.json`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch strategies from GitHub')
+  }
+  return response.json()
+}
+
 export async function fetchPools({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<Pool[]> {
   const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
   if (!response.ok) {
@@ -16,15 +42,36 @@ export async function fetchPools({ chainId, assets }: { chainId: number; assets:
   }
 
   const pools = await response.json()
+
+  // Fetch strategies to check against pools
+  const strategies = await fetchStrategies(chainId)
+
   const combinedPools = pools?.map(pool => {
     const token0 = assets.find(asset => asset.address.toLowerCase() === pool.token0.address.toLowerCase())
     const token1 = assets.find(asset => asset.address.toLowerCase() === pool.token1.address.toLowerCase())
+
+    // Find matching strategy
+    const matchingStrategy = strategies.find(
+      strategy => strategy.address.toLowerCase() === pool.address.toLowerCase() && strategy.type.includes('Yield'),
+    )
+
+    // Add strategy data if found
+    const strategyData = matchingStrategy
+      ? {
+          depositToken: matchingStrategy.depositToken,
+          allowed0: matchingStrategy.allowed0,
+          allowed1: matchingStrategy.allowed1,
+        }
+      : {}
+
     return {
       ...pool,
+      ...strategyData,
       token0: { ...token0, ...pool.token0 },
       token1: { ...token1, ...pool.token1 },
     }
   })
+
   return combinedPools
 }
 
@@ -57,7 +104,6 @@ export async function fetchUserPoolData({
       return pool
     }
 
-    // Cast the result to the expected type from your ABI
     const userInfo = pairInfo.result as unknown as {
       account_lp_balance: bigint
       account_gauge_balance: bigint
@@ -81,26 +127,20 @@ export async function fetchUserPoolData({
         token0claimable: new BigNumber(userInfo.claimable0.toString()).div(new BigNumber(10).pow(pool.token0.decimals)),
         token1claimable: new BigNumber(userInfo.claimable1.toString()).div(new BigNumber(10).pow(pool.token1.decimals)),
         staked0: pool.totalSupply
-          ? gaugeBalance
-              .times(pool.token0.reserve)
-              .div(pool.totalSupply)
-              .div(new BigNumber(10).pow(pool.token0.decimals))
+          ? gaugeBalance.div(new BigNumber(10).pow(18)).times(pool.token0.reserve).div(pool.totalSupply)
           : new BigNumber(0),
         staked1: pool.totalSupply
-          ? gaugeBalance
-              .times(pool.token1.reserve)
-              .div(pool.totalSupply)
-              .div(new BigNumber(10).pow(pool.token1.decimals))
+          ? gaugeBalance.div(new BigNumber(10).pow(18)).times(pool.token1.reserve).div(pool.totalSupply)
           : new BigNumber(0),
         stakedUsd: gaugeBalance.times(lpPrice).div(new BigNumber(10).pow(18)),
         earnedUsd: new BigNumber(userInfo.account_gauge_earned.toString())
           .div(new BigNumber(10).pow(18))
           .times(prices.THE || 0),
         total0: pool.totalSupply
-          ? totalLp.times(pool.token0.reserve).div(pool.totalSupply).div(new BigNumber(10).pow(pool.token0.decimals))
+          ? totalLp.div(new BigNumber(10).pow(18)).times(pool.token0.reserve).div(pool.totalSupply)
           : new BigNumber(0),
         total1: pool.totalSupply
-          ? totalLp.times(pool.token1.reserve).div(pool.totalSupply).div(new BigNumber(10).pow(pool.token1.decimals))
+          ? totalLp.div(new BigNumber(10).pow(18)).times(pool.token1.reserve).div(pool.totalSupply)
           : new BigNumber(0),
         totalUsd: totalLp.times(lpPrice).div(new BigNumber(10).pow(18)),
       },

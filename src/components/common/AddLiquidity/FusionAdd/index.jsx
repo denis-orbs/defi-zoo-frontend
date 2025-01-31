@@ -8,9 +8,10 @@ import IchiAdd from './IchiAdd'
 import SteerAdd from './SteerAdd'
 
 export default function FusionAdd({ strategy, isModal, isAdd }) {
+  console.log('strategy', strategy)
   return (
     <>
-      {strategy.title.includes('ICHI') ? (
+      {strategy.title.includes('Yield') ? (
         <IchiAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
       ) : strategy.title.includes('DefiEdge') ? (
         <DefiedgeAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
