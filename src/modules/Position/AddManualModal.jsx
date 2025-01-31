@@ -11,7 +11,6 @@ import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { FusionRangeType } from '@/constant'
 import { useToken } from '@/hooks/fusion/Tokens'
-import { useAlgebraIncrease } from '@/hooks/fusion/useAlgebra'
 import { useCurrencyBalances } from '@/hooks/fusion/useCurrencyBalances'
 import { maxAmountSpend, tryParseAmount, unwrappedToken } from '@/lib/fusion'
 import { formatTickPrice } from '@/lib/fusion/formatTickPrice'
@@ -19,19 +18,11 @@ import { Position } from '@/lib/fusion-sdk'
 import { warnToast } from '@/lib/notify'
 import { CurrencyAmount } from '@/lib/sdk'
 import { unwrappedSymbol } from '@/lib/utils'
+import { useAlgebraIncrease } from '@/state/algebra/hooks'
 import { Bound, Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 
-export default function AddManualModal({
-  popup,
-  setPopup,
-  pool,
-  position,
-  mutateManual,
-  outOfRange,
-  _fusion,
-  tickAtLimit,
-}) {
+export default function AddManualModal({ popup, setPopup, pool, position, outOfRange, _fusion, tickAtLimit }) {
   const [typedValue, setTypedValue] = useState('')
   const [independentField, setIndependentField] = useState(Field.CURRENCY_A)
   const { asset0, asset1, tickLower, tickUpper, tokenId } = pool
@@ -129,7 +120,7 @@ export default function AddManualModal({
     return undefined
   }, [parsedAmounts, _fusion, tokenA, tokenB, tickLower, tickUpper])
 
-  const { onAlgebraIncrease, pending } = useAlgebraIncrease()
+  const { mutateAsync: onAlgebraIncrease, isPending: pending } = useAlgebraIncrease()
 
   const depositADisabled = useMemo(() => position && position.pool.tickCurrent > position.tickUpper, [position])
   const depositBDisabled = useMemo(() => position && position.pool.tickCurrent < position.tickLower, [position])
@@ -191,21 +182,32 @@ export default function AddManualModal({
     }
     const amountA = parsedAmounts[Field.CURRENCY_A]
     const amountB = parsedAmounts[Field.CURRENCY_B]
-    onAlgebraIncrease(amountA, amountB, pos, depositADisabled, depositBDisabled, slippage, deadline, tokenId, () => {
-      mutateManual()
+
+    onAlgebraIncrease({
+      pool: _fusion,
+      amount0: amountA?.quotient.toString() ?? '0',
+      amount1: amountB?.quotient.toString() ?? '0',
+      position: pos,
+      tokenId: tokenId.toString(),
+      slippage,
+      deadline,
+      useNative: depositADisabled ? currencyB : depositBDisabled ? currencyA : undefined,
+    }).then(() => {
       setPopup(false)
       setTypedValue('')
     })
   }, [
     errorMessage,
     parsedAmounts,
+    _fusion,
     pos,
-    depositADisabled,
-    depositBDisabled,
+    tokenId,
     slippage,
     deadline,
-    tokenId,
-    mutateManual,
+    depositADisabled,
+    depositBDisabled,
+    currencyA,
+    currencyB,
     onAlgebraIncrease,
     setPopup,
   ])

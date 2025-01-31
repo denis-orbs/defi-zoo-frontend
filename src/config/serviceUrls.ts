@@ -1,6 +1,7 @@
 import { linea, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
+import { isProduction } from './utils'
 
 interface ProjectServiceUrls {
   backend: string
@@ -10,17 +11,18 @@ interface ProjectServiceUrls {
   blockGraph: string
   fusionKey?: string
 }
+
 // TODO: Setup environments for staging and production
 const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
   [linea.id]: {
-    backend: 'https://staging-api.lynex.fi',
+    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://staging-api.lynex.fi',
     docs: 'https://docs.thena.fi',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
-    blockGraph: 'https://graph-query.linea.build/subgraphs/name/blocklytics/ethereum-blocks',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cl8ylkiw00krx0hvza0qw17vn/subgraphs/blocks/linea/gn',
   },
   [zircuit.id]: {
-    backend: 'https://staging-api.ocelex.fi',
+    backend: isProduction ? 'https://api.ocelex.fi' : 'https://staging-api.ocelex.fi',
     docs: 'https://docs.thena.fi',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
