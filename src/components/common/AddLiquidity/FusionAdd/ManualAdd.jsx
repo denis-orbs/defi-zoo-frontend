@@ -26,19 +26,6 @@ export default function ManualAdd({ baseCurrency, quoteCurrency, mintInfo }) {
       return
     }
 
-    console.log('ABOUT TO DEPOSIT')
-
-    console.log({
-      pool: mintInfo.pool,
-      amount0: amountA.toExact(),
-      amount1: amountB.toExact(),
-      position: mintInfo.position,
-      slippage,
-      deadline,
-      useNative: baseCurrency.isNative ? baseCurrency : quoteCurrency.isNative ? quoteCurrency : undefined,
-      createPool: mintInfo.noLiquidity,
-    })
-
     deposit({
       pool: mintInfo.pool,
       amount0: amountA.toExact(),
