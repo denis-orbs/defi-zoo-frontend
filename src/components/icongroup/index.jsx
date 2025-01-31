@@ -12,12 +12,12 @@ function IconGroup({ logo1, logo2, className, classNames }) {
       <CircleImage
         className={cn('outline outline-4 outline-primary-950', classNames?.image)}
         src={logo1}
-        alt='THENA First Logo'
+        alt='Project First Logo'
       />
       <CircleImage
         className={cn('z-1 rounded-full outline outline-4 outline-primary-950', classNames?.image)}
         src={logo2}
-        alt='THENA Second Logo'
+        alt='Project Second Logo'
       />
     </div>
   )

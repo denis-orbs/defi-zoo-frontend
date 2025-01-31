@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { isNil, sample } from 'lodash'
 import { twMerge } from 'tailwind-merge'
 
-import { getBlockExplorerUrl, getSupportedChainById } from '@/config'
+import { getBlockExplorerUrl, getSupportedChainById, serviceUrls } from '@/config'
 import { NATIVE_CURRENCY } from '@/config/tokens'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 
@@ -97,8 +97,8 @@ export const formatAmount = (amount = null, shorted = false, fixed = 3, hideNega
 }
 
 // TODO: Update docs
-export const goToDoc = url => {
-  window.open(url ?? 'https://docs.thena.fi/', '_blank')
+export const goToDoc = (url, chainId = 59411) => {
+  window.open(url ?? serviceUrls[chainId].docs, '_blank')
 }
 
 export const goScan = (chainId, address, isTxn) => {

@@ -110,7 +110,7 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
                   logo2={WRAPPED_NATIVE[chainId].logoURI}
                 />
               ) : (
-                <CircleImage alt='thena' className='h-6 w-6' src={asset.logoURI} />
+                <CircleImage alt='asset' className='h-6 w-6' src={asset.logoURI} />
               )}
               <span className='text-nowrap'>
                 {maxBalance ? `${NATIVE_CURRENCY[chainId].symbol} + ${WRAPPED_NATIVE[chainId].symbol}` : asset.symbol}

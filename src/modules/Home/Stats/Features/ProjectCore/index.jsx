@@ -9,7 +9,7 @@ import { useAssets } from '@/state/assets'
 import { CircularBg } from './CircularBg'
 import { Stars } from './Stars'
 
-export function ThenaCore() {
+export function ProjectCore() {
   const [scope, animate] = useAnimate()
   const { data: assets } = useAssets()
 
@@ -41,7 +41,7 @@ export function ThenaCore() {
 
       // animate the logo
       animate(
-        '#feature-thena-logo',
+        '#feature-project-logo',
         {
           scale: isReversed ? 0.8 : 1,
           opacity: isReversed ? 0.8 : 1,

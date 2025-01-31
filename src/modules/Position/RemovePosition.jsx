@@ -101,14 +101,14 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
           <div className='flex flex-col gap-3'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={strategy.token0.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={strategy.token0.logoURI} alt='token 0 logo' />
                 <Paragraph className='font-medium'>{strategy.token0.symbol}</Paragraph>
               </div>
               <Paragraph>{formatAmount(firstAmount)}</Paragraph>
             </div>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={strategy.token1.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={strategy.token1.logoURI} alt='token 1 logo' />
                 <Paragraph className='font-medium'>{strategy.token1.symbol}</Paragraph>
               </div>
               <Paragraph>{formatAmount(secondAmount)}</Paragraph>

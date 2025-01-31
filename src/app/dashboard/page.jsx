@@ -67,7 +67,7 @@ export default function HoldingsPage() {
   const t = useTranslations()
   const { currentProject } = useProject()
 
-  const veTHEholdings = useMemo(
+  const veNFTholdings = useMemo(
     () => veNfts.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
     [veNfts],
   )
@@ -156,7 +156,7 @@ export default function HoldingsPage() {
             </Box>
             <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
                 <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
               <div className='flex items-center justify-between'>
@@ -186,7 +186,7 @@ export default function HoldingsPage() {
             <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
                 <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='veToken logo' />
-                <TextHeading className='text-2xl'>{formatAmount(veTHEholdings)}</TextHeading>
+                <TextHeading className='text-2xl'>{formatAmount(veNFTholdings)}</TextHeading>
               </div>
               <Paragraph className='text-xs'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
             </Box>

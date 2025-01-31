@@ -30,14 +30,14 @@ export default function RewardsPage() {
   const { data: userVeNFTs } = useUserVeNFTs()
   const { data: veNFTRewards } = useGetVeNFTRewards({ veNft })
 
-  const filteredVeTHEs = useMemo(
+  const filteredVeNFTs = useMemo(
     () => userVeNFTs.sort((a, b) => b.amount?.minus(a.amount).toNumber()) ?? [], // Sort by position size
     [userVeNFTs],
   )
 
   const currentRewards = useMemo(
-    () => [...(veNft ? filteredVeTHEs.filter(nft => nft.id === veNft.id) : []), ...(veNft ? veNFTRewards : [])],
-    [veNFTRewards, veNft, filteredVeTHEs],
+    () => [...(veNft ? filteredVeNFTs.filter(nft => nft.id === veNft.id) : []), ...(veNft ? veNFTRewards : [])],
+    [veNFTRewards, veNft, filteredVeNFTs],
   )
 
   const totalUsd = useMemo(() => {
@@ -50,10 +50,10 @@ export default function RewardsPage() {
   }, [veNFTRewards, veNft, protocolToken])
 
   useEffect(() => {
-    if (!veNft && filteredVeTHEs.length > 0) {
-      setVeNft(filteredVeTHEs[0])
+    if (!veNft && filteredVeNFTs.length > 0) {
+      setVeNft(filteredVeNFTs[0])
     }
-  }, [filteredVeTHEs, veNft])
+  }, [filteredVeNFTs, veNft])
 
   useEffect(() => {
     setVeNft(null)
@@ -96,8 +96,8 @@ export default function RewardsPage() {
             <VeTheDropdown
               className='w-full lg:w-[250px]'
               data={
-                filteredVeTHEs.length > 0
-                  ? filteredVeTHEs.map(item => ({
+                filteredVeNFTs.length > 0
+                  ? filteredVeNFTs.map(item => ({
                       id: item.id,
                       label: `${currentProject.veNft.symbol} #${item.id}`,
                       value: item.id,
@@ -108,7 +108,7 @@ export default function RewardsPage() {
               selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
               setSelected={ele => {
                 if (ele?.id) {
-                  setVeNft(filteredVeTHEs.find(nft => nft.id === ele.id) ?? null)
+                  setVeNft(filteredVeNFTs.find(nft => nft.id === ele.id) ?? null)
                 }
               }}
               placeHolder={`Select ${currentProject.veNft.symbol}`}

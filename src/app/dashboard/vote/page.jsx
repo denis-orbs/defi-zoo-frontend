@@ -377,7 +377,7 @@ export default function VotePage() {
         (sum, cur) => sum.plus(cur.gauge?.weight || new BigNumber(0)),
         new BigNumber(0),
       )
-      const totalVoteUsd = totalWeight.times(prices?.THE || 0)
+      const totalVoteUsd = totalWeight.times(prices?.PROJECT_TOKEN || 0)
       return totalVoteUsd.isZero() ? 0 : totalBribe.times(52).div(totalVoteUsd).times(100)
     }
     return new BigNumber(0)

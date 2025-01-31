@@ -129,17 +129,17 @@ export default function DelegationPage() {
     man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase(),
   )
 
-  const filteredVeTHEs = useMemo(
+  const filteredVeNFTs = useMemo(
     () =>
       userVeNFTs?.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ??
       [], // Filter no value NFT and sort by position size
     [userVeNFTs],
   )
   useEffect(() => {
-    if (!veNft && filteredVeTHEs.length > 0) {
-      setVeNft(filteredVeTHEs[0])
+    if (!veNft && filteredVeNFTs.length > 0) {
+      setVeNft(filteredVeNFTs[0])
     }
-  }, [filteredVeTHEs, veNft])
+  }, [filteredVeNFTs, veNft])
 
   useEffect(() => {
     setVeNft(null)
@@ -234,7 +234,7 @@ export default function DelegationPage() {
           ),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, veNft, filteredVeTHEs],
+    [managers, veNft, filteredVeNFTs],
   )
 
   const finalAutoVoters = useMemo(
@@ -282,7 +282,7 @@ export default function DelegationPage() {
           ),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, veNft, filteredVeTHEs],
+    [managers, veNft, filteredVeNFTs],
   )
 
   return (
@@ -310,8 +310,8 @@ export default function DelegationPage() {
             <VeTheDropdown
               className='w-full lg:w-[220px]'
               data={
-                filteredVeTHEs.length > 0
-                  ? filteredVeTHEs.map(item => ({
+                filteredVeNFTs.length > 0
+                  ? filteredVeNFTs.map(item => ({
                       id: item.id,
                       label: `${currentProject.veNft.symbol} #${item.id}`,
                       value: item.id,
@@ -321,7 +321,7 @@ export default function DelegationPage() {
               selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
               setSelected={ele => {
                 if (ele?.id) {
-                  setVeNft(filteredVeTHEs.find(nft => nft.id === ele.id) ?? null)
+                  setVeNft(filteredVeNFTs.find(nft => nft.id === ele.id) ?? null)
                 }
               }}
               placeHolder={`Select ${currentProject.veNft.symbol}`}

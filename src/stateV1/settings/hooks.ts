@@ -48,7 +48,7 @@ export const useLocaleSettings = () => {
   const { locale } = useSelector((state: RootState) => state.settings)
 
   useEffect(() => {
-    const lcLocale = localStorage.getItem('thena-locale') || LOCALES.en
+    const lcLocale = localStorage.getItem('defizoo-locale') || LOCALES.en
     dispatch(updateLocale(lcLocale))
   }, [dispatch])
 
@@ -56,7 +56,7 @@ export const useLocaleSettings = () => {
     val => {
       dispatch(updateLocale(val))
       if (typeof window !== 'undefined') {
-        localStorage.setItem('thena-locale', val)
+        localStorage.setItem('defizoo-locale', val)
       }
     },
     [dispatch],

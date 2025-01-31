@@ -135,7 +135,7 @@ export async function fetchUserPoolData({
         stakedUsd: gaugeBalance.times(lpPrice).div(new BigNumber(10).pow(18)),
         earnedUsd: new BigNumber(userInfo.account_gauge_earned.toString())
           .div(new BigNumber(10).pow(18))
-          .times(prices.THE || 0),
+          .times(prices.PROJECT_TOKEN || 0),
         total0: pool.totalSupply
           ? totalLp.div(new BigNumber(10).pow(18)).times(pool.token0.reserve).div(pool.totalSupply)
           : new BigNumber(0),

@@ -49,7 +49,7 @@ export function CircularBg() {
           opacity: 0,
         }}
       />
-      <foreignObject x='134' y='143' width='88' height='79' id='feature-thena-logo'>
+      <foreignObject x='134' y='143' width='88' height='79' id='feature-project-logo'>
         <motion.div className='flex h-full w-full items-center justify-center opacity-15'>
           <Image
             src={currentProject.branding.tokenLogo}

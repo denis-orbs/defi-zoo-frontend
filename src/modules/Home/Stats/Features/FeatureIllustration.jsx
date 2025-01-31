@@ -1,12 +1,12 @@
 import { IntroductionIllustration } from './IntroductionIllustration'
+import { ProjectCore } from './ProjectCore'
 import { StakeAndEarn } from './StakeAndEarn'
-import { ThenaCore } from './ThenaCore'
 
 export function FeatureIllustration({ feature, className }) {
   const featureIllustrations = {
     introduction: <IntroductionIllustration />,
     stake_and_earn: <StakeAndEarn />,
-    thena_core: <ThenaCore />,
+    project_core: <ProjectCore />,
   }
 
   const featureIllustration = featureIllustrations[feature]

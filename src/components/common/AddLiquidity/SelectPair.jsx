@@ -86,7 +86,7 @@ export default function SelectPair({
                 setIsTokenModalOpen(true)
               }}
               LeadingIcon={
-                fromAsset ? <CircleImage src={fromAsset.logoURI} alt='thena token logo' width={20} height={20} /> : null
+                fromAsset ? <CircleImage src={fromAsset.logoURI} alt='from token logo' width={20} height={20} /> : null
               }
               TrailingIcon={<ChevronDownIcon className={cn(isTokenModalOpen && 'rotate-180')} />}
               val={fromAsset?.symbol}
@@ -103,7 +103,7 @@ export default function SelectPair({
                 setIsTokenModalOpen(true)
               }}
               LeadingIcon={
-                toAsset ? <CircleImage src={toAsset.logoURI} alt='thena token logo' width={20} height={20} /> : null
+                toAsset ? <CircleImage src={toAsset.logoURI} alt='to token logo' width={20} height={20} /> : null
               }
               TrailingIcon={<ChevronDownIcon className={cn(isTokenModalOpen && 'rotate-180')} />}
               val={toAsset?.symbol}

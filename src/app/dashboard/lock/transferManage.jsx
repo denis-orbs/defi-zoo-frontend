@@ -28,7 +28,7 @@ export default function TransferManage({ selected, setPopup }) {
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>{t('Transfer veTHE #[Number] to Address', { id: selected?.id })}</TextHeading>
+          <TextHeading>{t('Transfer veNFT #[Number] to Address', { id: selected?.id })}</TextHeading>
           <Input
             val={address}
             type='text'

@@ -1,7 +1,7 @@
 import { gql } from 'graphql-request'
 import { useCallback, useState } from 'react'
 
-import { ThenaAuthToken } from '@/constant'
+import { AuthToken } from '@/constant'
 import { actionWithAuthentication, useSignWallet } from '@/hooks/useSignWallet'
 import { v4Client } from '@/lib/graphql'
 import { getFromLocalStorage } from '@/lib/helper'
@@ -63,7 +63,7 @@ export const useUpdateArenaProfile = account => {
           userId: account?.toLowerCase() ?? null,
         },
         {
-          authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+          authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
         },
       )
       if (updateUserProfile) {
@@ -112,7 +112,7 @@ export const useUpdateArenaAvatar = account => {
           userId: account?.toLowerCase() ?? null,
         },
         {
-          authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+          authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
         },
       )
 
@@ -154,7 +154,7 @@ export const useUpdateArenaCheckmarkIcon = () => {
         userId,
       },
       {
-        authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+        authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
       },
     )
 
@@ -193,7 +193,7 @@ export const useUpdateUserIsAdmin = () => {
         userId,
       },
       {
-        authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+        authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
       },
     )
     return res
@@ -227,7 +227,7 @@ export const useUpdateUserIsVerified = () => {
         userId,
       },
       {
-        authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+        authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
       },
     )
     return res
