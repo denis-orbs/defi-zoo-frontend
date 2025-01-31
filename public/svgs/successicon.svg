@@ -16,7 +16,7 @@
 <path d="M13.5 12.99C13.5 8.84786 16.8579 5.48999 21 5.48999H53C57.1421 5.48999 60.5 8.84785 60.5 12.99V44.99C60.5 49.1321 57.1421 52.49 53 52.49H21C16.8579 52.49 13.5 49.1321 13.5 44.99V12.99Z" stroke="url(#paint3_linear_0_1)" stroke-opacity="0.08"/>
 <g filter="url(#filter2_d_0_1)">
 <g clip-path="url(#clip1_0_1)">
-<rect x="19.8572" y="11.8472" width="34.2857" height="34.2857" rx="5.5" fill="#DC00D4"/>
+<rect x="19.8572" y="11.8472" width="34.2857" height="34.2857" rx="5.5" fill="#dc7500"/>
 <g filter="url(#filter3_f_0_1)">
 <ellipse cx="36.8576" cy="42.7043" rx="42.8571" ry="19.7143" fill="url(#paint4_linear_0_1)" fill-opacity="0.35"/>
 </g>
@@ -63,7 +63,7 @@
 <stop offset="1" stop-color="#1027F5"/>
 </linearGradient>
 <linearGradient id="paint2_linear_0_1" x1="37" y1="-55.01" x2="37" y2="304.99" gradientUnits="userSpaceOnUse">
-<stop stop-color="#DC00D4"/>
+<stop stop-color="#dc7500"/>
 <stop offset="1" stop-color="#8E42FF" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="paint3_linear_0_1" x1="37" y1="4.98999" x2="37" y2="52.99" gradientUnits="userSpaceOnUse">

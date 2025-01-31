@@ -14,7 +14,7 @@ import { useGaugeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { cn } from '@/lib/utils'
 import PairModal from '@/modules/PairModal'
-import { usePools } from '@/state/pools/hooks'
+import { usePools } from '@/state/pools'
 import { ArrowLeftIcon, ChevronDownIcon } from '@/svgs'
 
 export default function GaugePage() {
@@ -23,7 +23,7 @@ export default function GaugePage() {
   const { account } = useWallet()
   const [selected, setSelected] = useState(null)
   const { onGaugeAdd, pending } = useGaugeAdd()
-  const pools = usePools()
+  const { data: pools } = usePools()
   const t = useTranslations()
 
   const poolsWithoutGauge = useMemo(() => pools.filter(pair => pair && pair.gauge.address === zeroAddress), [pools])

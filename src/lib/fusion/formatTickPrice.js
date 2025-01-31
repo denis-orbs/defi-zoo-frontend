@@ -1,6 +1,5 @@
-import { Fraction, JSBI } from 'thena-sdk-core'
-
-import { Bound } from '@/state/fusion/actions'
+import { Fraction, JSBI } from '@/lib/sdk'
+import { Bound } from '@/stateV1/fusion/actions'
 
 export const formatCurrencyAmount = (amount, sigFigs) => {
   if (!amount) {

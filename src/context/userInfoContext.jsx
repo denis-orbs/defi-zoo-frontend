@@ -160,6 +160,7 @@ const fetchUserInfo = async idOrUserName => {
     }
     return undefined
   } catch (error) {
+    console.error(error)
     return undefined
   }
 }
@@ -175,7 +176,11 @@ const UserInfoContext = createContext(initialState)
 function UserInfoContextProvider({ children }) {
   const { account } = useWallet()
 
-  const { data: userInfo, mutate: mutateUserInfo, isLoading } = useSWR(['fetchUserInfo', account])
+  const {
+    data: userInfo,
+    mutate: mutateUserInfo,
+    isLoading,
+  } = useSWR(account ? ['fetchUserInfo', account] : null, () => fetchUserInfo(account))
 
   const final = useMemo(() => {
     if (!userInfo || !account) {

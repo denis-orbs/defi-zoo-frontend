@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { computePoolAddress, Pool } from 'thena-fusion-sdk'
 
 import { useFusionPairs } from '@/context/fusionsContext'
+import { computePoolAddress, Pool } from '@/lib/fusion-sdk'
 
 import { useToken } from './Tokens'
 

@@ -11,11 +11,11 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
 import { useDefiedgeRemove } from '@/hooks/fusion/useDefiedge'
 import { useGammaRemove } from '@/hooks/fusion/useGamma'
-import { useIchiRemove } from '@/hooks/fusion/useIchi'
 import { useV1Remove } from '@/hooks/useV1Liquidity'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
-import { useSettings } from '@/state/settings/hooks'
+import { useIchiRemove } from '@/state/ichi/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 import PoolTitle from '../PoolTitle'
 
@@ -24,18 +24,18 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const { slippage, deadline } = useSettings()
   const { onV1Remove, pending: v1Pending } = useV1Remove()
   const { onGammaRemove, pending: gammaPending } = useGammaRemove()
-  const { onIchiRemove, pending: ichiPending } = useIchiRemove()
+  const { mutateAsync: onIchiRemove, pending: ichiPending } = useIchiRemove()
   const { onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
   const t = useTranslations()
 
-  const balance = strategy.account.walletBalance
+  const balance = strategy.account.lpBalance
   const firstAmount = useMemo(
-    () => strategy.token0.reserve && strategy.token0.reserve.times(amount || 0).div(strategy.totalSupply),
+    () => strategy.token0.reserve && (strategy.token0.reserve * (amount || 0)) / strategy.totalSupply,
     [strategy, amount],
   )
 
   const secondAmount = useMemo(
-    () => strategy.token1.reserve.times(amount || 0).div(strategy.totalSupply),
+    () => (strategy.token1.reserve * (amount || 0)) / strategy.totalSupply,
     [strategy, amount],
   )
 
@@ -63,8 +63,8 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
       onV1Remove(strategy, amount, slippage, deadline, firstAmount, secondAmount, callback)
     } else if (GAMMA_TYPES.includes(strategy.title)) {
       onGammaRemove(strategy, amount, callback)
-    } else if (strategy.title === 'ICHI') {
-      onIchiRemove(strategy, amount, callback)
+    } else if (strategy.title.includes('Yield')) {
+      onIchiRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title === 'DefiEdge') {
       onDefiedgeRemove(strategy, amount, callback)
     }

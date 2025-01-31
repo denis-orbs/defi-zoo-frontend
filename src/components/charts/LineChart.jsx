@@ -3,8 +3,9 @@ import { createChart } from 'lightweight-charts'
 import { darken } from 'polished'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import Skeleton from '../skeleton'
 
@@ -12,6 +13,7 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
   const chartRef = useRef(null)
   const [chartCreated, setChart] = useState()
   const { locale } = useLocaleSettings()
+  const { currentColors } = useProject()
 
   const transformedData = useMemo(() => {
     if (data) {
@@ -29,7 +31,8 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
     const chart = createChart(chartRef?.current, {
       layout: {
         background: { color: 'transparent' },
-        textColor: '#747778',
+        // textColor: '#747778',
+        textColor: currentColors.primary['600'],
       },
       autoSize: true,
       handleScale: false,
@@ -66,7 +69,7 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
           labelVisible: false,
           style: 3,
           width: 1,
-          color: '#747778',
+          color: currentColors.error['100'],
         },
       },
     })
@@ -79,9 +82,9 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
 
     const newSeries = chart.addAreaSeries({
       lineWidth: 2,
-      lineColor: '#F199EE',
-      topColor: darken(0.01, '#F199EE'),
-      bottomColor: '#F199EE00',
+      lineColor: currentColors.primary['500'],
+      topColor: darken(0.01, currentColors.primary['600']),
+      bottomColor: currentColors.neutral['900'],
       priceFormat: {
         type: numberFormat ? 'volume' : 'price',
         precision: 4,
@@ -128,7 +131,7 @@ function LineChart({ data, setHoverValue, setHoverDate, numberFormat }) {
     return () => {
       chart.remove()
     }
-  }, [transformedData, setHoverValue, setHoverDate, locale, numberFormat])
+  }, [transformedData, setHoverValue, setHoverDate, locale, numberFormat, currentColors])
 
   const handleMouseLeave = useCallback(() => {
     if (setHoverValue) setHoverValue(undefined)

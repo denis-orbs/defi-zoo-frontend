@@ -2,6 +2,7 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import dynamic from 'next/dynamic'
+import { Montserrat } from 'next/font/google'
 import React, { Suspense } from 'react'
 
 import '@/styles/globals.css'
@@ -9,11 +10,18 @@ import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 import '@rainbow-me/rainbowkit/styles.css'
 
+import FeedbackButton from '@/components/feedback'
+import { TransactionWatcher } from '@/components/transactionWatcher'
 import { siteConfig } from '@/constant/config'
 
 import Loading from './loading'
 import { Providers } from './providers'
-import { Updaters } from './updaters'
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-montserrat',
+})
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 
@@ -50,36 +58,21 @@ export const metadata = {
 
 export const revalidate = 30
 
-const metaCrmConfig = {
-  'data-entity-id': '64df0a122effea1f2889adcc',
-  integrity: 'sha384-XXR5g7lSPTOllUzRbn8qgjH1nBfNmJ/wKfvyRO+7r4ldJxMGRCHpjY2jUm8mGsTr',
-  apikey: 'n4crf9vaq9',
-  ecosystem: 'EVM',
-}
-
 export default function RootLayout({ children }) {
   const analyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
   return (
-    <html lang='en'>
-      <head>
-        <script
-          src='https://attribution.metacrm.inc/tracking-1-2-0.js'
-          id='metacrm-tracking'
-          crossOrigin='anonymous'
-          {...metaCrmConfig}
-          async
-        />
-      </head>
-      <body suppressHydrationWarning>
+    <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
+      <head />
+      <body suppressHydrationWarning className={montserrat.className}>
         <Providers>
-          <Updaters />
           <Header />
           <Suspense fallback={<Loading />}>{children}</Suspense>
+          <TransactionWatcher />
           <SpeedInsights />
+          <FeedbackButton />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />
-        <div id='metacrm-tracking' />
       </body>
       <GoogleAnalytics gaId={analyticsId} />
     </html>

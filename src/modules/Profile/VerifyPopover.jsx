@@ -6,7 +6,7 @@ import { Popover } from 'react-tiny-popover'
 
 import { TextHeading, TextSubHeading } from '@/components/typography'
 import dayjs from '@/lib/arenaDayjs'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { CalendarIcon, Verified } from '@/svgs'
 
 dayjs.extend(localizedFormat)

@@ -6,7 +6,7 @@ export function Info({ children, className }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-4 rounded-xl border border-primary-800 bg-primary-950 p-2 pl-3 text-primary-100',
+        'flex items-center gap-4 rounded-xl border border-primary-900 bg-primary-900/70 p-2 pl-3 text-primary-100',
         className,
       )}
     >

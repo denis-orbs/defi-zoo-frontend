@@ -1,0 +1,238 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { maxUint256 } from 'viem'
+import { useAccount, useChainId } from 'wagmi'
+
+import { CONTRACTS } from '@/config'
+import { useApproveToken } from '@/state/assets/hooks'
+import { checkTokenAllowance } from '@/state/assets/queries'
+
+import {
+  exerciseBribeVoteEscrowToken,
+  exerciseBribeVoteEscrowTokenAndMerge,
+  exerciseOption,
+  exerciseOptionToVeNFT,
+  exerciseOptionToVeNFTAndMerge,
+} from './mutations'
+import { fetchOptionsData, fetchOptionsUserData } from './queries'
+import { ExerciseParams, OptionsData, OptionsUserData } from './types'
+
+/**
+ * Hook to fetch global options contract data
+ * Includes payment token, total supply, etc.
+ * @returns Query result containing options contract data
+ */
+export const useOptionsData = () => {
+  const chainId = useChainId()
+
+  return useQuery<OptionsData, Error>({
+    queryKey: ['options', chainId],
+    queryFn: () => fetchOptionsData({ chainId }),
+    enabled: !!chainId,
+    refetchInterval: 30000, // Refetch every 30 seconds
+    staleTime: 10000, // Consider data stale after 10 seconds
+  })
+}
+
+/**
+ * Hook to fetch user-specific options data
+ * Includes balances, allowances, etc.
+ * @returns Query result containing user's options data
+ */
+export const useOptionsUserData = () => {
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+  const { data: optionsData } = useOptionsData()
+
+  return useQuery<OptionsUserData, Error>({
+    queryKey: ['options', chainId, account, optionsData?.paymentToken],
+    queryFn: () =>
+      fetchOptionsUserData({
+        chainId,
+        account,
+        paymentToken: optionsData.paymentToken,
+      }),
+    enabled: !!chainId && !!account && !!optionsData?.paymentToken,
+    refetchInterval: 10000, // Refetch every 10 seconds
+    staleTime: 5000, // Consider data stale after 5 seconds
+  })
+}
+
+/**
+ * Combined hook for both options and user data
+ * Merges global and user-specific data into a single object
+ * @returns Combined options and user data with loading state
+ */
+export const useOptions = () => {
+  const { data: optionsData, isLoading: isOptionsLoading } = useOptionsData()
+  const { data: userData, isLoading: isUserDataLoading } = useOptionsUserData()
+
+  return {
+    data: {
+      ...optionsData,
+      ...userData,
+    },
+    isLoading: isOptionsLoading || isUserDataLoading,
+  }
+}
+
+/**
+ * Hook to exercise options for underlying assets
+ * Handles token approval flow before exercise
+ * Applies default slippage to principal amount
+ */
+export const useExercise = () => {
+  const queryClient = useQueryClient()
+  const { address: account, chainId } = useAccount()
+  const { mutateAsync: approve } = useApproveToken()
+
+  return useMutation({
+    mutationFn: async ({ principalToken, amount, optionAmount }: ExerciseParams) => {
+      try {
+        // Check allowance with string amount
+        const hasAllowance = await checkTokenAllowance({
+          tokenAddress: principalToken.address,
+          owner: account,
+          spender: CONTRACTS.optionsToken[chainId],
+          amount, // Already a string
+        })
+
+        // Approve if needed
+        if (!hasAllowance) {
+          await approve({
+            tokenAddress: principalToken.address,
+            spender: CONTRACTS.optionsToken[chainId],
+            amount: maxUint256.toString(),
+            symbol: principalToken.symbol,
+          })
+        }
+        // Execute the exercise
+        const receipt = await exerciseOption({
+          optionAmount,
+          principalAmount: amount,
+          principalToken,
+          account,
+          chainId,
+        })
+
+        return receipt
+      } catch (error) {
+        console.error('Exercise error:', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+    },
+  })
+}
+
+/**
+ * Hook to exercise Bribe Vote Escrow tokens
+ * Creates a new veNFT from BVE tokens
+ */
+export const useExerciseBribeVoteEscrowToken = () => {
+  const queryClient = useQueryClient()
+  const { address: account, chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ bribeAmount }: { bribeAmount: string }) => {
+      try {
+        const receipt = await exerciseBribeVoteEscrowToken({
+          bribeAmount,
+          account,
+          chainId,
+        })
+        return receipt
+      } catch (error) {
+        console.error('Exercise BVE token error:', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+    },
+  })
+}
+
+/**
+ * Hook to exercise BVE tokens and merge the resulting veNFT
+ * Handles both exercise and merge transactions in sequence
+ */
+export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
+  const queryClient = useQueryClient()
+  const { address: account, chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ bribeAmount, targetId }: { bribeAmount: string; targetId: number }) => {
+      try {
+        const receipts = await exerciseBribeVoteEscrowTokenAndMerge({
+          bribeAmount,
+          targetId,
+          account,
+          chainId,
+        })
+        return receipts
+      } catch (error) {
+        console.error('Exercise BVE token and merge error:', error)
+        throw error
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+    },
+  })
+}
+
+/**
+ * Hook to exercise options directly into a veNFT
+ * Creates a new veNFT from exercised options
+ */
+export const useExerciseOptionToVeNFT = () => {
+  const queryClient = useQueryClient()
+  const { address: account, chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ optionAmount }: { optionAmount: string }) => {
+      if (!account || !chainId) throw new Error('Missing required fields')
+      return exerciseOptionToVeNFT({
+        optionAmount,
+        account,
+        chainId,
+      })
+    },
+    onSuccess: () => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['options'] })
+    },
+  })
+}
+
+/**
+ * Hook to exercise options into a veNFT and merge with existing one
+ * Handles both exercise and merge transactions in sequence
+ */
+export const useExerciseOptionToVeNFTAndMerge = () => {
+  const queryClient = useQueryClient()
+  const { address: account, chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ optionAmount, targetId }: { optionAmount: string; targetId: number }) => {
+      if (!account || !chainId) throw new Error('Missing required fields')
+      return exerciseOptionToVeNFTAndMerge({
+        optionAmount,
+        targetId,
+        account,
+        chainId,
+      })
+    },
+    onSuccess: () => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['options'] })
+    },
+  })
+}

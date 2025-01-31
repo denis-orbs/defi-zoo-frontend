@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import NextImage from '@/components/image/NextImage'
 import Toggle from '@/components/toggle'
 import { LOCALES } from '@/constant'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import { usePersistedStore } from '.'
 
@@ -29,7 +29,7 @@ export function LiquidityHubPoweredByOrbs() {
   return (
     <div className='mt-5' style={{ display: 'flex', justifyContent: 'center' }}>
       <a className='flex items-center gap-[5px] text-sm' href='https://www.orbs.com/' target='_blank' rel='noreferrer'>
-        <span className='text-[13px] text-[#9690b9] lg:text-[17px]'>Powered by</span>{' '}
+        <span className='text-[13px] text-primary-200 lg:text-[17px]'>Powered by</span>{' '}
         <span style={{ fontSize: 16 }}>Orbs</span> <OrbsLogo />
       </a>
     </div>
@@ -69,7 +69,8 @@ export function LiquidityHubSettings() {
         <p className='inline text-sm text-neutral-300'>
           {locale === LOCALES.en ? (
             <>
-              <OrbsLogo /> <OrbsLink href='https://www.orbs.com/liquidity-hub/'>Liquidity Hub</OrbsLink>, powered by{' '}
+              {/* <Logo />  */}
+              <OrbsLink href='https://www.orbs.com/liquidity-hub/'>Liquidity Hub</OrbsLink>, powered by{' '}
               <OrbsLink href='https://www.orbs.com'>Orbs</OrbsLink>
             </>
           ) : (

@@ -51,7 +51,7 @@ export function MainHero() {
         }}
       />
       <LightDripAnimation />
-      <div className='relative overflow-hidden rounded-[10px] bg-[#030204]/70 [--x-value-initial:20px] [--y-value-initial:20px] md:[--x-value-initial:40px] md:[--y-value-initial:100px] lg:bg-[#030204]'>
+      <div className='relative overflow-hidden rounded-[10px] bg-neutral-950/70 [--x-value-initial:20px] [--y-value-initial:20px] md:[--x-value-initial:40px] md:[--y-value-initial:100px] lg:bg-neutral-950'>
         <Swap />
         <Pools />
       </div>

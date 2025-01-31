@@ -2,8 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
-import { Position } from 'thena-fusion-sdk'
-import { CurrencyAmount } from 'thena-sdk-core'
 
 import { GreenBadge, PrimaryBadge } from '@/components/badges/Badge'
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -17,10 +15,12 @@ import { useAlgebraIncrease } from '@/hooks/fusion/useAlgebra'
 import { useCurrencyBalances } from '@/hooks/fusion/useCurrencyBalances'
 import { maxAmountSpend, tryParseAmount, unwrappedToken } from '@/lib/fusion'
 import { formatTickPrice } from '@/lib/fusion/formatTickPrice'
+import { Position } from '@/lib/fusion-sdk'
 import { warnToast } from '@/lib/notify'
+import { CurrencyAmount } from '@/lib/sdk'
 import { unwrappedSymbol } from '@/lib/utils'
-import { Bound, Field } from '@/state/fusion/actions'
-import { useSettings } from '@/state/settings/hooks'
+import { Bound, Field } from '@/stateV1/fusion/actions'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function AddManualModal({
   popup,

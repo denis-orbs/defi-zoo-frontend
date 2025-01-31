@@ -96,11 +96,11 @@ export function Illustration() {
       xmlns='http://www.w3.org/2000/svg'
     >
       <g filter='url(#filter0_f_1106_7332)'>
-        <circle cx='221' cy='221' r='50' fill='#DC00D4' fillOpacity='0.45' />
+        <circle cx='221' cy='221' r='50' fill='#dc7500' fillOpacity='0.45' />
       </g>
       <motion.path
         d='M193.804 197.998V203.404H202.354C204.83 203.404 206.839 205.402 206.839 207.869V241.643H212.524V204.54H218.209V248.354H223.894V204.54H229.579V241.643H235.264V207.869C235.264 205.404 237.271 203.404 239.75 203.404H248.299V197.998H193.804Z'
-        fill='#DC00D4'
+        fill='#dc7500'
         initial={{ opacity: 0, y: 0 }}
         id='thena-logo'
       />
@@ -161,7 +161,7 @@ export function Illustration() {
           stroke='url(#paint8_linear_1106_7332)'
         />
         <g filter='url(#filter1_f_1106_7332)'>
-          <circle cx='221' cy='221' r='18' fill='#DC00D4' />
+          <circle cx='221' cy='221' r='18' fill='#dc7500' />
         </g>
         <motion.g
           style={{

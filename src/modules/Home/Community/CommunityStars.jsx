@@ -514,8 +514,8 @@ export function CommunityStars({ className }) {
           y2='244.381'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#DC00D4' stopOpacity='0.65' />
-          <stop offset='1' stopColor='#DC00D4' stopOpacity='0' />
+          <stop stopColor='#dc7500' stopOpacity='0.65' />
+          <stop offset='1' stopColor='#dc7500' stopOpacity='0' />
         </linearGradient>
       </defs>
     </svg>

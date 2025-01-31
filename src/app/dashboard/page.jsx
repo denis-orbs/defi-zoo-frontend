@@ -3,9 +3,7 @@
 import BigNumber from 'bignumber.js'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import React, { useContext, useEffect, useMemo, useState } from 'react'
-import styles from 'tailwind.config'
-import { ChainId } from 'thena-sdk-core'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -17,25 +15,24 @@ import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
-import Contracts from '@/constant/contracts'
-import { useAssets } from '@/context/assetsContext'
 import { useManuals } from '@/context/manualsContext'
-import { rewardsContext } from '@/context/rewardsContext'
+import { useProject } from '@/context/ProjectProvider'
 import { useVaults } from '@/context/vaultsContext'
-import { useVeTHEsContext } from '@/context/veTHEsContext'
-import { useGuageAllHarvset } from '@/hooks/useGauge'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
 import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
-import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
+import { useProtocolTokens } from '@/state/assets'
+import { usePools } from '@/state/pools'
+import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
+import { useGetAllRewards } from '@/state/rewards'
+import useUserVeNFTs from '@/state/veNFT/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
 import NotConnected from './NotConnected'
 
-export const FILTERS = {
+const FILTERS = {
   All: 'All Positions',
   ICHI: 'ICHI',
   Gamma: 'Gamma',
@@ -51,45 +48,41 @@ export default function HoldingsPage() {
   const [filter, setFilter] = useState(FILTERS.All)
   const router = useRouter()
   const { push } = router
-  const assets = useAssets()
-  const pools = usePools()
   const vaults = useVaults()
-  const { veTHEs } = useVeTHEsContext()
+  const { data: veNfts } = useUserVeNFTs()
   const userManuals = useManuals()
-  const { current, next } = useContext(rewardsContext)
-  const { rewards: veRewards } = current
-  const { rewards: expectedRewards } = next
-  const { networkId } = useChainSettings()
-  const userPools = useMemo(() => [...pools, ...vaults].filter(item => item.account.totalLp.gt(0)), [pools, vaults])
-  const farmedPools = pools.filter(item => item.account.gaugeEarned.gt(0))
-  const { onGaugeAllHarvest, pending } = useGuageAllHarvset()
-  const t = useTranslations()
+  const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
+  const {
+    data: { totalUsd },
+  } = useGetAllRewards()
+  const { data: pools } = usePools()
 
-  const theAsset = useMemo(() => assets.find(asset => asset.address === Contracts.THE[networkId]), [assets, networkId])
+  const userPools = useMemo(
+    () => [...pools, ...vaults].filter(item => item?.account?.totalLp?.gt(0) ?? false),
+    [pools, vaults],
+  )
+
+  const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
+  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
+  const t = useTranslations()
+  const { currentProject } = useProject()
 
   const veTHEholdings = useMemo(
-    () => veTHEs.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
-    [veTHEs],
+    () => veNfts.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
+    [veNfts],
   )
 
   const totalFarmed = useMemo(
-    () => pools.reduce((sum, curr) => sum.plus(curr.account.gaugeEarned), new BigNumber(0)),
+    () => pools.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
     [pools],
-  )
-
-  const totalCurrentUsd = useMemo(
-    () => veRewards.reduce((sum, curr) => sum.plus(curr.totalUsd), new BigNumber(0)),
-    [veRewards],
-  )
-
-  const totalExpectedUsd = useMemo(
-    () => expectedRewards.reduce((sum, curr) => sum.plus(curr.totalUsd), new BigNumber(0)),
-    [expectedRewards],
   )
 
   const filteredPools = useMemo(() => {
     let result = []
-    const stakedPools = userPools.filter(ele => (stakedOnly ? ele.account.gaugeBalance.gt(0) : true))
+    const stakedPools = userPools.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
+    let validPools
+    let validManuals
+
     switch (filter) {
       case FILTERS.ICHI:
         result = stakedPools.filter(ele => ele.title === 'ICHI')
@@ -108,33 +101,37 @@ export default function HoldingsPage() {
         break
 
       case FILTERS.Manual:
-        result = userManuals
+        result = userManuals.filter(pool => pool.asset0 && pool.asset1)
         break
 
       default:
-        result = stakedOnly ? stakedPools : [...userPools, ...userManuals]
+        validPools = stakedOnly ? stakedPools : userPools
+        validManuals = userManuals.filter(pool => pool.asset0 && pool.asset1)
+        result = [...validPools, ...validManuals]
         break
     }
     return !searchText
       ? result
-      : result &&
-          result.filter(item => {
-            const withSpace = item.symbol.replace('/', ' ')
-            const withComma = item.symbol.replace('/', ',')
-            return (
-              item.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-              withSpace.toLowerCase().includes(searchText.toLowerCase()) ||
-              withComma.toLowerCase().includes(searchText.toLowerCase())
-            )
-          })
+      : result.filter(item => {
+          if (!item || !item.symbol) return false
+
+          const withSpace = item.symbol.replace('/', ' ')
+          const withComma = item.symbol.replace('/', ',')
+          return (
+            item.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
+            withSpace.toLowerCase().includes(searchText.toLowerCase()) ||
+            withComma.toLowerCase().includes(searchText.toLowerCase())
+          )
+        })
   }, [userPools, userManuals, filter, searchText, stakedOnly])
 
   useEffect(() => {
     // Prefetch the dashboard page
     router.prefetch('/dashboard/lock')
     router.prefetch('/dashboard/vote')
+    router.prefetch('/dashboard/delegation')
     router.prefetch('/dashboard/rewards')
-    router.prefetch('/dashboard/thenft')
+    router.prefetch('/dashboard/options')
   }, [router])
 
   return (
@@ -142,54 +139,62 @@ export default function HoldingsPage() {
       <h2>{t('Assets')}</h2>
       {account ? (
         <div className='flex flex-col gap-10'>
-          <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-6'>
-            <Box className='flex w-full flex-col gap-2'>
+          <div className='grid grid-cols-2 items-center gap-2 lg:flex lg:flex-row lg:gap-6'>
+            <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
-                <TextHeading className='text-2xl'>{formatAmount(theAsset?.balance || 0)}</TextHeading>
+                <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt='token logo' />
+                <TextHeading className='text-2xl'>{formatAmount(protocolToken?.formattedBalance || 0)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t(`${styles.tokenName} Holdings`)}</Paragraph>
+              <Paragraph className='text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
             </Box>
-            <Box className='flex w-full flex-col gap-2'>
+            <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+                <TextHeading className='text-2xl'>{formatAmount(optionsToken?.formattedBalance || 0)}</TextHeading>
+              </div>
+              <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
+            </Box>
+            <Box className='flex flex-col gap-2 lg:w-full'>
+              <div className='flex items-center gap-1'>
+                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='thena logo' />
+                <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
+              </div>
+              <div className='flex items-center justify-between'>
+                <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} farmed`}</Paragraph>
+                {farmedPools.length > 0 && (
+                  <div
+                    className={cn(
+                      'cursor-pointer text-xs font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
+                      pending && 'text-neutral-700',
+                    )}
+                    onClick={() => {
+                      if (!pending) onGaugeAllHarvest(farmedPools)
+                    }}
+                  >
+                    {t('Harvest')}
+                  </div>
+                )}
+              </div>
+            </Box>
+            <Box className='flex flex-col gap-2 lg:w-full'>
+              <div className='flex items-center gap-1'>
+                <CircleImage className='h-5 w-5' src={currentProject.bToken.logoURI} alt='bToken logo' />
+                <TextHeading className='text-2xl'>{formatAmount(bribeToken?.formattedBalance || 0)}</TextHeading>
+              </div>
+              <Paragraph className='text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
+            </Box>
+            <Box className='flex flex-col gap-2 lg:w-full'>
+              <div className='flex items-center gap-1'>
+                <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='veToken logo' />
                 <TextHeading className='text-2xl'>{formatAmount(veTHEholdings)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t(`ve${styles.tokenName} Holdings`)}</Paragraph>
+              <Paragraph className='text-xs'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
             </Box>
-            <Box className='flex w-full items-center justify-between'>
-              <div className='flex-col gap-2'>
-                <div className='flex items-center gap-1'>
-                  <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
-                  <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
-                </div>
-                <Paragraph className='text-sm'>{t(`${styles.tokenName} Farmed`)}</Paragraph>
-              </div>
-              {networkId === ChainId.BSC && farmedPools.length > 0 && (
-                <div
-                  className={cn(
-                    'cursor-pointer text-sm font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
-                    pending && 'text-neutral-700',
-                  )}
-                  onClick={() => {
-                    if (!pending) onGaugeAllHarvest(farmedPools)
-                  }}
-                >
-                  {t('Harvest')}
-                </div>
-              )}
-            </Box>
-            <Box className='flex w-full flex-col gap-2'>
+            <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
-                <TextHeading className='text-2xl'>${formatAmount(totalCurrentUsd)}</TextHeading>
+                <TextHeading className='text-2xl'>${formatAmount(totalUsd)}</TextHeading>
               </div>
-              <Paragraph className='text-sm'>{t('Voting Rewards')}</Paragraph>
-            </Box>
-            <Box className='flex w-full flex-col gap-2'>
-              <div className='flex items-center gap-1'>
-                <TextHeading className='text-2xl'>${formatAmount(totalExpectedUsd)}</TextHeading>
-              </div>
-              <Paragraph className='text-sm'>{t('Next Epoch Rewards')}</Paragraph>
+              <Paragraph className='text-xs'>{t('Voting Rewards')}</Paragraph>
             </Box>
           </div>
           <div className='flex flex-col gap-4'>
@@ -231,8 +236,8 @@ export default function HoldingsPage() {
                     <ManualPosition pool={pool} key={`pool-${idx}`} />
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
-                      {pool.account.gaugeBalance.gt(0) && <Staked pool={pool} />}
-                      {!stakedOnly && pool.account.walletBalance.gt(0) && <NotStaked pool={pool} />}
+                      {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}
+                      {!stakedOnly && pool.account?.lpBalance?.gt(0) && <NotStaked pool={pool} />}
                     </React.Fragment>
                   ),
                 )}

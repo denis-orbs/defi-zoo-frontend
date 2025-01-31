@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useChainId } from 'wagmi'
 
-import Contracts from '@/constant/contracts'
+import { CONTRACTS } from '@/config'
 import { useAssets } from '@/context/assetsContext'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const usePrices = () => {
   const [prices, setPrices] = useState({
@@ -13,12 +13,17 @@ const usePrices = () => {
     liveTHE: 0,
   })
   const assets = useAssets()
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   useEffect(() => {
     if (assets.length > 0) {
-      const theAsset = assets.find(asset => asset.address.toLowerCase() === Contracts.THE[networkId].toLowerCase())
-      const bnbAsset = assets.find(asset => asset.address.toLowerCase() === Contracts.WBNB[networkId].toLowerCase())
+      const theAsset = assets.find(
+        asset => asset.address.toLowerCase() === CONTRACTS.protocolToken[chainId].toLowerCase(),
+      )
+      const bnbAsset = assets.find(
+        asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId].toLowerCase(),
+      )
+      // TODO: Check these hardcoded addresses
       const pstakeAsset = assets.find(
         asset => asset.address.toLowerCase() === '0x4c882ec256823ee773b25b414d36f92ef58a7c0c',
       )
@@ -32,7 +37,7 @@ const usePrices = () => {
         liveTHE: liveTHEAsset?.price || 0,
       })
     }
-  }, [assets, networkId])
+  }, [assets, chainId])
 
   return prices
 }

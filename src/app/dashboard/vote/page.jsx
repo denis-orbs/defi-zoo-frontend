@@ -3,35 +3,32 @@
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
-import useSWR from 'swr'
-import styles from 'tailwind.config'
-import { ChainId } from 'thena-sdk-core'
 import { zeroAddress } from 'viem'
+import { useAccount } from 'wagmi'
 
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import IconGroup from '@/components/icongroup'
-import CircleImage from '@/components/image/CircleImage'
 import Input from '@/components/input'
 import SearchInput from '@/components/input/SearchInput'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { fetchVeTHEFromId, useVeTHEsContext } from '@/context/veTHEsContext'
-import useDebounce from '@/hooks/useDebounce'
+import { useProject } from '@/context/ProjectProvider'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
-import { usePoke, useReset, useVote } from '@/hooks/useVeThe'
-import useWallet from '@/hooks/useWallet'
-import { readCall } from '@/lib/contractActions'
-import { getVeTHEContract } from '@/lib/contracts'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
-import { usePools } from '@/state/pools/hooks'
-import { useChainSettings } from '@/state/settings/hooks'
+import { usePools } from '@/state/pools'
+import useUserVeNFTs, {
+  usePokeVotes,
+  useResetVotes,
+  useTotalVotingPower,
+  useUserVotingAccountInfo,
+  useVoteForGauges,
+} from '@/state/veNFT/hooks'
 import { InfoIcon } from '@/svgs'
 
 const sortOptions = [
@@ -86,78 +83,64 @@ const HIDDEN_POOLS = [
 
 export default function VotePage() {
   const [searchText, setSearchText] = useState('')
+  const { address: account } = useAccount()
   const [isVoted, setIsVoted] = useState(false)
-  const [veTHEId, setVeTHEId] = useState(null)
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
-  const { account } = useWallet()
-  const { veTHEs, updateVeTHEs } = useVeTHEsContext()
-  const pools = usePools()
+  const { data: userVeNFTs } = useUserVeNFTs()
+  const { data: pools } = usePools()
   const prices = usePrices()
-  const { voteEmssions } = useVoteEmissions()
+  const { voteEmissions } = useVoteEmissions()
+  const { data: votingAccountInformation } = useUserVotingAccountInfo()
+  const { currentProject } = useProject()
   const { days, hours, mins, epoch } = useEpochTimer()
-  const { onVote, pending: votePending } = useVote()
-  const { onReset, pending: resetPending } = useReset()
-  const { onPoke, pending: pokePending } = usePoke()
-  const [approvedId, setApprovedId] = useState('')
-  const { networkId } = useChainSettings()
-  const debouncedId = useDebounce(approvedId)
+  const { data: epochTotalVotes = new BigNumber(0) } = useTotalVotingPower()
+  const { mutateAsync: onVote, isPending: votePending } = useVoteForGauges()
+  const { mutateAsync: onReset, isPending: resetPending } = useResetVotes()
+  const { mutateAsync: onPoke, isPending: pokePending } = usePokeVotes()
   const t = useTranslations()
-  const { data: isApproved } = useSWR(
-    debouncedId && account && networkId === ChainId.BSC && ['vethe/approved', debouncedId, account],
-    async () => {
-      const veTHEContract = getVeTHEContract(networkId)
-      return await readCall(veTHEContract, 'isApprovedOrOwner', [account, debouncedId], networkId)
-    },
-    {
-      refreshInterval: 0,
-    },
-  )
-  const { data: approvedInfo } = useSWR(
-    account && isApproved && networkId === ChainId.BSC ? ['vethes/approved api', debouncedId, networkId] : null,
-    () => fetchVeTHEFromId(debouncedId, networkId),
-  )
 
-  useEffect(() => {
-    if (isApproved) {
-      setVeTHEId(approvedId)
+  const totalVotingPower = useMemo(() => {
+    if (votingAccountInformation) {
+      return votingAccountInformation.epochVotes
     }
-  }, [isApproved, approvedId])
-
-  const veTHE = useMemo(() => {
-    const list = [...veTHEs, approvedInfo]
-    return veTHEId ? list.find(item => Number(item?.id) === Number(veTHEId)) : null
-  }, [veTHEs, veTHEId, approvedInfo])
-
-  const totalPercent = useMemo(
-    () => Object.values(percent).reduce((sum, current) => sum + (!current || current === '' ? 0 : Number(current)), 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(percent), percent],
-  )
+    return new BigNumber(0)
+  }, [votingAccountInformation])
 
   const userPools = useMemo(
     () =>
       pools
         .filter(pair => !HIDDEN_POOLS.includes(pair.address))
-        .filter(pair => pair.gauge.address !== zeroAddress && pair.gauge.isAlive)
+        .filter(pair => pair.gauge?.address !== zeroAddress && pair.gauge?.isAlive)
         .map(pair => {
-          const perRewards = pair.gauge.bribeUsd.div(pair.gauge.weight.plus(1000)).times(1000)
+          const perRewards = pair.gauge?.bribeUsd?.div(pair.gauge?.weight?.plus(1000))?.times(1000)
           let votes = {
             weight: new BigNumber(0),
             weightPercent: new BigNumber(0),
             rewards: new BigNumber(0),
             perRewards,
           }
-          if (veTHE && veTHE.votes.length > 0) {
-            const found = veTHE.votes.find(ele => ele.address.toLowerCase() === pair.address.toLowerCase())
-            if (found) {
-              const rewards =
-                !veTHE.votedCurrentEpoch || pair.gauge.weight.isZero()
-                  ? new BigNumber(0)
-                  : pair.gauge.bribeUsd.div(pair.gauge.weight).times(found.weight)
+
+          if (votingAccountInformation) {
+            const found = votingAccountInformation.votes.find(
+              vote => vote.address?.toLowerCase() === pair.address?.toLowerCase(),
+            )
+            const currentVotes = found ? found.weight : new BigNumber(0)
+
+            const hasAnyNewVotes = Object.keys(percent).some(key => percent[key] !== '')
+
+            const newVotes = new BigNumber(percent[pair.address] || 0)
+              .times(votingAccountInformation.epochVotes)
+              .div(100)
+
+            const totalVotes = hasAnyNewVotes ? newVotes : currentVotes
+
+            if (!totalVotes.isZero()) {
+              const rewards = perRewards?.times(totalVotes)?.div(1000) || new BigNumber(0)
               votes = {
-                ...found,
+                weight: totalVotes,
+                weightPercent: totalVotes.div(votingAccountInformation.epochVotes).times(100),
                 rewards,
                 perRewards,
               }
@@ -168,7 +151,7 @@ export default function VotePage() {
             votes,
           }
         }),
-    [pools, veTHE],
+    [pools, votingAccountInformation, percent],
   )
 
   const filteredPools = useMemo(() => {
@@ -190,45 +173,65 @@ export default function VotePage() {
     )
   }, [userPools, searchText, isVoted])
 
+  const totalPercent = useMemo(
+    () => Object.values(percent).reduce((sum, current) => sum + (!current || current === '' ? 0 : Number(current)), 0),
+    [percent],
+  )
+
   const sortedPools = useMemo(
     () =>
       filteredPools.sort((a, b) => {
         let res
         switch (sort.value) {
-          case 'pair':
+          case 'pair': {
             res = a.symbol.localeCompare(b.symbol) * (sort.isDesc ? -1 : 1)
             break
-          case 'apr':
-            res = a.gauge.voteApr
-              .minus(b.gauge.voteApr)
+          }
+          case 'apr': {
+            const aApr = a.gauge?.voteApr || 0
+            const bApr = b.gauge?.voteApr || 0
+            res = new BigNumber(aApr)
+              .minus(bApr)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
-          case 'votes':
-            res = a.gauge.weight
-              .minus(b.gauge.weight)
+          }
+          case 'votes': {
+            const aWeight = a.gauge?.weight || 0
+            const bWeight = b.gauge?.weight || 0
+            res = new BigNumber(aWeight)
+              .minus(bWeight)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
-          case 'rewards':
-            res = a.gauge.bribeUsd
-              .minus(b.gauge.bribeUsd)
+          }
+          case 'rewards': {
+            const aBribe = a.gauge?.bribeUsd || new BigNumber(0)
+            const bBribe = b.gauge?.bribeUsd || new BigNumber(0)
+            res = aBribe
+              .minus(bBribe)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
-          case 'estimate':
-            res = a.votes.perRewards
-              .minus(b.votes.perRewards)
+          }
+          case 'estimate': {
+            const aRewards = a.votes?.perRewards || new BigNumber(0)
+            const bRewards = b.votes?.perRewards || new BigNumber(0)
+            res = aRewards
+              .minus(bRewards)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
-          case 'your':
-            res = a.votes.weight
-              .minus(b.votes.weight)
+          }
+          case 'your': {
+            const aVotes = a.votes?.weight || new BigNumber(0)
+            const bVotes = b.votes?.weight || new BigNumber(0)
+            res = aVotes
+              .minus(bVotes)
               .times(sort.isDesc ? -1 : 1)
               .toNumber()
             break
-
+          }
           default:
             break
         }
@@ -247,8 +250,8 @@ export default function VotePage() {
               classNames={{
                 image: 'outline-2 w-7 h-7',
               }}
-              logo1={pool.token0.logoURI}
-              logo2={pool.token1.logoURI}
+              logo1={pool.token0?.logoURI}
+              logo2={pool.token1?.logoURI}
             />
             <div className='flex flex-col'>
               <TextHeading>{pool.symbol}</TextHeading>
@@ -256,42 +259,42 @@ export default function VotePage() {
             </div>
           </div>
         ),
-        apr: <Paragraph>{formatAmount(pool.gauge.voteApr, true)}%</Paragraph>,
+        apr: <Paragraph>{formatAmount(pool.gauge?.voteApr, true)}%</Paragraph>,
         votes: (
           <div className='flex flex-col'>
-            <Paragraph>{formatAmount(pool.gauge.weight)}</Paragraph>
+            <Paragraph>{formatAmount(pool.gauge?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
-              {formatAmount(Math.ceil(pool.gauge.weightPercent.toNumber()))}%
+              {formatAmount(Math.ceil(pool.gauge?.weightPercent || 0))}%
             </TextSubHeading>
           </div>
         ),
         rewards: (
           <div className='flex items-center gap-1'>
-            <Paragraph>${formatAmount(pool.gauge.bribeUsd)}</Paragraph>
-            {pool.gauge.bribeUsd.gt(0) && (
-              <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`projected-${pool.gauge.address}`} />
+            <Paragraph>${formatAmount(pool.gauge?.bribeUsd)}</Paragraph>
+            {pool.gauge?.bribeUsd?.gt(0) && (
+              <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`projected-${pool.gauge?.address}`} />
             )}
-            <CustomTooltip className='min-w-[136px]' id={`projected-${pool.gauge.address}`}>
+            <CustomTooltip className='min-w-[136px]' id={`projected-${pool.gauge?.address}`}>
               <div className='flex flex-col gap-1'>
-                {pool.gauge.bribes && pool.gauge.bribes.bribe && (
+                {pool.gauge?.bribes?.bribe && (
                   <>
                     <TextHeading>{t('Voting Incentives')}</TextHeading>
                     <div className='flex flex-col'>
-                      {pool.gauge.bribes.bribe.map((bribe, idx) => (
+                      {pool.gauge?.bribes?.bribe.map((bribe, idx) => (
                         <Paragraph key={`bribe-${idx}`}>
-                          {formatAmount(bribe.amount)} {bribe.symbol}
+                          {formatAmount(bribe?.amount)} {bribe?.symbol}
                         </Paragraph>
                       ))}
                     </div>
                   </>
                 )}
-                {pool.gauge.bribes && pool.gauge.bribes.fee && (
+                {pool.gauge?.bribes?.fee && (
                   <>
                     <TextHeading>{t('Projected Fees')}</TextHeading>
                     <div className='flex flex-col'>
-                      {pool.gauge.bribes.fee.map((fee, idx) => (
+                      {pool.gauge?.bribes?.fee.map((fee, idx) => (
                         <Paragraph key={`fee-${idx}`}>
-                          {formatAmount(fee.amount)} {fee.symbol}
+                          {formatAmount(fee?.amount)} {fee?.symbol}
                         </Paragraph>
                       ))}
                     </div>
@@ -303,15 +306,15 @@ export default function VotePage() {
         ),
         estimate: (
           <div className='flex flex-col'>
-            <Paragraph>${formatAmount(pool.votes.perRewards)}</Paragraph>
+            <Paragraph>${formatAmount(pool.votes?.perRewards)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>{t('Per 1000 Votes')}</TextSubHeading>
           </div>
         ),
         your: (
           <div className='flex flex-col'>
-            <Paragraph>{formatAmount(pool.votes.weight)}</Paragraph>
+            <Paragraph>{formatAmount(pool.votes?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
-              {formatAmount(Math.ceil(pool.votes.weightPercent.toNumber()))}%
+              {formatAmount(Math.ceil(pool.votes?.weightPercent || 0))}%
             </TextSubHeading>
           </div>
         ),
@@ -356,39 +359,49 @@ export default function VotePage() {
     [JSON.stringify(sortedPools), JSON.stringify(percent), t],
   )
 
-  const expectedRewards = useMemo(
-    () => userPools.reduce((acc, cur) => acc.plus(cur.votes.rewards), new BigNumber(0)),
-    [userPools],
-  )
+  const isVotingPowerFullyUsed = useMemo(() => votingAccountInformation?.voted || false, [votingAccountInformation])
+
+  const expectedRewards = useMemo(() => {
+    const total = userPools.reduce((acc, cur) => acc.plus(cur.votes?.rewards || new BigNumber(0)), new BigNumber(0))
+
+    return total
+  }, [userPools])
 
   const avgApr = useMemo(() => {
     if (userPools && userPools.length > 0 && prices) {
-      const totalBribe = userPools.reduce((sum, cur) => sum.plus(cur.gauge.bribeUsd), new BigNumber(0))
-      const totalWeight = userPools.reduce((sum, cur) => sum.plus(cur.gauge.weight), new BigNumber(0))
-      const totalVoteUsd = totalWeight.times(prices.THE)
+      const totalBribe = userPools.reduce(
+        (sum, cur) => sum.plus(cur.gauge?.bribeUsd || new BigNumber(0)),
+        new BigNumber(0),
+      )
+      const totalWeight = userPools.reduce(
+        (sum, cur) => sum.plus(cur.gauge?.weight || new BigNumber(0)),
+        new BigNumber(0),
+      )
+      const totalVoteUsd = totalWeight.times(prices?.THE || 0)
       return totalVoteUsd.isZero() ? 0 : totalBribe.times(52).div(totalVoteUsd).times(100)
     }
     return new BigNumber(0)
   }, [userPools, prices])
 
   const errorMsg = useMemo(() => {
-    if (!veTHE) {
-      return 'Select veTHE'
-    }
-    if (veTHE.voting_amount.isZero()) {
-      return 'Voting power is zero'
+    if (!userVeNFTs || userVeNFTs.length === 0) {
+      return `No ${currentProject.veNft.symbol} found`
     }
     if (totalPercent !== 100) {
-      return 'Total should be 100%'
+      return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, veTHE])
+  }, [totalPercent, userVeNFTs, currentProject.veNft.symbol])
 
-  useEffect(() => {
-    if (!veTHEId && !!veTHEs.length) {
-      setVeTHEId(veTHEs[0].id)
-    }
-  }, [veTHEId, veTHEs])
+  const totalEpochVotes = useMemo(
+    () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),
+    [pools],
+  )
+
+  const votesCastedPercentage = useMemo(() => {
+    if (epochTotalVotes.isZero()) return 0
+    return totalEpochVotes.div(epochTotalVotes).times(100).toNumber()
+  }, [totalEpochVotes, epochTotalVotes])
 
   useEffect(() => {
     setCurrentPage(1)
@@ -398,35 +411,70 @@ export default function VotePage() {
     <div className='flex flex-col gap-4'>
       <h2>{t('Vote')}</h2>
       <div className='flex flex-col gap-10'>
-        <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-6'>
+        <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-4'>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{account ? `$${formatAmount(expectedRewards)}` : '-'} </TextHeading>
+              <TextHeading className='text-xl'>{account ? `$${formatAmount(expectedRewards)}` : '-'} </TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Expected Rewards')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Expected Rewards')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-5 w-5' src={styles.tokenLogo} alt='thena logo' />
-              <TextHeading className='text-2xl'>{veTHE ? formatAmount(veTHE.voting_amount) : '-'}</TextHeading>
+              <TextHeading className='text-xl'>{formatAmount(totalVotingPower)}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('veTHE Balance')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Voting Power')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
-            <TextHeading className='text-2xl'>{`$${formatAmount(voteEmssions)}`}</TextHeading>
-            <Paragraph className='text-sm'>{t('Emissions vote')}</Paragraph>
+            <div className='flex items-center gap-1'>
+              <TextHeading className='text-xl'>
+                {votingAccountInformation ? formatAmount(votingAccountInformation.nextEpochVotes) : '-'}
+              </TextHeading>
+            </div>
+            <Paragraph className='text-xs'>{t('Next Week Voting Power')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
-            <TextHeading className='text-2xl'>{`${formatAmount(avgApr)}%`}</TextHeading>
-            <Paragraph className='text-sm'>{t('Average Voting APR')}</Paragraph>
+            <div className='flex items-center gap-1'>
+              <TextHeading className='text-xl'>${formatAmount(voteEmissions)}</TextHeading>
+            </div>
+            <Paragraph className='text-xs'>{t('Vote Emissions')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
-            <TextHeading className='text-2xl'>
+            <div className='flex items-center gap-1'>
+              <TextHeading className='text-xl'>{formatAmount(avgApr)}%</TextHeading>
+            </div>
+            <Paragraph className='text-xs'>{t('Average Voting APR')}</Paragraph>
+          </Box>
+          <Box className='flex w-full flex-col gap-2'>
+            <TextHeading className='text-xl'>
               {days}d {hours}h {mins}m
             </TextHeading>
-            <Paragraph className='text-sm'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
+
+        {/* Pulsing Glow Progress Bar */}
+        <div className='relative h-6 w-full overflow-hidden rounded-full bg-neutral-600'>
+          <div
+            className={cn(
+              'relative h-full overflow-hidden transition-all duration-300',
+              votesCastedPercentage >= 100 ? 'bg-success-600' : 'bg-primary-600',
+            )}
+            style={{ width: `${Math.min(votesCastedPercentage, 100)}%` }}
+          >
+            <div
+              className='absolute inset-0 animate-pulse-glow'
+              style={{
+                background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent)',
+                width: '50%',
+                height: '100%',
+              }}
+            />
+          </div>
+          <span className='absolute inset-0 flex items-center justify-center text-base font-medium text-white'>
+            {formatAmount(votesCastedPercentage)}% Votes Casted
+          </span>
+        </div>
+
         <div className='flex flex-col gap-4'>
           <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
             <div className='flex w-full items-center justify-between lg:w-fit'>
@@ -455,20 +503,6 @@ export default function VotePage() {
                 toggleId='active'
                 label='Voted Only'
               />
-              <VeTheDropdown
-                className='w-full lg:w-[220px]'
-                data={veTHEs.map(item => ({
-                  ...item,
-                  label: `veTHE #${item.id}`,
-                }))}
-                selected={veTHE ? `veTHE #${veTHE.id}` : ''}
-                setSelected={ele => setVeTHEId(ele.id)}
-                placeHolder={t('Select veTHE')}
-                isLocale={false}
-                isApproved={isApproved}
-                approvedId={approvedId}
-                setApprovedId={setApprovedId}
-              />
               <SearchInput className='w-full lg:w-auto' val={searchText} setVal={setSearchText} />
             </div>
           </div>
@@ -485,52 +519,46 @@ export default function VotePage() {
           <div className='fixed bottom-0 left-0 right-0 z-30 mx-auto w-full items-center bg-neutral-700 px-5 py-3 lg:bottom-8 lg:flex lg:w-fit lg:rounded-lg'>
             <div className='flex items-center justify-center'>
               <TextHeading>{t('Voting Power Used')}:&nbsp;</TextHeading>
-              <span
-                className={cn('font-medium', veTHE && veTHE.votedCurrentEpoch ? 'text-success-600' : 'text-error-600')}
-              >
-                {t(veTHE && veTHE.votedCurrentEpoch ? 'Yes' : 'No')}
+              <span className={cn('font-medium', isVotingPowerFullyUsed ? 'text-success-600' : 'text-error-600')}>
+                {isVotingPowerFullyUsed ? t('Yes') : t('No')}
               </span>
             </div>
             <div className='ml-0 mt-3 flex flex-col gap-2 lg:ml-2 lg:mt-0 lg:flex-row'>
               <PrimaryButton
-                className='px-2.5 py-2'
-                disabled={votePending}
+                className='whitespace-nowrap px-2.5 py-2'
+                disabled={votePending || totalPercent !== 100}
+                isLoading={votePending}
                 onClick={() => {
                   if (errorMsg) {
                     warnToast(errorMsg)
                     return
                   }
-                  onVote(veTHE.id, percent, () => {
-                    updateVeTHEs()
-                  })
+                  const tokens = []
+                  const weights = []
+                  for (const [token, weight] of Object.entries(percent)) {
+                    if (!isNaN(Number(weight)) && Number(weight) > 0) {
+                      tokens.push(token)
+                      weights.push(Number(weight))
+                    }
+                  }
+                  onVote({ tokens, weights })
                 }}
               >
-                {t('Cast Votes')}
+                {votePending ? t('Casting Votes...') : t('Cast Votes')}
               </PrimaryButton>
-              <div className='flex gap-2'>
-                <TextButton
-                  className='w-full px-2.5 py-2'
-                  onClick={() => {
-                    onReset(veTHE.id, () => {
-                      updateVeTHEs()
-                    })
-                  }}
-                  disabled={!veTHE || !veTHE.voted || resetPending}
-                >
-                  {t('Reset')}
-                </TextButton>
-                <TextButton
-                  className='w-full px-2.5 py-2'
-                  onClick={() => {
-                    onPoke(veTHE.id, () => {
-                      updateVeTHEs()
-                    })
-                  }}
-                  disabled={!veTHE || !veTHE.voted || pokePending}
-                >
-                  {t('Revote')}
-                </TextButton>
-              </div>
+              <TextButton
+                className='w-full px-2.5 py-2'
+                onClick={async () => {
+                  await onReset()
+                  setPercent({}) // Clear all input values
+                }}
+                disabled={resetPending}
+              >
+                {t('Reset')}
+              </TextButton>
+              <TextButton className='w-full px-2.5 py-2' onClick={() => onPoke()} disabled={pokePending}>
+                {t('Revote')}
+              </TextButton>
             </div>
           </div>
         )}

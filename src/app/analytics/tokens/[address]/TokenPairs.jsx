@@ -4,11 +4,11 @@ import { gql } from 'graphql-request'
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import { TextHeading } from '@/components/typography'
-import { usePairs } from '@/context/pairsContext'
 import { fusionClient, v1Client } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
+import { usePairs } from '@/state/pairs'
 
 import PairsTable from '../../pairs/PairsTable'
 
@@ -65,20 +65,19 @@ const getFusionPairData = async (chainId, address) => {
 }
 
 const fetchTokenPairsData = async (chainId, token) => {
-  console.log('fetch token pair data ======================')
   const { data: fusiondata } = await getFusionPairData(chainId, token.address)
   const { data: v1data } = await getV1PairData(chainId, token.address)
   return (fusiondata ?? []).concat(v1data ?? [])
 }
 
 export default function TokenPairs({ token }) {
-  const { pairs } = usePairs()
-  const { networkId } = useChainSettings()
+  const { data: pairs } = usePairs()
+  const chainId = useChainId()
   const t = useTranslations()
 
   const { data } = useSWR(
     token && ['analytics/token/pairs', token.address],
-    () => fetchTokenPairsData(networkId, token),
+    () => fetchTokenPairsData(chainId, token),
     {
       refreshInterval: 0,
     },

@@ -1,7 +1,7 @@
-import { ChainId } from 'thena-sdk-core'
+import { bsc, opBNB } from 'viem/chains'
 
 export const ICHI_VAULTS = {
-  [ChainId.BSC]: [
+  [bsc.id]: [
     // BNB/THE (BNB)
     {
       address: '0xcbfb2d1487a8a69a8b0ee8e7fb3ca5e0c338b508',
@@ -63,7 +63,7 @@ export const ICHI_VAULTS = {
       algebraAddress: '0x246505db95e5a60d8524d52b9ed3dbaf6ee2584f',
     },
   ],
-  [ChainId.OPBNB]: [
+  [opBNB.id]: [
     // BTCB/ETH (BTCB)
     {
       address: '0x546c9afd419cb7908b0f296b9eb8ae6d569c7410',

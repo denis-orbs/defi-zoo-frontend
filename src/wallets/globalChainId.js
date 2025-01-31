@@ -1,3 +1,3 @@
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
 
-export const globalChainId = () => ChainId.BSC
+export const globalChainId = () => bsc.id

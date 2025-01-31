@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
@@ -8,12 +9,11 @@ import Modal, { ModalFooter } from '@/components/modal'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { cn, formatAmount, goScan } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { CheckIcon, ExternalIcon } from '@/svgs'
 
 function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelectedAssets, assets, maxAssets }) {
   const [searchText, setSearchText] = useState('')
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const t = useTranslations()
 
   const filteredAssets = useMemo(
@@ -99,7 +99,7 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
                     <div className='flex flex-col'>
                       <div className='flex items-center space-x-1'>
                         <TextHeading>{item.symbol}</TextHeading>
-                        {item.address !== 'BNB' && (
+                        {item.address !== 'ETH' && (
                           <div className='flex items-center gap-1'>
                             <CustomTooltip id={`add-tooltip-${idx}`} className='rounded-md !py-2'>
                               <TextHeading className='text-xs'>{t('Add to Wallet')}</TextHeading>
@@ -109,7 +109,7 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
                               onClick={e => {
                                 e.stopPropagation()
                                 e.preventDefault()
-                                goScan(networkId, item.address)
+                                goScan(chainId, item.address)
                               }}
                               data-tooltip-id={`contract-tooltip-${idx}`}
                             />

@@ -8,7 +8,7 @@ import { TextButton } from '@/components/buttons/Button'
 import SearchInput from '@/components/input/SearchInput'
 import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
-import { usePairs } from '@/context/pairsContext'
+import { usePairs } from '@/state/pairs'
 import { ArrowLeftIcon } from '@/svgs'
 
 import PairsTable from './PairsTable'
@@ -16,7 +16,7 @@ import PairsTable from './PairsTable'
 export default function AnalyticsPairsPage() {
   const [searchText, setSearchText] = useState('')
   const { push } = useRouter()
-  const { pairs, isLoading } = usePairs()
+  const { data: pairs, isLoading } = usePairs()
   const t = useTranslations()
 
   const filteredPairs = useMemo(

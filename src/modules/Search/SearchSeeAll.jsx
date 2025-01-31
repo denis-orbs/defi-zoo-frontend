@@ -8,7 +8,7 @@ export function SearchSeeAll({ onClick, count }) {
 
   return (
     <TextHeading
-      className='my-4 cursor-pointer bg-gradient-to-r from-[#C72AD0] to-[#AA23DB] bg-clip-text text-sm text-transparent'
+      className='my-4 cursor-pointer bg-gradient-to-r from-primary-600 to-gradient-tertiary-end bg-clip-text text-sm text-transparent'
       onClick={onClick}
     >
       {t('See All Result', {

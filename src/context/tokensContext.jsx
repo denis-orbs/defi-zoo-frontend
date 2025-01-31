@@ -1,82 +1,93 @@
 import React, { createContext, useContext, useMemo } from 'react'
 import useSWR from 'swr'
-import { ChainId } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
+import { SUPPORTED_CHAIN_IDS } from '@/config'
 import { UNKNOWN_LOGO } from '@/constant'
 import { useAssets } from '@/context/assetsContext'
 import { fetchTopTokens } from '@/lib/api'
-import { useChainSettings } from '@/state/settings/hooks'
 
-const initialState = {
-  [ChainId.BSC]: {
-    data: [],
-    isLoading: false,
-  },
-  [ChainId.OPBNB]: {
-    data: [],
-    isLoading: false,
-  },
-}
+const initialState = Object.fromEntries(
+  SUPPORTED_CHAIN_IDS.map(chainId => [
+    chainId,
+    {
+      data: [],
+      isLoading: false,
+    },
+  ]),
+)
 
 const TokensContext = createContext(initialState)
 
 function TokensContextProvider({ children }) {
-  const { networkId } = useChainSettings()
-  const { data: bscTokens, isLoading: bscLoading } = useSWR(
-    networkId === ChainId.BSC ? ['bsc top tokens api', ChainId.BSC] : null,
-    { fetcher: fetchTopTokens },
-    {
-      refreshInterval: 60000,
-    },
-  )
-  const { data: opTokens, isLoading: opLoading } = useSWR(
-    networkId === ChainId.OPBNB ? ['op top tokens api', ChainId.OPBNB] : null,
-    { fetcher: fetchTopTokens },
+  const chainId = useChainId()
+
+  const { data: tokens, isLoading } = useSWR(
+    ['top tokens', chainId],
+    { fetcher: fetchTopTokens(chainId) },
     {
       refreshInterval: 60000,
     },
   )
 
   const assets = useMemo(
-    () => ({
-      [ChainId.BSC]: { data: bscTokens || [], isLoading: bscLoading },
-      [ChainId.OPBNB]: { data: opTokens || [], isLoading: opLoading },
-    }),
-    [bscTokens, bscLoading, opTokens, opLoading],
+    () =>
+      Object.fromEntries(
+        SUPPORTED_CHAIN_IDS.map(id => [
+          id,
+          {
+            data: chainId === id ? tokens : [],
+            isLoading: chainId === id ? isLoading : false,
+          },
+        ]),
+      ),
+    [tokens, isLoading, chainId],
   )
 
   return <TokensContext.Provider value={assets}>{children}</TokensContext.Provider>
 }
 
 const useTokens = () => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const tokens = useContext(TokensContext)
   const assets = useAssets()
 
   return useMemo(() => {
-    const { data, isLoading } = tokens[networkId]
+    const { data, isLoading } = tokens[chainId]
+    console.log('useTokens debug:', {
+      hasAssets: !!assets.length,
+      data,
+      isLoading,
+      chainId,
+    })
+
     if (!assets.length || !data) {
       return {
-        pairs: [],
+        tokens: [],
         isLoading,
       }
     }
-    const result = data
-      .sort((a, b) => b.volume - a.volume)
+
+    // Check if data is an array directly or needs to be accessed via .data property
+    const tokenArray = Array.isArray(data) ? data : data.data
+
+    const result = tokenArray
+      ?.sort((a, b) => (b.volume || 0) - (a.volume || 0))
       .map(token => {
         const found = assets.find(ele => ele.address.toLowerCase() === token.address)
         return {
           ...token,
-          symbol: token.symbol === 'WBNB' ? 'BNB' : token.symbol,
+          symbol: token.symbol === 'WETH' ? 'ETH' : token.symbol,
           name: found?.name || 'UNKNOWN',
           logoURI: found?.logoURI || UNKNOWN_LOGO,
         }
       })
+
     return {
-      tokens: result,
+      tokens: result || [],
       isLoading,
     }
-  }, [tokens, assets, networkId])
+  }, [tokens, assets, chainId])
 }
 
 export { TokensContextProvider, useTokens }

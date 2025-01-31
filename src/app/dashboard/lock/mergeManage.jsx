@@ -9,32 +9,32 @@ import Dropdown from '@/components/dropdown'
 import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useVeTHEsContext } from '@/context/veTHEsContext'
-import { useMerge } from '@/hooks/useVeThe'
+import { useProject } from '@/context/ProjectProvider'
 import { warnToast } from '@/lib/notify'
 import { formatAmount } from '@/lib/utils'
+import useUserVeNFTs, { useMergeVeNFT } from '@/state/veNFT/hooks'
 
 export default function MergeManage({ selected }) {
   const [veTHE, setVeTHE] = useState(null)
-  const { veTHEs, updateVeTHEs } = useVeTHEsContext()
+  const { data: veNfts } = useUserVeNFTs()
+  const { currentProject } = useProject()
   const t = useTranslations()
-
-  const { onMerge, pending } = useMerge()
+  const { mutate: merge, isPending } = useMergeVeNFT()
 
   const filtered = useMemo(
     () =>
-      veTHEs
+      veNfts
         .filter(item => item.id !== selected.id && item.voting_amount.gt(0))
         .map(item => ({
           ...item,
-          label: `veTHE #${item.id}`,
+          label: `${currentProject.veNft.symbol} #${item.id}`,
         })),
-    [veTHEs, selected],
+    [veNfts, currentProject.veNft.symbol, selected],
   )
 
   const votingPower = useMemo(() => {
     if (veTHE) {
-      const end = Math.max(selected.lockedEnd, veTHE.lockedEnd)
+      const end = Math.max(selected.lockEnd, veTHE.lockEnd)
       const current = new Date().getTime() / 1000
       return selected.amount
         .plus(veTHE.amount)
@@ -77,9 +77,9 @@ export default function MergeManage({ selected }) {
             <div className='my-3 flex items-center justify-between'>
               <Paragraph>{t('veTHE #[Number] Balance Will Be:', { id: selected.id })}</Paragraph>
               <div>
-                <TextHeading>{formatAmount(votingPower)}&nbsp;</TextHeading>
-                <span className='font-medium text-success-600'>
-                  {`(+${formatAmount(votingPower.minus(selected.voting_amount))})`}
+                <TextHeading>{formatAmount(selected?.amount.plus(veTHE?.amount))}&nbsp;</TextHeading>
+                <span className='text-dimGray font-light lg:text-sm'>
+                  (+{formatAmount(votingPower.minus(veTHE.voting_amount))} voting power)
                 </span>
               </div>
             </div>
@@ -89,18 +89,23 @@ export default function MergeManage({ selected }) {
       <ModalFooter className='flex flex-col-reverse gap-4 lg:flex-row'>
         <PrimaryButton
           className='w-full'
-          disabled={pending}
+          disabled={isPending}
           onClick={() => {
             if (!veTHE) {
               warnToast('Select veTHE')
+              return
             }
-            onMerge(veTHE, selected, () => {
-              setVeTHE(null)
-              updateVeTHEs()
-            })
+            merge(
+              { fromVeNFT: veTHE, toVeNFT: selected },
+              {
+                onSuccess: () => {
+                  setVeTHE(null)
+                },
+              },
+            )
           }}
         >
-          {t('Merge')}
+          {isPending ? t('Merging...') : t('Merge')}
         </PrimaryButton>
       </ModalFooter>
     </>

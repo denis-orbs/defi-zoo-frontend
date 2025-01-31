@@ -27,6 +27,7 @@ const fetchCreatedTC = async period => {
     })
     return getSubarrayFromFirstDataToLast(arenaAnalytics, 'newUsersCount')
   } catch (error) {
+    console.error(error)
     return null
   }
 }
