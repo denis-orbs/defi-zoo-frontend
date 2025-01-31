@@ -191,7 +191,7 @@ export default function PoolsPage() {
                         {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
                       </TextHeading>
                       {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
-                      {sub?.title === 'ICHI' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
+                      {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
                     </div>
                     <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>

@@ -4,7 +4,7 @@ import useSWR from 'swr'
 import { formatUnits, parseUnits } from 'viem'
 import { useChainId } from 'wagmi'
 
-import { CONTRACTS } from '@/config'
+import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { FusionRangeType } from '@/constant'
 import { gammaUniProxyAbi } from '@/constant/abi/fusion'
 import { useCurrency } from '@/hooks/fusion/Tokens'
@@ -170,7 +170,7 @@ export const useV3DerivedMintInfo = (
   )
 
   const dependentField = independentField === Field.CURRENCY_A ? Field.CURRENCY_B : Field.CURRENCY_A
-  const bnb = useCurrency('bnb')
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId].symbol)
 
   // currencies
   const currencies = useMemo(
@@ -193,9 +193,9 @@ export const useV3DerivedMintInfo = (
     [tokenA, tokenB],
   )
 
-  const ethBalance = useCurrencyBalance(bnb)
-  const wethBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
-  const maxSpendETH = maxAmountSpend(ethBalance)
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+  const nativeWrappedBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+  const maxSpendNativeCurrency = maxAmountSpend(nativeCurrencyBalance)
   // balances
   const balances = useCurrencyBalances([currencies[Field.CURRENCY_A], currencies[Field.CURRENCY_B]])
 
@@ -208,8 +208,8 @@ export const useV3DerivedMintInfo = (
         ? CurrencyAmount.fromRawAmount(
             currencyA,
             JSBI.ADD(
-              JSBI.BigInt(wethBalance ? wethBalance.numerator.toString() : '0'),
-              JSBI.BigInt(maxSpendETH ? maxSpendETH.numerator.toString() : '0'),
+              JSBI.BigInt(nativeWrappedBalance ? nativeWrappedBalance.numerator.toString() : '0'),
+              JSBI.BigInt(maxSpendNativeCurrency ? maxSpendNativeCurrency.numerator.toString() : '0'),
             ),
           )
         : balances[0],
@@ -221,8 +221,8 @@ export const useV3DerivedMintInfo = (
         ? CurrencyAmount.fromRawAmount(
             currencyB,
             JSBI.ADD(
-              JSBI.BigInt(wethBalance ? wethBalance.numerator.toString() : '0'),
-              JSBI.BigInt(maxSpendETH ? maxSpendETH.numerator.toString() : '0'),
+              JSBI.BigInt(nativeWrappedBalance ? nativeWrappedBalance.numerator.toString() : '0'),
+              JSBI.BigInt(maxSpendNativeCurrency ? maxSpendNativeCurrency.numerator.toString() : '0'),
             ),
           )
         : balances[1],
@@ -564,6 +564,9 @@ export const useV3DerivedMintInfo = (
 
   const { [Field.CURRENCY_A]: currencyAAmount, [Field.CURRENCY_B]: currencyBAmount } = parsedAmounts
 
+  console.log('currencyAAmount', currencyAAmount)
+  console.log('currencyBalances', currencyBalances)
+
   if (currencyAAmount && currencyBalances?.[Field.CURRENCY_A]?.lessThan(currencyAAmount)) {
     errorMessage = `Insufficient ${currencies[Field.CURRENCY_A]?.symbol} balance`
     errorCode = errorCode ?? 4
@@ -575,6 +578,29 @@ export const useV3DerivedMintInfo = (
   }
 
   const invalidPool = poolState === PoolState.INVALID
+
+  console.log('Native Currency Debug:', {
+    nativeCurrency: {
+      symbol: nativeCurrency?.symbol,
+      isNative: nativeCurrency?.isNative,
+      balance: nativeCurrencyBalance?.toExact(),
+    },
+    wrappedNative: {
+      symbol: NATIVE_WRAPPED[chainId]?.symbol,
+      balance: nativeWrappedBalance?.toExact(),
+    },
+    maxSpendable: maxSpendNativeCurrency?.toExact(),
+    currencyA: {
+      symbol: currencyA?.symbol,
+      isNative: currencyA?.isNative,
+      isWrapped: currencyA?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
+    },
+    currencyB: {
+      symbol: currencyB?.symbol,
+      isNative: currencyB?.isNative,
+      isWrapped: currencyB?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
+    },
+  })
 
   return {
     dependentField,

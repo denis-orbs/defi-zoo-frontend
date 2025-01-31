@@ -50,9 +50,13 @@ export const claimAllGaugeRewards = async ({
  * @param gaugeAddress Address of the gauge to stake in
  * @param amount Amount of LP tokens to stake
  */
-export const stakeInGauge = async ({ gaugeAddress, amount }: { gaugeAddress: Address; amount: number }) => {
-  const amountWei = BigInt(Math.floor(amount * 1e18))
-
+export const stakeInGauge = async ({
+  gaugeAddress,
+  amountWei,
+}: {
+  gaugeAddress: Address
+  amountWei: string | number
+}) => {
   const receipt = await writeAndWatchContract({
     address: gaugeAddress,
     abi: gaugeAbi,

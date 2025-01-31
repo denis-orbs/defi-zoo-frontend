@@ -21,7 +21,9 @@ export function tryParseAmount(value, currency) {
   return undefined
 }
 
-const MIN_NATIVE_CURRENCY_FOR_GAS = JSBI.multiply(JSBI.BigInt(5), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(15))) // .005
+// TODO: gas estimate for this
+// eslint-disable-next-line no-undef
+const MIN_NATIVE_CURRENCY_FOR_GAS = BigInt(0) // JSBI.multiply(JSBI.BigInt(5), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(15))) // .005
 /**
  * Given some token amount, return the max that can be spent of it
  * @param currencyAmount to return max of

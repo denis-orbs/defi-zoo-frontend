@@ -387,6 +387,7 @@ export const writeAndWatchContract = async ({
   abi,
   functionName,
   args,
+  value,
   title,
   description,
 }: {
@@ -394,6 +395,7 @@ export const writeAndWatchContract = async ({
   abi: any
   functionName: string
   args: any[]
+  value?: bigint
   title?: string
   description?: string
 }) => {
@@ -518,6 +520,7 @@ export const writeAndWatchContract = async ({
       args,
       account,
       chainId,
+      value,
     })
 
     debugLog('⛽ Gas estimation:', {
@@ -536,6 +539,7 @@ export const writeAndWatchContract = async ({
         args,
         chainId,
         account,
+        value,
         ...(gasLimit && { gas: gasLimit }),
       },
     ).catch(handleError)

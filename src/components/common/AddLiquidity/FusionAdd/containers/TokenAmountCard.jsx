@@ -26,10 +26,10 @@ export function TokenAmountCard({
   title,
 }) {
   const chainId = useChainId()
-  const bnb = useCurrency('ETH')
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId].symbol)
   const balance = useCurrencyBalance(currency)
-  const bnbBalance = useCurrencyBalance(bnb)
-  const wBnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+  const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const t = useTranslations()
@@ -49,11 +49,12 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wBnbBalance ? Number(wBnbBalance.toExact()) : 0) + (bnbBalance ? Number(bnbBalance.toExact()) : 0)
+        (wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0) +
+        (nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0)
       ).toFixed(5)
     }
     return balance.toSignificant()
-  }, [balance, isDouble, wBnbBalance, bnbBalance])
+  }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
 
   const percents = useMemo(
     () => [

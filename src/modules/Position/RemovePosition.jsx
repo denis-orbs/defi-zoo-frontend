@@ -11,10 +11,10 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
 import { useDefiedgeRemove } from '@/hooks/fusion/useDefiedge'
 import { useGammaRemove } from '@/hooks/fusion/useGamma'
-import { useIchiRemove } from '@/hooks/fusion/useIchi'
 import { useV1Remove } from '@/hooks/useV1Liquidity'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useIchiRemove } from '@/state/ichi/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 import PoolTitle from '../PoolTitle'
@@ -24,7 +24,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const { slippage, deadline } = useSettings()
   const { onV1Remove, pending: v1Pending } = useV1Remove()
   const { onGammaRemove, pending: gammaPending } = useGammaRemove()
-  const { onIchiRemove, pending: ichiPending } = useIchiRemove()
+  const { mutateAsync: onIchiRemove, pending: ichiPending } = useIchiRemove()
   const { onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
   const t = useTranslations()
 
@@ -63,8 +63,8 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
       onV1Remove(strategy, amount, slippage, deadline, firstAmount, secondAmount, callback)
     } else if (GAMMA_TYPES.includes(strategy.title)) {
       onGammaRemove(strategy, amount, callback)
-    } else if (strategy.title === 'ICHI') {
-      onIchiRemove(strategy, amount, callback)
+    } else if (strategy.title.includes('Yield')) {
+      onIchiRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title === 'DefiEdge') {
       onDefiedgeRemove(strategy, amount, callback)
     }

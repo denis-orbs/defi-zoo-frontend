@@ -25,6 +25,7 @@ export async function estimateGasWithBuffer({
   account,
   chainId,
   data,
+  value,
 }: {
   address: Address
   abi?: any
@@ -33,6 +34,7 @@ export async function estimateGasWithBuffer({
   account: Address
   chainId: number
   data?: string
+  value?: bigint
 }): Promise<bigint | undefined> {
   try {
     // If data is provided directly, use it (raw transaction)
@@ -52,6 +54,7 @@ export async function estimateGasWithBuffer({
       data: callData,
       account,
       chainId,
+      value,
     })
 
     // Add buffer to gas estimate

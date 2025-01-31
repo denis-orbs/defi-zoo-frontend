@@ -4,6 +4,7 @@ import { isNil, sample } from 'lodash'
 import { twMerge } from 'tailwind-merge'
 
 import { getBlockExplorerUrl, getSupportedChainById } from '@/config'
+import { NATIVE_CURRENCY } from '@/config/tokens'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 
 BigNumber.config({
@@ -113,7 +114,12 @@ export const isInvalidAmount = amount => !amount || Number.isNaN(Number(amount))
 export const wrappedAddress = asset =>
   !asset ? null : asset.address === 'ETH' ? NATIVE_WRAPPED[asset.chainId].address.toLowerCase() : asset.address
 
-export const unwrappedSymbol = asset => (!asset ? null : asset.symbol === 'WETH' ? 'ETH' : asset.symbol)
+export const unwrappedSymbol = asset =>
+  !asset
+    ? null
+    : asset.symbol === NATIVE_WRAPPED[asset.chainId].symbol
+      ? NATIVE_CURRENCY[asset.chainId].symbol
+      : asset.symbol
 
 export const ordinals = n => ['st', 'nd', 'rd'][((((n + 90) % 100) - 10) % 10) - 1] || 'th'
 

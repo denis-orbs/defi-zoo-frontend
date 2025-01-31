@@ -1,5 +1,7 @@
 import { Address, erc20Abi } from 'viem'
 
+import { CONTRACTS } from '@/config'
+import { NATIVE_CURRENCY } from '@/config/tokens'
 import { writeAndWatchContract } from '@/state/transactions'
 
 export async function approveToken({
@@ -25,3 +27,27 @@ export async function approveToken({
 
   return receipt
 }
+
+/**
+ * Wraps native token (ETH/BNB) to wrapped version (WETH/WBNB)
+ */
+export const wrapNativeToken = async ({ amountWei, chainId }: { amountWei: bigint; chainId: number }) =>
+  await writeAndWatchContract({
+    address: CONTRACTS.wrappedNative[chainId],
+    abi: [
+      {
+        constant: false,
+        inputs: [],
+        name: 'deposit',
+        outputs: [],
+        payable: true,
+        stateMutability: 'payable',
+        type: 'function',
+      },
+    ],
+    functionName: 'deposit',
+    args: [],
+    value: amountWei,
+    title: 'Wrap Native Token',
+    description: `Wrapping ${NATIVE_CURRENCY[chainId].symbol}`,
+  } as any)

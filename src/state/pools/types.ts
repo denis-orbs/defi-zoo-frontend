@@ -68,7 +68,7 @@ export interface PoolAccount {
 
 export interface Pool {
   extraRewards: ExtraReward[]
-  address: string
+  address: Address
   chainId: number
   symbol: string
   totalSupply: number
@@ -85,4 +85,8 @@ export interface Pool {
   pairAddress: string
   tvl?: BigNumber
   account?: PoolAccount
+  // For ichi one sided pools (vault)
+  depositToken?: string
+  allowed0?: boolean
+  allowed1?: boolean
 }
