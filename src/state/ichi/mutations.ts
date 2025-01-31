@@ -25,14 +25,12 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 export const addLiquidityToIchiVault = async ({
   pool,
   amountWei,
-  amountToWrapWei,
   slippage,
   account,
   chainId,
 }: {
   pool: Pool
   amountWei: bigint
-  amountToWrapWei?: bigint
   slippage: number
   account: Address
   chainId: number
@@ -49,29 +47,6 @@ export const addLiquidityToIchiVault = async ({
 
   if (amountWei > maxRes) {
     throw new Error(`Maximum deposit amount of ${depositToken.symbol} exceeded`)
-  }
-
-  // Handle native token wrapping if needed
-  if (amountToWrapWei) {
-    await writeAndWatchContract({
-      address: CONTRACTS.wrappedNative[chainId],
-      abi: [
-        {
-          constant: false,
-          inputs: [],
-          name: 'deposit',
-          outputs: [],
-          payable: true,
-          stateMutability: 'payable',
-          type: 'function',
-        },
-      ],
-      functionName: 'deposit',
-      args: [],
-      value: amountToWrapWei,
-      title: 'Wrap Native Token',
-      description: `Wrapping ${depositToken.symbol}`,
-    } as any)
   }
 
   // Get expected LP amount through simulation

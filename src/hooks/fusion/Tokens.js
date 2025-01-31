@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useChainId } from 'wagmi'
 
+import { NATIVE_CURRENCY } from '@/config'
 import { STABLE_ADDRESSES } from '@/config/routing'
-import { NATIVE_CURRENCY } from '@/config/tokens'
 import { useAssets } from '@/context/assetsContext'
 import { NATIVE, Token } from '@/lib/sdk'
 
@@ -20,6 +20,7 @@ export function useToken(tokenAddress) {
 }
 
 export const useCurrency = currencyId => {
+  console.log('currencyId', currencyId)
   const chainId = useChainId()
   const isNative = currencyId?.toUpperCase() === NATIVE_CURRENCY[chainId].symbol.toUpperCase()
   const token = useToken(isNative ? undefined : currencyId)

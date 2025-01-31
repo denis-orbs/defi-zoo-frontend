@@ -8,7 +8,6 @@ import IchiAdd from './IchiAdd'
 import SteerAdd from './SteerAdd'
 
 export default function FusionAdd({ strategy, isModal, isAdd }) {
-  console.log('strategy', strategy)
   return (
     <>
       {strategy.title.includes('Yield') ? (

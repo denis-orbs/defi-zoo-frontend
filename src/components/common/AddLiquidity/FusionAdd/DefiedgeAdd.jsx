@@ -157,7 +157,6 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
     }
 
     if (amountA && currencyBalances?.[Field.CURRENCY_A]?.lessThan(amountA)) {
-      console.log('currencyBalances?.[Field.CURRENCY_A] :>> ', currencyBalances?.[Field.CURRENCY_A].toExact())
       return 'Insufficient Balance'
     }
 

@@ -5,7 +5,7 @@ import { readContract } from 'wagmi/actions'
 
 import { CONTRACTS } from '@/config'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -22,6 +22,7 @@ export function useIchiDeposit() {
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
+  const { mutateAsync: wrap } = useWrapNativeToken()
 
   return useMutation({
     mutationFn: async ({
@@ -42,6 +43,11 @@ export function useIchiDeposit() {
       // Convert amounts to wei
       const amountWei = parseUnits(amount, depositToken.decimals)
       const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, depositToken.decimals) : undefined
+
+      // Handle wrapping if needed
+      if (amountToWrapWei) {
+        await wrap({ amountWei: amountToWrapWei, chainId })
+      }
 
       // Check token allowance first
       const isApproved = await checkTokenAllowance({
@@ -64,7 +70,6 @@ export function useIchiDeposit() {
       return addLiquidityToIchiVault({
         pool,
         amountWei,
-        amountToWrapWei,
         slippage,
         account,
         chainId,
