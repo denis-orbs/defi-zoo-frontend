@@ -1,18 +1,19 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
-import { WBNB } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
 import Highlight from '@/components/highlight'
 import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextSubHeading } from '@/components/typography'
+import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
 import { FusionRangeType } from '@/constant'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
+import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { LockIcon } from '@/svgs'
 
 export function TokenAmountCard({
@@ -24,11 +25,11 @@ export function TokenAmountCard({
   liquidityRangeType = FusionRangeType.MANUAL_RANGE,
   title,
 }) {
-  const { networkId } = useChainSettings()
-  const bnb = useCurrency('BNB')
+  const chainId = useChainId()
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId].symbol)
   const balance = useCurrencyBalance(currency)
-  const bnbBalance = useCurrencyBalance(bnb)
-  const wBnbBalance = useCurrencyBalance(WBNB[networkId])
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+  const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const t = useTranslations()
@@ -38,9 +39,9 @@ export function TokenAmountCard({
       [FusionRangeType.GAMMA_RANGE, FusionRangeType.DEFIEDGE_RANGE, FusionRangeType.ICHI_RANGE].includes(
         liquidityRangeType,
       ) &&
-      networkId &&
-      currency?.wrapped.address.toLowerCase() === WBNB[networkId].address.toLowerCase(),
-    [liquidityRangeType, currency, networkId],
+      chainId &&
+      currency?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
+    [liquidityRangeType, currency, chainId],
   )
 
   const balanceString = useMemo(() => {
@@ -48,11 +49,12 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wBnbBalance ? Number(wBnbBalance.toExact()) : 0) + (bnbBalance ? Number(bnbBalance.toExact()) : 0)
+        (wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0) +
+        (nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0)
       ).toFixed(5)
     }
     return balance.toSignificant()
-  }, [balance, isDouble, wBnbBalance, bnbBalance])
+  }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
 
   const percents = useMemo(
     () => [
@@ -119,13 +121,13 @@ export function TokenAmountCard({
                     classNames={{
                       image: 'outline-2 w-6 h-6',
                     }}
-                    logo1='https://cdn.thena.fi/assets/BSC.png'
-                    logo2='https://cdn.thena.fi/assets/BNB.png'
+                    logo1={NATIVE_CURRENCY[chainId].logoURI}
+                    logo2={WRAPPED_NATIVE[chainId].logoURI}
                   />
                 ) : (
                   <CircleImage alt='' className='h-6 w-6' src={logoURI} />
                 )}
-                <span className='text-nowrap'>{isDouble ? 'BNB + WBNB' : currency.symbol}</span>
+                <span className='text-nowrap'>{isDouble ? 'ETH + WETH' : currency.symbol}</span>
               </div>
             </div>
             <div className='flex items-center justify-between gap-2'>

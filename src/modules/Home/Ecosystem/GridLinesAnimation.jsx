@@ -1,6 +1,10 @@
 import { motion } from 'framer-motion'
 
+import { useProject } from '@/context/ProjectProvider'
+
 export function GridLinesAnimation() {
+  const { currentColors } = useProject()
+
   return (
     <svg
       className='absolute top-10 h-[352px] w-full md:top-[145px] md:h-[481px]'
@@ -14,25 +18,22 @@ export function GridLinesAnimation() {
       <g opacity='0.45'>
         <motion.rect
           width='2'
+          height='48'
+          rx='1'
+          fill='url(#paint0_linear_1025_4837)'
+          fillOpacity='0.8'
+          initial={{ fillOpacity: 0 }}
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
           animate={{
-            transform: [
-              'rotate(-51.218deg) translate(0px, 0px)',
-              'rotate(-51.218deg) translate(0px, 10%)',
-              'rotate(-51.218deg) translate(0px, 25%)',
-              'rotate(-51.218deg) translate(0px, 30%)',
-            ],
+            transform: ['translateY(0px)', 'translateY(10%)', 'translateY(25%)', 'translateY(30%)'],
             fillOpacity: [0, 1, 0.8, 0],
-            attrX: 1171.98,
-            attrY: 175.137,
+            x: 1171.98,
+            y: 175.137,
           }}
-          height='48'
-          rx='1'
-          fill='url(#paint0_linear_1025_4837)'
         />
       </g>
       <g opacity='0.45'>
@@ -41,7 +42,7 @@ export function GridLinesAnimation() {
           height='56'
           rx='1'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -66,7 +67,7 @@ export function GridLinesAnimation() {
           height='48'
           rx='1'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -92,7 +93,7 @@ export function GridLinesAnimation() {
           height='48'
           rx='1'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -117,7 +118,7 @@ export function GridLinesAnimation() {
           width='2'
           height='72'
           transition={{
-            duration: 0.15 * 24, // 150ms
+            duration: 0.15 * 24,
             repeat: Infinity,
             ease: 'linear',
           }}
@@ -146,9 +147,9 @@ export function GridLinesAnimation() {
           y2='223.137'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F21EEA' />
+          <stop stopColor={currentColors.primary[500]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[500]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient
           id='paint1_linear_1025_4837'
@@ -158,14 +159,14 @@ export function GridLinesAnimation() {
           y2='336.496'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F215EA' />
+          <stop stopColor={currentColors.primary[500]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[500]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient id='paint2_linear_1025_4837' x1='1' y1='245.5' x2='1' y2='293.5' gradientUnits='userSpaceOnUse'>
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F21EEA' />
+          <stop stopColor={currentColors.primary[500]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[500]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient
           id='paint3_linear_1025_4837'
@@ -175,9 +176,9 @@ export function GridLinesAnimation() {
           y2='462.5'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F215EA' />
+          <stop stopColor={currentColors.primary[500]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[500]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
         <linearGradient
           id='paint4_linear_1025_4837'
@@ -187,9 +188,9 @@ export function GridLinesAnimation() {
           y2='107.455'
           gradientUnits='userSpaceOnUse'
         >
-          <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#F215EA' />
+          <stop stopColor={currentColors.primary[500]} stopOpacity='0' />
+          <stop offset='0.890625' stopColor={currentColors.primary[500]} />
+          <stop offset='1' stopColor={currentColors.primary[500]} />
         </linearGradient>
       </defs>
     </svg>

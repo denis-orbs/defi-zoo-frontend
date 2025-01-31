@@ -29,6 +29,7 @@ export default function ProtocolsPage() {
               <Paragraph>{t('Gauges Description')}</Paragraph>
             </div>
           </div>
+          {/* TODO: Update to dynamic docs */}
           <EmphasisButton
             className='min-w-fit'
             responsive

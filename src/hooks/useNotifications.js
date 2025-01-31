@@ -56,6 +56,7 @@ export const fetchUserNotifcations = async id => {
 
     return notifications
   } catch (error) {
+    console.error(error)
     return undefined
   }
 }

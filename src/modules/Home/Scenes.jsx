@@ -273,14 +273,16 @@ function Scenes() {
         >
           {cardsData.map((item, idx) => (
             <SwiperSlide key={idx} className='w-full'>
-              <div className='group relative z-10 overflow-hidden rounded-xl  bg-transparent p-px transition-opacity after:absolute after:left-0 after:top-0 after:h-full  after:w-full after:bg-gradient-to-b after:from-[#BE01B7]/[0.35] after:to-transparent after:opacity-0 after:transition-opacity after:duration-300 after:ease-linear after:content-[""] hover:after:opacity-100'>
-                <div className='relative z-20 !min-h-[286px] rounded-xl bg-[#1A0D1F]/[0.45] px-9 py-8 transition-all duration-300 ease-in-out group-hover:bg-[#1A0D1F]/[0.98]'>
+              <div className='group relative z-10 overflow-hidden rounded-xl  bg-transparent p-px transition-opacity after:absolute after:left-0 after:top-0 after:h-full  after:w-full after:bg-gradient-to-b after:from-primary-600/[0.35] after:to-transparent after:opacity-0 after:transition-opacity after:duration-300 after:ease-linear after:content-[""] hover:after:opacity-100'>
+                <div className='relative z-20 !min-h-[286px] rounded-xl bg-primary-950/[0.45] px-9 py-8 transition-all duration-300 ease-in-out group-hover:bg-primary-950/[0.98]'>
                   <div className='flex items-start justify-between transition-all duration-300 ease-in-out group-hover:-mt-1'>
                     <div className='flex items-start space-x-5'>
                       <HomeImage className='h-10 w-10' alt={`profile of ${item.name}`} src={item.profilePic} />
                       <div className=''>
                         <p className='text-xl font-semibold leading-6 tracking-[-0.8px]'>{item.name}</p>
-                        <p className='text-base leading-6 tracking-[-0.48px] text-[#3AAFF8]'>{t(item.position)}</p>
+                        <p className='text-base leading-6 tracking-[-0.48px] text-gradient-primary-end'>
+                          {t(item.position)}
+                        </p>
                       </div>
                     </div>
                   </div>

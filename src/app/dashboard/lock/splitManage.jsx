@@ -8,18 +8,18 @@ import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import Selection from '@/components/selection'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useSplit } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useSplitVeNFT } from '@/state/veNFT/hooks'
 
 const validNumber = val => (val === '' ? 0 : Number(val))
 
-export default function SplitManage({ selected, setPopup, updateVeTHEs }) {
+export default function SplitManage({ selected, setPopup }) {
   const [numberOfInputs, setNumberOfInputs] = useState(2)
   const [customInput, setCustomInput] = useState('')
   const [isCustom, setIsCustom] = useState(false)
   const [percentArr, setPercentArr] = useState([])
-  const { onSplit, pending } = useSplit()
+  const { mutate: split, isPending } = useSplitVeNFT()
   const t = useTranslations()
 
   const lockSelections = useMemo(
@@ -159,14 +159,18 @@ export default function SplitManage({ selected, setPopup, updateVeTHEs }) {
               warnToast(errorMsg, 'warn')
               return
             }
-            onSplit(selected, percentArr, () => {
-              setPopup(false)
-              updateVeTHEs()
-            })
+            split(
+              { fromVeNFT: selected, weights: percentArr },
+              {
+                onSuccess: () => {
+                  setPopup(false)
+                },
+              },
+            )
           }}
-          disabled={pending}
+          disabled={isPending}
         >
-          {t('Split')}
+          {isPending ? t('Splitting...') : t('Split')}
         </PrimaryButton>
       </ModalFooter>
     </>

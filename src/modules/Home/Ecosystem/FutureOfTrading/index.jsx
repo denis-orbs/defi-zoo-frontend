@@ -1,77 +1,85 @@
+'use client'
+
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { TrailingButton } from '@/components/buttons/Button'
+import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
+import EC22 from '@/modules/Home/Ecosystem/FutureOfTrading/EC22'
 
 import { TokenomicsIllustration } from './TokenomicsIllustration'
 import { Heading } from '../../Common/Heading'
 import HomeImage from '../../Common/HomeImage'
 
-const tradingDataObject = {
-  'THE system': {
-    description:
-      'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry',
-  },
-  Tokenomics: {
-    description: 'THE Tokenomics Content',
-  },
-}
-
-const codeHtml = `<p class=''><span class='text-[#2A72A4]'>const</span> siweConfig: SIWEConfig = </p>
-  ...
-  <p>
-  verifyMessage:
-  </p>
-  <p><span class='text-[#2A72A4]'>async</span> ({ message, signature }) </p>
-<span class='text-[#B27C3C]'>=></span> fetch('/api/siwe/verify', {<br>
-  method: 'POST',<br>
-  headers: {<br>
-  '<span class='text-[#2A72A4]'>Content-Type</span>':&nbsp;<span class='text-[#1F9D1C]'>'application/json',</span><br>
-  },<br>
-  body: <span class='text-[#2A72A4]'>JSON</span>.stringify 
-  <span class='text-[#B27C3C]'>({</span> message, signature <span class='text-[#B27C3C]'>})</span>,<br>
-  }).then((res) <span class='text-[#B27C3C]'>=></span> res.ok),<br>
-  ...<br>
-  };`
-
-const codeHtmlMobile = `<p>terraform {  <br>
-  &nbsp; &nbsp; required_providers  { 
-    <br>   &nbsp; &nbsp; &nbsp; aws = { 
-      <br>     
-      &nbsp; &nbsp; &nbsp; &nbsp; source  = "hashicorp/aws" <br>    
-      &nbsp; &nbsp; &nbsp; &nbsp; version = "~> 4.0"  <br>  
-      &nbsp; &nbsp; &nbsp;} <br>   
-      &nbsp; &nbsp; &nbsp;abnhcsj = {   <br>   
-        &nbsp; &nbsp; &nbsp; &nbsp;source = "Thena/Thena"  <br>  
-        &nbsp; &nbsp; &nbsp;} <br> 
-        &nbsp; &nbsp} <br>
-} <br><br>variable "AWS_ACCESS_KEY_ID" {}</p>`
-
-const prtocolsData = [
-  {
-    icon: '/images/home/stats/ec22.png',
-    heading: 'STEP 1',
-    title: 'Request Gauge Whitelisting',
-    description: 'STEP 1 Description',
-  },
-  {
-    icon: '/images/home/stats/ec23.png',
-    heading: 'STEP 2',
-    title: 'Add a Voting Incentive',
-    description: 'STEP 2 Description',
-  },
-  {
-    icon: '/images/home/stats/ec24.png',
-    heading: 'STEP 3',
-    title: 'Receive Emissions',
-    description: 'STEP 3 Description',
-  },
-]
 export function FutureOfTrading() {
   const [tradingData, setTradingData] = useState('Tokenomics')
   const t = useTranslations()
+  const { currentColors, currentProject } = useProject()
+
+  const tradingDataObject = {
+    'Protocol System': {
+      description:
+        'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry',
+    },
+    Tokenomics: {
+      description: `${currentProject.title} Tokenomics Content`,
+    },
+  }
+
+  const codeHtml = `<p class=''><span class='text-primary-600'>const</span> siweConfig: SIWEConfig = </p>
+    ...
+    <p>
+    verifyMessage:
+    </p>
+    <p><span class='text-primary-600'>async</span> ({ message, signature }) </p>
+  <span class='text-tertiary-400'>=></span> fetch('/api/siwe/verify', {<br>
+    method: 'POST',<br>
+    headers: {<br>
+    '<span class='text-primary-600'>Content-Type</span>':&nbsp;
+    <span class='text-success-600'>'application/json',</span><br>
+    },<br>
+    body: <span class='text-primary-600'>JSON</span>.stringify
+    <span class='text-tertiary-400'>({</span> message, signature <span class='text-tertiary-400'>})</span>,<br>
+    }).then((res) <span class='text-tertiary-400'>=></span> res.ok),<br>
+    ...<br>
+    };`
+
+  const codeHtmlMobile = `<p>terraform {  <br>
+    &nbsp; &nbsp; required_providers  {
+      <br>   &nbsp; &nbsp; &nbsp; aws = {
+        <br>
+        &nbsp; &nbsp; &nbsp; &nbsp; source  = "hashicorp/aws" <br>
+        &nbsp; &nbsp; &nbsp; &nbsp; version = "~> 4.0"  <br>
+        &nbsp; &nbsp; &nbsp;} <br>
+        &nbsp; &nbsp; &nbsp;provider = {   <br>
+          &nbsp; &nbsp; &nbsp; &nbsp;source = "${currentProject.title}/${currentProject.title}"  <br>
+          &nbsp; &nbsp; &nbsp;} <br>
+          &nbsp; &nbsp} <br>
+  } <br><br>variable "AWS_ACCESS_KEY_ID" {}</p>`
+
+  const protocolsData = [
+    {
+      icon: 'check',
+      title: 'Receive Emissions',
+      description: `The emissions are distributed to the gauges for the new epoch based on votes from ${currentProject.veNft.symbol} holders.`,
+      heading: 'Step 1',
+    },
+    {
+      icon: 'dollar',
+      title: 'Protocol Whitelisting',
+      description:
+        'Protocols that seek to open a gauge to be voted on have to request a whitelisting by presenting a proposal.',
+      heading: 'Step 2',
+    },
+    {
+      icon: 'present',
+      title: 'Gauge Voting',
+      description: `${currentProject.veNft.symbol} holders can vote on gauges to direct emissions to their preferred protocols.`,
+      heading: 'Step 3',
+    },
+  ]
 
   return (
     <div className='mx-auto flex max-w-[1171px] flex-col items-center justify-center xl:flex-row xl:items-start xl:space-x-[151px]'>
@@ -82,22 +90,29 @@ export function FutureOfTrading() {
           wrapperStyles='items-center xl:items-start'
           headingExtraSytles='text-center xl:text-start'
         />
-        <p className='mt-6 text-center leading-6 text-white/[0.55] xl:text-start'>{t('How description')}</p>
+        <p className='mt-6 text-center leading-6 text-white/[0.55] xl:text-start'>
+          {t(
+            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving ${currentProject.chainName} projects with their liquidity needs.`,
+          )}
+        </p>
         <TrailingButton
           className='mt-7 lg:mt-12'
           onClick={() => {
-            window.open('https://docs.thena.fi/thena/the-tokenomics/initial-supply-and-emissions-schedule', '_blank')
+            window.open(
+              `https://docs.${currentProject.title}.fi/${currentProject.title}/the-tokenomics/initial-supply-and-emissions-schedule`,
+              '_blank',
+            )
           }}
         >
-          {t('Tokenomics')}
+          {t(`${currentProject.token.name} Tokenomics`)}
         </TrailingButton>
       </div>
 
       <div className='relative mt-7 flex h-full w-full max-w-[652px] items-center justify-center xl:mt-0'>
         <div className='stats-blob absolute h-[300px] w-[400px] rounded-full bg-opacity-[0.45] blur-[264px] filter' />
         <div className='w-full px-5 xl:px-0'>
-          <div className='w-full rounded-[28px] border border-white/[0.06] bg-[rgba(56,47,65,0.06)] p-4 backdrop-blur-[20px]'>
-            <div className='relative min-h-[682px] w-full overflow-hidden rounded-2xl border border-[#221222] bg-[rgba(10,5,11,0.7)] lg:min-h-[735px]'>
+          <div className='w-full rounded-[28px] border border-neutral-100/[0.06] bg-neutral-800/[0.06] p-4 backdrop-blur-[20px]'>
+            <div className='relative min-h-[682px] w-full overflow-hidden rounded-2xl border border-neutral-900 bg-neutral-950/70 lg:min-h-[735px]'>
               <div className='relative z-10 flex w-full overflow-auto'>
                 <div
                   onClick={() => {
@@ -107,17 +122,17 @@ export function FutureOfTrading() {
                     'flex min-w-[164px] flex-shrink-0 cursor-pointer items-center justify-center space-x-2 whitespace-nowrap px-12 py-4 md:w-1/2 md:min-w-fit xl:px-0',
                     tradingData !== 'Tokenomics' &&
                       `${
-                        tradingData === 'THE system'
-                          ? 'rounded-bl-2xl border-l-[#221222] border-r-transparent'
-                          : 'rounded-br-2xl border-l-transparent border-r-[#221222]'
-                      } border-b border-l border-r border-b-[#221222] bg-[#100913] text-white/[0.25]`,
+                        tradingData === 'Protocol System'
+                          ? 'rounded-bl-2xl border-l-neutral-900 border-r-transparent'
+                          : 'rounded-br-2xl border-l-transparent border-r-neutral-900'
+                      } border-b border-l border-r border-b-neutral-900 bg-neutral-950 text-white/[0.25]`,
                   )}
                 >
-                  <div className='flex h-6 w-6 flex-col items-center justify-center rounded-[5.143px] border border-white/[0.05] bg-white/[0.04]'>
+                  <div className='flex h-6 w-6 flex-col items-center justify-center rounded-[5.143px] border border-neutral-100/[0.05] bg-neutral-100/[0.04]'>
                     <div
                       className={cn(
                         'relative flex h-[17.143px] w-[17.143px] flex-col items-center justify-center overflow-hidden rounded-[3.429px]',
-                        tradingData === 'Tokenomics' ? 'relative bg-[#DF0ED5]' : 'bg-white/[0.12]',
+                        tradingData === 'Tokenomics' ? 'relative bg-primary-600' : 'bg-neutral-100/[0.12]',
                       )}
                     >
                       <div
@@ -192,7 +207,7 @@ export function FutureOfTrading() {
                       </svg>
                     </div>
                   </div>
-                  <span>{t('THE Tokenomics')}</span>
+                  <span>{t(`${currentProject.token.symbol} Tokenomics`)}</span>
                 </div>
                 <div
                   onClick={() => {
@@ -201,16 +216,15 @@ export function FutureOfTrading() {
                   className={cn(
                     'flex min-w-[164px] flex-shrink-0 cursor-pointer items-center justify-center space-x-2 whitespace-nowrap px-12 py-4 md:w-1/2 md:min-w-fit xl:px-0',
                     tradingData !== 'Protocols' &&
-                      `${
-                        tradingData === 'THE system' ? 'rounded-bl-none' : 'rounded-bl-2xl'
-                      } rounded-tr-2xl border-b border-l border-[#221222] bg-[#100913] text-white/[0.25]`,
+                      `${tradingData === 'Protocol System' ? 'rounded-bl-none' : 'rounded-bl-2xl'}
+                      rounded-tr-2xl border-b border-l border-neutral-900 bg-neutral-950 text-white/[0.25]`,
                   )}
                 >
-                  <div className='flex h-6 w-6 flex-col items-center justify-center rounded-[5.143px] border border-white/[0.05] bg-white/[0.04]'>
+                  <div className='flex h-6 w-6 flex-col items-center justify-center rounded-[5.143px] border border-neutral-100/[0.05] bg-neutral-100/[0.04]'>
                     <div
                       className={cn(
                         'relative flex h-[17.143px] w-[17.143px] flex-col items-center justify-center overflow-hidden rounded-[3.429px]',
-                        tradingData === 'Protocols' ? 'relative bg-[#DF0ED5]' : 'bg-white/[0.12]',
+                        tradingData === 'Protocols' ? 'relative bg-primary-600' : 'bg-neutral-100/[0.12]',
                       )}
                     >
                       <div
@@ -235,7 +249,7 @@ export function FutureOfTrading() {
               </div>
               <div
                 style={{
-                  background: 'radial-gradient(74.35% 74.35% at 50% 50%, rgba(10, 5, 11, 0) 0%, #0A050B 100%)',
+                  background: `radial-gradient(74.35% 74.35% at 50% 50%, rgba(0, 0, 0, 0) 0%, ${currentColors.neutral[950]} 100%)`,
                 }}
                 className='pointer-events-none absolute inset-0 z-[9] h-full w-full'
               />
@@ -259,7 +273,7 @@ export function FutureOfTrading() {
               <div className='relative z-10 rounded-2xl py-8 xl:p-10'>
                 {tradingDataObject[tradingData]?.description && (
                   <div className='w-full px-6 xl:px-0'>
-                    <div className='border-l-2 border-[#BE01B7] pl-5 font-medium leading-6 xl:text-xl xl:leading-7'>
+                    <div className='border-l-2 border-primary-600 pl-5 font-medium leading-6 xl:text-xl xl:leading-7'>
                       {t(tradingDataObject[tradingData]?.description)}
                     </div>
                   </div>
@@ -270,8 +284,8 @@ export function FutureOfTrading() {
                     tradingData === 'Protocols' ? '' : 'mt-[33px] lg:mt-[38px]',
                   )}
                 >
-                  {tradingData === 'THE system' && (
-                    <div className='w-full rounded-2xl bg-white/[0.02] px-5 py-[42px] xl:px-[65.5px] xl:py-[55px]'>
+                  {tradingData === 'Protocol System' && (
+                    <div className='w-full rounded-2xl bg-neutral-100/[0.02] px-5 py-[42px] xl:px-[65.5px] xl:py-[55px]'>
                       <p
                         className='font-aeonik-fono hidden leading-7 xl:block'
                         // eslint-disable-next-line react/no-danger
@@ -287,36 +301,36 @@ export function FutureOfTrading() {
                   {tradingData === 'Tokenomics' && <TokenomicsIllustration />}
                   {tradingData === 'Protocols' && (
                     <div className='mt-5 flex w-full flex-col lg:space-y-6'>
-                      {prtocolsData.map((item, idx) => (
+                      {protocolsData.map((protocol, index) => (
                         <div
-                          key={idx}
+                          key={index}
                           className={cn(
                             'w-full',
-                            idx === prtocolsData.length - 1
+                            index === protocolsData.length - 1
                               ? ''
-                              : 'border-b border-[#211821] pb-7 lg:border-none lg:pb-8',
+                              : 'border-b border-neutral-800 pb-7 lg:border-none lg:pb-8',
                           )}
                         >
                           <div
                             className={cn(
-                              idx > 0 ? 'mt-7 lg:mt-0' : '',
+                              index > 0 ? 'mt-7 lg:mt-0' : '',
                               'flex items-center space-x-12 xl:space-x-[60px]',
                             )}
                           >
                             <div className='relative !w-12 xl:w-full xl:min-w-[78px]'>
-                              <div className='absolute -top-1 right-0 h-6 w-6 bg-[rgba(235,149,231,0.25)] opacity-[0.45] blur-md filter lg:-right-4 lg:w-[42px]' />
-                              <div className='absolute bottom-1 right-0 h-3.5 w-3.5 bg-[rgba(234,0,229,0.45)] opacity-[0.45] blur-md filter lg:-right-2 lg:h-6 lg:w-6' />
-                              <HomeImage alt='icon' className='w-full' src={item.icon} />
+                              <div className='absolute -top-1 right-0 h-6 w-6 bg-primary-300/25 opacity-[0.45] blur-md filter lg:-right-4 lg:w-[42px]' />
+                              <div className='absolute bottom-1 right-0 h-3.5 w-3.5 bg-primary-600/45 opacity-[0.45] blur-md filter lg:-right-2 lg:h-6 lg:w-6' />
+                              <EC22 icon={protocol.icon} />
                             </div>
                             <div className='w-full max-w-[333px]'>
                               <Heading
                                 titleExtraStyles='!text-sm !font-figtree'
                                 headingExtraSytles='!text-base lg:!text-xl font-medium !leading-6 w-full'
-                                title={t(item.heading)}
-                                heading={t(item.title)}
+                                title={t(protocol.heading)}
+                                heading={t(protocol.title)}
                               />
-                              <p className='mt-1 text-[13px] leading-5 text-white/[0.45] xl:text-sm'>
-                                {t(item.description)}
+                              <p className='mt-1 text-[13px] leading-5 text-neutral-100/[0.45] xl:text-sm'>
+                                {t(protocol.description)}
                               </p>
                             </div>
                           </div>

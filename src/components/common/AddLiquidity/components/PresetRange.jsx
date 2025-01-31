@@ -3,8 +3,8 @@ import React, { useMemo } from 'react'
 
 import Selection from '@/components/selection'
 import { TextHeading } from '@/components/typography'
-import { useV3MintActionHandlers } from '@/state/fusion/hooks'
-import { Presets } from '@/state/fusion/reducer'
+import { useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
+import { Presets } from '@/stateV1/fusion/reducer'
 
 const PresetProfits = {
   VERY_LOW: 'VERY_LOW',

@@ -1,4 +1,4 @@
-import { Fraction, JSBI, Percent } from 'thena-sdk-core'
+import { Fraction, JSBI, Percent } from '@/lib/sdk'
 
 const ONE_HUNDRED_PERCENT = new Percent(JSBI.BigInt(10000), JSBI.BigInt(10000))
 

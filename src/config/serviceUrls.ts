@@ -1,0 +1,32 @@
+import { linea, zircuit } from 'viem/chains'
+
+import { SupportedChainIds } from './chains'
+
+interface ProjectServiceUrls {
+  backend: string
+  docs: string
+  v1Graph: string
+  fusionGraph: string
+  blockGraph: string
+  fusionKey?: string
+}
+// TODO: Setup environments for staging and production
+const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
+  [linea.id]: {
+    backend: 'https://staging-api.lynex.fi',
+    docs: 'https://docs.thena.fi',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
+    blockGraph: 'https://graph-query.linea.build/subgraphs/name/blocklytics/ethereum-blocks',
+  },
+  [zircuit.id]: {
+    backend: 'https://staging-api.ocelex.fi',
+    docs: 'https://docs.thena.fi',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
+    fusionKey: process.env.NEXT_PUBLIC_OCELEX_FUSION_KEY,
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+  },
+}
+
+export default serviceUrls

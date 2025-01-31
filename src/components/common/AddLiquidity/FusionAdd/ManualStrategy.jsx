@@ -12,15 +12,15 @@ import { FusionRangeType } from '@/constant'
 import { useCurrency, useStableTokens } from '@/hooks/fusion/Tokens'
 import { PoolState } from '@/hooks/fusion/useFusions'
 import { unwrappedSymbol } from '@/lib/utils'
-import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/state/fusion/actions'
+import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import {
   useActivePreset,
   useRangeHopCallbacks,
   useV3DerivedMintInfo,
   useV3MintActionHandlers,
   useV3MintState,
-} from '@/state/fusion/hooks'
-import { Presets } from '@/state/fusion/reducer'
+} from '@/stateV1/fusion/hooks'
+import { Presets } from '@/stateV1/fusion/reducer'
 
 import { EnterAmounts } from './containers/EnterAmounts'
 import LiquidityChartRangeInput from './LiquidityChartRangeInput'

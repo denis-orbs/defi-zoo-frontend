@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import CircleImage from '@/components/image/CircleImage'
 import SearchInput from '@/components/input/SearchInput'
@@ -7,12 +8,11 @@ import Modal from '@/components/modal'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { formatAmount, goScan } from '@/lib/utils'
-import { useChainSettings } from '@/state/settings/hooks'
 import { ExternalIcon } from '@/svgs'
 
 function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
   const [searchText, setSearchText] = useState('')
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const t = useTranslations()
 
   const filteredAssets = useMemo(
@@ -64,7 +64,7 @@ function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
                 <div className='flex flex-col'>
                   <div className='flex items-center space-x-1'>
                     <TextHeading>{item.symbol}</TextHeading>
-                    {item.address !== 'BNB' && (
+                    {item.address !== 'ETH' && (
                       <div className='flex items-center gap-1'>
                         <CustomTooltip id={`add-tooltip-${idx}`} className='rounded-md !py-2'>
                           <TextHeading className='text-xs'>{t('Add to Wallet')}</TextHeading>
@@ -74,7 +74,7 @@ function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
                           onClick={e => {
                             e.stopPropagation()
                             e.preventDefault()
-                            goScan(networkId, item.address)
+                            goScan(chainId, item.address)
                           }}
                           data-tooltip-id={`contract-tooltip-${idx}`}
                         />

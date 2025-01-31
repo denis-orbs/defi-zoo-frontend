@@ -29,6 +29,7 @@ export const fetchAchievementsCompleted = async userId => {
 
     return userAchievements
   } catch (error) {
+    console.error(error)
     return {}
   }
 }
@@ -49,6 +50,7 @@ export const fetchTradingCompetitionWon = async userId => {
     const { userLeaderboards } = await v4Client.request(V4_TRADING_COMPETITION_WON, { userId })
     return userLeaderboards ? userLeaderboards[0]?.competition : {}
   } catch (error) {
+    console.error(error)
     return {}
   }
 }

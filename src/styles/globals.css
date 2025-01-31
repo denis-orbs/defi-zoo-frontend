@@ -3,53 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-Regular.ttf') format('truetype');
-    font-weight: normal;
-  }
-
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-Medium.ttf') format('truetype');
-    font-weight: 500;
-  }
-
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-SemiBold.ttf') format('truetype');
-    font-weight: 600;
-  }
-
-  @font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter-Bold.ttf') format('truetype');
-    font-weight: 700;
-  }
-
-  @font-face {
-    font-family: 'Archia';
-    src: url('/fonts/Archia-Regular.ttf') format('truetype');
-    font-weight: normal;
-  }
-
-  @font-face {
-    font-family: 'Archia';
-    src: url('/fonts/Archia-Medium.otf') format('opentype');
-    font-weight: 500;
-  }
-
-  @font-face {
-    font-family: 'Archia';
-    src: url('/fonts/Archia-Semibold.otf') format('opentype');
-    font-weight: 600;
-  }
-
-  @font-face {
-    font-family: 'Aeonik';
-    src: url('/fonts/Aeonikpro-Air.otf') format('opentype');
-  }
-
   /* #region  /**=========== Typography =========== */
   .h0 {
     @apply text-3xl font-bold lg:text-5xl;
@@ -57,12 +10,12 @@
 
   h1,
   .h1 {
-    @apply font-aeonik text-2xl font-semibold lg:text-4xl;
+    @apply text-2xl font-semibold lg:text-4xl;
   }
 
   h2,
   .h2 {
-    @apply font-archia text-xl font-semibold leading-6 text-neutral-50 lg:text-3xl;
+    @apply text-xl font-semibold leading-6 text-neutral-50 lg:text-3xl;
   }
 
   h3,
@@ -76,7 +29,6 @@
   }
 
   body {
-    font-family: Inter, sans-serif !important;
     @apply bg-neutral-950 text-base leading-tight text-neutral-50 antialiased;
   }
 
@@ -101,13 +53,23 @@
 
 @layer utilities {
   .animate-gradient {
-    background: linear-gradient(270deg, #b386ff, #ff86fa, #b386ff);
+    background: linear-gradient(
+      270deg,
+      theme('colors.tertiary-400'),
+      theme('colors.secondary-600'),
+      theme('colors.tertiary-400')
+    );
     background-size: 400% 400%;
     animation: gradient 5s ease infinite;
   }
 
   .table__animate-gradient {
-    background: linear-gradient(270deg, #8c6ac5, #6d156a, #9765ec);
+    background: linear-gradient(
+      270deg,
+      theme('colors.tertiary-400'),
+      theme('colors.secondary-800'),
+      theme('colors.tertiary-600')
+    );
     background-size: 400% 400%;
     animation: gradient 5s ease infinite;
   }
@@ -120,11 +82,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 10px rgb(0 0 0 / 30%);
+  box-shadow: inset 0 0 10px theme('colors.neutral-950' / 30%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #34243d;
+  background-color: theme('colors.neutral-700');
   border-radius: 5px;
 }
 
@@ -159,23 +121,28 @@ input[type='number'] {
 }
 
 input[type='radio']:checked:before {
-  background: linear-gradient(180deg, #e416d0 0%, #8f1ddf 64.71%, #1027f5 111.93%);
+  background: linear-gradient(
+    180deg,
+    theme('colors.primary-500') 0%,
+    theme('colors.primary-600') 64.71%,
+    theme('colors.secondary-800') 111.93%
+  );
 }
 
 input[type='radio']:checked {
-  background-color: #e416d0;
+  background-color: theme('colors.primary-500');
 }
 
 input[type='radio']:checked:hover {
-  color: #e416d0;
+  color: theme('colors.primary-500');
 }
 
 input[type='radio']:checked:before {
-  background-color: #e416d0;
+  background-color: theme('colors.primary-500');
 }
 
 input[type='radio']:checked:after {
-  background-color: #e416d0;
+  background-color: theme('colors.primary-500');
 }
 
 .ReactModal__Overlay {
@@ -196,14 +163,19 @@ input[type='radio']:checked:after {
 }
 
 .notify-class .Toastify__toast {
-  background: #281b2e 0% 0% no-repeat padding-box;
+  background: theme('colors.neutral-900') 0% 0% no-repeat padding-box;
   border-radius: 12px;
 }
 
 .swap-bg {
   border-radius: 763px;
   opacity: 0.2;
-  background: linear-gradient(180deg, #e416d0 0%, #8f1ddf 64.71%, #1027f5 111.93%);
+  background: linear-gradient(
+    180deg,
+    theme('colors.primary-500') 0%,
+    theme('colors.primary-600') 64.71%,
+    theme('colors.secondary-800') 111.93%
+  );
   filter: blur(264px);
   width: 400px;
   height: 763px;
@@ -247,23 +219,29 @@ input[type='radio']:checked:after {
 
 .stats-blob {
   transform: rotate(-90deg);
-  background: linear-gradient(180deg, #e416d0 0%, #8f1ddf 64.71%, #1027f5 111.93%);
+  background: linear-gradient(
+    180deg,
+    theme('colors.tertiary-400') 0%,
+    theme('colors.tertiary-600') 64.71%,
+    theme('colors.secondary-800') 111.93%
+  );
 }
 
 .shadow-box {
-  box-shadow: 0px 10px 23px 0px rgba(191, 115, 248, 0.24);
+  box-shadow: 0px 10px 23px 0px theme('colors.primary-500' / 24%);
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, #b386ff 0%, #ff86fa 100%);
+  background: linear-gradient(90deg, theme('colors.secondary-400') 0%, theme('colors.tertiary-400') 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .bg-landing-page-gradient {
-  border: 1px solid rgba(220, 0, 212, 0.08);
-  background: linear-gradient(0deg, rgba(26, 13, 31, 0.45) 0%, rgba(26, 13, 31, 0.45) 100%), #070408;
+  border: 1px solid theme('colors.error-900' / 8%);
+  background: linear-gradient(0deg, theme('colors.neutral-950' / 45%) 0%, theme('colors.neutral-950' / 45%) 100%),
+    theme('colors.neutral-950');
 }
 
 .rc-slider {
@@ -274,12 +252,12 @@ input[type='radio']:checked:after {
 .rc-slider .rc-slider-rail {
   padding-top: 8px;
   height: 8px !important;
-  background-color: #281b2e !important;
+  background-color: theme('colors.neutral-900') !important;
 }
 
 .rc-slider .rc-slider-track {
   height: 8px !important;
-  background-color: #dc00d4 !important;
+  background-color: theme('colors.primary-800') !important;
 }
 
 .rc-slider .rc-slider-step {
@@ -287,8 +265,8 @@ input[type='radio']:checked:after {
 }
 
 .rc-slider .rc-slider-handle {
-  border: 2px solid #dc00d4;
-  background-color: #580055 !important;
+  border: 2px solid theme('colors.primary-600');
+  background-color: theme('colors.primary-950') !important;
   width: 24px !important;
   height: 24px !important;
   opacity: 1;
@@ -296,62 +274,62 @@ input[type='radio']:checked:after {
 }
 
 .rc-slider .rc-slider-handle:hover {
-  border: 2px solid #b000aa;
+  border: 2px solid theme('colors.primary-600');
 }
 
 .rc-slider .rc-slider-handle:active {
-  border: 2px solid #b000aa;
+  border: 2px solid theme('colors.primary-600');
   box-shadow: unset !important;
 }
 
 .rc-slider .rc-slider-handle:focus-visible {
-  border: 2px solid #b000aa;
+  border: 2px solid theme('colors.primary-600');
   box-shadow: unset !important;
 }
 
 .rc-slider .rc-slider-handle-dragging {
-  border: 2px solid #b000aa;
+  border: 2px solid theme('colors.primary-600');
   box-shadow: unset !important;
 }
 
 .name-color-1 {
-  color: #ffffff;
+  color: theme('colors.neutral-50');
 }
 
 .name-color-2 {
-  color: #dc00d4;
+  color: theme('colors.tertiary-600');
 }
 
 .name-color-3 {
-  color: #f5df00;
+  color: theme('colors.warn-600');
 }
 
 .name-color-4 {
-  color: #f51c00;
+  color: theme('colors.error-600');
 }
 
 .name-color-5 {
-  color: #00d1ed;
+  color: theme('colors.primary-500');
 }
 
 .bg-color-1 {
-  background-color: #ffffff;
+  background-color: theme('colors.neutral-50');
 }
 
 .bg-color-2 {
-  background-color: #dc00d4;
+  background-color: theme('colors.tertiary-600');
 }
 
 .bg-color-3 {
-  background-color: #f5df00;
+  background-color: theme('colors.warn-600');
 }
 
 .bg-color-4 {
-  background-color: #f51c00;
+  background-color: theme('colors.error-600');
 }
 
 .bg-color-5 {
-  background-color: #00d1ed;
+  background-color: theme('colors.primary-500');
 }
 
 .ellipsis-3 {
@@ -382,8 +360,8 @@ input[type='radio']:checked:after {
   border-radius: 5px;
   padding: 0.5em;
   font-family: Archia, sans-serif;
-  background-color: #281b2e;
-  color: #fff;
+  background-color: theme('colors.neutral-900');
+  color: theme('colors.neutral-50');
   width: 100%;
 }
 
@@ -410,22 +388,22 @@ input[type='radio']:checked:after {
 
 .react-datepicker__header {
   border-bottom: none;
-  background-color: #281b2e;
+  background-color: theme('colors.neutral-900');
 }
 
 .react-datepicker__navigation--next {
-  background-color: #281b2e;
+  background-color: theme('colors.neutral-900');
 }
 
 .react-datepicker__navigation--previous {
-  background-color: #281b2e;
+  background-color: theme('colors.neutral-900');
 }
 
 .react-datepicker__month-container,
 .react-datepicker__time-container {
-  background-color: #281b2e;
+  background-color: theme('colors.neutral-900');
   font-weight: normal;
-  color: #fff;
+  color: theme('colors.neutral-50');
   width: 100%;
 }
 
@@ -439,7 +417,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__time-container .react-datepicker__time {
-  background-color: #281b2e;
+  background-color: #1e1812;
 }
 
 .react-datepicker__day--outside-month {
@@ -460,7 +438,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__day-name {
-  color: #fff;
+  color: theme('colors.neutral-50');
   flex: 1;
   display: flex;
   justify-content: center;
@@ -474,7 +452,7 @@ input[type='radio']:checked:after {
 
 .react-datepicker__day,
 .react-datepicker__time-list-item {
-  color: #fff;
+  color: theme('colors.neutral-50');
   font-size: 0.875rem;
   font-weight: bold;
   padding: 0.25rem;
@@ -482,7 +460,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__day:not(.react-datepicker__day--disabled):hover {
-  background-color: #b000aa;
+  background-color: theme('colors.primary-600');
 }
 
 .react-datepicker__time-container
@@ -490,7 +468,7 @@ input[type='radio']:checked:after {
   .react-datepicker__time-box
   ul.react-datepicker__time-list
   li.react-datepicker__time-list-item:not(.react-datepicker__time-list-item--disabled):hover {
-  background-color: #b000aa;
+  background-color: theme('colors.primary-600');
 }
 
 .react-datepicker-wrapper {
@@ -499,9 +477,9 @@ input[type='radio']:checked:after {
 
 .change-month-icon {
   border: none;
-  background-color: #35243d;
+  background-color: theme('colors.neutral-700');
   font-size: 1rem;
-  color: #fff;
+  color: theme('colors.neutral-50');
 }
 
 .select-month {
@@ -515,7 +493,7 @@ input[type='radio']:checked:after {
 .react-datepicker__time-list-item--disabled {
   cursor: default;
   font-weight: 500;
-  color: #c5c5c5;
+  color: theme('colors.neutral-300');
 }
 
 .react-datepicker__day--selected,
@@ -524,7 +502,7 @@ input[type='radio']:checked:after {
   .react-datepicker__time-box
   ul.react-datepicker__time-list
   li.react-datepicker__time-list-item--selected {
-  background-color: #84007f;
+  background-color: theme('colors.primary-900');
 }
 
 .react-datepicker__day--keyboard-selected {
@@ -532,7 +510,7 @@ input[type='radio']:checked:after {
 }
 
 .react-datepicker__day--today {
-  background-color: #31042f;
+  background-color: theme('colors.primary-950');
 }
 
 .particle-pwe-btn {
@@ -558,7 +536,7 @@ input[type='radio']:checked:after {
 }
 
 .shadow-linear {
-  box-shadow: 0 0 10px 1px rgba(223, 8, 212, 0.38);
+  box-shadow: 0 0 10px 1px theme('colors.primary-950' / 38%);
 }
 
 .animated-border-box {
@@ -581,7 +559,7 @@ input[type='radio']:checked:after {
   height: 99999px;
   background-repeat: no-repeat;
   background-position: 0 0;
-  background-image: conic-gradient(rgba(0, 0, 0, 0), #7b0a79, rgba(0, 0, 0, 0) 25%);
+  background-image: conic-gradient(transparent, theme('colors.primary-500'), transparent 25%);
   animation: rotate 2s linear 2s infinite;
 }
 
@@ -593,7 +571,6 @@ input[type='radio']:checked:after {
   top: 2px;
   width: calc(100% - 4px);
   height: calc(100% - 4px);
-  /* background: #292a2e; */
   border-radius: 0.75rem;
 }
 
@@ -601,4 +578,170 @@ input[type='radio']:checked:after {
   100% {
     transform: translate(-50%, -50%) rotate(1turn);
   }
+}
+
+/**
+ * ORBS Component Overrides
+ * Custom styling for ORBS/TWAP integration components
+ */
+
+/* Token Select Styling */
+.twap-token-select.css-1ygbnxy {
+  background-color: theme('colors.neutral-800') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+.twap-token-select:hover {
+  background-color: theme('colors.neutral-700') !important;
+}
+
+.twap-token-select .twap-token-not-selected {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.twap-token-select .MuiTypography-root {
+  color: theme('colors.neutral-50') !important;
+}
+
+/* Tab Navigation Styling */
+.MuiTabs-root.twap-orders-header-tabs,
+.twap-orders-header-tabs {
+  background-color: theme('colors.neutral-900') !important;
+  border: 1px solid theme('colors.neutral-800') !important;
+  border-radius: 8px !important;
+}
+
+.MuiTabs-scroller,
+.MuiTabs-flexContainer {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-800') !important;
+  border-radius: 8px !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab {
+  color: theme('colors.neutral-400') !important;
+}
+
+.MuiTab-root.twap-orders-header-tabs-tab.Mui-selected {
+  color: theme('colors.primary-600') !important;
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.MuiTabs-indicator {
+  background-color: theme('colors.primary-600') !important;
+}
+
+/* Button & Input Controls */
+button.twap-button.css-114gf1i {
+  background-color: theme('colors.primary-600') !important;
+}
+
+.MuiButtonBase-root.MuiIconButton-root.twap-icon-btn {
+  background-color: theme('colors.neutral-800') !important;
+  color: theme('colors.neutral-50') !important;
+}
+
+.MuiButtonBase-root.MuiIconButton-root.twap-icon-btn:hover {
+  background-color: theme('colors.neutral-700') !important;
+}
+
+/* Input Field Styling */
+.twap-input.MuiBox-root {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+.twap-input input.css-q92hr5 {
+  color: theme('colors.neutral-50') !important;
+}
+
+.twap-input input.css-q92hr5::placeholder {
+  color: theme('colors.neutral-400') !important;
+}
+
+.twap-input:focus-within {
+  border-color: theme('colors.neutral-600') !important;
+}
+
+/* Card & Container Styling */
+.twap-card.css-ny6ghs {
+  background-color: theme('colors.neutral-900') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+/* Limit Price Card Border Styling */
+.css-1namslj {
+  border-color: theme('colors.neutral-700') !important;
+}
+
+/* Reset Button Styling */
+.twap-limit-reset button {
+  background-color: theme('colors.neutral-800') !important;
+  color: theme('colors.neutral-50') !important;
+  border-color: theme('colors.neutral-700') !important;
+}
+
+.twap-limit-reset button:hover {
+  background-color: theme('colors.neutral-700') !important;
+}
+
+/* Typography & Text Elements */
+.css-q92hr5 {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.css-92513c-MuiTypography-root {
+  color: theme('colors.neutral-300') !important;
+}
+
+/* Container Background Resets */
+.css-zqd7b8 *,
+.css-13a2578 * {
+  background-color: transparent !important;
+}
+
+/* Switch Component Styling */
+.MuiSwitch-root.twap-switch .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track,
+.MuiSwitch-root.twap-switch .MuiSwitch-track.css-1yjjitx-MuiSwitch-track {
+  background: theme('colors.primary-600') !important;
+  background-image: none !important;
+  background-color: theme('colors.primary-600') !important;
+}
+
+/* Tooltip Styling */
+.MuiTooltip-tooltip.css-1hjrgzd-MuiTooltip-tooltip,
+.twap-tooltip .MuiTooltip-tooltip {
+  background-color: theme('colors.neutral-900') !important;
+  color: theme('colors.neutral-50') !important;
+}
+
+.MuiTooltip-arrow.css-kudwh-MuiTooltip-arrow {
+  color: theme('colors.neutral-900') !important;
+}
+
+/* Time Selector Styling */
+.twap-time-selector-list,
+.css-40k72z {
+  background-color: theme('colors.neutral-950') !important;
+}
+
+.twap-time-selector-list-item-selected {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+.twap-time-selector-list .MuiTypography-root,
+.css-4bx3no-MuiTypography-root {
+  color: theme('colors.neutral-50') !important;
+}
+
+.twap-time-selector-list-item:hover {
+  background-color: theme('colors.neutral-800') !important;
+}
+
+/* Order History Styling */
+div[class*='css-qxmbx8'] .twap-orders-header-tabs,
+.css-qxmbx8 .twap-orders-header-tabs,
+.css-14nlb02-MuiTabs-root.twap-orders-header-tabs {
+  background: theme('colors.neutral-900') !important;
+  border: 1px solid theme('colors.neutral-800') !important;
 }

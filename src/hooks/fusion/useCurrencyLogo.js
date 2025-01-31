@@ -9,7 +9,7 @@ export const useCurrencyLogo = currency => {
       currency && assets
         ? assets.find(
             asset => asset.address.toLowerCase() === (currency.address ? currency.address.toLowerCase() : 'bnb'),
-          ).logoURI
+          )?.logoURI
         : null,
     [assets, currency],
   )
@@ -22,7 +22,7 @@ export const useCurrencyPrice = currency => {
       currency && assets
         ? assets.find(
             asset => asset.address.toLowerCase() === (currency.address ? currency.address.toLowerCase() : 'bnb'),
-          ).price
+          )?.price
         : null,
     [assets, currency],
   )

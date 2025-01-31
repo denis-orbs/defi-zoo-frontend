@@ -1,13 +1,13 @@
 import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import useSWR from 'swr'
-import { encodeRouteToPath, Trade } from 'thena-fusion-sdk'
-import { CurrencyAmount, TradeType } from 'thena-sdk-core'
+import { useChainId } from 'wagmi'
 
+import { CONTRACTS } from '@/config'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
-import Contracts from '@/constant/contracts'
 import { callMulti } from '@/lib/contractActions'
-import { useChainSettings } from '@/state/settings/hooks'
+import { encodeRouteToPath, Trade } from '@/lib/fusion-sdk'
+import { CurrencyAmount, TradeType } from '@/lib/sdk'
 
 import { useAllV3Routes } from './useAllV3Routes'
 
@@ -25,9 +25,10 @@ export const V3TradeState = {
  * @param currencyOut the desired output currency
  */
 export const useBestV3TradeExactIn = (amountIn, currencyOut) => {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   const { routes, loading: routesLoading } = useAllV3Routes(amountIn?.currency, currencyOut)
+  console.log('routes', routes)
 
   const quoteExactInInputs = useMemo(
     () =>
@@ -43,11 +44,11 @@ export const useBestV3TradeExactIn = (amountIn, currencyOut) => {
     async () => {
       const res = await callMulti(
         quoteExactInInputs.map(params => ({
-          address: Contracts.fusionQuoter[networkId],
+          address: CONTRACTS.fusionQuoter[chainId],
           abi: fusionQuoterAbi,
           functionName: 'quoteExactInput',
           args: params,
-          chainId: networkId,
+          chainId,
         })),
       )
 
@@ -121,7 +122,7 @@ export const useBestV3TradeExactIn = (amountIn, currencyOut) => {
  */
 export const useBestV3TradeExactOut = (currencyIn, amountOut) => {
   const { routes, loading: routesLoading } = useAllV3Routes(currencyIn, amountOut?.currency)
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
 
   const quoteExactOutInputs = useMemo(
     () =>
@@ -137,11 +138,11 @@ export const useBestV3TradeExactOut = (currencyIn, amountOut) => {
     async () => {
       const res = await callMulti(
         quoteExactOutInputs.map(params => ({
-          address: Contracts.fusionQuoter[networkId],
+          address: CONTRACTS.fusionQuoter[chainId],
           abi: fusionQuoterAbi,
           functionName: 'quoteExactOutput',
           args: params,
-          chainId: networkId,
+          chainId,
         })),
       )
 

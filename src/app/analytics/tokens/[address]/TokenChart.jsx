@@ -3,13 +3,13 @@
 import { gql } from 'graphql-request'
 import { useMemo } from 'react'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import BarChart from '@/components/charts/BarChart'
 import HoverableChart from '@/components/charts/HoverableChart'
 import LineChart from '@/components/charts/LineChart'
 import { FUSION_MULTI_CHAIN_START_TIME, V1_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionClient, v1Client } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const V1_DAY_DATAS = gql`
   query v1TokenCharts($address: String!, $startTime: Int!, $skip: Int!) {
@@ -87,7 +87,6 @@ const getFusionChartData = async (chainId, address, skip = 0) => {
 }
 
 const fetchTokenChartData = async (chainId, token) => {
-  console.log('fetch token chart data ======================')
   const { data: fusiondata } = await getFusionChartData(chainId, token.address)
   const { data: v1data } = await getV1ChartData(chainId, token.address)
   const isFusionFirst = ((fusiondata && fusiondata[0]?.date) ?? 0) <= ((v1data && v1data[0]?.date) ?? 0)
@@ -105,10 +104,10 @@ const fetchTokenChartData = async (chainId, token) => {
 }
 
 export default function TokenChart({ token }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: chartData } = useSWR(
     token && ['analytics/token/chart', token.address],
-    () => fetchTokenChartData(networkId, token),
+    () => fetchTokenChartData(chainId, token),
     {
       refreshInterval: 0,
     },

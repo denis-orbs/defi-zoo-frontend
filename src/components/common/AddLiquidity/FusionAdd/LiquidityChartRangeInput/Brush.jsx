@@ -161,11 +161,13 @@ export const Brush = ({
               >
                 <g>
                   <path
-                    className={cn('pointer-events-none cursor-ew-resize fill-[#DC00D4] stroke-[#DC00D4] stroke-[3px]')}
+                    className={cn(
+                      'pointer-events-none cursor-ew-resize fill-primary-800 stroke-primary-800 stroke-[3px]',
+                    )}
                     d={brushHandlePath(innerHeight)}
                   />
                   <path
-                    className={cn('pointer-events-none cursor-ew-resize stroke-[#F199EE] stroke-[1.5px]')}
+                    className={cn('pointer-events-none cursor-ew-resize stroke-primary-400 stroke-[1.5px]')}
                     d={brushHandleAccentPath()}
                   />
                 </g>
@@ -177,10 +179,10 @@ export const Brush = ({
                   )}
                   transform={`translate(50,0), scale(${flipWestHandle ? '1' : '-1'}, 1)`}
                 >
-                  <rect fill='#82147e' y='0' x='-30' height='30' width='60' rx='8' />
+                  <rect fill='#824b14' y='0' x='-30' height='30' width='60' rx='8' />
                   <text
                     className='text-xs'
-                    fill='#FCE6FB'
+                    fill='#fcf3e6'
                     transform='scale(-1, 1)'
                     x='-25'
                     y='15'
@@ -197,11 +199,13 @@ export const Brush = ({
               <g transform={`translate(${xScale(localBrushExtent[1])}, 0), scale(${flipEastHandle ? '-1' : '1'}, 1)`}>
                 <g>
                   <path
-                    className={cn('pointer-events-none cursor-ew-resize fill-[#DC00D4] stroke-[#DC00D4] stroke-[3px]')}
+                    className={cn(
+                      'pointer-events-none cursor-ew-resize fill-primary-800 stroke-primary-800 stroke-[3px]',
+                    )}
                     d={brushHandlePath(innerHeight)}
                   />
                   <path
-                    className={cn('pointer-events-none cursor-ew-resize stroke-[#F199EE] stroke-2')}
+                    className={cn('pointer-events-none cursor-ew-resize stroke-primary-400 stroke-2')}
                     d={brushHandleAccentPath()}
                   />
                 </g>
@@ -213,8 +217,8 @@ export const Brush = ({
                   )}
                   transform={`translate(50,0), scale(${flipEastHandle ? '-1' : '1'}, 1)`}
                 >
-                  <rect fill='#82147e' y='0' x='-30' height='30' width='60' rx='8' />
-                  <text className='text-xs' fill='#FCE6FB' x='-20' y='15' dominantBaseline='middle'>
+                  <rect fill='#824b14' y='0' x='-30' height='30' width='60' rx='8' />
+                  <text className='text-xs' fill='#fcf3e6' x='-20' y='15' dominantBaseline='middle'>
                     {brushLabelValue('e', localBrushExtent[1])}
                   </text>
                 </g>

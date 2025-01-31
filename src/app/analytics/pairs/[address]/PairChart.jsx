@@ -2,6 +2,7 @@
 
 import { gql } from 'graphql-request'
 import useSWR from 'swr'
+import { useChainId } from 'wagmi'
 
 import BarChart from '@/components/charts/BarChart'
 import HoverableChart from '@/components/charts/HoverableChart'
@@ -9,7 +10,6 @@ import LineChart from '@/components/charts/LineChart'
 import { FUSION_MULTI_CHAIN_START_TIME, V1_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fetchChartData } from '@/hooks/useGraph'
 import { fusionClient, v1Client } from '@/lib/graphql'
-import { useChainSettings } from '@/state/settings/hooks'
 
 const V1_DAY_DATAS = gql`
   query v1PairCharts($address: String!, $startTime: Int!, $skip: Int!) {
@@ -86,7 +86,6 @@ const getFusionChartData = async (chainId, address, skip) => {
 }
 
 const fetchPairChartData = async (chainId, pair) => {
-  console.log('fetch pair chart data ======================')
   if (pair.isFusion) {
     const { data: fusiondata } = await fetchChartData(getFusionChartData, [chainId, pair.address], false)
     return fusiondata
@@ -96,10 +95,10 @@ const fetchPairChartData = async (chainId, pair) => {
 }
 
 export default function PairChart({ pair }) {
-  const { networkId } = useChainSettings()
+  const chainId = useChainId()
   const { data: chartData } = useSWR(
     pair && ['analytics/pair/chart', pair.address],
-    () => fetchPairChartData(networkId, pair),
+    () => fetchPairChartData(chainId, pair),
     {
       refreshInterval: 0,
     },

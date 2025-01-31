@@ -1,9 +1,11 @@
+/* eslint-disable simple-import-sort/imports */
+// Third-party imports
 import { gql } from 'graphql-request'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import ShareProfileStatsModal from '@/app/arena/profile/ShareProfileStatsModal'
+// Local imports (@/ imports) sorted alphabetically
 import { EmphasisButton } from '@/components/buttons/Button'
 import { EmphasisIconButton } from '@/components/buttons/IconButton'
 import Spinner from '@/components/spinner'
@@ -13,6 +15,7 @@ import useWallet from '@/hooks/useWallet'
 import { v4Client } from '@/lib/graphql'
 import { successToast } from '@/lib/notify'
 import { CheckIcon, PublicIcon, ShareProfileIcon } from '@/svgs'
+import ShareProfileStatsModal from '@/app/arena/profile/ShareProfileStatsModal'
 
 const V4_USER_INFO = gql`
   query V4_USER_USERNAME($id: String!) {
@@ -42,7 +45,8 @@ export function ProfileButton({ isOwnProfile, userInfo, handleClickThenaButton, 
             setCurrentUserRef(account.toLowerCase())
           }
         }
-      } catch (_) {
+      } catch (error) {
+        console.log(error)
         setCurrentUserRef('')
       }
     }

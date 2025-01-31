@@ -12,11 +12,10 @@ import {
 } from '@rainbow-me/rainbowkit/wallets'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import merge from 'lodash/merge'
-import { ChainId } from 'thena-sdk-core'
 import { createConfig, http, WagmiProvider } from 'wagmi'
-import { bsc, opBNB } from 'wagmi/chains'
 
-import { getRpcUrl } from '@/lib/utils'
+import { getOrderedChains } from '@/config'
+import { getActiveColors } from '@/config/utils'
 
 import { particleAppleWallet, particleGoogleWallet, particleTwitterWallet, particleWallet } from './particleWallet'
 
@@ -40,26 +39,27 @@ const connectors = connectorsForWallets(
     },
   ],
   {
-    appName: 'THENA',
-    projectId: 'ef887b5d8b57dc20643189f60792dc3d',
+    // TODO: Make dynamic
+    appName: 'Lynex',
+    projectId: '3640d0bf5a1aa2386759bbd5019fe083',
   },
 )
 
+// Made chains and transports dynamic
 export const wagmiConfig = createConfig({
   connectors,
-  chains: [bsc, opBNB],
-  transports: {
-    [bsc.id]: http(getRpcUrl(ChainId.BSC)),
-    [opBNB.id]: http(getRpcUrl(ChainId.OPBNB)),
-  },
+  chains: getOrderedChains(),
+  transports: Object.fromEntries(getOrderedChains().map(chain => [chain.id, http()])),
   ssr: true,
 })
 
+const currentActiveColors = getActiveColors()
+
 const walletTheme = merge(darkTheme(), {
   colors: {
-    modalBackground: '#1A121E',
-    accentColor: '#DC00D4',
-    menuItemBackground: '#281B2E',
+    modalBackground: currentActiveColors.neutral[900],
+    accentColor: currentActiveColors.primary[600],
+    menuItemBackground: currentActiveColors.neutral[800],
   },
   radii: {
     modal: '12px',
@@ -67,7 +67,7 @@ const walletTheme = merge(darkTheme(), {
   },
 })
 
-const queryClient = new QueryClient()
+export const queryClient = new QueryClient()
 
 export function ParticleProvider({ children }) {
   return (

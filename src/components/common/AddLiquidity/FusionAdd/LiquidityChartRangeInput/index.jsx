@@ -3,7 +3,7 @@ import { batch } from 'react-redux'
 
 import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
-import { Bound } from '@/state/fusion/actions'
+import { Bound } from '@/stateV1/fusion/actions'
 
 import { Chart } from './Chart'
 import { useDensityChartData } from './hooks'
@@ -127,12 +127,12 @@ export default function LiquidityChartRangeInput({
             margins={{ top: 10, right: 2, bottom: 20, left: 0 }}
             styles={{
               area: {
-                selection: '#EA66E5',
+                selection: '#f0ad6e',
               },
               brush: {
                 handle: {
-                  west: '#DC00D4',
-                  east: '#DC00D4',
+                  west: '#dc7500',
+                  east: '#dc7500',
                 },
               },
             }}

@@ -9,7 +9,7 @@ import { readCall } from '@/lib/contractActions'
 import { getBribeContract, getERC20Contract, getVoterContract } from '@/lib/contracts'
 import { warnToast } from '@/lib/notify'
 import { fromWei, toWei } from '@/lib/utils'
-import { useTxn } from '@/state/transactions/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
 export const useGaugeAdd = () => {
   const [pending, setPending] = useState(false)

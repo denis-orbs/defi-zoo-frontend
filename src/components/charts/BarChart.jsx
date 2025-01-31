@@ -2,14 +2,16 @@ import dayjs from 'dayjs'
 import { createChart } from 'lightweight-charts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 import Skeleton from '../skeleton'
 
 function BarChart({ data, setHoverValue, setHoverDate }) {
   const chartRef = useRef(null)
   const [chartCreated, setChart] = useState()
+  const { currentColors } = useProject()
   const { locale } = useLocaleSettings()
 
   const transformedData = useMemo(() => {
@@ -28,7 +30,8 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     const chart = createChart(chartRef?.current, {
       layout: {
         background: { color: 'transparent' },
-        textColor: '#747778',
+        textColor: currentColors.primary['600'],
+        // textColor: styles.theme.extend.colors.primary,
       },
       autoSize: true,
       handleScale: false,
@@ -65,7 +68,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
           labelVisible: false,
           style: 3,
           width: 1,
-          color: '#747778',
+          color: currentColors.neutral['400'],
         },
       },
     })
@@ -77,7 +80,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     })
 
     const newSeries = chart.addHistogramSeries({
-      color: '#F199EE',
+      color: currentColors.primary['600'],
     })
     setChart(chart)
     newSeries.setData(transformedData)
@@ -109,7 +112,7 @@ function BarChart({ data, setHoverValue, setHoverDate }) {
     return () => {
       chart.remove()
     }
-  }, [transformedData, setHoverValue, setHoverDate, locale])
+  }, [transformedData, setHoverValue, setHoverDate, locale, currentColors])
 
   const handleMouseLeave = useCallback(() => {
     if (setHoverValue) setHoverValue(undefined)

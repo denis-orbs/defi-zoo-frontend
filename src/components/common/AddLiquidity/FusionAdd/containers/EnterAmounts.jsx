@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl'
 import React from 'react'
 
 import { maxAmountSpend } from '@/lib/fusion'
-import { Field } from '@/state/fusion/actions'
-import { useV3MintActionHandlers, useV3MintState } from '@/state/fusion/hooks'
+import { Field } from '@/stateV1/fusion/actions'
+import { useV3MintActionHandlers, useV3MintState } from '@/stateV1/fusion/hooks'
 
 import { TokenAmountCard } from './TokenAmountCard'
 

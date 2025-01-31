@@ -7,25 +7,28 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256, zeroAddress } from 'viem'
 import { getEnsAddress } from 'viem/actions'
+import { linea } from 'viem/chains'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { CONTRACTS } from '@/config'
 import { TXN_STATUS } from '@/constant'
 import useWallet from '@/hooks/useWallet'
 import { readCall, signCall, waitCall } from '@/lib/contractActions'
 import { getERC20Contract, getWBNBContract } from '@/lib/contracts'
 import { errorToast, successToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount, toWei } from '@/lib/utils'
-import { useSettings } from '@/state/settings/hooks'
-import { useTxn } from '@/state/transactions/hooks'
+import { useSettings } from '@/stateV1/settings/hooks'
+import { useTxn } from '@/stateV1/transactions/hooks'
 
+// TODO MAKE THIS DYNAMIC
 const permit2Address = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
-const WBNB_ADDRESS = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c'
-const NATIVE_TOKEN_SYMBOL = 'BNB'
-const CHAIN_ID = 56
-const PARTNER = 'Thena'
+const WBNB_ADDRESS = CONTRACTS.wrappedNative[linea.id]
+const NATIVE_TOKEN_SYMBOL = linea.nativeCurrency.symbol.toLowerCase()
+const CHAIN_ID = linea.id
+const PARTNER = 'Lynex'
 const API_ENDPOINT = 'https://hub.orbs.network'
-const TOKEN_LIST = 'https://lhthena.s3.us-east-2.amazonaws.com/token-list-lh.json'
+const TOKEN_LIST = 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/main.json'
 const zero = BN(0)
 const QUOTE_REFETCH_INTERVAL = 10_000
 
@@ -67,6 +70,7 @@ const dexAmountOutWithSlippage = (outAmount, slippage) => {
 
 const nativeTokenAddresses = [
   zeroAddress,
+  '0x0',
   '0x0000000000000000000000000000000000001010',
   '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
   '0x000000000000000000000000000000000000dEaD',
@@ -125,6 +129,7 @@ class Analytics {
         console.log('Analytics error', e)
       })
     } catch (error) {
+      console.error(error)
       return undefined
     }
   }
@@ -362,6 +367,7 @@ const getTokens = async liquidityHubEnabled => {
     const data = await fetch(TOKEN_LIST).then(res => res.json())
     return data.tokens.map(it => ({ ...it, extended: true }))
   } catch (error) {
+    console.error(error)
     return []
   }
 }
@@ -688,7 +694,7 @@ const useIsDexTrade = (dexOutAmount, lhOutAmount, lhQuoteError) => {
   }, [dexOutAmount, lhOutAmount, lhQuoteError, lhControl, isFailed, liquidityHubEnabled])
 }
 
-const useLiquidtyHubSettings = () => {
+const useLiquidityHubSettings = () => {
   const { liquidityHubEnabled } = usePersistedStore()
 
   return {
@@ -701,5 +707,5 @@ export const liquidityHub = {
   useSwap,
   useIsDexTrade,
   analytics,
-  useLiquidtyHubSettings,
+  useLiquidityHubSettings,
 }

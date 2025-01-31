@@ -2,30 +2,25 @@
 
 import { AuthCoreEvent, getLatestAuthType, isSocialAuthType, particleAuth } from '@particle-network/auth-core'
 import { useConnect as useParticleConnect } from '@particle-network/auth-core-modal'
-import { compact } from 'lodash'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import Script from 'next/script'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import useSWR from 'swr'
-import styles from 'tailwind.config'
-import { ChainId } from 'thena-sdk-core'
-import { useConnect, useDisconnect } from 'wagmi'
+import { useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
-import { OutlinedButton } from '@/components/buttons/Button'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
+import { projectContent, SUPPORTED_CHAINS } from '@/config'
 import { LOCALES, ThenaAuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
-import { useTHEStory } from '@/context/THEStoryContext'
+import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
-import { useChainSettings, useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 import { particleWagmiWallet } from '@/wallets/particleWallet/particleWagmiWallet'
 
@@ -35,13 +30,12 @@ import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
-import { HeaderSearch } from '../../modules/Search/HeaderSearch'
 
-const chains = [
-  { img: '/images/bsc.png', chainId: ChainId.BSC, label: 'BNB Chain' },
-  { img: '/images/opbnb.png', chainId: ChainId.OPBNB, label: 'opBNB' },
-  { img: '/images/bridge.png', label: 'Bridge', url: 'https://thena.zkbridge.com/' },
-]
+const chains = SUPPORTED_CHAINS.map(chain => ({
+  img: projectContent[chain.id].branding.tokenLogo,
+  chainId: chain.id,
+  label: chain.name,
+}))
 
 const langs = [
   { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
@@ -51,9 +45,8 @@ const langs = [
 function ChainSelect({ t }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
-  const { networkId, updateNetwork } = useChainSettings()
-
-  const selected = useMemo(() => chains[networkId === ChainId.BSC ? 0 : 1], [networkId])
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -76,8 +69,12 @@ function ChainSelect({ t }) {
         )}
         key={`dropdown-${idx}`}
         onClick={async () => {
-          if (item.chainId && networkId !== item.chainId) {
-            updateNetwork(item.chainId)
+          if (item.chainId) {
+            try {
+              await switchChain({ chainId: item.chainId })
+            } catch (error) {
+              console.error('Failed to switch chain:', error)
+            }
           }
           setOpen(false)
         }}
@@ -88,7 +85,7 @@ function ChainSelect({ t }) {
         </div>
       </div>
     ),
-    [t, networkId, updateNetwork],
+    [t, switchChain],
   )
 
   return (
@@ -97,7 +94,7 @@ function ChainSelect({ t }) {
         className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4 lg:pl-1.5 lg:pr-2.5 xl:pl-3 xl:pr-4'
         onClick={() => setOpen(!open)}
       >
-        <CircleImage src={selected.img} alt='' className='h-5 w-5' />
+        <CircleImage src={projectContent[chainId].branding.tokenLogo} alt='' className='h-5 w-5' />
         <ChevronDownIcon
           className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
         />
@@ -129,9 +126,8 @@ function ChainSelect({ t }) {
 function ChainMobileSelect({ t }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
-  const { networkId, updateNetwork } = useChainSettings()
-
-  const selected = useMemo(() => chains[networkId === ChainId.BSC ? 0 : 1], [networkId])
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -152,8 +148,8 @@ function ChainMobileSelect({ t }) {
         onClick={() => setOpen(!open)}
       >
         <div className='flex items-center gap-2'>
-          <CircleImage src={selected.img} alt='' className='h-5 w-5' />
-          <TextHeading>{t(selected.label)}</TextHeading>
+          <CircleImage src={projectContent[chainId].branding.tokenLogo} alt='' className='h-5 w-5' />
+          <TextHeading>{projectContent[chainId].branding.name}</TextHeading>
         </div>
         <ChevronDownIcon
           className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
@@ -175,8 +171,12 @@ function ChainMobileSelect({ t }) {
             )}
             key={`dropdown-${idx}`}
             onClick={async () => {
-              if (networkId !== item.chainId) {
-                updateNetwork(item.chainId)
+              if (item.chainId) {
+                try {
+                  await switchChain({ chainId: item.chainId })
+                } catch (error) {
+                  console.error('Failed to switch chain:', error)
+                }
               }
               setOpen(false)
             }}
@@ -257,13 +257,12 @@ function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
-  const [toggleSearch, setToggleSearch] = useState(false)
+  const { currentProject } = useProject()
 
   const router = useRouter()
   const { push } = router
   const pathname = usePathname()
-  const { account, chainId } = useWallet()
-  const { networkId, updateNetwork } = useChainSettings()
+  const { account } = useWallet()
   const prices = usePrices()
   const t = useTranslations()
   // start: fix social auth login
@@ -287,7 +286,6 @@ function Header() {
   }, [connect, connectionStatus, disconnect])
   // end: fix social auth login
 
-  const { isUpcoming, isRegistered } = useTHEStory()
   const { signWallet } = useSignWallet()
 
   useEffect(() => {
@@ -296,60 +294,20 @@ function Header() {
     }
   }, [account, signWallet])
 
-  useEffect(() => {
-    if ([ChainId.BSC, ChainId.OPBNB].includes(chainId) && chainId !== networkId) {
-      updateNetwork(chainId)
-    }
-  }, [account, chainId, networkId, updateNetwork])
-
-  const { data: userInfo } = useSWR(['fetchUserInfo', account])
-
-  useEffect(() => {
-    if (window?.MetaCRMWidget?.manualConnectWallet) {
-      window.MetaCRMWidget.manualConnectWallet(account)
-    }
-
-    if (window?.MetaCRMTracking?.manualConnectWallet) {
-      window.MetaCRMTracking.manualConnectWallet(account)
-    }
-
-    const handleConnectWidget = () => {
-      window.MetaCRMWidget.manualConnectWallet(account)
-    }
-    document.addEventListener('MetaCRMLoaded', handleConnectWidget)
-
-    return () => {
-      document.removeEventListener('MetaCRMLoaded', handleConnectWidget)
-    }
-  }, [account])
-
   const menus = useMemo(
     () => [
       {
         label: t('Swap'),
         active: pathname.includes('/swap'),
-        sub: [
-          {
-            heading: t('Spot Trade'),
-            subheading: t('Easy and user-friendly trading interface'),
-            onClickHandler: () => push('/swap'),
-          },
-          {
-            heading: t('Trade Perps'),
-            subheading: t('Trade perpetual contracts with leverage'),
-            onClickHandler: () => window.open('https://alpha.thena.fi', '_blank'),
-          },
-          {
-            heading: t('Cross-Chain'),
-            subheading: t('Trade across different blockchains'),
-            onClickHandler: () => push('/swap/cross'),
-          },
-          {
-            heading: t('Buy Crypto'),
-            subheading: t('On-ramp from fiat to crypto'),
-            onClickHandler: () => push('/swap/buy'),
-          },
-        ],
+        onClickHandler: () => push('/swap'),
+      },
+      {
+        label: t('Single Deposits'),
+        active: pathname.includes('/single-deposits'),
+        onClickHandler: () => {
+          push('/single-deposits')
+        },
+        isHighlight: true,
       },
       {
         label: t('Pools'),
@@ -366,74 +324,25 @@ function Header() {
         },
       },
       {
-        label: t('Arena'),
-        active: pathname.includes('/arena'),
-        onClickHandler: () => {
-          push('/arena')
-        },
-        isHighlight: true,
-      },
-      {
-        label: 'THE Story',
-        active: pathname.includes('/story'),
-        onClickHandler: () => {
-          push('/story')
-        },
-        isHighlight: true,
-      },
-      {
-        label: 'T2E',
-        active: pathname.includes('/trade-to-earn'),
-        onClickHandler: () => {
-          push('/trade-to-earn')
-        },
-      },
-      {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols'),
-        sub:
-          networkId === ChainId.BSC
-            ? [
-                {
-                  heading: t('Analytics'),
-                  subheading: t('See platform data'),
-                  onClickHandler: () => push('/analytics'),
-                },
-                {
-                  heading: t('Protocols'),
-                  subheading: t('Add gauges and voting incentives'),
-                  onClickHandler: () => push('/protocols'),
-                },
-                {
-                  heading: t('Docs'),
-                  subheading: t('Learn more about THENA'),
-                  onClickHandler: () => {
-                    goToDoc()
-                  },
-                },
-                {
-                  heading: t('Forum'),
-                  subheading: t('Discussion for governance proposals'),
-                  onClickHandler: () => window.open('https://forum.thena.fi/', '_blank'),
-                },
-              ]
-            : [
-                {
-                  heading: t('Analytics'),
-                  subheading: t('See platform data'),
-                  onClickHandler: () => push('/analytics'),
-                },
-                {
-                  heading: t('Docs'),
-                  subheading: t('Learn more about THENA'),
-                  onClickHandler: () => {
-                    goToDoc()
-                  },
-                },
-              ],
+        sub: [
+          {
+            heading: t('Analytics'),
+            subheading: t('See platform data'),
+            onClickHandler: () => push('/analytics'),
+          },
+          {
+            heading: t('Docs'),
+            subheading: `${t('Learn more about ')} ${currentProject.title}`,
+            onClickHandler: () => {
+              goToDoc()
+            },
+          },
+        ],
       },
     ],
-    [t, pathname, networkId, push],
+    [t, pathname, currentProject.title, push],
   )
 
   const submenus = useMemo(() => {
@@ -453,6 +362,13 @@ function Header() {
         },
       },
       {
+        label: 'Delegate',
+        active: pathname === '/dashboard/delegation',
+        onClickHandler: () => {
+          push('/dashboard/delegation')
+        },
+      },
+      {
         label: 'Vote',
         active: pathname === '/dashboard/vote',
         onClickHandler: () => {
@@ -467,152 +383,15 @@ function Header() {
         },
       },
       {
-        label: 'theNFT',
-        active: pathname === '/dashboard/thenft',
+        label: 'Options',
+        active: pathname === '/dashboard/options',
         onClickHandler: () => {
-          push('/dashboard/thenft')
+          push('/dashboard/options')
         },
       },
     ]
-    return networkId === ChainId.OPBNB ? subs.slice(0, 1) : subs
-  }, [pathname, networkId, push])
-
-  const arenaSubmenus = useMemo(
-    () =>
-      compact([
-        {
-          label: 'Competitions',
-          active: pathname === '/arena',
-          isLink: true,
-          href: '/arena',
-        },
-        {
-          label: 'Rankings',
-          active: pathname === '/arena/rankings' || pathname === '/arena/rankings/competitions',
-          isLink: true,
-          href: '/arena/rankings',
-        },
-        {
-          label: 'Analytics',
-          active: pathname.includes('/arena/analytics'),
-          isLink: true,
-          href: '/arena/analytics',
-        },
-        account
-          ? {
-              label: 'Achievements',
-              active: pathname === '/arena/achievements',
-              isLink: true,
-              href: '/arena/achievements',
-            }
-          : undefined,
-        account
-          ? {
-              label: 'Profile',
-              active:
-                pathname === '/arena/profile' ||
-                pathname === '/arena/profile/edit' ||
-                pathname === '/arena/profile/following' ||
-                pathname === '/arena/profile/followers',
-              isLink: true,
-              href: '/arena/profile',
-            }
-          : undefined,
-        {
-          label: 'THENA ID',
-          active:
-            pathname === '/arena/thena-id/mint' ||
-            pathname === '/arena/thena-id/gift' ||
-            pathname === '/arena/thena-id/recently-minted' ||
-            pathname === '/arena/thena-id/recently-gifted' ||
-            pathname.includes('/arena/thena-id/browse'),
-          isLink: true,
-          href: '/arena/thena-id/mint',
-        },
-        account && userInfo && userInfo.id && (userInfo.isAdmin || userInfo.isSuperAdmin)
-          ? {
-              label: 'Admin',
-              active: pathname === '/arena/admin',
-              isLink: true,
-              href: '/arena/admin',
-            }
-          : undefined,
-      ]),
-    [account, pathname, userInfo],
-  )
-
-  // isRegister, !isUpcoming
-  const storySubmenus1 = useMemo(
-    () =>
-      compact([
-        {
-          label: 'Chapters',
-          active: pathname === '/story',
-          onClickHandler: () => {
-            push('/story')
-          },
-        },
-        {
-          label: 'Profile',
-          active: pathname === '/story/profile',
-          onClickHandler: () => {
-            push('/story/profile')
-          },
-        },
-        {
-          label: 'Leaderboard',
-          active: pathname === '/story/leaderboard',
-          onClickHandler: () => {
-            push('/story/leaderboard')
-          },
-        },
-        {
-          label: 'Referral',
-          active: pathname === '/story/referral',
-          onClickHandler: () => {
-            push('/story/referral')
-          },
-        },
-        {
-          label: 'Rewards',
-          active: pathname === '/story/rewards',
-          onClickHandler: () => {
-            push('/story/rewards')
-          },
-        },
-        account && userInfo && userInfo.id && (userInfo.isAdmin || userInfo.isSuperAdmin)
-          ? {
-              label: 'User Stats',
-              active: pathname === '/story/userstats',
-              isLink: true,
-              href: '/story/userstats',
-            }
-          : undefined,
-      ]),
-    [account, pathname, push, userInfo],
-  )
-
-  // isRegister && isUpcoming
-  const storySubmenus2 = useMemo(
-    () =>
-      compact([
-        {
-          label: 'Home',
-          active: pathname === '/story',
-          onClickHandler: () => {
-            push('/story')
-          },
-        },
-        {
-          label: 'Chapters',
-          active: pathname === '/story/chapters',
-          onClickHandler: () => {
-            push('/story/chapters')
-          },
-        },
-      ]),
-    [pathname, push],
-  )
+    return subs
+  }, [pathname, push])
 
   const onLogoClick = () => {
     push('/')
@@ -627,7 +406,6 @@ function Header() {
     router.prefetch('/dashboard')
     router.prefetch('/analytics')
     router.prefetch('/protocols')
-    router.prefetch('/arena')
   }, [router])
 
   return (
@@ -639,8 +417,9 @@ function Header() {
               width={106}
               height={60}
               className='h-6 w-[106px] cursor-pointer'
-              src={styles.logoUri}
-              alt='Thena logo'
+              src={currentProject.branding.logoUri}
+              alt={`${currentProject.title} logo`}
+              onClick={() => onLogoClick()}
             />
             <div className='relative hidden items-center justify-center gap-1 lg:inline-flex'>
               {menus.map((item, idx) => (
@@ -656,9 +435,7 @@ function Header() {
                   >
                     <div
                       className={cn(
-                        item.isHighlight
-                          ? 'animated-border-box after:bg-[rgba(18,9,22,1)] hover:after:bg-neutral-800 '
-                          : '',
+                        item.isHighlight ? 'animated-border-box after:bg-neutral-900 hover:after:bg-primary-600 ' : '',
                         item.active && 'after:bg-neutral-800',
                         item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
                         openMenu === item.label && 'after:bg-neutral-800',
@@ -728,7 +505,11 @@ function Header() {
           </div>
           <div className='inline-flex items-center gap-2'>
             <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage src={styles.tokenLogo} alt='' className='h-4 w-4 lg:h-5 lg:w-5' />
+              <CircleImage
+                src={currentProject.branding.tokenLogo}
+                alt={`${currentProject.title} token logo`}
+                className='h-4 w-4 lg:h-5 lg:w-5'
+              />
               {prices.THE > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>${formatAmount(prices.THE)}</Paragraph>
               ) : (
@@ -737,9 +518,6 @@ function Header() {
             </div>
             <ChainSelect t={t} />
             <LanguageSelect />
-            <OutlinedButton className='hidden 2xl:flex' onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
-              {t('Enter ALPHA')}
-            </OutlinedButton>
             {!isSmallScreen() && <ConnectButton className='flex' />}
             <Notification />
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
@@ -758,8 +536,8 @@ function Header() {
                 width={106}
                 height={60}
                 className='h-6 w-[106px] cursor-pointer'
-                src={styles.logoUri}
-                alt='Thena logo'
+                src={currentProject.branding.logoUri}
+                alt={currentProject.title}
               />
             )
           }
@@ -815,9 +593,6 @@ function Header() {
               </div>
               <ModalFooter className='flex flex-col gap-2'>
                 <ChainMobileSelect t={t} />
-                <OutlinedButton onClick={() => window.open('https://alpha.thena.fi', '_blank')}>
-                  {t('Enter ALPHA')}
-                </OutlinedButton>
                 <ConnectButton className='w-full' />
               </ModalFooter>
             </>
@@ -830,49 +605,6 @@ function Header() {
           <Tabs data={submenus} size={SizeTypes.Medium} />
         </div>
       )}
-      {pathname.includes('/arena') && (
-        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 py-4 backdrop-blur-2xl max-sm:overflow-x-scroll lg:top-[92px] lg:py-5'>
-          <div className='layout-menu-container flex flex-row items-center justify-between backdrop-blur-2xl'>
-            {toggleSearch && isSmallScreen() ? (
-              <HeaderSearch
-                setToggleSearch={setToggleSearch}
-                toggleSearch={toggleSearch}
-                isSmallScreen={isSmallScreen()}
-              />
-            ) : (
-              <>
-                <Tabs data={arenaSubmenus} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
-                <HeaderSearch
-                  setToggleSearch={setToggleSearch}
-                  toggleSearch={toggleSearch}
-                  isSmallScreen={isSmallScreen()}
-                />
-              </>
-            )}
-          </div>
-        </div>
-      )}
-      {pathname.startsWith('/story') && isRegistered && (
-        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 py-4 backdrop-blur-2xl max-sm:overflow-x-scroll lg:top-[92px] lg:py-5'>
-          <div className='layout-menu-container flex flex-row justify-between backdrop-blur-2xl'>
-            {!isUpcoming && (
-              <Tabs data={storySubmenus1} size={SizeTypes.Medium} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
-            )}
-            {isUpcoming && (
-              <Tabs data={storySubmenus2} size={SizeTypes.Medium} itemClassName='text-xs lg:text-base px-1 lg:px-2' />
-            )}
-          </div>
-        </div>
-      )}
-      <Script
-        id='widget-dom-id'
-        src='https://widget.metacrm.inc/static/js/widget.js'
-        onLoad={() => {
-          window.MetaCRMWidget.init({
-            apiKey: 'mqrsxk7605j',
-          })
-        }}
-      />
     </div>
   )
 }

@@ -59,6 +59,7 @@ const fetchEntryFees = async period => {
       ]
     }
   } catch (error) {
+    console.error(error)
     return null
   }
 }

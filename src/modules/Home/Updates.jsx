@@ -64,7 +64,7 @@ function Updates() {
                       className='w-full transform rounded transition-all duration-300 ease-linear group-hover:scale-110'
                     />
                   </div>
-                  <p className='mt-6 text-ellipsis font-archia text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
+                  <p className='mt-6 text-ellipsis  text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
                     {item.heading}
                   </p>
                   <p className='mt-4 text-sm leading-5 text-white/[0.45]'>{item.description}</p>
@@ -96,7 +96,7 @@ function Updates() {
           >
             {blogData.slice(0, 3).map((item, idx) => (
               <SwiperSlide key={idx}>
-                <div className='group relative z-10 overflow-hidden rounded-xl  bg-transparent p-px transition-opacity after:absolute after:left-0 after:top-0 after:h-full  after:w-full after:bg-gradient-to-b after:from-[#BE01B7] after:to-transparent after:opacity-0 after:transition-opacity after:duration-300 after:ease-linear after:content-[""] hover:after:opacity-100'>
+                <div className='group relative z-10 overflow-hidden rounded-xl  bg-transparent p-px transition-opacity after:absolute after:left-0 after:top-0 after:h-full  after:w-full after:bg-gradient-to-b after:from-primary-600 after:to-transparent after:opacity-0 after:transition-opacity after:duration-300 after:ease-linear after:content-[""] hover:after:opacity-100'>
                   <div
                     className='relative z-20 rounded-xl bg-[rgba(26,13,31,0.45)] px-5 pb-8 pt-5  transition-all duration-300 group-hover:bg-[rgba(26,13,31,0.98)]'
                     onClick={() => {
@@ -112,7 +112,7 @@ function Updates() {
                         />
                       </div>
                     )}
-                    <p className='mt-6 text-ellipsis font-archia text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
+                    <p className='mt-6 text-ellipsis  text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
                       {item.title}
                     </p>
                     <p className='mt-4 text-sm leading-5 text-white/[0.45]'>{item.pubDate.slice(0, 10)}</p>

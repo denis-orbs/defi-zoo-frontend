@@ -1,6 +1,7 @@
-import { tickToPrice } from 'thena-fusion-sdk'
-import { BNB, CurrencyAmount, JSBI, WBNB } from 'thena-sdk-core'
 import { parseUnits } from 'viem'
+
+import { tickToPrice } from '@/lib/fusion-sdk'
+import { CurrencyAmount, JSBI, NATIVE, NATIVE_WRAPPED } from '@/lib/sdk'
 
 // try to parse a user entered amount for a given token
 export function tryParseAmount(value, currency) {
@@ -20,7 +21,9 @@ export function tryParseAmount(value, currency) {
   return undefined
 }
 
-const MIN_NATIVE_CURRENCY_FOR_GAS = JSBI.multiply(JSBI.BigInt(5), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(15))) // .005 BNB
+// TODO: gas estimate for this
+// eslint-disable-next-line no-undef
+const MIN_NATIVE_CURRENCY_FOR_GAS = BigInt(0) // JSBI.multiply(JSBI.BigInt(5), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(15))) // .005
 /**
  * Given some token amount, return the max that can be spent of it
  * @param currencyAmount to return max of
@@ -41,7 +44,7 @@ export function maxAmountSpend(currencyAmount) {
 
 export function unwrappedToken(currency) {
   if (currency.isNative) return currency
-  if (currency.equals(WBNB[currency.chainId])) return BNB.onChain(currency.chainId)
+  if (currency.equals(NATIVE_WRAPPED[currency.chainId])) return NATIVE.onChain(currency.chainId)
   return currency
 }
 

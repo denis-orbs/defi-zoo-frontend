@@ -39,6 +39,7 @@ const fetchCreatedTC = async period => {
     }
     return null
   } catch (error) {
+    console.error(error)
     return null
   }
 }

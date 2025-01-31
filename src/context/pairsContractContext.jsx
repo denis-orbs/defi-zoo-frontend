@@ -8,7 +8,6 @@ const initialState = {
 }
 
 const fetchContractSymbols = async () => {
-  console.log('-------------------fetch hedger--------------------')
   const response = await fetch(HEDGER_API, {
     method: 'get',
     headers: {

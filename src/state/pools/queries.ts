@@ -1,0 +1,212 @@
+import { readContracts } from '@wagmi/core'
+import BigNumber from 'bignumber.js'
+import { Address } from 'viem'
+
+import { CONTRACTS, serviceUrls } from '@/config'
+import { pairAPIAbi } from '@/constant/abi'
+import { Asset } from '@/state/assets'
+import { wagmiConfig } from '@/wallets/rainbowkit'
+
+import { Pool } from './types'
+
+interface Strategy {
+  symbol: string
+  title: string
+  type: string
+  strategist: string
+  depositToken: string
+  startBlock: number
+  allowed0: boolean
+  allowed1: boolean
+  address: string
+  token0: {
+    address: string
+  }
+  token1: {
+    address: string
+  }
+}
+
+export async function fetchStrategies(chainId: number): Promise<Strategy[]> {
+  const response = await fetch(`https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/strategies/${chainId}.json`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch strategies from GitHub')
+  }
+  return response.json()
+}
+
+export async function fetchPools({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<Pool[]> {
+  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch pools, Network response was not ok')
+  }
+
+  const pools = await response.json()
+
+  // Fetch strategies to check against pools
+  const strategies = await fetchStrategies(chainId)
+
+  const combinedPools = pools?.map(pool => {
+    const token0 = assets.find(asset => asset.address.toLowerCase() === pool.token0.address.toLowerCase())
+    const token1 = assets.find(asset => asset.address.toLowerCase() === pool.token1.address.toLowerCase())
+
+    // Find matching strategy
+    const matchingStrategy = strategies.find(
+      strategy => strategy.address.toLowerCase() === pool.address.toLowerCase() && strategy.type.includes('Yield'),
+    )
+
+    // Add strategy data if found
+    const strategyData = matchingStrategy
+      ? {
+          depositToken: matchingStrategy.depositToken,
+          allowed0: matchingStrategy.allowed0,
+          allowed1: matchingStrategy.allowed1,
+        }
+      : {}
+
+    return {
+      ...pool,
+      ...strategyData,
+      token0: { ...token0, ...pool.token0 },
+      token1: { ...token1, ...pool.token1 },
+    }
+  })
+
+  return combinedPools
+}
+
+export async function fetchUserPoolData({
+  chainId,
+  address,
+  pools,
+  prices,
+}: {
+  chainId: number
+  address: string
+  pools: Pool[]
+  prices: Record<string, number>
+}) {
+  const pairInfos = await readContracts(wagmiConfig, {
+    // @ts-ignore
+    contracts: pools.map(pool => ({
+      address: CONTRACTS.pairAPI[chainId] as Address,
+      abi: pairAPIAbi,
+      functionName: 'getPair',
+      args: [pool.address, address],
+    })),
+  })
+
+  return pools.map((pool, i) => {
+    const pairInfo = pairInfos[i]
+
+    // Handle error or missing result case
+    if (pairInfo.status === 'failure' || !pairInfo.result) {
+      return pool
+    }
+
+    const userInfo = pairInfo.result as unknown as {
+      account_lp_balance: bigint
+      account_gauge_balance: bigint
+      account_gauge_earned: bigint
+      claimable0: bigint
+      claimable1: bigint
+    }
+
+    const lpBalance = new BigNumber(userInfo.account_lp_balance.toString())
+    const gaugeBalance = new BigNumber(userInfo.account_gauge_balance.toString())
+    const totalLp = lpBalance.plus(gaugeBalance)
+    const lpPrice = new BigNumber(pool.lpPrice || 0)
+
+    return {
+      ...pool,
+      account: {
+        lpBalance: lpBalance.div(new BigNumber(10).pow(18)),
+        gaugeBalance: gaugeBalance.div(new BigNumber(10).pow(18)),
+        gaugeEarned: new BigNumber(userInfo.account_gauge_earned.toString()).div(new BigNumber(10).pow(18)),
+        totalLp: totalLp.div(new BigNumber(10).pow(18)),
+        token0claimable: new BigNumber(userInfo.claimable0.toString()).div(new BigNumber(10).pow(pool.token0.decimals)),
+        token1claimable: new BigNumber(userInfo.claimable1.toString()).div(new BigNumber(10).pow(pool.token1.decimals)),
+        staked0: pool.totalSupply
+          ? gaugeBalance.div(new BigNumber(10).pow(18)).times(pool.token0.reserve).div(pool.totalSupply)
+          : new BigNumber(0),
+        staked1: pool.totalSupply
+          ? gaugeBalance.div(new BigNumber(10).pow(18)).times(pool.token1.reserve).div(pool.totalSupply)
+          : new BigNumber(0),
+        stakedUsd: gaugeBalance.times(lpPrice).div(new BigNumber(10).pow(18)),
+        earnedUsd: new BigNumber(userInfo.account_gauge_earned.toString())
+          .div(new BigNumber(10).pow(18))
+          .times(prices.THE || 0),
+        total0: pool.totalSupply
+          ? totalLp.div(new BigNumber(10).pow(18)).times(pool.token0.reserve).div(pool.totalSupply)
+          : new BigNumber(0),
+        total1: pool.totalSupply
+          ? totalLp.div(new BigNumber(10).pow(18)).times(pool.token1.reserve).div(pool.totalSupply)
+          : new BigNumber(0),
+        totalUsd: totalLp.times(lpPrice).div(new BigNumber(10).pow(18)),
+      },
+    }
+  })
+}
+
+export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): Promise<Pool[]> {
+  const totalWeight = pools.reduce((sum, pool) => {
+    const weight = new BigNumber(pool.gauge?.weight || 0)
+    return sum.plus(weight)
+  }, new BigNumber(0))
+
+  return pools.map(pool => {
+    const { gauge, token0, token1, totalSupply } = pool
+    const token0Reserve = new BigNumber(token0.reserve)
+    const token1Reserve = new BigNumber(token1.reserve)
+
+    // Calculate gauge TVL
+    const lpPrice = pool.lpPrice || 0
+    const gaugeTvl = new BigNumber(lpPrice).times(gauge.totalSupply || 0)
+
+    // Calculate weight percent
+    const weightPercent = totalWeight.isZero() ? 0 : new BigNumber(gauge.weight).div(totalWeight).times(100).toNumber()
+
+    // Calculate bribe USD value
+    let bribeUsd = new BigNumber(0)
+    const poolBribes = gauge.bribes
+    if (poolBribes) {
+      // Calculate bribe rewards value
+      if (poolBribes.bribe) {
+        poolBribes.bribe.forEach(bribeToken => {
+          const matchingAsset = assets.find(a => a.address.toLowerCase() === bribeToken.address.toLowerCase())
+          if (matchingAsset?.price) {
+            bribeUsd = bribeUsd.plus(new BigNumber(bribeToken.amount).times(matchingAsset.price))
+          }
+        })
+      }
+
+      // Calculate fee rewards value
+      if (poolBribes.fee) {
+        poolBribes.fee.forEach(feeToken => {
+          const matchingAsset = assets.find(a => a.address.toLowerCase() === feeToken.address.toLowerCase())
+          if (matchingAsset?.price) {
+            bribeUsd = bribeUsd.plus(new BigNumber(feeToken.amount).times(matchingAsset.price))
+          }
+        })
+      }
+    }
+
+    // Calculate per 1000 votes reward rate
+    const weight = new BigNumber(gauge.weight)
+    const perRewards = bribeUsd.div(weight.plus(1000)).times(1000)
+
+    return {
+      ...pool,
+      gauge: {
+        ...gauge,
+        tvl: gaugeTvl,
+        weightPercent,
+        bribeUsd,
+        perRewards,
+        weight: new BigNumber(gauge.weight),
+        pooled0: totalSupply ? token0Reserve.times(gauge.totalSupply || 0).div(totalSupply) : new BigNumber(0),
+        pooled1: totalSupply ? token1Reserve.times(gauge.totalSupply || 0).div(totalSupply) : new BigNumber(0),
+      },
+    }
+  })
+}

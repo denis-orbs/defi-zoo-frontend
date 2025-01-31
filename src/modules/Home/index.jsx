@@ -1,12 +1,14 @@
 import React from 'react'
 
-import Build from './Build'
+import Hero from '@/modules/Home/Hero'
+
+// import Build from './Build'
 import Community from './Community'
 import Ecosystem from './Ecosystem'
-import Hero from './Hero'
-import Scenes from './Scenes'
 import Stats from './Stats'
-import Updates from './Updates'
+import { Features } from './Stats/Features'
+
+// import Updates from './Updates'
 
 function Home() {
   return (
@@ -14,9 +16,12 @@ function Home() {
       <Hero />
       <Stats />
       <Ecosystem />
-      <Scenes />
+      <div className='relative z-40 mx-auto max-w-[1152px] px-10 xl:px-0'>
+        <Features />
+      </div>
+      {/* <Scenes />
       <Build />
-      <Updates />
+      <Updates /> */}
       <Community />
     </>
   )

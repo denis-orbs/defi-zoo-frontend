@@ -3,7 +3,7 @@ import utc from 'dayjs/plugin/utc'
 import 'dayjs/locale/en'
 import 'dayjs/locale/zh'
 
-import { useLocaleSettings } from '@/state/settings/hooks'
+import { useLocaleSettings } from '@/stateV1/settings/hooks'
 
 export function useCommonDayJs() {
   const { locale } = useLocaleSettings()

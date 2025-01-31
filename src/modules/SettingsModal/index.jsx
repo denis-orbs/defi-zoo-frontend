@@ -1,12 +1,14 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
-import { ChainId } from 'thena-sdk-core'
+import { bsc } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Input from '@/components/input'
 import Modal, { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
-import { useChainSettings, useSettings } from '@/state/settings/hooks'
+import Toggle from '@/components/toggle'
+import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
 import { SettingsIcon } from '@/svgs'
 
 import { LiquidityHubSettings } from '../LiquidityHub/components'
@@ -16,7 +18,8 @@ const slipageTolerance = [0.1, 0.5, 1]
 function TxnSettings() {
   const [popup, setPopup] = useState(false)
   const { slippage, deadline, updateSlippage, updateDeadline } = useSettings()
-  const { networkId } = useChainSettings()
+  const { showChart, toggleChartDisplay } = useChartSettings()
+  const chainId = useChainId()
   const t = useTranslations()
 
   const selections = useMemo(
@@ -74,7 +77,13 @@ function TxnSettings() {
               max={50}
             />
           </div>
-          {networkId === ChainId.BSC && <LiquidityHubSettings />}
+          <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
+            <div className='flex w-full items-center justify-between'>
+              <p className='text-lg font-medium'>{t('Show Chart')}</p>
+              <Toggle checked={showChart} onChange={toggleChartDisplay} />
+            </div>
+          </div>
+          {chainId === bsc.id && <LiquidityHubSettings />}
         </ModalBody>
       </Modal>
     </>
