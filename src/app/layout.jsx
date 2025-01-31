@@ -10,6 +10,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 import '@rainbow-me/rainbowkit/styles.css'
 
+import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
 import { siteConfig } from '@/constant/config'
 
@@ -68,6 +69,7 @@ export default function RootLayout({ children }) {
           <Suspense fallback={<Loading />}>{children}</Suspense>
           <TransactionWatcher />
           <SpeedInsights />
+          <FeedbackButton />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />
