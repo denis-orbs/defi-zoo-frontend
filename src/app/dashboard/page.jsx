@@ -66,7 +66,7 @@ export default function HoldingsPage() {
   )
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
-  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
+  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0)) ?? []
   const t = useTranslations()
   const { currentProject } = useProject()
 
@@ -186,7 +186,11 @@ export default function HoldingsPage() {
                       pending && 'text-neutral-700',
                     )}
                     onClick={() => {
-                      if (!pending) onGaugeAllHarvest(farmedPools)
+                      if (!pending) {
+                        onGaugeAllHarvest({
+                          gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                        })
+                      }
                     }}
                   >
                     {t('Harvest')}

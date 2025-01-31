@@ -1,19 +1,25 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import React from 'react'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import { Info } from '@/components/alert'
+import { PrimaryButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
+import { useClaimAllGaugeRewards, usePools } from '@/state/pools'
 
 export default function OptionsPage() {
   const { currentProject } = useProject()
+  const { data: pools } = usePools()
+  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
+  const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
+  const t = useTranslations()
 
   return (
-    <div className='flex flex-col gap-10'>
-      <div className='flex flex-col gap-6'>
-        <h2>{currentProject.title}</h2>
-        <Info className='justify-between bg-primary-900/20 lg:p-8'>
+    <div className='flex flex-col gap-5'>
+      <div className='flex flex-col items-start justify-between gap-6 lg:mx-40'>
+        <Info className='justify-between border-transparent bg-transparent lg:p-0'>
           <div className='flex items-center gap-4'>
             <div className='flex flex-col gap-2'>
               <p className='hidden text-xl font-medium lg:block'>
@@ -34,6 +40,18 @@ export default function OptionsPage() {
             </div>
           </div>
         </Info>
+        <PrimaryButton
+          className='w-full lg:w-auto'
+          onClick={() => {
+            if (!pendingAll) {
+              onGaugeAllHarvest({
+                gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+              })
+            }
+          }}
+        >
+          {t('Claim All')}
+        </PrimaryButton>
       </div>
       <OptionsSwap />
     </div>
