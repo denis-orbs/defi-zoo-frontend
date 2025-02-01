@@ -9,45 +9,42 @@ import CircleImage from '@/components/image/CircleImage'
 import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import CustomSlider from '@/components/slider'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useAlgebraRemove } from '@/hooks/fusion/useAlgebra'
 import useDebounce from '@/hooks/useDebounce'
 import { warnToast } from '@/lib/notify'
 import { Percent } from '@/lib/sdk'
 import { formatAmount, unwrappedSymbol } from '@/lib/utils'
+import { useAlgebraRemove } from '@/state/algebra/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
-export default function RemoveManualModal({
-  popup,
-  setPopup,
-  pool,
-  position,
-  feeValue0,
-  feeValue1,
-  mutateManual,
-  outOfRange,
-  fee,
-}) {
+export default function RemoveManualModal({ popup, setPopup, pool, position, feeValue0, feeValue1, outOfRange, fee }) {
   const [percent, setPercent] = useState(0)
   const debouncedPercent = useDebounce(percent)
   const { slippage, deadline } = useSettings()
   const liquidityPercentage = useMemo(() => new Percent(percent, 100), [percent])
-  const { pending, onAlgebraRemove } = useAlgebraRemove()
+  const { mutateAsync: onAlgebraRemove, isPending: pending } = useAlgebraRemove()
 
   const liquidityValue0 = useMemo(() => ((position?.amount0.toExact() || 0) * percent) / 100, [position, percent])
   const liquidityValue1 = useMemo(() => ((position?.amount1.toExact() || 0) * percent) / 100, [position, percent])
 
   const onRemove = useCallback(() => {
     if (debouncedPercent > 0) {
-      onAlgebraRemove(pool.tokenId, position, liquidityPercentage, feeValue0, feeValue1, slippage, deadline, () => {
+      onAlgebraRemove({
+        tokenId: pool.tokenId.toString(),
+        position,
+        liquidityPercentage,
+        slippage,
+        deadline,
+        expectedCurrencyOwed0: feeValue0,
+        expectedCurrencyOwed1: feeValue1,
+      }).then(() => {
         setPercent(0)
         setPopup(false)
-        mutateManual()
       })
     } else {
       warnToast('Invalid Amount', 'warn')
     }
   }, [
-    pool,
+    pool.tokenId,
     position,
     liquidityPercentage,
     feeValue0,
@@ -57,7 +54,6 @@ export default function RemoveManualModal({
     slippage,
     onAlgebraRemove,
     setPopup,
-    mutateManual,
   ])
 
   return (

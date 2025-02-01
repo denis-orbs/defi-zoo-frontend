@@ -11,7 +11,6 @@ import { bsc } from 'viem/chains'
 import { CONTRACTS } from '@/config'
 import { getActiveColors } from '@/config/utils'
 import { TXN_STATUS } from '@/constant'
-import { oneInchApiKey } from '@/constant/env'
 import useWallet from '@/hooks/useWallet'
 import { readCall } from '@/lib/contractActions'
 import { getERC20Contract, getTcSpotContract, getWBNBContract } from '@/lib/contracts'
@@ -500,83 +499,6 @@ export const useTCSpotAlgebraSwap = () => {
       return false
     },
     [endTxn, writeTxn, startTxn, t],
-  )
-
-  return { onSwap, pending }
-}
-
-export const useGet1InchSwapData = (fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot, enabled) => {
-  const { data, isFetching } = useQuery({
-    queryKey: ['useGet1InchSwapQuery', fromAddress, toAddress, fromAmount, slippage, chainId, tcSpot],
-    queryFn: async () => {
-      const response = await fetch(
-        `/api/proxy/1inch/swap/v5.2/${chainId}/swap?${new URLSearchParams({
-          src: fromAddress,
-          dst: toAddress,
-          amount: fromAmount,
-          from: tcSpot,
-          slippage,
-          protocols: ['BSC_THENA', 'BSC_THENA_V3'],
-          disableEstimate: true,
-        })}`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${oneInchApiKey}`,
-          },
-        },
-      )
-      const res = await response.json()
-
-      return res
-    },
-    refetchInterval: 10000,
-    enabled,
-    gcTime: 0,
-  })
-
-  return { data, isLoading: isFetching }
-}
-
-export const useTCSpot1InchSwap = () => {
-  const [pending, setPending] = useState(false)
-  const { startTxn, endTxn, sendTxn } = useTxn()
-  const t = useTranslations()
-
-  const onSwap = useCallback(
-    async (oneInchData, fromAsset, toAsset, tcAddress) => {
-      const key = uuidv4()
-      const swapuuid = uuidv4()
-      startTxn({
-        key,
-        title: t('Swap'),
-        transactions: {
-          [swapuuid]: {
-            desc: t('Swap [symbolA] for [symbolB]', { symbolA: fromAsset.symbol, symbolB: toAsset.symbol }),
-            status: TXN_STATUS.START,
-            hash: null,
-          },
-        },
-      })
-
-      setPending(true)
-      const swap1InchFunctionHash = '0x2e8b0011'
-      const data = swap1InchFunctionHash + oneInchData.slice(10)
-      const isSuccess = await sendTxn(key, swapuuid, tcAddress, data)
-      // const isSuccess = await sendTxn(key, swapuuid, '0x1111111254EEB25477B68fb85Ed929f73A960582', oneInchData)
-      if (!isSuccess) {
-        setPending(false)
-        return false
-      }
-
-      endTxn({
-        key,
-        final: 'Swap Successful',
-      })
-      setPending(false)
-      return isSuccess
-    },
-    [endTxn, sendTxn, startTxn, t],
   )
 
   return { onSwap, pending }

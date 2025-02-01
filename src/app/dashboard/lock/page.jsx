@@ -12,8 +12,10 @@ import Spinner from '@/components/spinner'
 import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
+import { truncateEthAddress } from '@/lib/helper'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
+import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import useUserVeNFTs, { useWithdrawVeNFTLock } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
@@ -26,6 +28,8 @@ export default function LockPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { address: account } = useAccount()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
+  const { data: managers } = useManagers()
+  const { data: autoVoters } = useAutoVoters()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
@@ -151,9 +155,12 @@ export default function LockPage() {
                 : 'text-error-600'
             }
           >
-            {veTHE.delegatee && veTHE.delegatee.toLowerCase() !== account?.toLowerCase()
-              ? t('Delegated')
-              : t('Not Delegated')}
+            {veTHE.delegatee.toLowerCase() === account?.toLowerCase()
+              ? t('Not Delegated')
+              : ([...managers, ...autoVoters]
+                  .find(man => man.address.toLowerCase() === veTHE.delegatee.toLowerCase())
+                  ?.title?.split(' ')[0]
+                  .toUpperCase() ?? truncateEthAddress(veTHE.delegatee))}
           </Paragraph>
         ),
         action: veTHE.voting_amount.isZero() ? (
@@ -177,7 +184,7 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, autoVoters],
   )
 
   const openModal = () => {

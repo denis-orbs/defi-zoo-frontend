@@ -34,11 +34,11 @@ export const metadata = {
   description: siteConfig.description,
   robots: { index: true, follow: true },
   icons: {
-    icon: '/favicon/favicon.ico',
-    shortcut: '/favicon/favicon-16x16.png',
-    apple: '/favicon/apple-touch-icon.png',
+    icon: siteConfig.branding.favicon,
+    shortcut: siteConfig.branding.favicon,
+    apple: siteConfig.branding.favicon,
   },
-  manifest: '/favicon/site.webmanifest',
+  manifest: siteConfig.branding.manifest,
   openGraph: {
     url: siteConfig.url,
     title: siteConfig.title,

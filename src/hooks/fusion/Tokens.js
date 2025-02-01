@@ -3,24 +3,23 @@ import { useChainId } from 'wagmi'
 
 import { NATIVE_CURRENCY } from '@/config'
 import { STABLE_ADDRESSES } from '@/config/routing'
-import { useAssets } from '@/context/assetsContext'
 import { NATIVE, Token } from '@/lib/sdk'
+import { useAssets } from '@/state/assets'
 
 // undefined if invalid or does not exist
 // otherwise returns the token
 export function useToken(tokenAddress) {
-  const assets = useAssets()
+  const { data: assets } = useAssets()
 
   return useMemo(() => {
     if (!tokenAddress) return undefined
-    const asset = assets.find(item => item.address.toLowerCase() === tokenAddress.toLowerCase())
+    const asset = assets?.find(item => item.address.toLowerCase() === tokenAddress.toLowerCase())
     if (!asset) return undefined
     return new Token(asset.chainId, asset.address, asset.decimals, asset.symbol, asset.name)
   }, [assets, tokenAddress])
 }
 
 export const useCurrency = currencyId => {
-  console.log('currencyId', currencyId)
   const chainId = useChainId()
   const isNative = currencyId?.toUpperCase() === NATIVE_CURRENCY[chainId].symbol.toUpperCase()
   const token = useToken(isNative ? undefined : currencyId)
@@ -28,10 +27,10 @@ export const useCurrency = currencyId => {
 }
 
 export const useStableTokens = () => {
-  const assets = useAssets()
+  const { data: assets } = useAssets()
   return useMemo(
     () =>
-      assets.length > 0
+      assets?.length > 0
         ? assets
             .filter(item =>
               Object.values(STABLE_ADDRESSES[item.chainId]).find(

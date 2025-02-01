@@ -8,12 +8,13 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useAlgebraClaim } from '@/hooks/fusion/useAlgebra'
 import { formatAmount, unwrappedSymbol } from '@/lib/utils'
+import { useAlgebraClaim } from '@/state/algebra/hooks'
 
-export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1, mutate, fee, outOfRange }) {
+export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1, fee, outOfRange }) {
   const { tokenId, asset0, asset1 } = pool
-  const { pending, onAlgebraClaim } = useAlgebraClaim()
+  const { mutateAsync: onAlgebraClaim, isPending: pendingClaim } = useAlgebraClaim()
+
   return (
     <Modal
       isOpen={popup}
@@ -65,13 +66,16 @@ export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1
         </TextButton>
         <PrimaryButton
           className='w-full'
-          disabled={pending}
           onClick={() => {
-            onAlgebraClaim(tokenId, feeValue0, feeValue1, () => {
+            onAlgebraClaim({
+              tokenId: tokenId.toString(),
+              expectedCurrencyOwed0: feeValue0,
+              expectedCurrencyOwed1: feeValue1,
+            }).then(() => {
               setPopup(false)
-              mutate()
             })
           }}
+          disabled={pendingClaim}
         >
           Claim
         </PrimaryButton>

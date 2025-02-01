@@ -42,8 +42,6 @@ export default function NotStaked({ pool }) {
 
   const isLegacy = useMemo(() => ['Stable', 'Volatile'].includes(pool.title), [pool])
 
-  console.log(pool)
-
   return (
     <Box className='flex flex-col gap-4'>
       <div className='flex items-start justify-between'>
