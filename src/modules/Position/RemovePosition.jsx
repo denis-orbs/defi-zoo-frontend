@@ -9,12 +9,12 @@ import DoubleInput from '@/components/input/DoubleInput'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
-import { useV1Remove } from '@/hooks/useV1Liquidity'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useDefiedgeRemove } from '@/state/defiedge/hooks'
 import { useGammaRemove } from '@/state/gamma/hooks'
 import { useIchiRemove } from '@/state/ichi/hooks'
+import { useV1Remove } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 import PoolTitle from '../PoolTitle'
@@ -22,10 +22,10 @@ import PoolTitle from '../PoolTitle'
 export default function RemovePosition({ setPopup, strategy, isManage = false }) {
   const [amount, setAmount] = useState('')
   const { slippage, deadline } = useSettings()
-  const { onV1Remove, pending: v1Pending } = useV1Remove()
-  const { mutateAsync: onGammaRemove, pending: gammaPending } = useGammaRemove()
-  const { mutateAsync: onIchiRemove, pending: ichiPending } = useIchiRemove()
-  const { mutateAsync: onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
+  const { mutateAsync: onV1Remove, isLoading: v1Pending } = useV1Remove()
+  const { mutateAsync: onGammaRemove, isLoading: gammaPending } = useGammaRemove()
+  const { mutateAsync: onIchiRemove, isLoading: ichiPending } = useIchiRemove()
+  const { mutateAsync: onDefiedgeRemove, isLoading: defiedgePending } = useDefiedgeRemove()
   const t = useTranslations()
 
   const balance = strategy.account.lpBalance
@@ -59,8 +59,15 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
       warnToast(errorMsg, 'warn')
       return
     }
-    if (['Stable', 'Volatile'].includes(strategy.title)) {
-      onV1Remove(strategy, amount, slippage, deadline, firstAmount, secondAmount, callback)
+    if (!strategy.isFusion && !strategy.isGamma) {
+      onV1Remove({
+        pair: strategy,
+        withdrawAmount: amount,
+        slippage,
+        deadline,
+        firstAmount: firstAmount.toString(),
+        secondAmount: secondAmount.toString(),
+      }).then(callback)
     } else if (GAMMA_TYPES.includes(strategy.type)) {
       onGammaRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('Yield')) {
@@ -123,9 +130,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
         <PrimaryButton
           className='w-full'
           disabled={v1Pending || gammaPending || ichiPending || defiedgePending}
-          onClick={() => {
-            onRemoveLiquidity()
-          }}
+          onClick={onRemoveLiquidity}
         >
           {t('Remove')}
         </PrimaryButton>

@@ -73,7 +73,7 @@ export async function buildPairs({
         const typeMatch =
           (pair.isFusion && pool.type.includes('Elastic')) ||
           (pair.isStable && pool.type === 'Stable') ||
-          (!pair.isFusion && !pair.isStable && pool.type === 'Classic')
+          (!pair.isFusion && !pair.isStable && (pool.type === 'Classic' || pool.type === 'Volatile'))
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
@@ -94,7 +94,7 @@ export async function buildPairs({
 
     return {
       ...pair,
-      type: pair.isFusion ? PAIR_TYPES.LSD : pair.isStable ? PAIR_TYPES.STABLE : PAIR_TYPES.CLASSIC,
+      type: pair.isFusion ? PAIR_TYPES.LSD : pair.isStable ? PAIR_TYPES.STABLE : 'Volatile',
       symbol: `${symbol0}/${symbol1}`,
       token0: asset0,
       token1: asset1,

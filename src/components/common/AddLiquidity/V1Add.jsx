@@ -1,23 +1,21 @@
 'use client'
 
+import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
-import { zeroAddress } from 'viem'
-import { useChainId } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import BalanceInput from '@/components/input/BalanceInput'
-import Selection from '@/components/selection'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { NATIVE_CURRENCY } from '@/config'
 import { PAIR_TYPES } from '@/constant'
-import { useV1Add, useV1AddAndStake } from '@/hooks/useV1Liquidity'
-import useWallet from '@/hooks/useWallet'
-import { warnToast } from '@/lib/notify'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { usePairs } from '@/state/pairs'
+import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function V1Add({
@@ -29,14 +27,13 @@ export default function V1Add({
   secondAsset,
   setSecondAddress,
 }) {
-  const [isZapper, setIsZapper] = useState(false)
   const [firstAmount, setFirstAmount] = useState('')
   const [secondAmount, setSecondAmount] = useState('')
-  const { account } = useWallet()
+  const { address: account } = useAccount()
   const chainId = useChainId()
   const { slippage, deadline } = useSettings()
-  const { onV1Add, pending } = useV1Add()
-  const { onV1AddAndStake, pending: stakePending } = useV1AddAndStake()
+  const { mutate: addLiquidity, isLoading: addLoading } = useV1Add()
+  const { mutate: addAndStake, isLoading: stakeLoading } = useV1AddAndStake()
   const { data: pairs } = usePairs()
   const t = useTranslations()
 
@@ -44,52 +41,42 @@ export default function V1Add({
     () =>
       (pairs ?? []).find(
         ele =>
-          [ele.token0.address, ele.token1.address].includes(wrappedAddress(firstAsset)) &&
-          [ele.token0.address, ele.token1.address].includes(wrappedAddress(secondAsset)) &&
+          [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
+            wrappedAddress(firstAsset)?.toLowerCase(),
+          ) &&
+          [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
+            wrappedAddress(secondAsset)?.toLowerCase(),
+          ) &&
           pairType === ele.type,
       ),
     [pairs, firstAsset, secondAsset, pairType],
   )
 
-  const isFromBNB = useMemo(
-    () => ['ETH', NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(firstAsset?.address),
+  const isFromNative = useMemo(
+    () =>
+      [NATIVE_CURRENCY[chainId].symbol, NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(firstAsset?.address),
     [chainId, firstAsset],
   )
 
-  const isToBNB = useMemo(
-    () => ['ETH', NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(secondAsset?.address),
+  const isToNative = useMemo(
+    () =>
+      [NATIVE_CURRENCY[chainId].symbol, NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(secondAsset?.address),
     [chainId, secondAsset],
   )
 
-  const strategy = useMemo(() => (pair ? pair.subpools[0] : undefined), [pair])
-
-  const addSelections = useMemo(
-    () => [
-      {
-        label: 'Default',
-        active: !isZapper,
-        onClickHandler: () => {
-          setIsZapper(false)
-        },
-      },
-      {
-        label: 'Zapper',
-        active: isZapper,
-        onClickHandler: () => {
-          setIsZapper(true)
-        },
-      },
-    ],
-    [isZapper],
-  )
+  const strategy = useMemo(() => {
+    if (!pair) return undefined
+    // For subpools, find the first non-Fusion, non-Gamma pool
+    return pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
+  }, [pair])
 
   const onFirstChange = useCallback(
     val => {
       setFirstAmount(val)
       if (strategy) {
         const isReverse = wrappedAddress(secondAsset) === strategy.token0.address
-        const token0Reserve = isReverse ? strategy.token1.reserve : strategy.token0.reserve
-        const token1Reserve = isReverse ? strategy.token0.reserve : strategy.token1.reserve
+        const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
+        const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
         setSecondAmount(
           val
             ? token1Reserve
@@ -109,8 +96,8 @@ export default function V1Add({
       setSecondAmount(val)
       if (strategy) {
         const isReverse = wrappedAddress(firstAsset) === strategy.token1.address
-        const token0Reserve = isReverse ? strategy.token1.reserve : strategy.token0.reserve
-        const token1Reserve = isReverse ? strategy.token0.reserve : strategy.token1.reserve
+        const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
+        const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
         setFirstAmount(
           val
             ? token0Reserve
@@ -129,189 +116,145 @@ export default function V1Add({
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
       return 'Invalid Amount'
     }
-    if (firstAsset.balance.lt(firstAmount)) {
+    if (firstAsset?.balance.lt(firstAmount)) {
       return `Insufficient ${firstAsset.symbol} balance`
     }
-    if (secondAsset.balance.lt(secondAmount)) {
+    if (secondAsset?.balance.lt(secondAmount)) {
       return `Insufficient ${secondAsset.symbol} balance`
     }
     return null
   }, [firstAmount, secondAmount, firstAsset, secondAsset])
 
-  const onAddLqiduity = useCallback(() => {
-    if (errorMsg) {
-      warnToast(errorMsg, 'warn')
-      return
-    }
-    onV1Add(
-      firstAsset,
-      secondAsset,
-      firstAmount,
-      secondAmount,
-      pairType === PAIR_TYPES.STABLE,
-      slippage,
-      deadline,
-      () => {
-        setFirstAmount('')
-        setSecondAmount('')
-      },
-    )
-  }, [onV1Add, firstAsset, secondAsset, firstAmount, secondAmount, pairType, slippage, deadline, errorMsg])
-
-  const onAddAndStake = useCallback(() => {
-    if (errorMsg) {
-      warnToast(errorMsg, 'warn')
-      return
-    }
-    onV1AddAndStake(
-      strategy,
-      firstAsset,
-      secondAsset,
-      firstAmount,
-      secondAmount,
-      pairType === PAIR_TYPES.STABLE,
-      slippage,
-      deadline,
-      () => {
-        setFirstAmount('')
-        setSecondAmount('')
-      },
-    )
-  }, [
-    onV1AddAndStake,
-    strategy,
-    firstAsset,
-    secondAsset,
-    firstAmount,
-    secondAmount,
-    pairType,
-    slippage,
-    deadline,
-    errorMsg,
-  ])
-
   return (
     <>
       <div className={cn('inline-flex w-full flex-col gap-5', isModal && 'p-3 lg:px-6')}>
         {isAdd && strategy && <PoolTitle strategy={strategy} />}
-        <Selection data={addSelections} isFull />
-        {isZapper ? (
-          <div className='flex flex-col gap-5'>{t('Coming Soon')}</div>
-        ) : (
-          <div className='flex flex-col'>
-            <div className='mb-5 flex flex-col gap-2'>
-              <BalanceInput
-                title={`${t('Asset')} 1`}
-                asset={firstAsset}
-                setAsset={isFromBNB ? setFirstAddress : null}
-                amount={firstAmount}
-                onAmountChange={onFirstChange}
-              />
-              <BalanceInput
-                title={`${t('Asset')} 2`}
-                asset={secondAsset}
-                setAsset={isToBNB ? setSecondAddress : null}
-                amount={secondAmount}
-                onAmountChange={onSecondChange}
-              />
-            </div>
-            {strategy ? (
-              <>
-                <div className='flex flex-col gap-4'>
-                  <TextHeading className='text-lg'>{t('Reserve Info')}</TextHeading>
-                  <div className='flex flex-col gap-3'>
-                    <div className='flex items-center justify-between'>
-                      <Paragraph className='font-medium'>
-                        {unwrappedSymbol(strategy.token0)} {t('Amount')}
-                      </Paragraph>
-                      <Paragraph>{formatAmount(strategy.token0.reserve)}</Paragraph>
-                    </div>
-                    <div className='flex items-center justify-between'>
-                      <Paragraph className='font-medium'>
-                        {unwrappedSymbol(strategy.token1)} {t('Amount')}
-                      </Paragraph>
-                      <Paragraph>{formatAmount(strategy.token1.reserve)}</Paragraph>
-                    </div>
-                  </div>
-                </div>
-                <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
-                  <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
-                  <div className='flex flex-col gap-3'>
-                    <div className='flex items-center justify-between'>
-                      <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
-                      <Paragraph>{formatAmount(strategy.account.totalLp)} LP</Paragraph>
-                    </div>
-                    <div className='flex items-center justify-between'>
-                      <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                      <Paragraph>{formatAmount(strategy.account.gaugeBalance)} LP</Paragraph>
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : (
+        <div className='flex flex-col'>
+          <div className='mb-5 flex flex-col gap-2'>
+            <BalanceInput
+              title={`${t('Asset')} 1`}
+              asset={firstAsset}
+              setAsset={isFromNative ? setFirstAddress : null}
+              amount={firstAmount}
+              onAmountChange={onFirstChange}
+            />
+            <BalanceInput
+              title={`${t('Asset')} 2`}
+              asset={secondAsset}
+              setAsset={isToNative ? setSecondAddress : null}
+              amount={secondAmount}
+              onAmountChange={onSecondChange}
+            />
+          </div>
+          {strategy ? (
+            <>
               <div className='flex flex-col gap-4'>
-                <TextHeading className='text-lg'>{t('Starting Liquidity Info')}</TextHeading>
+                <TextHeading className='text-lg'>{t('Reserve Info')}</TextHeading>
                 <div className='flex flex-col gap-3'>
                   <div className='flex items-center justify-between'>
                     <Paragraph className='font-medium'>
-                      {t('[symbolA] per [symbolB]', {
-                        symbolA: firstAsset?.symbol,
-                        symbolB: secondAsset?.symbol,
-                      })}
+                      {unwrappedSymbol(strategy.token0)} {t('Amount')}
                     </Paragraph>
-                    <Paragraph>
-                      {firstAmount && secondAmount ? formatAmount(firstAmount / secondAmount) : '-'}
-                    </Paragraph>
+                    <Paragraph>{formatAmount(strategy.token0.reserve)}</Paragraph>
                   </div>
                   <div className='flex items-center justify-between'>
                     <Paragraph className='font-medium'>
-                      {t('[symbolA] per [symbolB]', {
-                        symbolA: secondAsset?.symbol,
-                        symbolB: firstAsset?.symbol,
-                      })}
+                      {unwrappedSymbol(strategy.token1)} {t('Amount')}
                     </Paragraph>
-                    <Paragraph>
-                      {firstAmount && secondAmount ? formatAmount(secondAmount / firstAmount) : '-'}
-                    </Paragraph>
+                    <Paragraph>{formatAmount(strategy.token1.reserve)}</Paragraph>
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-        )}
-      </div>
-      {!isZapper && (
-        <div
-          className={cn('mt-auto flex w-full flex-col items-center gap-4 pt-5 lg:flex-row', isModal && 'px-3 lg:px-6')}
-        >
-          {account ? (
-            <>
-              <SecondaryButton
-                disabled={pending}
-                onClick={() => {
-                  onAddLqiduity()
-                }}
-                className='w-full'
-              >
-                {t('Add Liquidity')}
-              </SecondaryButton>
-              {strategy && strategy.gauge.address !== zeroAddress && (
-                <PrimaryButton
-                  disabled={stakePending}
-                  onClick={() => {
-                    onAddAndStake()
-                  }}
-                  className='w-full'
-                >
-                  {t('Add Liquidity & Stake')}
-                </PrimaryButton>
-              )}
+              <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
+                <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
+                <div className='flex flex-col gap-3'>
+                  <div className='flex items-center justify-between'>
+                    <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
+                    <Paragraph>{formatAmount(strategy.account.totalLp)} LP</Paragraph>
+                  </div>
+                  <div className='flex items-center justify-between'>
+                    <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
+                    <Paragraph>{formatAmount(strategy.account.gaugeBalance)} LP</Paragraph>
+                  </div>
+                </div>
+              </div>
             </>
           ) : (
-            <ConnectButton className='w-full' />
+            <div className='flex flex-col gap-4'>
+              <TextHeading className='text-lg'>{t('Starting Liquidity Info')}</TextHeading>
+              <div className='flex flex-col gap-3'>
+                <div className='flex items-center justify-between'>
+                  <Paragraph className='font-medium'>
+                    {t('[symbolA] per [symbolB]', {
+                      symbolA: firstAsset?.symbol,
+                      symbolB: secondAsset?.symbol,
+                    })}
+                  </Paragraph>
+                  <Paragraph>{firstAmount && secondAmount ? formatAmount(firstAmount / secondAmount) : '-'}</Paragraph>
+                </div>
+              </div>
+            </div>
           )}
+          <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
+            {account ? (
+              <div className='flex gap-4'>
+                <PrimaryButton
+                  className='flex-1'
+                  disabled={addLoading || !firstAmount || !secondAmount || errorMsg}
+                  loading={addLoading}
+                  onClick={() =>
+                    addLiquidity({
+                      firstAsset,
+                      secondAsset,
+                      firstAmount,
+                      secondAmount,
+                      isStable: pairType === PAIR_TYPES.STABLE,
+                      slippage,
+                      deadline,
+                      recipient: account,
+                      chainId,
+                    }).then(() => {
+                      setFirstAmount('')
+                      setSecondAmount('')
+                    })
+                  }
+                >
+                  {errorMsg || t('Add')}
+                </PrimaryButton>
+                {strategy && (
+                  <SecondaryButton
+                    className='flex-1'
+                    disabled={stakeLoading || !firstAmount || !secondAmount || errorMsg}
+                    loading={stakeLoading}
+                    onClick={() =>
+                      addAndStake({
+                        pool: strategy,
+                        pair,
+                        firstAsset,
+                        secondAsset,
+                        firstAmount,
+                        secondAmount,
+                        isStable: pairType === PAIR_TYPES.STABLE,
+                        slippage,
+                        deadline,
+                        recipient: account,
+                        chainId,
+                      }).then(() => {
+                        setFirstAmount('')
+                        setSecondAmount('')
+                      })
+                    }
+                  >
+                    {t('Add & Stake')}
+                  </SecondaryButton>
+                )}
+              </div>
+            ) : (
+              <ConnectButton />
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </>
   )
 }

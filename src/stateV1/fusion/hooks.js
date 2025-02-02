@@ -576,29 +576,6 @@ export const useV3DerivedMintInfo = (
 
   const invalidPool = poolState === PoolState.INVALID
 
-  console.log('Native Currency Debug:', {
-    nativeCurrency: {
-      symbol: nativeCurrency?.symbol,
-      isNative: nativeCurrency?.isNative,
-      balance: nativeCurrencyBalance?.toExact(),
-    },
-    wrappedNative: {
-      symbol: NATIVE_WRAPPED[chainId]?.symbol,
-      balance: nativeWrappedBalance?.toExact(),
-    },
-    maxSpendable: maxSpendNativeCurrency?.toExact(),
-    currencyA: {
-      symbol: currencyA?.symbol,
-      isNative: currencyA?.isNative,
-      isWrapped: currencyA?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
-    },
-    currencyB: {
-      symbol: currencyB?.symbol,
-      isNative: currencyB?.isNative,
-      isWrapped: currencyB?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
-    },
-  })
-
   return {
     dependentField,
     currencies,

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { PAIR_TYPES } from '@/constant'
-import { useAssets } from '@/context/assetsContext'
+import { useUserBalances } from '@/state/assets'
 
 import ChooseStrategy from './ChooseStrategy'
 import FusionAdd from './FusionAdd'
@@ -22,7 +22,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
   const [secondAsset, setSecondAsset] = useState()
   const [firstAddress, setFirstAddress] = useState()
   const [secondAddress, setSecondAddress] = useState()
-  const assets = useAssets()
+  const { data: assets } = useUserBalances()
 
   useEffect(() => {
     if (!init && pool) {
@@ -34,8 +34,8 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
   }, [assets, pool, firstAsset, secondAsset, pairType])
 
   useEffect(() => {
-    setFirstAsset(assets.find(ele => ele.address === firstAddress))
-    setSecondAsset(assets.find(ele => ele.address === secondAddress))
+    setFirstAsset(assets?.find(ele => ele.address === firstAddress))
+    setSecondAsset(assets?.find(ele => ele.address === secondAddress))
   }, [assets, firstAddress, secondAddress])
 
   useEffect(() => () => (init = false), [])

@@ -1,11 +1,11 @@
 import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
-import { Address } from 'viem'
+import { Address, parseUnits } from 'viem'
 
 import { CONTRACTS, TAX_ASSETS } from '@/config'
 import { pairAbi as solidlyPairAbi, routerAbi as solidlyRouterAbi } from '@/constant/abi'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
-import { toWei } from '@/lib/utils'
+import { Pair } from '@/state/pairs'
 import { writeAndWatchContract } from '@/state/transactions'
 
 /**
@@ -34,13 +34,13 @@ export const addLiquidityToV1Pool = async ({
   chainId: number
 }) => {
   const sendSlippage = new BigNumber(100).minus(slippage).div(100)
-  const sendAmount0 = toWei(firstAmount, firstAsset.decimals).toFixed(0)
-  const sendAmount1 = toWei(secondAmount, secondAsset.decimals).toFixed(0)
+  const sendAmount0 = parseUnits(firstAmount.toString(), firstAsset.decimals)
+  const sendAmount1 = parseUnits(secondAmount.toString(), secondAsset.decimals)
+  const sendAmount0Min = parseUnits(new BigNumber(firstAmount).times(sendSlippage).toString(), firstAsset.decimals)
+  const sendAmount1Min = parseUnits(new BigNumber(secondAmount).times(sendSlippage).toString(), secondAsset.decimals)
   const deadlineVal = `${dayjs()
     .add(Number(deadline) * 60, 'second')
     .unix()}`
-  const sendAmount0Min = toWei(sendSlippage.times(firstAmount), firstAsset.decimals).toFixed(0)
-  const sendAmount1Min = toWei(sendSlippage.times(secondAmount), secondAsset.decimals).toFixed(0)
 
   let func = 'addLiquidity'
   let params = [
@@ -59,12 +59,12 @@ export const addLiquidityToV1Pool = async ({
   if (firstAsset.address === 'ETH') {
     func = 'addLiquidityETH'
     params = [secondAsset.address, isStable, sendAmount1, sendAmount1Min, sendAmount0Min, recipient, deadlineVal]
-    value = BigInt(sendAmount0)
+    value = sendAmount0
   }
   if (secondAsset.address === 'ETH') {
     func = 'addLiquidityETH'
     params = [firstAsset.address, isStable, sendAmount0, sendAmount0Min, sendAmount1Min, recipient, deadlineVal]
-    value = BigInt(sendAmount1)
+    value = sendAmount1
   }
 
   return writeAndWatchContract({
@@ -92,7 +92,7 @@ export const removeLiquidityFromV1Pool = async ({
   recipient,
   chainId,
 }: {
-  pair: any
+  pair: Pair
   withdrawAmount: string | number
   slippage: number
   deadline: number
@@ -101,10 +101,13 @@ export const removeLiquidityFromV1Pool = async ({
   recipient: Address
   chainId: number
 }) => {
+  const isStable = pair?.type?.toLocaleLowerCase() === 'stable'
+
   const sendSlippage = new BigNumber(100).minus(slippage).div(100)
-  const sendAmount = toWei(withdrawAmount, pair.decimals).toFixed(0)
-  const sendAmount0Min = toWei(firstAmount, pair.token0.decimals).times(sendSlippage).toFixed(0)
-  const sendAmount1Min = toWei(secondAmount, pair.token1.decimals).times(sendSlippage).toFixed(0)
+  const sendAmount = parseUnits(withdrawAmount.toString(), 18)
+  const sendAmount0Min = parseUnits(new BigNumber(firstAmount).times(sendSlippage).toString(), pair.token0.decimals)
+  const sendAmount1Min = parseUnits(new BigNumber(secondAmount).times(sendSlippage).toString(), pair.token1.decimals)
+
   const deadlineVal = `${dayjs()
     .add(Number(deadline) * 60, 'second')
     .unix()}`
@@ -113,7 +116,7 @@ export const removeLiquidityFromV1Pool = async ({
   let params = [
     pair.token0.address,
     pair.token1.address,
-    pair.stable,
+    isStable,
     sendAmount,
     sendAmount0Min,
     sendAmount1Min,
@@ -125,13 +128,13 @@ export const removeLiquidityFromV1Pool = async ({
     func = TAX_ASSETS[chainId].includes(pair.token1.address.toLowerCase())
       ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
       : 'removeLiquidityETH'
-    params = [pair.token1.address, pair.stable, sendAmount, sendAmount1Min, sendAmount0Min, recipient, deadlineVal]
+    params = [pair.token1.address, isStable, sendAmount, sendAmount1Min, sendAmount0Min, recipient, deadlineVal]
   }
   if (pair.token1.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
     func = TAX_ASSETS[chainId].includes(pair.token0.address.toLowerCase())
       ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
       : 'removeLiquidityETH'
-    params = [pair.token0.address, pair.stable, sendAmount, sendAmount0Min, sendAmount1Min, recipient, deadlineVal]
+    params = [pair.token0.address, isStable, sendAmount, sendAmount0Min, sendAmount1Min, recipient, deadlineVal]
   }
 
   return writeAndWatchContract({

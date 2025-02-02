@@ -57,7 +57,7 @@ export function useFusions(poolKeys) {
             new Pool(token0, token1, globalState.fee, globalState.price, liquidity, globalState.tick),
           ]
         } catch (error) {
-          console.log('error :>> ', error)
+          console.log('error', error)
           return [PoolState.NOT_EXISTS, null]
         }
       }),

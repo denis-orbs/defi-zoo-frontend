@@ -14,7 +14,7 @@ import SearchInput from '@/components/input/SearchInput'
 import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES } from '@/constant'
+import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { useVaults } from '@/context/vaultsContext'
 import useWallet from '@/hooks/useWallet'
@@ -51,8 +51,6 @@ export default function HoldingsPage() {
   const vaults = useVaults()
   const { data: veNfts } = useUserVeNFTs()
   const { data: userManuals } = useUserManualPositions()
-  console.log(userManuals)
-  console.log('USER MANUALS USER MANUALS USER MANUALS', userManuals)
 
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
   const {
@@ -81,10 +79,6 @@ export default function HoldingsPage() {
   )
 
   const filteredPools = useMemo(() => {
-    console.log('Filter:', filter)
-    console.log('UserManuals:', userManuals)
-    console.log('UserManuals structure:', userManuals?.[0])
-
     let result = []
     const stakedPools = userPools.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
     let validPools
@@ -100,7 +94,9 @@ export default function HoldingsPage() {
         break
 
       case FILTERS.Legacy:
-        result = stakedPools.filter(ele => ['Stable', 'Volatile'].includes(ele.title))
+        result = stakedPools.filter(ele =>
+          ['stable', 'volatile', PAIR_TYPES.CLASSIC.toLowerCase()].includes(ele.type.toLowerCase()),
+        )
         break
 
       case FILTERS.Gamma:
@@ -109,17 +105,12 @@ export default function HoldingsPage() {
 
       case FILTERS.Manual:
         result = userManuals
-        console.log('Manual pools before filter:', userManuals)
-        console.log('Manual pools after filter:', result)
         break
 
       default:
         validPools = stakedOnly ? stakedPools : userPools
         validManuals = userManuals || []
-        console.log('Default case - validPools:', validPools)
-        console.log('Default case - validManuals:', validManuals)
         result = [...validPools, ...validManuals]
-        console.log('Default case - result:', result)
         break
     }
 
@@ -137,11 +128,8 @@ export default function HoldingsPage() {
           )
         })
 
-    console.log('Final filtered result:', finalResult)
     return finalResult
   }, [userPools, userManuals, filter, searchText, stakedOnly])
-
-  console.log('FILTERED POOLS FILTERED POOLS FILTERED POOLS', filteredPools)
 
   useEffect(() => {
     // Prefetch the dashboard page

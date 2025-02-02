@@ -79,7 +79,10 @@ export default function PoolsPage() {
   const filteredPools = useMemo(() => {
     let final = pairs.filter(pair => (isInactive ? pair.highApr === 0 : pair.highApr > 0))
 
-    final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
+    final =
+      filter === PAIR_TYPES.All
+        ? final
+        : final.filter(item => item.type === (filter === PAIR_TYPES.CLASSIC ? 'Volatile' : filter))
 
     const res =
       filter !== PAIR_TYPES.LSD || strategy === STRATEGIES.All
@@ -170,7 +173,7 @@ export default function PoolsPage() {
           />
           <div className='flex flex-col'>
             <TextHeading>{pair.symbol}</TextHeading>
-            <Paragraph className='text-sm'>{t(pair.type)}</Paragraph>
+            <Paragraph className='text-sm'>{t(pair.type === 'Volatile' ? 'Classic' : pair.type)}</Paragraph>
           </div>
 
           {listPoolAddressSpecial.includes(pair.address) && (

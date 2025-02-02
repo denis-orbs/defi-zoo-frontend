@@ -1,12 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Address, maxUint256, parseUnits } from 'viem'
+import { readContract } from '@wagmi/core'
+import { Address, erc20Abi, formatUnits, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
+import { Pair } from '@/state/pairs'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
+import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { addLiquidityToV1Pool, claimV1Fees, removeLiquidityFromV1Pool } from './mutations'
 
@@ -115,6 +118,7 @@ export function useV1AddAndStake() {
   const { mutateAsync: add } = useV1Add()
   const { mutateAsync: stake } = useGaugeStake()
   const queryClient = useQueryClient()
+  const { address: account } = useAccount()
 
   return useMutation({
     mutationFn: async ({
@@ -138,8 +142,7 @@ export function useV1AddAndStake() {
       deadline: number
       amountToWrap?: string
     }) => {
-      // First add liquidity
-      const addReceipt = await add({
+      await add({
         firstAsset,
         secondAsset,
         firstAmount,
@@ -150,16 +153,25 @@ export function useV1AddAndStake() {
         amountToWrap,
       })
 
+      // Get LP balance after adding liquidity
+      const lpBalance = await readContract(wagmiConfig, {
+        address: pool.address,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: [account],
+      })
+
+      if (!lpBalance) {
+        throw new Error('Failed to get LP balance')
+      }
+
       // Then stake the LP tokens
       const stakeReceipt = await stake({
         pool,
-        amount: '0', // You'll need to calculate the actual LP amount received
+        amount: formatUnits(lpBalance, 18),
       })
 
-      return {
-        addReceipt,
-        stakeReceipt,
-      }
+      return stakeReceipt
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
@@ -188,7 +200,7 @@ export function useV1Remove() {
       firstAmount,
       secondAmount,
     }: {
-      pair: any
+      pair: Pair
       withdrawAmount: string
       slippage: number
       deadline: number
@@ -201,7 +213,7 @@ export function useV1Remove() {
       const isApproved = await checkTokenAllowance({
         tokenAddress: pair.address as Address,
         spender: CONTRACTS.solidlyRouter[chainId],
-        amount: parseUnits(withdrawAmount, pair.decimals).toString(),
+        amount: parseUnits(withdrawAmount, 18).toString(),
         owner: account,
       })
 

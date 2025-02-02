@@ -192,7 +192,6 @@ export function useGaugeUnstake() {
 
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
-      console.log('unstake', pool, amount)
       if (!pool.account) throw new Error('No account data')
 
       const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account.gaugeBalance.eq(amount)

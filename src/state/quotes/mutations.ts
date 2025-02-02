@@ -164,7 +164,6 @@ export const executeV1Swap = async ({ trade, account, deadline, chainId }) => {
   }
 
   const params = getParameters()
-  console.log('params', params)
   const value = trade.inputAmount.currency.isNative ? amountIn : '0'
 
   // Remove unused tx variable and directly execute swap
@@ -295,7 +294,6 @@ export const executeOdosSwap = async ({
   }
 
   const assembledTransaction = await response.json()
-  console.log('assembledTransaction', assembledTransaction)
   const { transaction } = assembledTransaction
 
   // Execute the swap using the assembled transaction data
