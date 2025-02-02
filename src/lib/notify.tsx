@@ -1,5 +1,5 @@
 import { toast } from 'react-toastify'
-import { bsc } from 'viem/chains'
+import { linea } from 'viem/chains'
 
 import { ErrorMessage, SuccessMessage, WarnMessage } from '@/components/message'
 import { SupportedChainIds } from '@/constant'
@@ -8,7 +8,7 @@ import { TxHash } from '@/types'
 export function successToast(
   title: string,
   hash: TxHash | null = null,
-  chainId: SupportedChainIds = bsc.id,
+  chainId: SupportedChainIds = linea.id,
   icon: React.ReactNode | null = null,
   translate: boolean = true,
 ) {

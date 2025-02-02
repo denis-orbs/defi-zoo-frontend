@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import React from 'react'
-import { bsc, opBNB } from 'viem/chains'
+import { linea, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/constant'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
@@ -42,9 +42,10 @@ export function SuccessMessage({
             <EmphasisButton
               className='mt-2 p-2 text-xs'
               onClick={() => {
+                // TODO: make dynamic
                 window.open(
                   `${
-                    chainId === bsc.id ? bsc.blockExplorers.default.url : opBNB.blockExplorers.default.url
+                    chainId === linea.id ? linea.blockExplorers.default.url : zircuit.blockExplorers.default.url
                   }/tx/${hash}`,
                   '_blank',
                 )

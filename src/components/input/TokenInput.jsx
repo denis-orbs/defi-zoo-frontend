@@ -55,6 +55,7 @@ function TokenInput({
           ) : (
             <TokenBadge
               asset={asset}
+              disabled={disabled}
               onClick={() => !disableSelect && setTokenPopup(true)}
               className={disableSelect ? 'cursor-default' : 'cursor-pointer'}
             />
