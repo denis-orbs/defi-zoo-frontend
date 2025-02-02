@@ -13,6 +13,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://cdn.thena.fi/assets/ETH.png',
     address: '0x0',
+    isNative: true,
   },
   [zircuit.id]: {
     name: 'Ethereum',
@@ -21,6 +22,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://cdn.thena.fi/assets/ETH.png',
     address: '0x0',
+    isNative: true,
   },
 }
 
@@ -31,7 +33,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     chainId: linea.id,
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
-    address: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
+    address: '0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f',
   },
   [zircuit.id]: {
     name: 'Wrapped Ethereum',

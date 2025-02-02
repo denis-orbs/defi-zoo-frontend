@@ -13,8 +13,8 @@ import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
 import { isFinalStatus, isPendingStatus, Transaction, TransactionStore } from './types'
 
 /**
- * Estimates gas for a contract call with a safety buffer
- * @param params Contract call parameters
+ * Estimates gas for a contract call or raw transaction with a safety buffer
+ * @param params Contract call or raw transaction parameters
  * @returns Estimated gas limit with buffer, or undefined if estimation fails
  */
 export async function estimateGasWithBuffer({
@@ -24,24 +24,32 @@ export async function estimateGasWithBuffer({
   args,
   account,
   chainId,
+  data,
 }: {
   address: Address
-  abi: any
-  functionName: string
-  args: any[]
+  abi?: any
+  functionName?: string
+  args?: any[]
   account: Address
   chainId: number
+  data?: string
 }): Promise<bigint | undefined> {
   try {
-    const data = encodeFunctionData({
-      abi,
-      functionName,
-      args,
-    })
+    // If data is provided directly, use it (raw transaction)
+    // Otherwise encode function data from ABI (contract call)
+    const callData =
+      data ||
+      (abi && functionName && args
+        ? encodeFunctionData({
+            abi,
+            functionName,
+            args,
+          })
+        : '0x')
 
     const estimatedGas = await estimateGas(wagmiConfig, {
       to: address,
-      data,
+      data: callData,
       account,
       chainId,
     })
@@ -132,7 +140,7 @@ const GAS_LIMIT_FOR_SPLIT = 12_000_000n
  * Based on observations, when gas usage is high, ROM limits become
  * a concern on Linea and we need more aggressive chunking.
  */
-const LINEA_GAS_THRESHOLD = 8_000_000n // If gas is above this, apply ROM handling
+const LINEA_GAS_THRESHOLD = 5_000_000n // If gas is above this, apply ROM handling
 const LINEA_MAX_BATCH_SIZE = 6
 /**
  * Checks if a contract call needs to be split based on gas estimation.

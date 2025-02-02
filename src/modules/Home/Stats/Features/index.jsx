@@ -1,9 +1,12 @@
+'use client'
+
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 
 import { TrailingButton } from '@/components/buttons/Button'
+import { useProject } from '@/context/ProjectProvider'
 import { cn, goToDoc } from '@/lib/utils'
 
 import { FeatureIllustration } from './FeatureIllustration'
@@ -11,7 +14,6 @@ import { IntroductionIllustration } from './IntroductionIllustration'
 import { StakeAndEarn } from './StakeAndEarn'
 import { ThenaCore } from './ThenaCore'
 import { Heading } from '../../Common/Heading'
-import HomeImage from '../../Common/HomeImage'
 
 const features = ['introduction', 'stake_and_earn', 'thena_core']
 
@@ -52,12 +54,13 @@ export function Features() {
   const [feature, setFeature] = useState(features[0])
   const { push } = useRouter()
   const t = useTranslations()
+  const { currentProject } = useProject()
 
   const featuresInfo = {
     introduction: {
-      heading: 'Spot and Leverage Trading',
-      title: 'INTRODUCING THENA',
-      description: 'Spot Description',
+      heading: 'Spot Trading',
+      title: `INTRODUCING ${currentProject.title}`,
+      description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
       buttonAction: '',
       background: '',
       label: 'Trade Now',
@@ -76,12 +79,14 @@ export function Features() {
       },
     },
     thena_core: {
-      heading: 'The Social Layer',
-      title: 'SOCIALFI MEETS TRADING',
-      description: 'Social Description',
+      heading: 'Liquidity Layer',
+      title: `INTRODUCING ${currentProject.title}`,
+      description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
       buttonAction: '',
-      label: 'Coming Soon',
-      action: () => {},
+      label: 'SWAP NOW',
+      action: () => {
+        push('/swap')
+      },
     },
   }
 
@@ -93,7 +98,7 @@ export function Features() {
 
         <div
           id='feature-wrapper'
-          className='bg-landing-page-gradient group relative flex w-full items-center justify-between gap-x-12 overflow-hidden rounded-3xl p-10 xl:gap-x-[115px] xl:p-20'
+          className='group relative flex w-full items-center justify-between gap-x-12 overflow-hidden rounded-3xl bg-neutral-950 p-10 xl:gap-x-[115px] xl:p-20'
         >
           <div className='relative z-10 w-full max-w-[400px] flex-1'>
             <motion.div
@@ -113,7 +118,7 @@ export function Features() {
               animate={{ opacity: 1, filter: 'blur(0px)' }}
               transition={{ duration: 0.4, delay: 0.1, ease: 'easeOut' }}
               key={`${feature}-desc`}
-              className='mt-4 leading-6 text-white/[0.35]'
+              className='mt-4 leading-6 text-neutral-300'
             >
               {t(featuresInfo[feature].description)}
             </motion.p>
@@ -141,17 +146,17 @@ export function Features() {
           </motion.div>
           {feature !== 'thena_core' && (
             <>
-              <HomeImage
+              {/* <HomeImage
                 alt='dotter grid'
                 src='/images/home/stats/stats21.png'
                 key={feature}
                 className='absolute right-0 h-[600px] w-4/6 opacity-0 transition-opacity duration-[600ms] group-hover:opacity-100'
-              />
-              <div className='absolute right-[20%] h-[275px] w-[275px] rounded-full bg-fuchsia-600 bg-opacity-[35%] blur-[220px] filter' />
+              /> */}
+              <div className='absolute right-[20%] h-[275px] w-[275px] rounded-full bg-primary-600/35 blur-[220px] filter' />
             </>
           )}
-          <div className='absolute left-0 top-0 h-[275px] w-[275px] rounded-full bg-fuchsia-600 bg-opacity-[35%] blur-[220px] filter' />
-          <div className='absolute bottom-0 right-0 h-[275px] w-[275px] rounded-full bg-fuchsia-600 bg-opacity-[35%] blur-[220px] filter' />
+          <div className='absolute left-0 top-0 h-[275px] w-[275px] rounded-full bg-primary-600/35 blur-[220px] filter' />
+          <div className='absolute bottom-0 right-0 h-[275px] w-[275px] rounded-full bg-primary-600/35 blur-[220px] filter' />
         </div>
       </div>
 
@@ -164,7 +169,7 @@ export function Features() {
             <div className={cn('py-12')} key={`${idx}-feature-mobile`}>
               <div className='relative z-10 w-full'>
                 <Heading title={item.title} heading={item.heading} />
-                <p className='pt-6 leading-6 text-white/[0.35]'>{item.description}</p>
+                <p className='pt-6 leading-6 text-neutral-300'>{item.description}</p>
               </div>
               <div className='relative mt-14 flex w-full flex-col items-center justify-center'>
                 {item === featuresInfo.introduction && <IntroductionIllustration />}
@@ -172,7 +177,7 @@ export function Features() {
                 {item === featuresInfo.thena_core && <ThenaCore />}
                 <div
                   className={cn(
-                    'pointer-events-none absolute z-0 h-[161.071px] w-[161.071px] bg-fuchsia-600 opacity-[0.35] blur-[128px] filter',
+                    'pointer-events-none absolute z-0 h-[161.071px] w-[161.071px] bg-secondary-600 opacity-[0.35] blur-[128px] filter',
                     idx === 2 ? 'hidden' : '',
                   )}
                 />

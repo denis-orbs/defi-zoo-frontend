@@ -12,7 +12,7 @@ export async function fetchManagers({ chainId, gauges }: { chainId: number; gaug
     throw new Error('Failed to fetch pools, Network response was not ok')
   }
   const managers = await response.json()
-  const enrichedManagers = managers.map((manager: Manager) => {
+  const enrichedManagers = managers?.managers.map((manager: Manager) => {
     let apr = BIG_ZERO
     if (manager.votes?.length > 0) {
       gauges.forEach(ele => {

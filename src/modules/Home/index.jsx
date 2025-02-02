@@ -6,6 +6,8 @@ import Hero from '@/modules/Home/Hero'
 import Community from './Community'
 import Ecosystem from './Ecosystem'
 import Stats from './Stats'
+import { Features } from './Stats/Features'
+
 // import Updates from './Updates'
 
 function Home() {
@@ -14,8 +16,10 @@ function Home() {
       <Hero />
       <Stats />
       <Ecosystem />
-      {/* <Ecosystem />
-      <Scenes />
+      <div className='relative z-40 mx-auto max-w-[1152px] px-10 xl:px-0'>
+        <Features />
+      </div>
+      {/* <Scenes />
       <Build />
       <Updates /> */}
       <Community />
