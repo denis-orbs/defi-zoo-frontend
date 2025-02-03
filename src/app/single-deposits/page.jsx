@@ -84,7 +84,7 @@ export default function SingleDepositsPage() {
   const filteredPools = useMemo(() => {
     let result = ichiPools
     if (stakedOnly && result) {
-      result = result.filter(pool => !pool.account.gaugeBalance.isZero())
+      result = result.filter(pool => !pool.account?.gaugeBalance.isZero())
     }
     return !searchText
       ? result

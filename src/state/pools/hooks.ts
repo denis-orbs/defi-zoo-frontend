@@ -213,7 +213,7 @@ export function useGaugeUnstake() {
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
       if (!pool.account) throw new Error('No account data')
 
-      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account.gaugeBalance.eq(amount)
+      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account?.gaugeBalance.eq(amount)
 
       const receipt = await unstakeFromGauge({
         gaugeAddress: pool.gauge.address,

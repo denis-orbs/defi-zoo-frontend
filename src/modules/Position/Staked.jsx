@@ -114,7 +114,7 @@ export default function Staked({ pool }) {
       <GaugeManageModal
         title='Unstake LP'
         pair={pool}
-        balance={pool.account.gaugeBalance}
+        balance={pool.account?.gaugeBalance}
         label='Unstake'
         popup={popup}
         setPopup={setPopup}
