@@ -1,7 +1,7 @@
 import { gql, GraphQLWebSocketClient } from 'graphql-request'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { ThenaAuthToken } from '@/constant'
+import { AuthToken } from '@/constant'
 import { actionWithAuthentication, useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { v4Client, v4GraphWsUrl } from '@/lib/graphql'
@@ -117,7 +117,7 @@ export function useMarkNotificationRead() {
         CLICK_NOTIFICATION,
         { id },
         {
-          authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+          authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
         },
       )
     }
@@ -125,7 +125,7 @@ export function useMarkNotificationRead() {
       MARK_AS_READ,
       { id },
       {
-        authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+        authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
       },
     )
   }, [])

@@ -19,7 +19,7 @@ interface PositionConstructorArgs {
 }
 
 /**
- * Represents a position on a Thena Fusion Pool
+ * Represents a position on a Fusion Pool
  */
 export class Position {
   public readonly pool: Pool

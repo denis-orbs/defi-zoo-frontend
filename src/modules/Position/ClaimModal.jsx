@@ -46,14 +46,14 @@ export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1
         <div className='flex flex-col gap-3'>
           <div className='flex items-center justify-between'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-4 w-4' src={asset0.logoURI} alt='thena logo' />
+              <CircleImage className='h-4 w-4' src={asset0.logoURI} alt='token 0 logo' />
               <Paragraph className='font-medium'>{unwrappedSymbol(asset0)}</Paragraph>
             </div>
             <Paragraph>{formatAmount(feeValue0?.toSignificant())}</Paragraph>
           </div>
           <div className='flex items-center justify-between'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-4 w-4' src={asset1.logoURI} alt='thena logo' />
+              <CircleImage className='h-4 w-4' src={asset1.logoURI} alt='token 1 logo' />
               <Paragraph className='font-medium'>{unwrappedSymbol(asset1)}</Paragraph>
             </div>
             <Paragraph>{formatAmount(feeValue1?.toSignificant())}</Paragraph>

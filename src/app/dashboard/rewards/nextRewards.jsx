@@ -38,7 +38,7 @@ export default function NextRewards({ rewards }) {
   const [sort, setSort] = useState({})
   const t = useTranslations()
 
-  const finalVeTHEs = useMemo(
+  const finalVeNFTs = useMemo(
     () =>
       rewards.map(pool => ({
         id: (
@@ -80,7 +80,7 @@ export default function NextRewards({ rewards }) {
   return rewards.length > 0 ? (
     <Table
       sortOptions={sortOptions}
-      data={finalVeTHEs}
+      data={finalVeNFTs}
       sort={sort}
       setSort={setSort}
       currentPage={currentPage}

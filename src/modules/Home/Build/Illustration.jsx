@@ -14,7 +14,7 @@ export function Illustration() {
     if (!isInView) return
 
     animate(
-      '#thena-logo',
+      '#project-logo',
       { opacity: [1, 0.4, 1], y: [0, 20, 0] },
       {
         duration: 3,
@@ -102,7 +102,7 @@ export function Illustration() {
         d='M193.804 197.998V203.404H202.354C204.83 203.404 206.839 205.402 206.839 207.869V241.643H212.524V204.54H218.209V248.354H223.894V204.54H229.579V241.643H235.264V207.869C235.264 205.404 237.271 203.404 239.75 203.404H248.299V197.998H193.804Z'
         fill='#dc7500'
         initial={{ opacity: 0, y: 0 }}
-        id='thena-logo'
+        id='project-logo'
       />
       <mask
         id='mask0_1106_7332'

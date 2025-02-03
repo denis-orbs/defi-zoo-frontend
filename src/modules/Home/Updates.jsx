@@ -44,7 +44,7 @@ function Updates() {
         <div className='w-full max-w-[506px] px-10 xl:px-0'>
           <Heading
             title={t('UPDATES')}
-            heading={t('Insights from THENA')}
+            heading={t('Insights from the project')}
             wrapperStyles='items-center'
             headingExtraSytles='text-center'
           />

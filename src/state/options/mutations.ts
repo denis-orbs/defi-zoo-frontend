@@ -2,7 +2,7 @@ import { readContracts } from '@wagmi/core'
 import { Address, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
-import { bribeTokenAbi, optionsAbi, veTHEAbi } from '@/constant/abi'
+import { bribeTokenAbi, optionsAbi, veNFTAbi } from '@/constant/abi'
 // import { trackOptions } from '@/utils/analytics'
 import { Asset } from '@/state/assets'
 import { writeAndWatchContract } from '@/state/transactions/index'
@@ -130,7 +130,7 @@ export const exerciseBribeVoteEscrowTokenAndMerge = async ({
     contracts: [
       {
         address: CONTRACTS.veNFT[chainId],
-        abi: veTHEAbi,
+        abi: veNFTAbi,
         functionName: 'balanceOf',
         args: [account],
       },
@@ -143,7 +143,7 @@ export const exerciseBribeVoteEscrowTokenAndMerge = async ({
     contracts: [
       {
         address: CONTRACTS.veNFT[chainId],
-        abi: veTHEAbi,
+        abi: veNFTAbi,
         functionName: 'tokenOfOwnerByIndex',
         args: [account, balanceOfAccount - BigInt(1)],
       },
@@ -154,7 +154,7 @@ export const exerciseBribeVoteEscrowTokenAndMerge = async ({
   // Second transaction: Merge
   const mergeReceipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'merge',
     args: [currentTokenId, BigInt(targetId)],
     title: 'Merge veNFT',
@@ -233,7 +233,7 @@ export const exerciseOptionToVeNFTAndMerge = async ({
       // @ts-ignore
       {
         address: CONTRACTS.veNFT[chainId],
-        abi: veTHEAbi,
+        abi: veNFTAbi,
         functionName: 'balanceOf',
         args: [account],
       },
@@ -246,7 +246,7 @@ export const exerciseOptionToVeNFTAndMerge = async ({
     contracts: [
       {
         address: CONTRACTS.veNFT[chainId],
-        abi: veTHEAbi,
+        abi: veNFTAbi,
         functionName: 'tokenOfOwnerByIndex',
         args: [account, balanceOfAccount - BigInt(1)],
       },
@@ -257,7 +257,7 @@ export const exerciseOptionToVeNFTAndMerge = async ({
   // Second transaction: Merge
   const mergeReceipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'merge',
     args: [currentTokenId, BigInt(targetId)],
     title: 'Merge veNFT',
