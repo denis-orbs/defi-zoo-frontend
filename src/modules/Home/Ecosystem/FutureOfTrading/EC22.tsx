@@ -74,7 +74,14 @@ function EC22({ icon = 'check' }: EC22Props) {
   }
 
   return (
-    <svg width='139' height='140' viewBox='0 0 139 140' fill='none' xmlns='http://www.w3.org/2000/svg'>
+    <svg
+      width='139'
+      height='140'
+      viewBox='0 0 139 140'
+      fill='none'
+      xmlns='http://www.w3.org/2000/svg'
+      className='w-[90px] xl:w-[139px]'
+    >
       <g filter='url(#filter0_d_10946_31285)'>
         <rect x='31' y='27.7539' width='77' height='77' rx='15.2197' fill='url(#paint0_linear_10946_31285)' />
         <rect

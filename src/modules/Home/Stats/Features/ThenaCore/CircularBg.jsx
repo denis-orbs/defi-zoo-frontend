@@ -9,7 +9,14 @@ export function CircularBg() {
   const { currentColors, currentProject } = useProject()
 
   return (
-    <svg width='368' height='376' viewBox='0 0 368 376' fill='none' xmlns='http://www.w3.org/2000/svg'>
+    <svg
+      width='368'
+      height='376'
+      viewBox='0 0 368 376'
+      fill='none'
+      xmlns='http://www.w3.org/2000/svg'
+      className='max-w-full'
+    >
       <motion.circle
         opacity='0.15'
         cx='178.933'

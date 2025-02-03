@@ -119,7 +119,7 @@ export function ThenaCore() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animate, displayAssets])
   return (
-    <div ref={scope} className='relative mx-auto w-fit'>
+    <div ref={scope} className='relative mx-auto w-fit max-w-full'>
       {displayAssets[0]?.logoURI && (
         <motion.span
           initial={{
