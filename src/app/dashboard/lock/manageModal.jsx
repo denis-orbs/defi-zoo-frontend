@@ -21,7 +21,7 @@ const ManageTypes = {
   transfer: 'Transfer',
 }
 
-export default function ManageModal({ veTHE, popup, setPopup, protocolToken }) {
+export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
   const [type, setType] = useState(null)
   const t = useTranslations()
 
@@ -101,7 +101,7 @@ export default function ManageModal({ veTHE, popup, setPopup, protocolToken }) {
       closeModal={() => {
         setPopup(false)
       }}
-      title={type ?? t('Manage veTHE #[Number]', { id: veTHE?.id })}
+      title={type ?? t('Manage veNFT #[Number]', { id: veNFT?.id })}
       isBack={!!type}
       onClickHandler={() => {
         setType(null)
@@ -126,10 +126,10 @@ export default function ManageModal({ veTHE, popup, setPopup, protocolToken }) {
           </div>
         </ModalBody>
       )}
-      {type === ManageTypes.lock && <LockManage selected={veTHE} protocolToken={protocolToken} />}
-      {type === ManageTypes.merge && <MergeManage selected={veTHE} />}
-      {type === ManageTypes.split && <SplitManage selected={veTHE} setPopup={setPopup} />}
-      {type === ManageTypes.transfer && <TransferManage selected={veTHE} setPopup={setPopup} />}
+      {type === ManageTypes.lock && <LockManage selected={veNFT} protocolToken={protocolToken} />}
+      {type === ManageTypes.merge && <MergeManage selected={veNFT} />}
+      {type === ManageTypes.split && <SplitManage selected={veNFT} setPopup={setPopup} />}
+      {type === ManageTypes.transfer && <TransferManage selected={veNFT} setPopup={setPopup} />}
     </Modal>
   )
 }

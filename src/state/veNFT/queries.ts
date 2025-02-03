@@ -4,7 +4,7 @@ import dayjs from 'dayjs'
 import { Address } from 'viem'
 
 import { CONTRACTS, serviceUrls } from '@/config'
-import { veNFTAPIAbi, veTHEAbi } from '@/constant/abi'
+import { veNFTAbi, veNFTAPIAbi } from '@/constant/abi'
 import { fromWei } from '@/lib/utils'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -181,7 +181,7 @@ export const fetchTotalVotingPower = async ({
   const veNFTAddress = CONTRACTS.veNFT[chainId]
   const totalVotingPower = await readContract(wagmiConfig, {
     address: veNFTAddress,
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'getPastTotalSupply',
     args: [BigInt(timestamp)],
   })

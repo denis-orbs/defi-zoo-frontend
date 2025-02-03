@@ -11,11 +11,11 @@ import { cn, goToDoc } from '@/lib/utils'
 
 import { FeatureIllustration } from './FeatureIllustration'
 import { IntroductionIllustration } from './IntroductionIllustration'
+import { ProjectCore } from './ProjectCore'
 import { StakeAndEarn } from './StakeAndEarn'
-import { ThenaCore } from './ThenaCore'
 import { Heading } from '../../Common/Heading'
 
-const features = ['introduction', 'stake_and_earn', 'thena_core']
+const features = ['introduction', 'stake_and_earn', 'project_core']
 
 function FeatureScroller({ setFeature, currentFeatureIndex }) {
   const containerRef = useRef(null)
@@ -75,10 +75,10 @@ export function Features() {
       buttonAction: '',
       label: 'Learn More',
       action: () => {
-        goToDoc()
+        goToDoc(currentProject.socials.docs)
       },
     },
-    thena_core: {
+    project_core: {
       heading: 'Liquidity Layer',
       title: `INTRODUCING ${currentProject.title}`,
       description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
@@ -144,7 +144,7 @@ export function Features() {
           >
             <FeatureIllustration feature={feature} />
           </motion.div>
-          {feature !== 'thena_core' && (
+          {feature !== 'project_core' && (
             <>
               {/* <HomeImage
                 alt='dotter grid'
@@ -174,7 +174,7 @@ export function Features() {
               <div className='relative mt-14 flex w-full flex-col items-center justify-center'>
                 {item === featuresInfo.introduction && <IntroductionIllustration />}
                 {item === featuresInfo.stake_and_earn && <StakeAndEarn noAnimation />}
-                {item === featuresInfo.thena_core && <ThenaCore />}
+                {item === featuresInfo.project_core && <ProjectCore />}
                 <div
                   className={cn(
                     'pointer-events-none absolute z-0 h-[161.071px] w-[161.071px] bg-secondary-600 opacity-[0.35] blur-[128px] filter',

@@ -16,14 +16,14 @@ interface ProjectServiceUrls {
 const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
   [linea.id]: {
     backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://staging-api.lynex.fi',
-    docs: 'https://docs.thena.fi',
+    docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
     blockGraph: 'https://api.goldsky.com/api/public/project_cl8ylkiw00krx0hvza0qw17vn/subgraphs/blocks/linea/gn',
   },
   [zircuit.id]: {
     backend: isProduction ? 'https://api.ocelex.fi' : 'https://staging-api.ocelex.fi',
-    docs: 'https://docs.thena.fi',
+    docs: 'https://ocelex.gitbook.io/ocelex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
     fusionKey: process.env.NEXT_PUBLIC_OCELEX_FUSION_KEY,

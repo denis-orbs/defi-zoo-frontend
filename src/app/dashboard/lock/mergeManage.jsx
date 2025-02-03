@@ -15,7 +15,7 @@ import { formatAmount } from '@/lib/utils'
 import useUserVeNFTs, { useMergeVeNFT } from '@/state/veNFT/hooks'
 
 export default function MergeManage({ selected }) {
-  const [veTHE, setVeTHE] = useState(null)
+  const [veNFT, setVeNFT] = useState(null)
   const { data: veNfts } = useUserVeNFTs()
   const { currentProject } = useProject()
   const t = useTranslations()
@@ -33,16 +33,16 @@ export default function MergeManage({ selected }) {
   )
 
   const votingPower = useMemo(() => {
-    if (veTHE) {
-      const end = Math.max(selected.lockEnd, veTHE.lockEnd)
+    if (veNFT) {
+      const end = Math.max(selected.lockEnd, veNFT.lockEnd)
       const current = new Date().getTime() / 1000
       return selected.amount
-        .plus(veTHE.amount)
+        .plus(veNFT.amount)
         .times(end - current)
         .div(86400 * 730)
     }
     return new BigNumber(0)
-  }, [selected, veTHE])
+  }, [selected, veNFT])
 
   return (
     <>
@@ -52,34 +52,34 @@ export default function MergeManage({ selected }) {
             <div className='flex items-center justify-between'>
               <TextHeading>{t('Merge From')}</TextHeading>
               <Paragraph>
-                veTHE {t('Balance')}: {veTHE ? formatAmount(veTHE.voting_amount) : '-'}
+                veNFT {t('Balance')}: {veNFT ? formatAmount(veNFT.voting_amount) : '-'}
               </Paragraph>
             </div>
             <Dropdown
               className='w-full'
               data={filtered}
-              selected={veTHE ? `veTHE #${veTHE.id}` : ''}
-              setSelected={setVeTHE}
+              selected={veNFT ? `veNFT #${veNFT.id}` : ''}
+              setSelected={setVeNFT}
               placeHolder='Make a selection'
               isLocale={false}
             />
           </div>
           <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-between'>
-              <TextHeading>veTHE ID</TextHeading>
+              <TextHeading>veNFT ID</TextHeading>
               <Paragraph>
-                veTHE {t('Balance')}: {formatAmount(selected.voting_amount)}
+                veNFT {t('Balance')}: {formatAmount(selected.voting_amount)}
               </Paragraph>
             </div>
-            <Input type='text' val={`veTHE #${selected.id}`} readOnly />
+            <Input type='text' val={`veNFT #${selected.id}`} readOnly />
           </div>
-          {veTHE && (
+          {veNFT && (
             <div className='my-3 flex items-center justify-between'>
-              <Paragraph>{t('veTHE #[Number] Balance Will Be:', { id: selected.id })}</Paragraph>
+              <Paragraph>{t('veNFT #[Number] Balance Will Be:', { id: selected.id })}</Paragraph>
               <div>
-                <TextHeading>{formatAmount(selected?.amount.plus(veTHE?.amount))}&nbsp;</TextHeading>
+                <TextHeading>{formatAmount(selected?.amount.plus(veNFT?.amount))}&nbsp;</TextHeading>
                 <span className='text-dimGray font-light lg:text-sm'>
-                  (+{formatAmount(votingPower.minus(veTHE.voting_amount))} voting power)
+                  (+{formatAmount(votingPower.minus(veNFT.voting_amount))} voting power)
                 </span>
               </div>
             </div>
@@ -91,15 +91,15 @@ export default function MergeManage({ selected }) {
           className='w-full'
           disabled={isPending}
           onClick={() => {
-            if (!veTHE) {
-              warnToast('Select veTHE')
+            if (!veNFT) {
+              warnToast('Select veNFT')
               return
             }
             merge(
-              { fromVeNFT: veTHE, toVeNFT: selected },
+              { fromVeNFT: veNFT, toVeNFT: selected },
               {
                 onSuccess: () => {
-                  setVeTHE(null)
+                  setVeNFT(null)
                 },
               },
             )
