@@ -4,8 +4,6 @@ import { useChainId } from 'wagmi'
 import { BASES_TO_CHECK_TRADES_AGAINST } from '@/config/routing'
 
 export const useAllCurrencyCombinations = (currencyA, currencyB) => {
-  console.log('currencyA', currencyA)
-  console.log('currencyB', currencyB)
   const chainId = useChainId()
 
   const [tokenA, tokenB] = chainId ? [currencyA?.wrapped, currencyB?.wrapped] : [undefined, undefined]

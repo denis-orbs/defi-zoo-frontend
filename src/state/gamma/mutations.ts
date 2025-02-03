@@ -4,7 +4,6 @@ import { Address } from 'viem'
 import { CONTRACTS } from '@/config'
 import { gammaClearingAbi, gammaHypervisorAbi, gammaUniProxyAbi } from '@/constant/abi/fusion'
 import { successToast } from '@/lib/notify'
-import { fromWei } from '@/lib/utils'
 import { Pool } from '@/state/pools/types'
 import { writeAndWatchContract } from '@/state/transactions'
 import { wagmiConfig } from '@/wallets/rainbowkit'
@@ -42,34 +41,6 @@ export const addLiquidityToGammaPool = async ({
 
   const deposit0Max = positions[8] // deposit0Max from positions
   const deposit1Max = positions[9] // deposit1Max from positions
-
-  console.log('Gamma Deposit Limits:', {
-    pool: pool.symbol,
-    attempting: {
-      token0: {
-        symbol: pool.token0.symbol,
-        amount: amount0Wei.toString(),
-        humanReadable: fromWei(amount0Wei, pool.token0.decimals).toString(),
-      },
-      token1: {
-        symbol: pool.token1.symbol,
-        amount: amount1Wei.toString(),
-        humanReadable: fromWei(amount1Wei, pool.token1.decimals).toString(),
-      },
-    },
-    limits: {
-      token0: {
-        symbol: pool.token0.symbol,
-        max: deposit0Max.toString(),
-        humanReadable: fromWei(deposit0Max, pool.token0.decimals).toString(),
-      },
-      token1: {
-        symbol: pool.token1.symbol,
-        max: deposit1Max.toString(),
-        humanReadable: fromWei(deposit1Max, pool.token1.decimals).toString(),
-      },
-    },
-  })
 
   // Calculate number of chunks needed
   const amount0Num = Number(amount0Wei)

@@ -26,7 +26,6 @@ function VeTheDropdown({
 
   // Simplified click handler without preventDefault
   function handleClick() {
-    console.log('Dropdown clicked, current state:', open)
     setOpen(!open)
   }
 
@@ -77,7 +76,6 @@ function VeTheDropdown({
               key={`dropdown-${idx}`}
               onClick={e => {
                 e.stopPropagation()
-                console.log('Item clicked:', item)
                 setSelected(item)
                 setOpen(false)
               }}

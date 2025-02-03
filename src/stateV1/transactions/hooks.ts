@@ -145,8 +145,6 @@ export const useTxn = () => {
         return true
         // TODO: Better error handling
       } catch (error: any) {
-        console.log(error)
-        console.log(error?.shortMessage)
         if (error && error.name === 'TransactionReceiptNotFoundError') {
           // Fix case if RPC error -> still shows tx
           updateTxn({

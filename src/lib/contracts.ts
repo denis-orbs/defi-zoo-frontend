@@ -34,7 +34,6 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const getContract = (abi, addressOrAddressMap) => {
   const chainId = getChainId(wagmiConfig)
-  console.log('chainId:', chainId)
   if (!addressOrAddressMap || !abi || !chainId) return null
   let address
   if (typeof addressOrAddressMap === 'string') address = addressOrAddressMap

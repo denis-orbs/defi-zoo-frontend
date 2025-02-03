@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
 import { useAssets } from '@/state/assets'
 import { useApproveToken } from '@/state/assets/hooks'
@@ -75,6 +76,24 @@ export function useConstantProducts() {
   return {
     ...rest,
     data: pools?.filter(pool => !pool.isFusion) ?? [],
+  }
+}
+
+export function useProjectPools() {
+  const { data: pools, ...rest } = usePools()
+  const { currentProject } = useProject()
+  return {
+    ...rest,
+    data:
+      pools
+        ?.filter(
+          pool =>
+            (pool.token0.address.toLowerCase() === currentProject.token.address.toLowerCase() ||
+              pool.token1.address.toLowerCase() === currentProject.token.address.toLowerCase()) &&
+            pool.gauge.tvl.gt(10000),
+        )
+        .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
+        .slice(0, 5) ?? [],
   }
 }
 
@@ -192,10 +211,9 @@ export function useGaugeUnstake() {
 
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
-      console.log('unstake', pool, amount)
       if (!pool.account) throw new Error('No account data')
 
-      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account.gaugeBalance.eq(amount)
+      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account?.gaugeBalance.eq(amount)
 
       const receipt = await unstakeFromGauge({
         gaugeAddress: pool.gauge.address,

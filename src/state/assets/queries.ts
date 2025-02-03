@@ -10,7 +10,6 @@ import { Asset } from './types'
 
 export async function fetchAssets({ chainId }: { chainId: number }): Promise<Asset[]> {
   const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`)
-  console.log(response)
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
@@ -30,13 +29,6 @@ export async function fetchUserNativeBalance({
     asset => asset.address?.toLowerCase() === WRAPPED_NATIVE[chainId].address?.toLowerCase(),
   )
   if (!account) {
-    console.log('no account')
-    console.log({
-      ...NATIVE_CURRENCY[chainId],
-      balance: new BigNumber(0),
-      formattedBalance: '0',
-      price: wrappedNative?.price,
-    })
     return {
       ...NATIVE_CURRENCY[chainId],
       balance: new BigNumber(0),

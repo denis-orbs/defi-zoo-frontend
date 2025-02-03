@@ -291,7 +291,6 @@ export const useClaimAllRewards = () => {
 
   return useMutation({
     mutationFn: async ({ pools, veNfts }: { pools: PoolWithRewards[]; veNfts: VeNFT[] }) => {
-      console.log('claimAllRewards', pools, veNfts)
       try {
         const bribeRewards = pools.filter(pool => pool.isBribeExist)
         const feeRewards = pools.filter(pool => pool.isFeeExist)

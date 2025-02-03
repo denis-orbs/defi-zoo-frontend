@@ -35,7 +35,7 @@ function AssetDropdown({ className, data, selected, setSelected, showLogos = fal
           className,
         )}
       >
-        {data.map((item, idx) => (
+        {data?.map((item, idx) => (
           <div
             className={cn(
               'inline-flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5',
