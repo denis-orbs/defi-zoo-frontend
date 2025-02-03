@@ -36,8 +36,8 @@ export default function SpecificPoolPage({ params }) {
     () => pairs?.find(ele => ele?.address?.toLowerCase() === address?.toLowerCase()),
     [pairs, address],
   )
-  console.log('pool :>> ', pool)
-  const userPools = pool?.subpools?.filter(ele => ele?.account?.totalLp?.gt(0)) || []
+  const userPools =
+    pool?.subpools?.filter(ele => ele?.account?.lpBalance?.gt(0) || ele?.account?.stakedUsd?.gt(0)) || []
   const [tvlUSD, setTvlUSD] = useState(0)
 
   useEffect(() => {
@@ -204,7 +204,7 @@ export default function SpecificPoolPage({ params }) {
         <div className='flex flex-col gap-4'>
           <h2>{t('My Positions')}</h2>
           {userPools && userPools.length > 0 ? (
-            <div className='grid grid-cols-1 gap-4'>
+            <div className='grid grid-cols-2 gap-4'>
               {userPools.map(sub => (
                 <Position pool={sub} key={sub?.address} />
               ))}

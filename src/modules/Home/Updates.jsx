@@ -44,7 +44,7 @@ function Updates() {
         <div className='w-full max-w-[506px] px-10 xl:px-0'>
           <Heading
             title={t('UPDATES')}
-            heading={t('Insights from THENA')}
+            heading={t('Insights from the project')}
             wrapperStyles='items-center'
             headingExtraSytles='text-center'
           />
@@ -64,7 +64,7 @@ function Updates() {
                       className='w-full transform rounded transition-all duration-300 ease-linear group-hover:scale-110'
                     />
                   </div>
-                  <p className='mt-6 text-ellipsis font-archia text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
+                  <p className='mt-6 text-ellipsis  text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
                     {item.heading}
                   </p>
                   <p className='mt-4 text-sm leading-5 text-white/[0.45]'>{item.description}</p>
@@ -112,7 +112,7 @@ function Updates() {
                         />
                       </div>
                     )}
-                    <p className='mt-6 text-ellipsis font-archia text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
+                    <p className='mt-6 text-ellipsis  text-lg font-medium leading-6 tracking-[0.54px] transition-all duration-300 ease-linear group-hover:mt-5'>
                       {item.title}
                     </p>
                     <p className='mt-4 text-sm leading-5 text-white/[0.45]'>{item.pubDate.slice(0, 10)}</p>

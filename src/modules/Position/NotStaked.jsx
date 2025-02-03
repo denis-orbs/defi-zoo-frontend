@@ -7,9 +7,10 @@ import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { useGuageStake } from '@/hooks/useGauge'
-import { useClaimFees } from '@/hooks/useV1Liquidity'
+import { PAIR_TYPES } from '@/constant'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
+import { useClaimFees } from '@/state/pairs/hooks'
+import { useGaugeStake } from '@/state/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddPositionModal from './AddPositionModal'
@@ -22,8 +23,8 @@ export default function NotStaked({ pool }) {
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
   const [managePopup, setManagePopup] = useState(false)
-  const { onGaugeStake, pending: stakePending } = useGuageStake()
-  const { onClaimFees, pending: feesPending } = useClaimFees()
+  const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
+  const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const t = useTranslations()
 
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
@@ -40,7 +41,10 @@ export default function NotStaked({ pool }) {
     return fees0.plus(fees1)
   }, [pool])
 
-  const isLegacy = useMemo(() => ['Stable', 'Volatile'].includes(pool.title), [pool])
+  const isLegacy = useMemo(
+    () => ['stable', 'volatile', PAIR_TYPES.CLASSIC.toLowerCase()].includes(pool.type.toLowerCase()),
+    [pool],
+  )
 
   return (
     <Box className='flex flex-col gap-4'>
@@ -48,12 +52,12 @@ export default function NotStaked({ pool }) {
         <div className='flex items-center gap-3'>
           <IconGroup
             className='-space-x-2'
-            classNames={{ image: 'w-8 h-8 outline-2' }}
+            classNames={{ image: 'w-7 h-7 outline-2 xl:w-8 xl:h-8' }}
             logo1={pool.token0.logoURI}
             logo2={pool.token1.logoURI}
           />
           <div className='flex flex-col'>
-            <TextHeading>{pool.symbol}</TextHeading>
+            <TextHeading>{pool.symbol.split(' ')[0]}</TextHeading>
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>
@@ -62,19 +66,19 @@ export default function NotStaked({ pool }) {
       <div className='flex flex-col gap-3'>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>APR</Paragraph>
-          <TextHeading>{formatAmount(pool.gauge.apr)}%</TextHeading>
+          <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
-          <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd))}</TextHeading>
+          <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd), true)}</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>
             {pool.token0.symbol} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(token0Amount)}`}</TextHeading>
-            <TextSubHeading>{`(${formatAmount(token0Percent)}%)`}</TextSubHeading>
+            <TextHeading>{`${formatAmount(token0Amount, true)}`}</TextHeading>
+            <TextSubHeading>{`(${formatAmount(token0Percent, true)}%)`}</TextSubHeading>
           </div>
         </div>
         <div className='flex items-center justify-between'>
@@ -82,8 +86,8 @@ export default function NotStaked({ pool }) {
             {pool.token1.symbol} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(token1Amount)}`}</TextHeading>
-            <TextSubHeading>({formatAmount(100 - token0Percent)}%)</TextSubHeading>
+            <TextHeading>{`${formatAmount(token1Amount, true)}`}</TextHeading>
+            <TextSubHeading>({formatAmount(100 - token0Percent, true)}%)</TextSubHeading>
           </div>
         </div>
         {isLegacy && (
@@ -112,7 +116,7 @@ export default function NotStaked({ pool }) {
           <>
             <OutlinedButton
               className='w-full'
-              onClick={() => onClaimFees(pool)}
+              onClick={() => onClaimFees({ pair: pool })}
               disabled={feesInUsd.isZero() || feesPending}
             >
               {t('Claim')}
@@ -135,7 +139,7 @@ export default function NotStaked({ pool }) {
       <GaugeManageModal
         title='Stake LP'
         pair={pool}
-        balance={pool.account.walletBalance}
+        balance={pool.account.lpBalance}
         label='Stake'
         popup={popup}
         setPopup={setPopup}

@@ -1,24 +1,27 @@
 'use client'
 
-import { BigNumber } from '@ethersproject/bignumber'
+import BigNumber from 'bignumber.js'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
-import CircleImage from '@/components/image/CircleImage'
+import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import Table from '@/components/table'
+import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useVaults } from '@/context/vaultsContext'
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
+import { useIchiPairs } from '@/state/pairs'
+import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from '../pools/addLiquidityModal'
 
-const BIG_ZERO = BigNumber.from('0')
+const BIG_ZERO = new BigNumber(0)
 
 const poolDescription =
   'This strategy maintains a Target Exposure of 70%+ towards WETH only, by depositing WETH lopsided into WETH/LYNX concentrated liquidity pool. Aims to give back 70%+ WETH and ~30% LYNX during redemptions. Low to Medium exposure to Impermanent Loss.'
@@ -65,20 +68,28 @@ const sortOptions = [
 ]
 
 export default function SingleDepositsPage() {
+  const { currentProject } = useProject()
   const [searchText, setSearchText] = useState('')
+  const [stakedOnly, setStakedOnly] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [sort, setSort] = useState(sortOptions[2])
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
   const t = useTranslations()
-  const vaults = useVaults()
+  const { data: ichiPools } = useIchiPairs()
+  const { mutate: onGaugeHarvest, isPending: pending } = useClaimGaugeRewards()
+  const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
+  const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
 
-  const filteredPools = useMemo(
-    () =>
-      !searchText
-        ? vaults
-        : vaults &&
-          vaults.filter(item => {
+  const filteredPools = useMemo(() => {
+    let result = ichiPools
+    if (stakedOnly && result) {
+      result = result.filter(pool => !pool.account?.gaugeBalance.isZero())
+    }
+    return !searchText
+      ? result
+      : result &&
+          result.filter(item => {
             const withSpace = item.symbol.replace('/', ' ')
             const withComma = item.symbol.replace('/', ',')
             return (
@@ -86,27 +97,29 @@ export default function SingleDepositsPage() {
               withSpace.toLowerCase().includes(searchText.toLowerCase()) ||
               withComma.toLowerCase().includes(searchText.toLowerCase())
             )
-          }),
-    [searchText, vaults],
-  )
+          })
+  }, [ichiPools, stakedOnly, searchText])
 
   const sortedData = useMemo(
     () =>
-      filteredPools.sort((a, b) => {
+      [...filteredPools].sort((a, b) => {
         let res
         switch (sort.value) {
           case 'pair':
             res = a.symbol.localeCompare(b.symbol) * (sort.isDesc ? -1 : 1)
             break
           case 'tvl':
-            res = (a.tvlUSD - b.tvlUSD) * (sort.isDesc ? -1 : 1)
+            res = a.gauge.tvl.minus(b.gauge.tvl).toNumber() * (sort.isDesc ? -1 : 1)
             break
           case 'earnings':
-            res = (a.dayVolume - b.dayVolume) * (sort.isDesc ? -1 : 1)
+            res =
+              (a.account?.earnedUsd ?? BIG_ZERO).minus(b.account?.earnedUsd ?? BIG_ZERO).toNumber() *
+              (sort.isDesc ? -1 : 1)
             break
-
           case 'mystake':
-            res = (a.dayFees - b.dayFees) * (sort.isDesc ? -1 : 1)
+            res =
+              (a.account?.stakedUsd ?? BIG_ZERO).minus(b.account?.stakedUsd ?? BIG_ZERO).toNumber() *
+              (sort.isDesc ? -1 : 1)
             break
           default:
             break
@@ -123,14 +136,21 @@ export default function SingleDepositsPage() {
           <div className='flex flex-col justify-start space-y-3'>
             <div className='flex items-center justify-between gap-3'>
               <div className='flex items-center space-x-3'>
-                <CircleImage className='h-10 w-10' src={pool.allowed.logoURI} alt='deposit token logo' />
+                <IconGroup
+                  className='-space-x-2'
+                  classNames={{
+                    image: 'outline-2 w-7 h-7',
+                  }}
+                  logo1={pool.token0?.logoURI}
+                  logo2={pool.token1?.logoURI}
+                />
                 <div className='flex flex-col'>
-                  <TextHeading>{pool.symbol}</TextHeading>
+                  <TextHeading>{pool.symbol.split(' ')[0]}</TextHeading>
                   <Paragraph className='text-sm'>Single-sided Deposit</Paragraph>
                 </div>
               </div>
               <div className='flex items-center gap-1'>
-                <p className=''>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
+                <p className='text-sm md:text-base'>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
                 <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
                 <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
                   <div className='flex flex-col gap-1'>
@@ -177,18 +197,56 @@ export default function SingleDepositsPage() {
             </CustomTooltip>
           </div>
         ),
-        mystake: <p className='w-full min-w-0 truncate'>${formatAmount(pool.account.stakedUsd)}</p>,
-        earnings: <p className='w-full min-w-0 truncate'>${formatAmount(pool.account.earnedUsd)}</p>,
+        mystake: (
+          <div className='flex w-full items-center gap-1'>
+            <p className='min-w-0 truncate'>${formatAmount(pool.account?.stakedUsd ?? 0)}</p>
+            {!pool.account?.stakedUsd.isZero() && (
+              <>
+                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`staked-${pool.address}`} />
+                <CustomTooltip id={`staked-${pool.address}`}>
+                  <div className='flex flex-col gap-1'>
+                    <p>
+                      {formatAmount(pool.account?.staked0 ?? 0, true)} {pool.token0.symbol}
+                    </p>
+                    <p>
+                      {formatAmount(pool.account?.staked1 ?? 0, true)} {pool.token1.symbol}
+                    </p>
+                  </div>
+                </CustomTooltip>
+              </>
+            )}
+          </div>
+        ),
+        earnings: (
+          <div className='flex w-full items-center gap-1'>
+            <p className='min-w-0 truncate'>${formatAmount(pool.account?.earnedUsd ?? 0)}</p>
+            {!pool.account?.earnedUsd.isZero() && (
+              <>
+                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`earnings-${pool.address}`} />
+                <CustomTooltip id={`earnings-${pool.address}`}>
+                  <div className='flex flex-col gap-1'>
+                    <p>
+                      {formatAmount(pool.account?.gaugeEarned ?? 0, true)} {currentProject.oToken.symbol}
+                    </p>
+                  </div>
+                </CustomTooltip>
+              </>
+            )}
+          </div>
+        ),
         action: (
           <>
             <EmphasisButton
-              className='w-full'
-              disabled={pool.account.earnedUsd.isZero()}
-              onClick={() => push(`/pools/${pool.address}`)}
+              className='w-full p-2 text-sm lg:text-base'
+              disabled={(!pending && pool.account?.earnedUsd?.isZero()) ?? true}
+              onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
             >
               {t('Claim')}
             </EmphasisButton>
-            <EmphasisButton className='w-full' onClick={() => push(`/pools/${pool.address}`)}>
+            <EmphasisButton
+              className='w-full p-2 text-sm lg:text-base'
+              onClick={() => push(`/pools/${pool.pairAddress}`)}
+            >
               {t('Manage')}
             </EmphasisButton>
           </>
@@ -197,6 +255,8 @@ export default function SingleDepositsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [JSON.stringify(sortedData), push, t],
   )
+
+  console.log(filteredPools)
 
   useEffect(() => {
     setCurrentPage(1)
@@ -209,25 +269,23 @@ export default function SingleDepositsPage() {
     let earnings = BIG_ZERO
     let tvl = BIG_ZERO
 
-    filteredPools?.forEach(pool => {
-      myStake = myStake.add(pool.account.stakedUsd ?? BIG_ZERO)
-      total = total.add(pool.account.totalUsd ?? BIG_ZERO)
-      earnings = earnings.add(pool.account.earnedUsd ?? BIG_ZERO)
-      tvl = tvl.add(pool.tvl ?? BIG_ZERO)
+    ichiPools?.forEach(pool => {
+      myStake = myStake.plus(pool.account?.stakedUsd ?? BIG_ZERO)
+      total = total.plus(pool.account?.totalUsd ?? BIG_ZERO)
+      earnings = earnings.plus(pool.account?.earnedUsd ?? BIG_ZERO)
+      tvl = tvl.plus(pool.gauge?.tvl ?? BIG_ZERO)
     })
 
-    myUnstaked = total.sub(myStake)
+    myUnstaked = total.minus(myStake)
     return { myStake, myUnstaked, earnings, tvl }
-  }, [filteredPools])
+  }, [ichiPools])
 
   return (
     <div>
-      <div className='flex items-center justify-between'>
+      <div className='flex flex-col items-center justify-between md:flex-row'>
         <div className='w-full max-w-[480px]'>
           <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single Sided Vaults')}</h1>
-          <p className='mt-1 text-base md:text-lg'>
-            {t('Deposit single-sided liquidity and let us handle the rest. Sit back and start earning!')}
-          </p>
+          <p className='mt-1 text-base md:text-lg'>{t('Single-side text')}</p>
         </div>
 
         <div className='mt-6 flex flex-col justify-between lg:mt-0 lg:flex-row'>
@@ -263,12 +321,33 @@ export default function SingleDepositsPage() {
                 setSelected={ele => setSort(ele)}
               />
             </div>
+            <Toggle
+              className='flex justify-end whitespace-nowrap'
+              checked={stakedOnly}
+              onChange={() => setStakedOnly(!stakedOnly)}
+              toggleId='active'
+              label='Staked Only'
+            />
           </div>
-          <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsOpen(true)}>
-            {t('Add Liquidity')}
-          </PrimaryButton>
+          <div className='align-center flex w-full justify-end gap-2'>
+            <PrimaryButton
+              className='w-full lg:w-auto'
+              onClick={() => {
+                if (!pendingAll) {
+                  onGaugeAllHarvest({
+                    gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                  })
+                }
+              }}
+            >
+              {t('Claim All')}
+            </PrimaryButton>
+            <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsOpen(true)}>
+              {t('Add Liquidity')}
+            </PrimaryButton>
+          </div>
         </div>
-        {vaults.length > 0 && (
+        {ichiPools.length > 0 && (
           <Table
             sortOptions={sortOptions}
             data={formattedVaults}

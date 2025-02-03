@@ -1,7 +1,7 @@
 import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
-import { veDistAbi, veTHEAbi, voterAbi } from '@/constant/abi'
+import { veDistAbi, veNFTAbi, voterAbi } from '@/constant/abi'
 import { writeAndWatchContract } from '@/state/transactions'
 
 import { VeNFT } from './types'
@@ -51,7 +51,7 @@ export const mergeVeNFT = async ({
   // Execute merge
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'merge',
     args: [BigInt(fromVeNFT.id), BigInt(toVeNFT.id)],
     title: 'Merge veNFT',
@@ -78,7 +78,7 @@ export const increaseVeNFTAmount = async ({
 }) => {
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'increaseAmount',
     args: [BigInt(tokenId), BigInt(amount)],
     title: 'Increase Lock Amount',
@@ -108,7 +108,7 @@ export const extendVeNFTLock = async ({
 }) => {
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'increaseUnlockTime',
     args: [BigInt(tokenId), BigInt(unlockTime), isPermanent],
     title: 'Extend Lock Duration',
@@ -138,10 +138,10 @@ export const createVeNFTLock = async ({
 }) => {
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'createLock',
     args: [BigInt(amount), BigInt(unlockTime), isPermanent],
-    title: 'Lock THE',
+    title: 'Lock tokens',
     description: 'Creating new veNFT lock',
   })
 
@@ -193,7 +193,7 @@ export const splitVeNFT = async ({
   // Execute split
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'split',
     args: [weights, BigInt(fromVeNFT.id)],
     title: 'Split veNFT',
@@ -237,7 +237,7 @@ export const transferVeNFT = async ({
   // Execute transfer
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'transferFrom',
     args: [from, to, BigInt(fromVeNFT.id)],
     title: 'Transfer veNFT',
@@ -269,7 +269,7 @@ export const withdrawVeNFTLock = async ({ veNFT, chainId }: { veNFT: VeNFT; chai
   // Execute withdraw
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'claim',
     args: [BigInt(veNFT.id)],
     title: 'Withdraw veNFT',
@@ -301,11 +301,93 @@ export const unlockPermanentVeNFT = async ({ veNFT, chainId }: { veNFT: VeNFT; c
   // Execute unlock
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.veNFT[chainId],
-    abi: veTHEAbi,
+    abi: veNFTAbi,
     functionName: 'unlockPermanent',
     args: [BigInt(veNFT.id)],
     title: 'Unlock Permanent veNFT',
     description: `Unlocking permanent lock for veNFT #${veNFT.id}`,
+  })
+
+  return receipt
+}
+
+/**
+ * Casts votes for gauges using veNFT voting power
+ * @param tokens Array of gauge addresses to vote for
+ * @param weights Array of vote weights to assign
+ * @param chainId Current chain ID
+ */
+export const voteForGauges = async ({
+  tokens,
+  weights,
+  chainId,
+}: {
+  tokens: Address[]
+  weights: number[]
+  chainId: number
+}) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.voter[chainId],
+    abi: voterAbi,
+    functionName: 'vote',
+    args: [tokens, weights],
+    title: 'Cast Votes',
+    description: 'Casting votes for gauges',
+  })
+
+  return receipt
+}
+
+/**
+ * Resets all votes for the caller's veNFTs
+ * @param chainId Current chain ID
+ */
+export const resetVotes = async ({ chainId }: { chainId: number }) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.voter[chainId],
+    abi: voterAbi,
+    functionName: 'reset',
+    args: [],
+    title: 'Reset Votes',
+    description: 'Resetting all votes',
+  })
+
+  return receipt
+}
+
+/**
+ * Pokes (re-applies) existing votes to update voting power
+ * @param chainId Current chain ID
+ */
+export const pokeVotes = async ({ chainId }: { chainId: number }) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.voter[chainId],
+    abi: voterAbi,
+    functionName: 'poke',
+    args: [],
+    title: 'Revote',
+    description: 'Reapplying votes',
+  })
+
+  return receipt
+}
+
+/**
+ * Delegates/Undelegates to a Manager or another wallet
+ * @param id veNFT id to delegate
+ * @param to address to delegate to
+ * @param account Current chain ID
+ * @param chainId Current chain ID
+ */
+
+export const delegate = async ({ chainId, id, to }: { chainId: number; id: string; to: Address }) => {
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.veNFT[chainId],
+    abi: veNFTAbi,
+    functionName: 'delegate',
+    args: [id, to],
+    title: 'Delegate',
+    description: `Delegate veNFT #${id}`,
   })
 
   return receipt

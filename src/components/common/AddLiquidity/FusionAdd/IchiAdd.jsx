@@ -3,42 +3,46 @@
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
+import { useAccount, useChainId } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useAssets } from '@/context/assetsContext'
-import { useIchiManage } from '@/hooks/fusion/useIchi'
-import useWallet from '@/hooks/useWallet'
+import { WRAPPED_NATIVE } from '@/config/tokens'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
+import { useUserBalances } from '@/state/assets'
+import { useIchiAddAndStake } from '@/state/ichi/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function IchiAdd({ strategy, isAdd, isModal }) {
   const [amount, setAmount] = useState('')
-  const { onIchiAddAndStake, pending } = useIchiManage()
-  const { account } = useWallet()
-  const assets = useAssets()
+  const { mutateAsync: onIchiAddAndStake, isPending: pending } = useIchiAddAndStake()
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+  const { data: assets } = useUserBalances()
   const { slippage } = useSettings()
-  const bnbBalance = assets.find(ele => ele.address === 'ETH').balance
-  const depositToken = assets.find(ele => ele.address.toLowerCase() === strategy.allowed.address)
+  const nativeBalance = assets?.find(ele => ele.isNative).formattedBalance
+
+  const depositToken = assets?.find(ele => ele.address?.toLowerCase() === strategy?.depositToken?.toLowerCase())
   const t = useTranslations()
 
-  const isDouble = useMemo(() => depositToken.symbol === 'WETH', [depositToken])
+  const isDouble = useMemo(() => depositToken?.symbol === WRAPPED_NATIVE[chainId].symbol, [depositToken, chainId])
 
   const balance = useMemo(() => {
+    if (!depositToken?.formattedBalance) return new BigNumber(0)
     if (isDouble) {
-      return depositToken.balance.plus(bnbBalance)
+      return new BigNumber(depositToken.formattedBalance).plus(nativeBalance || 0)
     }
-    return depositToken.balance
-  }, [depositToken, isDouble, bnbBalance])
+    return new BigNumber(depositToken.formattedBalance)
+  }, [depositToken, isDouble, nativeBalance])
 
   const amountToWrap = useMemo(() => {
     let final
-    if (depositToken.balance.lt(amount)) {
-      final = new BigNumber(amount).minus(depositToken.balance)
+    if (new BigNumber(depositToken?.formattedBalance || 0).lt(amount)) {
+      final = new BigNumber(amount).minus(depositToken?.formattedBalance || 0)
     }
     return final
   }, [amount, depositToken])
@@ -57,7 +61,12 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
     if (errorMsg) {
       warnToast(errorMsg)
     } else {
-      onIchiAddAndStake(strategy, amount, amountToWrap, slippage)
+      onIchiAddAndStake({
+        pool: strategy,
+        amount,
+        amountToWrap,
+        slippage,
+      })
     }
   }, [strategy, amount, amountToWrap, slippage, errorMsg, onIchiAddAndStake])
 
@@ -95,11 +104,11 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
             <div className='flex flex-col gap-3'>
               <div className='flex items-center justify-between'>
                 <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
-                <Paragraph>{formatAmount(strategy.account.totalLp)} LP</Paragraph>
+                <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
               </div>
               <div className='flex items-center justify-between'>
                 <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                <Paragraph>{formatAmount(strategy.account.gaugeBalance)} LP</Paragraph>
+                <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
               </div>
             </div>
           </div>

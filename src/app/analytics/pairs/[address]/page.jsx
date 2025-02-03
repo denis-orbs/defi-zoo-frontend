@@ -101,7 +101,7 @@ export default function PairDetailPage({ params }) {
           <Box className='flex justify-between'>
             <div className='flex flex-col gap-2'>
               <div className='flex items-center gap-2'>
-                <CircleImage className='h-6 w-6' src={pair.token0.logoURI} alt='thena token' />
+                <CircleImage className='h-6 w-6' src={pair.token0.logoURI} alt='token 0' />
                 <TextHeading className='text-2xl'>{formatAmount(pair.reserve0)}</TextHeading>
               </div>
               <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token0.symbol })}</Paragraph>
@@ -113,7 +113,7 @@ export default function PairDetailPage({ params }) {
           <Box className='flex justify-between'>
             <div className='flex flex-col gap-2'>
               <div className='flex items-center gap-2'>
-                <CircleImage className='h-6 w-6' src={pair.token1.logoURI} alt='thena token' />
+                <CircleImage className='h-6 w-6' src={pair.token1.logoURI} alt='token 1' />
                 <TextHeading className='text-2xl'>{formatAmount(pair.reserve1)}</TextHeading>
               </div>
               <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token1.symbol })}</Paragraph>

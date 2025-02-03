@@ -2,7 +2,7 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
 
@@ -16,14 +16,18 @@ import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { useProject } from '@/context/ProjectProvider'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import usePrices from '@/hooks/usePrices'
-import { usePoke, useReset, useVote } from '@/hooks/useVeThe'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
 import { usePools } from '@/state/pools'
-import useUserVeNFTs, { useUserVotingAccountInfo } from '@/state/veNFT/hooks'
+import {
+  usePokeVotes,
+  useResetVotes,
+  useTotalVotingPower,
+  useUserVotingAccountInfo,
+  useVoteForGauges,
+} from '@/state/veNFT/hooks'
 import { InfoIcon } from '@/svgs'
 
 const sortOptions = [
@@ -83,16 +87,15 @@ export default function VotePage() {
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
-  const { data: userVeNFTs } = useUserVeNFTs()
   const { data: pools } = usePools()
   const prices = usePrices()
   const { voteEmissions } = useVoteEmissions()
   const { data: votingAccountInformation } = useUserVotingAccountInfo()
-  const { currentProject } = useProject()
   const { days, hours, mins, epoch } = useEpochTimer()
-  const { onVote, pending: votePending } = useVote()
-  const { onReset, pending: resetPending } = useReset()
-  const { onPoke, pending: pokePending } = usePoke()
+  const { data: epochTotalVotes = new BigNumber(0) } = useTotalVotingPower()
+  const { mutateAsync: onVote, isPending: votePending } = useVoteForGauges()
+  const { mutateAsync: onReset, isPending: resetPending } = useResetVotes()
+  const { mutateAsync: onPoke, isPending: pokePending } = usePokeVotes()
   const t = useTranslations()
 
   const totalVotingPower = useMemo(() => {
@@ -149,9 +152,6 @@ export default function VotePage() {
   )
 
   const filteredPools = useMemo(() => {
-    const poolsWithBribes = userPools.filter(pool => pool.gauge?.bribeUsd?.toNumber() > 0)
-    console.log('Pools with bribes:', poolsWithBribes)
-
     const result = userPools.filter(pool => (isVoted && !pool.votes.weight.isZero()) || !isVoted)
     if (!searchText || searchText === '') {
       return result
@@ -356,17 +356,11 @@ export default function VotePage() {
     [JSON.stringify(sortedPools), JSON.stringify(percent), t],
   )
 
-  const expectedRewards = useMemo(() => {
-    const total = userPools.reduce((acc, cur) => {
-      console.log('Adding rewards:', {
-        poolAddress: cur.address,
-        rewards: cur.votes?.rewards?.toString(),
-        currentTotal: acc.toString(),
-      })
-      return acc.plus(cur.votes?.rewards || new BigNumber(0))
-    }, new BigNumber(0))
+  const isVotingPowerFullyUsed = useMemo(() => votingAccountInformation?.voted || false, [votingAccountInformation])
 
-    console.log('Final expected rewards:', total.toString())
+  const expectedRewards = useMemo(() => {
+    const total = userPools.reduce((acc, cur) => acc.plus(cur.votes?.rewards || new BigNumber(0)), new BigNumber(0))
+
     return total
   }, [userPools])
 
@@ -380,21 +374,31 @@ export default function VotePage() {
         (sum, cur) => sum.plus(cur.gauge?.weight || new BigNumber(0)),
         new BigNumber(0),
       )
-      const totalVoteUsd = totalWeight.times(prices?.THE || 0)
+      const totalVoteUsd = totalWeight.times(prices?.PROJECT_TOKEN || 0)
       return totalVoteUsd.isZero() ? 0 : totalBribe.times(52).div(totalVoteUsd).times(100)
     }
     return new BigNumber(0)
   }, [userPools, prices])
 
   const errorMsg = useMemo(() => {
-    if (!userVeNFTs || userVeNFTs.length === 0) {
-      return `No ${currentProject.veNft.symbol} found`
+    if (votingAccountInformation?.votingPower?.isZero()) {
+      return 'No voting power'
     }
     if (totalPercent !== 100) {
-      return 'Total should be 100%'
+      return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, userVeNFTs, currentProject.veNft.symbol])
+  }, [totalPercent, votingAccountInformation.votingPower])
+
+  const totalEpochVotes = useMemo(
+    () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),
+    [pools],
+  )
+
+  const votesCastedPercentage = useMemo(() => {
+    if (epochTotalVotes.isZero()) return 0
+    return totalEpochVotes.div(epochTotalVotes).times(100).toNumber()
+  }, [totalEpochVotes, epochTotalVotes])
 
   useEffect(() => {
     setCurrentPage(1)
@@ -404,46 +408,70 @@ export default function VotePage() {
     <div className='flex flex-col gap-4'>
       <h2>{t('Vote')}</h2>
       <div className='flex flex-col gap-10'>
-        <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-6'>
+        <div className='flex flex-col items-center gap-2 lg:flex-row lg:gap-4'>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{account ? `$${formatAmount(expectedRewards)}` : '-'} </TextHeading>
+              <TextHeading className='text-xl'>{account ? `$${formatAmount(expectedRewards)}` : '-'} </TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Expected Rewards')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Expected Rewards')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{formatAmount(totalVotingPower)}</TextHeading>
+              <TextHeading className='text-xl'>{formatAmount(totalVotingPower)}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Voting Power')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Voting Power')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>
+              <TextHeading className='text-xl'>
                 {votingAccountInformation ? formatAmount(votingAccountInformation.nextEpochVotes) : '-'}
               </TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Next Week Voting Power')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Next Week Voting Power')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>${formatAmount(voteEmissions)}</TextHeading>
+              <TextHeading className='text-xl'>${formatAmount(voteEmissions)}</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Vote Emissions')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Vote Emissions')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
-              <TextHeading className='text-2xl'>{formatAmount(avgApr)}%</TextHeading>
+              <TextHeading className='text-xl'>{formatAmount(avgApr)}%</TextHeading>
             </div>
-            <Paragraph className='text-sm'>{t('Average Voting APR')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Average Voting APR')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
-            <TextHeading className='text-2xl'>
+            <TextHeading className='text-xl'>
               {days}d {hours}h {mins}m
             </TextHeading>
-            <Paragraph className='text-sm'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
+
+        {/* Pulsing Glow Progress Bar */}
+        <div className='relative h-6 w-full overflow-hidden rounded-full bg-neutral-600'>
+          <div
+            className={cn(
+              'relative h-full overflow-hidden transition-all duration-300',
+              votesCastedPercentage >= 100 ? 'bg-success-600' : 'bg-primary-600',
+            )}
+            style={{ width: `${Math.min(votesCastedPercentage, 100)}%` }}
+          >
+            <div
+              className='absolute inset-0 animate-pulse-glow'
+              style={{
+                background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent)',
+                width: '50%',
+                height: '100%',
+              }}
+            />
+          </div>
+          <span className='absolute inset-0 flex items-center justify-center text-base font-medium text-white'>
+            {formatAmount(votesCastedPercentage)}% Votes Casted
+          </span>
+        </div>
+
         <div className='flex flex-col gap-4'>
           <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
             <div className='flex w-full items-center justify-between lg:w-fit'>
@@ -487,45 +515,47 @@ export default function VotePage() {
         {account && (
           <div className='fixed bottom-0 left-0 right-0 z-30 mx-auto w-full items-center bg-neutral-700 px-5 py-3 lg:bottom-8 lg:flex lg:w-fit lg:rounded-lg'>
             <div className='flex items-center justify-center'>
-              <TextHeading>{t('Total Voting Power')}:&nbsp;</TextHeading>
-              <span className={cn('font-medium', totalVotingPower.gt(0) ? 'text-success-600' : 'text-error-600')}>
-                {formatAmount(totalVotingPower)}
+              <TextHeading>{t('Voting Power Used')}:&nbsp;</TextHeading>
+              <span className={cn('font-medium', isVotingPowerFullyUsed ? 'text-success-600' : 'text-error-600')}>
+                {isVotingPowerFullyUsed ? t('Yes') : t('No')}
               </span>
             </div>
             <div className='ml-0 mt-3 flex flex-col gap-2 lg:ml-2 lg:mt-0 lg:flex-row'>
               <PrimaryButton
-                className='px-2.5 py-2'
-                disabled={votePending}
+                className='whitespace-nowrap px-2.5 py-2'
+                disabled={votePending || totalPercent !== 100}
+                isLoading={votePending}
                 onClick={() => {
                   if (errorMsg) {
                     warnToast(errorMsg)
                     return
                   }
-                  onVote(percent)
+                  const tokens = []
+                  const weights = []
+                  for (const [token, weight] of Object.entries(percent)) {
+                    if (!isNaN(Number(weight)) && Number(weight) > 0) {
+                      tokens.push(token)
+                      weights.push(Number(weight))
+                    }
+                  }
+                  onVote({ tokens, weights })
                 }}
               >
-                {t('Cast Votes')}
+                {votePending ? t('Casting Votes...') : t('Cast Votes')}
               </PrimaryButton>
-              <div className='flex gap-2'>
-                <TextButton
-                  className='w-full px-2.5 py-2'
-                  onClick={() => {
-                    onReset()
-                  }}
-                  disabled={resetPending}
-                >
-                  {t('Reset')}
-                </TextButton>
-                <TextButton
-                  className='w-full px-2.5 py-2'
-                  onClick={() => {
-                    onPoke()
-                  }}
-                  disabled={pokePending}
-                >
-                  {t('Revote')}
-                </TextButton>
-              </div>
+              <TextButton
+                className='w-full px-2.5 py-2'
+                onClick={async () => {
+                  await onReset()
+                  setPercent({}) // Clear all input values
+                }}
+                disabled={resetPending}
+              >
+                {t('Reset')}
+              </TextButton>
+              <TextButton className='w-full px-2.5 py-2' onClick={() => onPoke()} disabled={pokePending}>
+                {t('Revote')}
+              </TextButton>
             </div>
           </div>
         )}

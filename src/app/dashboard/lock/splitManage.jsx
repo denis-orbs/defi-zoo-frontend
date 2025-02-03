@@ -94,7 +94,7 @@ export default function SplitManage({ selected, setPopup }) {
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>{t('Split veTHE #[Number] into', { id: selected.id })}</TextHeading>
+          <TextHeading>{t('Split veNFT #[Number] into', { id: selected.id })}</TextHeading>
           <Selection data={lockSelections} isFull />
         </div>
         {isCustom && (
@@ -120,7 +120,7 @@ export default function SplitManage({ selected, setPopup }) {
               <div className='flex items-center justify-between'>
                 <TextHeading>{t('Token [x]', { x: idx + 1 })}</TextHeading>
                 <Paragraph>
-                  veTHE {t('Amount')}: {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}
+                  veNFT {t('Amount')}: {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}
                 </Paragraph>
               </div>
               <Input

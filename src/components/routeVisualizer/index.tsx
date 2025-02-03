@@ -142,9 +142,17 @@ export function RouteVisualizer({ routes, inputToken, outputToken }: RouteVisual
 
     if (!nodes.length || !links.length) return <></>
 
+    // Fixed container height
+    const containerHeight = 200
+    const minWidth = 1000
+    const widthPerNode = 150 // Width allocation for each unique node
+
+    // Calculate width while maintaining minimum
+    const dynamicWidth = Math.max(minWidth, nodes.length * widthPerNode)
+
     return (
-      <div className='border-1 relative h-[175px] w-full'>
-        <SankeyChart width={1000} height={100} nodes={nodes} links={links} />
+      <div className='border-1 relative w-full' style={{ height: containerHeight }}>
+        <SankeyChart width={dynamicWidth} height={containerHeight} nodes={nodes} links={links} />
       </div>
     )
   } catch (error) {

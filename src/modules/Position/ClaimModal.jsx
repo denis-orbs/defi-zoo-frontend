@@ -8,12 +8,13 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useAlgebraClaim } from '@/hooks/fusion/useAlgebra'
 import { formatAmount, unwrappedSymbol } from '@/lib/utils'
+import { useAlgebraClaim } from '@/state/algebra/hooks'
 
-export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1, mutate, fee, outOfRange }) {
+export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1, fee, outOfRange }) {
   const { tokenId, asset0, asset1 } = pool
-  const { pending, onAlgebraClaim } = useAlgebraClaim()
+  const { mutateAsync: onAlgebraClaim, isPending: pendingClaim } = useAlgebraClaim()
+
   return (
     <Modal
       isOpen={popup}
@@ -45,14 +46,14 @@ export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1
         <div className='flex flex-col gap-3'>
           <div className='flex items-center justify-between'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-4 w-4' src={asset0.logoURI} alt='thena logo' />
+              <CircleImage className='h-4 w-4' src={asset0.logoURI} alt='token 0 logo' />
               <Paragraph className='font-medium'>{unwrappedSymbol(asset0)}</Paragraph>
             </div>
             <Paragraph>{formatAmount(feeValue0?.toSignificant())}</Paragraph>
           </div>
           <div className='flex items-center justify-between'>
             <div className='flex items-center gap-1'>
-              <CircleImage className='h-4 w-4' src={asset1.logoURI} alt='thena logo' />
+              <CircleImage className='h-4 w-4' src={asset1.logoURI} alt='token 1 logo' />
               <Paragraph className='font-medium'>{unwrappedSymbol(asset1)}</Paragraph>
             </div>
             <Paragraph>{formatAmount(feeValue1?.toSignificant())}</Paragraph>
@@ -65,13 +66,16 @@ export default function ClaimModal({ popup, setPopup, pool, feeValue0, feeValue1
         </TextButton>
         <PrimaryButton
           className='w-full'
-          disabled={pending}
           onClick={() => {
-            onAlgebraClaim(tokenId, feeValue0, feeValue1, () => {
+            onAlgebraClaim({
+              tokenId: tokenId.toString(),
+              expectedCurrencyOwed0: feeValue0,
+              expectedCurrencyOwed1: feeValue1,
+            }).then(() => {
               setPopup(false)
-              mutate()
             })
           }}
+          disabled={pendingClaim}
         >
           Claim
         </PrimaryButton>

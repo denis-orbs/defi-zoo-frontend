@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { LOCALES } from '@/constant'
 import { RootState } from '@/stateV1'
 
-import { closeWallet, openWallet, updateDeadline, updateLocale, updateSlippage } from './actions'
+import { closeWallet, openWallet, toggleChart, updateDeadline, updateLocale, updateSlippage } from './actions'
 
 export const useWalletModal = () => {
   const { isWalletOpen } = useSelector((state: RootState) => state.settings)
@@ -42,32 +42,13 @@ export const useSettings = () => {
   return { slippage, deadline, updateSlippage: _updateSlippage, updateDeadline: _updateDeadline }
 }
 
-// export const useChainSettings = () => {
-//   const { chainId } = useSelector((state: RootState) => state.settings)
-//   const dispatch = useDispatch()
-//   const { address, chainId } = useAccount()
-//   const { switchChain } = useSwitchChain()
-
-//   const updateNetwork = useCallback(
-//     val => {
-//       if (address && val !== chainId) {
-//         switchChain({ chainId: val })
-//       }
-//       dispatch(switchNetwork(val))
-//     },
-//     [dispatch, address, chainId, switchChain],
-//   )
-
-//   return { chainId: chainId || bsc.id, updateNetwork }
-// }
-
 export const useLocaleSettings = () => {
   const dispatch = useDispatch()
 
   const { locale } = useSelector((state: RootState) => state.settings)
 
   useEffect(() => {
-    const lcLocale = localStorage.getItem('thena-locale') || LOCALES.en
+    const lcLocale = localStorage.getItem('defizoo-locale') || LOCALES.en
     dispatch(updateLocale(lcLocale))
   }, [dispatch])
 
@@ -75,11 +56,22 @@ export const useLocaleSettings = () => {
     val => {
       dispatch(updateLocale(val))
       if (typeof window !== 'undefined') {
-        localStorage.setItem('thena-locale', val)
+        localStorage.setItem('defizoo-locale', val)
       }
     },
     [dispatch],
   )
 
   return { locale, updateLanguage }
+}
+
+export const useChartSettings = () => {
+  const { showChart } = useSelector((state: RootState) => state.settings)
+  const dispatch = useDispatch()
+
+  const toggleChartDisplay = useCallback(() => {
+    dispatch(toggleChart())
+  }, [dispatch])
+
+  return { showChart, toggleChartDisplay }
 }

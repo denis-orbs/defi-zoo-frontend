@@ -4,7 +4,7 @@ import { useCallback } from 'react'
 import useSWR, { mutate as mutateSWR } from 'swr'
 import { bsc } from 'viem/chains'
 
-import { ThenaAuthToken } from '@/constant'
+import { AuthToken } from '@/constant'
 import { actionWithAuthentication, useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { v4Client } from '@/lib/graphql'
@@ -107,7 +107,7 @@ export const useFollow = (userId, username = null, isFollowed = false) => {
         userId: userId.toLowerCase(),
       },
       {
-        authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+        authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
       },
     )
 

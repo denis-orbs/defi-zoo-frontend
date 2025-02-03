@@ -52,7 +52,7 @@ interface TableCellProps {
 function TableCell({ children, className, onClick, ...rest }: TableCellProps) {
   return (
     <div
-      className={cn('flex items-start gap-3 self-stretch p-3 lg:items-center lg:p-5', className)}
+      className={cn('flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5', className)}
       onClick={onClick}
       {...rest}
     >
@@ -474,7 +474,7 @@ function Table({
                         )}
                         key={`${cell.value}-${cellIdx}`}
                       >
-                        <TextHeading className='lg:hidden'>{t(cell.label)}</TextHeading>
+                        <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
                         {ele[cell.value]}
                       </TableCell>
                     ))}

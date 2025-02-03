@@ -2,7 +2,11 @@
 
 import { motion } from 'framer-motion'
 
+import { useProject } from '@/context/ProjectProvider'
+
 export function SwapIcon() {
+  const { currentColors } = useProject()
+
   return (
     <svg
       className='h-11 w-11 md:h-20 md:w-20'
@@ -14,7 +18,7 @@ export function SwapIcon() {
     >
       <g filter='url(#filter0_d_1044_5907)'>
         <g clipPath='url(#clip0_1044_5907)'>
-          <rect x='23' y='13.5' width='32' height='32' rx='16' fill='#DF0ED5' />
+          <rect x='23' y='13.5' width='32' height='32' rx='16' fill={currentColors.primary[500]} />
           <g filter='url(#filter1_f_1044_5907)'>
             <ellipse cx='39' cy='49.5' rx='50' ry='23' fill='url(#paint0_linear_1044_5907)' fillOpacity='0.65' />
           </g>
@@ -74,7 +78,15 @@ export function SwapIcon() {
           <feOffset dy='10' />
           <feGaussianBlur stdDeviation='11.5' />
           <feComposite in2='hardAlpha' operator='out' />
-          <feColorMatrix type='matrix' values='0 0 0 0 0.74902 0 0 0 0 0.45098 0 0 0 0 0.972549 0 0 0 0.24 0' />
+          <feColorMatrix
+            type='matrix'
+            values={`
+              0 0 0 0 ${currentColors.primary[500].match(/\d+/g)[0] / 255}
+              0 0 0 0 ${currentColors.primary[500].match(/\d+/g)[1] / 255}
+              0 0 0 0 ${currentColors.primary[500].match(/\d+/g)[2] / 255}
+              0 0 0 0.24 0
+            `}
+          />
           <feBlend mode='normal' in2='BackgroundImageFix' result='effect1_dropShadow_1044_5907' />
           <feBlend mode='normal' in='SourceGraphic' in2='effect1_dropShadow_1044_5907' result='shape' />
         </filter>
@@ -92,8 +104,8 @@ export function SwapIcon() {
           <feGaussianBlur stdDeviation='6' result='effect1_foregroundBlur_1044_5907' />
         </filter>
         <linearGradient id='paint0_linear_1044_5907' x1='39' y1='26.5' x2='39' y2='49.5' gradientUnits='userSpaceOnUse'>
-          <stop stopColor='#3F8CFF' />
-          <stop offset='0.119792' stopColor='#9A5EFF' />
+          <stop stopColor={currentColors.primary[500]} />
+          <stop offset='0.119792' stopColor={currentColors.primary[600]} />
         </linearGradient>
         <clipPath id='clip0_1044_5907'>
           <rect x='23' y='13.5' width='32' height='32' rx='16' fill='white' />

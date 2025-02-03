@@ -1,10 +1,12 @@
+import { Address } from 'viem'
+
 import { PAIR_TYPES } from '@/constant'
 import { Asset } from '@/state/assets'
 import { Pool } from '@/state/pools'
 
 // Base pair data from API
 export interface BasePair {
-  address: string
+  address: Address
   isFusion: boolean
   fee: number
   tvlUSD: number

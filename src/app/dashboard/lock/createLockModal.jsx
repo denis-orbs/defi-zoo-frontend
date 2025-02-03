@@ -141,7 +141,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
           <Paragraph>{t(`Max lock this ${protocolToken?.symbol} automatically every epoch`)}</Paragraph>
         </div>
         <div className='my-3 flex items-center justify-between'>
-          <Paragraph>{t('veTHE Voting Power')}</Paragraph>
+          <Paragraph>{t('veNFT Voting Power')}</Paragraph>
           <TextHeading>{votingPower}</TextHeading>
         </div>
       </ModalBody>

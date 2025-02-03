@@ -1,48 +1,77 @@
+'use client'
+
 import { motion, useAnimate } from 'framer-motion'
+import Image from 'next/image'
 import { useEffect } from 'react'
 
 import { Paragraph } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
-import { Algorand, Ape, Avalanche, BNB, Tezos, Thena, USDC } from '../CoinIcons'
 import { FeatureCard } from '../FeatureCard'
 
 const MotionFeatureCard = motion(FeatureCard)
 
 function StakeAndEarnCard({ className, coinPair, arr, netReturn, tvl, netReturn30d }) {
+  const { currentProject } = useProject()
+
+  if (!currentProject) return null
+
   return (
     <MotionFeatureCard
       className={cn(
-        'relative z-40 min-w-[220px] rounded-md bg-[linear-gradient(0deg,_rgba(19,_10,_23,_0.99),_rgba(19,_10,_23,_0.99))] backdrop-blur-lg',
-        'before:bg-[linear-gradient(180deg,_rgba(214,_66,_219,_0.45)_0%,_rgba(214,_66,_219,_0)_100%)] before:opacity-0 md:min-w-[255.74px]  md:rounded-lg',
-        'after:bg-[linear-gradient(180deg,_rgba(214,_66,_219,_0.12)_0%,_rgba(214,_66,_219,_0)_100%)]',
+        'relative z-40 min-w-[220px] rounded-md bg-neutral-950/60 backdrop-blur-[40px]',
+        'before:bg-[linear-gradient(180deg,_var(--primary-500)_0%,_var(--primary-500/0)_100%)] before:opacity-0 md:min-w-[255.74px] md:rounded-lg',
+        'after:bg-[linear-gradient(180deg,_var(--primary-500/12)_0%,_var(--primary-500/0)_100%)]',
         'before:duration-500',
         'before:opacity-100 before:group-hover:opacity-100 before:lg:opacity-0',
+        'ring-1 ring-primary-500/0',
+        'hover:shadow-[0_0_30px_2px_var(--primary-500/30)] hover:ring-primary-500/50',
         '[--x-multiplier:-3] [--y-multiplier:3]',
-        'pointer-events-none',
+        'cursor-pointer',
         className,
       )}
+      onClick={() => window.open(currentProject.branding.docs, '_blank')}
     >
-      <div className=' flex items-center gap-1'>
-        <div className='relative mr-4 md:mr-5'>{coinPair.icons}</div>
-        <Paragraph className='text-xs font-semibold text-white'>{coinPair.name}</Paragraph>
+      <div className='flex items-center gap-1'>
+        <div className='relative mr-4 md:mr-5'>
+          {coinPair.icons?.firstToken && (
+            <Image
+              src={coinPair.icons.firstToken}
+              className='h-4 w-4 md:h-5 md:w-5 md:translate-y-0.5'
+              alt={coinPair.name.split('/')[0]}
+              width={20}
+              height={20}
+            />
+          )}
+          {coinPair.icons?.secondToken && (
+            <Image
+              src={coinPair.icons.secondToken}
+              className='absolute -right-3 top-0 h-4 w-4 md:-right-4 md:h-6 md:w-6'
+              alt={coinPair.name.split('/')[1]}
+              width={24}
+              height={24}
+            />
+          )}
+        </div>
+        <Paragraph className='text-xs font-semibold text-neutral-50'>{coinPair.name}</Paragraph>
       </div>
-      <div className='mt-4 border-t border-t-[#281B2D] pt-4'>
+      <div className='mt-4 border-t border-t-neutral-800 pt-4'>
         <div className='flex items-center justify-between space-y-2'>
-          <Paragraph className='text-[10px] text-white'>ARR</Paragraph>
-          <Paragraph className='text-xs font-medium text-[#26E222]'>{arr}%</Paragraph>
+          <Paragraph className='text-[10px] text-neutral-50'>ARR</Paragraph>
+          <Paragraph className='text-xs font-medium text-success-500'>{arr}%</Paragraph>
         </div>
         <div className='flex items-center justify-between'>
-          <Paragraph className='text-[10px] text-white'>Net return</Paragraph>
-          <Paragraph className='text-xs font-medium'>${netReturn}</Paragraph>
+          <Paragraph className='text-[10px] text-neutral-50'>Net return</Paragraph>
+          <Paragraph className='text-xs font-medium text-neutral-50'>${netReturn}</Paragraph>
         </div>
         <div className='flex items-center justify-between'>
-          <Paragraph className='text-[10px] text-white'>TVL</Paragraph>
-          <Paragraph className='text-xs font-medium'>${tvl}</Paragraph>
+          <Paragraph className='text-[10px] text-neutral-50'>TVL</Paragraph>
+          <Paragraph className='text-xs font-medium text-neutral-50'>${tvl}</Paragraph>
         </div>
         <div className='flex items-center justify-between'>
-          <Paragraph className='text-[10px] text-white'>Net return (30d)</Paragraph>
-          <Paragraph className='text-xs font-medium'>${netReturn30d}</Paragraph>
+          <Paragraph className='text-[10px] text-neutral-50'>Net return (30d)</Paragraph>
+          <Paragraph className='text-xs font-medium text-neutral-50'>${netReturn30d}</Paragraph>
         </div>
       </div>
     </MotionFeatureCard>
@@ -51,9 +80,10 @@ function StakeAndEarnCard({ className, coinPair, arr, netReturn, tvl, netReturn3
 
 export function StakeAndEarn({ noAnimation }) {
   const [scope, animate] = useAnimate()
+  const { currentProject } = useProject()
 
   useEffect(() => {
-    if (noAnimation) return
+    if (!currentProject || noAnimation) return
 
     const animateCards = (isReversed = false) => {
       animate(
@@ -109,6 +139,7 @@ export function StakeAndEarn({ noAnimation }) {
     animateCards()
 
     const wrapper = document.getElementById('feature-wrapper')
+    if (!wrapper) return
 
     const onMouseEnter = () => {
       animateCards()
@@ -118,27 +149,25 @@ export function StakeAndEarn({ noAnimation }) {
       animateCards(true)
     }
 
-    // hover on scope to reverse animation
     wrapper.addEventListener('mouseenter', onMouseEnter)
     wrapper.addEventListener('mouseleave', onMouseLeave)
     return () => {
       wrapper.removeEventListener('mouseenter', onMouseEnter)
       wrapper.removeEventListener('mouseleave', onMouseLeave)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [noAnimation])
+  }, [animate, currentProject, noAnimation])
+
+  if (!currentProject) return null
 
   return (
     <motion.div ref={scope} className='mt-20 flex h-full w-full items-center justify-center lg:mt-0'>
       <StakeAndEarnCard
         coinPair={{
-          name: 'TEZ/ALG',
-          icons: (
-            <>
-              <Tezos className=' h-4 w-4 md:h-5 md:w-5 md:translate-y-0.5' />
-              <Algorand className='absolute -right-3 top-0 h-4 w-4 md:-right-4 md:h-6 md:w-6' />
-            </>
-          ),
+          name: `${currentProject.token.symbol}/${currentProject.veNft.symbol}`,
+          icons: {
+            firstToken: currentProject.token.logoURI,
+            secondToken: currentProject.veNft.logoURI,
+          },
         }}
         className={cn(
           'stake-and-earn-card-1',
@@ -151,13 +180,11 @@ export function StakeAndEarn({ noAnimation }) {
       />
       <StakeAndEarnCard
         coinPair={{
-          name: 'APE/AVA',
-          icons: (
-            <>
-              <Ape className=' h-4 w-4 md:h-5 md:w-5 md:translate-y-0.5' />
-              <Avalanche className='absolute -right-3 top-0 h-4 w-4 md:-right-4 md:h-6 md:w-6' />
-            </>
-          ),
+          name: `${currentProject.token.symbol}/${currentProject.oToken.symbol}`,
+          icons: {
+            firstToken: currentProject.token.logoURI,
+            secondToken: currentProject.oToken.logoURI,
+          },
         }}
         arr={2.1}
         netReturn={123.45}
@@ -170,13 +197,11 @@ export function StakeAndEarn({ noAnimation }) {
       />
       <StakeAndEarnCard
         coinPair={{
-          name: 'USDC/THE',
-          icons: (
-            <>
-              <USDC className=' h-4 w-4 md:h-5 md:w-5 md:translate-y-0.5' />
-              <Thena className='absolute -right-3 top-0 h-4 w-4 md:-right-4 md:h-6 md:w-6' />
-            </>
-          ),
+          name: `${currentProject.token.symbol}/${currentProject.bToken.symbol}`,
+          icons: {
+            firstToken: currentProject.token.logoURI,
+            secondToken: currentProject.bToken.logoURI,
+          },
         }}
         arr={2.1}
         netReturn={123.45}
@@ -189,22 +214,20 @@ export function StakeAndEarn({ noAnimation }) {
       />
       <StakeAndEarnCard
         coinPair={{
-          name: 'BNB/THE',
-          icons: (
-            <>
-              <BNB className=' h-4 w-4 md:h-5 md:w-5 md:translate-y-0.5' />
-              <Thena className='absolute -right-3 top-0 h-4 w-4 md:-right-4 md:h-6 md:w-6' />
-            </>
-          ),
+          name: `${currentProject.nativeToken.symbol}/${currentProject.token.symbol}`,
+          icons: {
+            firstToken: currentProject.nativeToken.logoURI,
+            secondToken: currentProject.token.logoURI,
+          },
         }}
-        arr={2.1}
-        netReturn={123.45}
-        tvl='16.4M'
-        netReturn30d={12.33}
         className={cn(
           'stake-and-earn-card-4 absolute [--x-multiplier:3] [--y-multiplier:-3]',
           'translate-x-[calc(var(--x-multiplier)*18px)] translate-y-[calc(var(--y-multiplier)*13px)] rotate-[15deg]',
         )}
+        arr={2.1}
+        netReturn={123.45}
+        tvl='16.4M'
+        netReturn30d={12.33}
       />
     </motion.div>
   )

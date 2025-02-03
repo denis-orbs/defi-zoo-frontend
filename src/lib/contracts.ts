@@ -11,8 +11,8 @@ import {
   rewardsAPIAbi,
   routerAbi,
   veDistAbi,
+  veNFTAbi,
   veNFTAPIAbi,
-  veTHEAbi,
   voterAbi,
   wbnbAbi,
 } from '@/constant/abi'
@@ -34,7 +34,6 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const getContract = (abi, addressOrAddressMap) => {
   const chainId = getChainId(wagmiConfig)
-  console.log('chainId:', chainId)
   if (!addressOrAddressMap || !abi || !chainId) return null
   let address
   if (typeof addressOrAddressMap === 'string') address = addressOrAddressMap
@@ -65,7 +64,7 @@ export const getGaugeSimpleContract = address => getContract(gaugeSimpleAbi, add
 
 export const getRouterContract = () => getContract(routerAbi, CONTRACTS.solidlyRouter)
 
-export const getVeNFTContract = () => getContract(veTHEAbi, CONTRACTS.veNFT)
+export const getVeNFTContract = () => getContract(veNFTAbi, CONTRACTS.veNFT)
 
 export const getVeDistContract = () => getContract(veDistAbi, CONTRACTS.veDistributor)
 

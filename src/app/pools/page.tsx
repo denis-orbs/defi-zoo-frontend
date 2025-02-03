@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
+import ProjectPools from '@/app/pools/projectPools'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
@@ -77,19 +78,32 @@ export default function PoolsPage() {
   const t = useTranslations()
 
   const filteredPools = useMemo(() => {
-    let final = pairs.filter(pair => pair.highApr > 0)
+    let final = pairs.filter(pair => (isInactive ? pair.highApr === 0 : pair.highApr > 0))
 
-    final = filter === PAIR_TYPES.All ? final : final.filter(item => item.type === filter)
+    final =
+      filter === PAIR_TYPES.All
+        ? final
+        : final.filter(item => item.type === (filter === PAIR_TYPES.CLASSIC ? 'Volatile' : filter))
 
     const res =
       filter !== PAIR_TYPES.LSD || strategy === STRATEGIES.All
         ? final
         : final.filter(
             item =>
-              !!item.subpools.find(
-                ele => ele.type === strategy || (strategy === STRATEGIES.Gamma && GAMMA_TYPES.includes(ele.type)),
-              ),
+              !!item.subpools.find(ele => {
+                switch (strategy) {
+                  case STRATEGIES.Gamma:
+                    return GAMMA_TYPES.includes(ele.type)
+                  case STRATEGIES.DefiEdge:
+                    return ele.title.includes('DefiEdge')
+                  case STRATEGIES.ICHI:
+                    return ele.title.includes('Yield')
+                  default:
+                    return false
+                }
+              }),
           )
+
     return !searchText
       ? res
       : res &&
@@ -102,7 +116,7 @@ export default function PoolsPage() {
               withComma.toLowerCase().includes(searchText.toLowerCase())
             )
           })
-  }, [filter, strategy, searchText, pairs])
+  }, [filter, strategy, searchText, pairs, isInactive])
 
   const sortedData = useMemo(
     () =>
@@ -160,7 +174,7 @@ export default function PoolsPage() {
           />
           <div className='flex flex-col'>
             <TextHeading>{pair.symbol}</TextHeading>
-            <Paragraph className='text-sm'>{t(pair.type)}</Paragraph>
+            <Paragraph className='text-sm'>{t(pair.type === 'Volatile' ? 'Classic' : pair.type)}</Paragraph>
           </div>
 
           {listPoolAddressSpecial.includes(pair.address) && (
@@ -196,7 +210,7 @@ export default function PoolsPage() {
                         {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
                       </TextHeading>
                       {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
-                      {sub?.title === 'ICHI' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
+                      {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
                     </div>
                     <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>
@@ -207,7 +221,7 @@ export default function PoolsPage() {
         </div>
       ),
       tvl: (
-        <div className='flex w-full items-center gap-1'>
+        <div className='flex items-center gap-1'>
           <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair.tvlUSD)}</Paragraph>
           <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair.address}`} />
           <CustomTooltip id={`tvl-${pair.address}`}>
@@ -246,6 +260,7 @@ export default function PoolsPage() {
 
   return (
     <div>
+      <ProjectPools />
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <TextHeading className='text-xl'>{isInactive ? t('Inactive Pools') : t('Active Pools')}</TextHeading>

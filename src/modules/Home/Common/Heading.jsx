@@ -15,7 +15,7 @@ export function Heading({ title, heading, wrapperStyles, titleExtraStyles, headi
       )}
       <p
         className={cn(
-          'mt-1 font-archia text-[32px] font-semibold leading-10 tracking-[-0.96px] lg:text-5xl lg:leading-[56px] lg:tracking-[-1.44px]',
+          'mt-1  text-[32px] font-semibold leading-10 tracking-[-0.96px] lg:text-5xl lg:leading-[56px] lg:tracking-[-1.44px]',
           headingExtraSytles,
         )}
       >

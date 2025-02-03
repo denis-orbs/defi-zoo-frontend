@@ -1,8 +1,6 @@
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useContext, useMemo, useState } from 'react'
-import useSWR from 'swr'
-import { maxUint128 } from 'viem'
+import React, { useMemo, useState } from 'react'
 
 import { GreenBadge, PrimaryBadge, YellowBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -10,19 +8,15 @@ import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { ManualsContext } from '@/context/manualsContext'
 import { useCurrency, useToken } from '@/hooks/fusion/Tokens'
-import { useAlgebraBurn } from '@/hooks/fusion/useAlgebra'
 import { useFusion } from '@/hooks/fusion/useFusions'
 import usePrevious from '@/hooks/usePrevious'
-import useWallet from '@/hooks/useWallet'
-import { simulateCall } from '@/lib/contractActions'
-import { getAlgebraNPMContract } from '@/lib/contracts'
 import { unwrappedToken } from '@/lib/fusion'
 import { formatTickPrice } from '@/lib/fusion/formatTickPrice'
 import { nearestUsableTick, Position, TICK_SPACING, TickMath } from '@/lib/fusion-sdk'
 import { CurrencyAmount } from '@/lib/sdk'
 import { formatAmount, fromWei, unwrappedSymbol } from '@/lib/utils'
+import { useAlgebraBurn } from '@/state/algebra/hooks'
 import { Bound } from '@/stateV1/fusion/actions'
 import { InfoIcon } from '@/svgs'
 
@@ -30,40 +24,13 @@ import AddManualModal from './AddManualModal'
 import ClaimModal from './ClaimModal'
 import RemoveManualModal from './RemoveManualModal'
 
-const fetchManualInfo = async (account, tokenId, chainId) => {
-  const algebraContract = getAlgebraNPMContract(chainId)
-  const balance = await simulateCall(
-    algebraContract,
-    'collect',
-    [
-      {
-        tokenId,
-        recipient: account, // some tokens might fail if transferred to address(0)
-        amount0Max: maxUint128,
-        amount1Max: maxUint128,
-      },
-    ],
-    chainId,
-  )
-  return balance
-}
-
 export default function ManualPosition({ pool }) {
   const [claimPopup, setClaimPopup] = useState(false)
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
-  const { mutateManual } = useContext(ManualsContext)
-  const { account, chainId } = useWallet()
-  const { asset0, asset1, liquidity, tickLower, tickUpper, tokenId } = pool
-  const { data: fees, mutate } = useSWR(
-    account && tokenId ? ['manuals/fee', tokenId, account, chainId] : null,
-    () => fetchManualInfo(account, tokenId, chainId),
-    {
-      refreshInterval: 60000,
-    },
-  )
+  const { asset0, asset1, liquidity, tickLower, tickUpper, tokenId, fees } = pool
   const t = useTranslations()
-  const { pending, onAlgebraBurn } = useAlgebraBurn()
+  const { mutateAsync: onAlgebraBurn, isPending: pendingBurn } = useAlgebraBurn()
   const currency0 = useCurrency(asset0?.address)
   const currency1 = useCurrency(asset1?.address)
   const [fusionState, fusion] = useFusion(currency0, currency1)
@@ -83,13 +50,18 @@ export default function ManualPosition({ pool }) {
   }, [fusion, fusionState, prevFusion, prevFusionState])
 
   const position = useMemo(() => {
-    if (_fusion) {
-      return new Position({
-        pool: _fusion,
-        liquidity: new BigNumber(liquidity).toString(10),
-        tickLower,
-        tickUpper,
-      })
+    if (_fusion && tickLower && tickUpper && liquidity) {
+      try {
+        return new Position({
+          pool: _fusion,
+          liquidity: new BigNumber(liquidity).toString(10),
+          tickLower: Number(tickLower),
+          tickUpper: Number(tickUpper),
+        })
+      } catch (error) {
+        console.error('Failed to create position:', error)
+        return undefined
+      }
     }
     return undefined
   }, [liquidity, _fusion, tickLower, tickUpper])
@@ -97,25 +69,26 @@ export default function ManualPosition({ pool }) {
   const amount0 = useMemo(() => (position ? position.amount0.toExact() : 0), [position])
   const amount1 = useMemo(() => (position ? position.amount1.toExact() : 0), [position])
 
-  const amount0InUsd = useMemo(() => amount0 * asset0.price, [amount0, asset0])
-  const amount1InUsd = useMemo(() => amount1 * asset1.price, [amount1, asset1])
+  const amount0InUsd = useMemo(() => amount0 * (asset0?.price || 0), [amount0, asset0])
+  const amount1InUsd = useMemo(() => amount1 * (asset1?.price || 0), [amount1, asset1])
 
-  const token0 = useToken(asset0.address)
-  const token1 = useToken(asset1.address)
+  const token0 = useToken(asset0?.address)
+  const token1 = useToken(asset1?.address)
+
   const feeValue0 = useMemo(
-    () => CurrencyAmount.fromRawAmount(unwrappedToken(token0), new BigNumber(fees ? fees[0] : 0).toString(10)),
+    () => CurrencyAmount.fromRawAmount(unwrappedToken(token0), fees?.amount0?.toString() ?? '0'),
     [token0, fees],
   )
   const feeValue1 = useMemo(
-    () => CurrencyAmount.fromRawAmount(unwrappedToken(token1), new BigNumber(fees ? fees[1] : 0).toString(10)),
+    () => CurrencyAmount.fromRawAmount(unwrappedToken(token1), fees?.amount1?.toString() ?? '0'),
     [token1, fees],
   )
 
   const feesInUsd = useMemo(
     () =>
-      fromWei(fees ? fees[0] : 0, asset0.decimals)
-        .times(asset0.price)
-        .plus(fromWei(fees ? fees[1] : 0, asset1.decimals).times(asset1.price)),
+      fromWei(fees?.amount0 ?? 0, asset0?.decimals ?? 18)
+        .times(asset0?.price ?? 0)
+        .plus(fromWei(fees?.amount1 ?? 0, asset1?.decimals ?? 18).times(asset1?.price ?? 0)),
     [fees, asset0, asset1],
   )
 
@@ -158,14 +131,14 @@ export default function ManualPosition({ pool }) {
       <div className='flex flex-col gap-3'>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
-          <TextHeading>${formatAmount(fiatValueOfLiquidity)}</TextHeading>
+          <TextHeading>${formatAmount(fiatValueOfLiquidity, true)}</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>
             {unwrappedSymbol(asset0)} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(amount0)}`}</TextHeading>
+            <TextHeading>{`${formatAmount(amount0, true)}`}</TextHeading>
             {Number(liquidity) > 0 && <TextSubHeading>{`(${formatAmount(firstPercent)}%)`}</TextSubHeading>}
           </div>
         </div>
@@ -174,7 +147,7 @@ export default function ManualPosition({ pool }) {
             {unwrappedSymbol(asset1)} {t('Deposit')}
           </Paragraph>
           <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(amount1)}`}</TextHeading>
+            <TextHeading>{`${formatAmount(amount1, true)}`}</TextHeading>
             {Number(liquidity) > 0 && <TextSubHeading>({formatAmount(100 - firstPercent)}%)</TextSubHeading>}
           </div>
         </div>
@@ -184,8 +157,8 @@ export default function ManualPosition({ pool }) {
             <TextHeading>${formatAmount(feesInUsd)}</TextHeading>
             {feesInUsd.gt(0) && <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`net-${tokenId}`} />}
             <CustomTooltip id={`net-${tokenId}`}>
-              {fees && <p>{`${formatAmount(fromWei(fees[0], asset0.decimals))} ${unwrappedSymbol(asset0)}`}</p>}
-              {fees && <p>{`${formatAmount(fromWei(fees[1], asset1.decimals))} ${unwrappedSymbol(asset1)}`}</p>}
+              <p>{`${formatAmount(fromWei(fees?.amount0 ?? 0, asset0.decimals))} ${unwrappedSymbol(asset0)}`}</p>
+              <p>{`${formatAmount(fromWei(fees?.amount1 ?? 0, asset1.decimals))} ${unwrappedSymbol(asset1)}`}</p>
             </CustomTooltip>
           </div>
         </div>
@@ -234,8 +207,8 @@ export default function ManualPosition({ pool }) {
         ) : (
           <OutlinedButton
             className='w-full'
-            onClick={() => onAlgebraBurn(tokenId, () => mutateManual())}
-            disabled={pending}
+            disabled={pendingBurn}
+            onClick={() => onAlgebraBurn({ tokenId: tokenId.toString() })}
           >
             {t('Burn')}
           </OutlinedButton>
@@ -250,7 +223,6 @@ export default function ManualPosition({ pool }) {
         pool={pool}
         feeValue0={feeValue0}
         feeValue1={feeValue1}
-        mutate={mutate}
         outOfRange={outOfRange}
         fee={_fusion?.fee || 0}
       />
@@ -261,7 +233,6 @@ export default function ManualPosition({ pool }) {
         position={position}
         feeValue0={feeValue0}
         feeValue1={feeValue1}
-        mutateManual={mutateManual}
         outOfRange={outOfRange}
         fee={_fusion?.fee || 0}
       />
@@ -270,7 +241,6 @@ export default function ManualPosition({ pool }) {
         setPopup={setAddPopup}
         pool={pool}
         position={position}
-        mutateManual={mutateManual}
         outOfRange={outOfRange}
         _fusion={_fusion}
         tickAtLimit={tickAtLimit}

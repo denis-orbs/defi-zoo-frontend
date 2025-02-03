@@ -1,20 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { BigNumber } from 'bignumber.js'
+import { useMemo } from 'react'
 import { Address, maxUint256, parseUnits } from 'viem'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { getCurrentEpochStartTime } from '@/hooks/useGeneral'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
-import { fetchUserVotingAccountInfo, fetchVeNFTsFromAddress } from '@/state/veNFT/queries'
+import { fetchTotalVotingPower, fetchUserVotingAccountInfo, fetchVeNFTsFromAddress } from '@/state/veNFT/queries'
 
 import {
   createVeNFTLock,
+  delegate,
   extendVeNFTLock,
   increaseVeNFTAmount,
   mergeVeNFT,
+  pokeVotes,
+  resetVotes,
   splitVeNFT,
   transferVeNFT,
   unlockPermanentVeNFT,
+  voteForGauges,
   withdrawVeNFTLock,
 } from './mutations'
 import { VeNFT, VotingAccountInfo } from './types'
@@ -29,6 +36,7 @@ export default function useUserVeNFTs() {
     queryKey: ['veNFTs', chainId, account],
     queryFn: () => fetchVeNFTsFromAddress({ chainId, account }),
     enabled: !!chainId && !!account,
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     placeholderData: [],
   })
 }
@@ -315,6 +323,118 @@ export function useUnlockPermanentVeNFT() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+    },
+  })
+}
+
+/**
+ * Hook to cast votes for gauges
+ * Handles vote weight validation and submission
+ */
+export function useVoteForGauges() {
+  const queryClient = useQueryClient()
+  const { chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ tokens, weights }: { tokens: Address[]; weights: number[] }) => {
+      if (!chainId) throw new Error('Missing chainId')
+
+      // Filter out zero votes
+      const nonZeroVotes = weights
+        .map((weight, index) => ({ weight, token: tokens[index] }))
+        .filter(vote => vote.weight > 0)
+
+      return voteForGauges({
+        tokens: nonZeroVotes.map(v => v.token),
+        weights: nonZeroVotes.map(v => v.weight),
+        chainId,
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['gauges'] })
+    },
+  })
+}
+
+/**
+ * Hook to reset all votes
+ */
+export function useResetVotes() {
+  const queryClient = useQueryClient()
+  const { chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!chainId) throw new Error('Missing chainId')
+      return resetVotes({ chainId })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+    },
+  })
+}
+
+/**
+ * Hook to poke (re-apply) existing votes
+ */
+export function usePokeVotes() {
+  const queryClient = useQueryClient()
+  const { chainId } = useAccount()
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!chainId) throw new Error('Missing chainId')
+      return pokeVotes({ chainId })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+    },
+  })
+}
+
+/**
+ * Hook to fetch total voting power for the current epoch
+ * @returns Query result containing total voting power
+ */
+export function useTotalVotingPower() {
+  const chainId = useChainId()
+  const currentEpochStartTime = useMemo(() => getCurrentEpochStartTime(chainId), [chainId])
+
+  return useQuery<BigNumber, Error>({
+    queryKey: ['totalVotingPower', chainId, currentEpochStartTime],
+    queryFn: () => fetchTotalVotingPower({ chainId, timestamp: currentEpochStartTime }),
+    enabled: !!chainId,
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    placeholderData: new BigNumber(0),
+  })
+}
+
+/**
+ * Hook to delegate an veNFT
+ */
+export function useDelegate() {
+  const queryClient = useQueryClient()
+  const { chainId, address: account } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ id, to }: { id: string; to: Address }) => {
+      if (!chainId || !account) throw new Error('Missing chainId or account')
+
+      return delegate({
+        chainId,
+        id,
+        to,
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['managers'] })
     },
   })
 }

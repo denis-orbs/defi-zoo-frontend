@@ -1,4 +1,7 @@
+import { useProject } from '@/context/ProjectProvider'
+
 export function Thena({ className, ...props }) {
+  const { currentColors } = useProject()
   return (
     <svg
       className={className}
@@ -9,7 +12,14 @@ export function Thena({ className, ...props }) {
       xmlns='http://www.w3.org/2000/svg'
       {...props}
     >
-      <circle cx='14.1048' cy='14.8077' r='13.3057' fill='#D642DB' stroke='#170F1B' strokeWidth='1.56538' />
+      <circle
+        cx='14.1048'
+        cy='14.8077'
+        r='13.3057'
+        fill={currentColors.primary[500]}
+        stroke='#170F1B'
+        strokeWidth='1.56538'
+      />
       <path
         d='M21.0411 9.76904V11.3102H19.5012C18.6496 11.3102 17.9587 12.0011 17.9587 12.8527V20.5574H16.4175V11.3102H14.8764V22.0986H13.3352V11.3102H11.794V20.5574H10.2528V12.8527C10.2528 12.0011 9.56196 11.3102 8.71031 11.3102H7.17041V9.76904H21.0411Z'
         fill='white'

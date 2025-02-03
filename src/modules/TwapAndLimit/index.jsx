@@ -2,7 +2,7 @@
 
 /* eslint-disable simple-import-sort/imports */
 import React, { useCallback } from 'react'
-import { TWAP as ThenaTwap } from '@orbs-network/twap-ui-thena'
+import { TWAP } from '@orbs-network/twap-ui-thena'
 import BN from 'bignumber.js'
 import { useEstimateFeesPerGas } from 'wagmi'
 import { useConnectModal } from '@rainbow-me/rainbowkit'
@@ -47,10 +47,8 @@ export function Twap({
   const maxFeePerGas = estimate?.maxFeePerGas.toString()
   const maxPriorityFeePerGas = estimate?.maxPriorityFeePerGas.toString()
 
-  console.log('twap'.fromAsset, toAsset)
-
   return (
-    <ThenaTwap
+    <TWAP
       connect={connect}
       dappTokens={baseAssets}
       connectedChainId={chainId}

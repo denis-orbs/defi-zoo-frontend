@@ -27,7 +27,7 @@ import stakingAbi from './staking.json'
 import ThenianAbi from './thenian.json'
 import veDistAbi from './veDist'
 import veNFTAPIAbi from './veNFTAPI'
-import veTHEAbi from './veTHE'
+import veNFTAbi from './veTHE'
 import voterAbi from './voter'
 import wbnbAbi from './wbnb.json'
 
@@ -60,8 +60,8 @@ export {
   stakingAbi,
   ThenianAbi,
   veDistAbi,
+  veNFTAbi,
   veNFTAPIAbi,
-  veTHEAbi,
   voterAbi,
   wbnbAbi,
 }

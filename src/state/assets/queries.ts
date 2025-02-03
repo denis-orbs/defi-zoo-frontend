@@ -3,7 +3,7 @@ import BigNumber from 'bignumber.js'
 import { Address, erc20Abi, formatUnits } from 'viem'
 
 import { serviceUrls } from '@/config'
-import { NATIVE_CURRENCY } from '@/config/tokens'
+import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { Asset } from './types'
@@ -18,16 +18,37 @@ export async function fetchAssets({ chainId }: { chainId: number }): Promise<Ass
 
 export async function fetchUserNativeBalance({
   chainId,
+  assets,
   account,
 }: {
   chainId: number
+  assets: Asset[]
   account?: Address
 }): Promise<Asset> {
+  const wrappedNative = assets.find(
+    asset => asset.address?.toLowerCase() === WRAPPED_NATIVE[chainId].address?.toLowerCase(),
+  )
+  if (!account) {
+    return {
+      ...NATIVE_CURRENCY[chainId],
+      balance: new BigNumber(0),
+      formattedBalance: '0',
+      price: wrappedNative?.price,
+    }
+  }
+
   const response = await getBalance(wagmiConfig, {
     address: account,
   })
+
   const nativeBalance = response?.value.toString()
-  return { balance: nativeBalance, ...NATIVE_CURRENCY[chainId] }
+
+  return {
+    ...NATIVE_CURRENCY[chainId],
+    balance: new BigNumber(nativeBalance),
+    formattedBalance: formatUnits(response.value, NATIVE_CURRENCY[chainId].decimals),
+    price: wrappedNative?.price,
+  }
 }
 
 export async function fetchUserBalances({ account }: { account?: Address }): Promise<GetBalanceReturnType> {

@@ -8,18 +8,17 @@ const config = {
         2: '2 2 0%',
       },
       fontFamily: {
-        archia: ['Archia', 'sans-serif'],
-        aeonik: ['Aeonik', 'sans-serif'],
+        sans: ['Montserrat', 'sans-serif'],
+        montserrat: ['Montserrat', 'sans-serif'],
       },
       keyframes: {
-        gradient: {
-          '0%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
-          '100%': { backgroundPosition: '0% 50%' },
+        'pulse-glow': {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(200%)' },
         },
       },
       animation: {
-        gradient: 'gradient 5s ease infinite',
+        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
       },
     },
   },
