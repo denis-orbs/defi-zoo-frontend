@@ -16,7 +16,7 @@ function Home() {
       <Hero />
       <Stats />
       <Ecosystem />
-      <div className='relative z-40 mx-auto max-w-[1152px] px-10 xl:px-0'>
+      <div className='relative z-40 mx-auto max-w-full overflow-hidden px-10 lg:max-w-[1152px] xl:px-0'>
         <Features />
       </div>
       {/* <Scenes />
