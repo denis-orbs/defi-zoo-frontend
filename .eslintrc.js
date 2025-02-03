@@ -9,6 +9,7 @@ module.exports = {
     'react/jsx-curly-brace-presence': ['error', { props: 'never', children: 'never' }],
     'import/no-extraneous-dependencies': 'off',
     'react/prop-types': 'off',
+    'react/jsx-curly-newline': 'off',
     'react/jsx-filename-extension': [1, { extensions: ['.tsx', '.jsx'] }],
     'react/jsx-props-no-spreading': 'off',
     'react/jsx-no-useless-fragment': 'off',

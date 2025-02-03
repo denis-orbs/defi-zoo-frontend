@@ -28,7 +28,6 @@ export const useBestV3TradeExactIn = (amountIn, currencyOut) => {
   const chainId = useChainId()
 
   const { routes, loading: routesLoading } = useAllV3Routes(amountIn?.currency, currencyOut)
-  console.log('routes', routes)
 
   const quoteExactInInputs = useMemo(
     () =>

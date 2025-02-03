@@ -25,7 +25,6 @@ const quoteUrl = 'https://api.odos.xyz/sor/quote/v2'
 
 export const useOdosQuoteSwap = (account, fromAsset, toAsset, fromAmount, slippage, chainId) => {
   const activeColors = getActiveColors()
-  console.log(activeColors)
   const res = useSWR(
     fromAsset &&
       toAsset &&

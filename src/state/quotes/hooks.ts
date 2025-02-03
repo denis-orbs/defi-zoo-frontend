@@ -65,14 +65,6 @@ export const useBestQuote = (props: {
   const currencyIn = useCurrency(props.assetIn ? props.assetIn.address : undefined)
   const currencyOut = useCurrency(props.assetOut ? props.assetOut.address : undefined)
 
-  console.log('enabledSources', CHAIN_QUOTE_SOURCES[chainId])
-  console.log(
-    CHAIN_QUOTE_SOURCES[chainId].includes(QuoteSource.FUSION),
-    console.log(CHAIN_QUOTE_SOURCES[chainId].includes(QuoteSource.V1)),
-  )
-
-  console.log('props', props)
-
   const { routes: v3Routes } = useAllV3Routes(
     currencyIn,
     currencyOut,

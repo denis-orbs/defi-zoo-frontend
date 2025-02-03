@@ -18,7 +18,6 @@ import Tabs from '../tabs'
 import { TextSubHeading } from '../typography'
 
 function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChange, title, autoFocus = false }) {
-  console.log(asset, setAsset, maxBalance, amount, onAmountChange, title, autoFocus)
   const { data: assets } = useUserBalances()
   const t = useTranslations()
   const chainId = useChainId()
@@ -41,7 +40,6 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
       {
         label: '10%',
         onClickHandler: () => {
-          console.log('max', max)
           if (!max) return
           onAmountChange(new BigNumber(max).multipliedBy(0.1).toString())
         },

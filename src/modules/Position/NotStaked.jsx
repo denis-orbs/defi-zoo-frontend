@@ -7,6 +7,7 @@ import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { PAIR_TYPES } from '@/constant'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { useGaugeStake } from '@/state/pools/hooks'
@@ -40,7 +41,10 @@ export default function NotStaked({ pool }) {
     return fees0.plus(fees1)
   }, [pool])
 
-  const isLegacy = useMemo(() => ['Stable', 'Volatile'].includes(pool.title), [pool])
+  const isLegacy = useMemo(
+    () => ['stable', 'volatile', PAIR_TYPES.CLASSIC.toLowerCase()].includes(pool.type.toLowerCase()),
+    [pool],
+  )
 
   return (
     <Box className='flex flex-col gap-4'>

@@ -112,7 +112,7 @@ export const goScan = (chainId, address, isTxn) => {
 export const isInvalidAmount = amount => !amount || Number.isNaN(Number(amount)) || Number(amount) <= 0
 
 export const wrappedAddress = asset =>
-  !asset ? null : asset.address === 'ETH' ? NATIVE_WRAPPED[asset.chainId].address.toLowerCase() : asset.address
+  !asset ? null : asset.isNative ? NATIVE_WRAPPED[asset.chainId].address.toLowerCase() : asset.address
 
 export const unwrappedSymbol = asset =>
   !asset

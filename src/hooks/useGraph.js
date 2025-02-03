@@ -114,7 +114,6 @@ const getFusionOverviewChartData = async (chainId, skip) => {
       startTime: FUSION_MULTI_CHAIN_START_TIME[chainId],
       skip,
     })
-    console.log('Fusion data received:', algebraDayDatas) // Debug log
     const data =
       algebraDayDatas?.map(ele => ({
         date: parseInt(ele.date, 10), // Ensure date is an integer
@@ -137,10 +136,6 @@ const fetchGlobalChartData = async chainId => {
   if (v1Error && fusionError) {
     return []
   }
-
-  console.log('V1 data:', v1data?.length, 'entries') // Debug log
-  console.log('Fusion data:', fusiondata?.length, 'entries') // Debug log
-
   // Create a map of all unique dates
   const allDates = new Set([
     ...(v1data || []).map(item => parseInt(item.date, 10)),
@@ -167,7 +162,6 @@ const fetchGlobalChartData = async chainId => {
       tvlUSD: (v1Entry.tvlUSD || 0) + (fusionEntry.tvlUSD || 0),
     }
 
-    console.log(`Date ${date}: V1(${v1Entry.volumeUSD}) + Fusion(${fusionEntry.volumeUSD}) = ${result.volumeUSD}`) // Debug log
     return result
   })
 
