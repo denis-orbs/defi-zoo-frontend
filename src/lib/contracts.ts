@@ -28,6 +28,7 @@ import {
   gaugeSimpleAbi,
   ichiVaultAbi,
   steerManagerAbi,
+  steerPeripheryAbi,
   vaultDepositGaurdAbi,
 } from '@/constant/abi/fusion'
 import { wagmiConfig } from '@/wallets/rainbowkit'
@@ -121,6 +122,14 @@ export const getVaultDepositContract = () => getContract(vaultDepositGaurdAbi, C
 export const getIchiVaultContract = address => getContract(ichiVaultAbi, address)
 
 /** **************************************************************************************************
+                                            Steer
+  ************************************************************************************************** */
+
+export const getSteerManager = address => getContract(steerManagerAbi, address)
+
+export const getSteerPeriphery = () => getContract(steerPeripheryAbi, CONTRACTS.steerPeriphery)
+
+/** **************************************************************************************************
                                             TC (Trading Competition)
   ************************************************************************************************** */
 
@@ -128,5 +137,3 @@ export const getTcSpotContract = address => getContract(tcSpotAbi, address)
 export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address)
 
 export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, address)
-
-export const getSteerManager = address => getContract(steerManagerAbi, address)
