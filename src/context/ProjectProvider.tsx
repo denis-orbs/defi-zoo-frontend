@@ -1,10 +1,13 @@
 'use client'
 
 import { createContext, useContext, useEffect, useMemo } from 'react'
-import { useChainId } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
+import NetworkSwitchModal from '@/components/modal/NetworkSwitchModal'
 import {
   colorThemes,
+  defaultChainId,
+  isDefiZoo,
   ProjectConfig,
   projectContent,
   SUPPORTED_CHAIN_IDS,
@@ -22,6 +25,7 @@ const ProjectContext = createContext<ProjectContextType | undefined>(undefined)
 
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const chainId = useChainId() as SupportedChainIds
+  const { chainId: accountChainId } = useAccount()
 
   useEffect(() => {
     document.documentElement.classList.remove(...SUPPORTED_CHAIN_IDS.map(id => `theme-${id}`))
@@ -36,7 +40,19 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     [chainId],
   )
 
-  return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  const chainIdToCheck = accountChainId ?? chainId
+
+  return (
+    <ProjectContext.Provider value={value}>
+      <NetworkSwitchModal
+        isOpen={!allowedChains.includes(chainIdToCheck as SupportedChainIds)}
+        closeModal={() => {}}
+        allowedChains={allowedChains}
+      />
+      {children}
+    </ProjectContext.Provider>
+  )
 }
 
 export function useProject() {
