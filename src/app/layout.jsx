@@ -10,6 +10,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 import '@rainbow-me/rainbowkit/styles.css'
 
+import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
 import { siteConfig } from '@/constant/config'
 
@@ -33,11 +34,11 @@ export const metadata = {
   description: siteConfig.description,
   robots: { index: true, follow: true },
   icons: {
-    icon: '/favicon/favicon.ico',
-    shortcut: '/favicon/favicon-16x16.png',
-    apple: '/favicon/apple-touch-icon.png',
+    icon: siteConfig.branding.favicon,
+    shortcut: siteConfig.branding.favicon,
+    apple: siteConfig.branding.favicon,
   },
-  manifest: '/favicon/site.webmanifest',
+  manifest: siteConfig.branding.manifest,
   openGraph: {
     url: siteConfig.url,
     title: siteConfig.title,
@@ -68,6 +69,7 @@ export default function RootLayout({ children }) {
           <Suspense fallback={<Loading />}>{children}</Suspense>
           <TransactionWatcher />
           <SpeedInsights />
+          <FeedbackButton />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />

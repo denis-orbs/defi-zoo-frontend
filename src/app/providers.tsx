@@ -1,6 +1,5 @@
 'use client'
 
-import { AuthCoreContextProvider, PromptSettingType } from '@particle-network/auth-core-modal'
 import { NextIntlClientProvider } from 'next-intl'
 import { useMemo } from 'react'
 import { Provider } from 'react-redux'
@@ -8,9 +7,7 @@ import { ToastContainer, Zoom } from 'react-toastify'
 import { persistStore } from 'redux-persist'
 import { PersistGate } from 'redux-persist/integration/react'
 import { SWRConfig } from 'swr'
-import styles from 'tailwind.config'
 
-import { getActiveColors } from '@/config/utils'
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
 import { FusionsContextProvider } from '@/context/fusionsContext'
@@ -24,7 +21,7 @@ import zhMessage from '@/lang/zh.json'
 import { swrGCMiddleware } from '@/lib/swrMiddlewares'
 import store from '@/stateV1'
 import { useLocaleSettings } from '@/stateV1/settings/hooks'
-import { ParticleProvider } from '@/wallets/rainbowkit'
+import { Web3Provider } from '@/wallets/rainbowkit'
 
 function ContextProviders({ children }) {
   return (
@@ -68,104 +65,34 @@ function IntlProvider({ children }) {
 const persistor = persistStore(store)
 
 export function Providers({ children }) {
-  const currentActiveColors = getActiveColors()
   return (
-    <AuthCoreContextProvider
-      options={{
-        projectId: process.env.NEXT_PUBLIC_PARTICLE_PROJECT_ID,
-        clientKey: process.env.NEXT_PUBLIC_PARTICLE_CLIENT_KEY,
-        appId: process.env.NEXT_PUBLIC_PARTICLE_APP_ID,
-        themeType: 'dark',
-        fiatCoin: 'USD',
-        language: 'en',
-        customStyle: {
-          logo: styles.logoUri,
-          projectName: styles.projectTitle,
-          primaryBtnBorderRadius: '8px',
-          modalBorderRadius: '12px',
-          cardBorderRadius: '12px',
-          fontFamily: 'Inter',
-          zIndex: 2147483647,
-          theme: {
-            dark: {
-              primaryBtnColor: currentActiveColors.neutral[50],
-              primaryBtnBackgroundColor: currentActiveColors.primary[600],
-              secondaryBtnColor: currentActiveColors.neutral[200],
-              secondaryBtnBackgroundColor: currentActiveColors.neutral[700],
-              textColor: currentActiveColors.neutral[50],
-              secondaryTextColor: currentActiveColors.neutral[300],
-              themeBackgroundColor: currentActiveColors.neutral[900],
-              iconBorderColor: currentActiveColors.neutral[700],
-              accentColor: currentActiveColors.primary[600],
-              inputBackgroundColor: currentActiveColors.neutral[700],
-              inputBorderColor: currentActiveColors.neutral[600],
-              inputPlaceholderColor: currentActiveColors.neutral[400],
-              cardBorderColor: currentActiveColors.neutral[700],
-              cardUnclickableBackgroundColor: 'none',
-              cardUnclickableBorderColor: currentActiveColors.neutral[700],
-              cardDividerColor: currentActiveColors.neutral[700],
-            },
-          },
-        },
-        promptSettingConfig: {
-          promptPaymentPasswordSettingWhenSign: PromptSettingType.first,
-          promptMasterPasswordSettingWhenLogin: PromptSettingType.first,
-        },
-        wallet: {
-          visible: true,
-          themeType: 'dark',
-          customStyle: {
-            dark: {
-              colorAccent: currentActiveColors.primary[600],
-              colorPrimary: currentActiveColors.neutral[900],
-              colorOnPrimary: currentActiveColors.neutral[200],
-              primaryButtonBackgroundColors: [currentActiveColors.primary[600], currentActiveColors.primary[600]],
-              primaryIconButtonBackgroundColors: [currentActiveColors.primary[600], currentActiveColors.primary[600]],
-              primaryButtonTextColor: currentActiveColors.neutral[50],
-              cancelButtonBackgroundColor: currentActiveColors.neutral[600],
-              backgroundColors: [
-                currentActiveColors.neutral[950],
-                [
-                  [`${currentActiveColors.primary[200]}66`, `${currentActiveColors.primary[200]}00`],
-                  [`${currentActiveColors.tertiary[400]}4d`, `${currentActiveColors.tertiary[400]}00`],
-                ],
-              ],
-              messageColors: [currentActiveColors.error[600], currentActiveColors.error[600]],
-              borderGlowColors: [`${currentActiveColors.tertiary[400]}40`, currentActiveColors.neutral[800]],
-              modalMaskBackgroundColor: `${currentActiveColors.neutral[950]}b3`,
-            },
-          },
-        },
-      }}
-    >
-      <ParticleProvider>
-        <Provider store={store}>
-          <PersistGate loading={null} persistor={persistor}>
-            <IntlProvider>
-              <SWRConfig
-                value={{
-                  refreshInterval: 30000,
-                  refreshWhenHidden: false,
-                  refreshWhenOffline: false,
-                  use: [swrGCMiddleware],
-                }}
-              >
-                <ToastContainer
-                  className='notify-class'
-                  position='bottom-left'
-                  theme='dark'
-                  closeOnClick={false}
-                  transition={Zoom}
-                  autoClose={5000}
-                  hideProgressBar
-                  closeButton={false}
-                />
-                <ContextProviders>{children}</ContextProviders>
-              </SWRConfig>
-            </IntlProvider>
-          </PersistGate>
-        </Provider>
-      </ParticleProvider>
-    </AuthCoreContextProvider>
+    <Web3Provider>
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <IntlProvider>
+            <SWRConfig
+              value={{
+                refreshInterval: 30000,
+                refreshWhenHidden: false,
+                refreshWhenOffline: false,
+                use: [swrGCMiddleware],
+              }}
+            >
+              <ToastContainer
+                className='notify-class'
+                position='bottom-left'
+                theme='dark'
+                closeOnClick={false}
+                transition={Zoom}
+                autoClose={5000}
+                hideProgressBar
+                closeButton={false}
+              />
+              <ContextProviders>{children}</ContextProviders>
+            </SWRConfig>
+          </IntlProvider>
+        </PersistGate>
+      </Provider>
+    </Web3Provider>
   )
 }

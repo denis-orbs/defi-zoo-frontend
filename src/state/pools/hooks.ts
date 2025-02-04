@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Address, maxUint256 } from 'viem'
+import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
 import { useAssets } from '@/state/assets'
 import { useApproveToken } from '@/state/assets/hooks'
@@ -78,6 +79,24 @@ export function useConstantProducts() {
   }
 }
 
+export function useProjectPools() {
+  const { data: pools, ...rest } = usePools()
+  const { currentProject } = useProject()
+  return {
+    ...rest,
+    data:
+      pools
+        ?.filter(
+          pool =>
+            (pool.token0.address.toLowerCase() === currentProject.token.address.toLowerCase() ||
+              pool.token1.address.toLowerCase() === currentProject.token.address.toLowerCase()) &&
+            pool.gauge.tvl.gt(10000),
+        )
+        .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
+        .slice(0, 5) ?? [],
+  }
+}
+
 /**
  * Hook to claim rewards from a single gauge
  * @returns Mutation for claiming gauge rewards
@@ -144,21 +163,23 @@ export function useGaugeStake() {
   const { mutateAsync: approve } = useApproveToken()
 
   return useMutation({
-    mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
+    mutationFn: async ({ pool, amount }: { pool: Pool; amount: string | number }) => {
       if (!account) throw new Error('No account connected')
+
+      const amountWei = parseUnits(amount.toString(), 18).toString()
 
       // Check allowance first
       const hasAllowance = await checkTokenAllowance({
-        tokenAddress: pool.address as Address,
+        tokenAddress: pool.address,
         owner: account,
         spender: pool.gauge.address,
-        amount: (amount * 1e18).toString(),
+        amount: amountWei,
       })
 
       // Approve if needed
       if (!hasAllowance) {
         await approve({
-          tokenAddress: pool.address as Address,
+          tokenAddress: pool.address,
           spender: pool.gauge.address,
           amount: maxUint256.toString(),
           symbol: pool.symbol,
@@ -168,7 +189,7 @@ export function useGaugeStake() {
       // Stake LP tokens
       const receipt = await stakeInGauge({
         gaugeAddress: pool.gauge.address,
-        amount,
+        amountWei,
       })
 
       return receipt
@@ -190,10 +211,9 @@ export function useGaugeUnstake() {
 
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
-      console.log('unstake', pool, amount)
       if (!pool.account) throw new Error('No account data')
 
-      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account.gaugeBalance.eq(amount)
+      const shouldHarvest = !pool.account.earnedUsd.isZero() && pool.account?.gaugeBalance.eq(amount)
 
       const receipt = await unstakeFromGauge({
         gaugeAddress: pool.gauge.address,
@@ -207,7 +227,7 @@ export function useGaugeUnstake() {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
-      queryClient.invalidateQueries({ queryKey: ['rewards'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
     },
   })
 }

@@ -14,8 +14,7 @@ import SearchInput from '@/components/input/SearchInput'
 import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES } from '@/constant'
-import { useManuals } from '@/context/manualsContext'
+import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { useVaults } from '@/context/vaultsContext'
 import useWallet from '@/hooks/useWallet'
@@ -23,6 +22,7 @@ import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
 import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
+import { useUserManualPositions } from '@/state/algebra/hooks'
 import { useProtocolTokens } from '@/state/assets'
 import { usePools } from '@/state/pools'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
@@ -50,7 +50,8 @@ export default function HoldingsPage() {
   const { push } = router
   const vaults = useVaults()
   const { data: veNfts } = useUserVeNFTs()
-  const userManuals = useManuals()
+  const { data: userManuals } = useUserManualPositions()
+
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
   const {
     data: { totalUsd },
@@ -63,11 +64,11 @@ export default function HoldingsPage() {
   )
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
-  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
+  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0)) ?? []
   const t = useTranslations()
   const { currentProject } = useProject()
 
-  const veTHEholdings = useMemo(
+  const veNFTholdings = useMemo(
     () => veNfts.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
     [veNfts],
   )
@@ -85,32 +86,35 @@ export default function HoldingsPage() {
 
     switch (filter) {
       case FILTERS.ICHI:
-        result = stakedPools.filter(ele => ele.title === 'ICHI')
+        result = stakedPools.filter(ele => ele.title.includes('Yield'))
         break
 
       case FILTERS.DefiEdge:
-        result = stakedPools.filter(ele => ele.title === 'DefiEdge')
+        result = stakedPools.filter(ele => ele.title.includes('DefiEdge'))
         break
 
       case FILTERS.Legacy:
-        result = stakedPools.filter(ele => ['Stable', 'Volatile'].includes(ele.title))
+        result = stakedPools.filter(ele =>
+          ['stable', 'volatile', PAIR_TYPES.CLASSIC.toLowerCase()].includes(ele.type.toLowerCase()),
+        )
         break
 
       case FILTERS.Gamma:
-        result = stakedPools.filter(ele => GAMMA_TYPES.includes(ele.title))
+        result = stakedPools.filter(ele => GAMMA_TYPES.includes(ele.type))
         break
 
       case FILTERS.Manual:
-        result = userManuals.filter(pool => pool.asset0 && pool.asset1)
+        result = userManuals
         break
 
       default:
         validPools = stakedOnly ? stakedPools : userPools
-        validManuals = userManuals.filter(pool => pool.asset0 && pool.asset1)
+        validManuals = userManuals || []
         result = [...validPools, ...validManuals]
         break
     }
-    return !searchText
+
+    const finalResult = !searchText
       ? result
       : result.filter(item => {
           if (!item || !item.symbol) return false
@@ -123,6 +127,8 @@ export default function HoldingsPage() {
             withComma.toLowerCase().includes(searchText.toLowerCase())
           )
         })
+
+    return finalResult
   }, [userPools, userManuals, filter, searchText, stakedOnly])
 
   useEffect(() => {
@@ -156,7 +162,7 @@ export default function HoldingsPage() {
             </Box>
             <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='thena logo' />
+                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
                 <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
               <div className='flex items-center justify-between'>
@@ -168,7 +174,11 @@ export default function HoldingsPage() {
                       pending && 'text-neutral-700',
                     )}
                     onClick={() => {
-                      if (!pending) onGaugeAllHarvest(farmedPools)
+                      if (!pending) {
+                        onGaugeAllHarvest({
+                          gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                        })
+                      }
                     }}
                   >
                     {t('Harvest')}
@@ -186,7 +196,7 @@ export default function HoldingsPage() {
             <Box className='flex flex-col gap-2 lg:w-full'>
               <div className='flex items-center gap-1'>
                 <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='veToken logo' />
-                <TextHeading className='text-2xl'>{formatAmount(veTHEholdings)}</TextHeading>
+                <TextHeading className='text-2xl'>{formatAmount(veNFTholdings)}</TextHeading>
               </div>
               <Paragraph className='text-xs'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
             </Box>
@@ -229,7 +239,7 @@ export default function HoldingsPage() {
                 />
               </div>
             </div>
-            {userPools.length > 0 || userManuals.length > 0 ? (
+            {userPools.length > 0 || userManuals?.length > 0 ? (
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (

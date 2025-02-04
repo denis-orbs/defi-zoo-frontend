@@ -33,6 +33,8 @@ export interface ProjectConfig {
     tokenLogo: string
     appUrl: string
     logoUri: string
+    favicon: string
+    manifest: string
   }
   homeContent: {
     heroTitle: string
@@ -56,6 +58,8 @@ const projectContentConfig: Record<
       tokenLogo: 'https://app.lynex.fi/logo.png',
       appUrl: 'https://app.lynex.fi/',
       logoUri: 'https://app.lynex.fi/images/header/logo.svg',
+      favicon: '/favicon/lynex/favicon.ico',
+      manifest: '/favicon/lynex/site.webmanifest',
     },
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Linea',
@@ -78,8 +82,10 @@ const projectContentConfig: Record<
     chain: zircuit,
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
-      appUrl: 'https://forest.example.com',
+      appUrl: 'https://app.ocelex.fi',
       logoUri: '/projects/ocelex/logo.svg',
+      favicon: '/favicon/ocelex/favicon.ico',
+      manifest: '/favicon/ocelex/site.webmanifest',
     },
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Zircuit',
@@ -89,11 +95,11 @@ const projectContentConfig: Record<
       heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
     },
     socials: {
-      twitter: 'https://x.com/forestdex',
-      discord: 'https://discord.gg/forest',
-      telegram: 'https://t.me/forestdex',
-      medium: 'https://blog.forestdex.com',
-      legalDisclaimer: 'https://forestdex.com/legal',
+      twitter: 'https://x.com/ocelexfi',
+      discord: 'https://discord.com/invite/rTkZNbNggh',
+      medium: 'https://mirror.xyz/ocelex.eth',
+      telegram: 'https://t.me/ocelexfi',
+      legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: null,
       docs: 'https://ocelex.gitbook.io/ocelex',
     },

@@ -6,7 +6,6 @@ import Spinner from '@/components/spinner'
 import { ArrowLeftIcon } from '@/svgs'
 
 import { TYPE_SEE } from './constants'
-import { SearchTCs } from './SearchTCs'
 import { SearchThenaId } from './SearchThenaId'
 import { SearchUsers } from './SearchUsers'
 
@@ -40,40 +39,9 @@ function SearchContent({
               setIsPopoverOpen={setIsPopoverOpen}
             />
           )
-        case TYPE_SEE.TC:
-          return (
-            <SearchTCs
-              tradingCompetitions={tradingCompetitions}
-              showSeeAll={false}
-              setSeeType={setSeeType}
-              seeType={seeType}
-              setIsPopoverOpen={setIsPopoverOpen}
-            />
-          )
-        case TYPE_SEE.THENA_ID:
-          return (
-            <SearchThenaId
-              thenaIds={thenaIds}
-              showSeeAll={false}
-              setSeeType={setSeeType}
-              seeType={seeType}
-              setIsPopoverOpen={setIsPopoverOpen}
-              searchText={searchText}
-              thenaIdTotalCount={thenaIdTotalCount}
-            />
-          )
         default:
           return (
             <>
-              {!!tradingCompetitions.length && (
-                <SearchTCs
-                  tradingCompetitions={tradingCompetitions}
-                  showSeeAll={tradingCompetitions.length > 3}
-                  setSeeType={setSeeType}
-                  seeType={seeType}
-                  setIsPopoverOpen={setIsPopoverOpen}
-                />
-              )}
               {!!tradingCompetitions.length && !!users.length && type === TYPE_SEE.ALL && (
                 <hr className='my-5 border-neutral-600' />
               )}

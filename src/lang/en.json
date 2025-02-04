@@ -271,11 +271,11 @@
   "Votes Used": "Votes Used",
   "Yes": "Yes",
   "No": "No",
-  "Manage veTHE #[Number]": "Manage veTHE #{id}",
+  "Manage veNFT #[Number]": "Manage veNFT #{id}",
   "Lock Description": "You can increase your voting power by extending your lock duration (once per epoch) or adding more $THE to your locked position.",
   "Extend": "Extend",
   "Lock Until": "Lock Until",
-  "veTHE Voting Power": "veTHE Voting Power",
+  "veNFT Voting Power": "veNFT Voting Power",
   "New veTHE Voting Power": "New veTHE Voting Power",
   "Extend Duration": "Extend Duration",
   "Extend Lock Duration": "Extend Lock Duration",
@@ -1143,5 +1143,6 @@
   "Voted": "Voted",
   "Vote Pending": "Vote Pending",
   "Single-side text": "Deposit single-sided liquidity and let us handle the rest. Sit back and start earning!",
-  "Merge into existing veNFT": "Merge into existing veNFT"
+  "Merge into existing veNFT": "Merge into existing veNFT",
+  "Single Voter": "Single Voter"
 }

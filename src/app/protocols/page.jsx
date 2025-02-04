@@ -8,11 +8,13 @@ import { Neutral } from '@/components/alert'
 import Box from '@/components/box'
 import { EmphasisButton, SecondaryButton } from '@/components/buttons/Button'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { InfoIcon } from '@/svgs'
 
 export default function ProtocolsPage() {
   const { push } = useRouter()
   const t = useTranslations()
+  const { currentProject } = useProject()
 
   return (
     <div className='flex flex-col gap-10'>
@@ -34,7 +36,7 @@ export default function ProtocolsPage() {
             className='min-w-fit'
             responsive
             onClick={() => {
-              window.open('https://docs.thena.fi/thena/the-open-marketplace-for-liquidity/whitelist-tokens', '_blank')
+              window.open(currentProject.socials.docs, '_blank')
             }}
           >
             {t('Learn More')}

@@ -54,12 +54,6 @@ const useTokens = () => {
 
   return useMemo(() => {
     const { data, isLoading } = tokens[chainId]
-    console.log('useTokens debug:', {
-      hasAssets: !!assets.length,
-      data,
-      isLoading,
-      chainId,
-    })
 
     if (!assets.length || !data) {
       return {

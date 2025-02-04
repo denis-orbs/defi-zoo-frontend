@@ -1,0 +1,166 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
+import { useAccount, useChainId } from 'wagmi'
+import { readContract } from 'wagmi/actions'
+
+import { CONTRACTS } from '@/config'
+import { ichiVaultAbi } from '@/constant/abi/fusion'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
+import { checkTokenAllowance } from '@/state/assets/queries'
+import { useGaugeStake } from '@/state/pools'
+import { Pool } from '@/state/pools/types'
+import { wagmiConfig } from '@/wallets/rainbowkit'
+
+import { addLiquidityToIchiVault, removeLiquidityFromIchiVault } from './mutations'
+
+/**
+ * Hook for depositing into an ICHI vault
+ * Handles token wrapping and deposit
+ */
+export function useIchiDeposit() {
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+  const chainId = useChainId()
+  const { mutateAsync: approve } = useApproveToken()
+  const { mutateAsync: wrap } = useWrapNativeToken()
+
+  return useMutation({
+    mutationFn: async ({
+      pool,
+      amount,
+      amountToWrap,
+      slippage,
+    }: {
+      pool: Pool
+      amount: string
+      amountToWrap?: string
+      slippage: number
+    }) => {
+      if (!account || !chainId) throw new Error('Missing account or chainId')
+
+      const depositToken = pool.allowed0 ? pool.token0 : pool.token1
+
+      // Convert amounts to wei
+      const amountWei = parseUnits(amount, depositToken.decimals)
+      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, depositToken.decimals) : undefined
+
+      // Handle wrapping if needed
+      if (amountToWrapWei) {
+        await wrap({ amountWei: amountToWrapWei, chainId })
+      }
+
+      // Check token allowance first
+      const isApproved = await checkTokenAllowance({
+        tokenAddress: depositToken.address as Address,
+        spender: CONTRACTS.vaultDepositGuard[chainId],
+        amount: amountWei.toString(),
+        owner: account,
+      })
+
+      // Only approve if needed
+      if (!isApproved) {
+        await approve({
+          tokenAddress: depositToken.address as Address,
+          spender: CONTRACTS.vaultDepositGuard[chainId],
+          amount: maxUint256.toString(),
+          symbol: depositToken.symbol,
+        })
+      }
+
+      return addLiquidityToIchiVault({
+        pool,
+        amountWei,
+        slippage,
+        account,
+        chainId,
+      })
+    },
+    onSuccess: () => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['ichiVaults'] })
+    },
+  })
+}
+
+/**
+ * Hook to add liquidity to ICHI vault and stake LP tokens
+ * Combines deposit and stake operations
+ */
+export function useIchiAddAndStake() {
+  const { address: account } = useAccount()
+  const { mutateAsync: deposit } = useIchiDeposit()
+  const { mutateAsync: stake } = useGaugeStake()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      pool,
+      amount,
+      amountToWrap,
+      slippage,
+    }: {
+      pool: Pool
+      amount: string | number
+      amountToWrap?: string | number
+      slippage: number
+    }) => {
+      // First deposit
+      const depositReceipt = await deposit({
+        pool,
+        amount: amount.toString(),
+        amountToWrap: amountToWrap?.toString(),
+        slippage,
+      })
+
+      const lpBalance = await readContract(wagmiConfig, {
+        address: pool.address,
+        abi: ichiVaultAbi,
+        functionName: 'balanceOf',
+        args: [account],
+      })
+
+      const stakeReceipt = await stake({
+        pool,
+        amount: formatUnits(lpBalance, 18),
+      })
+
+      return {
+        depositReceipt,
+        stakeReceipt,
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['ichiVaults'] })
+    },
+  })
+}
+
+export function useIchiRemove() {
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+  const chainId = useChainId()
+
+  return useMutation({
+    mutationFn: async ({ pool, amount }: { pool: Pool; amount: string | number }) => {
+      if (!account || !chainId) throw new Error('Missing account or chainId')
+
+      const amountWei = parseUnits(amount.toString(), 18)
+
+      return removeLiquidityFromIchiVault({
+        pool,
+        amountWei,
+        account,
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['ichiVaults'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+    },
+  })
+}

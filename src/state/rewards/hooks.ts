@@ -24,9 +24,8 @@ export const useGetVeNFTRewards = ({ veNft }: { veNft: VeNFT | null }) => {
     queryFn: () => fetchGetVeNFTRewards({ chainId, gauges, assets, veNft }),
     // Only enable the query when we have all required data AND veNft exists
     enabled: !!gauges && !!assets && !!veNft,
-    refetchInterval: 50000,
+    refetchInterval: 500000, // 5 minutes
     placeholderData: [],
-    staleTime: 30000,
   })
 }
 
@@ -44,7 +43,7 @@ export const useGetFeeRewards = ({ pool, veNft }: { pool: PoolWithRewards; veNft
     queryKey: ['feeRewards', pool.address, veNft.id],
     queryFn: () => fetchFeeRewards({ pool, veNft }),
     enabled: !!pool && !!veNft,
-    refetchInterval: 50000,
+    refetchInterval: 500000, // 5 minutes
     placeholderData: [],
   })
 
@@ -61,7 +60,7 @@ export const useGetAllRewards = () => {
 
       // Fetch rewards for all veNFTs in parallel
       const allRewards = await Promise.all(
-        veNfts.map(veNft => fetchGetVeNFTRewards({ chainId, gauges, assets: userBalances, veNft, batchSize: 100 })),
+        veNfts.map(veNft => fetchGetVeNFTRewards({ chainId, gauges, assets: userBalances, veNft })),
       )
 
       // Merge and deduplicate rewards by pool address
@@ -292,7 +291,6 @@ export const useClaimAllRewards = () => {
 
   return useMutation({
     mutationFn: async ({ pools, veNfts }: { pools: PoolWithRewards[]; veNfts: VeNFT[] }) => {
-      console.log('claimAllRewards', pools, veNfts)
       try {
         const bribeRewards = pools.filter(pool => pool.isBribeExist)
         const feeRewards = pools.filter(pool => pool.isFeeExist)

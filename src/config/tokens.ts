@@ -40,7 +40,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     symbol: 'WETH',
     chainId: zircuit.id,
     decimals: 18,
-    logoURI: 'https://cdn.thena.fi/assets/WETH.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
   },
 }

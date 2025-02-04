@@ -3,7 +3,8 @@ import clsx from 'clsx'
 import { isNil, sample } from 'lodash'
 import { twMerge } from 'tailwind-merge'
 
-import { getBlockExplorerUrl, getSupportedChainById } from '@/config'
+import { getBlockExplorerUrl, getSupportedChainById, serviceUrls } from '@/config'
+import { NATIVE_CURRENCY } from '@/config/tokens'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 
 BigNumber.config({
@@ -96,8 +97,8 @@ export const formatAmount = (amount = null, shorted = false, fixed = 3, hideNega
 }
 
 // TODO: Update docs
-export const goToDoc = url => {
-  window.open(url ?? 'https://docs.thena.fi/', '_blank')
+export const goToDoc = (url, chainId = 59411) => {
+  window.open(url ?? serviceUrls[chainId].docs, '_blank')
 }
 
 export const goScan = (chainId, address, isTxn) => {
@@ -111,9 +112,14 @@ export const goScan = (chainId, address, isTxn) => {
 export const isInvalidAmount = amount => !amount || Number.isNaN(Number(amount)) || Number(amount) <= 0
 
 export const wrappedAddress = asset =>
-  !asset ? null : asset.address === 'ETH' ? NATIVE_WRAPPED[asset.chainId].address.toLowerCase() : asset.address
+  !asset ? null : asset.isNative ? NATIVE_WRAPPED[asset.chainId].address.toLowerCase() : asset.address
 
-export const unwrappedSymbol = asset => (!asset ? null : asset.symbol === 'WETH' ? 'ETH' : asset.symbol)
+export const unwrappedSymbol = asset =>
+  !asset
+    ? null
+    : asset.symbol === NATIVE_WRAPPED[asset.chainId].symbol
+      ? NATIVE_CURRENCY[asset.chainId].symbol
+      : asset.symbol
 
 export const ordinals = n => ['st', 'nd', 'rd'][((((n + 90) % 100) - 10) % 10) - 1] || 'th'
 

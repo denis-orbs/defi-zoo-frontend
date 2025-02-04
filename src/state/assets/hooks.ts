@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
@@ -6,7 +6,7 @@ import { useAccount, useChainId } from 'wagmi'
 import CONTRACTS from '@/config/contracts'
 import { findTokenBalance } from '@/state/assets/utils'
 
-import { approveToken } from './mutations'
+import { approveToken, wrapNativeToken } from './mutations'
 import { checkTokenAllowance, fetchAssets, fetchUserAssets, fetchUserNativeBalance } from './queries'
 import { Asset } from './types'
 
@@ -84,6 +84,8 @@ export function useCheckTokenAllowance({
 }
 
 export function useApproveToken() {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async ({
       tokenAddress,
@@ -102,6 +104,10 @@ export function useApproveToken() {
         amount,
         symbol,
       }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['checkTokenAllowance'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+    },
   })
 }
 
@@ -160,4 +166,17 @@ export function useProtocolTokens(): ProtocolTokensResponse {
       .plus(bribeToken?.balance || 0),
     isLoading: isLoadingProtocol || isLoadingOptions || isLoadingBribe,
   }
+}
+
+export function useWrapNativeToken() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ amountWei, chainId }: { amountWei: bigint; chainId: number }) =>
+      wrapNativeToken({ amountWei, chainId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+    },
+  })
 }

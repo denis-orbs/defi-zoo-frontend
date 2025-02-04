@@ -12,19 +12,14 @@ import {
 } from '@rainbow-me/rainbowkit/wallets'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import merge from 'lodash/merge'
+import { linea } from 'viem/chains'
 import { createConfig, http, WagmiProvider } from 'wagmi'
 
-import { getOrderedChains } from '@/config'
+import { getOrderedChains, projectContent } from '@/config'
 import { getActiveColors } from '@/config/utils'
-
-import { particleAppleWallet, particleGoogleWallet, particleTwitterWallet, particleWallet } from './particleWallet'
 
 const connectors = connectorsForWallets(
   [
-    {
-      groupName: 'Social login',
-      wallets: [particleGoogleWallet, particleAppleWallet, particleTwitterWallet, particleWallet],
-    },
     {
       groupName: 'Wallets',
       wallets: [
@@ -39,9 +34,8 @@ const connectors = connectorsForWallets(
     },
   ],
   {
-    // TODO: Make dynamic
-    appName: 'Lynex',
-    projectId: '3640d0bf5a1aa2386759bbd5019fe083',
+    appName: projectContent[process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID ?? linea.id].title,
+    projectId: process.env.NEXT_PUBLIC_PROJECT_ID,
   },
 )
 
@@ -69,7 +63,7 @@ const walletTheme = merge(darkTheme(), {
 
 export const queryClient = new QueryClient()
 
-export function ParticleProvider({ children }) {
+export function Web3Provider({ children }) {
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>

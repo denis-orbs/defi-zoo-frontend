@@ -82,7 +82,7 @@ export function FutureOfTrading() {
   ]
 
   return (
-    <div className='mx-auto flex max-w-[1171px] flex-col items-center justify-center xl:flex-row xl:items-start xl:space-x-[151px]'>
+    <div className='mx-auto flex flex-col items-center justify-center lg:max-w-[1171px] xl:flex-row xl:items-start xl:space-x-[151px]'>
       <div className='mt-24 flex w-full max-w-[313px] flex-col items-center justify-center lg:mt-[100px] lg:max-w-[368px] xl:items-start xl:justify-start '>
         <Heading
           heading={t('Collaborative Liquidity Layer')}
@@ -119,7 +119,7 @@ export function FutureOfTrading() {
                     setTradingData('Tokenomics')
                   }}
                   className={cn(
-                    'flex min-w-[164px] flex-shrink-0 cursor-pointer items-center justify-center space-x-2 whitespace-nowrap px-12 py-4 md:w-1/2 md:min-w-fit xl:px-0',
+                    'flex flex-1 cursor-pointer items-center justify-center space-x-2 whitespace-nowrap px-4 py-4 text-sm md:px-12 md:text-base',
                     tradingData !== 'Tokenomics' &&
                       `${
                         tradingData === 'Protocol System'
@@ -128,7 +128,7 @@ export function FutureOfTrading() {
                       } border-b border-l border-r border-b-neutral-900 bg-neutral-950 text-white/[0.25]`,
                   )}
                 >
-                  <div className='flex h-6 w-6 flex-col items-center justify-center rounded-[5.143px] border border-neutral-100/[0.05] bg-neutral-100/[0.04]'>
+                  <div className='flex h-5 w-5 flex-col items-center justify-center rounded-[5.143px] border border-neutral-100/[0.05] bg-neutral-100/[0.04] md:h-6 md:w-6'>
                     <div
                       className={cn(
                         'relative flex h-[17.143px] w-[17.143px] flex-col items-center justify-center overflow-hidden rounded-[3.429px]',
@@ -207,20 +207,20 @@ export function FutureOfTrading() {
                       </svg>
                     </div>
                   </div>
-                  <span>{t(`${currentProject.token.symbol} Tokenomics`)}</span>
+                  <span className='truncate'>{t(`${currentProject.token.symbol} Tokenomics`)}</span>
                 </div>
                 <div
                   onClick={() => {
                     setTradingData('Protocols')
                   }}
                   className={cn(
-                    'flex min-w-[164px] flex-shrink-0 cursor-pointer items-center justify-center space-x-2 whitespace-nowrap px-12 py-4 md:w-1/2 md:min-w-fit xl:px-0',
+                    'flex flex-1 cursor-pointer items-center justify-center space-x-2 whitespace-nowrap px-4 py-4 text-sm md:px-12 md:text-base',
                     tradingData !== 'Protocols' &&
                       `${tradingData === 'Protocol System' ? 'rounded-bl-none' : 'rounded-bl-2xl'}
                       rounded-tr-2xl border-b border-l border-neutral-900 bg-neutral-950 text-white/[0.25]`,
                   )}
                 >
-                  <div className='flex h-6 w-6 flex-col items-center justify-center rounded-[5.143px] border border-neutral-100/[0.05] bg-neutral-100/[0.04]'>
+                  <div className='flex h-5 w-5 flex-col items-center justify-center rounded-[5.143px] border border-neutral-100/[0.05] bg-neutral-100/[0.04] md:h-6 md:w-6'>
                     <div
                       className={cn(
                         'relative flex h-[17.143px] w-[17.143px] flex-col items-center justify-center overflow-hidden rounded-[3.429px]',
@@ -244,7 +244,7 @@ export function FutureOfTrading() {
                       </svg>
                     </div>
                   </div>
-                  <span>{t('Protocols')}</span>
+                  <span className='truncate'>{t('Protocols')}</span>
                 </div>
               </div>
               <div

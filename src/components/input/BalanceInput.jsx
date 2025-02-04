@@ -1,11 +1,12 @@
+import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
 import { useChainId } from 'wagmi'
 
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
-import { useAssets } from '@/context/assetsContext'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
+import { useUserBalances } from '@/state/assets'
 
 import AssetDropdown from '../dropdown/AssetDropdown'
 import IconGroup from '../icongroup'
@@ -17,55 +18,51 @@ import Tabs from '../tabs'
 import { TextSubHeading } from '../typography'
 
 function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChange, title, autoFocus = false }) {
-  const assets = useAssets()
+  const { data: assets } = useUserBalances()
   const t = useTranslations()
   const chainId = useChainId()
 
-  const max = useMemo(
-    () => (!maxBalance ? (asset?.formattedBalance ? Number(asset.formattedBalance) : asset?.balance) : maxBalance),
-    [asset, maxBalance],
-  )
+  const max = useMemo(() => {
+    if (maxBalance) {
+      return maxBalance
+    }
+    // Otherwise use the asset's formatted balance
+    return asset?.formattedBalance || '0'
+  }, [asset, maxBalance])
+
   const data = useMemo(
-    () =>
-      assets.filter(
-        item => item.address === 'ETH' || item.address === NATIVE_WRAPPED[item.chainId].address.toLowerCase(),
-      ),
+    () => assets?.filter(item => item.isNative || item.address === NATIVE_WRAPPED[item.chainId].address.toLowerCase()),
     [assets],
   )
-  // const errorMsg = useMemo(() => {
-  //   if (!asset || maxBalance.lt(amount)) {
-  //     return 'Insufficient Balance'
-  //   }
-  //   return null
-  // }, [amount, asset])
+
   const percents = useMemo(
     () => [
       {
         label: '10%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange((max * 0.1).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.1).toString())
         },
       },
       {
         label: '25%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange((max * 0.25).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.25).toString())
         },
       },
       {
         label: '50%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange((max * 0.5).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.5).toString())
         },
       },
       {
         label: 'Max',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(max.toString())
+          onAmountChange(max)
         },
       },
     ],
@@ -111,9 +108,11 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
                   logo2={WRAPPED_NATIVE[chainId].logoURI}
                 />
               ) : (
-                <CircleImage alt='thena' className='h-6 w-6' src={asset.logoURI} />
+                <CircleImage alt='asset' className='h-6 w-6' src={asset.logoURI} />
               )}
-              <span className='text-nowrap'>{maxBalance ? 'ETH + WETH' : asset.symbol}</span>
+              <span className='text-nowrap'>
+                {maxBalance ? `${NATIVE_CURRENCY[chainId].symbol} + ${WRAPPED_NATIVE[chainId].symbol}` : asset.symbol}
+              </span>
             </div>
           ) : (
             <Skeleton className='h-6 w-10' />
@@ -122,7 +121,7 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
         <div className='flex items-center justify-between gap-2'>
           <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
           <TextSubHeading>
-            {t('Balance')}: {asset?.formattedBalance || formatAmount(asset?.balance?.toString() || '0')}
+            {t('Balance')}: {maxBalance ? formatAmount(max ?? 0, false) : asset?.formattedBalance || '0'}
           </TextSubHeading>
         </div>
       </div>

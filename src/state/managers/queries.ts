@@ -4,12 +4,12 @@ import { serviceUrls } from '@/config'
 import { BIG_ZERO } from '@/constant'
 import { Pool } from '@/state/pools'
 
-import { Manager } from './types'
+import { AutoVoter, Manager } from './types'
 
 export async function fetchManagers({ chainId, gauges }: { chainId: number; gauges: Pool[] }): Promise<Manager[]> {
   const response = await fetch(`${serviceUrls[chainId].backend}/tracking/managers`)
   if (!response.ok) {
-    throw new Error('Failed to fetch pools, Network response was not ok')
+    throw new Error('Failed to fetch managers, Network response was not ok')
   }
   const managers = await response.json()
   const enrichedManagers = managers?.managers.map((manager: Manager) => {
@@ -29,4 +29,34 @@ export async function fetchManagers({ chainId, gauges }: { chainId: number; gaug
   })
   const sortedManagers = enrichedManagers.sort((a: Manager, b: Manager) => Number(b.epochVotes) - Number(a.epochVotes))
   return sortedManagers
+}
+
+export async function fetchAutoVoters({ chainId, gauges }: { chainId: number; gauges: Pool[] }): Promise<Manager[]> {
+  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/managers`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch autoVoters, Network response was not ok')
+  }
+  const managers = await response.json()
+  const enrichedAutoVoters = managers?.autoVoters.map((autoVoter: AutoVoter) => {
+    let apr = BIG_ZERO
+    let pool: Pool
+    if (autoVoter.votes?.length > 0) {
+      gauges.forEach(ele => {
+        const found = autoVoter.votes.find(vote => ele.address.toLowerCase() === vote.address.toLowerCase())
+        if (found) {
+          apr = new BigNumber(ele.gauge.voteApr * found.weightPercent).div(100).plus(apr)
+          pool = ele
+        }
+      })
+    }
+    return {
+      ...autoVoter,
+      voteApr: apr,
+      pool,
+    }
+  })
+  const sortedAutoVoters = enrichedAutoVoters.sort(
+    (a: AutoVoter, b: AutoVoter) => Number(b.votingPower) - Number(a.votingPower),
+  )
+  return sortedAutoVoters
 }

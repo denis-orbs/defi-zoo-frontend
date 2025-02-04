@@ -84,7 +84,7 @@ export default function SingleDepositsPage() {
   const filteredPools = useMemo(() => {
     let result = ichiPools
     if (stakedOnly && result) {
-      result = result.filter(pool => !pool.account.gaugeBalance.isZero())
+      result = result.filter(pool => !pool.account?.gaugeBalance.isZero())
     }
     return !searchText
       ? result
@@ -255,6 +255,8 @@ export default function SingleDepositsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [JSON.stringify(sortedData), push, t],
   )
+
+  console.log(filteredPools)
 
   useEffect(() => {
     setCurrentPage(1)

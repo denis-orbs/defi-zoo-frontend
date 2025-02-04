@@ -75,7 +75,7 @@ function TxnModal() {
                 <TextHeading>{txn.desc}</TextHeading>
                 {txn.status === TXN_STATUS.SUCCESS && <CheckCircleIcon className='h-5 w-5' />}
                 {txn.status === TXN_STATUS.WAITING && (
-                  <CircleImage className='h-5 w-5 rounded-full' src='/images/spin.png' alt='thena spin' />
+                  <CircleImage className='h-5 w-5 rounded-full' src='/images/spin.png' alt='spin' />
                 )}
                 {txn.status === TXN_STATUS.PENDING && <Spinner />}
                 {txn.status === TXN_STATUS.FAILED && <InfoIcon className='h-5 w-5 stroke-error-600' />}

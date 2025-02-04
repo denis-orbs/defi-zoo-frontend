@@ -61,7 +61,6 @@ export const fetchStats = (chainId: SupportedChainIds) => async () => {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
     const json = await response.json()
-    console.log('fetchStats response:', json)
     return json.data
   } catch (error) {
     console.error('Error fetching stats:', error)

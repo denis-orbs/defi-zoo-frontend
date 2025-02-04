@@ -2,26 +2,25 @@
 
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
-import useSWR from 'swr'
-import { zeroAddress } from 'viem'
-import { useChainId } from 'wagmi'
+import { formatUnits, zeroAddress } from 'viem'
+import { useAccount, useChainId } from 'wagmi'
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import Spinner from '@/components/spinner'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { NATIVE_CURRENCY } from '@/config'
 import { FusionRangeType } from '@/constant'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
-import { useDefiedgeAdd, useDefiedgeAddAndStake } from '@/hooks/fusion/useDefiedge'
-import useWallet from '@/hooks/useWallet'
-import { readCall, simulateCall } from '@/lib/contractActions'
+import { simulateCall } from '@/lib/contractActions'
 import { getDefiedgeStrategyContract } from '@/lib/contracts'
 import { maxAmountSpend, tryParseAmount } from '@/lib/fusion'
 import { warnToast } from '@/lib/notify'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, fromWei, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
+import { useDefiedgeAddAndStake, useDefiedgeDeposit, useDefiedgeStrategyInfo } from '@/state/defiedge/hooks'
 import { Field } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo } from '@/stateV1/fusion/hooks'
 
@@ -32,8 +31,7 @@ const feeAmount = 3000
 
 export const fetchDefiedgeInfo = async (chainId, strategy) => {
   const contract = getDefiedgeStrategyContract(strategy.address, chainId)
-  const factory = await readCall(contract, 'factory', [], chainId)
-  const isTwap = factory.toLowerCase() === '0x657761b0040ea03ce668c3a392da6a1751c43331'
+  const isTwap = true
   let token0Price = 0
   let token1Price = 0
   if (isTwap) {
@@ -62,21 +60,16 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
   const [typedValue, setTypedValue] = useState(null)
   const baseCurrency = useCurrency(strategy.token0.address)
   const quoteCurrency = useCurrency(strategy.token1.address)
-  const { account } = useWallet()
+  const { address: account } = useAccount()
   const chainId = useChainId()
   const mintInfo = useV3DerivedMintInfo(baseCurrency, quoteCurrency, feeAmount, baseCurrency, undefined)
   const { errorMessage, currencyBalances } = mintInfo
-  const { data: preset } = useSWR(
-    strategy && ['defiedge/info', strategy.address],
-    () => fetchDefiedgeInfo(chainId, strategy),
-    {
-      refreshInterval: 0,
-    },
-  )
-  const wbnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
-  const { onDefiedgeAdd, pending } = useDefiedgeAdd()
-  const { onDefiedgeAddAndStake, pendingStake } = useDefiedgeAddAndStake()
+  const { data: preset } = useDefiedgeStrategyInfo(strategy)
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const t = useTranslations()
+
+  const { mutate: deposit, isLoading: isDepositing } = useDefiedgeDeposit()
+  const { mutate: addAndStake, isLoading: isAddingAndStaking } = useDefiedgeAddAndStake()
 
   const onFieldAInput = useCallback(
     val => {
@@ -136,18 +129,24 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
       baseCurrency.isNative ||
       baseCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
     ) {
-      if (wbnbBalance && JSBI.greaterThan(amountA.numerator, wbnbBalance.numerator)) {
-        return JSBI.subtract(amountA.numerator, wbnbBalance.numerator)
+      if (wrappedNativeBalance && JSBI.greaterThan(amountA.numerator, wrappedNativeBalance.numerator)) {
+        return formatUnits(
+          JSBI.subtract(amountA.numerator, wrappedNativeBalance.numerator),
+          NATIVE_CURRENCY[chainId].decimals,
+        )
       }
     } else if (
       quoteCurrency.isNative ||
       quoteCurrency.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()
     ) {
-      if (wbnbBalance && JSBI.greaterThan(amountB.numerator, wbnbBalance.numerator)) {
-        return JSBI.subtract(amountB.numerator, wbnbBalance.numerator)
+      if (wrappedNativeBalance && JSBI.greaterThan(amountB.numerator, wrappedNativeBalance.numerator)) {
+        return formatUnits(
+          JSBI.subtract(amountB.numerator, wrappedNativeBalance.numerator),
+          NATIVE_CURRENCY[chainId].decimals,
+        )
       }
     }
-  }, [amountA, amountB, baseCurrency, quoteCurrency, wbnbBalance, chainId])
+  }, [amountA, amountB, baseCurrency, quoteCurrency, wrappedNativeBalance, chainId])
 
   const errMessage = useMemo(() => {
     if (!preset || !preset.isTwap) return errorMessage
@@ -157,7 +156,6 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
     }
 
     if (amountA && currencyBalances?.[Field.CURRENCY_A]?.lessThan(amountA)) {
-      console.log('currencyBalances?.[Field.CURRENCY_A] :>> ', currencyBalances?.[Field.CURRENCY_A].toExact())
       return 'Insufficient Balance'
     }
 
@@ -172,16 +170,27 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
       return
     }
 
-    onDefiedgeAdd(amountA, amountB, amountToWrap, strategy)
-  }, [errMessage, strategy, amountToWrap, amountA, amountB, onDefiedgeAdd])
+    deposit({
+      pool: strategy,
+      amount0: amountA?.toExact(),
+      amount1: amountB?.toExact(),
+      amountToWrap: amountToWrap?.toString(),
+    })
+  }, [deposit, errMessage, strategy, amountA, amountB, amountToWrap])
 
   const onAddLiquidityAndStake = useCallback(() => {
     if (errMessage) {
       warnToast(errMessage, 'warn')
       return
     }
-    onDefiedgeAddAndStake(amountA, amountB, amountToWrap, strategy)
-  }, [errMessage, amountToWrap, onDefiedgeAddAndStake, amountA, amountB, strategy])
+
+    addAndStake({
+      pool: strategy,
+      amount0: amountA?.toExact(),
+      amount1: amountB?.toExact(),
+      amountToWrap: amountToWrap?.toString(),
+    })
+  }, [addAndStake, errMessage, strategy, amountA, amountB, amountToWrap])
 
   // get the max amounts user can add
   const maxAmounts = [Field.CURRENCY_A, Field.CURRENCY_B].reduce(
@@ -246,11 +255,11 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
               <div className='flex flex-col gap-3'>
                 <div className='flex items-center justify-between'>
                   <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
-                  <Paragraph>{formatAmount(strategy.account.totalLp)} LP</Paragraph>
+                  <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
                 </div>
                 <div className='flex items-center justify-between'>
                   <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                  <Paragraph>{formatAmount(strategy.account.gaugeBalance)} LP</Paragraph>
+                  <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
                 </div>
               </div>
             </div>
@@ -262,23 +271,11 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
       >
         {account ? (
           <>
-            <SecondaryButton
-              disabled={pending}
-              onClick={() => {
-                onAddLiquidity()
-              }}
-              className='w-full'
-            >
+            <SecondaryButton disabled={isDepositing} onClick={onAddLiquidity} className='w-full'>
               {t('Add Liquidity')}
             </SecondaryButton>
             {strategy && strategy.gauge.address !== zeroAddress && (
-              <PrimaryButton
-                disabled={pendingStake}
-                onClick={() => {
-                  onAddLiquidityAndStake()
-                }}
-                className='w-full'
-              >
+              <PrimaryButton disabled={isAddingAndStaking} onClick={onAddLiquidityAndStake} className='w-full'>
                 {t('Add Liquidity & Stake')}
               </PrimaryButton>
             )}

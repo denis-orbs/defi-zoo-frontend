@@ -70,9 +70,10 @@ const fetchStrategyInfo = async (chainId, strategy, currentTick) => {
   let preset
   if (GAMMA_TYPES.includes(strategy.title)) {
     preset = await fetchGammaInfo(chainId, strategy)
-  } else if (strategy.title === 'DefiEdge') {
+  } else if (strategy.title.includes('DefiEdge')) {
     preset = await fetchDefiedgeInfo(chainId, strategy, currentTick)
-  } else if (strategy.title === 'ICHI') {
+    // ICHI
+  } else if (strategy.title.includes('Yield')) {
     preset = await fetchIchiInfo(chainId, strategy, currentTick)
   }
   return preset
@@ -162,9 +163,9 @@ export default function ChooseStrategy({
     onChangePresetRange(preset)
     if (strategy) {
       onChangeLiquidityRangeType(
-        GAMMA_TYPES.includes(strategy.title)
+        GAMMA_TYPES.includes(strategy.type)
           ? FusionRangeType.GAMMA_RANGE
-          : strategy.title === 'DefiEdge'
+          : strategy.title.includes('DefiEdge')
             ? FusionRangeType.DEFIEDGE_RANGE
             : FusionRangeType.ICHI_RANGE,
       )

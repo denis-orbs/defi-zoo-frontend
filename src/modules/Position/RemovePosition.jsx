@@ -9,12 +9,12 @@ import DoubleInput from '@/components/input/DoubleInput'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
-import { useDefiedgeRemove } from '@/hooks/fusion/useDefiedge'
-import { useGammaRemove } from '@/hooks/fusion/useGamma'
-import { useIchiRemove } from '@/hooks/fusion/useIchi'
-import { useV1Remove } from '@/hooks/useV1Liquidity'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useDefiedgeRemove } from '@/state/defiedge/hooks'
+import { useGammaRemove } from '@/state/gamma/hooks'
+import { useIchiRemove } from '@/state/ichi/hooks'
+import { useV1Remove } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 import PoolTitle from '../PoolTitle'
@@ -22,10 +22,10 @@ import PoolTitle from '../PoolTitle'
 export default function RemovePosition({ setPopup, strategy, isManage = false }) {
   const [amount, setAmount] = useState('')
   const { slippage, deadline } = useSettings()
-  const { onV1Remove, pending: v1Pending } = useV1Remove()
-  const { onGammaRemove, pending: gammaPending } = useGammaRemove()
-  const { onIchiRemove, pending: ichiPending } = useIchiRemove()
-  const { onDefiedgeRemove, pending: defiedgePending } = useDefiedgeRemove()
+  const { mutateAsync: onV1Remove, isLoading: v1Pending } = useV1Remove()
+  const { mutateAsync: onGammaRemove, isLoading: gammaPending } = useGammaRemove()
+  const { mutateAsync: onIchiRemove, isLoading: ichiPending } = useIchiRemove()
+  const { mutateAsync: onDefiedgeRemove, isLoading: defiedgePending } = useDefiedgeRemove()
   const t = useTranslations()
 
   const balance = strategy.account.lpBalance
@@ -59,14 +59,21 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
       warnToast(errorMsg, 'warn')
       return
     }
-    if (['Stable', 'Volatile'].includes(strategy.title)) {
-      onV1Remove(strategy, amount, slippage, deadline, firstAmount, secondAmount, callback)
-    } else if (GAMMA_TYPES.includes(strategy.title)) {
-      onGammaRemove(strategy, amount, callback)
-    } else if (strategy.title === 'ICHI') {
-      onIchiRemove(strategy, amount, callback)
-    } else if (strategy.title === 'DefiEdge') {
-      onDefiedgeRemove(strategy, amount, callback)
+    if (!strategy.isFusion && !strategy.isGamma) {
+      onV1Remove({
+        pair: strategy,
+        withdrawAmount: amount,
+        slippage,
+        deadline,
+        firstAmount: firstAmount.toString(),
+        secondAmount: secondAmount.toString(),
+      }).then(callback)
+    } else if (GAMMA_TYPES.includes(strategy.type)) {
+      onGammaRemove({ pool: strategy, amount }).then(callback)
+    } else if (strategy.title.includes('Yield')) {
+      onIchiRemove({ pool: strategy, amount }).then(callback)
+    } else if (strategy.title.includes('DefiEdge')) {
+      onDefiedgeRemove({ pool: strategy, amount }).then(callback)
     }
   }, [
     strategy,
@@ -101,14 +108,14 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
           <div className='flex flex-col gap-3'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={strategy.token0.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={strategy.token0.logoURI} alt='token 0 logo' />
                 <Paragraph className='font-medium'>{strategy.token0.symbol}</Paragraph>
               </div>
               <Paragraph>{formatAmount(firstAmount)}</Paragraph>
             </div>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={strategy.token1.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={strategy.token1.logoURI} alt='token 1 logo' />
                 <Paragraph className='font-medium'>{strategy.token1.symbol}</Paragraph>
               </div>
               <Paragraph>{formatAmount(secondAmount)}</Paragraph>
@@ -123,9 +130,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
         <PrimaryButton
           className='w-full'
           disabled={v1Pending || gammaPending || ichiPending || defiedgePending}
-          onClick={() => {
-            onRemoveLiquidity()
-          }}
+          onClick={onRemoveLiquidity}
         >
           {t('Remove')}
         </PrimaryButton>

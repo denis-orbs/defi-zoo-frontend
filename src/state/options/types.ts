@@ -41,8 +41,8 @@ export interface Options extends OptionsData, OptionsUserData {}
 // Exercise parameters for the hook
 export interface ExerciseParams {
   principalToken: Asset
-  amount: number
-  optionAmount: number
+  amount: string
+  optionAmount: string
 }
 
 // Error types
