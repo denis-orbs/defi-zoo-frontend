@@ -7,6 +7,11 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { TransactionStatus } from './types'
 
+const DEBUG = true
+export const debugLog = (...args: any[]) => {
+  if (DEBUG) console.log(...args)
+}
+
 /**
  * Estimates gas for a contract call or raw transaction with a safety buffer
  * @param params Contract call or raw transaction parameters
@@ -293,3 +298,21 @@ export const getTransactionStatusText = (status: TransactionStatus): string => {
       return 'Unknown status'
   }
 }
+
+// Helper for fuzzy title matching
+export const titleSimilarity = (title1: string, title2: string): number => {
+  const t1 = title1.toLowerCase()
+  const t2 = title2.toLowerCase()
+  const longer = t1.length > t2.length ? t1 : t2
+  const shorter = t1.length > t2.length ? t2 : t1
+
+  // Count matching characters
+  let matches = 0
+  for (let i = 0; i < shorter.length; i++) {
+    if (longer.includes(shorter[i])) matches++
+  }
+
+  return matches / longer.length
+}
+
+export const TITLE_MATCH_THRESHOLD = 0.9

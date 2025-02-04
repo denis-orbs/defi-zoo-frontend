@@ -120,7 +120,7 @@ function TokenModal({
                 <div className='flex flex-col'>
                   <div className='flex items-center space-x-1'>
                     <TextHeading>{item.symbol}</TextHeading>
-                    {item.address !== 'ETH' && (
+                    {!item.isNative && (
                       <div className='flex items-center gap-1'>
                         {account && (
                           <PlusCircleIcon

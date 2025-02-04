@@ -388,7 +388,7 @@ export default function VotePage() {
       return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, votingAccountInformation.votingPower])
+  }, [totalPercent, votingAccountInformation?.votingPower])
 
   const totalEpochVotes = useMemo(
     () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),

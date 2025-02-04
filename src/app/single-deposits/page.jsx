@@ -256,8 +256,6 @@ export default function SingleDepositsPage() {
     [JSON.stringify(sortedData), push, t],
   )
 
-  console.log(filteredPools)
-
   useEffect(() => {
     setCurrentPage(1)
   }, [searchText])

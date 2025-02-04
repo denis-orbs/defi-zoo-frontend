@@ -8,6 +8,7 @@ import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
+import { startTransactionGroup } from '@/state/transactions/groups'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { addLiquidityToDefiedgePool, removeLiquidityFromDefiedgePool } from './mutations'
@@ -37,6 +38,22 @@ export function useDefiedgeDeposit() {
       amountToWrap?: string
     }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
+
+      // Start the transaction group
+      startTransactionGroup({
+        title: 'Deposit and Stake LP',
+        description: `Deposit ${pool.symbol} and stake in gauge`,
+        steps: [
+          {
+            title: 'Add Liquidity',
+            description: `Adding liquidity to ${pool.symbol}`,
+          },
+          {
+            title: 'Stake LP',
+            description: 'Staking LP tokens in gauge',
+          },
+        ],
+      })
 
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)
