@@ -6,7 +6,6 @@ import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
 
 export default function AddPositionModal({ popup, setPopup, strategy }) {
-  console.log(strategy)
   const currentStep = useMemo(() => (strategy.fusion || strategy.gamma ? 1 : 2), [strategy])
 
   return (
