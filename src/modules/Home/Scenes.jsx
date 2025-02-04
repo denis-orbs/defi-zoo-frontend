@@ -280,7 +280,7 @@ function Scenes() {
                       <HomeImage className='h-10 w-10' alt={`profile of ${item.name}`} src={item.profilePic} />
                       <div className=''>
                         <p className='text-xl font-semibold leading-6 tracking-[-0.8px]'>{item.name}</p>
-                        <p className='text-base leading-6 tracking-[-0.48px] text-gradient-primary-end'>
+                        <p className='text-gradient-primary-end text-base leading-6 tracking-[-0.48px]'>
                           {t(item.position)}
                         </p>
                       </div>
