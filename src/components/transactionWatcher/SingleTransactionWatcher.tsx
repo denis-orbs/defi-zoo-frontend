@@ -8,6 +8,7 @@ import { useProject } from '@/context/ProjectProvider'
 import { useTransactions } from '@/state/transactions/hooks'
 import { getTransactionStatusText } from '@/state/transactions/index'
 import { isPendingStatus, Transaction, TransactionStatus } from '@/state/transactions/types'
+import { removeTransactionFromWatcher } from '@/state/transactions/watcher'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
 
 import { EmphasisButton } from '../buttons/Button'
@@ -22,9 +23,15 @@ interface ToastContentProps {
   status: TransactionStatus
   hash?: string
   scanUrl?: string
+  id: string
 }
 
-function ToastContent({ closeToast, title, description, status, hash, scanUrl }: ToastContentProps) {
+function ToastContent({ closeToast, title, description, status, hash, scanUrl, id }: ToastContentProps) {
+  const handleClose = () => {
+    closeToast?.()
+    removeTransactionFromWatcher(id)
+  }
+
   const getIconContent = () => {
     const isLoading = isPendingStatus(status)
     if (isLoading) {
@@ -79,7 +86,14 @@ function ToastContent({ closeToast, title, description, status, hash, scanUrl }:
           )}
         </div>
       </div>
-      <TextIconButton className='h-6 w-6 lg:h-6 lg:w-6' classNames='lg:h-4 lg:w-4' Icon={XIcon} onClick={closeToast} />
+      {closeToast && (
+        <TextIconButton
+          className='h-6 w-6 lg:h-6 lg:w-6'
+          classNames='lg:h-4 lg:w-4'
+          Icon={XIcon}
+          onClick={handleClose}
+        />
+      )}
     </div>
   )
 }
@@ -116,8 +130,16 @@ export function SingleTransactionWatcher() {
 
       if (toast.isActive(id)) {
         toast.update(id, {
-          render: () => (
-            <ToastContent title={title} description={description} status={tx.status} hash={tx.hash} scanUrl={scanUrl} />
+          render: props => (
+            <ToastContent
+              closeToast={props.closeToast}
+              title={title}
+              description={description}
+              status={tx.status}
+              hash={tx.hash}
+              scanUrl={scanUrl}
+              id={id}
+            />
           ),
           type,
           isLoading: false,
@@ -126,7 +148,17 @@ export function SingleTransactionWatcher() {
         })
       } else {
         toast(
-          <ToastContent title={title} description={description} status={tx.status} hash={tx.hash} scanUrl={scanUrl} />,
+          props => (
+            <ToastContent
+              closeToast={props.closeToast}
+              title={title}
+              description={description}
+              status={tx.status}
+              hash={tx.hash}
+              scanUrl={scanUrl}
+              id={id}
+            />
+          ),
           {
             toastId: id,
             type,

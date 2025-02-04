@@ -44,10 +44,8 @@ export const startTransactionGroup = ({ title, description, steps }: StartGroupI
 
   queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
     ...old,
-    groups: {
-      ...old?.groups,
-      [id]: newGroup,
-    },
+    // Replace all existing groups with just the new one
+    groups: { [id]: newGroup },
   }))
 }
 
@@ -157,7 +155,7 @@ export const updateGroupWithTransaction = (transactionId: string, transaction: T
         ...currentData,
         groups: {},
       }))
-    }, 2000)
+    }, 200) // 200ms
   }
 
   // Check for completed groups
@@ -183,7 +181,7 @@ export const updateGroupWithTransaction = (transactionId: string, transaction: T
               {} as Record<string, TransactionGroup>,
             ),
           }))
-        }, 2000)
+        }, 200) // 200ms
       }
     })
 
@@ -203,4 +201,11 @@ export const findTransactionGroup = (transactionTitle: string) => {
     }
   }
   return null
+}
+
+export const clearAllTransactionGroups = () => {
+  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => ({
+    ...currentData,
+    groups: {},
+  }))
 }

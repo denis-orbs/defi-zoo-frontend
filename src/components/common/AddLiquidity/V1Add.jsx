@@ -65,6 +65,7 @@ export default function V1Add({
 
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
+  /* eslint-disable */
   const amountToWrap = useMemo(() => {
     if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
 
@@ -74,7 +75,6 @@ export default function V1Add({
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
         const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
-        // eslint-disable-next-line no-undef
         return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
       }
     }
@@ -85,11 +85,11 @@ export default function V1Add({
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
         const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
-        // eslint-disable-next-line no-undef
         return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
       }
     }
   }, [firstAmount, secondAmount, firstAsset, secondAsset, wrappedNativeBalance, isFromNative, isToNative, chainId])
+  /* eslint-enable */
 
   const onFirstChange = useCallback(
     val => {

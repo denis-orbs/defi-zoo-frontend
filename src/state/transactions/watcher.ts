@@ -62,6 +62,25 @@ export function removeTransaction(transactionId: string) {
 }
 
 /**
+ * Removes a specific transaction from the transaction watcher
+ * @param transactionId - The ID of the transaction to remove
+ *
+ * @example
+ * ```ts
+ * removeTransactionFromWatcher('tx-123')
+ * ```
+ */
+export const removeTransactionFromWatcher = (transactionId: string) => {
+  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+    const { [transactionId]: _, ...rest } = old?.transactions || {}
+    return {
+      transactions: rest,
+      groups: old?.groups || {},
+    }
+  })
+}
+
+/**
  * Initializes a new transaction in the global transaction state.
  * Creates an entry for tracking the transaction's lifecycle from signature request through completion.
  *
