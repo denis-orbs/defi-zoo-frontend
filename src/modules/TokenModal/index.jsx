@@ -86,7 +86,7 @@ function TokenModal({
                 setPopup(false)
               }}
             >
-              <CircleImage src={item.logoURI} className='h-8 w-8' alt='thena token' />
+              <CircleImage src={item.logoURI} className='h-8 w-8' alt='token' />
               <div>
                 <TextHeading className='text-sm'>{item.symbol}</TextHeading>
                 {/* <TextSubHeading>{formatAmount(item.balance)}</TextSubHeading> */}
@@ -116,11 +116,11 @@ function TokenModal({
               key={item.address}
             >
               <div className='flex items-center gap-2 rounded-lg'>
-                <CircleImage src={item.logoURI} width={32} height={32} alt='thena token' />
+                <CircleImage src={item.logoURI} width={32} height={32} alt='token' />
                 <div className='flex flex-col'>
                   <div className='flex items-center space-x-1'>
                     <TextHeading>{item.symbol}</TextHeading>
-                    {item.address !== 'ETH' && (
+                    {!item.isNative && (
                       <div className='flex items-center gap-1'>
                         {account && (
                           <PlusCircleIcon

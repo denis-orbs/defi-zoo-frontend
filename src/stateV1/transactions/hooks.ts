@@ -134,6 +134,7 @@ export const useTxn = () => {
           hash,
         })
         const txnReceipt = await waitCall(hash)
+        console.log('txnReceipt :>> ', txnReceipt)
         updateTxn({
           key,
           uuid,
@@ -141,7 +142,6 @@ export const useTxn = () => {
           hash,
         })
         successToast('Transaction confirmed', hash, chainId)
-        console.log('txnReceipt :>> ', txnReceipt)
         return true
         // TODO: Better error handling
       } catch (error: any) {

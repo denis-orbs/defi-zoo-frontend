@@ -60,12 +60,12 @@ export default function CurrentRewards({ rewards, veNft }) {
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
 
-  const finalVeTHEs = useMemo(
+  const finalVeNFTs = useMemo(
     () =>
       rewards
         .map(pool => {
-          const isVeTHE = pool && Number(pool.id) > 0
-          if (isVeTHE && !pool.rebase_amount.isZero()) {
+          const isVeNFT = pool && Number(pool.id) > 0
+          if (isVeNFT && !pool.rebase_amount.isZero()) {
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -78,7 +78,7 @@ export default function CurrentRewards({ rewards, veNft }) {
               type: <Paragraph>{t('Rebase')}</Paragraph>,
               tokens: (
                 <div className='flex items-center gap-1'>
-                  <Paragraph>${formatAmount(pool.rebase_amount.times(prices.THE))}</Paragraph>
+                  <Paragraph>${formatAmount(pool.rebase_amount.times(prices.PROJECT_TOKEN))}</Paragraph>
                   <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
                   <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
                     {formatAmount(pool.rebase_amount)} {currentProject.token.name}
@@ -107,7 +107,7 @@ export default function CurrentRewards({ rewards, veNft }) {
               ),
             }
           }
-          if (!isVeTHE) {
+          if (!isVeNFT) {
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -164,13 +164,13 @@ export default function CurrentRewards({ rewards, veNft }) {
         })
         .filter(Boolean),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(rewards), prices.THE, t, claimingId],
+    [JSON.stringify(rewards), prices.PROJECT_TOKEN, t, claimingId],
   )
 
   return hasRewards ? (
     <Table
       sortOptions={sortOptions}
-      data={finalVeTHEs.map(pool => ({
+      data={finalVeNFTs.map(pool => ({
         ...pool,
         action: React.cloneElement(pool.action, {
           disabled:

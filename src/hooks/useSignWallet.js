@@ -2,7 +2,7 @@ import { gql } from 'graphql-request'
 import { useCallback } from 'react'
 import { useSignMessage } from 'wagmi'
 
-import { ThenaAuthToken } from '@/constant'
+import { AuthToken } from '@/constant'
 import { v4Client } from '@/lib/graphql'
 import { getFromLocalStorage } from '@/lib/helper'
 import { errorToast } from '@/lib/notify'
@@ -24,7 +24,7 @@ export const useSignWallet = () => {
   const { account } = useWallet()
   const { signMessage } = useSignMessage()
   const deleteToken = useCallback(() => {
-    localStorage.removeItem(ThenaAuthToken)
+    localStorage.removeItem(AuthToken)
   }, [])
 
   const login = useCallback(async (data, address) => {
@@ -39,12 +39,12 @@ export const useSignWallet = () => {
         })
 
         if (accessToken) {
-          localStorage.setItem(ThenaAuthToken, accessToken)
+          localStorage.setItem(AuthToken, accessToken)
         }
       }
     } catch (error) {
       console.error(error)
-      localStorage.removeItem(ThenaAuthToken)
+      localStorage.removeItem(AuthToken)
     }
   }, [])
 
@@ -62,7 +62,7 @@ export const useSignWallet = () => {
                 await login(data, account)
                 await sleep(1000)
 
-                if (getFromLocalStorage(ThenaAuthToken)) {
+                if (getFromLocalStorage(AuthToken)) {
                   if (action) {
                     const res = await action(params)
                     callOnSuccess?.(res)

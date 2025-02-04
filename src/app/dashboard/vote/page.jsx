@@ -374,7 +374,7 @@ export default function VotePage() {
         (sum, cur) => sum.plus(cur.gauge?.weight || new BigNumber(0)),
         new BigNumber(0),
       )
-      const totalVoteUsd = totalWeight.times(prices?.THE || 0)
+      const totalVoteUsd = totalWeight.times(prices?.PROJECT_TOKEN || 0)
       return totalVoteUsd.isZero() ? 0 : totalBribe.times(52).div(totalVoteUsd).times(100)
     }
     return new BigNumber(0)
@@ -388,7 +388,7 @@ export default function VotePage() {
       return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, votingAccountInformation.votingPower])
+  }, [totalPercent, votingAccountInformation?.votingPower])
 
   const totalEpochVotes = useMemo(
     () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),

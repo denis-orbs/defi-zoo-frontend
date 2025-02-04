@@ -9,6 +9,7 @@ import { checkTokenAllowance } from '@/state/assets/queries'
 import { Pair } from '@/state/pairs'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
+import { startTransactionGroup } from '@/state/transactions/groups'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { addLiquidityToV1Pool, claimV1Fees, removeLiquidityFromV1Pool } from './mutations'
@@ -53,7 +54,7 @@ export function useV1Add() {
       }
 
       // Check and handle approvals for non-ETH tokens
-      if (firstAsset.address !== 'ETH') {
+      if (!firstAsset.isNative) {
         const amount0Wei = parseUnits(firstAmount, firstAsset.decimals)
         const isFirstApproved = await checkTokenAllowance({
           tokenAddress: firstAsset.address as Address,
@@ -72,7 +73,7 @@ export function useV1Add() {
         }
       }
 
-      if (secondAsset.address !== 'ETH') {
+      if (!secondAsset.isNative) {
         const amount1Wei = parseUnits(secondAmount, secondAsset.decimals)
         const isSecondApproved = await checkTokenAllowance({
           tokenAddress: secondAsset.address as Address,
@@ -142,6 +143,22 @@ export function useV1AddAndStake() {
       deadline: number
       amountToWrap?: string
     }) => {
+      // Start the transaction group
+      startTransactionGroup({
+        title: 'Deposit and Stake LP',
+        description: `Deposit ${pool.symbol} and stake in gauge`,
+        steps: [
+          {
+            title: 'Add Liquidity',
+            description: `Adding liquidity to ${pool.symbol}`,
+          },
+          {
+            title: 'Stake LP',
+            description: 'Staking LP tokens in gauge',
+          },
+        ],
+      })
+
       await add({
         firstAsset,
         secondAsset,

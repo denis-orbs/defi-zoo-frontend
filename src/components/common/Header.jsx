@@ -10,7 +10,7 @@ import { useChainId, useSwitchChain } from 'wagmi'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
-import { LOCALES, ThenaAuthToken } from '@/constant'
+import { AuthToken, LOCALES } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
@@ -266,7 +266,7 @@ function Header() {
 
   useEffect(() => {
     if (account) {
-      localStorage.removeItem(ThenaAuthToken)
+      localStorage.removeItem(AuthToken)
     }
   }, [account, signWallet])
 
@@ -312,13 +312,13 @@ function Header() {
             heading: t('Docs'),
             subheading: `${t('Learn more about ')} ${currentProject.title}`,
             onClickHandler: () => {
-              goToDoc()
+              goToDoc(currentProject.socials.docs)
             },
           },
         ],
       },
     ],
-    [t, pathname, currentProject.title, push],
+    [t, pathname, currentProject, push],
   )
 
   const submenus = useMemo(() => {
@@ -486,8 +486,10 @@ function Header() {
                 alt={`${currentProject.title} token logo`}
                 className='h-4 w-4 lg:h-5 lg:w-5'
               />
-              {prices.THE > 0 ? (
-                <Paragraph className='text-xs font-medium lg:text-base'>${formatAmount(prices.THE)}</Paragraph>
+              {prices.PROJECT_TOKEN > 0 ? (
+                <Paragraph className='text-xs font-medium lg:text-base'>
+                  ${formatAmount(prices.PROJECT_TOKEN)}
+                </Paragraph>
               ) : (
                 <Skeleton className='h-5 w-10' />
               )}

@@ -95,11 +95,11 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
               >
                 <div className='flex flex-1 items-center justify-between '>
                   <div className='flex items-center gap-2 rounded-lg'>
-                    <CircleImage src={item.logoURI} width={32} height={32} alt='thena token' />
+                    <CircleImage src={item.logoURI} width={32} height={32} alt='token' />
                     <div className='flex flex-col'>
                       <div className='flex items-center space-x-1'>
                         <TextHeading>{item.symbol}</TextHeading>
-                        {item.address !== 'ETH' && (
+                        {!item.isNative && (
                           <div className='flex items-center gap-1'>
                             <CustomTooltip id={`add-tooltip-${idx}`} className='rounded-md !py-2'>
                               <TextHeading className='text-xs'>{t('Add to Wallet')}</TextHeading>

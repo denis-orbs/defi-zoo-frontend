@@ -2,15 +2,15 @@ import { Address, encodeFunctionData } from 'viem'
 import { linea } from 'viem/chains'
 import { estimateGas } from 'wagmi/actions'
 
-import {
-  FINAL_STALE_TIME,
-  GAS_BUFFER_PERCENT,
-  PENDING_STALE_TIME,
-  TRANSACTIONS_KEY,
-} from '@/state/transactions/constants'
-import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
+import { GAS_BUFFER_PERCENT } from '@/state/transactions/constants'
+import { wagmiConfig } from '@/wallets/rainbowkit'
 
-import { isFinalStatus, isPendingStatus, Transaction, TransactionStore } from './types'
+import { TransactionStatus } from './types'
+
+const DEBUG = true
+export const debugLog = (...args: any[]) => {
+  if (DEBUG) console.log(...args)
+}
 
 /**
  * Estimates gas for a contract call or raw transaction with a safety buffer
@@ -63,68 +63,6 @@ export async function estimateGasWithBuffer({
     console.warn('Gas estimation failed, proceeding without it:', error)
     return undefined
   }
-}
-
-/**
- * Updates transaction state in the store
- * @param transactionId Unique identifier for the transaction
- * @param update Partial transaction data to update
- */
-export function updateTransactionState(transactionId: string, update: Partial<Transaction>) {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-    transactions: {
-      ...old?.transactions,
-      [transactionId]: {
-        ...old?.transactions[transactionId],
-        ...update,
-        timestamp: Date.now(),
-      },
-    },
-  }))
-}
-
-/**
- * Removes a transaction from the store
- * @param transactionId Transaction ID to remove
- */
-export function removeTransaction(transactionId: string) {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
-    const { [transactionId]: _, ...rest } = old?.transactions || {}
-    return { transactions: rest }
-  })
-}
-
-/**
- * Sets up automatic cleanup of stale transactions
- * - Removes pending transactions after PENDING_STALE_TIME
- * - Removes final transactions after FINAL_STALE_TIME
- */
-export function setupTransactionCleanup() {
-  setInterval(() => {
-    const now = Date.now()
-
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
-      if (!old?.transactions) return { transactions: {} }
-
-      const updatedTransactions = Object.entries(old.transactions).reduce(
-        (acc, [id, tx]) => {
-          const age = now - tx.timestamp
-
-          // Keep transactions that haven't exceeded their stale time
-          if (isFinalStatus(tx.status) && age <= FINAL_STALE_TIME) {
-            acc[id] = tx
-          } else if (isPendingStatus(tx.status) && age <= PENDING_STALE_TIME) {
-            acc[id] = tx
-          }
-
-          return acc
-        },
-        {} as Record<string, Transaction>,
-      )
-
-      return { transactions: updatedTransactions }
-    })
-  }, 1000) // Check every second
 }
 
 /**
@@ -327,3 +265,54 @@ export async function findOptimalChunkSize<T>({
   console.log(`✨ Found optimal chunk size: ${finalSize}`)
   return finalSize
 }
+
+/**
+ * Converts a transaction status to a human-readable message.
+ *
+ * @param {TransactionStatus} status - The transaction status
+ * @returns {string} A user-friendly status message
+ *
+ * @example
+ * ```ts
+ * const message = getTransactionStatusText('pending')
+ * console.log(message) // "Transaction pending..."
+ * ```
+ */
+export const getTransactionStatusText = (status: TransactionStatus): string => {
+  switch (status) {
+    case 'request_signature':
+      return 'Waiting for signature...'
+    case 'signature_rejected':
+      return 'Signature rejected'
+    case 'submitted':
+      return 'Transaction submitted'
+    case 'pending':
+      return 'Transaction pending...'
+    case 'confirmed':
+      return 'Transaction successful'
+    case 'failed':
+      return 'Transaction failed'
+    case 'error':
+      return 'Error occurred'
+    default:
+      return 'Unknown status'
+  }
+}
+
+// Helper for fuzzy title matching
+export const titleSimilarity = (title1: string, title2: string): number => {
+  const t1 = title1.toLowerCase()
+  const t2 = title2.toLowerCase()
+  const longer = t1.length > t2.length ? t1 : t2
+  const shorter = t1.length > t2.length ? t2 : t1
+
+  // Count matching characters
+  let matches = 0
+  for (let i = 0; i < shorter.length; i++) {
+    if (longer.includes(shorter[i])) matches++
+  }
+
+  return matches / longer.length
+}
+
+export const TITLE_MATCH_THRESHOLD = 0.9

@@ -4,7 +4,7 @@ import { useAccountModal, useChainModal, useConnectModal } from '@rainbow-me/rai
 import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
-import { ThenaAuthToken } from '@/constant'
+import { AuthToken } from '@/constant'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { getFromLocalStorage } from '@/lib/helper'
@@ -22,7 +22,7 @@ export default function ConnectButton({ className }) {
   const { deleteToken } = useSignWallet()
 
   useEffect(() => {
-    if (!active && !account && getFromLocalStorage(ThenaAuthToken)) {
+    if (!active && !account && getFromLocalStorage(AuthToken)) {
       deleteToken()
     }
   }, [active, account, deleteToken])

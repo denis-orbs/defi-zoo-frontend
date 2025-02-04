@@ -22,7 +22,10 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
   const [secondAsset, setSecondAsset] = useState()
   const [firstAddress, setFirstAddress] = useState()
   const [secondAddress, setSecondAddress] = useState()
+
   const { data: assets } = useUserBalances()
+
+  const hasStrategySubpools = pool?.subpools?.some(subpool => subpool.isGamma || subpool.isFusion)
 
   useEffect(() => {
     if (!init && pool) {
@@ -55,7 +58,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
         />
       )}
       {currentStep === 1 &&
-        (pairType === PAIR_TYPES.LSD ? (
+        (hasStrategySubpools || pairType === PAIR_TYPES.LSD ? (
           <ChooseStrategy
             pairType={pairType}
             firstAsset={firstAsset}

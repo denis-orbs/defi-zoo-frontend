@@ -91,28 +91,28 @@ export default function RemoveManualModal({ popup, setPopup, pool, position, fee
           <div className='flex flex-col gap-3'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={pool.asset0.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={pool.asset0.logoURI} alt='token 0 logo' />
                 <Paragraph className='text-sm'>Pooled {pool.asset0.symbol}</Paragraph>
               </div>
               <Paragraph>{formatAmount(liquidityValue0, false, 4)}</Paragraph>
             </div>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={pool.asset1.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={pool.asset1.logoURI} alt='token 1 logo' />
                 <Paragraph className='text-sm'>Pooled {pool.asset1.symbol}</Paragraph>
               </div>
               <Paragraph>{formatAmount(liquidityValue1, false, 4)}</Paragraph>
             </div>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={pool.asset0.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={pool.asset0.logoURI} alt='token 0 logo' />
                 <Paragraph className='text-sm'>{pool.asset0.symbol} Fee Earned</Paragraph>
               </div>
               <Paragraph>{formatAmount(feeValue0?.toSignificant(), false, 4)}</Paragraph>
             </div>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-4 w-4' src={pool.asset1.logoURI} alt='thena logo' />
+                <CircleImage className='h-4 w-4' src={pool.asset1.logoURI} alt='token 1 logo' />
                 <Paragraph className='text-sm'>{pool.asset1.symbol} Fee Earned</Paragraph>
               </div>
               <Paragraph>{formatAmount(feeValue1?.toSignificant(), false, 4)}</Paragraph>

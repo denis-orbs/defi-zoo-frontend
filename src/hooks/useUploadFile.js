@@ -1,7 +1,7 @@
 import { gql } from 'graphql-request'
 import { useCallback } from 'react'
 
-import { ThenaAuthToken } from '@/constant'
+import { AuthToken } from '@/constant'
 import { actionWithAuthentication, useSignWallet } from '@/hooks/useSignWallet'
 import { v4Client } from '@/lib/graphql'
 import { getFromLocalStorage } from '@/lib/helper'
@@ -29,7 +29,7 @@ export const useCreatePresignedUrl = () => {
         type,
       },
       {
-        authorization: getFromLocalStorage(ThenaAuthToken) ? `Bearer ${getFromLocalStorage(ThenaAuthToken)}` : '',
+        authorization: getFromLocalStorage(AuthToken) ? `Bearer ${getFromLocalStorage(AuthToken)}` : '',
       },
     )
 

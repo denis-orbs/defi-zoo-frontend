@@ -3,6 +3,7 @@
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
+import { formatUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
@@ -11,7 +12,8 @@ import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { NATIVE_CURRENCY } from '@/config'
 import { PAIR_TYPES } from '@/constant'
-import { NATIVE_WRAPPED } from '@/lib/sdk'
+import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
+import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { usePairs } from '@/state/pairs'
@@ -52,23 +54,42 @@ export default function V1Add({
     [pairs, firstAsset, secondAsset, pairType],
   )
 
-  const isFromNative = useMemo(
-    () =>
-      [NATIVE_CURRENCY[chainId].symbol, NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(firstAsset?.address),
-    [chainId, firstAsset],
-  )
-
-  const isToNative = useMemo(
-    () =>
-      [NATIVE_CURRENCY[chainId].symbol, NATIVE_WRAPPED[chainId].address.toLowerCase()].includes(secondAsset?.address),
-    [chainId, secondAsset],
-  )
+  const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
+  const isToNative = secondAsset?.isNative || secondAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
 
   const strategy = useMemo(() => {
     if (!pair) return undefined
     // For subpools, find the first non-Fusion, non-Gamma pool
     return pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
   }, [pair])
+
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+
+  /* eslint-disable */
+  const amountToWrap = useMemo(() => {
+    if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
+
+    if (isFromNative) {
+      const amount = new BigNumber(firstAmount).times(10 ** firstAsset.decimals).toString()
+      const amountBN = JSBI.BigInt(amount)
+
+      if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
+        const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
+        return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
+      }
+    }
+
+    if (isToNative) {
+      const amount = new BigNumber(secondAmount).times(10 ** secondAsset.decimals).toString()
+      const amountBN = JSBI.BigInt(amount)
+
+      if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
+        const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
+        return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
+      }
+    }
+  }, [firstAmount, secondAmount, firstAsset, secondAsset, wrappedNativeBalance, isFromNative, isToNative, chainId])
+  /* eslint-enable */
 
   const onFirstChange = useCallback(
     val => {
@@ -124,6 +145,36 @@ export default function V1Add({
     }
     return null
   }, [firstAmount, secondAmount, firstAsset, secondAsset])
+
+  const onAddLiquidity = useCallback(() => {
+    addLiquidity({
+      firstAsset,
+      secondAsset,
+      firstAmount,
+      secondAmount,
+      isStable: pairType === PAIR_TYPES.STABLE,
+      slippage,
+      deadline,
+      recipient: account,
+      chainId,
+      amountToWrap: amountToWrap?.toString(),
+    })
+
+    setFirstAmount('')
+    setSecondAmount('')
+  }, [
+    firstAmount,
+    secondAmount,
+    amountToWrap,
+    firstAsset,
+    secondAsset,
+    pairType,
+    slippage,
+    deadline,
+    account,
+    chainId,
+    addLiquidity,
+  ])
 
   return (
     <>
@@ -202,22 +253,7 @@ export default function V1Add({
                   className='flex-1'
                   disabled={addLoading || !firstAmount || !secondAmount || errorMsg}
                   loading={addLoading}
-                  onClick={() =>
-                    addLiquidity({
-                      firstAsset,
-                      secondAsset,
-                      firstAmount,
-                      secondAmount,
-                      isStable: pairType === PAIR_TYPES.STABLE,
-                      slippage,
-                      deadline,
-                      recipient: account,
-                      chainId,
-                    }).then(() => {
-                      setFirstAmount('')
-                      setSecondAmount('')
-                    })
-                  }
+                  onClick={onAddLiquidity}
                 >
                   {errorMsg || t('Add')}
                 </PrimaryButton>
@@ -226,7 +262,7 @@ export default function V1Add({
                     className='flex-1'
                     disabled={stakeLoading || !firstAmount || !secondAmount || errorMsg}
                     loading={stakeLoading}
-                    onClick={() =>
+                    onClick={() => {
                       addAndStake({
                         pool: strategy,
                         pair,
@@ -239,11 +275,12 @@ export default function V1Add({
                         deadline,
                         recipient: account,
                         chainId,
-                      }).then(() => {
-                        setFirstAmount('')
-                        setSecondAmount('')
+                        amountToWrap: amountToWrap?.toString(),
                       })
-                    }
+
+                      setFirstAmount('')
+                      setSecondAmount('')
+                    }}
                   >
                     {t('Add & Stake')}
                   </SecondaryButton>

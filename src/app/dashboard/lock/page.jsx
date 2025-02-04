@@ -12,10 +12,8 @@ import Spinner from '@/components/spinner'
 import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { truncateEthAddress } from '@/lib/helper'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import useUserVeNFTs, { useWithdrawVeNFTLock } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
@@ -28,13 +26,11 @@ export default function LockPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { address: account } = useAccount()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
-  const { data: managers } = useManagers()
-  const { data: autoVoters } = useAutoVoters()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
   const { data: protocolToken } = useProtocolToken()
-  const selected = useMemo(() => veNFTs.find(veTHE => veTHE.id === selectedId), [veNFTs, selectedId])
+  const selected = useMemo(() => veNFTs.find(veNFT => veNFT.id === selectedId), [veNFTs, selectedId])
   const { mutate: withdrawLock, isPending: isWithdrawPending } = useWithdrawVeNFTLock()
   const { currentProject } = useProject()
   const t = useTranslations()
@@ -117,57 +113,54 @@ export default function LockPage() {
     [veNFTs, sort, account],
   )
 
-  const finalVeTHEs = useMemo(
+  const finalVeNFTs = useMemo(
     () =>
-      sortedData.map(veTHE => ({
-        id: <Paragraph>{veTHE.id}</Paragraph>,
+      sortedData.map(veNFT => ({
+        id: <Paragraph>{veNFT.id}</Paragraph>,
         value: (
           <div className='flex flex-col'>
-            <Paragraph>{formatAmount(veTHE.voting_amount)}</Paragraph>
-            <TextSubHeading>${formatAmount(veTHE.voting_amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
+            <Paragraph>{formatAmount(veNFT.voting_amount)}</Paragraph>
+            <TextSubHeading>${formatAmount(veNFT.voting_amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
           </div>
         ),
         amount: (
           <div className='flex flex-col'>
-            <Paragraph>{formatAmount(veTHE.amount)}</Paragraph>
-            <TextSubHeading>${formatAmount(veTHE.amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
+            <Paragraph>{formatAmount(veNFT.amount)}</Paragraph>
+            <TextSubHeading>${formatAmount(veNFT.amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
           </div>
         ),
         expire: (
           <div className='flex flex-col'>
             <Paragraph>
-              {veTHE.expire <= 0 ? 'Permanent Lock' : dayjs(veTHE.lockEnd * 1000).format('MM/DD/YYYY')}
+              {veNFT.expire <= 0 ? 'Permanent Lock' : dayjs(veNFT.lockEnd * 1000).format('MM/DD/YYYY')}
             </Paragraph>
             <TextSubHeading>
-              {veTHE.expire <= 0
+              {veNFT.expire <= 0
                 ? ''
-                : veTHE.expire > 0
-                  ? t('Expires in [x] days', { x: veTHE.expire })
-                  : `Expired ${veTHE.expire * -1} days ago`}
+                : veNFT.expire > 0
+                  ? t('Expires in [x] days', { x: veNFT.expire })
+                  : `Expired ${veNFT.expire * -1} days ago`}
             </TextSubHeading>
           </div>
         ),
         delegated: (
           <Paragraph
             className={
-              veTHE.delegatee && veTHE.delegatee.toLowerCase() !== account?.toLowerCase()
+              veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
                 ? 'text-success-600'
                 : 'text-error-600'
             }
           >
-            {veTHE.delegatee.toLowerCase() === account?.toLowerCase()
-              ? t('Not Delegated')
-              : ([...managers, ...autoVoters]
-                  .find(man => man.address.toLowerCase() === veTHE.delegatee.toLowerCase())
-                  ?.title?.split(' ')[0]
-                  .toUpperCase() ?? truncateEthAddress(veTHE.delegatee))}
+            {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
+              ? t('Delegated')
+              : t('Not Delegated')}
           </Paragraph>
         ),
-        action: veTHE.voting_amount.isZero() ? (
+        action: veNFT.voting_amount.isZero() ? (
           <SecondaryButton
             disabled={isWithdrawPending}
             onClick={() => {
-              withdrawLock({ veNFT: veTHE })
+              withdrawLock({ veNFT })
             }}
           >
             {isWithdrawPending ? t('Withdrawing...') : t('Withdraw')}
@@ -176,7 +169,7 @@ export default function LockPage() {
           <EmphasisButton
             className='w-full lg:w-fit'
             onClick={() => {
-              setSelectedId(veTHE.id)
+              setSelectedId(veNFT.id)
               setIsManageOpen(true)
             }}
           >
@@ -184,7 +177,7 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, autoVoters],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending],
   )
 
   const openModal = () => {
@@ -218,7 +211,7 @@ export default function LockPage() {
           ) : veNFTs.length > 0 ? (
             <Table
               sortOptions={sortOptions}
-              data={finalVeTHEs}
+              data={finalVeNFTs}
               sort={sort}
               setSort={setSort}
               currentPage={currentPage}
@@ -241,7 +234,7 @@ export default function LockPage() {
         <NotConnected />
       )}
       <CreateLockModal popup={isCreateOpen} setPopup={setIsCreateOpen} protocolToken={protocolToken} />
-      <ManageModal veTHE={selected} popup={isManageOpen} setPopup={setIsManageOpen} protocolToken={protocolToken} />
+      <ManageModal veNFT={selected} popup={isManageOpen} setPopup={setIsManageOpen} protocolToken={protocolToken} />
     </div>
   )
 }
