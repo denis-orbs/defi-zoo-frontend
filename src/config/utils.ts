@@ -40,3 +40,4 @@ export const getActiveColors = () => colorThemes[getActiveChainId()]
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 export const isProduction = process.env.NEXT_PUBLIC_PRODUCTION === 'true'
+export const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID) as SupportedChainIds

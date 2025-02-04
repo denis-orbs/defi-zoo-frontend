@@ -570,7 +570,7 @@ function Header() {
                 ))}
               </div>
               <ModalFooter className='flex flex-col gap-2'>
-                <ChainMobileSelect t={t} />
+                {isDefiZoo && <ChainMobileSelect t={t} />}
                 <ConnectButton className='w-full' />
               </ModalFooter>
             </>
