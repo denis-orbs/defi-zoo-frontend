@@ -298,7 +298,7 @@ export function GroupTransactionWatcher() {
   }
 
   return (
-    <div className='fixed bottom-0 left-0 z-50 w-full space-y-4 p-4 md:bottom-4 md:left-4 md:w-auto md:p-0'>
+    <div className='fixed bottom-0 left-0 z-[9998] w-full space-y-4 p-4 md:bottom-4 md:left-4 md:w-auto md:p-0'>
       <AnimatePresence>
         {Object.entries(cachedGroups).map(([groupId, group]) => (
           <GroupTransaction key={groupId} group={group} onClose={() => handleClose(groupId)} />

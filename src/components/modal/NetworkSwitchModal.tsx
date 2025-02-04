@@ -22,7 +22,7 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className='fixed inset-0 z-[100] flex items-center justify-center'>
+        <div className='fixed inset-0 z-[9999] flex items-center justify-center'>
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -38,7 +38,7 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className='relative z-[101] w-[min(calc(100%-2rem),400px)] overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-xl'
+            className='relative z-[10000] w-[min(calc(100%-2rem),400px)] overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-xl'
           >
             {/* Header */}
             <div className='flex items-center justify-between border-b border-neutral-800 px-4 py-3'>
