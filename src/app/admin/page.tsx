@@ -56,7 +56,7 @@ export default function AdminPage() {
           optionsToken={assetToToken(optionsToken)}
           bribeToken={assetToToken(bribeToken)}
         />
-        <BribeDistributor bribeToken={assetToToken(bribeToken)} />
+        <BribeDistributor />
       </div>
     </div>
   )
