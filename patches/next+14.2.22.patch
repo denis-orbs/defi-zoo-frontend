@@ -1,0 +1,76 @@
+diff --git a/node_modules/next/dist/server/dev/next-dev-server.js b/node_modules/next/dist/server/dev/next-dev-server.js
+index 4093420..90c37bb 100644
+--- a/node_modules/next/dist/server/dev/next-dev-server.js
++++ b/node_modules/next/dist/server/dev/next-dev-server.js
+@@ -234,6 +234,71 @@ class DevServer extends _nextserver.default {
+         process.on("uncaughtException", (err)=>{
+             this.logErrorWithOriginalStack(err, "uncaughtException").catch(()=>{});
+         });
++
++        // Check if --precompile flag is present in process.argv
++        const shouldPrecompile = process.env.NEXT_PRECOMPILE === 'true';        
++        if (shouldPrecompile) {
++            console.log('\n🚀 Starting route precompilation at:', new Date().toISOString());
++            
++            await this.matchers.reload();
++            const matchersToCompile = [
++                ...this.matchers.matchers.static,
++                ...this.matchers.matchers.dynamic,
++            ].filter(m => {
++                const path = m.definition.pathname;
++                return path === '/' ||  // Include homepage
++                       path?.startsWith('/analytics') || 
++                       path?.startsWith('/dashboard') ||
++                       path?.startsWith('/pools') ||
++                       path?.startsWith('/protocols') ||
++                       path?.startsWith('/single-deposits') ||
++                       path?.startsWith('/swap');
++            });
++
++            // Group routes by their base path for better logging
++            const routeGroups = matchersToCompile.reduce((acc, m) => {
++                const basePath = m.definition.pathname.split('/')[1] || 'home';
++                if (!acc[basePath]) acc[basePath] = [];
++                acc[basePath].push(m);
++                return acc;
++            }, {});
++
++            console.log('\n📋 Routes selected for precompilation:');
++            Object.entries(routeGroups).forEach(([group, routes]) => {
++                console.log(`\n${group.toUpperCase()}:`);
++                routes.forEach(r => console.log(`  ${r.definition.pathname}`));
++            });
++
++            for (const matcher of matchersToCompile) {
++                const startTime = Date.now();
++                const routeName = matcher.definition.pathname === '/' 
++                    ? '/Home'
++                    : matcher.definition.pathname.replace(/\/page$/, '');
++                
++                console.log(`\n⚙️ Precompiling route: ${routeName}`);
++                
++                try {
++                    await this.ensureMiddleware(matcher.definition.page);
++                } catch (err) {
++                    console.warn(`⚠️ Middleware compilation warning for ${routeName}:`, err);
++                }
++
++                try {
++                    await this.ensurePage({
++                        definition: matcher.definition,
++                        page: matcher.definition.page,
++                        clientOnly: false,
++                        url: matcher.definition.page,
++                    });
++                    const duration = ((Date.now() - startTime) / 1000).toFixed(2);
++                    console.log(`✅ Successfully precompiled: ${routeName} in ${duration}s`);
++                } catch (err) {
++                    console.error(`❌ Failed to precompile route ${routeName}:`, err);
++                }
++            }
++
++            console.log('\n🏁 Route precompilation complete at:', new Date().toISOString());
++        }
+     }
+     async close() {}
+     async hasPage(pathname) {
