@@ -9,6 +9,7 @@ export enum QuoteSource {
   KYBER = 'KyberSwap',
   ODOS = 'Odos',
   OPENOCEAN = 'OpenOcean',
+  LIQUIDITY_HUB = 'LiquidityHub',
 }
 
 export type RouteHop = {
@@ -49,6 +50,7 @@ export type BaseQuoteParams = {
 
 export type AggregatorQuoteParams = BaseQuoteParams & {
   account: Address
+  chainId: number
 }
 
 export type OpenOceanQuoteParams = AggregatorQuoteParams & {

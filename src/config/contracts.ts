@@ -35,6 +35,7 @@ export enum ContractName {
   SteerPeriphery = 'steerPeriphery',
   VaultDeployer = 'vaultDeployer',
   PoolDeployer = 'poolDeployer',
+  LiquidityHubRouter = 'liquidityHubRouter',
   // Not a contract but important for each franchise
   // Fusion
   PoolInitCodeHash = 'poolInitCodeHash',
@@ -149,6 +150,10 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.SteerPeriphery]: {
     [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
     [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
+  },
+  [ContractName.LiquidityHubRouter]: {
+    [linea.id]: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
+    [zircuit.id]: '0x0',
   },
   [ContractName.PoolInitCodeHash]: {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',

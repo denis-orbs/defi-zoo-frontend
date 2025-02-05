@@ -1,9 +1,9 @@
 import { parseUnits } from '@ethersproject/units'
 import { readContracts } from '@wagmi/core'
 import { BigNumber } from 'bignumber.js'
-import { Address } from 'viem'
+import { Address, zeroAddress } from 'viem'
 
-import { colorThemes, CONTRACTS } from '@/config'
+import { colorThemes, CONTRACTS, projectContent } from '@/config'
 import { ZERO_ADDRESS } from '@/constant'
 import { routerAbi } from '@/constant/abi'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
@@ -394,6 +394,72 @@ export const fetchV1Quote = async ({
     }
   } catch (error) {
     console.error('V1 quote error:', error)
+    return null
+  }
+}
+
+export const fetchLiquidityHubQuote = async ({
+  currencyIn,
+  currencyOut,
+  chainId,
+  fromAmount,
+  account,
+  slippage,
+  currencyInUsdPrice,
+  currencyOutUsdPrice,
+  bestQuote,
+}: AggregatorQuoteParams & {
+  bestQuote: QuoteReponse
+}): Promise<QuoteReponse | null> => {
+  try {
+    const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
+    const amountOutWei = parseUnits(bestQuote.outputAmount.toString(), currencyOut.decimals) ?? -1
+    if (amountInWei.eq(0)) return null
+
+    const response = await fetch(`https://hub.orbs.network/quote?chainId=${chainId}`, {
+      method: 'POST',
+      body: JSON.stringify({
+        inToken: currencyIn.isNative ? zeroAddress : currencyIn?.wrapped.address,
+        outToken: currencyOut.isNative ? zeroAddress : currencyOut?.wrapped.address,
+        inAmount: amountInWei.toString(),
+        outAmount: amountOutWei.toString(),
+        user: account,
+        slippage,
+        partner: projectContent[chainId].title.toLowerCase(),
+      }),
+    })
+
+    const result = await response.json()
+    if (!result?.outAmount || new BigNumber(result.outAmount).eq(0)) {
+      return null
+    }
+
+    if (new BigNumber(result.outAmount).lte(bestQuote.outputAmount)) {
+      return null
+    }
+
+    const outputAmountFormatted = fromWei(result.outAmount, currencyOut.decimals).toString()
+    const quoteDetails = calculateQuoteDetails(
+      outputAmountFormatted,
+      fromAmount,
+      currencyOut,
+      slippage,
+      currencyInUsdPrice,
+      currencyOutUsdPrice,
+    )
+
+    return {
+      quoteSource: QuoteSource.LIQUIDITY_HUB,
+      ...quoteDetails,
+      trade: {
+        inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
+        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(result.outAmount)),
+        minimumAmountOut: quoteDetails.minimumAmountOut,
+        executionData: result,
+      },
+    }
+  } catch (error) {
+    console.error('Liquidity Hub quote error:', error)
     return null
   }
 }
