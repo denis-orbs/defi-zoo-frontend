@@ -12,16 +12,25 @@ import { NATIVE_CURRENCY } from '@/config/tokens'
 import Swap from './Swap'
 
 export default function SwapPage() {
+  const searchParams = useSearchParams()
+  const [swapType, setSwapType] = useState(SWAP_TYPES.SWAP)
   const [fromAsset, setFromAsset] = useState(null)
   const [toAsset, setToAsset] = useState(null)
   const [fromAddress, setFromAddress] = useState(null)
   const [toAddress, setToAddress] = useState(null)
-  const searchParams = useSearchParams()
-  const [swapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
   const chainId = useChainId()
   const { push } = useRouter()
   const { data: assets } = useUserBalances()
   const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
+
+  // // Move all browser API usage into useEffect
+  useEffect(() => {
+    // Handle URL params after mount
+    const swapTypeParam = searchParams?.get('swapType')
+    if (swapTypeParam) {
+      setSwapType(swapTypeParam)
+    }
+  }, [searchParams])
 
   // Modify this useEffect to only set defaults if there are no URL parameters
   useEffect(() => {
@@ -145,6 +154,8 @@ export default function SwapPage() {
         onWrap={onWrap}
         onUnwrap={onUnwrap}
         wrapPending={wrapPending}
+        setSwapType={setSwapType}
+        swapType={swapType}
       />
     </div>
   )

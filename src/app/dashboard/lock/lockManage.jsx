@@ -236,7 +236,7 @@ export default function LockManage({ selected, protocolToken }) {
             {hasVotingPowerIncrease && (
               <div className='flex flex-col gap-2'>
                 <div className='flex items-center justify-between'>
-                  <Paragraph>{t(`New ve${protocolToken.symbol} Voting Power`)}</Paragraph>
+                  <Paragraph>{t(`New ve${protocolToken?.symbol} Voting Power`)}</Paragraph>
                   <div>
                     <TextHeading>{formatAmount(extendVotingPower)}&nbsp;</TextHeading>
                     <span className='font-medium text-success-600'>

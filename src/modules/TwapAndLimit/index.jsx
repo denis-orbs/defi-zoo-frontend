@@ -4,11 +4,10 @@
 import React, { useCallback } from 'react'
 import { TWAP } from '@orbs-network/twap-ui-thena'
 import BN from 'bignumber.js'
-import { useEstimateFeesPerGas } from 'wagmi'
+import { useAccount, useEstimateFeesPerGas } from 'wagmi'
 import { useConnectModal } from '@rainbow-me/rainbowkit'
 import TokenModal from '@/modules/TokenModal'
-import { useAssets } from '@/context/assetsContext'
-import useWallet from '@/hooks/useWallet'
+import { useAssets } from '@/state/assets'
 
 export { Orders } from '@orbs-network/twap-ui-thena'
 
@@ -22,8 +21,8 @@ export function Twap({
   fromAmount,
   limit,
 }) {
-  const { account, connector, chainId } = useWallet()
-  const baseAssets = useAssets()
+  const { address: account, connector, chainId } = useAccount()
+  const { data: assets } = useAssets()
   const estimate = useEstimateFeesPerGas().data
   const { openConnectModal } = useConnectModal()
   const onSrcTokenSelected = useCallback(
@@ -47,10 +46,12 @@ export function Twap({
   const maxFeePerGas = estimate?.maxFeePerGas.toString()
   const maxPriorityFeePerGas = estimate?.maxPriorityFeePerGas.toString()
 
+  console.log({ fromAsset, toAsset, setFromAddress, setToAddress, outAmount, setFromAmount, fromAmount, limit })
+
   return (
     <TWAP
       connect={connect}
-      dappTokens={baseAssets}
+      dappTokens={assets}
       connectedChainId={chainId}
       connector={connector}
       account={account}
