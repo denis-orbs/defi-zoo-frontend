@@ -60,7 +60,7 @@ export const useGetAllRewards = () => {
 
       // Fetch rewards for all veNFTs in parallel
       const allRewards = await Promise.all(
-        veNfts.map(veNft => fetchGetVeNFTRewards({ chainId, gauges, assets: userBalances, veNft })),
+        veNfts.map(veNft => fetchGetVeNFTRewards({ chainId, gauges, assets: userBalances, veNft, isAllRewards: true })),
       )
 
       // Merge and deduplicate rewards by pool address
