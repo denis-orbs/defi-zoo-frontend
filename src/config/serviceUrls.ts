@@ -9,7 +9,7 @@ interface ProjectServiceUrls {
   v1Graph: string
   fusionGraph: string
   blockGraph: string
-  fusionKey?: string
+  listRepo: string
 }
 
 // TODO: Setup environments for staging and production
@@ -19,6 +19,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
     blockGraph: 'https://api.goldsky.com/api/public/project_cl8ylkiw00krx0hvza0qw17vn/subgraphs/blocks/linea/gn',
   },
   [zircuit.id]: {
@@ -26,7 +27,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     docs: 'https://ocelex.gitbook.io/ocelex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
-    fusionKey: process.env.NEXT_PUBLIC_OCELEX_FUSION_KEY,
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
   },
 }

@@ -4,18 +4,72 @@ import { Address, erc20Abi, formatUnits } from 'viem'
 
 import { serviceUrls } from '@/config'
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
+import { sanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { Asset } from './types'
 
+/**
+ * Fetches the initial list of assets from the backend API.
+ * This is the primary and fastest source of asset data.
+ *
+ * @param {Object} params - The parameters for fetching assets
+ * @param {number} params.chainId - The blockchain network ID
+ * @returns {Promise<Asset[]>} A promise that resolves to an array of assets
+ * @throws {Error} If the network request fails
+ */
 export async function fetchAssets({ chainId }: { chainId: number }): Promise<Asset[]> {
   const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`)
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
-  return response.json()
+  const apiAssets = await response.json()
+  return apiAssets
 }
 
+/**
+ * Verifies the base assets against a trusted source and performs sanity checks.
+ * This is a secondary verification step that runs in the background.
+ *
+ * @param {Object} params - The parameters for asset verification
+ * @param {number} params.chainId - The blockchain network ID
+ * @param {Asset[]} params.baseAssets - The initial assets to verify
+ * @returns {Promise<Asset[]>} A promise that resolves to the verified assets
+ * @remarks
+ * - Includes a 10-second artificial delay for testing purposes
+ * - Falls back to baseAssets if verification fails
+ * - Uses sanityCheck utility to validate asset data
+ */
+export async function fetchVerifiedAssets({
+  chainId,
+  baseAssets,
+}: {
+  chainId: number
+  baseAssets: Asset[]
+}): Promise<Asset[]> {
+  try {
+    const trustedListResponse = await fetch(`${serviceUrls[chainId].listRepo}/tokens/${chainId}.json`)
+    if (!trustedListResponse.ok) {
+      console.warn('Failed to fetch trusted assets list for verification.')
+      return baseAssets
+    }
+    const trustedAssets = await trustedListResponse.json()
+    return sanityCheck(baseAssets, trustedAssets)
+  } catch (error) {
+    console.error('Error during asset verification:', error)
+    return baseAssets
+  }
+}
+
+/**
+ * Fetches the native currency balance for a given account.
+ *
+ * @param {Object} params - The parameters for fetching native balance
+ * @param {number} params.chainId - The blockchain network ID
+ * @param {Asset[]} params.assets - The list of assets to search for wrapped native token
+ * @param {Address} [params.account] - The account address to check balance for
+ * @returns {Promise<Asset>} A promise that resolves to the native currency asset with balance
+ */
 export async function fetchUserNativeBalance({
   chainId,
   assets,
@@ -51,6 +105,13 @@ export async function fetchUserNativeBalance({
   }
 }
 
+/**
+ * Fetches all balances for a given account.
+ *
+ * @param {Object} params - The parameters for fetching balances
+ * @param {Address} [params.account] - The account address to check balances for
+ * @returns {Promise<GetBalanceReturnType>} A promise that resolves to the balance information
+ */
 export async function fetchUserBalances({ account }: { account?: Address }): Promise<GetBalanceReturnType> {
   const response = await getBalance(wagmiConfig, {
     address: account,
@@ -58,6 +119,14 @@ export async function fetchUserBalances({ account }: { account?: Address }): Pro
   return response
 }
 
+/**
+ * Fetches token balances for all assets for a given account.
+ *
+ * @param {Object} params - The parameters for fetching asset balances
+ * @param {Asset[]} params.assets - The list of assets to check balances for
+ * @param {Address} [params.account] - The account address to check balances for
+ * @returns {Promise<Asset[]>} A promise that resolves to the assets with updated balances
+ */
 export async function fetchUserAssets({ assets, account }: { assets: Asset[]; account?: Address }): Promise<Asset[]> {
   const calls = assets.map(asset => ({
     address: asset.address,
@@ -78,6 +147,16 @@ export async function fetchUserAssets({ assets, account }: { assets: Asset[]; ac
   return results
 }
 
+/**
+ * Checks if a token has sufficient allowance for a spender.
+ *
+ * @param {Object} params - The parameters for checking allowance
+ * @param {Address} params.tokenAddress - The token contract address
+ * @param {Address} params.owner - The token owner's address
+ * @param {Address} params.spender - The address to check allowance for
+ * @param {string} params.amount - The amount to check allowance against
+ * @returns {Promise<boolean>} A promise that resolves to true if allowance is sufficient
+ */
 export const checkTokenAllowance = async ({
   tokenAddress,
   owner,
