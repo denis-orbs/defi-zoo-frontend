@@ -85,10 +85,15 @@ export const fetchVeNFTsFromAddress = async ({
   })
 
   // Get all NFT IDs
-  const nftIds = transformedNFTs.map(nft => nft.id).join(',')
+  const nftIds = transformedNFTs.map(nft => nft.id)
+
+  // Skip dead veNFT check if there are no NFTs
+  if (nftIds.length === 0) {
+    return transformedNFTs
+  }
 
   // Check for dead veNFTs
-  const deadVeResponse = await fetch(`${serviceUrls[chainId].backend}/tracking/deadVe?ids=${nftIds}`)
+  const deadVeResponse = await fetch(`${serviceUrls[chainId].backend}/tracking/deadVe?ids=${nftIds.join(',')}`)
   const deadVeData = (await deadVeResponse.json()) as DeadVeResponse
 
   // Convert array response to a map for easier lookup
