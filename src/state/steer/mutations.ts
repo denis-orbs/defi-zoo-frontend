@@ -1,6 +1,7 @@
-import { Address } from 'viem'
+import { Address, parseUnits } from 'viem'
 
-import { getSteerManager, getSteerPeriphery } from '@/lib/contracts'
+import { steerManagerAbi } from '@/constant/abi/fusion'
+import { getSteerPeriphery } from '@/lib/contracts'
 import { writeAndWatchContract } from '@/state/transactions'
 
 export async function addLiquidityToSteerPool({
@@ -10,23 +11,20 @@ export async function addLiquidityToSteerPool({
   account,
 }: {
   pool: any
-  amount0Wei: string
-  amount1Wei: string
+  amount0Wei: bigint
+  amount1Wei: bigint
   account: Address
 }) {
   const steerPeripheryContract = getSteerPeriphery()
 
-  const amount0WeiStr = amount0Wei.toString()
-  const amount1WeiStr = amount1Wei.toString()
-
-  const amount0Min = (BigInt(amount0WeiStr) * 99n) / 100n
-  const amount1Min = (BigInt(amount1WeiStr) * 99n) / 100n
+  const amount0Min = (amount0Wei * 99n) / 100n
+  const amount1Min = (amount1Wei * 99n) / 100n
 
   return writeAndWatchContract({
     address: steerPeripheryContract.address,
     abi: steerPeripheryContract.abi,
     functionName: 'deposit',
-    args: [pool.address, amount0WeiStr, amount1WeiStr, amount0Min.toString(), amount1Min.toString(), account],
+    args: [pool.address, amount0Wei, amount1Wei, amount0Min.toString(), amount1Min.toString(), account],
     title: 'Add Liquidity',
     description: `Adding liquidity to ${pool.symbol}`,
   })
@@ -34,19 +32,20 @@ export async function addLiquidityToSteerPool({
 
 export async function removeLiquidityFromSteerPool({
   pool,
-  amountWei,
+  amount,
   account,
 }: {
   pool: any
-  amountWei: string
+  amount: string
   account: Address
 }) {
-  const steerManagerContract = getSteerManager(pool.address)
+  const amountWei = parseUnits(amount, 18)
+  // Use withdraw with min amounts set to 0 like in V1
   return writeAndWatchContract({
-    address: steerManagerContract.address,
-    abi: steerManagerContract.abi,
+    address: pool.address,
+    abi: steerManagerAbi,
     functionName: 'withdraw',
-    args: [amountWei, 0, 0, account],
+    args: [amountWei.toString(), '0', '0', account],
     title: 'Remove Liquidity',
     description: `Removing ${pool.symbol} liquidity`,
   })

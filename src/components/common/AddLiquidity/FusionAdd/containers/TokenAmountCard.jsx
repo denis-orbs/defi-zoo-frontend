@@ -26,7 +26,7 @@ export function TokenAmountCard({
   title,
 }) {
   const chainId = useChainId()
-  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId].symbol)
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
   const balance = useCurrencyBalance(currency)
   const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
   const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
@@ -40,7 +40,7 @@ export function TokenAmountCard({
         liquidityRangeType,
       ) &&
       chainId &&
-      currency?.wrapped.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase(),
+      currency?.wrapped?.address?.toLowerCase() === NATIVE_WRAPPED[chainId]?.address?.toLowerCase(),
     [liquidityRangeType, currency, chainId],
   )
 
@@ -49,11 +49,11 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0) +
-        (nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0)
+        (wrappedNattiveBalance ? Number(wrappedNattiveBalance?.toExact()) : 0) +
+        (nativeCurrencyBalance ? Number(nativeCurrencyBalance?.toExact()) : 0)
       ).toFixed(5)
     }
-    return balance.toSignificant()
+    return balance?.toSignificant()
   }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
 
   const percents = useMemo(
@@ -91,7 +91,7 @@ export function TokenAmountCard({
       ) : (
         <div className='flex flex-col gap-2'>
           <div className='flex items-center justify-between'>
-            <p className='font-medium text-white'>{t(title)}</p>
+            <p className='font-medium text-white'>{t(title ?? '')}</p>
             <Tabs data={percents} />
           </div>
           <div className='flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>
@@ -100,10 +100,10 @@ export function TokenAmountCard({
                 type='number'
                 className='w-full border-0 bg-transparent p-0 text-xl text-neutral-50 placeholder-neutral-400'
                 placeholder='0.0'
-                value={value}
+                value={value ?? ''}
                 disabled={locked}
                 onChange={e => {
-                  handleInput(Number(e.target.value) < 0 ? '' : e.target.value)
+                  handleInput?.(Number(e.target.value) < 0 ? '' : e.target.value)
                 }}
                 min={0}
                 lang='en'
@@ -121,19 +121,25 @@ export function TokenAmountCard({
                     classNames={{
                       image: 'outline-2 w-6 h-6',
                     }}
-                    logo1={NATIVE_CURRENCY[chainId].logoURI}
-                    logo2={WRAPPED_NATIVE[chainId].logoURI}
+                    logo1={NATIVE_CURRENCY[chainId]?.logoURI ?? ''}
+                    logo2={WRAPPED_NATIVE[chainId]?.logoURI ?? ''}
                   />
                 ) : (
-                  <CircleImage alt='' className='h-6 w-6' src={logoURI} />
+                  logoURI && <CircleImage alt='' className='h-6 w-6' src={logoURI} />
                 )}
-                <span className='text-nowrap'>{isDouble ? 'ETH + WETH' : currency.symbol}</span>
+                <span className='text-nowrap'>
+                  {isDouble
+                    ? `${NATIVE_CURRENCY[chainId]?.symbol} + ${WRAPPED_NATIVE[chainId]?.symbol}`
+                    : currency && 'symbol' in currency
+                      ? currency.symbol
+                      : ''}
+                </span>
               </div>
             </div>
             <div className='flex items-center justify-between gap-2'>
-              <TextSubHeading>${formatAmount(value * price)}</TextSubHeading>
+              <TextSubHeading>${formatAmount((value ?? 0) * (price ?? 0))}</TextSubHeading>
               <TextSubHeading>
-                {t('Balance')}: {balanceString}
+                {t('Balance')}: {balanceString ?? '0'}
               </TextSubHeading>
             </div>
           </div>

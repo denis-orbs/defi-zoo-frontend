@@ -61,18 +61,22 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   // ============= Strategy Type Detection =============
   const isClipStrategy = strategy?.title?.includes('Clip')
   const isGammaStrategy = GAMMA_TYPES.includes(strategy?.type)
+  const isSteerStrategy = strategy?.title?.includes('Steer')
 
   // ============= Combined Strategy Values =============
-  // Determine which mutation to use for Gamma/Clip strategies
+  // Determine which mutation to use for Gamma/Clip/Steer strategies
   const strategyRemove = useMemo(() => {
     if (isClipStrategy) {
       return onClipRemove
     }
+    if (isSteerStrategy) {
+      return onSteerRemove
+    }
     return onGammaRemove
-  }, [isClipStrategy, onClipRemove, onGammaRemove])
+  }, [isClipStrategy, isSteerStrategy, onClipRemove, onSteerRemove, onGammaRemove])
 
-  // Combined loading state for Gamma/Clip
-  const strategyPending = isClipStrategy ? clipPending : gammaPending
+  // Combined loading state for Gamma/Clip/Steer
+  const strategyPending = isClipStrategy ? clipPending : isSteerStrategy ? steerPending : gammaPending
 
   const onRemoveLiquidity = useCallback(() => {
     if (errorMsg) {
@@ -88,14 +92,12 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
         firstAmount: firstAmount.toString(),
         secondAmount: secondAmount.toString(),
       }).then(callback)
-    } else if (isClipStrategy || isGammaStrategy) {
+    } else if (isClipStrategy || isGammaStrategy || isSteerStrategy) {
       strategyRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('Yield')) {
       onIchiRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('DefiEdge')) {
       onDefiedgeRemove({ pool: strategy, amount }).then(callback)
-    } else if (strategy.title.includes('Steer')) {
-      onSteerRemove({ pool: strategy, amount }).then(callback)
     }
   }, [
     strategy,
@@ -112,7 +114,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
     onDefiedgeRemove,
     isClipStrategy,
     isGammaStrategy,
-    onSteerRemove,
+    isSteerStrategy,
   ])
 
   return (

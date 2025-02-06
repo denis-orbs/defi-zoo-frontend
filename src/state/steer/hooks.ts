@@ -1,14 +1,17 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { readContract } from '@wagmi/core'
 import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { gammaHypervisorAbi } from '@/constant/abi/fusion'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools/hooks'
 import { Pool } from '@/state/pools/types'
 import { addLiquidityToSteerPool, removeLiquidityFromSteerPool } from '@/state/steer/mutations'
+import { fetchSteerPoolRange } from '@/state/steer/queries'
+import { startTransactionGroup } from '@/state/transactions/groups'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 /**
@@ -36,32 +39,36 @@ export function useSteerDeposit() {
     }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
 
-      const amount0Wei = parseUnits(amount0, pool.token0.decimals).toString()
-      const amount1Wei = parseUnits(amount1, pool.token1.decimals).toString()
-      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, pool.token0.decimals).toString() : undefined
+      // Convert amounts to wei
+      const amount0Wei = parseUnits(amount0, pool.token0.decimals)
+      const amount1Wei = parseUnits(amount1, pool.token1.decimals)
+      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
 
+      // Handle wrapping if needed
       if (amountToWrapWei) {
-        await wrap({ amountWei: BigInt(amountToWrapWei), chainId })
+        await wrap({ amountWei: amountToWrapWei, chainId })
       }
 
+      // Check token allowances
       const isToken0Approved = await checkTokenAllowance({
         tokenAddress: pool.token0.address as Address,
-        spender: pool.address,
-        amount: amount0Wei,
+        spender: CONTRACTS.steerPeriphery[chainId],
+        amount: amount0Wei.toString(),
         owner: account,
       })
 
       const isToken1Approved = await checkTokenAllowance({
         tokenAddress: pool.token1.address as Address,
-        spender: pool.address,
-        amount: amount1Wei,
+        spender: CONTRACTS.steerPeriphery[chainId],
+        amount: amount1Wei.toString(),
         owner: account,
       })
 
+      // Approve tokens if needed
       if (!isToken0Approved) {
         await approve({
           tokenAddress: pool.token0.address as Address,
-          spender: pool.address,
+          spender: CONTRACTS.steerPeriphery[chainId],
           amount: maxUint256.toString(),
           symbol: pool.token0.symbol,
         })
@@ -70,7 +77,7 @@ export function useSteerDeposit() {
       if (!isToken1Approved) {
         await approve({
           tokenAddress: pool.token1.address as Address,
-          spender: pool.address,
+          spender: CONTRACTS.steerPeriphery[chainId],
           amount: maxUint256.toString(),
           symbol: pool.token1.symbol,
         })
@@ -112,6 +119,22 @@ export function useSteerAddAndStake() {
       amount1: string
       amountToWrap?: string
     }) => {
+      // Start the transaction group
+      startTransactionGroup({
+        title: 'Deposit and Stake LP',
+        description: `Deposit ${pool.symbol} and stake in gauge`,
+        steps: [
+          {
+            title: 'Add Liquidity',
+            description: `Adding liquidity to ${pool.symbol}`,
+          },
+          {
+            title: 'Stake LP',
+            description: 'Staking LP tokens in gauge',
+          },
+        ],
+      })
+
       // First deposit
       const depositReceipt = await deposit({ pool, amount0, amount1, amountToWrap })
 
@@ -122,6 +145,8 @@ export function useSteerAddAndStake() {
         functionName: 'balanceOf',
         args: [account],
       })
+
+      console.log('lpBalance', lpBalance)
 
       // Stake LP tokens
       const stakeReceipt = await stake({ pool, amount: formatUnits(lpBalance, 18) })
@@ -144,14 +169,12 @@ export function useSteerRemove() {
   const chainId = useChainId()
 
   return useMutation({
-    mutationFn: async ({ pool, amount }: { pool: Pool; amount: string }) => {
+    mutationFn: async ({ pool, amount }: { pool: any; amount: string }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
-
-      const amountWei = parseUnits(amount, 18)
 
       return removeLiquidityFromSteerPool({
         pool,
-        amountWei: amountWei.toString(),
+        amount, // Pass amount directly, conversion happens in mutation
         account,
       })
     },
@@ -160,5 +183,23 @@ export function useSteerRemove() {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
     },
+  })
+}
+
+/**
+ * Hook to add liquidity to Steer pool and stake LP tokens
+ * Combines deposit and stake operations
+ */
+export function useSteerPoolRange(strategy?: Pool) {
+  const chainId = useChainId()
+
+  return useQuery({
+    queryKey: ['steer', 'range', strategy?.address],
+    queryFn: () => {
+      if (!strategy) return null
+      return fetchSteerPoolRange({ strategy, chainId })
+    },
+    enabled: Boolean(strategy?.address),
+    refetchInterval: 10000,
   })
 }

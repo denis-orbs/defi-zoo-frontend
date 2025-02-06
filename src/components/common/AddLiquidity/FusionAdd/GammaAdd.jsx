@@ -21,6 +21,7 @@ import { cn, formatAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { useClipAddAndStake, useClipDeposit, useClipPoolRange } from '@/state/clip/hooks'
 import { useGammaAddAndStake, useGammaDeposit, useGammaPoolRange } from '@/state/gamma/hooks'
+import { useSteerAddAndStake, useSteerDeposit, useSteerPoolRange } from '@/state/steer/hooks'
 import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { wagmiConfig } from '@/wallets/rainbowkit'
@@ -82,6 +83,7 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
 
   // ============= Strategy Type Detection =============
   const isClipStrategy = strategy?.title?.includes('Clip')
+  const isSteerStrategy = strategy?.title?.includes('Steer')
 
   // ============= Strategy-Specific Hooks =============
   // Gamma hooks
@@ -92,16 +94,44 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
   const { mutate: onClipAdd, isPending: pendingClip } = useClipDeposit()
   const { mutate: onClipAddAndStake, isPending: pendingClipStake } = useClipAddAndStake()
 
+  // Steer hooks
+  const { mutate: onSteerAdd, isPending: pendingSteer } = useSteerDeposit()
+  const { mutate: onSteerAddAndStake, isPending: pendingSteerStake } = useSteerAddAndStake()
+
   // Combined strategy values
-  const strategyAdd = isClipStrategy ? onClipAdd : onGammaAdd
-  const strategyAddAndStake = isClipStrategy ? onClipAddAndStake : onGammaAddAndStake
-  const pending = isClipStrategy ? pendingClip : pendingGamma
-  const pendingStake = isClipStrategy ? pendingClipStake : pendingGammaStake
+  const strategyAdd = useMemo(() => {
+    if (isClipStrategy) return onClipAdd
+    if (isSteerStrategy) return onSteerAdd
+    return onGammaAdd
+  }, [isClipStrategy, isSteerStrategy, onClipAdd, onSteerAdd, onGammaAdd])
+
+  const strategyAddAndStake = useMemo(() => {
+    if (isClipStrategy) return onClipAddAndStake
+    if (isSteerStrategy) return onSteerAddAndStake
+    return onGammaAddAndStake
+  }, [isClipStrategy, isSteerStrategy, onClipAddAndStake, onSteerAddAndStake, onGammaAddAndStake])
+
+  const pending = useMemo(() => {
+    if (isClipStrategy) return pendingClip
+    if (isSteerStrategy) return pendingSteer
+    return pendingGamma
+  }, [isClipStrategy, isSteerStrategy, pendingClip, pendingSteer, pendingGamma])
+
+  const pendingStake = useMemo(() => {
+    if (isClipStrategy) return pendingClipStake
+    if (isSteerStrategy) return pendingSteerStake
+    return pendingGammaStake
+  }, [isClipStrategy, isSteerStrategy, pendingClipStake, pendingSteerStake, pendingGammaStake])
 
   // Range data
   const { data: gammaRange } = useGammaPoolRange(strategy)
   const { data: clipRange } = useClipPoolRange(strategy)
-  const preset = isClipStrategy ? clipRange : gammaRange
+  const { data: steerRange } = useSteerPoolRange(strategy)
+  const preset = useMemo(() => {
+    if (isClipStrategy) return clipRange
+    if (isSteerStrategy) return steerRange
+    return gammaRange
+  }, [isClipStrategy, isSteerStrategy, clipRange, steerRange, gammaRange])
 
   const price = useMemo(() => {
     if (!mintInfo.price) return
