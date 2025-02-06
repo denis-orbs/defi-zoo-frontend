@@ -125,9 +125,8 @@ export default function DelegationPage() {
   const { voteEmissions } = useVoteEmissions()
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
   const t = useTranslations()
-  const isDelegatedToManager = [...managers, ...autoVoters].find(
-    man => man.address?.toLowerCase() === veNft?.delegatee?.toLowerCase(),
-  )
+
+  console.log(veNft)
 
   const filteredVeNFTs = useMemo(
     () =>
@@ -215,6 +214,7 @@ export default function DelegationPage() {
         action:
           veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
             <PrimaryButton
+              className='bg-error-400 hover:bg-error-400'
               disabled={delegationPending}
               onClick={() => {
                 onDelegate({ id: veNft.id, to: account })
@@ -224,7 +224,7 @@ export default function DelegationPage() {
             </PrimaryButton>
           ) : (
             <PrimaryButton
-              disabled={delegationPending || isDelegatedToManager}
+              disabled={delegationPending || !veNft}
               onClick={() => {
                 onDelegate({ id: veNft.id, to: manager.address })
               }}
@@ -234,7 +234,7 @@ export default function DelegationPage() {
           ),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, veNft, filteredVeNFTs],
+    [managers, autoVoters, veNft, veNft?.delegatee, userVeNFTs, filteredVeNFTs, delegationPending],
   )
 
   const finalAutoVoters = useMemo(
@@ -247,22 +247,23 @@ export default function DelegationPage() {
               classNames={{
                 image: 'outline-2 w-8 h-8',
               }}
-              logo1={autoVoter.pool.token0?.logoURI}
-              logo2={autoVoter.pool.token1?.logoURI}
+              logo1={autoVoter.pool?.token0?.logoURI}
+              logo2={autoVoter.pool?.token1?.logoURI}
             />
             <div className='flex flex-col'>
-              <Paragraph className='text-xl font-semibold'>{autoVoter.title.split(' ')[0]}</Paragraph>
+              <Paragraph className='text-xl font-semibold'>{autoVoter.title?.split(' ')[0]}</Paragraph>
               <Paragraph className='text-sm text-neutral-400'>{t('Single Voter')}</Paragraph>
             </div>
           </div>
         ),
         apr: <Paragraph>{formatAmount(autoVoter.voteApr ?? 0)}%</Paragraph>,
-        rewards: <Paragraph>${formatAmount(autoVoter.pool.gauge.bribeUsd ?? 0)}</Paragraph>,
-        activeVotes: <Paragraph>{formatAmount(autoVoter.votingPower)}</Paragraph>,
-        totalVotes: <Paragraph>{formatAmount(autoVoter.nextEpochVotes)}</Paragraph>,
+        rewards: <Paragraph>${formatAmount(autoVoter.pool?.gauge.bribeUsd ?? 0)}</Paragraph>,
+        activeVotes: <Paragraph>{formatAmount(autoVoter.votingPower ?? 0)}</Paragraph>,
+        totalVotes: <Paragraph>{formatAmount(autoVoter.nextEpochVotes ?? 0)}</Paragraph>,
         action:
-          veNft && veNft.delegatee?.toLowerCase() === autoVoter.address.toLowerCase() ? (
+          veNft && veNft.delegatee?.toLowerCase() === autoVoter.address?.toLowerCase() ? (
             <PrimaryButton
+              className='bg-error-400 hover:bg-error-400'
               disabled={delegationPending}
               onClick={() => {
                 onDelegate({ id: veNft.id, to: account })
@@ -272,7 +273,7 @@ export default function DelegationPage() {
             </PrimaryButton>
           ) : (
             <PrimaryButton
-              disabled={delegationPending || isDelegatedToManager}
+              disabled={delegationPending || !veNft}
               onClick={() => {
                 onDelegate({ id: veNft.id, to: autoVoter.address })
               }}
@@ -282,7 +283,7 @@ export default function DelegationPage() {
           ),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, veNft, filteredVeNFTs],
+    [managers, autoVoters, veNft, veNft?.delegatee, userVeNFTs, filteredVeNFTs, delegationPending],
   )
 
   return (
