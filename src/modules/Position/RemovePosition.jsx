@@ -14,6 +14,7 @@ import { formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useDefiedgeRemove } from '@/state/defiedge/hooks'
 import { useGammaRemove } from '@/state/gamma/hooks'
 import { useIchiRemove } from '@/state/ichi/hooks'
+import { useSteerRemove } from '@/state/steer/hooks'
 import { useV1Remove } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
@@ -23,6 +24,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const [amount, setAmount] = useState('')
   const { slippage, deadline } = useSettings()
   const { mutateAsync: onV1Remove, isLoading: v1Pending } = useV1Remove()
+  const { mutateAsync: onSteerRemove, isLoading: steerPending } = useSteerRemove()
   const { mutateAsync: onGammaRemove, isLoading: gammaPending } = useGammaRemove()
   const { mutateAsync: onIchiRemove, isLoading: ichiPending } = useIchiRemove()
   const { mutateAsync: onDefiedgeRemove, isLoading: defiedgePending } = useDefiedgeRemove()
@@ -74,6 +76,8 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
       onIchiRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('DefiEdge')) {
       onDefiedgeRemove({ pool: strategy, amount }).then(callback)
+    } else if (strategy.title.includes('Steer')) {
+      onSteerRemove({ pool: strategy, amount }).then(callback)
     }
   }, [
     strategy,
@@ -88,6 +92,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
     onGammaRemove,
     onIchiRemove,
     onDefiedgeRemove,
+    onSteerRemove,
   ])
 
   return (
@@ -129,7 +134,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
         </TextButton>
         <PrimaryButton
           className='w-full'
-          disabled={v1Pending || gammaPending || ichiPending || defiedgePending}
+          disabled={v1Pending || gammaPending || ichiPending || defiedgePending || steerPending}
           onClick={onRemoveLiquidity}
         >
           {t('Remove')}

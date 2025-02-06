@@ -1,13 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
-import { Address, maxUint256, parseUnits } from 'viem'
+import { readContract } from '@wagmi/core'
+import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { gammaHypervisorAbi } from '@/constant/abi/fusion'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools/hooks'
 import { Pool } from '@/state/pools/types'
 import { addLiquidityToSteerPool, removeLiquidityFromSteerPool } from '@/state/steer/mutations'
+import { wagmiConfig } from '@/wallets/rainbowkit'
 
 /**
  * Hook for depositing into a Steer pool
@@ -94,40 +96,46 @@ export function useSteerDeposit() {
  */
 export function useSteerAddAndStake() {
   const { address: account } = useAccount()
-  const [pendingStake, setPendingStake] = useState(false)
-  const { mutateAsync: stakeInGauge } = useGaugeStake()
+  const { mutateAsync: deposit } = useSteerDeposit()
+  const { mutateAsync: stake } = useGaugeStake()
+  const queryClient = useQueryClient()
 
-  const onSteerAddAndStake = useCallback(
-    async (amountA, amountB, amountToWrap, strategy) => {
-      try {
-        setPendingStake(true)
+  return useMutation({
+    mutationFn: async ({
+      pool,
+      amount0,
+      amount1,
+      amountToWrap,
+    }: {
+      pool: Pool
+      amount0: string
+      amount1: string
+      amountToWrap?: string
+    }) => {
+      // First deposit
+      const depositReceipt = await deposit({ pool, amount0, amount1, amountToWrap })
 
-        const lpTokenAmount = await addLiquidityToSteerPool({
-          pool: strategy,
-          amount0Wei: amountA.numerator.toString(),
-          amount1Wei: amountB.numerator.toString(),
-          account,
-        })
+      // Get LP balance
+      const lpBalance = await readContract(wagmiConfig, {
+        address: pool.address,
+        abi: gammaHypervisorAbi,
+        functionName: 'balanceOf',
+        args: [account],
+      })
 
-        const lpTokenAmountStr = lpTokenAmount.toString()
+      // Stake LP tokens
+      const stakeReceipt = await stake({ pool, amount: formatUnits(lpBalance, 18) })
 
-        // Use the stakeInGauge function to stake the LP tokens
-        await stakeInGauge({
-          pool: strategy,
-          amount: lpTokenAmountStr, // Ensure this is a string or number
-        })
-
-        console.log('Staking successful')
-      } catch (error) {
-        console.error('Staking failed', error)
-      } finally {
-        setPendingStake(false)
+      return {
+        depositReceipt,
+        stakeReceipt,
       }
     },
-    [stakeInGauge, account],
-  )
-
-  return { onSteerAddAndStake, pendingStake }
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+    },
+  })
 }
 
 export function useSteerRemove() {

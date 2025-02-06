@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
+import { zeroAddress } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { SecondaryButton } from '@/components/buttons/Button'
+import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FusionRangeType } from '@/constant'
@@ -15,7 +16,7 @@ import { warnToast } from '@/lib/notify'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { useSteerDeposit } from '@/state/steer/hooks'
+import { useSteerAddAndStake, useSteerDeposit } from '@/state/steer/hooks'
 import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 
@@ -37,6 +38,7 @@ export default function SteerAdd({ strategy, isModal, isAdd }) {
   const amountB = mintInfo.parsedAmounts[Field.CURRENCY_B]
   const wbnbBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const { mutate: onSteerAdd, isPending } = useSteerDeposit()
+  const { mutate: onSteerAddAndStake, isPending: pendingStake } = useSteerAddAndStake()
   const t = useTranslations()
 
   // Define the steer preset range
@@ -86,17 +88,18 @@ export default function SteerAdd({ strategy, isModal, isAdd }) {
     })
   }, [errorMessage, onSteerAdd, strategy, amountA, amountB, amountToWrap])
 
-  // Comment out the stake callback
-  /*
   const onAddLiquidityAndStake = useCallback(() => {
     if (errorMessage) {
       warnToast(errorMessage)
       return
     }
-    const amountToWrapStr = amountToWrap ? amountToWrap.toString() : undefined
-    onSteerAddAndStake(amountA, amountB, amountToWrapStr, strategy)
+    onSteerAddAndStake({
+      pool: strategy,
+      amount0: amountA.toExact(),
+      amount1: amountB.toExact(),
+      amountToWrap: amountToWrap?.toString(),
+    })
   }, [errorMessage, amountToWrap, onSteerAddAndStake, amountA, amountB, strategy])
-  */
 
   useEffect(() => {
     if (!price) return
@@ -161,7 +164,6 @@ export default function SteerAdd({ strategy, isModal, isAdd }) {
             >
               {t('Add Liquidity')}
             </SecondaryButton>
-            {/* Comment out the stake button
             {strategy && strategy.gauge.address !== zeroAddress && (
               <PrimaryButton
                 disabled={pendingStake}
@@ -173,7 +175,6 @@ export default function SteerAdd({ strategy, isModal, isAdd }) {
                 {t('Add Liquidity & Stake')}
               </PrimaryButton>
             )}
-            */}
           </>
         ) : (
           <ConnectButton className='w-full' />
