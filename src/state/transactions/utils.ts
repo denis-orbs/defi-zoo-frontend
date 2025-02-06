@@ -7,7 +7,7 @@ import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { TransactionStatus } from './types'
 
-const DEBUG = true
+const DEBUG = process.env.NEXT_PUBLIC_PRODUCTION === 'false'
 export const debugLog = (...args: any[]) => {
   if (DEBUG) console.log(...args)
 }
@@ -81,7 +81,7 @@ const GAS_LIMIT_FOR_SPLIT = 12_000_000n
  * Based on observations, when gas usage is high, ROM limits become
  * a concern on Linea and we need more aggressive chunking.
  */
-const LINEA_GAS_THRESHOLD = 4_000_000n // If gas is above this, apply ROM handling
+const LINEA_GAS_THRESHOLD = 3_500_000n // Aligned with chain gas threshold
 const LINEA_MAX_BATCH_SIZE = 3
 /**
  * Checks if a contract call needs to be split based on gas estimation.
@@ -159,50 +159,66 @@ export async function checkContractCallLimits({
 }
 
 /**
- * Uses binary search to find the largest possible chunk size that stays under
- * the gas limit threshold. This is crucial for optimizing transaction batching
- * by finding the maximum number of items that can be processed in a single transaction.
+ * Maximum number of chunks allowed before considering the transaction too complex.
+ * If recursive chunking creates more chunks than this, we assume there's an issue
+ * with the transaction or gas estimation.
+ */
+const MAX_CHUNKS_BEFORE_FAILSAFE = 10
+
+/**
+ * Returns the gas threshold for transaction chunking based on the chain ID.
+ * Different chains have different gas limits and computational constraints:
+ * - Linea: Uses 3.5M due to ROM constraints
+ * - Other chains: Uses standard 12M gas limit
  *
- * Key Features:
- * 1. Binary search for efficient size finding
- * 2. Handles multiple related arrays (like bribes and tokens)
- * 3. Maintains relationships between related data
- * 4. Provides detailed logging for debugging
+ * @param chainId - The ID of the blockchain network
+ * @returns The gas threshold (in wei) for that chain
+ */
+const getChainGasThreshold = (chainId: number): bigint => {
+  if (chainId === linea.id) {
+    return LINEA_GAS_THRESHOLD // Now using the same value
+  }
+  return GAS_LIMIT_FOR_SPLIT // 12M for other chains
+}
+
+/**
+ * Recursively splits a batch of items into optimal chunks based on gas estimation.
+ * This function handles complex transactions by:
+ * 1. Estimating gas for the current batch
+ * 2. If gas > threshold: splits batch in half and recurses
+ * 3. If gas <= threshold: keeps batch as is
+ *
+ * Special considerations:
+ * - Chain-specific thresholds (more aggressive for Linea)
+ * - Safety limit on maximum chunks to prevent over-splitting
+ * - Parallel processing of split chunks
+ *
+ * @param params - Parameters for chunk calculation
+ * @param params.items - Array of items to process
+ * @param params.address - Contract address
+ * @param params.abi - Contract ABI
+ * @param params.functionName - Contract function to call
+ * @param params.makeArgs - Function to convert items into contract arguments
+ * @param params.chainId - Blockchain network ID
+ * @param params.account - User's account address
+ *
+ * @returns Promise resolving to array of optimally sized chunks
+ * @throws May return original batch if gas estimation fails
  *
  * @example
- * ```ts
- * // Example for claiming multiple rewards where bribes and tokens must stay matched
- * const chunkSize = await findOptimalChunkSize({
- *   items: bribes,
+ * ```typescript
+ * const chunks = await findOptimalChunks({
+ *   items: tokens,
  *   address: contractAddress,
  *   abi: contractABI,
- *   functionName: 'claimRewards',
- *   makeArgs: (chunk) => {
- *     // Keep bribes and tokens arrays in sync
- *     const indices = chunk.map((_, i) => i)
- *     return [
- *       indices.map(i => bribes[i]),
- *       indices.map(i => tokens[i]),
- *       accountId
- *     ]
- *   },
+ *   functionName: 'batchProcess',
+ *   makeArgs: (items) => [items.map(i => i.id)],
  *   chainId: 1,
  *   account: userAddress
  * })
  * ```
- *
- * Common Use Cases:
- * 1. Claiming rewards from multiple sources
- * 2. Batch processing of token approvals
- * 3. Multi-token operations (swaps, liquidity provisions)
- *
- * @param items - Array of items to be chunked
- * @param makeArgs - Function to convert a chunk into contract arguments
- * @param minSize - Minimum chunk size to try (default: 1)
- * @param maxSize - Maximum chunk size to try (default: items.length)
- * @returns The optimal chunk size that keeps gas under limits
  */
-export async function findOptimalChunkSize<T>({
+export async function findOptimalChunks<T>({
   items,
   address,
   abi,
@@ -210,8 +226,6 @@ export async function findOptimalChunkSize<T>({
   makeArgs,
   chainId,
   account,
-  minSize = 1,
-  maxSize = items.length,
 }: {
   items: T[]
   address: Address
@@ -220,50 +234,103 @@ export async function findOptimalChunkSize<T>({
   makeArgs: (chunkItems: T[]) => any[]
   chainId: number
   account: Address
-  minSize?: number
-  maxSize?: number
-}): Promise<number> {
-  // For Linea, start with a larger initial chunk size
-  if (chainId === linea.id) {
-    maxSize = Math.min(maxSize, 8)
-    console.log('📝 Using adjusted chunks for Linea ROM limits')
+}): Promise<T[][]> {
+  // Base case: single item should always be processed
+  if (items.length <= 1) {
+    debugLog('📍 Base case - single item:', {
+      itemCount: items.length,
+      functionName,
+    })
+    return [items]
   }
 
-  let low = minSize
-  let high = maxSize
+  const threshold = getChainGasThreshold(chainId)
+  debugLog('🎯 Gas threshold for chain:', {
+    chainId,
+    threshold: threshold.toString(),
+    isLinea: chainId === linea.id,
+  })
 
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2)
-    const testChunk = items.slice(0, mid)
+  try {
+    // Estimate gas for current batch
+    const args = makeArgs(items)
+    const gasEstimate = await estimateGasWithBuffer({
+      address,
+      abi,
+      functionName,
+      args,
+      account,
+      chainId,
+    })
 
-    try {
-      const testArgs = makeArgs(testChunk)
-      const { needsSplit } = await checkContractCallLimits({
-        address,
-        abi,
-        functionName,
-        args: testArgs,
-        account,
-        chainId,
-      })
+    debugLog('⛽ Gas estimation result:', {
+      batchSize: items.length,
+      gasEstimate: gasEstimate?.toString() || 'failed',
+      threshold: threshold.toString(),
+      needsSplit: gasEstimate ? gasEstimate > threshold : true,
+      functionName,
+    })
 
-      if (needsSplit) {
-        high = mid - 1
-        console.log(`  ↓ Reducing chunk size: ${mid} was too large`)
-      } else {
-        low = mid + 1
-        console.log(`  ↑ Increasing chunk size: ${mid} was acceptable`)
-      }
-    } catch (error) {
-      console.log(`  ↓ Error with chunk size ${mid}:`, error)
-      high = mid - 1
+    // If we can't estimate gas for the initial batch, that's a problem
+    if (!gasEstimate) {
+      console.error('Unable to estimate gas for transaction, likely to fail')
+      return [items]
     }
-  }
 
-  // Ensure we return at least 1 to avoid infinite loops
-  const finalSize = Math.max(1, high)
-  console.log(`✨ Found optimal chunk size: ${finalSize}`)
-  return finalSize
+    // If under threshold, this batch is good as-is
+    if (gasEstimate <= threshold) {
+      debugLog('✅ Batch under threshold:', {
+        batchSize: items.length,
+        gasEstimate: gasEstimate.toString(),
+        functionName,
+      })
+      return [items]
+    }
+
+    debugLog('✂️ Splitting batch:', {
+      originalSize: items.length,
+      gasEstimate: gasEstimate.toString(),
+      threshold: threshold.toString(),
+      functionName,
+    })
+
+    // Split batch in half and recurse
+    const mid = Math.floor(items.length / 2)
+    const leftHalf = items.slice(0, mid)
+    const rightHalf = items.slice(mid)
+
+    const [leftChunks, rightChunks] = await Promise.all([
+      findOptimalChunks({ items: leftHalf, address, abi, functionName, makeArgs, chainId, account }),
+      findOptimalChunks({ items: rightHalf, address, abi, functionName, makeArgs, chainId, account }),
+    ])
+
+    const allChunks = [...leftChunks, ...rightChunks]
+
+    // If we have too many chunks, something's wrong with our estimation
+    if (allChunks.length > MAX_CHUNKS_BEFORE_FAILSAFE) {
+      debugLog('⚠️ Too many chunks created:', {
+        chunkCount: allChunks.length,
+        maxAllowed: MAX_CHUNKS_BEFORE_FAILSAFE,
+        functionName,
+      })
+      return [items]
+    }
+
+    debugLog('🎉 Final chunks created:', {
+      totalChunks: allChunks.length,
+      chunkSizes: allChunks.map(chunk => chunk.length),
+      functionName,
+    })
+
+    return allChunks
+  } catch (error) {
+    debugLog('❌ Error during chunk calculation:', {
+      error,
+      itemCount: items.length,
+      functionName,
+    })
+    return [items]
+  }
 }
 
 /**

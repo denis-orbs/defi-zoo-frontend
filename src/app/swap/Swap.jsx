@@ -240,7 +240,7 @@ export default function Swap({
           <div className='relative flex w-full flex-col items-end gap-2'>
             <TokenInput
               asset={fromAsset}
-              setAsset={asset => setFromAddress(asset.address)}
+              setAsset={asset => setFromAddress(asset.isNative ? asset.symbol : asset.address)}
               otherAsset={toAsset}
               setOtherAsset={asset => setToAddress(asset.address)}
               amount={formattedAmounts[Field.CURRENCY_A]}
@@ -254,15 +254,15 @@ export default function Swap({
               className='absolute left-0 right-0 top-[84px] z-10 m-auto'
               Icon={SwitchVerticalIcon}
               onClick={() => {
-                setFromAddress(toAsset.address)
-                setToAddress(fromAsset.address)
+                setFromAddress(toAsset.isNative ? toAsset.symbol : toAsset.address)
+                setToAddress(fromAsset.isNative ? fromAsset.symbol : fromAsset.address)
               }}
             />
             <TokenInput
               asset={toAsset}
-              setAsset={asset => setToAddress(asset.address)}
+              setAsset={asset => setToAddress(asset.isNative ? asset.symbol : asset.address)}
               otherAsset={fromAsset}
-              setOtherAsset={asset => setFromAddress(asset.address)}
+              setOtherAsset={asset => setFromAddress(asset.isNative ? asset.symbol : asset.address)}
               amount={formattedAmounts[Field.CURRENCY_B]}
               useFormattedAmount
               disabled

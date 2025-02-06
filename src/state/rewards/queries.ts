@@ -80,11 +80,13 @@ export const fetchGetVeNFTRewards = async ({
   gauges,
   assets,
   veNft,
+  isAllRewards = false,
 }: {
   chainId: number
   gauges: Pool[]
   assets: Asset[]
   veNft: VeNFT
+  isAllRewards?: boolean
 }): Promise<PoolWithRewards[]> => {
   const callsRewards = gauges.map(
     pool =>
@@ -95,8 +97,10 @@ export const fetchGetVeNFTRewards = async ({
         args: [BigInt(veNft.id), pool.address] as const,
       }) as const,
   )
-
-  const rewards = await processContractCalls<RewardItem[]>(callsRewards, 120, 500, 250)
+  const batchSize = isAllRewards ? 350 : 120
+  const chunkSize = isAllRewards ? 1000 : 500
+  const delayMs = isAllRewards ? 250 : 500
+  const rewards = await processContractCalls<RewardItem[]>(callsRewards, batchSize, chunkSize, delayMs)
 
   const processRewards = gauges
     .map((gauge, index) => {
