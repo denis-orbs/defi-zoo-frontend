@@ -66,6 +66,7 @@ export default function CurrentRewards({ rewards, veNft }) {
         .map(pool => {
           const isVeNFT = pool && Number(pool.id) > 0
           if (isVeNFT && !pool.rebase_amount.isZero()) {
+            const isDisabled = claimingId === pool.id || rebasePending
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -87,8 +88,11 @@ export default function CurrentRewards({ rewards, veNft }) {
               ),
               action: (
                 <EmphasisButton
-                  className='w-full lg:w-fit'
+                  className={`w-full lg:w-fit ${
+                    isDisabled ? 'cursor-not-allowed bg-neutral-700 opacity-50 hover:bg-neutral-700' : ''
+                  }`}
                   onClick={() => {
+                    if (isDisabled) return
                     setClaimingId(pool.id)
                     claimRebase(
                       { veNft: pool },
@@ -100,7 +104,7 @@ export default function CurrentRewards({ rewards, veNft }) {
                       },
                     )
                   }}
-                  disabled={claimingId === pool.id}
+                  disabled={isDisabled}
                 >
                   {claimingId === pool.id ? t('Claiming...') : t('Claim')}
                 </EmphasisButton>
@@ -108,6 +112,7 @@ export default function CurrentRewards({ rewards, veNft }) {
             }
           }
           if (!isVeNFT) {
+            const isDisabled = claimingId === pool.address || isBribesAndFeesPending
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -142,8 +147,11 @@ export default function CurrentRewards({ rewards, veNft }) {
               ),
               action: (
                 <EmphasisButton
-                  className='w-full lg:w-fit'
+                  className={`w-full lg:w-fit ${
+                    isDisabled ? 'cursor-not-allowed bg-neutral-700 opacity-50 hover:bg-neutral-700' : ''
+                  }`}
                   onClick={() => {
+                    if (isDisabled) return
                     setClaimingId(pool.address)
                     claimBribesAndFees(
                       { pool, veNft },
@@ -153,7 +161,7 @@ export default function CurrentRewards({ rewards, veNft }) {
                       },
                     )
                   }}
-                  disabled={claimingId === pool.address}
+                  disabled={isDisabled}
                 >
                   {claimingId === pool.address ? t('Claiming...') : t('Claim')}
                 </EmphasisButton>
@@ -163,8 +171,20 @@ export default function CurrentRewards({ rewards, veNft }) {
           return null
         })
         .filter(Boolean),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(rewards), prices.PROJECT_TOKEN, t, claimingId],
+    [
+      rewards,
+      prices.PROJECT_TOKEN,
+      t,
+      claimingId,
+      rebasePending,
+      isBribesAndFeesPending,
+      claimBribesAndFees,
+      claimRebase,
+      currentProject.branding.tokenLogo,
+      currentProject.token.name,
+      currentProject.veNft.name,
+      veNft,
+    ],
   )
 
   return hasRewards ? (

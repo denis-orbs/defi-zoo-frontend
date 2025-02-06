@@ -49,8 +49,8 @@ export const claimFeeRewards = async ({
     abi: bribeAbi,
     functionName: 'getReward',
     args: [BigInt(veNft.id), feeTokens],
-    title: 'Claim Rewards',
-    description: `Claiming rewards for veNFT #${veNft.id}`,
+    title: 'Claim Fees',
+    description: `Claiming fees for veNFT #${veNft.id}`,
   })
 
   return receipt
@@ -104,7 +104,7 @@ export const claimRebase = async ({ veNft }: { veNft: VeNFT }) => {
     abi: veDistAbi,
     functionName: 'claim',
     args: [BigInt(veNft.id)],
-    title: 'Claim Rebases',
+    title: 'Claim Rebase',
     description: `Claiming rebases for veNFT #${veNft.id}`,
   })
 
