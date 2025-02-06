@@ -19,6 +19,7 @@ import { warnToast } from '@/lib/notify'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
+import { useClipAddAndStake, useClipDeposit, useClipPoolRange } from '@/state/clip/hooks'
 import { useGammaAddAndStake, useGammaDeposit, useGammaPoolRange } from '@/state/gamma/hooks'
 import { Field, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
@@ -76,11 +77,31 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
   const amountA = mintInfo.parsedAmounts[Field.CURRENCY_A]
   const amountB = mintInfo.parsedAmounts[Field.CURRENCY_B]
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
-  const { mutate: onGammaAdd, isPending: pending } = useGammaDeposit()
-  const { mutate: onGammaAddAndStake, isPending: pendingStake } = useGammaAddAndStake()
   const dispatch = useDispatch()
-  const { data: preset } = useGammaPoolRange(strategy)
   const t = useTranslations()
+
+  // ============= Strategy Type Detection =============
+  const isClipStrategy = strategy?.title?.includes('Clip')
+
+  // ============= Strategy-Specific Hooks =============
+  // Gamma hooks
+  const { mutate: onGammaAdd, isPending: pendingGamma } = useGammaDeposit()
+  const { mutate: onGammaAddAndStake, isPending: pendingGammaStake } = useGammaAddAndStake()
+
+  // Clip hooks
+  const { mutate: onClipAdd, isPending: pendingClip } = useClipDeposit()
+  const { mutate: onClipAddAndStake, isPending: pendingClipStake } = useClipAddAndStake()
+
+  // Combined strategy values
+  const strategyAdd = isClipStrategy ? onClipAdd : onGammaAdd
+  const strategyAddAndStake = isClipStrategy ? onClipAddAndStake : onGammaAddAndStake
+  const pending = isClipStrategy ? pendingClip : pendingGamma
+  const pendingStake = isClipStrategy ? pendingClipStake : pendingGammaStake
+
+  // Range data
+  const { data: gammaRange } = useGammaPoolRange(strategy)
+  const { data: clipRange } = useClipPoolRange(strategy)
+  const preset = isClipStrategy ? clipRange : gammaRange
 
   const price = useMemo(() => {
     if (!mintInfo.price) return
@@ -118,26 +139,26 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
       return
     }
 
-    onGammaAdd({
+    strategyAdd({
       pool: strategy,
       amount0: amountA.toExact(),
       amount1: amountB.toExact(),
       amountToWrap: amountToWrap?.toString(),
     })
-  }, [errorMessage, strategy, amountToWrap, amountA, amountB, onGammaAdd])
+  }, [errorMessage, strategy, amountToWrap, amountA, amountB, strategyAdd])
 
   const onAddLiquidityAndStake = useCallback(() => {
     if (errorMessage) {
       warnToast(errorMessage, 'warn')
       return
     }
-    onGammaAddAndStake({
+    strategyAddAndStake({
       pool: strategy,
       amount0: amountA.toExact(),
       amount1: amountB.toExact(),
       amountToWrap: amountToWrap?.toString(),
     })
-  }, [errorMessage, amountToWrap, onGammaAddAndStake, amountA, amountB, strategy])
+  }, [errorMessage, amountToWrap, strategyAddAndStake, amountA, amountB, strategy])
 
   useEffect(() => {
     if (!price) return
