@@ -1,7 +1,9 @@
 import { Address, encodeFunctionData } from 'viem'
 import { linea } from 'viem/chains'
-import { estimateGas } from 'wagmi/actions'
+import { estimateGas, getAccount } from 'wagmi/actions'
 
+import { CONTRACTS } from '@/config'
+import { voterAbi } from '@/constant/abi'
 import { GAS_BUFFER_PERCENT } from '@/state/transactions/constants'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -82,81 +84,6 @@ const GAS_LIMIT_FOR_SPLIT = 12_000_000n
  * a concern on Linea and we need more aggressive chunking.
  */
 const LINEA_GAS_THRESHOLD = 3_500_000n // Aligned with chain gas threshold
-const LINEA_MAX_BATCH_SIZE = 3
-/**
- * Checks if a contract call needs to be split based on gas estimation.
- */
-export async function checkContractCallLimits({
-  address,
-  abi,
-  functionName,
-  args,
-  account,
-  chainId,
-}: {
-  address: Address
-  abi: any
-  functionName: string
-  args: any[]
-  account: Address
-  chainId: number
-}): Promise<{
-  estimatedGas?: bigint
-  needsSplit: boolean
-  reason?: 'gas' | 'rom' | 'error'
-}> {
-  try {
-    const estimatedGas = await estimateGasWithBuffer({
-      address,
-      abi,
-      functionName,
-      args,
-      account,
-      chainId,
-    })
-
-    if (!estimatedGas) {
-      console.warn('Gas estimation failed, assuming split needed')
-      return { needsSplit: true, reason: 'error' }
-    }
-
-    // For Linea, if gas is high and we have an array argument,
-    // enforce more aggressive chunking
-    if (
-      chainId === linea.id &&
-      estimatedGas > LINEA_GAS_THRESHOLD &&
-      // TODO: Updae this to some sort of heuristic for how many items we can process
-      args.some(Array.isArray) &&
-      args.reduce((sum, arg) => sum + (Array.isArray(arg) ? arg.length : 0), 0) > LINEA_MAX_BATCH_SIZE
-    ) {
-      return {
-        estimatedGas,
-        needsSplit: true,
-        reason: 'rom',
-      }
-    }
-
-    const needsSplit = estimatedGas > GAS_LIMIT_FOR_SPLIT
-
-    return {
-      estimatedGas,
-      needsSplit,
-      reason: needsSplit ? 'gas' : undefined,
-    }
-  } catch (error) {
-    // Still check for ROM errors in case our gas threshold didn't catch it
-    if (chainId === linea.id && error instanceof Error && error.message.includes('ROM')) {
-      console.warn('ROM limit exceeded, forcing split')
-      return { needsSplit: true, reason: 'rom' }
-    }
-
-    console.warn('Gas estimation failed:', error)
-    return {
-      needsSplit: true,
-      reason: 'error',
-    }
-  }
-}
 
 /**
  * Maximum number of chunks allowed before considering the transaction too complex.
@@ -383,3 +310,200 @@ export const titleSimilarity = (title1: string, title2: string): number => {
 }
 
 export const TITLE_MATCH_THRESHOLD = 0.9
+
+/**
+ * Represents a single claim operation with an address and its associated tokens
+ */
+export interface ClaimItem {
+  /** The address performing the claim */
+  address: Address
+  /** Array of token addresses to claim */
+  tokens: Address[]
+}
+
+/**
+ * Represents a batch of claims that will be processed together
+ */
+export interface ClaimChunk {
+  /** Array of addresses performing claims */
+  addresses: Address[]
+  /** 2D array of token addresses, corresponding to each claiming address */
+  tokens: Address[][]
+  /** Estimated gas cost for this chunk, undefined if estimation failed */
+  estimatedGas?: bigint
+}
+
+/**
+ * Finds optimal chunks for processing multiple claim operations while respecting gas limits.
+ *
+ * Algorithm steps:
+ * 1. First Attempt: Try to process the entire batch
+ *    - If under gas limit -> Process as one chunk
+ *    - If over gas limit -> Move to step 2
+ *
+ * 2. Split Decision:
+ *    a. For single address with many tokens:
+ *       - Split tokens in half
+ *       - Recursively process each half
+ *    b. For multiple addresses:
+ *       - Split addresses in half
+ *       - Recursively process each half
+ *
+ * 3. Error Handling:
+ *    - If gas estimation fails for a batch:
+ *      a. Single address -> Return as is
+ *      b. Multiple addresses -> Split and retry
+ *
+ * The algorithm prioritizes:
+ * - Simplicity: Try full batch first before splitting
+ * - Efficiency: Split tokens or addresses based on context
+ * - Safety: Always respect chain-specific gas limits
+ * - Reliability: Graceful fallbacks for estimation failures
+ *
+ * @param params - Parameters for chunk calculation
+ * @param params.items - Array of claim operations to process
+ * @param params.veNftId - veNFT ID for the claim operation
+ * @param params.chainId - Chain ID to determine gas limits
+ * @param params.functionName - Contract function to call ('claimBribes' or 'claimFees')
+ * @param params.retryCount - Number of retries for failed operations (default: 3)
+ *
+ * @returns Promise resolving to array of optimally sized chunks
+ *
+ * @example
+ * ```typescript
+ * const chunks = await findOptimalClaimChunks({
+ *   items: [
+ *     { address: '0x...', tokens: ['0x...', '0x...'] },
+ *     { address: '0x...', tokens: ['0x...'] }
+ *   ],
+ *   veNftId: 123n,
+ *   chainId: 1,
+ *   functionName: 'claimBribes'
+ * })
+ * ```
+ */
+export async function findOptimalClaimChunks({
+  items,
+  veNftId,
+  chainId,
+  functionName,
+  retryCount = 3,
+}: {
+  items: ClaimItem[]
+  veNftId: bigint
+  chainId: number
+  functionName: 'claimBribes' | 'claimFees'
+  retryCount?: number
+}): Promise<ClaimChunk[]> {
+  const maxGas = getChainGasThreshold(chainId)
+  const { address: account } = getAccount(wagmiConfig)
+  if (!account) throw new Error('No account connected')
+
+  // Step 1: Try the full operation first
+  try {
+    const addresses = items.map(item => item.address)
+    const tokens = items.map(item => item.tokens)
+
+    const gasEstimate = await estimateGasWithBuffer({
+      address: CONTRACTS.voter[chainId],
+      abi: voterAbi,
+      functionName,
+      args: [addresses, tokens, veNftId],
+      account,
+      chainId,
+    })
+
+    // If under gas limit, we can process as is
+    if (gasEstimate && gasEstimate <= maxGas) {
+      debugLog('✅ Full batch viable:', {
+        addresses: addresses.length,
+        totalTokens: tokens.flat().length,
+        gasEstimate: gasEstimate.toString(),
+        utilization: `${((Number(gasEstimate) / Number(maxGas)) * 100).toFixed(1)}%`,
+        functionName,
+      })
+      return [
+        {
+          addresses,
+          tokens,
+          estimatedGas: gasEstimate,
+        },
+      ]
+    }
+
+    // Step 2a: Single address with many tokens
+    if (items.length === 1) {
+      const mid = Math.floor(items[0].tokens.length / 2)
+      debugLog('✂️ Splitting tokens for address:', {
+        address: items[0].address,
+        tokenCount: items[0].tokens.length,
+        splitPoint: mid,
+        functionName,
+      })
+
+      return findOptimalClaimChunks({
+        items: [
+          { address: items[0].address, tokens: items[0].tokens.slice(0, mid) },
+          { address: items[0].address, tokens: items[0].tokens.slice(mid) },
+        ],
+        veNftId,
+        chainId,
+        functionName,
+        retryCount,
+      })
+    }
+
+    // Step 2b: Multiple addresses - split in half
+    const mid = Math.floor(items.length / 2)
+    debugLog('✂️ Splitting addresses:', {
+      originalSize: items.length,
+      gasEstimate: gasEstimate?.toString(),
+      splitPoint: mid,
+      functionName,
+    })
+
+    const [leftChunks, rightChunks] = await Promise.all([
+      findOptimalClaimChunks({ items: items.slice(0, mid), veNftId, chainId, functionName, retryCount }),
+      findOptimalClaimChunks({ items: items.slice(mid), veNftId, chainId, functionName, retryCount }),
+    ])
+
+    const finalChunks = [...leftChunks, ...rightChunks]
+
+    // Log final chunk information
+    debugLog('🎉 Final chunks created:', {
+      originalCount: items.length,
+      finalCount: finalChunks.length,
+      chunks: finalChunks.map(chunk => ({
+        addresses: chunk.addresses.length,
+        tokens: chunk.tokens.flat().length,
+        gasEstimate: chunk.estimatedGas?.toString(),
+        utilization: chunk.estimatedGas
+          ? `${((Number(chunk.estimatedGas) / Number(maxGas)) * 100).toFixed(1)}%`
+          : 'unknown',
+      })),
+      functionName,
+    })
+
+    return finalChunks
+  } catch (error) {
+    // Step 3: Error handling
+    debugLog('⚠️ Gas estimation failed:', { error })
+
+    if (items.length === 1) {
+      return [
+        {
+          addresses: [items[0].address],
+          tokens: [items[0].tokens],
+        },
+      ]
+    }
+
+    const mid = Math.floor(items.length / 2)
+    const [leftChunks, rightChunks] = await Promise.all([
+      findOptimalClaimChunks({ items: items.slice(0, mid), veNftId, chainId, functionName, retryCount }),
+      findOptimalClaimChunks({ items: items.slice(mid), veNftId, chainId, functionName, retryCount }),
+    ])
+
+    return [...leftChunks, ...rightChunks]
+  }
+}

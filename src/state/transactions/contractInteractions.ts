@@ -3,7 +3,7 @@ import { getAccount, sendTransaction, writeContract } from 'wagmi/actions'
 
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
-import { estimateGasWithBuffer, findOptimalChunks } from './utils'
+import { ClaimItem, estimateGasWithBuffer, findOptimalClaimChunks } from './utils'
 import { initializeTransaction, watchTransaction } from './watcher'
 
 const DEBUG = process.env.NEXT_PUBLIC_PRODUCTION === 'false'
@@ -170,6 +170,70 @@ export const writeAndWatchContract = async ({
   const { chainId, address: account } = getAccount(wagmiConfig)
   if (!chainId || !account) throw new Error('Missing chainId or account')
 
+  // Handle special chunking for claim functions
+  if (!isChunk && (functionName === 'claimBribes' || functionName === 'claimFees')) {
+    const [addresses, tokens, veNftId] = originalArgs
+
+    const items: ClaimItem[] = addresses.map((addr: Address, i: number) => ({
+      address: addr,
+      tokens: tokens[i],
+    }))
+
+    const chunks = await findOptimalClaimChunks({
+      items,
+      veNftId,
+      chainId,
+      functionName: functionName as 'claimBribes' | 'claimFees',
+    })
+
+    if (chunks.length > 1) {
+      debugLog('🔄 Processing claim chunks:', {
+        totalChunks: chunks.length,
+        functionName,
+      })
+
+      const results = []
+      // Process chunks sequentially
+      for (let index = 0; index < chunks.length; index++) {
+        const chunk = chunks[index]
+        const chunkDescription = `Batch ${index + 1} of ${chunks.length} - Processing ${chunk.addresses.length} items\n${description || ''}`
+
+        try {
+          const result = await writeAndWatchContract({
+            address,
+            abi,
+            functionName,
+            args: [chunk.addresses, chunk.tokens, veNftId],
+            value,
+            title,
+            description: chunkDescription,
+            isChunk: true,
+          })
+          results.push(result)
+        } catch (error: any) {
+          debugLog('❌ Chunk failed:', {
+            chunkIndex: index,
+            error: error.message,
+          })
+          throw error
+        }
+      }
+
+      debugLog('✅ All claim chunks processed:', {
+        totalChunks: chunks.length,
+        functionName,
+      })
+
+      return results
+    }
+
+    // If only one chunk, continue with normal processing
+    originalArgs = [chunks[0].addresses, chunks[0].tokens, veNftId]
+  }
+
+  // Legacy array chunking logic - preserved for reference
+  // Currently using specialized claim chunking for claimBribes and claimFees
+  /*
   if (Array.isArray(originalArgs[0]) && originalArgs[0].length > 1 && !isChunk) {
     const [firstArray, secondArray, ...otherArgs] = originalArgs
     const totalItems = firstArray.length
@@ -253,6 +317,7 @@ export const writeAndWatchContract = async ({
 
     originalArgs = makeArgs(chunks[0], 0)
   }
+  */
 
   const transactionId = `${address}-${functionName}-${Date.now()}`
   const { handleError } = initializeTransaction({
