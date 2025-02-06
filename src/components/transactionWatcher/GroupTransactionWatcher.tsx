@@ -66,6 +66,10 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
   const isComplete = group.steps.every(step => step.status === 'confirmed')
   const hasFailed = group.steps.some(step => ['error', 'failed', 'signature_rejected'].includes(step.status))
 
+  const hasChunkedTransactions = group.steps.some(
+    step => step.description?.includes('Batch') || step.transactions.some(tx => tx.description?.includes('Batch')),
+  )
+
   useEffect(() => {
     const cachedGroup = group as CachedGroup
     if ((isComplete || hasFailed) && cachedGroup.removeAt > 0) {
@@ -130,6 +134,28 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
           </button>
         </div>
       </div>
+
+      {/* Chunking Info Message */}
+      {hasChunkedTransactions && (
+        <div className='border-b border-neutral-800 bg-primary-500/5 px-4 py-3'>
+          <div className='flex items-start gap-2'>
+            <div className='mt-0.5 shrink-0'>
+              <svg className='h-4 w-4 text-primary-500' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+                />
+              </svg>
+            </div>
+            <Paragraph className='text-xs leading-normal text-primary-500'>
+              This transaction has been automatically split into smaller batches for optimal processing. Each batch will
+              be processed sequentially to ensure reliable completion.
+            </Paragraph>
+          </div>
+        </div>
+      )}
 
       {/* Minimized Status */}
       {!isExpanded && currentStep && (
