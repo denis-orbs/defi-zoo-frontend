@@ -5,6 +5,7 @@ import { useAccount } from 'wagmi'
 import { CONTRACTS } from '@/config'
 import { useUserBalances } from '@/state/assets'
 import { useGauges } from '@/state/pools'
+import { startTransactionGroup } from '@/state/transactions/groups'
 import { VeNFT } from '@/state/veNFT'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 
@@ -174,11 +175,26 @@ export const useClaimBribesAndFees = () => {
         fetchBribeRewards({ pool, veNft }),
         fetchFeeRewards({ pool, veNft }),
       ])
+
       // Execute claims in parallel
-      const [bribeReceipt, feeReceipt] = await Promise.all([
-        claimBribes({ pool, veNft, bribeTokens }),
-        claimFees({ pool, veNft, feeTokens }),
-      ])
+      if (bribeTokens.length > 0 && feeTokens.length > 0) {
+        startTransactionGroup({
+          title: 'Claim Rewards',
+          description: `Claiming rewards for veNFT #${veNft.id}`,
+          steps: [
+            {
+              title: 'Claim Bribes',
+              description: `Claiming bribes for veNFT #${veNft.id}`,
+            },
+            {
+              title: 'Claim Fees',
+              description: `Claiming fees for veNFT #${veNft.id}`,
+            },
+          ],
+        })
+      }
+      const bribeReceipt = await claimBribes({ pool, veNft, bribeTokens })
+      const feeReceipt = await claimFees({ pool, veNft, feeTokens })
 
       return { bribeReceipt, feeReceipt }
     },
