@@ -3,6 +3,7 @@ import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 
+import { NATIVE_CURRENCY } from '@/config'
 import { clipHypervisorAbi } from '@/constant/abi/fusion'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -41,7 +42,7 @@ export function useClipDeposit() {
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)
       const amount1Wei = parseUnits(amount1, pool.token1.decimals)
-      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, pool.token0.decimals) : undefined
+      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
 
       // Handle wrapping if needed
       if (amountToWrapWei) {

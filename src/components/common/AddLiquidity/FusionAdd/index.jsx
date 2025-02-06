@@ -5,7 +5,6 @@ import React from 'react'
 import DefiedgeAdd from './DefiedgeAdd'
 import GammaAdd from './GammaAdd'
 import IchiAdd from './IchiAdd'
-import SteerAdd from './SteerAdd'
 
 export default function FusionAdd({ strategy, isModal, isAdd }) {
   return (
@@ -14,8 +13,6 @@ export default function FusionAdd({ strategy, isModal, isAdd }) {
         <IchiAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
       ) : strategy.title.includes('DefiEdge') ? (
         <DefiedgeAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
-      ) : strategy.title.includes('Steer') ? (
-        <SteerAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
       ) : (
         <GammaAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
       )}
