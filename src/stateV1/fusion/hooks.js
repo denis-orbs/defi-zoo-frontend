@@ -168,7 +168,6 @@ export const useV3DerivedMintInfo = (
       : null,
     () => fetchGammaDepositAmounts(presetRange.address, gammaCurrencies, chainId),
   )
-
   const dependentField = independentField === Field.CURRENCY_A ? Field.CURRENCY_B : Field.CURRENCY_A
   const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId].symbol)
 
