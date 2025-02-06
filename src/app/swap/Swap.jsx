@@ -111,7 +111,10 @@ export default function Swap({
       }
     }
 
-    if (fromAsset.balance && fromAsset.balance.lt(parsedAmounts[Field.CURRENCY_A]?.toExact())) {
+    if (
+      fromAsset.balance &&
+      new BigNumber(parsedAmounts[Field.CURRENCY_A]?.toExact()).times(10 ** fromAsset.decimals).gt(fromAsset.balance)
+    ) {
       return {
         isError: true,
         label: `Insufficient ${fromAsset.symbol} balance`,
