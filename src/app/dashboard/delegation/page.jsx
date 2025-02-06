@@ -22,8 +22,6 @@ import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary } from '@/svgs'
 
-import NotConnected from '../NotConnected'
-
 const managerSortOptions = [
   {
     label: '',
@@ -176,6 +174,8 @@ export default function DelegationPage() {
     [t, currentProject.veNft, veNft, voteEmissions, avgApr, epoch, days, hours, mins],
   )
 
+  console.log(managers)
+
   const finalManagers = useMemo(
     () =>
       managers.map(manager => ({
@@ -206,7 +206,7 @@ export default function DelegationPage() {
         ),
         rewards: (
           <div className='flex flex-col'>
-            <Paragraph>${formatAmount(0)}</Paragraph>
+            <Paragraph>${manager?.votedCurrentEpoch ? formatAmount(manager?.allBribeUsd || 0) : 0}</Paragraph>
           </div>
         ),
         activeVotes: <Paragraph>{formatAmount(manager.epochVotes)}</Paragraph>,
@@ -289,78 +289,73 @@ export default function DelegationPage() {
   return (
     <div className='flex flex-col gap-4'>
       <h2>{t('Delegate')}</h2>
-      {account ? (
-        <div className='flex flex-col space-y-4'>
-          <Info className='justify-between border-transparent bg-transparent lg:p-6'>
-            <div className='flex items-center space-x-4'>
-              <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
-              <p className='text-xs md:text-base'>
-                Delegate your veLYNX voting power, eliminating the requirement for weekly voting. Enjoy a seamless
-                'set-and-forget' mechanic.
-              </p>
-            </div>
-            <TertiaryButton
-              className='min-w-fit text-xs md:text-base'
-              // TODO: Update to dynamic docs
-              onClick={() => goToDoc(currentProject.socials.docs)}
-            >
-              {t('Learn More')}
-            </TertiaryButton>
-          </Info>
-          <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between'>
-            <VeTheDropdown
-              className='w-full lg:w-[220px]'
-              data={
-                filteredVeNFTs.length > 0
-                  ? filteredVeNFTs.map(item => ({
-                      id: item.id,
-                      label: `${currentProject.veNft.symbol} #${item.id}`,
-                      value: item.id,
-                    }))
-                  : []
-              }
-              selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
-              setSelected={ele => {
-                if (ele?.id) {
-                  setVeNft(filteredVeNFTs.find(nft => nft.id === ele.id) ?? null)
-                }
-              }}
-              placeHolder={`Select ${currentProject.veNft.symbol}`}
-              isLocale={false}
-              isApproved
-              approvedId={veNft?.id}
-              setApprovedId={setVeNft}
-            />
-            <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[70%] xl:w-2/3' />
+      <div className='flex flex-col space-y-4'>
+        <Info className='justify-between border-transparent bg-transparent lg:p-6'>
+          <div className='flex items-center space-x-4'>
+            <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
+            <p className='text-xs md:text-base'>
+              Delegate your veLYNX voting power, eliminating the requirement for weekly voting. Enjoy a seamless
+              'set-and-forget' mechanic.
+            </p>
           </div>
-          <p className='text-2xl font-semibold'>Managers</p>
-          <Table
-            sortOptions={managerSortOptions}
-            data={finalManagers}
-            tableBasic
-            sort={managerSort}
-            setSort={setManagerSort}
-            currentPage={managerCurrentPage}
-            setCurrentPage={setManagerCurrentPage}
+          <TertiaryButton
+            className='min-w-fit text-xs md:text-base'
+            onClick={() => goToDoc(currentProject.socials.docs)}
+          >
+            {t('Learn More')}
+          </TertiaryButton>
+        </Info>
+        <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between'>
+          <VeTheDropdown
+            className='w-full lg:w-[220px]'
+            data={
+              filteredVeNFTs.length > 0
+                ? filteredVeNFTs.map(item => ({
+                    id: item.id,
+                    label: `${currentProject.veNft.symbol} #${item.id}`,
+                    value: item.id,
+                  }))
+                : []
+            }
+            selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
+            setSelected={ele => {
+              if (ele?.id) {
+                setVeNft(filteredVeNFTs.find(nft => nft.id === ele.id) ?? null)
+              }
+            }}
+            placeHolder={`Select ${currentProject.veNft.symbol}`}
+            isLocale={false}
+            isApproved
+            approvedId={veNft?.id}
+            setApprovedId={setVeNft}
           />
-          {finalAutoVoters.length > 0 && (
-            <>
-              <p className='text-2xl font-semibold'>Auto-voters</p>
-              <Table
-                sortOptions={autoVoterSortOptions}
-                data={finalAutoVoters}
-                tableBasic
-                sort={autoVoterSort}
-                setSort={setAutoVoterSort}
-                currentPage={autoVoterCurrentPage}
-                setCurrentPage={setAutoVoterCurrentPage}
-              />
-            </>
-          )}
+          <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[70%] xl:w-2/3' />
         </div>
-      ) : (
-        <NotConnected />
-      )}
+        <p className='text-2xl font-semibold'>Managers</p>
+        <Table
+          sortOptions={managerSortOptions}
+          data={finalManagers}
+          tableBasic
+          sort={managerSort}
+          setSort={setManagerSort}
+          currentPage={managerCurrentPage}
+          setCurrentPage={setManagerCurrentPage}
+        />
+        {finalAutoVoters.length > 0 && (
+          <>
+            <p className='text-2xl font-semibold'>Auto-voters</p>
+            <Table
+              sortOptions={autoVoterSortOptions}
+              data={finalAutoVoters}
+              tableBasic
+              sort={autoVoterSort}
+              setSort={setAutoVoterSort}
+              currentPage={autoVoterCurrentPage}
+              setCurrentPage={setAutoVoterCurrentPage}
+            />
+          </>
+        )}
+      </div>
     </div>
   )
 }
