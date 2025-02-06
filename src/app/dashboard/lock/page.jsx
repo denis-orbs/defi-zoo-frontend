@@ -76,40 +76,42 @@ export default function LockPage() {
 
   const sortedData = useMemo(
     () =>
-      veNFTs.sort((a, b) => {
-        let res
-        switch (sort.value) {
-          case 'id':
-            res = (a.id - b.id) * (sort.isDesc ? -1 : 1)
-            break
-          case 'value': {
-            res = a.voting_amount
-              .minus(b.voting_amount)
-              .times(sort.isDesc ? -1 : 1)
-              .toNumber()
-            break
+      veNFTs
+        .filter(veNFT => veNFT.amount.gt(0))
+        .sort((a, b) => {
+          let res
+          switch (sort.value) {
+            case 'id':
+              res = (a.id - b.id) * (sort.isDesc ? -1 : 1)
+              break
+            case 'value': {
+              res = a.voting_amount
+                .minus(b.voting_amount)
+                .times(sort.isDesc ? -1 : 1)
+                .toNumber()
+              break
+            }
+            case 'amount': {
+              res = a.amount
+                .minus(b.amount)
+                .times(sort.isDesc ? -1 : 1)
+                .toNumber()
+              break
+            }
+            case 'expire':
+              res = (a.lockedEnd - b.lockedEnd) * (sort.isDesc ? -1 : 1)
+              break
+            case 'delegated': {
+              const aDelegated = a.delegatee && a.delegatee.toLowerCase() !== account?.toLowerCase()
+              const bDelegated = b.delegatee && b.delegatee.toLowerCase() !== account?.toLowerCase()
+              res = (aDelegated - bDelegated) * (sort.isDesc ? -1 : 1)
+              break
+            }
+            default:
+              break
           }
-          case 'amount': {
-            res = a.amount
-              .minus(b.amount)
-              .times(sort.isDesc ? -1 : 1)
-              .toNumber()
-            break
-          }
-          case 'expire':
-            res = (a.lockedEnd - b.lockedEnd) * (sort.isDesc ? -1 : 1)
-            break
-          case 'delegated': {
-            const aDelegated = a.delegatee && a.delegatee.toLowerCase() !== account?.toLowerCase()
-            const bDelegated = b.delegatee && b.delegatee.toLowerCase() !== account?.toLowerCase()
-            res = (aDelegated - bDelegated) * (sort.isDesc ? -1 : 1)
-            break
-          }
-          default:
-            break
-        }
-        return res
-      }),
+          return res
+        }),
     [veNFTs, sort, account],
   )
 
@@ -132,14 +134,20 @@ export default function LockPage() {
         expire: (
           <div className='flex flex-col'>
             <Paragraph>
-              {veNFT.expire <= 0 ? 'Permanent Lock' : dayjs(veNFT.lockEnd * 1000).format('MM/DD/YYYY')}
+              {veNFT.voting_amount.isZero()
+                ? t('Unlocked')
+                : veNFT.expire <= 0 && veNFT.voting_amount.gt(0)
+                  ? t('Permanent Lock')
+                  : dayjs(veNFT.lockEnd * 1000).format('MM/DD/YYYY')}
             </Paragraph>
             <TextSubHeading>
-              {veNFT.expire <= 0
-                ? ''
-                : veNFT.expire > 0
-                  ? t('Expires in [x] days', { x: veNFT.expire })
-                  : `Expired ${veNFT.expire * -1} days ago`}
+              {veNFT.voting_amount.isZero()
+                ? t('Available for withdrawal')
+                : veNFT.expire <= 0 && veNFT.voting_amount.gt(0)
+                  ? ''
+                  : veNFT.expire > 0
+                    ? t('Expires in [x] days', { x: veNFT.expire })
+                    : veNFT.diffDates}
             </TextSubHeading>
           </div>
         ),
