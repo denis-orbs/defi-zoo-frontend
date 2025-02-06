@@ -96,7 +96,7 @@ export const fetchGetVeNFTRewards = async ({
       }) as const,
   )
 
-  const rewards = await processContractCalls<RewardItem[]>(callsRewards, 500, 1000, 250)
+  const rewards = await processContractCalls<RewardItem[]>(callsRewards, 120, 500, 250)
 
   const processRewards = gauges
     .map((gauge, index) => {
