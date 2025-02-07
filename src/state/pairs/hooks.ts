@@ -18,6 +18,7 @@ export function usePairs() {
     queryKey: ['pairs', chainId],
     queryFn: () => fetchPairs({ chainId, assets }),
     enabled: Boolean(chainId && assets.length > 0),
+    placeholderData: old => old,
     staleTime: 600_000,
   })
 

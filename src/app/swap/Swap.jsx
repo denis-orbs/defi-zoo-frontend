@@ -17,6 +17,7 @@ import { RouteVisualizer } from '@/components/routeVisualizer'
 import Skeleton from '@/components/skeleton'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { QuoteSource } from '@/config/routing'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import useWallet from '@/hooks/useWallet'
 import { tryParseAmount } from '@/lib/fusion'
@@ -24,7 +25,6 @@ import { formatAmount } from '@/lib/utils'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
-import { QuoteSource } from '@/state/quotes/types'
 import { Field } from '@/stateV1/fusion/actions'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
@@ -318,7 +318,11 @@ export default function Swap({
         {showChart && <SwapChart assetIn={toAsset} assetOut={fromAsset} />}
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between' onClick={() => refetch()}>
-            <TextHeading className='text-xl'>Order Routing</TextHeading>
+            <div className='flex items-center gap-2'>
+              {loadingQuote && <Skeleton className='h-6 w-16' />}
+              <TextHeading className='text-xl'>{bestQuote?.quoteSource} Routing</TextHeading>
+            </div>
+
             <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
               Refresh Quote
             </TextButton>

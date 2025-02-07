@@ -1,10 +1,22 @@
 import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useChainId } from 'wagmi'
 
+import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 import { LOCALES } from '@/constant'
 import { RootState } from '@/stateV1'
 
-import { closeWallet, openWallet, toggleChart, updateDeadline, updateLocale, updateSlippage } from './actions'
+import {
+  closeWallet,
+  openWallet,
+  resetQuoteSources,
+  toggleChart,
+  toggleQuoteSource,
+  updateDeadline,
+  updateLocale,
+  updateSlippage,
+} from './actions'
 
 export const useWalletModal = () => {
   const { isWalletOpen } = useSelector((state: RootState) => state.settings)
@@ -74,4 +86,38 @@ export const useChartSettings = () => {
   }, [dispatch])
 
   return { showChart, toggleChartDisplay }
+}
+
+export const useQuoteSourceSettings = () => {
+  const rawChainId = useChainId()
+  const chainId = rawChainId as SupportedChainIds
+  const dispatch = useDispatch()
+  const { enabledQuoteSources } = useSelector((state: RootState) => state.settings)
+
+  const toggleSource = useCallback(
+    (source: QuoteSource) => {
+      dispatch(toggleQuoteSource({ chainId, source }))
+    },
+    [dispatch, chainId],
+  )
+
+  const resetToDefault = useCallback(() => {
+    dispatch(resetQuoteSources(chainId))
+  }, [dispatch, chainId])
+
+  // Get available sources for current chain
+  const availableSources = CHAIN_QUOTE_SOURCES[chainId] || []
+
+  // Get enabled sources for current chain, fallback to default enabled sources if state not set
+  const enabledSources =
+    enabledQuoteSources[chainId] ||
+    CHAIN_QUOTE_SOURCES[chainId]?.filter(({ enabled }) => enabled)?.map(({ source }) => source) ||
+    []
+
+  return {
+    availableSources,
+    enabledSources,
+    toggleSource,
+    resetToDefault,
+  }
 }

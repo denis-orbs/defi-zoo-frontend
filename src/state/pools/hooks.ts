@@ -42,6 +42,7 @@ export function usePools() {
       return enrichPoolsWithGaugeData(pools, assets)
     },
     enabled: Boolean(chainId && assets?.length > 0),
+    placeholderData: old => old,
     staleTime: 60, // Cache for 10 minutes
   })
 
@@ -54,6 +55,7 @@ export function usePools() {
         basePools: basePoolsQuery.data ?? [],
       }),
     enabled: !!basePoolsQuery.data,
+    placeholderData: old => old,
   })
 
   // Use verified pools if available, otherwise use base pools
@@ -69,6 +71,7 @@ export function usePools() {
         pools: currentPools,
         prices,
       }),
+
     enabled: !!address && currentPools.length > 0,
     placeholderData: currentPools, // Show current pools while loading user data
     staleTime: 60_000, // Cache user data for 1 minute
