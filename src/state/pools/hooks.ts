@@ -48,16 +48,13 @@ export function usePools() {
 
   // Step 2: Verify pools against trusted source in background
   const verifiedPoolsQuery = useQuery({
-    queryKey: ['verifiedPools', basePoolsQuery.data?.length],
-    queryFn: () => {
-      if (!basePoolsQuery.data || !chainId) return []
-
-      return fetchVerifiedPools({
+    queryKey: ['verifiedPools', chainId],
+    queryFn: () =>
+      fetchVerifiedPools({
         chainId,
-        basePools: basePoolsQuery.data,
-      })
-    },
-    enabled: Boolean(chainId && basePoolsQuery.data),
+        basePools: basePoolsQuery.data ?? [],
+      }),
+    enabled: !!basePoolsQuery.data,
   })
 
   // Use verified pools if available, otherwise use base pools
