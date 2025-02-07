@@ -46,13 +46,16 @@ export function useAssets() {
 
   // Sanity Check Verified assets query - runs in background
   const verifiedAssetsQuery = useQuery({
-    queryKey: ['verifiedAssets', chainId],
-    queryFn: () =>
-      fetchVerifiedAssets({
+    queryKey: ['verifiedAssets', baseAssetsQuery.data?.length],
+    queryFn: () => {
+      if (!baseAssetsQuery.data || !chainId) return []
+
+      return fetchVerifiedAssets({
         chainId,
-        baseAssets: baseAssetsQuery.data ?? [],
-      }),
-    enabled: !!baseAssetsQuery.data,
+        baseAssets: baseAssetsQuery.data,
+      })
+    },
+    enabled: Boolean(chainId && baseAssetsQuery.data),
   })
 
   // Return combined query result with verified data taking precedence

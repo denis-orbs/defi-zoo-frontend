@@ -1,6 +1,7 @@
 import { brushX, select } from 'd3'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { useProject } from '@/context/ProjectProvider'
 import usePrevious from '@/hooks/usePrevious'
 import { cn } from '@/lib/utils'
 
@@ -35,6 +36,7 @@ export const Brush = ({
   westHandleColor,
   eastHandleColor,
 }) => {
+  const { currentColors } = useProject()
   const brushRef = useRef(null)
   const brushBehavior = useRef(null)
 
@@ -179,10 +181,10 @@ export const Brush = ({
                   )}
                   transform={`translate(50,0), scale(${flipWestHandle ? '1' : '-1'}, 1)`}
                 >
-                  <rect fill='#824b14' y='0' x='-30' height='30' width='60' rx='8' />
+                  <rect fill={currentColors.primary[800]} y='0' x='-30' height='30' width='60' rx='8' />
                   <text
                     className='text-xs'
-                    fill='#fcf3e6'
+                    fill={currentColors.buttonText}
                     transform='scale(-1, 1)'
                     x='-25'
                     y='15'
@@ -217,8 +219,8 @@ export const Brush = ({
                   )}
                   transform={`translate(50,0), scale(${flipEastHandle ? '-1' : '1'}, 1)`}
                 >
-                  <rect fill='#824b14' y='0' x='-30' height='30' width='60' rx='8' />
-                  <text className='text-xs' fill='#fcf3e6' x='-20' y='15' dominantBaseline='middle'>
+                  <rect fill={currentColors.primary[800]} y='0' x='-30' height='30' width='60' rx='8' />
+                  <text className='text-xs' fill={currentColors.buttonText} x='-20' y='15' dominantBaseline='middle'>
                     {brushLabelValue('e', localBrushExtent[1])}
                   </text>
                 </g>
@@ -253,6 +255,7 @@ export const Brush = ({
       westHandleColor,
       westHandleInView,
       xScale,
+      currentColors,
     ],
   )
 }
