@@ -317,7 +317,7 @@ export default function VotePage() {
         ),
         action: (
           <Input
-            className='w-full'
+            className='w-full min-w-[170px]'
             min={0}
             step={0.01}
             val={percent[pool.address] || ''}
