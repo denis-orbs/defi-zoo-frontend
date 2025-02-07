@@ -8,9 +8,12 @@ import { CONTRACTS, SupportedChainIds } from '@/config'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
+import { fetchPrice } from '@/lib/helper'
 import { Currency, CurrencyAmount } from '@/lib/sdk'
+import { trackSwap } from '@/lib/tracking'
+import { fromWei } from '@/lib/utils'
 import { Asset } from '@/state/assets'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useAssets } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { QuoteReponse, QuoteSource } from '@/state/quotes/types'
 
@@ -133,6 +136,7 @@ export const useSwap = () => {
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
   const queryClient = useQueryClient()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -167,6 +171,8 @@ export const useSwap = () => {
         }
       }
 
+      console.log({ trade })
+
       const config = QUOTE_CONFIG[source]
       if (!config || !config.mutationFn) {
         throw new Error(`Unsupported swap type: ${source}`)
@@ -179,6 +185,46 @@ export const useSwap = () => {
         deadline,
         chainId,
       })
+
+      console.log(receipt)
+
+      const toAssetPrice = await fetchPrice(
+        trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
+        baseAssets,
+      )
+
+      const eventName = `${source}-swap`
+      const walletAddress = receipt.from
+      const fromAmount = fromWei(trade.inputAmount.numerator.toString()).toNumber()
+      const fromCurrency = trade.inputAmount.currency.symbol
+      const toAmount = fromWei(trade.outputAmount.numerator.toString()).toNumber()
+      const toCurrency = trade.outputAmount.currency.symbol
+      const contractAddress = receipt.to
+
+      const amountUSD = Number(toAmount) * toAssetPrice
+
+      console.log({
+        eventName,
+        walletAddress,
+        fromAmount,
+        fromCurrency,
+        toAmount,
+        toCurrency,
+        contractAddress,
+        amountUSD,
+      })
+
+      trackSwap({
+        eventName,
+        walletAddress,
+        fromAmount,
+        fromCurrency,
+        toAmount,
+        toCurrency,
+        contractAddress,
+        amountUSD,
+      })
+
       return receipt
     },
     onSuccess: () => {

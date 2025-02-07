@@ -19,6 +19,7 @@ interface ProjectSocials {
   legalDisclaimer: string
   analyticsUrl: string
   docs: string
+  gtag: string
 }
 
 export interface ProjectConfig {
@@ -75,6 +76,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
       docs: 'https://lynex.gitbook.io/lynex-docs',
+      gtag: 'G-QHZWQ6S63W',
     },
   },
   [zircuit.id]: {
@@ -102,6 +104,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: null,
       docs: 'https://ocelex.gitbook.io/ocelex',
+      gtag: 'G-SYVY2Y0NJD',
     },
   },
 }

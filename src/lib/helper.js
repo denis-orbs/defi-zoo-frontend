@@ -25,3 +25,11 @@ export const truncateEthAddress = address => {
   if (!match) return address
   return `${match[1]}…${match[2]}`
 }
+
+export function fetchPrice(address, baseAssets) {
+  if (baseAssets.length > 0 && address) {
+    const asset = baseAssets.find(ele => ele.address.toLowerCase() === address.toLowerCase())
+    return asset ? asset.price : 0
+  }
+  return 0
+}

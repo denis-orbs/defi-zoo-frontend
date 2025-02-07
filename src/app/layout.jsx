@@ -59,7 +59,7 @@ export const metadata = {
 export const revalidate = 30
 
 export default function RootLayout({ children }) {
-  const analyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
+  const analyticsId = siteConfig.gtag
   return (
     <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />

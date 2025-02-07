@@ -33,7 +33,8 @@
     "src/stateV1/pools/updater.js",
     "src/app/dashboard/options/vetoken.jsx",
     "src/hooks/fusion/useSteer.js",
-    "src/components/common/AddLiquidity/SelectPair.jsx"
+    "src/components/common/AddLiquidity/SelectPair.jsx",
+    "src/lib/tracking.js"
   ],
   "exclude": ["node_modules"]
 }
