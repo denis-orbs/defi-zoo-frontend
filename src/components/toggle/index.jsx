@@ -25,7 +25,7 @@ function Toggle({ className, onChange, toggleId, label, checked, disabled = fals
             'peer-checked peer-checked:bg-primary-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-checked:hover:bg-primary-700',
             'after:absolute after:left-1.5 after:top-1 after:h-[16px] after:w-[16px]',
             "after:rounded-full after:bg-neutral-500 after:transition-all after:content-[''] hover:after:bg-neutral-400",
-            'peer-checked:after:bg-primary-200 peer-checked:hover:after:bg-primary-300',
+            'peer-checked:after:bg-buttonText peer-checked:hover:after:bg-buttonText',
             'outline outline-2 outline-offset-4 outline-transparent',
             disabled ? 'cursor-not-allowed' : 'active:outline-focus',
           )}
