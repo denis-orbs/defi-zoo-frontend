@@ -62,7 +62,7 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
 
   const isStablecoinPair = useMemo(() => {
     const stablecoins = stableAssets.map(token => token.address)
-    return stablecoins.includes(baseCurrency.wrapped.address) && stablecoins.includes(quoteCurrency.wrapped.address)
+    return stablecoins.includes(baseCurrency?.wrapped?.address) && stablecoins.includes(quoteCurrency.wrapped.address)
   }, [baseCurrency, quoteCurrency, stableAssets])
 
   // get value and prices at ticks
@@ -81,19 +81,19 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
     )
 
   const leftPrice = useMemo(
-    () => (baseCurrency.wrapped.sortsBefore(quoteCurrency.wrapped) ? priceLower : priceUpper?.invert()),
+    () => (baseCurrency?.wrapped?.sortsBefore(quoteCurrency?.wrapped) ? priceLower : priceUpper?.invert()),
     [baseCurrency, quoteCurrency, priceLower, priceUpper],
   )
 
   const rightPrice = useMemo(
-    () => (baseCurrency.wrapped.sortsBefore(quoteCurrency.wrapped) ? priceUpper : priceLower?.invert()),
+    () => (baseCurrency?.wrapped?.sortsBefore(quoteCurrency?.wrapped) ? priceUpper : priceLower?.invert()),
     [baseCurrency, quoteCurrency, priceLower, priceUpper],
   )
 
   const price = useMemo(() => {
-    if (!mintInfo.price) return
+    if (!mintInfo?.price) return
 
-    return mintInfo.invertPrice ? mintInfo.price.invert().toSignificant(5) : mintInfo.price.toSignificant(5)
+    return mintInfo.invertPrice ? mintInfo.price?.invert()?.toSignificant(5) : mintInfo.price?.toSignificant(5)
   }, [mintInfo])
 
   const assetSelections = useMemo(
@@ -160,24 +160,24 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
   )
 
   const currentPrice = useMemo(() => {
-    if (!mintInfo.price) return
+    if (!mintInfo?.price) return
 
     const _price = mintInfo.invertPrice
-      ? parseFloat(mintInfo.price.invert().toSignificant(5))
-      : parseFloat(mintInfo.price.toSignificant(5))
+      ? parseFloat(mintInfo.price?.invert()?.toSignificant(5))
+      : parseFloat(mintInfo.price?.toSignificant(5))
 
     if (Number(_price) <= 0.0001) {
       return '< 0.0001'
     }
     return `${_price}`
-  }, [mintInfo.price, mintInfo.invertPrice])
+  }, [mintInfo])
 
   const feeString = useMemo(() => {
-    if (mintInfo.poolState === PoolState.INVALID || mintInfo.poolState === PoolState.LOADING) return <Spinner />
+    if (mintInfo?.poolState === PoolState.INVALID || mintInfo?.poolState === PoolState.LOADING) return <Spinner />
 
-    if (mintInfo.noLiquidity) return '0.3%'
+    if (mintInfo?.noLiquidity) return '0.3%'
 
-    return `${mintInfo.dynamicFee / 10000}%`
+    return `${mintInfo?.dynamicFee ?? 0 / 10000}%`
   }, [mintInfo])
 
   const risk = useMemo(() => {
@@ -185,10 +185,13 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
     const downPrice = leftPrice?.toSignificant(5)
     if (!upPrice || !downPrice || !price) return
 
-    const upperPercent = 100 - (+price / +upPrice) * 100
-    const lowerPercent = Math.abs(100 - (+price / +downPrice) * 100)
+    const upperPercent = 100 - (Number(price) / Number(upPrice)) * 100
+    const lowerPercent = Math.abs(100 - (Number(price) / Number(downPrice)) * 100)
 
-    const rangePercent = +downPrice > +price && +upPrice > 0 ? upperPercent - lowerPercent : upperPercent + lowerPercent
+    const rangePercent =
+      Number(downPrice) > Number(price) && Number(upPrice) > 0
+        ? upperPercent - lowerPercent
+        : upperPercent + lowerPercent
 
     if (rangePercent < 7.5) {
       return 5
@@ -249,7 +252,7 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
         activePreset={activePreset}
         handlePresetRangeSelection={handlePresetRangeSelection}
       />
-      {mintInfo.noLiquidity && (
+      {mintInfo?.noLiquidity && (
         <div className='flex flex-col gap-3'>
           <Info className='text-sm'>{t('Initialize warning')}</Info>
           <div className='flex items-center justify-between'>

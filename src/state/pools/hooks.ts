@@ -4,57 +4,90 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
-import { useAssets } from '@/state/assets'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
-import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData } from './queries'
+import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData, fetchVerifiedPools } from './queries'
 import { Pool } from './types'
 
+/**
+ * Primary hook for fetching and managing pool data.
+ * Implements a three-phase loading strategy:
+ * 1. Quickly loads base pools from primary source
+ * 2. Verifies pools against trusted source in background
+ * 3. Enriches with user-specific data if an address is connected
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - The current pools (verified if available, base otherwise)
+ *
+ * @example
+ * ```tsx
+ * const { data: pools, isLoading } = usePools()
+ * if (isLoading) return <Loading />
+ * return <PoolList pools={pools} />
+ * ```
+ */
 export function usePools() {
   const chainId = useChainId()
   const { address } = useAccount()
-  const { data: assets } = useAssets()
+  const { data: assets } = useUserBalances()
   const prices = usePrices()
 
-  // Base pools: stays fresh for 10 minutes
-  // - No auto-refetch during this time
-  // - After 10 mins, will refetch on remount/refocus
-  const { data: enrichedPools, isLoading: isBaseLoading } = useQuery<Pool[], Error>({
-    queryKey: ['pools', chainId],
+  // Step 1: Quickly fetch base pools for fast initial load
+  const basePoolsQuery = useQuery<Pool[], Error>({
+    queryKey: ['basePools', chainId, assets],
     queryFn: async () => {
       const pools = await fetchPools({ chainId, assets })
       return enrichPoolsWithGaugeData(pools, assets)
     },
-    enabled: !!assets,
-    staleTime: 600_000,
+    enabled: Boolean(chainId && assets?.length > 0),
+    staleTime: 60, // Cache for 10 minutes
   })
 
-  // User data: stays fresh for 60 seconds
-  // - No auto-refetch during this time
-  // - After 60s, will refetch on remount/refocus
-  const { data: finalPools, isLoading: isUserLoading } = useQuery<Pool[], Error>({
-    queryKey: ['pools', chainId, 'user', address],
+  // Step 2: Verify pools against trusted source in background
+  const verifiedPoolsQuery = useQuery({
+    queryKey: ['verifiedPools', chainId],
+    queryFn: () =>
+      fetchVerifiedPools({
+        chainId,
+        basePools: basePoolsQuery.data ?? [],
+      }),
+    enabled: !!basePoolsQuery.data,
+  })
+
+  // Use verified pools if available, otherwise use base pools
+  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? []
+
+  // Step 3: Add user-specific data if wallet is connected
+  const userPoolsQuery = useQuery<Pool[], Error>({
+    queryKey: ['pools', chainId, 'user', address, currentPools],
     queryFn: () =>
       fetchUserPoolData({
         chainId,
         address: address!,
-        pools: enrichedPools || [],
+        pools: currentPools,
         prices,
       }),
-    enabled: !!address && !!enrichedPools?.length && !isBaseLoading,
-    placeholderData: enrichedPools,
-    staleTime: 60_000,
+    enabled: !!address && currentPools.length > 0,
+    placeholderData: currentPools, // Show current pools while loading user data
+    staleTime: 60_000, // Cache user data for 1 minute
   })
 
-  return {
-    data: finalPools ?? [],
-    isLoading: address ? isUserLoading : isBaseLoading,
-  }
+  // Return full query object with the appropriate data
+  return address
+    ? { ...userPoolsQuery, data: userPoolsQuery.data ?? currentPools }
+    : { ...basePoolsQuery, data: currentPools }
 }
 
-// Filtered views
+/**
+ * Hook to fetch and manage active gauge pools.
+ * Filters pools to only those with active gauges.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - Active gauge pools
+ * @returns {boolean} isLoading - Loading state from base pools query
+ */
 export function useGauges() {
   const { data: pools, ...rest } = usePools()
   return {
@@ -63,6 +96,14 @@ export function useGauges() {
   }
 }
 
+/**
+ * Hook to fetch and manage fusion pools.
+ * Filters pools to only those that are fusion pools.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - Fusion pools
+ * @returns {boolean} isLoading - Loading state from base pools query
+ */
 export function useFusions() {
   const { data: pools, ...rest } = usePools()
   return {
@@ -71,6 +112,14 @@ export function useFusions() {
   }
 }
 
+/**
+ * Hook to fetch and manage constant product pools.
+ * Filters pools to only those that are constant product pools.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - Constant product pools
+ * @returns {boolean} isLoading - Loading state from base pools query
+ */
 export function useConstantProducts() {
   const { data: pools, ...rest } = usePools()
   return {
@@ -79,6 +128,14 @@ export function useConstantProducts() {
   }
 }
 
+/**
+ * Hook to fetch and manage project-specific pools.
+ * Filters and sorts pools based on current project token and TVL.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - Top 5 project pools by TVL
+ * @returns {boolean} isLoading - Loading state from base pools query
+ */
 export function useProjectPools() {
   const { data: pools, ...rest } = usePools()
   const { currentProject } = useProject()
@@ -98,8 +155,10 @@ export function useProjectPools() {
 }
 
 /**
- * Hook to claim rewards from a single gauge
- * @returns Mutation for claiming gauge rewards
+ * Hook to claim rewards from a single gauge.
+ * Invalidates relevant queries after successful claim.
+ *
+ * @returns {Object} Mutation object for claiming gauge rewards
  */
 export function useClaimGaugeRewards() {
   const queryClient = useQueryClient()
@@ -123,8 +182,10 @@ export function useClaimGaugeRewards() {
 }
 
 /**
- * Hook to claim rewards from multiple gauges in a single transaction
- * @returns Mutation for claiming all gauge rewards
+ * Hook to claim rewards from multiple gauges in a single transaction.
+ * Invalidates relevant queries after successful claim.
+ *
+ * @returns {Object} Mutation object for claiming all gauge rewards
  */
 export function useClaimAllGaugeRewards() {
   const queryClient = useQueryClient()
@@ -154,8 +215,10 @@ export function useClaimAllGaugeRewards() {
 }
 
 /**
- * Hook to stake LP tokens in a gauge
- * Handles token approval if needed
+ * Hook to stake LP tokens in a gauge.
+ * Handles token approval if needed and invalidates relevant queries after successful stake.
+ *
+ * @returns {Object} Mutation object for staking in gauge
  */
 export function useGaugeStake() {
   const queryClient = useQueryClient()
@@ -203,8 +266,11 @@ export function useGaugeStake() {
 }
 
 /**
- * Hook to unstake LP tokens from a gauge
- * Optionally harvests rewards when unstaking all tokens
+ * Hook to unstake LP tokens from a gauge.
+ * Optionally harvests rewards when unstaking all tokens.
+ * Invalidates relevant queries after successful unstake.
+ *
+ * @returns {Object} Mutation object for unstaking from gauge
  */
 export function useGaugeUnstake() {
   const queryClient = useQueryClient()
