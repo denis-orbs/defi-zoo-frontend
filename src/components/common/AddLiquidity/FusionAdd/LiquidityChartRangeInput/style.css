@@ -3,7 +3,7 @@
 }
 
 .axis-bottom text {
-  color: #685770;
+  color: var(--neutral-400);
   transform: translateY(5px);
   font-size: 12px;
 }
