@@ -101,7 +101,7 @@ const projectContentConfig: Record<
       medium: 'https://mirror.xyz/ocelex.eth',
       telegram: 'https://t.me/ocelexfi',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
-      analyticsUrl: null,
+      analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
     },
   },
