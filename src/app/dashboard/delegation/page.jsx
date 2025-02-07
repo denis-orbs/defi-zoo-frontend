@@ -107,7 +107,7 @@ const autoVoterSortOptions = [
 ]
 
 export default function DelegationPage() {
-  const [veNft, setVeNft] = useState(null)
+  const [veNftId, setVeNftId] = useState(null)
   const { account, chainId } = useWallet()
   const [managerSort, setManagerSort] = useState(managerSortOptions[4])
   const [autoVoterSort, setAutoVoterSort] = useState(autoVoterSortOptions[4])
@@ -124,23 +124,27 @@ export default function DelegationPage() {
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
   const t = useTranslations()
 
-  console.log(veNft)
-
   const filteredVeNFTs = useMemo(
     () =>
       userVeNFTs?.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ??
-      [], // Filter no value NFT and sort by position size
+      [],
     [userVeNFTs],
   )
-  useEffect(() => {
-    if (!veNft && filteredVeNFTs.length > 0) {
-      setVeNft(filteredVeNFTs[0])
-    }
-  }, [filteredVeNFTs, veNft])
+
+  const veNft = useMemo(
+    () => filteredVeNFTs.find(nft => nft.id === veNftId) ?? filteredVeNFTs[0] ?? null,
+    [filteredVeNFTs, veNftId],
+  )
 
   useEffect(() => {
-    setVeNft(null)
+    setVeNftId(null)
   }, [chainId])
+
+  useEffect(() => {
+    if (!veNftId && filteredVeNFTs.length > 0) {
+      setVeNftId(filteredVeNFTs[0].id)
+    }
+  }, [filteredVeNFTs, veNftId])
 
   const avgApr = useMemo(() => {
     if (pools && pools.length > 0 && protocolToken) {
@@ -174,11 +178,9 @@ export default function DelegationPage() {
     [t, currentProject.veNft, veNft, voteEmissions, avgApr, epoch, days, hours, mins],
   )
 
-  console.log(managers)
-
   const finalManagers = useMemo(
     () =>
-      managers.map(manager => ({
+      managers?.map(manager => ({
         alm: (
           <div className='flex items-center justify-start'>
             <NextImage className='max-h-6' src={`/images/delegation/${manager.logo}`} alt='manager logo' />
@@ -232,14 +234,13 @@ export default function DelegationPage() {
               Delegate
             </PrimaryButton>
           ),
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, autoVoters, veNft, veNft?.delegatee, userVeNFTs, filteredVeNFTs, delegationPending],
+      })) ?? [],
+    [managers, veNft, account, delegationPending, currentProject.socials.analyticsUrl, onDelegate, t],
   )
 
   const finalAutoVoters = useMemo(
     () =>
-      autoVoters.map(autoVoter => ({
+      autoVoters?.map(autoVoter => ({
         title: (
           <div className='flex items-center justify-start gap-3'>
             <IconGroup
@@ -281,9 +282,8 @@ export default function DelegationPage() {
               Delegate
             </PrimaryButton>
           ),
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [managers, autoVoters, veNft, veNft?.delegatee, userVeNFTs, filteredVeNFTs, delegationPending],
+      })) ?? [],
+    [autoVoters, veNft, account, delegationPending, onDelegate, t],
   )
 
   return (
@@ -320,14 +320,14 @@ export default function DelegationPage() {
             selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
             setSelected={ele => {
               if (ele?.id) {
-                setVeNft(filteredVeNFTs.find(nft => nft.id === ele.id) ?? null)
+                setVeNftId(ele.id)
               }
             }}
             placeHolder={`Select ${currentProject.veNft.symbol}`}
             isLocale={false}
             isApproved
             approvedId={veNft?.id}
-            setApprovedId={setVeNft}
+            setApprovedId={id => setVeNftId(id)}
           />
           <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[70%] xl:w-2/3' />
         </div>

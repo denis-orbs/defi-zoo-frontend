@@ -16,6 +16,7 @@ export interface ThemeColors {
   success: ColorScale
   warn: ColorScale
   error: ColorScale
+  buttonText: string
   rose: string
   focus: string
   social: Record<'discord' | 'telegram' | 'reddit' | 'facebook', string>
@@ -105,6 +106,7 @@ export const lynexColors: ThemeColors = {
     900: '#1e1812',
     950: '#0f0d09',
   },
+  buttonText: '#f4f3f2',
   rose: '#FEE8E6',
   focus: '#f9be66',
 }
@@ -148,6 +150,7 @@ export const ocelexTheme: ThemeColors = {
     900: '#232323',
     950: '#171717',
   },
+  buttonText: '#0f0d09',
   rose: '#FFE4E6',
   focus: '#006cff',
 }

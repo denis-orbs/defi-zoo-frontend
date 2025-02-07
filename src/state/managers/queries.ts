@@ -20,11 +20,13 @@ export async function fetchManagers({ chainId, gauges }: { chainId: number; gaug
         const found = manager.votes.find(vote => ele.address.toLowerCase() === vote.address.toLowerCase())
         if (found) {
           const totalWeight = ele.gauge.weight
-          const voterShare = totalWeight.gt(0) ? found.weight.times(1e12).div(totalWeight) : BIG_ZERO
+          const weight = new BigNumber(found.weight)
+          const voterShare = totalWeight.gt(0) ? weight.times(1e12).div(totalWeight) : BIG_ZERO
           const bribesUsd = ele.gauge?.bribeUsd || BIG_ZERO
           const votedBribesUsd = bribesUsd.times(voterShare).div(1e12)
 
-          apr = new BigNumber(ele.gauge.voteApr * found.weightPercent).div(100).plus(apr)
+          const weightPercent = Number(found.weightPercent)
+          apr = new BigNumber(ele.gauge.voteApr * weightPercent).div(100).plus(apr)
           allBribeUsd = allBribeUsd.plus(votedBribesUsd)
         }
       })
@@ -52,7 +54,8 @@ export async function fetchAutoVoters({ chainId, gauges }: { chainId: number; ga
       gauges.forEach(ele => {
         const found = autoVoter.votes.find(vote => ele.address.toLowerCase() === vote.address.toLowerCase())
         if (found) {
-          apr = new BigNumber(ele.gauge.voteApr * found.weightPercent).div(100).plus(apr)
+          const weightPercent = Number(found.weightPercent)
+          apr = new BigNumber(ele.gauge.voteApr * weightPercent).div(100).plus(apr)
           pool = ele
         }
       })

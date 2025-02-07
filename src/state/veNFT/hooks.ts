@@ -36,7 +36,7 @@ export default function useUserVeNFTs() {
     queryKey: ['veNFTs', chainId, account],
     queryFn: () => fetchVeNFTsFromAddress({ chainId, account }),
     enabled: !!chainId && !!account,
-    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    staleTime: 60 * 1000, // Consider data fresh for 60 seconds
     placeholderData: [],
   })
 }
@@ -424,18 +424,17 @@ export function useDelegate() {
   return useMutation({
     mutationFn: async ({ id, to }: { id: string; to: Address }) => {
       if (!chainId || !account) throw new Error('Missing chainId or account')
-
-      return delegate({
+      const receipt = await delegate({
         chainId,
         id,
         to,
       })
+      return receipt
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
-      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['managers'] })
-      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['autoVoters'] })
     },
   })

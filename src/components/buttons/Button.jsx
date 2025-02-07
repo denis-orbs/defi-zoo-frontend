@@ -25,9 +25,9 @@ function Button({
         !disabled && 'active:outline-focus',
         responsive ? 'p-2 text-xs lg:px-4 lg:py-3 lg:text-base lg:leading-tight' : 'px-4 py-3 text-base leading-tight',
         variant === CompTypes.Primary && [
-          'bg-primary-600 text-primary-100',
-          !disabled && 'hover:bg-primary-700 hover:text-primary-200',
-          !disabled && 'active:bg-primary-600 active:text-primary-100',
+          'bg-primary-600 text-buttonText',
+          !disabled && 'hover:bg-primary-700 hover:text-buttonText',
+          !disabled && 'active:bg-primary-600 active:text-buttonText',
           disabled && 'bg-neutral-700 text-neutral-500',
         ],
         variant === CompTypes.Error && [
