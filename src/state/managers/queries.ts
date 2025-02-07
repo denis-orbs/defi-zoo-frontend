@@ -14,17 +14,25 @@ export async function fetchManagers({ chainId, gauges }: { chainId: number; gaug
   const managers = await response.json()
   const enrichedManagers = managers?.managers.map((manager: Manager) => {
     let apr = BIG_ZERO
+    let allBribeUsd = BIG_ZERO
     if (manager.votes?.length > 0) {
       gauges.forEach(ele => {
         const found = manager.votes.find(vote => ele.address.toLowerCase() === vote.address.toLowerCase())
         if (found) {
+          const totalWeight = ele.gauge.weight
+          const voterShare = totalWeight.gt(0) ? found.weight.times(1e12).div(totalWeight) : BIG_ZERO
+          const bribesUsd = ele.gauge?.bribeUsd || BIG_ZERO
+          const votedBribesUsd = bribesUsd.times(voterShare).div(1e12)
+
           apr = new BigNumber(ele.gauge.voteApr * found.weightPercent).div(100).plus(apr)
+          allBribeUsd = allBribeUsd.plus(votedBribesUsd)
         }
       })
     }
     return {
       ...manager,
       voteApr: apr,
+      allBribeUsd,
     }
   })
   const sortedManagers = enrichedManagers.sort((a: Manager, b: Manager) => Number(b.epochVotes) - Number(a.epochVotes))
