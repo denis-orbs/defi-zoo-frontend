@@ -311,7 +311,7 @@ export default function VotePage() {
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(pool.votes?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
-              {formatAmount(Math.ceil(pool.votes?.weightPercent || 0))}%
+              {formatAmount(pool.votes?.weightPercent, 2)}%
             </TextSubHeading>
           </div>
         ),
