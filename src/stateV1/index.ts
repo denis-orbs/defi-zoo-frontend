@@ -1,6 +1,9 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
-import { FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } from 'redux-persist'
+import { createTransform, FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } from 'redux-persist'
 import createWebStorage from 'redux-persist/lib/storage/createWebStorage'
+
+import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 
 import fusionReducer from './fusion/reducer'
 import settingsReducer from './settings/reducer'
@@ -18,6 +21,51 @@ const createNoopStorage = () => ({
   },
 })
 
+// Create transform to clean up quote sources during rehydration
+const cleanupQuoteSourcesTransform = createTransform(
+  // transform state on its way to being serialized and persisted
+  (inboundState: any) => inboundState,
+  // transform state being rehydrated
+  (outboundState: any) => {
+    if (outboundState?.enabledQuoteSources) {
+      const cleanedSources = Object.entries(outboundState.enabledQuoteSources).reduce(
+        (acc, [chainId, sources]: [string, QuoteSource[]]) => {
+          const chainConfig = CHAIN_QUOTE_SOURCES[Number(chainId) as SupportedChainIds] || []
+
+          // Get all available sources from config
+          const availableSources = chainConfig.map(({ source }) => source)
+
+          // Keep only sources that are in user's selection AND still available in config
+          const existingSources = (sources as QuoteSource[]).filter(source => availableSources.includes(source))
+
+          // Only add new sources (ones that weren't in user's previous selection)
+          const newSources = chainConfig
+            .filter(
+              ({ source, enabled }) =>
+                enabled && // source is enabled by default
+                !availableSources.some(s => sources.includes(s)) && // source wasn't in previous config
+                !sources.includes(source), // user hasn't made a choice about this source yet
+            )
+            .map(({ source }) => source)
+
+          return {
+            ...acc,
+            [chainId]: [...existingSources, ...newSources],
+          }
+        },
+        {},
+      )
+
+      return {
+        ...outboundState,
+        enabledQuoteSources: cleanedSources,
+      }
+    }
+    return outboundState
+  },
+  { whitelist: ['settings'] },
+)
+
 const storage = typeof window !== 'undefined' ? createWebStorage('local') : createNoopStorage()
 const PERSISTED_KEYS = ['transactions', 'settings']
 
@@ -27,6 +75,7 @@ const persistConfig = {
   blacklist: [],
   storage,
   version: 1,
+  transforms: [cleanupQuoteSourcesTransform], // Add the transform
 }
 
 const persistedReducer = persistReducer(

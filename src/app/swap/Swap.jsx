@@ -318,7 +318,11 @@ export default function Swap({
         {showChart && <SwapChart assetIn={toAsset} assetOut={fromAsset} />}
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between' onClick={() => refetch()}>
-            <TextHeading className='text-xl'>Order Routing</TextHeading>
+            <div className='flex items-center gap-2'>
+              {loadingQuote && <Skeleton className='h-6 w-16' />}
+              <TextHeading className='text-xl'>{bestQuote?.quoteSource} Routing</TextHeading>
+            </div>
+
             <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
               Refresh Quote
             </TextButton>
