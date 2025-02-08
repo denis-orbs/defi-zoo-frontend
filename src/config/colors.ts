@@ -107,7 +107,7 @@ export const lynexColors: ThemeColors = {
     950: '#0f0d09',
   },
   buttonText: '#f4f3f2',
-  rose: '#FEE8E6',
+  rose: '#FFE4E6',
   focus: '#f9be66',
 }
 

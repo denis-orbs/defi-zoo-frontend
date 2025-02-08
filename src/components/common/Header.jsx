@@ -254,7 +254,7 @@ function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
-  const { currentProject } = useProject()
+  const { currentProject, currentFeatures } = useProject()
 
   const router = useRouter()
   const { push } = router
@@ -301,12 +301,17 @@ function Header() {
       },
       {
         label: 'More',
-        active: pathname.includes('/analytics') || pathname.includes('/protocols'),
+        active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
           {
             heading: t('Analytics'),
             subheading: t('See platform data'),
             onClickHandler: () => push('/analytics'),
+          },
+          {
+            heading: t('Bridge'),
+            subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
+            onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
           },
           {
             heading: t('Docs'),
@@ -318,7 +323,7 @@ function Header() {
         ],
       },
     ],
-    [t, pathname, currentProject, push],
+    [t, pathname, currentProject, push, currentFeatures?.squidBridge],
   )
 
   const submenus = useMemo(() => {

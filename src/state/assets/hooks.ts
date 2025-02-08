@@ -44,18 +44,17 @@ export function useAssets() {
     queryFn: () => fetchAssets({ chainId }),
   })
 
+  const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
+
   // Sanity Check Verified assets query - runs in background
   const verifiedAssetsQuery = useQuery({
-    queryKey: ['verifiedAssets', baseAssetsQuery.data?.length],
-    queryFn: () => {
-      if (!baseAssetsQuery.data || !chainId) return []
-
-      return fetchVerifiedAssets({
+    queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
+    queryFn: () =>
+      fetchVerifiedAssets({
         chainId,
-        baseAssets: baseAssetsQuery.data,
-      })
-    },
-    enabled: Boolean(chainId && baseAssetsQuery.data),
+        baseAssets: baseAssetsQuery.data ?? [],
+      }),
+    enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
   })
 
   // Return combined query result with verified data taking precedence

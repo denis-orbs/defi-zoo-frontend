@@ -7,6 +7,7 @@ import NetworkSwitchModal from '@/components/modal/NetworkSwitchModal'
 import {
   colorThemes,
   defaultChainId,
+  FeatureFlag,
   isDefiZoo,
   ProjectConfig,
   projectContent,
@@ -14,11 +15,13 @@ import {
   SupportedChainIds,
   ThemeColors,
 } from '@/config'
+import FEATURE_FLAGS from '@/config/featureFlag'
 
 interface ProjectContextType {
   // Current colors should only be used when you cant update the color of an element with tailwind.
   currentColors: ThemeColors
   currentProject: ProjectConfig
+  currentFeatures: Partial<Record<FeatureFlag, boolean>>
 }
 
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined)
@@ -36,6 +39,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     () => ({
       currentColors: colorThemes[chainId],
       currentProject: projectContent[chainId],
+      currentFeatures: FEATURE_FLAGS[chainId],
     }),
     [chainId],
   )

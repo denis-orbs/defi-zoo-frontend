@@ -48,6 +48,12 @@ export async function fetchVerifiedAssets({
   baseAssets: Asset[]
 }): Promise<Asset[]> {
   try {
+    // Early return if no assets or chainId mismatch
+    if (!baseAssets.length || baseAssets?.some(asset => asset.chainId !== chainId)) {
+      console.warn('Chain ID mismatch or no assets, skipping verification')
+      return baseAssets
+    }
+
     const trustedListResponse = await fetch(`${serviceUrls[chainId].listRepo}/tokens/${chainId}.json`)
     if (!trustedListResponse.ok) {
       console.warn('Failed to fetch trusted assets list for verification.')
