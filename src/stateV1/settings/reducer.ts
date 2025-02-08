@@ -3,7 +3,6 @@ import { createReducer } from '@reduxjs/toolkit'
 
 import { SupportedChainIds } from '@/config/chains'
 import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
-import { LOCALES } from '@/constant'
 
 import {
   closeWallet,
@@ -16,28 +15,31 @@ import {
   updateSlippage,
 } from './actions'
 
-interface SettingsState {
+// Create initial enabled quote sources
+const initialEnabledQuoteSources = Object.keys(CHAIN_QUOTE_SOURCES).reduce((acc, chainId) => {
+  const numericChainId = Number(chainId) as SupportedChainIds
+  return {
+    ...acc,
+    [chainId]: CHAIN_QUOTE_SOURCES[numericChainId]?.filter(({ enabled }) => enabled)?.map(({ source }) => source) || [],
+  }
+}, {})
+
+export interface SettingsState {
   isWalletOpen: boolean
   slippage: number
   deadline: number
-  locale: (typeof LOCALES)[keyof typeof LOCALES]
+  locale: string
   showChart: boolean
-  enabledQuoteSources: Record<SupportedChainIds, QuoteSource[]>
+  enabledQuoteSources: Record<number, QuoteSource[]>
 }
 
-export const initialState: SettingsState = {
+const initialState: SettingsState = {
   isWalletOpen: false,
   slippage: 0.5,
   deadline: 20,
-  locale: LOCALES.en,
+  locale: 'en',
   showChart: true,
-  enabledQuoteSources: Object.entries(CHAIN_QUOTE_SOURCES).reduce(
-    (acc, [chainId, sources]) => ({
-      ...acc,
-      [chainId]: sources.filter(({ enabled }) => enabled).map(({ source }) => source),
-    }),
-    {} as Record<SupportedChainIds, QuoteSource[]>,
-  ),
+  enabledQuoteSources: initialEnabledQuoteSources,
 }
 
 export default createReducer(initialState, builder =>

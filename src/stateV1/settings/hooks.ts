@@ -92,7 +92,16 @@ export const useQuoteSourceSettings = () => {
   const rawChainId = useChainId()
   const chainId = rawChainId as SupportedChainIds
   const dispatch = useDispatch()
-  const { enabledQuoteSources } = useSelector((state: RootState) => state.settings)
+  const { enabledQuoteSources = {} } = useSelector((state: RootState) => state.settings)
+
+  // Get available sources for current chain
+  const availableSources = CHAIN_QUOTE_SOURCES[chainId] || []
+
+  // Get default enabled sources for current chain
+  const defaultEnabledSources = availableSources.filter(({ enabled }) => enabled).map(({ source }) => source)
+
+  // Get enabled sources for current chain, with proper fallback handling
+  const enabledSources = enabledQuoteSources[chainId] || defaultEnabledSources
 
   const toggleSource = useCallback(
     (source: QuoteSource) => {
@@ -104,15 +113,6 @@ export const useQuoteSourceSettings = () => {
   const resetToDefault = useCallback(() => {
     dispatch(resetQuoteSources(chainId))
   }, [dispatch, chainId])
-
-  // Get available sources for current chain
-  const availableSources = CHAIN_QUOTE_SOURCES[chainId] || []
-
-  // Get enabled sources for current chain, fallback to default enabled sources if state not set
-  const enabledSources =
-    enabledQuoteSources[chainId] ||
-    CHAIN_QUOTE_SOURCES[chainId]?.filter(({ enabled }) => enabled)?.map(({ source }) => source) ||
-    []
 
   return {
     availableSources,
