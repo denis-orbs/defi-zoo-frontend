@@ -18,7 +18,7 @@ function Bridge() {
     style: {
       neutralContent: currentColors.neutral[600],
       baseContent: currentColors.neutral[50],
-      base100: currentColors.neutral[950],
+      base100: currentColors.neutral[900],
       base200: currentColors.neutral[800],
       base300: currentColors.neutral[900],
       error: currentColors.error[500],
