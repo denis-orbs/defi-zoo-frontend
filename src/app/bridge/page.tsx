@@ -71,7 +71,7 @@ function Bridge() {
   const src = `https://widget.squidrouter.com/iframe?config=${encodedConfig}`
 
   return (
-    <div className='fixed inset-0 flex min-h-[100dvh] items-center justify-center pt-[40px]'>
+    <div className='fixed inset-0 flex min-h-[100dvh] items-center justify-center pt-[80px] lg:pt-[40px]'>
       {isLoading && (
         <div className={`absolute ${containerStyles} animate-pulse rounded-[1.875rem] bg-neutral-800/50`}>
           <div className='flex h-full flex-col p-8'>
