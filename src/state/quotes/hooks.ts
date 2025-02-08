@@ -4,7 +4,7 @@ import { Address, maxUint256 } from 'viem'
 import { useAccount, useChainId, useGasPrice } from 'wagmi'
 
 import { CONTRACTS, SupportedChainIds } from '@/config'
-import { QuoteSource } from '@/config/routing'
+import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
@@ -185,6 +185,7 @@ export const useBestQuote = (props: {
   const { routes: v3Routes } = useAllV3Routes(currencyIn, currencyOut)
   const v1Routes = useV1Routes(props.amountIn, currencyOut, props.multihop)
   const { enabledSources } = useQuoteSourceSettings()
+  const quoteSources = enabledSources ?? CHAIN_QUOTE_SOURCES[chainId]
 
   return useQuery<QuoteReponse | null>({
     queryKey: [
@@ -206,7 +207,7 @@ export const useBestQuote = (props: {
           }),
         ])
 
-      const queryPromises = enabledSources?.map(source => {
+      const queryPromises = quoteSources?.map(source => {
         const config = QUOTE_CONFIG[source]
         if (!config) return Promise.resolve(null)
 

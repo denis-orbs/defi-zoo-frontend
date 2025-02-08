@@ -27,24 +27,29 @@ const cleanupQuoteSourcesTransform = createTransform(
   (inboundState: any) => inboundState,
   // transform state being rehydrated
   (outboundState: any) => {
-    if (outboundState?.enabledQuoteSources) {
+    // If there's no outboundState or no enabledQuoteSources, return state as-is
+    if (!outboundState || !outboundState.enabledQuoteSources) {
+      return outboundState
+    }
+
+    try {
       const cleanedSources = Object.entries(outboundState.enabledQuoteSources).reduce(
         (acc, [chainId, sources]: [string, QuoteSource[]]) => {
-          const chainConfig = CHAIN_QUOTE_SOURCES[Number(chainId) as SupportedChainIds] || []
+          // Ensure sources is an array, if not return empty array
+          const currentSources = Array.isArray(sources) ? sources : []
 
-          // Get all available sources from config
+          const chainConfig = CHAIN_QUOTE_SOURCES[Number(chainId) as SupportedChainIds] || []
           const availableSources = chainConfig.map(({ source }) => source)
 
           // Keep only sources that are in user's selection AND still available in config
-          const existingSources = (sources as QuoteSource[]).filter(source => availableSources.includes(source))
+          const existingSources = currentSources.filter(source => availableSources.includes(source))
 
           // Only add new sources (ones that weren't in user's previous selection)
           const newSources = chainConfig
             .filter(
               ({ source, enabled }) =>
                 enabled && // source is enabled by default
-                !availableSources.some(s => sources.includes(s)) && // source wasn't in previous config
-                !sources.includes(source), // user hasn't made a choice about this source yet
+                !currentSources.includes(source), // user hasn't made a choice about this source yet
             )
             .map(({ source }) => source)
 
@@ -60,8 +65,11 @@ const cleanupQuoteSourcesTransform = createTransform(
         ...outboundState,
         enabledQuoteSources: cleanedSources,
       }
+    } catch (error) {
+      // If anything fails, return original state
+      console.warn('Failed to clean up quote sources:', error)
+      return outboundState
     }
-    return outboundState
   },
   { whitelist: ['settings'] },
 )

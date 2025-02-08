@@ -67,7 +67,7 @@ export default createReducer(initialState, builder =>
       showChart: !state.showChart,
     }))
     .addCase(toggleQuoteSource, (state, { payload: { chainId, source } }) => {
-      const chainSources = state.enabledQuoteSources[chainId] || []
+      const chainSources = state?.enabledQuoteSources?.[chainId] || []
 
       // Only allow toggling if source is still in default list
       if (!CHAIN_QUOTE_SOURCES[chainId]?.some(s => s.source === source)) {
