@@ -92,16 +92,19 @@ export const useQuoteSourceSettings = () => {
   const rawChainId = useChainId()
   const chainId = rawChainId as SupportedChainIds
   const dispatch = useDispatch()
-  const { enabledQuoteSources = {} } = useSelector((state: RootState) => state.settings)
 
-  // Get available sources for current chain
-  const availableSources = CHAIN_QUOTE_SOURCES[chainId] || []
+  // Add multiple levels of safety
+  const settings = useSelector((state: RootState) => state.settings)
+
+  // Get available sources for current chain with safety check
+  const availableSources = CHAIN_QUOTE_SOURCES[chainId] ?? []
 
   // Get default enabled sources for current chain
   const defaultEnabledSources = availableSources.filter(({ enabled }) => enabled).map(({ source }) => source)
 
-  // Get enabled sources for current chain, with proper fallback handling
-  const enabledSources = enabledQuoteSources[chainId] || defaultEnabledSources
+  // Get enabled sources with multiple fallback levels
+  const chainEnabledSources = settings?.enabledQuoteSources?.[chainId]
+  const enabledSources = chainEnabledSources ?? defaultEnabledSources
 
   const toggleSource = useCallback(
     (source: QuoteSource) => {
