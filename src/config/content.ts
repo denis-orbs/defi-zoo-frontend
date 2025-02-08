@@ -29,6 +29,7 @@ export interface ProjectConfig {
   veNft: Asset
   oToken: Asset
   bToken: Asset
+  bridge?: string
   branding: {
     tokenLogo: string
     appUrl: string
@@ -88,6 +89,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/ocelex/favicon.ico',
       manifest: '/favicon/ocelex/site.webmanifest',
     },
+    bridge: 'https://bridge.zircuit.com/',
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Zircuit',
       heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
