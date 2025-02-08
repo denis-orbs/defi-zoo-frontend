@@ -58,7 +58,6 @@ export async function fetchVerifiedPools({
   basePools: Pool[]
 }): Promise<Pool[]> {
   try {
-    console.log(basePools, chainId)
     // Early return if no pools or chainId mismatch
     if (!basePools.length || basePools?.some(pool => pool.chainId !== chainId)) {
       console.warn('Chain ID mismatch or no pools, skipping verification')
