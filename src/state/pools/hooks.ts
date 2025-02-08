@@ -44,18 +44,20 @@ export function usePools() {
     },
     enabled: Boolean(chainId && assets?.length > 0),
     placeholderData: old => old,
-    staleTime: 60, // Cache for 10 minutes
+    refetchInterval: 60_000, // refetch every 1 minute
   })
+
+  const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
 
   // Step 2: Verify pools against trusted source in background
   const verifiedPoolsQuery = useQuery({
-    queryKey: ['verifiedPools', chainId],
+    queryKey: ['verifiedPools', chainId, basePoolsQuery?.data?.length],
     queryFn: () =>
       fetchVerifiedPools({
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
-    enabled: !!basePoolsQuery.data,
+    enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
   // Use verified pools if available, otherwise use base pools
