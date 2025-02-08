@@ -1,137 +1,135 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
 
 function Bridge() {
-  const { currentColors } = useProject()
+  const { currentColors, currentProject } = useProject()
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    setIsLoading(true)
+  }, [currentProject])
 
   const iframeConfig = {
-    integratorId: 'squid-widget-studio',
-    theme: {
-      borderRadius: {
-        'button-lg-primary': '3.75rem',
-        'button-lg-secondary': '3.75rem',
-        'button-lg-tertiary': '3.75rem',
-        'button-md-primary': '1.25rem',
-        'button-md-secondary': '1.25rem',
-        'button-md-tertiary': '1.25rem',
-        'button-sm-primary': '1.25rem',
-        'button-sm-secondary': '1.25rem',
-        'button-sm-tertiary': '1.25rem',
-        container: '1.875rem',
-        input: '9999px',
-        'menu-sm': '0.9375rem',
-        'menu-lg': '1.25rem',
-        modal: '1.875rem',
-      },
-      fontSize: {
-        caption: '0.875rem',
-        'body-small': '1.14375rem',
-        'body-medium': '1.40625rem',
-        'body-large': '1.75625rem',
-        'heading-small': '2.1875rem',
-        'heading-medium': '3.08125rem',
-        'heading-large': '4.40625rem',
-      },
-      fontWeight: {
-        caption: '400',
-        'body-small': '400',
-        'body-medium': '400',
-        'body-large': '400',
-        'heading-small': '400',
-        'heading-medium': '400',
-        'heading-large': '400',
-      },
-      fontFamily: {
-        'squid-main': 'Geist, sans-serif',
-      },
-      color: {
-        // Base greys
-        'grey-100': currentColors.neutral[50],
-        'grey-200': currentColors.neutral[200],
-        'grey-300': currentColors.neutral[300],
-        'grey-400': currentColors.neutral[400],
-        'grey-500': currentColors.neutral[500],
-        'grey-600': currentColors.neutral[600],
-        'grey-700': currentColors.neutral[700],
-        'grey-800': currentColors.neutral[800],
-        'grey-900': currentColors.neutral[900],
-
-        // Primary colors
-        'royal-300': currentColors.primary[300],
-        'royal-400': currentColors.primary[400],
-        'royal-500': currentColors.primary[500],
-        'royal-600': currentColors.primary[600],
-        'royal-700': currentColors.primary[700],
-
-        // Status colors
-        'status-positive': currentColors.success[500],
-        'status-negative': currentColors.error[500],
-        'status-partial': currentColors.warn[500],
-        'highlight-700': currentColors.focus,
-
-        // Animation colors
-        'animation-bg': currentColors.primary[500],
-        'animation-text': currentColors.neutral[50],
-
-        // Button colors - Large
-        'button-lg-primary-bg': currentColors.primary[500],
-        'button-lg-primary-text': currentColors.neutral[50],
-        'button-lg-secondary-bg': currentColors.neutral[50],
-        'button-lg-secondary-text': currentColors.neutral[800],
-        'button-lg-tertiary-bg': currentColors.neutral[800],
-        'button-lg-tertiary-text': currentColors.neutral[300],
-
-        // Button colors - Medium
-        'button-md-primary-bg': currentColors.primary[500],
-        'button-md-primary-text': currentColors.neutral[50],
-        'button-md-secondary-bg': currentColors.neutral[50],
-        'button-md-secondary-text': currentColors.neutral[800],
-        'button-md-tertiary-bg': currentColors.neutral[800],
-        'button-md-tertiary-text': currentColors.neutral[300],
-
-        // Button colors - Small
-        'button-sm-primary-bg': currentColors.primary[500],
-        'button-sm-primary-text': currentColors.neutral[50],
-        'button-sm-secondary-bg': currentColors.neutral[50],
-        'button-sm-secondary-text': currentColors.neutral[800],
-        'button-sm-tertiary-bg': currentColors.neutral[800],
-        'button-sm-tertiary-text': currentColors.neutral[300],
-
-        // Input colors
-        'input-bg': currentColors.neutral[950],
-        'input-placeholder': currentColors.neutral[600],
-        'input-text': currentColors.neutral[300],
-        'input-selection': currentColors.neutral[300],
-
-        // Menu colors
-        'menu-bg': `${currentColors.neutral[950]}A8`,
-        'menu-text': `${currentColors.neutral[50]}A8`,
-        'menu-backdrop': `${currentColors.neutral[50]}1A`,
-        'modal-backdrop': `${currentColors.neutral[950]}54`,
-      },
+    integratorId: 'squid-swap-widget',
+    companyName: currentProject.title,
+    style: {
+      neutralContent: currentColors.neutral[600],
+      baseContent: currentColors.neutral[50],
+      base100: currentColors.neutral[950],
+      base200: currentColors.neutral[800],
+      base300: currentColors.neutral[900],
+      error: currentColors.error[500],
+      warning: currentColors.warn[500],
+      success: currentColors.success[500],
+      primary: currentColors.primary[500],
+      secondary: currentColors.primary[500],
+      secondaryContent: currentColors.neutral[900],
+      neutral: currentColors.neutral[900],
+      roundedBtn: '20px',
+      roundedCornerBtn: '999px',
+      roundedBox: '30px',
+      roundedDropDown: '7px',
     },
-    boxShadow: {
-      container: '0px 2px 4px 0px rgba(0, 0, 0, 0.20), 0px 5px 50px -1px rgba(0, 0, 0, 0.33)',
+    slippage: 1.5,
+    infiniteApproval: false,
+    enableExpress: true,
+    apiUrl: 'https://api.squidrouter.com',
+    mainLogoUrl: currentProject.branding.logoUri,
+    comingSoonChainIds: [],
+    titles: {
+      swap: 'Swap',
+      settings: 'Settings',
+      wallets: 'Wallets',
+      tokens: 'Select Token',
+      chains: 'Select Chain',
+      history: 'History',
+      transaction: 'Transaction',
+      allTokens: 'Select Token',
+      destination: 'Destination address',
+      depositAddress: 'Deposit address',
+      seimetamask: 'Important message!',
     },
-    themeType: 'dark',
-    apiUrl: 'https://v2.api.squidrouter.com',
     priceImpactWarnings: {
       warning: 3,
       critical: 5,
     },
-    initialAssets: {},
+    environment: 'mainnet',
+    showOnRampLink: true,
+    defaultTokens: [],
+    iframeBackgroundColorHex: currentColors.neutral[900],
     loadPreviousStateFromLocalStorage: true,
+    initialFromChainId: 1,
+    initialToChainId: currentProject.chain.id,
+    initialAssets: {},
   }
+  const containerStyles = 'max-h-[684px] h-full w-full max-w-[440px] rounded-[1.875rem]'
+
+  const encodedConfig = encodeURIComponent(JSON.stringify(iframeConfig))
+  const src = `https://widget.squidrouter.com/iframe?config=${encodedConfig}`
 
   return (
-    <div className='flex h-screen w-full items-center justify-center p-4'>
+    <div className='fixed inset-0 flex min-h-[100dvh] items-center justify-center pt-[40px]'>
+      {isLoading && (
+        <div className={`absolute ${containerStyles} animate-pulse rounded-[1.875rem] bg-neutral-800/50`}>
+          <div className='flex h-full flex-col p-8'>
+            {/* Header with title and buttons */}
+            <div className='mb-8 flex items-center justify-between'>
+              <div className='h-8 w-24 rounded-lg bg-neutral-700/50' /> {/* "Swap" text */}
+              <div className='flex gap-3'>
+                <div className='h-10 w-10 rounded-full bg-neutral-700/50' /> {/* History button */}
+                <div className='h-10 w-10 rounded-full bg-neutral-700/50' /> {/* Settings button */}
+              </div>
+            </div>
+
+            {/* From section */}
+            <div className='mb-2'>
+              <div className='mb-4 h-6 w-16 rounded bg-neutral-700/50' /> {/* "From" text */}
+              <div className='h-32 w-full rounded-xl bg-neutral-700/30 p-4'>
+                {' '}
+                {/* From container */}
+                <div className='mb-4 flex justify-between'>
+                  <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Chain selector */}
+                  <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Token selector */}
+                </div>
+                <div className='h-8 w-1/4 rounded bg-neutral-700/50' /> {/* Amount */}
+              </div>
+            </div>
+
+            {/* To section */}
+            <div className='mb-2'>
+              <div className='mb-4 h-6 w-16 rounded bg-neutral-700/50' /> {/* "To" text */}
+              <div className='h-32 w-full rounded-xl bg-neutral-700/30 p-4'>
+                {' '}
+                {/* To container */}
+                <div className='mb-4 flex justify-between'>
+                  <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Chain selector */}
+                  <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Token selector */}
+                </div>
+                <div className='h-8 w-1/4 rounded bg-neutral-700/50' /> {/* Amount */}
+              </div>
+            </div>
+
+            {/* Fee estimate */}
+            <div className='mb-4 h-16 w-full rounded-lg bg-neutral-700/30 p-4'>
+              <div className='h-6 w-1/3 rounded bg-neutral-700/50' />
+            </div>
+
+            {/* Connect wallet button */}
+            <div className='mt-auto'>
+              <div className='h-14 w-full rounded-lg bg-primary-500/50' />
+            </div>
+          </div>
+        </div>
+      )}
+
       <iframe
-        src={`https://studio.squidrouter.com/iframe?config=${encodeURIComponent(JSON.stringify(iframeConfig))}`}
-        className='h-[700px] w-[540px] rounded-[1.875rem]'
-        title='Squid Bridge'
+        title='squid_widget'
+        src={src}
+        className={`transition-opacity duration-300 ${containerStyles} ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+        onLoad={() => setIsLoading(false)}
       />
     </div>
   )
