@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -92,9 +93,12 @@ export function usePools() {
  */
 export function useGauges() {
   const { data: pools, ...rest } = usePools()
+
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.gauge.isAlive) ?? [], [pools])
+
   return {
     ...rest,
-    data: pools?.filter(pool => pool.gauge.isAlive) ?? [],
+    data: filteredPools,
   }
 }
 
@@ -108,9 +112,12 @@ export function useGauges() {
  */
 export function useFusions() {
   const { data: pools, ...rest } = usePools()
+
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.isFusion) ?? [], [pools])
+
   return {
     ...rest,
-    data: pools?.filter(pool => pool.isFusion) ?? [],
+    data: filteredPools,
   }
 }
 
