@@ -6,6 +6,28 @@ import { Asset } from '@/state/assets/types'
 import { SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
 import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS, WRAPPED_NATIVE } from './tokens'
 
+export enum QuoteSource {
+  FUSION = 'Fusion',
+  V1 = 'V1',
+  KYBER = 'KyberSwap',
+  ODOS = 'Odos',
+  OPENOCEAN = 'OpenOcean',
+}
+
+export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSource; enabled: boolean }[]> = {
+  [linea.id]: [
+    { source: QuoteSource.ODOS, enabled: true },
+    // { source: QuoteSource.OPENOCEAN, enabled: false }, Need to enable again
+    { source: QuoteSource.KYBER, enabled: true },
+    { source: QuoteSource.FUSION, enabled: true },
+    { source: QuoteSource.V1, enabled: true },
+  ],
+  [zircuit.id]: [
+    { source: QuoteSource.FUSION, enabled: true },
+    { source: QuoteSource.V1, enabled: true },
+  ],
+}
+
 // Convert our Asset type to Uniswap SDK Token
 const assetToToken = (asset: Asset): Token =>
   new Token(asset.chainId, asset.address, asset.decimals, asset.symbol, asset.name)

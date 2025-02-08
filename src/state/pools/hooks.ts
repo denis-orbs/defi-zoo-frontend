@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -42,18 +43,21 @@ export function usePools() {
       return enrichPoolsWithGaugeData(pools, assets)
     },
     enabled: Boolean(chainId && assets?.length > 0),
-    staleTime: 60, // Cache for 10 minutes
+    placeholderData: old => old,
+    refetchInterval: 60_000, // refetch every 1 minute
   })
+
+  const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
 
   // Step 2: Verify pools against trusted source in background
   const verifiedPoolsQuery = useQuery({
-    queryKey: ['verifiedPools', chainId],
+    queryKey: ['verifiedPools', chainId, basePoolsQuery?.data?.length],
     queryFn: () =>
       fetchVerifiedPools({
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
-    enabled: !!basePoolsQuery.data,
+    enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
   // Use verified pools if available, otherwise use base pools
@@ -69,6 +73,7 @@ export function usePools() {
         pools: currentPools,
         prices,
       }),
+
     enabled: !!address && currentPools.length > 0,
     placeholderData: currentPools, // Show current pools while loading user data
     staleTime: 60_000, // Cache user data for 1 minute
@@ -90,9 +95,12 @@ export function usePools() {
  */
 export function useGauges() {
   const { data: pools, ...rest } = usePools()
+
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.gauge.isAlive) ?? [], [pools])
+
   return {
     ...rest,
-    data: pools?.filter(pool => pool.gauge.isAlive) ?? [],
+    data: filteredPools,
   }
 }
 
@@ -106,9 +114,12 @@ export function useGauges() {
  */
 export function useFusions() {
   const { data: pools, ...rest } = usePools()
+
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.isFusion) ?? [], [pools])
+
   return {
     ...rest,
-    data: pools?.filter(pool => pool.isFusion) ?? [],
+    data: filteredPools,
   }
 }
 

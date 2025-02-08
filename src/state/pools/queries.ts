@@ -58,6 +58,12 @@ export async function fetchVerifiedPools({
   basePools: Pool[]
 }): Promise<Pool[]> {
   try {
+    // Early return if no pools or chainId mismatch
+    if (!basePools.length || basePools?.some(pool => pool.chainId !== chainId)) {
+      console.warn('Chain ID mismatch or no pools, skipping verification')
+      return basePools
+    }
+
     // Fetch both trusted sources
     const [strategiesResponse, gaugesResponse] = await Promise.all([
       fetch(`${serviceUrls[chainId].listRepo}/strategies/${chainId}.json`),

@@ -323,7 +323,7 @@ export const voteForGauges = async ({
   chainId,
 }: {
   tokens: Address[]
-  weights: number[]
+  weights: number[] // weights are already in basis points
   chainId: number
 }) => {
   const receipt = await writeAndWatchContract({
