@@ -394,10 +394,6 @@ export default function OptionsSwap() {
                 setSelected={ele => setSelectedVeNFT(ele)}
                 placeHolder={`Select ${currentProject.veNft.symbol}`}
                 isLocale={false}
-                noSearch
-                isApproved
-                approvedId={null}
-                setApprovedId={() => {}}
               />
               <p className='bg-warn/40 w-full rounded-md p-2 text-sm italic text-white'>
                 Merging will set the unlock time to: {unlockDate.toLocaleDateString()}

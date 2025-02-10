@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
 
 import { PrimaryButton } from '@/components/buttons/Button'
-import Dropdown from '@/components/dropdown'
+import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -13,9 +13,10 @@ import { useProject } from '@/context/ProjectProvider'
 import { warnToast } from '@/lib/notify'
 import { formatAmount } from '@/lib/utils'
 import useUserVeNFTs, { useMergeVeNFT } from '@/state/veNFT/hooks'
+import { AlertTriangleIcon, InfoCirclePrimary } from '@/svgs'
 
 export default function MergeManage({ selected }) {
-  const [veNFT, setVeNFT] = useState(null)
+  const [mergeTo, setMergeTo] = useState(null)
   const { data: veNfts } = useUserVeNFTs()
   const { currentProject } = useProject()
   const t = useTranslations()
@@ -32,80 +33,113 @@ export default function MergeManage({ selected }) {
     [veNfts, currentProject.veNft.symbol, selected],
   )
 
+  const isNotAllowed = useMemo(() => {
+    if (!mergeTo) return false
+    return selected.isPermanent && !mergeTo.isPermanent
+  }, [selected, mergeTo])
+
   const votingPower = useMemo(() => {
-    if (veNFT) {
-      const end = Math.max(selected.lockEnd, veNFT.lockEnd)
+    if (mergeTo) {
+      const end = Math.max(selected.lockEnd, mergeTo.lockEnd)
       const current = new Date().getTime() / 1000
       return selected.amount
-        .plus(veNFT.amount)
+        .plus(mergeTo.amount)
         .times(end - current)
         .div(86400 * 730)
     }
     return new BigNumber(0)
-  }, [selected, veNFT])
+  }, [selected, mergeTo])
 
   return (
     <>
       <ModalBody>
-        <div className='flex flex-col gap-5'>
+        <div className='flex flex-col gap-4'>
           <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-between'>
-              <TextHeading>{t('Merge From')}</TextHeading>
-              <Paragraph>
-                veNFT {t('Balance')}: {veNFT ? formatAmount(veNFT.voting_amount) : '-'}
+              <TextHeading>{currentProject.veNft.symbol} ID</TextHeading>
+              <Paragraph className='text-neutral-300'>
+                {currentProject.veNft.symbol} {t('Balance')}: {formatAmount(selected.voting_amount)}
               </Paragraph>
             </div>
-            <Dropdown
+            <Input type='text' val={`Token #${selected.id}`} readOnly />
+          </div>
+          <div className='flex items-center justify-center'>
+            <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-600 bg-neutral-800'>
+              <span>↓</span>
+            </div>
+          </div>
+          <div className='flex flex-col gap-2'>
+            <div className='flex items-center justify-between'>
+              <TextHeading>{t('Merge To')}</TextHeading>
+              <Paragraph className='text-neutral-300'>
+                {currentProject.veNft.symbol} {t('Balance')}: {mergeTo ? formatAmount(mergeTo.voting_amount) : '-'}
+              </Paragraph>
+            </div>
+            <VeTheDropdown
               className='w-full'
               data={filtered}
-              selected={veNFT ? `veNFT #${veNFT.id}` : ''}
-              setSelected={setVeNFT}
-              placeHolder='Make a selection'
+              selected={mergeTo ? `Token #${mergeTo.id}` : ''}
+              setSelected={setMergeTo}
+              placeHolder='Select'
               isLocale={false}
+              searchable
             />
           </div>
-          <div className='flex flex-col gap-2'>
-            <div className='flex items-center justify-between'>
-              <TextHeading>veNFT ID</TextHeading>
-              <Paragraph>
-                veNFT {t('Balance')}: {formatAmount(selected.voting_amount)}
-              </Paragraph>
-            </div>
-            <Input type='text' val={`veNFT #${selected.id}`} readOnly />
-          </div>
-          {veNFT && (
-            <div className='my-3 flex items-center justify-between'>
-              <Paragraph>{t('veNFT #[Number] Balance Will Be:', { id: selected.id })}</Paragraph>
-              <div>
-                <TextHeading>{formatAmount(selected?.amount.plus(veNFT?.amount))}&nbsp;</TextHeading>
-                <span className='text-dimGray font-light lg:text-sm'>
-                  (+{formatAmount(votingPower.minus(veNFT.voting_amount))} voting power)
-                </span>
+          {mergeTo && (
+            <>
+              <div className='flex flex-col gap-2 rounded-lg bg-neutral-800 p-4'>
+                <div className='flex items-center justify-between'>
+                  <Paragraph>{t(`${currentProject.veNft.symbol} #${mergeTo.id} Balance Will Be:`)}</Paragraph>
+                  <TextHeading>{formatAmount(selected.voting_amount.plus(mergeTo.voting_amount))}</TextHeading>
+                </div>
+                <div className='flex justify-end'>
+                  <span className='text-sm text-neutral-400'>
+                    (+{formatAmount(votingPower.minus(mergeTo.voting_amount))} voting power)
+                  </span>
+                </div>
               </div>
-            </div>
+              {isNotAllowed && (
+                <div className='flex items-center gap-2 rounded-lg bg-error-900/20 p-4'>
+                  <AlertTriangleIcon className='h-5 w-5 min-w-5 text-error-600' />
+                  <Paragraph className='text-error-600'>
+                    {t(
+                      `You cannot merge a permanently locked ${currentProject.veNft.symbol} into a date locked ${currentProject.veNft.symbol}`,
+                    )}
+                  </Paragraph>
+                </div>
+              )}
+            </>
           )}
+          <div className='flex items-center gap-2 rounded-lg bg-neutral-800 p-4'>
+            <InfoCirclePrimary className='h-5 w-5 min-w-5' />
+            <Paragraph className='text-neutral-300'>
+              {t(
+                'Merging/splitting will cause a loss of unclaimed and pending rewards, make sure to claim everything beforehand.',
+              )}
+            </Paragraph>
+          </div>
         </div>
       </ModalBody>
-      <ModalFooter className='flex flex-col-reverse gap-4 lg:flex-row'>
+      <ModalFooter>
         <PrimaryButton
           className='w-full'
-          disabled={isPending}
+          disabled={isPending || isNotAllowed}
           onClick={() => {
-            if (!veNFT) {
+            if (!mergeTo) {
               warnToast('Select veNFT')
               return
             }
             merge(
-              { fromVeNFT: veNFT, toVeNFT: selected },
+              { fromVeNFT: selected, toVeNFT: mergeTo },
               {
                 onSuccess: () => {
-                  setVeNFT(null)
+                  setMergeTo(null)
                 },
               },
             )
           }}
         >
-          {isPending ? t('Merging...') : t('Merge')}
+          {isPending ? t('Merging...') : isNotAllowed ? t('NOT ALLOWED') : t('Merge')}
         </PrimaryButton>
       </ModalFooter>
     </>

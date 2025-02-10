@@ -14,6 +14,7 @@ import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
+import { useManagers } from '@/state/managers/hooks'
 import useUserVeNFTs, { useWithdrawVeNFTLock } from '@/state/veNFT/hooks'
 import { InfoCirclePrimary, InfoCircleWhite } from '@/svgs'
 
@@ -25,6 +26,7 @@ export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
   const { address: account } = useAccount()
+  const { data: managers } = useManagers()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -99,7 +101,7 @@ export default function LockPage() {
               break
             }
             case 'expire':
-              res = (a.lockedEnd - b.lockedEnd) * (sort.isDesc ? -1 : 1)
+              res = (a.lockEnd - b.lockEnd) * (sort.isDesc ? -1 : 1)
               break
             case 'delegated': {
               const aDelegated = a.delegatee && a.delegatee.toLowerCase() !== account?.toLowerCase()
@@ -122,13 +124,17 @@ export default function LockPage() {
         value: (
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(veNFT.voting_amount)}</Paragraph>
-            <TextSubHeading>${formatAmount(veNFT.voting_amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
+            <TextSubHeading className='text-neutral-400'>
+              ${formatAmount(veNFT.voting_amount.times(protocolToken?.price ?? 0))}
+            </TextSubHeading>
           </div>
         ),
         amount: (
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(veNFT.amount)}</Paragraph>
-            <TextSubHeading>${formatAmount(veNFT.amount.times(protocolToken?.price ?? 0))}</TextSubHeading>
+            <TextSubHeading className='text-neutral-400'>
+              ${formatAmount(veNFT.amount.times(protocolToken?.price ?? 0))}
+            </TextSubHeading>
           </div>
         ),
         expire: (
@@ -136,14 +142,14 @@ export default function LockPage() {
             <Paragraph>
               {veNFT.voting_amount.isZero()
                 ? t('Unlocked')
-                : veNFT.expire <= 0 && veNFT.voting_amount.gt(0)
+                : veNFT.isPermanent
                   ? t('Permanent Lock')
                   : dayjs(veNFT.lockEnd * 1000).format('MM/DD/YYYY')}
             </Paragraph>
-            <TextSubHeading>
+            <TextSubHeading className='text-neutral-400'>
               {veNFT.voting_amount.isZero()
                 ? t('Available for withdrawal')
-                : veNFT.expire <= 0 && veNFT.voting_amount.gt(0)
+                : veNFT.isPermanent
                   ? ''
                   : veNFT.expire > 0
                     ? t('Expires in [x] days', { x: veNFT.expire })
@@ -160,7 +166,7 @@ export default function LockPage() {
             }
           >
             {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
-              ? t('Delegated')
+              ? managers?.find(m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase())?.title || t('Delegated')
               : t('Not Delegated')}
           </Paragraph>
         ),
@@ -185,12 +191,8 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers],
   )
-
-  const openModal = () => {
-    setIsCreateOpen(true)
-  }
 
   return (
     <div className='flex flex-col gap-4'>
@@ -210,7 +212,9 @@ export default function LockPage() {
           </Info>
           <div className='mb-4 mt-10 flex items-center justify-between'>
             <TextHeading className='text-xl'>{t('Locked Positions')}</TextHeading>
-            {veNFTs.length > 0 && <PrimaryButton onClick={openModal}>{t('Create Lock')}</PrimaryButton>}
+            {veNFTs.length > 0 && (
+              <PrimaryButton onClick={() => setIsCreateOpen(true)}>{t('Create Lock')}</PrimaryButton>
+            )}
           </div>
           {isLoading ? (
             <div className='flex w-full flex-col items-center justify-center gap-4 px-6 py-[120px]'>
@@ -234,7 +238,7 @@ export default function LockPage() {
                 <h2>No {currentProject.veNft.symbol} found</h2>
                 <Paragraph className='mt-3 text-center'>{t('You have no voting power')}</Paragraph>
               </div>
-              <PrimaryButton onClick={openModal}>Get {currentProject.veNft.symbol}</PrimaryButton>
+              <PrimaryButton onClick={() => setIsCreateOpen(true)}>Get {currentProject.veNft.symbol}</PrimaryButton>
             </div>
           )}
         </div>

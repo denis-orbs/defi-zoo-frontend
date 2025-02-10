@@ -311,9 +311,8 @@ export default function DelegationPage() {
             data={
               filteredVeNFTs.length > 0
                 ? filteredVeNFTs.map(item => ({
-                    id: item.id,
+                    ...item,
                     label: `${currentProject.veNft.symbol} #${item.id}`,
-                    value: item.id,
                   }))
                 : []
             }
@@ -325,9 +324,6 @@ export default function DelegationPage() {
             }}
             placeHolder={`Select ${currentProject.veNft.symbol}`}
             isLocale={false}
-            isApproved
-            approvedId={veNft?.id}
-            setApprovedId={id => setVeNftId(id)}
           />
           <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[70%] xl:w-2/3' />
         </div>
