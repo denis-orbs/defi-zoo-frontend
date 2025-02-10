@@ -110,21 +110,7 @@ export function BribeDistributor() {
           symbol: selectedToken.symbol,
         })
 
-        if (result?.status === 'success') {
-          // Update the allowance cache without triggering a refresh
-          queryClient.setQueryData(
-            [
-              'checkTokenAllowance',
-              chainId,
-              selectedToken.address,
-              CONTRACTS.bulkBribePlacer[chainId],
-              maxUint256.toString(),
-            ],
-            true,
-          )
-          return
-        }
-        return
+        console.log('Approval result:', result)
       }
 
       console.log('Starting bribe distribution...')
@@ -150,21 +136,22 @@ export function BribeDistributor() {
         description: `Distributing bribes to ${bribes.length} contracts`,
       })
 
-      if (distributionReceipt.status !== 'success') {
+      // Only clear the form and update state if we get a transaction hash
+      if (distributionReceipt && 'transactionHash' in distributionReceipt) {
+        console.log('All bribes processed successfully')
+        await queryClient.invalidateQueries({ queryKey: ['bribes'] })
+        setLastBribeTx({
+          hash: distributionReceipt.transactionHash,
+          amounts: bribes.map(b => ({
+            amount: b.amount,
+            recipient: b.address,
+          })),
+          timestamp: Date.now(),
+        })
+        setBribes([])
+      } else {
         throw new Error('Failed to distribute bribes')
       }
-
-      console.log('All bribes processed successfully')
-      await queryClient.invalidateQueries({ queryKey: ['bribes'] })
-      setLastBribeTx({
-        hash: distributionReceipt.transactionHash,
-        amounts: bribes.map(b => ({
-          amount: b.amount,
-          recipient: b.address,
-        })),
-        timestamp: Date.now(),
-      })
-      setBribes([])
     } catch (err) {
       console.error('Bribe distribution error:', err)
       setError(`Failed to distribute bribes: ${err.message}`)
@@ -173,28 +160,28 @@ export function BribeDistributor() {
 
   if (isLoadingAssets) {
     return (
-      <div className='mt-8 rounded-lg bg-gray-800 p-6'>
-        <h2 className='mb-4 text-xl'>Batch Bribe Distribution</h2>
+      <div className='mt-8 rounded-lg bg-neutral-800 p-6'>
+        <h2 className='mb-4 text-xl text-neutral-50'>Batch Bribe Distribution</h2>
         <div className='flex items-center justify-center py-8'>
-          <div className='text-sm text-gray-400'>Loading available tokens...</div>
+          <div className='text-sm text-neutral-400'>Loading available tokens...</div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className='mt-8 rounded-lg bg-gray-800 p-6'>
-      <h2 className='mb-4 text-xl'>Batch Bribe Distribution</h2>
+    <div className='mt-8 rounded-lg bg-neutral-800 p-6'>
+      <h2 className='mb-4 text-xl text-neutral-50'>Batch Bribe Distribution</h2>
       <div className='space-y-4'>
         <div className='flex w-full gap-4'>
           <div className='flex flex-col gap-2'>
             <div className='rounded-xl border border-neutral-700 p-4'>
               <TokenBadge asset={selectedToken} onClick={() => setTokenPopup(true)} className='cursor-pointer' />
             </div>
-            <div className='text-sm text-gray-400'>
+            <div className='text-sm text-neutral-400'>
               Balance: {selectedToken ? formatBalance(selectedToken) : '0'} {selectedToken?.symbol || ''}
             </div>
-            <div className='text-sm text-gray-400'>
+            <div className='text-sm text-neutral-400'>
               Total Distribution:{' '}
               {selectedToken
                 ? totalBribeAmount.dividedBy(new BigNumber(10).pow(selectedToken.decimals)).toString()
@@ -206,17 +193,17 @@ export function BribeDistributor() {
           <div className='flex-1 space-y-2'>
             <textarea
               placeholder='Paste addresses and amounts (one per line, format: address,amount)'
-              className='h-32 w-full rounded-lg bg-gray-900 px-3 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='h-32 w-full rounded-lg bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary-500'
               onChange={handleTextareaChange}
             />
-            <div className='text-sm text-gray-400'>Format: address,amount (one per line)</div>
+            <div className='text-sm text-neutral-400'>Format: address,amount (one per line)</div>
           </div>
         </div>
 
         <div className='flex items-center space-x-2'>
-          <div className='h-px flex-grow bg-gray-700' />
-          <span className='text-sm text-gray-400'>OR add manually</span>
-          <div className='h-px flex-grow bg-gray-700' />
+          <div className='h-px flex-grow bg-neutral-700' />
+          <span className='text-sm text-neutral-400'>OR add manually</span>
+          <div className='h-px flex-grow bg-neutral-700' />
         </div>
 
         {bribes.map((bribe, index) => (
@@ -226,19 +213,19 @@ export function BribeDistributor() {
               value={bribe.address}
               onChange={e => updateBribe(index, 'address', e.target.value)}
               placeholder='Bribe Contract Address'
-              className='flex-1 rounded-lg bg-gray-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='flex-1 rounded-lg bg-neutral-900 px-3 py-2 text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary-500'
             />
             <input
               type='number'
               value={bribe.amount}
               onChange={e => updateBribe(index, 'amount', e.target.value)}
               placeholder='Amount'
-              className='w-48 rounded-lg bg-gray-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='w-48 rounded-lg bg-neutral-900 px-3 py-2 text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary-500'
             />
             <button
               type='button'
               onClick={() => removeBribe(index)}
-              className='rounded-lg bg-red-600 px-4 py-2 hover:bg-red-700'
+              className='rounded-lg bg-error-600 px-4 py-2 text-buttonText hover:bg-error-700'
             >
               Remove
             </button>
@@ -249,7 +236,7 @@ export function BribeDistributor() {
           <button
             type='button'
             onClick={addEmptyBribe}
-            className='rounded-lg bg-green-600 px-4 py-2 hover:bg-green-700'
+            className='rounded-lg bg-success-600 px-4 py-2 text-buttonText hover:bg-success-700'
           >
             Add Bribe
           </button>
@@ -263,7 +250,7 @@ export function BribeDistributor() {
               bribes.some(b => !b.address || !b.amount || b.amount === '0') ||
               isCheckingBulkAllowance
             }
-            className='rounded-lg bg-blue-600 px-4 py-2 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'
+            className='rounded-lg bg-primary-600 px-4 py-2 text-buttonText hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50'
           >
             {isCheckingBulkAllowance
               ? 'Checking Allowance...'
@@ -274,20 +261,23 @@ export function BribeDistributor() {
         </div>
       </div>
 
-      {error && <div className='mt-4 text-sm text-red-500'>{error}</div>}
+      {error && <div className='mt-4 text-sm text-error-500'>{error}</div>}
 
       {lastBribeTx && (
-        <div className='mt-4 rounded-lg bg-gray-800 p-4'>
-          <h3 className='text-lg font-semibold'>Last Bribe Distribution</h3>
+        <div className='mt-4 rounded-lg bg-neutral-800 p-4'>
+          <h3 className='text-lg font-semibold text-neutral-50'>Last Bribe Distribution</h3>
           <div className='mt-2 space-y-2'>
-            {lastBribeTx.amounts.map(({ amount }, i) => (
+            {lastBribeTx.amounts.map(({ amount, recipient }, i) => (
               <div key={i} className='flex items-center justify-between text-sm'>
-                <span>
+                <span className='text-neutral-200'>
                   {amount} {selectedToken?.symbol}
+                </span>
+                <span className='text-neutral-400'>
+                  to {recipient.slice(0, 6)}...{recipient.slice(-4)}
                 </span>
               </div>
             ))}
-            <div className='text-xs text-gray-500'>{new Date(lastBribeTx.timestamp).toLocaleString()}</div>
+            <div className='text-xs text-neutral-500'>{new Date(lastBribeTx.timestamp).toLocaleString()}</div>
           </div>
         </div>
       )}

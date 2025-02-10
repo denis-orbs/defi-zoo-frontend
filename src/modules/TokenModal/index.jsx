@@ -31,13 +31,15 @@ function TokenModal({
   const t = useTranslations()
 
   const filteredAssets = useMemo(() => {
+    const symbolRegex = /^(WETH|WBTC|USDC|USDT)$|bve/i
     const filtered = searchText
       ? baseAssets.filter(
           asset =>
-            asset.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-            asset.address.toLowerCase().includes(searchText.toLowerCase()),
+            (asset.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
+              asset.address.toLowerCase().includes(searchText.toLowerCase())) &&
+            symbolRegex.test(asset.symbol),
         )
-      : baseAssets
+      : baseAssets.filter(asset => symbolRegex.test(asset.symbol))
 
     return filtered.sort((a, b) => {
       const aValue = Number(a?.formattedBalance || 0) * (a?.price || 0)

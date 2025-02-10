@@ -95,7 +95,6 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
               amount: maxUint256.toString(),
               symbol: protocolToken.symbol,
             })
-            await refreshBalances()
             setTxStatus(prev => ({ ...prev, protocol_approve: 'success' }))
           } catch (err) {
             setTxStatus({})
@@ -149,7 +148,6 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
             amount: maxUint256.toString(),
             symbol: optionsToken.symbol,
           })
-          await refreshBalances()
           setTxStatus(prev => ({ ...prev, options_approve: 'success' }))
         } catch (err) {
           setTxStatus({})
@@ -212,8 +210,8 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
   }
 
   return (
-    <div className='rounded-lg bg-gray-800 p-6'>
-      <h2 className='mb-4 text-xl'>Protocol → Bribe Conversion</h2>
+    <div className='rounded-lg bg-neutral-800 p-6'>
+      <h2 className='mb-4 text-xl text-neutral-50'>Protocol → Bribe Conversion</h2>
 
       {/* Stepper */}
       <div className='mb-6 flex items-center justify-center'>
@@ -224,42 +222,42 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
               <div
                 className={`flex flex-col items-center ${
                   txStatus[step.id] === 'success'
-                    ? 'text-green-500'
+                    ? 'text-success-500'
                     : txStatus[step.id] === 'pending'
-                      ? 'text-blue-500'
+                      ? 'text-primary-500'
                       : txStatus[step.id] === 'failed'
-                        ? 'text-red-500'
-                        : 'text-gray-500'
+                        ? 'text-error-500'
+                        : 'text-neutral-500'
                 }`}
               >
                 <div
                   className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${
                     txStatus[step.id] === 'success'
-                      ? 'border-green-500 bg-green-500'
+                      ? 'border-success-500 bg-success-500'
                       : txStatus[step.id] === 'pending'
-                        ? 'border-blue-500 bg-blue-500'
+                        ? 'border-primary-500 bg-primary-500'
                         : txStatus[step.id] === 'failed'
-                          ? 'border-red-500 bg-red-500'
-                          : 'border-gray-500'
+                          ? 'border-error-500 bg-error-500'
+                          : 'border-neutral-500'
                   }`}
                 >
                   {txStatus[step.id] === 'success' ? '✓' : index + 1}
                 </div>
                 <span className='mt-2 text-sm'>{step.title}</span>
               </div>
-              {index < filteredSteps.length - 1 && <div className='mx-4 h-0.5 w-16 bg-gray-500' />}
+              {index < filteredSteps.length - 1 && <div className='mx-4 h-0.5 w-16 bg-neutral-500' />}
             </div>
           ))}
       </div>
 
       <div className='space-y-4'>
         <div className='mb-4 flex items-center space-x-4'>
-          <label className='flex items-center space-x-2 text-sm'>
+          <label className='flex items-center space-x-2 text-sm text-neutral-200'>
             <input
               type='checkbox'
               checked={skipProtocolConversion}
               onChange={e => setSkipProtocolConversion(e.target.checked)}
-              className='rounded bg-gray-900'
+              className='rounded bg-neutral-900'
             />
             <span>Skip Protocol → Options (Only convert Options → Bribe)</span>
           </label>
@@ -271,7 +269,7 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
             value={mintAmount}
             onChange={e => setMintAmount(e.target.value)}
             placeholder={skipProtocolConversion ? 'Options amount to convert' : 'Amount to convert'}
-            className='flex-1 rounded-lg bg-gray-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
+            className='flex-1 rounded-lg bg-neutral-900 px-3 py-2 text-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary-500'
           />
           <button
             type='button'
@@ -285,7 +283,7 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
               (!skipProtocolConversion && !checkBalance(mintAmount, protocolToken)) ||
               (skipProtocolConversion && !checkBalance(mintAmount, optionsToken))
             }
-            className='rounded-lg bg-blue-600 px-4 py-2 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'
+            className='rounded-lg bg-primary-600 px-4 py-2 text-buttonText hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50'
           >
             {Object.values(txStatus).some(status => status === 'pending')
               ? 'Converting...'
@@ -294,7 +292,7 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
                 : 'Convert Protocol to Bribe'}
           </button>
         </div>
-        <div className='space-y-2 text-sm text-gray-400'>
+        <div className='space-y-2 text-sm text-neutral-400'>
           {protocolToken && (
             <div>
               Protocol Balance: {formatBalance(protocolToken)} {protocolToken.symbol}
