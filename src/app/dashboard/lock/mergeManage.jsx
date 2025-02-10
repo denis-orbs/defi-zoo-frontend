@@ -20,6 +20,7 @@ export default function MergeManage({ selected }) {
   const { currentProject } = useProject()
   const t = useTranslations()
   const { mutate: merge, isPending } = useMergeVeNFT()
+  const veNFTsymbol = currentProject.veNft.symbol
 
   const filtered = useMemo(
     () =>
@@ -27,9 +28,9 @@ export default function MergeManage({ selected }) {
         .filter(item => item.id !== selected.id && item.voting_amount.gt(0))
         .map(item => ({
           ...item,
-          label: `${currentProject.veNft.symbol} #${item.id}`,
+          label: `${veNFTsymbol} #${item.id}`,
         })),
-    [veNfts, currentProject.veNft.symbol, selected],
+    [veNfts, veNFTsymbol, selected],
   )
 
   const votingPower = useMemo(() => {
@@ -52,7 +53,7 @@ export default function MergeManage({ selected }) {
             <div className='flex items-center justify-between'>
               <TextHeading>{t('Merge From')}</TextHeading>
               <Paragraph>
-                veNFT {t('Balance')}: {veNFT ? formatAmount(veNFT.voting_amount) : '-'}
+                {veNFTsymbol} {t('Balance')}: {veNFT ? formatAmount(veNFT.voting_amount) : '-'}
               </Paragraph>
             </div>
             <Dropdown
@@ -66,16 +67,21 @@ export default function MergeManage({ selected }) {
           </div>
           <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-between'>
-              <TextHeading>veNFT ID</TextHeading>
+              <TextHeading>{veNFTsymbol} ID</TextHeading>
               <Paragraph>
-                veNFT {t('Balance')}: {formatAmount(selected.voting_amount)}
+                {veNFTsymbol} {t('Balance')}: {formatAmount(selected.voting_amount)}
               </Paragraph>
             </div>
-            <Input type='text' val={`veNFT #${selected.id}`} readOnly />
+            <Input type='text' val={`${veNFTsymbol} #${selected.id}`} readOnly />
           </div>
           {veNFT && (
             <div className='my-3 flex items-center justify-between'>
-              <Paragraph>{t('veNFT #[Number] Balance Will Be:', { id: selected.id })}</Paragraph>
+              <Paragraph>
+                {t('{veSymbol} #[Number] Balance Will Be:', {
+                  veSymbol: veNFTsymbol,
+                  number: selected.id,
+                })}
+              </Paragraph>
               <div>
                 <TextHeading>{formatAmount(selected?.amount.plus(veNFT?.amount))}&nbsp;</TextHeading>
                 <span className='text-dimGray font-light lg:text-sm'>
@@ -92,7 +98,7 @@ export default function MergeManage({ selected }) {
           disabled={isPending}
           onClick={() => {
             if (!veNFT) {
-              warnToast('Select veNFT')
+              warnToast(`Select ${veNFTsymbol}`)
               return
             }
             merge(
