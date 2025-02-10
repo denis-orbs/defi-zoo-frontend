@@ -39,7 +39,7 @@ export default function LockPage() {
 
   const sortOptions = [
     {
-      label: `${currentProject.veNft.symbol} ID`,
+      label: `${currentProject?.veNft?.symbol} ID`,
       value: 'id',
       width: 'lg:w-[18%]',
       isDesc: true,
@@ -235,10 +235,10 @@ export default function LockPage() {
                 <InfoCircleWhite className='h-4 w-4' />
               </Highlight>
               <div className='flex flex-col items-center gap-3'>
-                <h2>No {currentProject.veNft.symbol} found</h2>
+                <h2>No {currentProject?.veNft?.symbol} found</h2>
                 <Paragraph className='mt-3 text-center'>{t('You have no voting power')}</Paragraph>
               </div>
-              <PrimaryButton onClick={() => setIsCreateOpen(true)}>Get {currentProject.veNft.symbol}</PrimaryButton>
+              <PrimaryButton onClick={() => setIsCreateOpen(true)}>Get {currentProject?.veNft?.symbol}</PrimaryButton>
             </div>
           )}
         </div>
