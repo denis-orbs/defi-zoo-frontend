@@ -89,6 +89,7 @@ module.exports = {
     'consistent-return': 'off',
     'implicit-arrow-linebreak': 'off',
     'function-paren-newline': 'off',
+    'import/order': 'off',
     'prettier/prettier': [
       'error',
       {
