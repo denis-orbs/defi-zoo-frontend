@@ -125,7 +125,7 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
             description: `Converting ${mintAmount} ${protocolToken.symbol} to ${optionsToken.symbol}`,
           })
 
-          if (receipt.status === 'success') {
+          if ((receipt as { status: string }).status === 'success') {
             await refreshBalances()
             setTxStatus(prev => ({ ...prev, protocol_convert: 'success' }))
           } else {
@@ -178,7 +178,7 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
           description: `Converting ${mintAmount} ${optionsToken.symbol} to ${bribeToken.symbol}`,
         })
 
-        if (receipt.status === 'success') {
+        if ((receipt as { status: string }).status === 'success') {
           await refreshBalances()
           setTxStatus(prev => ({ ...prev, options_convert: 'success' }))
           setMintAmount('')

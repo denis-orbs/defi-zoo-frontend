@@ -21,25 +21,25 @@ function TokenModal({
   otherAsset,
   setOtherAsset,
   onAssetSelect = () => {},
+  baseAssets: providedBaseAssets,
 }) {
   // TODO: Add trending assets
 
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
-  const { data: baseAssets = [] } = useUserBalances()
+  const { data: defaultBaseAssets = [] } = useUserBalances()
+  const baseAssets = providedBaseAssets || defaultBaseAssets
   const chainId = useChainId()
   const t = useTranslations()
 
   const filteredAssets = useMemo(() => {
-    const symbolRegex = /^(WETH|WBTC|USDC|USDT)$|bve/i
     const filtered = searchText
       ? baseAssets.filter(
           asset =>
-            (asset.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-              asset.address.toLowerCase().includes(searchText.toLowerCase())) &&
-            symbolRegex.test(asset.symbol),
+            asset.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
+            asset.address.toLowerCase().includes(searchText.toLowerCase()),
         )
-      : baseAssets.filter(asset => symbolRegex.test(asset.symbol))
+      : baseAssets
 
     return filtered.sort((a, b) => {
       const aValue = Number(a?.formattedBalance || 0) * (a?.price || 0)

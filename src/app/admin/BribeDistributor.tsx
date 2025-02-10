@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -12,7 +12,7 @@ import { useApproveToken, useCheckTokenAllowance, useProtocolTokens, useUserBala
 import type { Asset } from '@/state/assets/types'
 import { writeAndWatchContract } from '@/state/transactions'
 
-import { BribeDistribution, LastBribeTx } from '../utils'
+import { BribeDistribution, LastBribeTx } from './utils'
 
 export function BribeDistributor() {
   const queryClient = useQueryClient()
@@ -23,9 +23,15 @@ export function BribeDistributor() {
   const [totalBribeAmount, setTotalBribeAmount] = useState(new BigNumber(0))
   const [selectedToken, setSelectedToken] = useState<Asset | null>(null)
   const [tokenPopup, setTokenPopup] = useState(false)
-  const { isLoading: isLoadingAssets } = useUserBalances()
+  const { isLoading: isLoadingAssets, data: baseAssets = [] } = useUserBalances()
   const { bribeToken } = useProtocolTokens()
   const { address: userAddress } = useAccount()
+
+  // Add filtered assets logic
+  const filteredTokens = useMemo(() => {
+    const symbolRegex = /^(WETH|WBTC|USDC|USDT)$|bve/i
+    return baseAssets.filter(asset => symbolRegex.test(asset.symbol))
+  }, [baseAssets])
 
   const { mutateAsync: approveOptions } = useApproveToken()
 
@@ -289,6 +295,7 @@ export function BribeDistributor() {
         setSelectedAsset={setSelectedToken}
         otherAsset={null}
         setOtherAsset={() => {}}
+        baseAssets={filteredTokens}
       />
     </div>
   )

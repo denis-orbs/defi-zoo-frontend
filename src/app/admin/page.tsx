@@ -6,9 +6,9 @@ import { useAccount } from 'wagmi'
 import { useProtocolTokens } from '@/state/assets/hooks'
 import type { Asset, Token } from '@/state/assets/types'
 
-import { BribeDistributor } from './components/BribeDistributor'
-import { LoginForm } from './components/LoginForm'
-import { TokenConverter } from './components/TokenConverter'
+import { BribeDistributor } from './BribeDistributor'
+import { LoginForm } from './LoginForm'
+import { TokenConverter } from './TokenConverter'
 
 function assetToToken(asset: Asset): Token {
   return {

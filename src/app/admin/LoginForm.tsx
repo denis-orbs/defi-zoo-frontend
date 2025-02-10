@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { ADMIN_PASSWORD_HASH, hashPassword } from '../utils'
+import { ADMIN_PASSWORD_HASH, hashPassword } from './utils'
 
 interface LoginFormProps {
   onAuthenticated: () => void
