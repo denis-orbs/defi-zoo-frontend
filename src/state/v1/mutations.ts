@@ -56,12 +56,12 @@ export const addLiquidityToV1Pool = async ({
   ]
   let value
 
-  if (firstAsset.address === 'ETH') {
+  if (firstAsset.isNative) {
     func = 'addLiquidityETH'
     params = [secondAsset.address, isStable, sendAmount1, sendAmount1Min, sendAmount0Min, recipient, deadlineVal]
     value = sendAmount0
   }
-  if (secondAsset.address === 'ETH') {
+  if (secondAsset.isNative) {
     func = 'addLiquidityETH'
     params = [firstAsset.address, isStable, sendAmount0, sendAmount0Min, sendAmount1Min, recipient, deadlineVal]
     value = sendAmount1

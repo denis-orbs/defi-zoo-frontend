@@ -1,48 +1,42 @@
 import { Address, Hash } from 'viem'
 import { waitForTransactionReceipt } from 'wagmi/actions'
 
+import { debugLog } from '@/state/transactions/utils'
 import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
 
 import { FINAL_STALE_TIME, PENDING_STALE_TIME, TRANSACTIONS_KEY } from './constants'
+import { updateGroupWithTransaction } from './groups'
 import { isFinalStatus, isPendingStatus, Transaction, TransactionStore } from './types'
 
-const DEBUG = true
-const debugLog = (...args: any[]) => {
-  if (DEBUG) console.log(...args)
-}
-
 /**
- * Updates transaction state in the store
- * Maintains a consistent transaction object throughout its lifecycle
- *
- * Key Features:
- * 1. Atomic updates to transaction state
- * 2. Automatic timestamp updating
- * 3. Preserves existing transaction data
- * 4. Type-safe updates
- *
- * @param {string} transactionId Unique identifier for the transaction
- * @param {Partial<Transaction>} update Partial transaction data to update
- *
- * @example
- * ```ts
- * updateTransactionState('tx-123', {
- *   status: 'confirmed',
- *   blockNumber: 123456n
- * })
- * ```
+ * Updates transaction state in the store with group awareness
  */
 export function updateTransactionState(transactionId: string, update: Partial<Transaction>) {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
-    transactions: {
-      ...old?.transactions,
-      [transactionId]: {
-        ...old?.transactions[transactionId],
-        ...update,
-        timestamp: Date.now(),
+  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+    // If there are active groups, only update the group, not the transactions
+    if (old?.groups && Object.keys(old.groups).length > 0) {
+      if (update.title) {
+        updateGroupWithTransaction(transactionId, { ...update, timestamp: Date.now() } as Transaction)
+      }
+      return old
+    }
+
+    // No active groups, handle as a single transaction
+    const updatedTransaction = {
+      ...old?.transactions[transactionId],
+      ...update,
+      timestamp: Date.now(),
+    }
+
+    return {
+      ...old,
+      transactions: {
+        ...old?.transactions,
+        [transactionId]: updatedTransaction,
       },
-    },
-  }))
+      groups: old?.groups || {},
+    }
+  })
 }
 
 /**
@@ -60,7 +54,29 @@ export function updateTransactionState(transactionId: string, update: Partial<Tr
 export function removeTransaction(transactionId: string) {
   queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
     const { [transactionId]: _, ...rest } = old?.transactions || {}
-    return { transactions: rest }
+    return {
+      transactions: rest,
+      groups: old?.groups || {},
+    }
+  })
+}
+
+/**
+ * Removes a specific transaction from the transaction watcher
+ * @param transactionId - The ID of the transaction to remove
+ *
+ * @example
+ * ```ts
+ * removeTransactionFromWatcher('tx-123')
+ * ```
+ */
+export const removeTransactionFromWatcher = (transactionId: string) => {
+  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+    const { [transactionId]: _, ...rest } = old?.transactions || {}
+    return {
+      transactions: rest,
+      groups: old?.groups || {},
+    }
   })
 }
 
@@ -114,21 +130,62 @@ export const initializeTransaction = ({
   title?: string
   description?: string
 }) => {
-  updateTransactionState(id, {
+  debugLog('🔄 Initializing transaction:', {
+    id,
+    method,
+    title,
+  })
+
+  // Create initial transaction state
+  const initialUpdate: Transaction = {
     status: 'request_signature',
     method,
     args,
     contractAddress,
     title,
     description,
-  })
+    timestamp: Date.now(),
+  }
+
+  // Update both transaction state and group immediately
+  updateTransactionState(id, initialUpdate)
+  if (title) {
+    debugLog('📝 Initializing group with transaction:', { title, status: 'request_signature' })
+    updateGroupWithTransaction(id, initialUpdate)
+  }
 
   return {
     handleError: (error: Error) => {
-      updateTransactionState(id, {
-        status: 'signature_rejected',
+      debugLog('❌ Transaction initialization failed:', {
+        id,
         error: error.message,
       })
+
+      const errorStatus =
+        error.message.includes('User denied') || error.message.includes('User rejected')
+          ? 'signature_rejected'
+          : 'error'
+
+      const errorUpdate: Transaction = {
+        status: errorStatus,
+        error: error.message,
+        method,
+        args,
+        contractAddress,
+        title,
+        description,
+        timestamp: Date.now(),
+      }
+
+      // Update transaction state first
+      updateTransactionState(id, errorUpdate)
+
+      // Then update group if it exists
+      if (title) {
+        debugLog('📝 Updating group with error transaction:', { title, status: errorStatus })
+        updateGroupWithTransaction(id, errorUpdate)
+      }
+
       throw error
     },
     cleanup: () => removeTransaction(id),
@@ -136,44 +193,7 @@ export const initializeTransaction = ({
 }
 
 /**
- * Monitors a transaction's progress from submission to confirmation.
- * Handles various transaction states and updates the global transaction store accordingly.
- *
- * Key Features:
- * 1. Real-time transaction status tracking
- * 2. Handles transaction replacements (speed-ups/cancellations)
- * 3. Comprehensive error handling
- * 4. Detailed logging for debugging
- * 5. Support for transaction metadata
- *
- * Transaction Lifecycle States:
- * - submitted: Initial blockchain submission
- * - pending: Waiting for confirmation
- * - confirmed: Successfully mined
- * - failed: Transaction reverted
- * - error: Network/other errors
- *
- * @param {Object} params Transaction watching parameters
- * @param {string} params.hash - Transaction hash to monitor
- * @param {string} params.method - Contract method or transaction type
- * @param {any[]} [params.args] - Method arguments if applicable
- * @param {string} [params.contractAddress] - Contract address if applicable
- * @param {string} [params.title] - User-friendly transaction title
- * @param {string} [params.description] - Additional transaction details
- * @returns {Promise<TransactionReceipt>} Transaction receipt once confirmed
- *
- * @example
- * ```ts
- * const receipt = await watchTransaction({
- *   hash: '0x...',
- *   method: 'mint',
- *   title: 'Mint NFT',
- * })
- *
- * console.log(`Transaction confirmed in block ${receipt.blockNumber}`)
- * ```
- *
- * @throws {Error} If transaction fails or network error occurs
+ * Watches a transaction with group awareness
  */
 export const watchTransaction = async ({
   hash,
@@ -192,17 +212,29 @@ export const watchTransaction = async ({
   description?: string
   id: string
 }) => {
-  debugLog('🔄 Watching transaction:', { hash, method, title })
-
-  updateTransactionState(id, {
+  debugLog('🔄 Starting transaction watch:', {
     hash,
-    status: 'submitted',
+    method,
+    title,
+  })
+
+  // Initial pending state
+  const pendingUpdate: Transaction = {
+    hash,
+    status: 'pending',
     method,
     args,
     contractAddress,
     title,
     description,
-  })
+    timestamp: Date.now(),
+  }
+
+  updateTransactionState(id, pendingUpdate)
+  if (title) {
+    debugLog('📝 Updating group with pending transaction:', { title, status: 'pending' })
+    updateGroupWithTransaction(id, pendingUpdate)
+  }
 
   try {
     const receipt = await waitForTransactionReceipt(wagmiConfig, {
@@ -214,7 +246,7 @@ export const watchTransaction = async ({
           reason: replacement.reason,
         })
 
-        updateTransactionState(id, {
+        const replacementUpdate: Transaction = {
           hash: replacement.transaction.hash,
           status: 'pending',
           method,
@@ -222,7 +254,14 @@ export const watchTransaction = async ({
           contractAddress,
           title,
           description,
-        })
+          timestamp: Date.now(),
+        }
+
+        updateTransactionState(id, replacementUpdate)
+        if (title) {
+          debugLog('📝 Updating group with replacement transaction:', { title, status: 'pending' })
+          updateGroupWithTransaction(id, replacementUpdate)
+        }
       },
     })
 
@@ -233,13 +272,22 @@ export const watchTransaction = async ({
       gasUsed: receipt.gasUsed.toString(),
     })
 
-    updateTransactionState(id, {
+    const finalUpdate: Transaction = {
+      hash,
       status,
       blockNumber: receipt.blockNumber,
-    })
+      method,
+      args,
+      contractAddress,
+      title,
+      description,
+      timestamp: Date.now(),
+    }
 
-    if (status === 'failed') {
-      setTimeout(() => removeTransaction(id), 5000)
+    updateTransactionState(id, finalUpdate)
+    if (title) {
+      debugLog('📝 Updating group with final transaction:', { title, status })
+      updateGroupWithTransaction(id, finalUpdate)
     }
 
     return receipt
@@ -249,10 +297,23 @@ export const watchTransaction = async ({
       error: error.message,
     })
 
-    updateTransactionState(id, {
-      status: 'error',
+    const errorUpdate: Transaction = {
+      hash,
+      status: 'failed',
       error: error.message,
-    })
+      method,
+      args,
+      contractAddress,
+      title,
+      description,
+      timestamp: Date.now(),
+    }
+
+    updateTransactionState(id, errorUpdate)
+    if (title) {
+      debugLog('📝 Updating group with error transaction:', { title, status: 'failed' })
+      updateGroupWithTransaction(id, errorUpdate)
+    }
     throw error
   }
 }
@@ -283,7 +344,7 @@ export function setupTransactionCleanup() {
     const now = Date.now()
 
     queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
-      if (!old?.transactions) return { transactions: {} }
+      if (!old?.transactions) return { transactions: {}, groups: {} }
 
       const updatedTransactions: Record<string, Transaction> = {}
 
@@ -302,7 +363,10 @@ export function setupTransactionCleanup() {
         }
       })
 
-      return { transactions: updatedTransactions }
+      return {
+        transactions: updatedTransactions,
+        groups: old.groups,
+      }
     })
   }, 1000) // Check every second
 }

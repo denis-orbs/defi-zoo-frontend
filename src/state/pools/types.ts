@@ -82,7 +82,7 @@ export interface Pool {
   token1: Token
   volume: number
   fee: number
-  pairAddress: string
+  pairAddress: Address
   tvl?: BigNumber
   account?: PoolAccount
   // For ichi one sided pools (vault)

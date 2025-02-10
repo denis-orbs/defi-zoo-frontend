@@ -1,4 +1,5 @@
 import algebraAbi from './algebra'
+import clipHypervisorAbi from './clipHypervisorPoolAbi'
 import defiedgeStrategyAbi from './defiedgeStrategy'
 import algebraFactoryAbi from './factory'
 import fusionQuoterAbi from './fusionQuoter'
@@ -19,6 +20,7 @@ import vaultDepositGaurdAbi from './vaultDepositGaurd'
 export {
   algebraAbi,
   algebraFactoryAbi,
+  clipHypervisorAbi,
   defiedgeStrategyAbi,
   fusionQuoterAbi,
   fusionRouterAbi,

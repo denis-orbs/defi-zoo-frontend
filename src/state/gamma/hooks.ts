@@ -9,6 +9,7 @@ import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
+import { startTransactionGroup } from '@/state/transactions/groups'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { addLiquidityToGammaPool, removeLiquidityFromGammaPool } from './mutations'
@@ -120,6 +121,22 @@ export function useGammaAddAndStake() {
       amount1: string
       amountToWrap?: string
     }) => {
+      // Start the transaction group
+      startTransactionGroup({
+        title: 'Deposit and Stake LP',
+        description: `Deposit ${pool.symbol} and stake in gauge`,
+        steps: [
+          {
+            title: 'Add Liquidity',
+            description: `Adding liquidity to ${pool.symbol}`,
+          },
+          {
+            title: 'Stake LP',
+            description: 'Staking LP tokens in gauge',
+          },
+        ],
+      })
+
       // First deposit
       const depositReceipt = await deposit({
         pool,

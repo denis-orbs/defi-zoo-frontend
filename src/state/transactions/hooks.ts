@@ -7,8 +7,8 @@ import { TransactionStore } from '@/state/transactions/types'
 export const useTransactions = () =>
   useQuery<TransactionStore>({
     queryKey: TRANSACTIONS_KEY,
-    queryFn: () => ({ transactions: {} }),
-    initialData: { transactions: {} },
+    queryFn: () => ({ transactions: {}, groups: {} }),
+    initialData: { transactions: {}, groups: {} },
     // Disable caching to ensure we always get fresh data
     staleTime: 0,
     // Ensure we're always getting real-time updates

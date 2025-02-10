@@ -5,17 +5,13 @@ import React, { useMemo, useState } from 'react'
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
 import Selection from '@/components/selection'
-import { PAIR_TYPES } from '@/constant'
 
 import RemovePosition from './RemovePosition'
 import PoolTitle from '../PoolTitle'
 
 export default function ManagePositionModal({ popup, setPopup, strategy }) {
   const [isRemove, setIsRemove] = useState(false)
-  const currentStep = useMemo(
-    () => (['stable', 'volatile', PAIR_TYPES.CLASSIC.toLowerCase()].includes(strategy.type.toLowerCase()) ? 1 : 2),
-    [strategy],
-  )
+  const currentStep = useMemo(() => (strategy.fusion || strategy.gamma ? 1 : 2), [strategy])
 
   const manageSelections = useMemo(
     () => [
@@ -54,7 +50,7 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
       ) : (
         <>
           <p className='px-3 pt-3 font-medium text-white lg:px-6'>Add Liquidity Options</p>
-          <AddLiquidity pool={strategy} currentStep={currentStep} isModal />
+          <AddLiquidity pool={strategy} currentStep={currentStep} isModal isAdd />
         </>
       )}
     </Modal>

@@ -1,25 +1,45 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
 
-import { LOCALES } from '@/constant'
+import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 
-import { closeWallet, openWallet, toggleChart, updateDeadline, updateLocale, updateSlippage } from './actions'
+import {
+  closeWallet,
+  openWallet,
+  resetQuoteSources,
+  toggleChart,
+  toggleQuoteSource,
+  updateDeadline,
+  updateLocale,
+  updateSlippage,
+} from './actions'
 
-interface SettingsState {
+// Create initial enabled quote sources
+const initialEnabledQuoteSources = Object.keys(CHAIN_QUOTE_SOURCES).reduce((acc, chainId) => {
+  const numericChainId = Number(chainId) as SupportedChainIds
+  return {
+    ...acc,
+    [chainId]: CHAIN_QUOTE_SOURCES[numericChainId]?.filter(({ enabled }) => enabled)?.map(({ source }) => source) || [],
+  }
+}, {})
+
+export interface SettingsState {
   isWalletOpen: boolean
   slippage: number
   deadline: number
-  locale: (typeof LOCALES)[keyof typeof LOCALES]
+  locale: string
   showChart: boolean
+  enabledQuoteSources: Record<number, QuoteSource[]>
 }
 
-export const initialState: SettingsState = {
-  // NEXT_PUBLIC_DEFAULT_CHAIN_ID
+const initialState: SettingsState = {
   isWalletOpen: false,
   slippage: 0.5,
   deadline: 20,
-  locale: LOCALES.en,
+  locale: 'en',
   showChart: true,
+  enabledQuoteSources: initialEnabledQuoteSources,
 }
 
 export default createReducer(initialState, builder =>
@@ -47,5 +67,32 @@ export default createReducer(initialState, builder =>
     .addCase(toggleChart, state => ({
       ...state,
       showChart: !state.showChart,
+    }))
+    .addCase(toggleQuoteSource, (state, { payload: { chainId, source } }) => {
+      const chainSources = state?.enabledQuoteSources?.[chainId] || []
+
+      // Only allow toggling if source is still in default list
+      if (!CHAIN_QUOTE_SOURCES[chainId]?.some(s => s.source === source)) {
+        return state
+      }
+
+      const newSources = chainSources.includes(source)
+        ? chainSources.filter(s => s !== source)
+        : [...chainSources, source]
+
+      return {
+        ...state,
+        enabledQuoteSources: {
+          ...state.enabledQuoteSources,
+          [chainId]: newSources,
+        },
+      }
+    })
+    .addCase(resetQuoteSources, (state, { payload: chainId }) => ({
+      ...state,
+      enabledQuoteSources: {
+        ...state.enabledQuoteSources,
+        [chainId]: CHAIN_QUOTE_SOURCES[chainId]?.filter(({ enabled }) => enabled)?.map(({ source }) => source) || [],
+      },
     })),
 )

@@ -148,7 +148,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xaCe08222DDC8e57a8c86c6229901405d4EEE6673',
   },
   [ContractName.SteerPeriphery]: {
-    [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
+    [linea.id]: '0x0C5c5BEB833fD382b04e039f151942DC3D9A60ce',
     [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
   },
   [ContractName.PoolInitCodeHash]: {

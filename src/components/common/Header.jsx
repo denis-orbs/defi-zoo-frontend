@@ -254,7 +254,7 @@ function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
-  const { currentProject } = useProject()
+  const { currentProject, currentFeatures } = useProject()
 
   const router = useRouter()
   const { push } = router
@@ -298,15 +298,52 @@ function Header() {
         onClickHandler: () => {
           push('/dashboard')
         },
+        sub: [
+          {
+            heading: t('My Assets'),
+            subheading: t('View your assets'),
+            onClickHandler: () => push('/dashboard'),
+          },
+          {
+            heading: t('Lock'),
+            subheading: t('Lock your tokens'),
+            onClickHandler: () => push('/dashboard/lock'),
+          },
+          {
+            heading: t('Delegate'),
+            subheading: t('Delegate your tokens'),
+            onClickHandler: () => push('/dashboard/delegation'),
+          },
+          {
+            heading: t('Vote'),
+            subheading: t('Participate in governance'),
+            onClickHandler: () => push('/dashboard/vote'),
+          },
+          {
+            heading: t('Rewards'),
+            subheading: t('View your rewards'),
+            onClickHandler: () => push('/dashboard/rewards'),
+          },
+          {
+            heading: t('Options'),
+            subheading: t('Manage your options'),
+            onClickHandler: () => push('/dashboard/options'),
+          },
+        ],
       },
       {
         label: 'More',
-        active: pathname.includes('/analytics') || pathname.includes('/protocols'),
+        active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
           {
             heading: t('Analytics'),
             subheading: t('See platform data'),
             onClickHandler: () => push('/analytics'),
+          },
+          {
+            heading: t('Bridge'),
+            subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
+            onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
           },
           {
             heading: t('Docs'),
@@ -318,7 +355,7 @@ function Header() {
         ],
       },
     ],
-    [t, pathname, currentProject, push],
+    [t, pathname, currentProject, push, currentFeatures?.squidBridge],
   )
 
   const submenus = useMemo(() => {
@@ -570,7 +607,7 @@ function Header() {
                 ))}
               </div>
               <ModalFooter className='flex flex-col gap-2'>
-                <ChainMobileSelect t={t} />
+                {isDefiZoo && <ChainMobileSelect t={t} />}
                 <ConnectButton className='w-full' />
               </ModalFooter>
             </>

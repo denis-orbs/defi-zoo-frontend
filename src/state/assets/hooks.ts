@@ -7,20 +7,71 @@ import CONTRACTS from '@/config/contracts'
 import { findTokenBalance } from '@/state/assets/utils'
 
 import { approveToken, wrapNativeToken } from './mutations'
-import { checkTokenAllowance, fetchAssets, fetchUserAssets, fetchUserNativeBalance } from './queries'
+import {
+  checkTokenAllowance,
+  fetchAssets,
+  fetchUserAssets,
+  fetchUserNativeBalance,
+  fetchVerifiedAssets,
+} from './queries'
 import { Asset } from './types'
 
+/**
+ * Hook to fetch and manage assets with background verification.
+ * Implements a two-phase loading strategy:
+ * 1. Quickly loads base assets from primary source
+ * 2. Verifies assets against trusted source in background
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Asset[]} data - The current assets (verified if available, base otherwise)
+ * @returns {boolean} isLoading - Loading state of the primary query
+ * @returns {Error} error - Any errors from the primary query
+ *
+ * @example
+ * ```tsx
+ * const { data: assets, isLoading, error } = useAssets()
+ * if (isLoading) return <Loading />
+ * if (error) return <Error message={error.message} />
+ * return <AssetList assets={assets} />
+ * ```
+ */
 export function useAssets() {
   const chainId = useChainId()
-  return useQuery<Asset[], Error>({
-    queryKey: ['assets', chainId],
-    queryFn: async () => {
-      const data = await fetchAssets({ chainId })
-      return data ?? []
-    },
+
+  // Base assets query
+  const baseAssetsQuery = useQuery<Asset[], Error>({
+    queryKey: ['baseAssets', chainId],
+    queryFn: () => fetchAssets({ chainId }),
   })
+
+  const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
+
+  // Sanity Check Verified assets query - runs in background
+  const verifiedAssetsQuery = useQuery({
+    queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
+    queryFn: () =>
+      fetchVerifiedAssets({
+        chainId,
+        baseAssets: baseAssetsQuery.data ?? [],
+      }),
+    enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
+  })
+
+  // Return combined query result with verified data taking precedence
+  return {
+    ...baseAssetsQuery,
+    data: verifiedAssetsQuery.data ?? baseAssetsQuery.data ?? [],
+  }
 }
 
+/**
+ * Hook to fetch and manage the native currency balance for the current account.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Asset} data - The native currency asset with current balance
+ * @returns {boolean} isLoading - Loading state of the query
+ * @returns {Error} error - Any errors from the query
+ */
 export function useUserNativeBalance() {
   const chainId = useChainId()
   const { address } = useAccount()
@@ -32,6 +83,15 @@ export function useUserNativeBalance() {
   })
 }
 
+/**
+ * Hook to fetch and manage all user balances including native and token balances.
+ * Combines native balance with token balances into a single array.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Asset[]} data - Array of assets with current balances
+ * @returns {boolean} isLoading - Loading state of the query
+ * @returns {Error} error - Any errors from the query
+ */
 export function useUserBalances() {
   const { address } = useAccount()
   const chainId = useChainId()
@@ -48,6 +108,14 @@ export function useUserBalances() {
   })
 }
 
+/**
+ * Hook to fetch and manage a single asset by its address.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Asset} data - The requested asset if found
+ * @returns {boolean} isLoading - Loading state of the query
+ * @returns {Error} error - Any errors from the query
+ */
 export function useAsset() {
   const { data: assets, ...rest } = useUserBalances()
   const { address } = useAccount()
@@ -57,6 +125,16 @@ export function useAsset() {
   }
 }
 
+/**
+ * Hook to fetch and manage multiple assets by their addresses.
+ *
+ * @param {Object} params - Hook parameters
+ * @param {string[]} params.addresses - Array of asset addresses to fetch
+ * @returns {Object} Query object containing:
+ * @returns {Asset[]} data - Array of requested assets if found
+ * @returns {boolean} isLoading - Loading state of the query
+ * @returns {Error} error - Any errors from the query
+ */
 export function useAssetsByAddresses({ addresses }: { addresses: string[] }) {
   const { data: assets, ...rest } = useUserBalances()
   return {
@@ -67,6 +145,18 @@ export function useAssetsByAddresses({ addresses }: { addresses: string[] }) {
   }
 }
 
+/**
+ * Hook to check token allowance for a spender.
+ *
+ * @param {Object} params - Hook parameters
+ * @param {Address} params.tokenAddress - The token contract address
+ * @param {Address} params.spender - The spender address to check allowance for
+ * @param {string} params.amount - The amount to check allowance against
+ * @returns {Object} Query object containing:
+ * @returns {boolean} data - Whether the allowance is sufficient
+ * @returns {boolean} isLoading - Loading state of the query
+ * @returns {Error} error - Any errors from the query
+ */
 export function useCheckTokenAllowance({
   tokenAddress,
   spender,
@@ -84,6 +174,12 @@ export function useCheckTokenAllowance({
   })
 }
 
+/**
+ * Hook to approve token spending.
+ * Invalidates relevant queries after successful approval.
+ *
+ * @returns {Object} Mutation object for approving tokens
+ */
 export function useApproveToken() {
   const queryClient = useQueryClient()
 
@@ -112,6 +208,13 @@ export function useApproveToken() {
   })
 }
 
+/**
+ * Hook to fetch and manage the protocol token balance.
+ *
+ * @returns {Object} containing:
+ * @returns {Asset} data - The protocol token with current balance
+ * @returns {boolean} isLoading - Loading state
+ */
 export function useProtocolToken() {
   const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
@@ -123,6 +226,13 @@ export function useProtocolToken() {
   }
 }
 
+/**
+ * Hook to fetch and manage the options token balance.
+ *
+ * @returns {Object} containing:
+ * @returns {Asset} data - The options token with current balance
+ * @returns {boolean} isLoading - Loading state
+ */
 export function useOptionsToken() {
   const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
@@ -134,6 +244,13 @@ export function useOptionsToken() {
   }
 }
 
+/**
+ * Hook to fetch and manage the bribe token balance.
+ *
+ * @returns {Object} containing:
+ * @returns {Asset} data - The bribe token with current balance
+ * @returns {boolean} isLoading - Loading state
+ */
 export function useBribeToken() {
   const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
@@ -145,6 +262,9 @@ export function useBribeToken() {
   }
 }
 
+/**
+ * Interface for the protocol tokens response
+ */
 interface ProtocolTokensResponse {
   protocolToken?: Asset
   optionsToken?: Asset
@@ -153,6 +273,12 @@ interface ProtocolTokensResponse {
   isLoading: boolean
 }
 
+/**
+ * Hook to fetch and manage all protocol-related token balances.
+ * Combines protocol, options, and bribe token balances.
+ *
+ * @returns {ProtocolTokensResponse} Combined protocol tokens data and state
+ */
 export function useProtocolTokens(): ProtocolTokensResponse {
   const { data: protocolToken, isLoading: isLoadingProtocol } = useProtocolToken()
   const { data: optionsToken, isLoading: isLoadingOptions } = useOptionsToken()
@@ -169,6 +295,12 @@ export function useProtocolTokens(): ProtocolTokensResponse {
   }
 }
 
+/**
+ * Hook to wrap native tokens.
+ * Invalidates relevant queries after successful wrapping.
+ *
+ * @returns {Object} Mutation object for wrapping native tokens
+ */
 export function useWrapNativeToken() {
   const queryClient = useQueryClient()
 

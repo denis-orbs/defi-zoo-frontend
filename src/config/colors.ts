@@ -7,13 +7,8 @@ type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
 }
 
-type GradientColors = {
-  start: string
-  end: string
-}
-
 export interface ThemeColors {
-  [key: string]: string | Record<string, string> | Record<string, GradientColors>
+  [key: string]: string | Record<string, string>
   primary: ColorScale
   secondary: Pick<ColorScale, 200 | 400 | 600 | 800>
   tertiary: Pick<ColorScale, 200 | 400 | 600 | 800>
@@ -21,13 +16,10 @@ export interface ThemeColors {
   success: ColorScale
   warn: ColorScale
   error: ColorScale
+  buttonText: string
   rose: string
   focus: string
-  gradient: Record<'primary' | 'secondary' | 'tertiary', GradientColors>
-  social: Record<'discord' | 'telegram' | 'reddit' | 'facebook' | 'instagram', string>
-  backgroundImage: {
-    'custom-gradient': string
-  }
+  social: Record<'discord' | 'telegram' | 'reddit' | 'facebook', string>
 }
 
 const sharedColors = {
@@ -72,7 +64,6 @@ const sharedColors = {
     telegram: 'rgba(44, 163, 221, 1)',
     reddit: 'rgba(255, 69, 0, 1)',
     facebook: 'rgba(8, 102, 255, 1)',
-    instagram: 'radial-gradient(circle at 50% 50%, #FFB140 0%, #FF5445 25.59%, #FC2B82 59.9%, #8E40B7 100%)',
   },
 }
 
@@ -115,52 +106,36 @@ export const lynexColors: ThemeColors = {
     900: '#1e1812',
     950: '#0f0d09',
   },
-  rose: '#FEE8E6',
+  buttonText: '#f4f3f2',
+  rose: '#FFE4E6',
   focus: '#f9be66',
-  gradient: {
-    primary: {
-      start: '#ffe186',
-      end: '#ffb886',
-    },
-    secondary: {
-      start: 'rgba(220, 114, 0, 0.5)',
-      end: 'rgba(255, 101, 66, 0)',
-    },
-    tertiary: {
-      start: '#d0af2a',
-      end: '#db5423',
-    },
-  },
-  backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #ffaa86 0%, #ffcd86 100%)',
-  },
 }
 
 export const ocelexTheme: ThemeColors = {
   ...sharedColors,
   primary: {
-    100: '#E6F0FF', // Lighter blue
-    200: '#CCE20C', // Theme orange
-    300: '#D7E33D', // Theme orange light
+    100: '#E6F0FF',
+    200: '#CCE20C',
+    300: '#D7E33D',
     400: '#CCE20C',
-    500: '#D7E33D', // Blue
-    600: '#D7E33D', // Green
-    700: '#D7E33D', // Left purple
-    800: '#D7E33D', // Right purple
-    900: '#141414', // Theme black
+    500: '#D7E33D',
+    600: '#D7E33D',
+    700: '#D7E33D',
+    800: '#D7E33D',
+    900: '#141414',
     950: '#0f0d09',
   },
   secondary: {
-    200: '#ED00C9', // Pink
-    400: '#D7E33D', // Purple
-    600: '#757384', // Placeholder
-    800: '#4E0042', // Box shadow color
+    200: '#ED00C9',
+    400: '#D7E33D',
+    600: '#757384',
+    800: '#4E0042',
   },
   tertiary: {
-    200: '#FAF0F0', // Body
-    400: '#B8B6CB', // Dim gray
-    600: '#ABB549', // Warn
-    800: '#cf3a41', // Error
+    200: '#FAF0F0',
+    400: '#B8B6CB',
+    600: '#ABB549',
+    800: '#cf3a41',
   },
   neutral: {
     50: '#fafafa',
@@ -175,25 +150,9 @@ export const ocelexTheme: ThemeColors = {
     900: '#232323',
     950: '#171717',
   },
+  buttonText: '#0f0d09',
   rose: '#FFE4E6',
   focus: '#006cff',
-  gradient: {
-    primary: {
-      start: '#1D023B',
-      end: '#17023E',
-    },
-    secondary: {
-      start: 'rgba(29, 2, 59, 0.5)',
-      end: 'rgba(23, 2, 62, 0)',
-    },
-    tertiary: {
-      start: '#D7E33D',
-      end: '#D7E33D',
-    },
-  },
-  backgroundImage: {
-    'custom-gradient': 'linear-gradient(90deg, #1D023B 0%, #17023E 100%)',
-  },
 }
 
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {

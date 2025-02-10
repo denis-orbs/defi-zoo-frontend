@@ -311,25 +311,25 @@ export default function VotePage() {
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(pool.votes?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
-              {formatAmount(Math.ceil(pool.votes?.weightPercent || 0))}%
+              {formatAmount(pool.votes?.weightPercent, 2)}%
             </TextSubHeading>
           </div>
         ),
         action: (
           <Input
-            className='w-full'
+            className='w-full min-w-[170px]'
             min={0}
-            step={1}
+            step={0.01}
             val={percent[pool.address] || ''}
             onChange={e => {
+              const inputValue = e.target.value.replace(/[^0-9.]/g, '')
               const val = isNaN(Number(percent[pool.address])) ? 0 : Number(percent[pool.address])
-              const newVal =
-                isNaN(Number(e.target.value)) || Number(e.target.value) < 0 ? 0 : Math.floor(Number(e.target.value))
+              const newVal = isNaN(Number(inputValue)) || Number(inputValue) < 0 ? 0 : Number(inputValue)
               const maxValue = 100 - totalPercent + val === 0 ? '' : 100 - totalPercent + val
               const final = newVal === 0 ? '' : Math.min(newVal, maxValue)
               setPercent({
                 ...percent,
-                [pool.address]: !e.target.value ? '' : final,
+                [pool.address]: !inputValue ? '' : final,
               })
             }}
             placeholder='Enter vote'
@@ -388,7 +388,7 @@ export default function VotePage() {
       return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, votingAccountInformation.votingPower])
+  }, [totalPercent, votingAccountInformation?.votingPower])
 
   const totalEpochVotes = useMemo(
     () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),
@@ -535,7 +535,7 @@ export default function VotePage() {
                   for (const [token, weight] of Object.entries(percent)) {
                     if (!isNaN(Number(weight)) && Number(weight) > 0) {
                       tokens.push(token)
-                      weights.push(Number(weight))
+                      weights.push(Math.round(Number(weight) * 100))
                     }
                   }
                   onVote({ tokens, weights })

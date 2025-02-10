@@ -1,6 +1,9 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
-import { FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } from 'redux-persist'
+import { createTransform, FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } from 'redux-persist'
 import createWebStorage from 'redux-persist/lib/storage/createWebStorage'
+
+import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 
 import fusionReducer from './fusion/reducer'
 import settingsReducer from './settings/reducer'
@@ -18,6 +21,59 @@ const createNoopStorage = () => ({
   },
 })
 
+// Create transform to clean up quote sources during rehydration
+const cleanupQuoteSourcesTransform = createTransform(
+  // transform state on its way to being serialized and persisted
+  (inboundState: any) => inboundState,
+  // transform state being rehydrated
+  (outboundState: any) => {
+    // If there's no outboundState or no enabledQuoteSources, return state as-is
+    if (!outboundState || !outboundState.enabledQuoteSources) {
+      return outboundState
+    }
+
+    try {
+      const cleanedSources = Object.entries(outboundState.enabledQuoteSources).reduce(
+        (acc, [chainId, sources]: [string, QuoteSource[]]) => {
+          // Ensure sources is an array, if not return empty array
+          const currentSources = Array.isArray(sources) ? sources : []
+
+          const chainConfig = CHAIN_QUOTE_SOURCES[Number(chainId) as SupportedChainIds] || []
+          const availableSources = chainConfig.map(({ source }) => source)
+
+          // Keep only sources that are in user's selection AND still available in config
+          const existingSources = currentSources.filter(source => availableSources.includes(source))
+
+          // Only add new sources (ones that weren't in user's previous selection)
+          const newSources = chainConfig
+            .filter(
+              ({ source, enabled }) =>
+                enabled && // source is enabled by default
+                !currentSources.includes(source), // user hasn't made a choice about this source yet
+            )
+            .map(({ source }) => source)
+
+          return {
+            ...acc,
+            [chainId]: [...existingSources, ...newSources],
+          }
+        },
+        {},
+      )
+
+      return {
+        ...outboundState,
+        enabledQuoteSources: cleanedSources,
+      }
+    } catch (error) {
+      // If anything fails, return original state
+      console.warn('Failed to clean up quote sources:', error)
+      return outboundState
+    }
+  },
+  { whitelist: ['settings'] },
+)
+
 const storage = typeof window !== 'undefined' ? createWebStorage('local') : createNoopStorage()
 const PERSISTED_KEYS = ['transactions', 'settings']
 
@@ -27,6 +83,7 @@ const persistConfig = {
   blacklist: [],
   storage,
   version: 1,
+  transforms: [cleanupQuoteSourcesTransform], // Add the transform
 }
 
 const persistedReducer = persistReducer(

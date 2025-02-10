@@ -4,75 +4,86 @@ import { Address } from 'viem'
 
 import { CONTRACTS, serviceUrls } from '@/config'
 import { pairAPIAbi } from '@/constant/abi'
+import { poolSanityCheck } from '@/lib/sanityCheck'
 import { Asset } from '@/state/assets'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { Pool } from './types'
 
-interface Strategy {
-  symbol: string
-  title: string
-  type: string
-  strategist: string
-  depositToken: string
-  startBlock: number
-  allowed0: boolean
-  allowed1: boolean
-  address: string
-  token0: {
-    address: string
-  }
-  token1: {
-    address: string
-  }
-}
-
-export async function fetchStrategies(chainId: number): Promise<Strategy[]> {
-  const response = await fetch(`https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/strategies/${chainId}.json`)
-  if (!response.ok) {
-    throw new Error('Failed to fetch strategies from GitHub')
-  }
-  return response.json()
-}
-
+/**
+ * Fetches the initial list of pools from the backend API.
+ * This is the primary and fastest source of pool data.
+ *
+ * @param {Object} params - The parameters for fetching pools
+ * @param {number} params.chainId - The blockchain network ID
+ * @param {Asset[]} params.assets - The assets to enrich pool data with
+ * @returns {Promise<Pool[]>} A promise that resolves to an array of pools
+ * @throws {Error} If the network request fails
+ */
 export async function fetchPools({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<Pool[]> {
   const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
   if (!response.ok) {
     throw new Error('Failed to fetch pools, Network response was not ok')
   }
-
   const pools = await response.json()
-
-  // Fetch strategies to check against pools
-  const strategies = await fetchStrategies(chainId)
 
   const combinedPools = pools?.map(pool => {
     const token0 = assets.find(asset => asset.address.toLowerCase() === pool.token0.address.toLowerCase())
     const token1 = assets.find(asset => asset.address.toLowerCase() === pool.token1.address.toLowerCase())
 
-    // Find matching strategy
-    const matchingStrategy = strategies.find(
-      strategy => strategy.address.toLowerCase() === pool.address.toLowerCase() && strategy.type.includes('Yield'),
-    )
-
-    // Add strategy data if found
-    const strategyData = matchingStrategy
-      ? {
-          depositToken: matchingStrategy.depositToken,
-          allowed0: matchingStrategy.allowed0,
-          allowed1: matchingStrategy.allowed1,
-        }
-      : {}
-
     return {
       ...pool,
-      ...strategyData,
       token0: { ...token0, ...pool.token0 },
       token1: { ...token1, ...pool.token1 },
     }
   })
 
   return combinedPools
+}
+
+/**
+ * Verifies the base pools against trusted sources (strategies and gauges).
+ * This is a secondary verification step that runs in the background.
+ *
+ * @param {Object} params - The parameters for pool verification
+ * @param {number} params.chainId - The blockchain network ID
+ * @param {Pool[]} params.basePools - The initial pools to verify
+ * @returns {Promise<Pool[]>} A promise that resolves to the verified pools
+ */
+export async function fetchVerifiedPools({
+  chainId,
+  basePools,
+}: {
+  chainId: number
+  basePools: Pool[]
+}): Promise<Pool[]> {
+  try {
+    // Early return if no pools or chainId mismatch
+    if (!basePools.length || basePools?.some(pool => pool.chainId !== chainId)) {
+      console.warn('Chain ID mismatch or no pools, skipping verification')
+      return basePools
+    }
+
+    // Fetch both trusted sources
+    const [strategiesResponse, gaugesResponse] = await Promise.all([
+      fetch(`${serviceUrls[chainId].listRepo}/strategies/${chainId}.json`),
+      fetch(`${serviceUrls[chainId].listRepo}/gauges/${chainId}.json`),
+    ])
+
+    if (!strategiesResponse.ok || !gaugesResponse.ok) {
+      console.warn('Failed to fetch trusted pools lists for verification.')
+      return basePools
+    }
+
+    // Parse both responses
+    const [strategies, gauges] = await Promise.all([strategiesResponse.json(), gaugesResponse.json()])
+
+    // Verify pools against both trusted sources
+    return poolSanityCheck(basePools, strategies, gauges)
+  } catch (error) {
+    console.error('Error during pool verification:', error)
+    return basePools
+  }
 }
 
 export async function fetchUserPoolData({

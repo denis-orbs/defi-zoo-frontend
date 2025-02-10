@@ -11,9 +11,11 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES } from '@/constant'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { useClipRemove } from '@/state/clip/hooks'
 import { useDefiedgeRemove } from '@/state/defiedge/hooks'
 import { useGammaRemove } from '@/state/gamma/hooks'
 import { useIchiRemove } from '@/state/ichi/hooks'
+import { useSteerRemove } from '@/state/steer/hooks'
 import { useV1Remove } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
@@ -23,9 +25,11 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const [amount, setAmount] = useState('')
   const { slippage, deadline } = useSettings()
   const { mutateAsync: onV1Remove, isLoading: v1Pending } = useV1Remove()
+  const { mutateAsync: onSteerRemove, isLoading: steerPending } = useSteerRemove()
   const { mutateAsync: onGammaRemove, isLoading: gammaPending } = useGammaRemove()
   const { mutateAsync: onIchiRemove, isLoading: ichiPending } = useIchiRemove()
   const { mutateAsync: onDefiedgeRemove, isLoading: defiedgePending } = useDefiedgeRemove()
+  const { mutateAsync: onClipRemove, isLoading: clipPending } = useClipRemove()
   const t = useTranslations()
 
   const balance = strategy.account.lpBalance
@@ -54,6 +58,26 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
     setPopup(false)
   }, [setPopup])
 
+  // ============= Strategy Type Detection =============
+  const isClipStrategy = strategy?.title?.includes('Clip')
+  const isGammaStrategy = GAMMA_TYPES.includes(strategy?.type)
+  const isSteerStrategy = strategy?.title?.includes('Steer')
+
+  // ============= Combined Strategy Values =============
+  // Determine which mutation to use for Gamma/Clip/Steer strategies
+  const strategyRemove = useMemo(() => {
+    if (isClipStrategy) {
+      return onClipRemove
+    }
+    if (isSteerStrategy) {
+      return onSteerRemove
+    }
+    return onGammaRemove
+  }, [isClipStrategy, isSteerStrategy, onClipRemove, onSteerRemove, onGammaRemove])
+
+  // Combined loading state for Gamma/Clip/Steer
+  const strategyPending = isClipStrategy ? clipPending : isSteerStrategy ? steerPending : gammaPending
+
   const onRemoveLiquidity = useCallback(() => {
     if (errorMsg) {
       warnToast(errorMsg, 'warn')
@@ -68,8 +92,8 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
         firstAmount: firstAmount.toString(),
         secondAmount: secondAmount.toString(),
       }).then(callback)
-    } else if (GAMMA_TYPES.includes(strategy.type)) {
-      onGammaRemove({ pool: strategy, amount }).then(callback)
+    } else if (isClipStrategy || isGammaStrategy || isSteerStrategy) {
+      strategyRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('Yield')) {
       onIchiRemove({ pool: strategy, amount }).then(callback)
     } else if (strategy.title.includes('DefiEdge')) {
@@ -85,9 +109,12 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
     errorMsg,
     callback,
     onV1Remove,
-    onGammaRemove,
+    strategyRemove,
     onIchiRemove,
     onDefiedgeRemove,
+    isClipStrategy,
+    isGammaStrategy,
+    isSteerStrategy,
   ])
 
   return (
@@ -129,7 +156,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
         </TextButton>
         <PrimaryButton
           className='w-full'
-          disabled={v1Pending || gammaPending || ichiPending || defiedgePending}
+          disabled={v1Pending || strategyPending || ichiPending || defiedgePending || steerPending}
           onClick={onRemoveLiquidity}
         >
           {t('Remove')}

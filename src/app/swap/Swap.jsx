@@ -17,6 +17,7 @@ import { RouteVisualizer } from '@/components/routeVisualizer'
 import Skeleton from '@/components/skeleton'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { QuoteSource } from '@/config/routing'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import useWallet from '@/hooks/useWallet'
 import { tryParseAmount } from '@/lib/fusion'
@@ -24,7 +25,6 @@ import { formatAmount } from '@/lib/utils'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
-import { QuoteSource } from '@/state/quotes/types'
 import { Field } from '@/stateV1/fusion/actions'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
@@ -111,7 +111,10 @@ export default function Swap({
       }
     }
 
-    if (fromAsset.balance && fromAsset.balance.lt(parsedAmounts[Field.CURRENCY_A]?.toExact())) {
+    if (
+      fromAsset.balance &&
+      new BigNumber(parsedAmounts[Field.CURRENCY_A]?.toExact()).times(10 ** fromAsset.decimals).gt(fromAsset.balance)
+    ) {
       return {
         isError: true,
         label: `Insufficient ${fromAsset.symbol} balance`,
@@ -237,7 +240,7 @@ export default function Swap({
           <div className='relative flex w-full flex-col items-end gap-2'>
             <TokenInput
               asset={fromAsset}
-              setAsset={asset => setFromAddress(asset.address)}
+              setAsset={asset => setFromAddress(asset.isNative ? asset.symbol : asset.address)}
               otherAsset={toAsset}
               setOtherAsset={asset => setToAddress(asset.address)}
               amount={formattedAmounts[Field.CURRENCY_A]}
@@ -251,15 +254,15 @@ export default function Swap({
               className='absolute left-0 right-0 top-[84px] z-10 m-auto'
               Icon={SwitchVerticalIcon}
               onClick={() => {
-                setFromAddress(toAsset.address)
-                setToAddress(fromAsset.address)
+                setFromAddress(toAsset.isNative ? toAsset.symbol : toAsset.address)
+                setToAddress(fromAsset.isNative ? fromAsset.symbol : fromAsset.address)
               }}
             />
             <TokenInput
               asset={toAsset}
-              setAsset={asset => setToAddress(asset.address)}
+              setAsset={asset => setToAddress(asset.isNative ? asset.symbol : asset.address)}
               otherAsset={fromAsset}
-              setOtherAsset={asset => setFromAddress(asset.address)}
+              setOtherAsset={asset => setFromAddress(asset.isNative ? asset.symbol : asset.address)}
               amount={formattedAmounts[Field.CURRENCY_B]}
               useFormattedAmount
               disabled
@@ -315,7 +318,11 @@ export default function Swap({
         {showChart && <SwapChart assetIn={toAsset} assetOut={fromAsset} />}
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between' onClick={() => refetch()}>
-            <TextHeading className='text-xl'>Order Routing</TextHeading>
+            <div className='flex items-center gap-2'>
+              {loadingQuote && <Skeleton className='h-6 w-16' />}
+              <TextHeading className='text-xl'>{bestQuote?.quoteSource} Routing</TextHeading>
+            </div>
+
             <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
               Refresh Quote
             </TextButton>
