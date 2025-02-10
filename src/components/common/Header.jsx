@@ -298,6 +298,38 @@ function Header() {
         onClickHandler: () => {
           push('/dashboard')
         },
+        sub: [
+          {
+            heading: t('My Assets'),
+            subheading: t('View your assets'),
+            onClickHandler: () => push('/dashboard'),
+          },
+          {
+            heading: t('Lock'),
+            subheading: t('Lock your tokens'),
+            onClickHandler: () => push('/dashboard/lock'),
+          },
+          {
+            heading: t('Delegate'),
+            subheading: t('Delegate your tokens'),
+            onClickHandler: () => push('/dashboard/delegation'),
+          },
+          {
+            heading: t('Vote'),
+            subheading: t('Participate in governance'),
+            onClickHandler: () => push('/dashboard/vote'),
+          },
+          {
+            heading: t('Rewards'),
+            subheading: t('View your rewards'),
+            onClickHandler: () => push('/dashboard/rewards'),
+          },
+          {
+            heading: t('Options'),
+            subheading: t('Manage your options'),
+            onClickHandler: () => push('/dashboard/options'),
+          },
+        ],
       },
       {
         label: 'More',

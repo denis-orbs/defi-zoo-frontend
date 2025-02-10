@@ -13,9 +13,9 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import merge from 'lodash/merge'
 import { linea } from 'viem/chains'
-import { createConfig, http, WagmiProvider } from 'wagmi'
+import { createConfig, fallback, http, WagmiProvider } from 'wagmi'
 
-import { getOrderedChains, projectContent } from '@/config'
+import { getOrderedChains, projectContent, serviceUrls } from '@/config'
 import { getActiveColors } from '@/config/utils'
 
 const connectors = connectorsForWallets(
@@ -39,11 +39,23 @@ const connectors = connectorsForWallets(
   },
 )
 
-// Made chains and transports dynamic
+export function getShuffledRpcUrls(chainId) {
+  const urls = serviceUrls[chainId]?.rpcs || []
+  return [...urls].sort(() => Math.random() - 0.5)
+}
+
+// Update wagmiConfig to use serviceUrls RPCs when available
 export const wagmiConfig = createConfig({
   connectors,
   chains: getOrderedChains(),
-  transports: Object.fromEntries(getOrderedChains().map(chain => [chain.id, http()])),
+  transports: Object.fromEntries(
+    getOrderedChains().map(chain => [
+      chain.id,
+      serviceUrls[chain.id]?.rpcs?.length
+        ? fallback([...getShuffledRpcUrls(chain.id).map(url => http(url)), http()])
+        : http(),
+    ]),
+  ),
   ssr: true,
 })
 
