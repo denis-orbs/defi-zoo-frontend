@@ -21,12 +21,14 @@ function TokenModal({
   otherAsset,
   setOtherAsset,
   onAssetSelect = () => {},
+  baseAssets: providedBaseAssets,
 }) {
   // TODO: Add trending assets
 
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
-  const { data: baseAssets = [] } = useUserBalances()
+  const { data: defaultBaseAssets = [] } = useUserBalances()
+  const baseAssets = providedBaseAssets || defaultBaseAssets
   const chainId = useChainId()
   const t = useTranslations()
 

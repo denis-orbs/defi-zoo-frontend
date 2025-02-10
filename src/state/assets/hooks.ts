@@ -170,6 +170,7 @@ export function useCheckTokenAllowance({
   return useQuery<boolean, Error>({
     queryKey: ['checkTokenAllowance', chainId, tokenAddress, address, spender, amount],
     queryFn: () => checkTokenAllowance({ tokenAddress, owner: address, spender, amount }),
+    enabled: !!chainId && !!tokenAddress && !!address && !!spender && !!amount,
   })
 }
 
