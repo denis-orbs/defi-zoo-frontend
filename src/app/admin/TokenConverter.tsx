@@ -5,13 +5,13 @@ import { maxUint256, parseUnits } from 'viem'
 import { useAccount } from 'wagmi'
 
 import { useApproveToken, useCheckTokenAllowance } from '@/state/assets/hooks'
-import type { Token } from '@/state/assets/types'
+import type { Asset } from '@/state/assets/types'
 import { writeAndWatchContract } from '@/state/transactions'
 
 interface TokenConverterProps {
-  protocolToken: Token
-  optionsToken: Token
-  bribeToken: Token
+  protocolToken: Asset
+  optionsToken: Asset
+  bribeToken: Asset
 }
 
 interface Step {
@@ -197,12 +197,12 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
     }
   }
 
-  const formatBalance = (token: Token) => {
+  const formatBalance = (token: Asset) => {
     if (!token.balance) return '0'
     return token.balance.dividedBy(new BigNumber(10).pow(token.decimals)).toString()
   }
 
-  const checkBalance = (amount: string, token: Token) => {
+  const checkBalance = (amount: string, token: Asset) => {
     if (!token.balance) return false
     const tokenAmount = new BigNumber(amount)
     const balance = token.balance.dividedBy(new BigNumber(10).pow(token.decimals))

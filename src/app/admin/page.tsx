@@ -4,22 +4,10 @@ import { useState } from 'react'
 import { useAccount } from 'wagmi'
 
 import { useProtocolTokens } from '@/state/assets/hooks'
-import type { Asset, Token } from '@/state/assets/types'
 
 import { BribeDistributor } from './BribeDistributor'
 import { LoginForm } from './LoginForm'
 import { TokenConverter } from './TokenConverter'
-
-function assetToToken(asset: Asset): Token {
-  return {
-    address: asset.address,
-    symbol: asset.symbol,
-    decimals: asset.decimals,
-    balance: asset.balance,
-    name: asset.name,
-    logoURI: asset.logoURI,
-  }
-}
 
 export default function AdminPage() {
   const { isConnected } = useAccount()
@@ -51,11 +39,7 @@ export default function AdminPage() {
       <h1 className='mb-8 text-3xl font-bold'>Admin Panel</h1>
 
       <div className='space-y-8'>
-        <TokenConverter
-          protocolToken={assetToToken(protocolToken)}
-          optionsToken={assetToToken(optionsToken)}
-          bribeToken={assetToToken(bribeToken)}
-        />
+        <TokenConverter protocolToken={protocolToken} optionsToken={optionsToken} bribeToken={bribeToken} />
         <BribeDistributor />
       </div>
     </div>
