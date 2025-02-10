@@ -10,6 +10,7 @@ interface ProjectServiceUrls {
   fusionGraph: string
   blockGraph: string
   listRepo: string
+  rpcs?: string[]
 }
 
 // TODO: Setup environments for staging and production
@@ -21,6 +22,12 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
     listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
     blockGraph: 'https://api.goldsky.com/api/public/project_cl8ylkiw00krx0hvza0qw17vn/subgraphs/blocks/linea/gn',
+    rpcs: [
+      'https://linea.drpc.org',
+      'https://rpc.linea.build',
+      'https://linea-rpc.publicnode.com',
+      'https://1rpc.io/linea',
+    ],
   },
   [zircuit.id]: {
     backend: isProduction ? 'https://api.ocelex.fi' : 'https://staging-api.ocelex.fi',
@@ -29,6 +36,11 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
     listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+    rpcs: [
+      'https://zircuit-mainnet.drpc.org',
+      'https://zircuit1-mainnet.liquify.com',
+      'https://zircuit1-mainnet.p2pify.com',
+    ],
   },
 }
 
