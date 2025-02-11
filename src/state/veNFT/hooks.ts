@@ -32,13 +32,15 @@ import { VeNFT, VotingAccountInfo } from './types'
  */
 export default function useUserVeNFTs() {
   const { chainId, address: account } = useAccount()
-  return useQuery<VeNFT[], Error>({
+  const { data, ...rest } = useQuery<VeNFT[], Error>({
     queryKey: ['veNFTs', chainId, account],
     queryFn: () => fetchVeNFTsFromAddress({ chainId, account }),
     enabled: !!chainId && !!account,
     staleTime: 60 * 1000, // Consider data fresh for 60 seconds
-    placeholderData: [],
+    placeholderData: old => old,
   })
+
+  return { data: data ?? [], ...rest }
 }
 
 /**
