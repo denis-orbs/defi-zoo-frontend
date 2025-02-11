@@ -1,4 +1,4 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -13,6 +13,9 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
+  },
+  [polygon.id]: {
+    [FeatureFlag.SquidBridge]: true,
   },
 }
 

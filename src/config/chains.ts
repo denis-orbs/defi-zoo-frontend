@@ -1,7 +1,7 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit] as const
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon] as const
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 

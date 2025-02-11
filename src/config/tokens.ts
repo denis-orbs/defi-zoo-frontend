@@ -1,4 +1,4 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
@@ -24,6 +24,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: '0x0',
     isNative: true,
   },
+  [polygon.id]: {
+    name: 'Matic',
+    symbol: 'MATIC',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://cdn.thena.fi/assets/MATIC.png',
+    address: '0x0',
+    isNative: true,
+  },
 }
 
 export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
@@ -42,6 +51,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
+  },
+  [polygon.id]: {
+    name: 'Wrapped Matic',
+    symbol: 'WMATIC',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WMATIC.png',
+    address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
   },
 }
 
@@ -64,6 +81,14 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
+  [polygon.id]: {
+    name: 'Catex',
+    symbol: 'CTX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/CTX.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
 }
 
 export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
@@ -82,6 +107,14 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/bveOCX.png',
     address: '0x2af315fccbd9dca3a76b704a159a4a80124532df',
+  },
+  [polygon.id]: {
+    name: 'Bribe Vote Escrow Catex',
+    symbol: 'bveCTX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/bveCTX.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
 
@@ -102,6 +135,14 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/oOCX.png',
     address: '0x5b77baa28e134444ca5cbb67e4e5691087ed28fa',
   },
+  [polygon.id]: {
+    name: 'Option Catex',
+    symbol: 'oCTX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/oCTX.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
 }
 
 export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
@@ -120,6 +161,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/veOCX.png',
     address: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
+  },
+  [polygon.id]: {
+    name: 'veCTX',
+    symbol: 'veCTX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/veCTX.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
 

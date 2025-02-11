@@ -1,4 +1,4 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
@@ -25,6 +25,10 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
   [zircuit.id]: [
     { source: QuoteSource.FUSION, enabled: true },
     { source: QuoteSource.V1, enabled: true },
+  ],
+  [polygon.id]: [
+    { source: QuoteSource.ODOS, enabled: true },
+    { source: QuoteSource.KYBER, enabled: true },
   ],
 }
 
