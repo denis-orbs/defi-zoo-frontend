@@ -35,6 +35,7 @@ export enum ContractName {
   SteerPeriphery = 'steerPeriphery',
   VaultDeployer = 'vaultDeployer',
   PoolDeployer = 'poolDeployer',
+  BulkBribePlacer = 'bulkBribePlacer',
   // Not a contract but important for each franchise
   // Fusion
   PoolInitCodeHash = 'poolInitCodeHash',
@@ -157,6 +158,12 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PairInitCodeHash]: {
     [linea.id]: '0xf40e8808230a29863f9f7f99beb90d28bca2c60094e78d93cca67f746dbfd142',
     [zircuit.id]: '0xf206c05263bc9c6e871952d25765d40c8f80f8b8b8e0336e5ea33068092eedc8',
+  },
+
+  // Administrative Contracts
+  [ContractName.BulkBribePlacer]: {
+    [linea.id]: '0x3b84f5C8ebdB55218e68a9eA700124C42c633E49',
+    [zircuit.id]: '0x6aDEB1c65CabcCFfd2A562dC9542a2D6FDD6E0d4',
   },
 }
 

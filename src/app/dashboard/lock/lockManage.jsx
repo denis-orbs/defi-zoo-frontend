@@ -3,17 +3,20 @@
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { Info } from '@/components/alert'
+import { OutlinedButton, PrimaryButton } from '@/components/buttons/Button'
 import BalanceInput from '@/components/input/BalanceInput'
 import DateInput from '@/components/input/DateInput'
-import { ModalBody, ModalFooter } from '@/components/modal'
+import { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
-import Tabs from '@/components/tabs'
+import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { PERIOD_LEVELS } from '@/constant'
+import { useProject } from '@/context/ProjectProvider'
 import { warnToast } from '@/lib/notify'
-import { formatAmount, isInvalidAmount } from '@/lib/utils'
+import { cn, formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useExtendVeNFTLock, useIncreaseVeNFTAmount, useUnlockPermanentVeNFT } from '@/state/veNFT/hooks'
+import { InfoCirclePrimary } from '@/svgs'
 
 const week = 86400 * 7 * 1000
 const minTimeStamp = 86400 * 14 * 1000
@@ -25,9 +28,11 @@ const timeStamps = [minTimeStamp, 3600 * 24 * (30 * 6) * 1000, 3600 * 24 * 364 *
 
 export default function LockManage({ selected, protocolToken }) {
   const [isExtend, setIsExtend] = useState(true)
+  const [showVotingPowerWarning, setShowVotingPowerWarning] = useState(false)
   const [amount, setAmount] = useState('')
   const [periodLevel, setPeriodLevel] = useState(3)
-  const [isPermanent] = useState(false)
+  const [isPermanent, setIsPermanent] = useState(false)
+  const { currentProject } = useProject()
 
   const { mutateAsync: extendLock, isPending: extendPending } = useExtendVeNFTLock()
   const { mutateAsync: increaseLock, isPending: increasePending } = useIncreaseVeNFTAmount()
@@ -51,32 +56,6 @@ export default function LockManage({ selected, protocolToken }) {
       return new Date(Math.floor(new Date().getTime() / week) * week)
     }
   }, [selected])
-
-  const periods = useMemo(
-    () =>
-      PERIOD_LEVELS.map((level, idx) => {
-        const timestamp = timeStamps[idx] || 0
-        const currentTime = new Date().getTime()
-        const period = Math.min(currentTime + timestamp, maxDate.getTime())
-        const date = new Date(Math.floor(period / week) * week)
-
-        // Calculate what the voting power would be for this period
-        const potentialVotingPower = selected.amount.times(date.getTime() - new Date().getTime()).div(maxTimeStamp)
-
-        // Disable if:
-        // 1. Date is invalid OR
-        // 2. New voting power would be less than current voting power
-        const isDisabled = date > maxDate || date < minDate || potentialVotingPower.lt(selected.voting_amount)
-
-        return {
-          label: level.label,
-          active: periodLevel === idx,
-          onClickHandler: () => !isDisabled && setPeriodLevel(idx),
-          disabled: isDisabled,
-        }
-      }),
-    [periodLevel, setPeriodLevel, minDate, selected],
-  )
 
   const [selectedDate, setSelectedDate] = useState(() => {
     try {
@@ -140,7 +119,7 @@ export default function LockManage({ selected, protocolToken }) {
   )
 
   const errorMsg = useMemo(() => {
-    if (isInvalidAmount(amount)) {
+    if (!amount || amount === '0' || isInvalidAmount(amount)) {
       return 'Invalid Amount'
     }
     if (!protocolToken || protocolToken.balance.lt(amount)) {
@@ -148,13 +127,6 @@ export default function LockManage({ selected, protocolToken }) {
     }
     return null
   }, [amount, protocolToken])
-
-  const maxPossibleVotingPower = useMemo(
-    () =>
-      // For max lock, voting power equals the amount (1:1)
-      selected.amount,
-    [selected.amount],
-  )
 
   useEffect(() => {
     if (periodLevel < 0) return
@@ -203,75 +175,113 @@ export default function LockManage({ selected, protocolToken }) {
         {isExtend ? (
           <div className='flex flex-col gap-5'>
             <div className='flex flex-col gap-2'>
-              <div className='flex flex-col items-start justify-between gap-1 lg:flex-row lg:items-center'>
-                <p className='font-medium text-white'>{t('Lock Until')}</p>
-                <Tabs data={periods} />
-              </div>
+              <TextHeading>{t('Extend Lock Until')}</TextHeading>
 
               <DateInput
                 selectedDate={selectedDate}
                 minDate={minDate}
                 maxDate={maxDate}
                 onChange={date => {
-                  if (periodLevel >= 0) {
-                    setPeriodLevel(-1)
-                  }
                   if (date.getTime() === selectedDate.getTime()) {
                     return
                   }
 
-                  // Calculate potential voting power for the selected date
                   const newDate = new Date(Math.floor(date.getTime() / week) * week)
                   const potentialVotingPower = selected.amount
                     .times(newDate.getTime() - new Date().getTime())
                     .div(maxTimeStamp)
 
-                  // Only allow the date change if it doesn't decrease voting power
                   if (!potentialVotingPower.lt(selected.voting_amount)) {
                     setSelectedDate(newDate)
+                    // If max date is selected, set period level to 2 years (last index)
+                    if (newDate.getTime() === maxDate.getTime()) {
+                      setPeriodLevel(PERIOD_LEVELS.length - 1)
+                    } else {
+                      setPeriodLevel(-1)
+                    }
+                    setShowVotingPowerWarning(false)
+                  } else {
+                    setShowVotingPowerWarning(true)
                   }
                 }}
               />
-            </div>
-            {hasVotingPowerIncrease && (
-              <div className='flex flex-col gap-2'>
-                <div className='flex items-center justify-between'>
-                  <Paragraph>{t(`New ve${protocolToken.symbol} Voting Power`)}</Paragraph>
-                  <div>
-                    <TextHeading>{formatAmount(extendVotingPower)}&nbsp;</TextHeading>
-                    <span className='font-medium text-success-600'>
-                      {`(+${
-                        selected.voting_amount.isZero()
-                          ? '0.00'
-                          : extendVotingPower
-                              .minus(selected.voting_amount)
-                              .div(selected.voting_amount)
-                              .times(100)
-                              .toFixed(1)
-                      }%)`}
-                    </span>
-                  </div>
+              <Paragraph className='text-sm text-neutral-400'>{t('The date picker auto-selects an epoch')}</Paragraph>
+
+              {showVotingPowerWarning && (
+                <div className='bg-warning-500/10 flex w-full items-center gap-2 rounded-lg py-2'>
+                  <Info className='w-full'>
+                    <InfoCirclePrimary className='h-5 w-5 shrink-0' />
+                    <Paragraph className='text-warning-500 text-sm'>
+                      {t('Lock duration can only be extended')}
+                    </Paragraph>
+                  </Info>
                 </div>
-                <div className='flex items-center justify-between'>
-                  <Paragraph>{t('Max Lock Voting Power')}</Paragraph>
-                  <div>
-                    <TextHeading>{formatAmount(maxPossibleVotingPower)}&nbsp;</TextHeading>
-                    <span className='font-medium text-success-600'>
-                      {`(+${
-                        selected.voting_amount.isZero()
-                          ? '0.00'
-                          : maxPossibleVotingPower
-                              .minus(selected.voting_amount)
-                              .div(selected.voting_amount)
-                              .times(100)
-                              .toFixed(1)
-                      }%)`}
-                    </span>
-                  </div>
+              )}
+
+              <div className='grid w-full grid-cols-2 gap-2 sm:grid-cols-4'>
+                {PERIOD_LEVELS.map((level, idx) => (
+                  <button
+                    type='button'
+                    key={level.label}
+                    className={cn(
+                      'rounded-lg px-2 py-2 sm:px-4',
+                      'transition-all duration-150',
+                      'bg-neutral-800 hover:bg-neutral-700',
+                      'overflow-hidden text-ellipsis whitespace-nowrap text-sm',
+                      periodLevel === idx ? 'bg-neutral-700 text-neutral-50' : 'text-neutral-400',
+                    )}
+                    onClick={() => {
+                      const timestamp = timeStamps[idx] || 0
+                      const currentTime = new Date().getTime()
+                      const period = Math.min(currentTime + timestamp, maxDate.getTime())
+                      const date = new Date(Math.floor(period / week) * week)
+                      const potentialVotingPower = selected.amount
+                        .times(date.getTime() - new Date().getTime())
+                        .div(maxTimeStamp)
+
+                      if (!potentialVotingPower.lt(selected.voting_amount)) {
+                        setPeriodLevel(idx)
+                        setShowVotingPowerWarning(false)
+                      } else {
+                        setShowVotingPowerWarning(true)
+                      }
+                    }}
+                  >
+                    {t(level.label)}
+                  </button>
+                ))}
+              </div>
+
+              <Toggle
+                className='pt-4'
+                toggleId='max-lock'
+                checked={isPermanent}
+                onChange={() => {
+                  setIsPermanent(!isPermanent)
+                  if (!isPermanent) {
+                    // When enabling max lock, set to max duration (2 years)
+                    setSelectedDate(maxDate)
+                    setPeriodLevel(-1) // Reset period selection
+                    setShowVotingPowerWarning(false)
+                  }
+                }}
+                label={t(`Max lock this ${currentProject.veNft.symbol} automatically every epoch`)}
+              />
+            </div>
+
+            {hasVotingPowerIncrease && (
+              <div className='flex items-center justify-between rounded-lg bg-neutral-800 p-4'>
+                <Paragraph>{t('New Voting Power')}</Paragraph>
+                <div className='flex items-center gap-2'>
+                  <TextHeading>{formatAmount(extendVotingPower)}</TextHeading>
+                  <span className='text-sm text-success-600'>
+                    (+{formatAmount(extendVotingPower.minus(selected.voting_amount))})
+                  </span>
                 </div>
               </div>
             )}
-            <SecondaryButton
+
+            <PrimaryButton
               className='w-full'
               disabled={extendPending || !hasVotingPowerIncrease}
               onClick={() => {
@@ -283,7 +293,7 @@ export default function LockManage({ selected, protocolToken }) {
                   {
                     tokenId: selected.id,
                     selectedDate,
-                    isPermanent: false,
+                    isPermanent,
                   },
                   {
                     onSuccess: () => {
@@ -293,8 +303,8 @@ export default function LockManage({ selected, protocolToken }) {
                 )
               }}
             >
-              {t('Extend Duration')}
-            </SecondaryButton>
+              {isPermanent ? t('Max Lock') : t('Extend Duration')}
+            </PrimaryButton>
           </div>
         ) : (
           <div className='flex flex-col gap-5'>
@@ -307,7 +317,7 @@ export default function LockManage({ selected, protocolToken }) {
             />
             <PrimaryButton
               className='w-full'
-              disabled={increasePending}
+              disabled={increasePending || !amount || amount === '0'}
               onClick={() => {
                 if (errorMsg) {
                   warnToast(errorMsg, 'warn')
@@ -330,7 +340,7 @@ export default function LockManage({ selected, protocolToken }) {
               {t('Increase Amount')}
             </PrimaryButton>
             {selected.isPermanent && (
-              <SecondaryButton
+              <OutlinedButton
                 className='w-full'
                 disabled={unlockPending}
                 onClick={() => {
@@ -338,43 +348,11 @@ export default function LockManage({ selected, protocolToken }) {
                 }}
               >
                 {t('Unlock Permanent')}
-              </SecondaryButton>
+              </OutlinedButton>
             )}
           </div>
         )}
       </ModalBody>
-      <ModalFooter className='flex flex-col-reverse gap-4 lg:flex-row'>
-        {isExtend ? (
-          <>
-            {selected.expire > 0 && (
-              <SecondaryButton
-                className='w-full'
-                disabled={extendPending || !hasVotingPowerIncrease}
-                onClick={() => {
-                  if (selectedDate.getTime() / 1000 === selected.lockedEnd) {
-                    warnToast('Can only increase lock duration')
-                    return
-                  }
-                  extendLock(
-                    {
-                      tokenId: selected.id,
-                      selectedDate,
-                      isPermanent: true,
-                    },
-                    {
-                      onSuccess: () => {
-                        setSelectedDate(minDate)
-                      },
-                    },
-                  )
-                }}
-              >
-                {t('Max Lock')}
-              </SecondaryButton>
-            )}
-          </>
-        ) : null}
-      </ModalFooter>
     </>
   )
 }

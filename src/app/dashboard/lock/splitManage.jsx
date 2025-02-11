@@ -23,7 +23,6 @@ export default function SplitManage({ selected, setPopup }) {
   const { mutate: split, isPending } = useSplitVeNFT()
   const t = useTranslations()
   const { currentProject } = useProject()
-  const veNFT = currentProject.veNft
 
   const lockSelections = useMemo(
     () => [
@@ -97,12 +96,7 @@ export default function SplitManage({ selected, setPopup }) {
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>
-            {t('Split {veSymbol} #{id} into', {
-              id: selected.id,
-              veSymbol: veNFT?.symbol,
-            })}
-          </TextHeading>
+          <TextHeading>{t(`Split ${currentProject.veNft.symbol} #${selected.id} into`)}</TextHeading>
           <Selection data={lockSelections} isFull />
         </div>
         {isCustom && (
@@ -128,7 +122,7 @@ export default function SplitManage({ selected, setPopup }) {
               <div className='flex items-center justify-between'>
                 <TextHeading>{t('Token [x]', { x: idx + 1 })}</TextHeading>
                 <Paragraph>
-                  {veNFT?.symbol} {t('Amount')}:{' '}
+                  {currentProject.veNft.symbol} {t('Amount')}:{' '}
                   {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}
                 </Paragraph>
               </div>

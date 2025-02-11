@@ -18,7 +18,6 @@ export default function TransferManage({ selected, setPopup }) {
   const { mutate: transfer, isPending } = useTransferVeNFT()
   const t = useTranslations()
   const { currentProject } = useProject()
-  const veNFT = currentProject.veNft
 
   const errorMsg = useMemo(() => {
     if (!address || !isAddress(address)) {
@@ -31,12 +30,7 @@ export default function TransferManage({ selected, setPopup }) {
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>
-            {t('Transfer {veSymbol} #{id} to Address', {
-              id: selected?.id,
-              veSymbol: veNFT?.symbol,
-            })}
-          </TextHeading>
+          <TextHeading>{t(`Transfer ${currentProject.veNft.symbol} #${selected?.id} to Address`)}</TextHeading>
           <Input
             val={address}
             type='text'

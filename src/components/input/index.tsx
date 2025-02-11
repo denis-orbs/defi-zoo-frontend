@@ -9,7 +9,7 @@ interface InputProps {
     input?: string
   }
   onChange?: (_e: React.ChangeEvent<HTMLInputElement>) => void
-  onClick?: () => void
+  onClick?: (e: React.MouseEvent<HTMLInputElement>) => void
   val: string
   LeadingIcon?: React.ReactNode
   suffix?: string
