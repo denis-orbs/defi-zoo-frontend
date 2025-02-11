@@ -6,7 +6,9 @@ import React, { useMemo, useState } from 'react'
 import Highlight from '@/components/highlight'
 import Modal, { ModalBody } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
+import { useProtocolToken } from '@/state/assets'
 import { LockIcon, MergeIcon, SplitIcon, TransferIcon } from '@/svgs'
 
 import LockManage from './lockManage'
@@ -21,9 +23,11 @@ const ManageTypes = {
   transfer: 'Transfer',
 }
 
-export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
+export default function ManageModal({ veNFT, popup, setPopup }) {
   const [type, setType] = useState(null)
   const t = useTranslations()
+  const { currentProject } = useProject()
+  const { data: protocolToken } = useProtocolToken()
 
   const typesData = useMemo(
     () => [
@@ -35,7 +39,12 @@ export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Lock')}</TextHeading>
-              <Paragraph className='text-sm'>{t('Lock Description')}</Paragraph>
+              <Paragraph className='text-sm'>
+                {t(
+                  `You can increase your voting power by extending your lock duration (once per epoch) or
+                  adding more $${currentProject.token.symbol} to your locked position.`,
+                )}
+              </Paragraph>
             </div>
           </div>
         ),
@@ -51,7 +60,12 @@ export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Merge')}</TextHeading>
-              <Paragraph className='text-sm'>{t('Merge Description')}</Paragraph>
+              <Paragraph className='text-sm'>
+                {t(
+                  `Use this option if you would like to merge two locked positions into one.
+                  Since voting rewards are tied to your wallet, you will not lose them after the merge.`,
+                )}
+              </Paragraph>
             </div>
           </div>
         ),
@@ -67,7 +81,12 @@ export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Split')}</TextHeading>
-              <Paragraph className='text-sm'>{t('Split Description')}</Paragraph>
+              <Paragraph className='text-sm'>
+                {t(
+                  `You can split your ${currentProject.veNft.symbol} into smaller locked positions.
+                  Only whole numbers are accepted when entering the amounts. Since voting rewards are tied to your wallet, you will not lose them after the split.`,
+                )}
+              </Paragraph>
             </div>
           </div>
         ),
@@ -83,7 +102,11 @@ export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Transfer')}</TextHeading>
-              <Paragraph className='text-sm'>{t('Transfer Description')}</Paragraph>
+              <Paragraph className='text-sm'>
+                {t(
+                  `You can transfer your ${currentProject.veNft.symbol} to another wallet here. Since voting rewards are tied to your wallet, you will not lose them after the transfer.`,
+                )}
+              </Paragraph>
             </div>
           </div>
         ),
@@ -92,7 +115,7 @@ export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
         },
       },
     ],
-    [setType, t],
+    [setType, t, currentProject],
   )
 
   return (
@@ -101,7 +124,7 @@ export default function ManageModal({ veNFT, popup, setPopup, protocolToken }) {
       closeModal={() => {
         setPopup(false)
       }}
-      title={type ?? t('Manage veNFT #[Number]', { id: veNFT?.id })}
+      title={type ?? t(`Manage ${currentProject.veNft.symbol} #${veNFT?.id}`)}
       isBack={!!type}
       onClickHandler={() => {
         setType(null)
