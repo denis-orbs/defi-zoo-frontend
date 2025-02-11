@@ -21,6 +21,7 @@ export default function MergeManage({ selected }) {
   const { currentProject } = useProject()
   const t = useTranslations()
   const { mutate: merge, isPending } = useMergeVeNFT()
+  const veNFTsymbol = currentProject.veNft.symbol
 
   const filtered = useMemo(
     () =>
@@ -28,9 +29,9 @@ export default function MergeManage({ selected }) {
         .filter(item => item.id !== selected.id && item.voting_amount.gt(0))
         .map(item => ({
           ...item,
-          label: `${currentProject.veNft.symbol} #${item.id}`,
+          label: `${veNFTsymbol} #${item.id}`,
         })),
-    [veNfts, currentProject.veNft.symbol, selected],
+    [veNfts, veNFTsymbol, selected],
   )
 
   const isNotAllowed = useMemo(() => {
