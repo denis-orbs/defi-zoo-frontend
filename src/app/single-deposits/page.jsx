@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
+import './styles.css'
+
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
@@ -24,7 +26,7 @@ import AddLiquidityModal from '../pools/addLiquidityModal'
 const BIG_ZERO = new BigNumber(0)
 
 const poolDescription =
-  'This strategy maintains a Target Exposure of 70%+ towards WETH only, by depositing WETH lopsided into WETH/LYNX concentrated liquidity pool. Aims to give back 70%+ WETH and ~30% LYNX during redemptions. Low to Medium exposure to Impermanent Loss.'
+  'Deposit single-sided liquidity and let us handle the rest. Our vaults maintain optimized exposure ratios (typically 70/30) to minimize impermanent loss while maximizing yields.'
 
 const sortOptions = [
   {
@@ -131,129 +133,147 @@ export default function SingleDepositsPage() {
 
   const formattedVaults = useMemo(
     () =>
-      sortedData.map(pool => ({
-        pair: (
-          <div className='flex flex-col justify-start space-y-3'>
-            <div className='flex items-center justify-between gap-3'>
-              <div className='flex items-center space-x-3'>
-                <IconGroup
-                  className='-space-x-2'
-                  classNames={{
-                    image: 'outline-2 w-7 h-7',
-                  }}
-                  logo1={pool.token0?.logoURI}
-                  logo2={pool.token1?.logoURI}
-                />
-                <div className='flex flex-col'>
-                  <TextHeading>{pool.symbol.split(' ')[0]}</TextHeading>
-                  <Paragraph className='text-sm'>Single-sided Deposit</Paragraph>
+      sortedData.map(pool => {
+        // DEtermine deposit token of singlesided pool
+        const isToken0Deposit = pool.allowed0
+        const depositToken = isToken0Deposit ? pool.token0 : pool.token1
+        const otherToken = isToken0Deposit ? pool.token1 : pool.token0
+
+        const pooledAmount = isToken0Deposit ? pool.gauge.pooled0 : pool.gauge.pooled1
+        const poolPercentage = pooledAmount
+          .times(depositToken.price ?? 1)
+          .times(100)
+          .div(pool.gauge.tvl)
+
+        const formattedSymbol = `${depositToken.symbol}/${otherToken.symbol}`
+
+        return {
+          pair: (
+            <div className='flex w-full flex-col justify-start space-y-3'>
+              <div className='flex w-full items-center justify-between gap-3'>
+                <div className='flex items-center space-x-3'>
+                  <IconGroup
+                    className='-space-x-2'
+                    classNames={{
+                      image: 'outline-2 w-7 h-7',
+                    }}
+                    logo1={depositToken.logoURI}
+                    logo2={otherToken.logoURI}
+                  />
+                  <div className='flex flex-col'>
+                    <TextHeading>{formattedSymbol}</TextHeading>
+                    <Paragraph className='text-sm'>Single-sided Deposit</Paragraph>
+                  </div>
                 </div>
-              </div>
-              <div className='flex items-center gap-1'>
-                <p className='text-sm md:text-base'>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
-                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
-                <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
-                  <div className='flex flex-col gap-1'>
-                    <TextHeading className='text-sm'>APR</TextHeading>
+                <div className='flex items-center gap-1'>
+                  <p className='text-sm md:text-base'>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
+                  <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
+                  <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
                     <div className='flex flex-col gap-1'>
-                      <Paragraph className='text-xs'>{formatAmount(pool.gauge.apr)}%</Paragraph>
+                      <TextHeading className='text-sm'>APR</TextHeading>
+                      <div className='flex flex-col gap-1'>
+                        <Paragraph className='text-xs'>{formatAmount(pool.gauge.apr)}%</Paragraph>
+                      </div>
                     </div>
-                  </div>
-                </CustomTooltip>
-              </div>
-            </div>
-            <div>
-              <p className='text-xs'>{poolDescription}</p>
-            </div>
-          </div>
-        ),
-        /* apr: (
-          <div className='flex items-center gap-1'>
-            <Paragraph>Up to: {formatAmount(pool.gauge.apr)}%</Paragraph>
-            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
-            <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
-              <div className='flex flex-col gap-1'>
-                <TextHeading className='text-sm'>APR</TextHeading>
-                <div className='flex flex-col gap-1'>
-                  <Paragraph className='text-xs'>{formatAmount(pool.gauge.apr)}%</Paragraph>
+                  </CustomTooltip>
                 </div>
               </div>
-            </CustomTooltip>
-          </div>
-        ), */
-        tvl: (
-          <div className='flex w-full items-center gap-1'>
-            <p>${formatAmount(pool.gauge.tvl)}</p>
-            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
-            <CustomTooltip id={`tvl-${pool.address}`}>
-              <div className='flex flex-col gap-1'>
-                <p>
-                  {formatAmount(pool.token0.reserve)} {pool.token0.symbol}
-                </p>
-                <p>
-                  {formatAmount(pool.token1.reserve)} {pool.token1.symbol}
-                </p>
+              <div className='relative flex h-10 w-full items-center justify-center'>
+                <div className='pool-bar' />
+                <div className='pool-completion-bar' style={{ width: `${formatAmount(poolPercentage)}%` }} />
+                <div className='percentage'>
+                  {formatAmount(poolPercentage)}% {depositToken.symbol}
+                </div>
               </div>
-            </CustomTooltip>
-          </div>
-        ),
-        mystake: (
-          <div className='flex w-full items-center gap-1'>
-            <p className='min-w-0 truncate'>${formatAmount(pool.account?.stakedUsd ?? 0)}</p>
-            {!pool.account?.stakedUsd.isZero() && (
-              <>
-                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`staked-${pool.address}`} />
-                <CustomTooltip id={`staked-${pool.address}`}>
+            </div>
+          ),
+          /* apr: (
+            <div className='flex items-center gap-1'>
+              <Paragraph>Up to: {formatAmount(pool.gauge.apr)}%</Paragraph>
+              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
+              <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
+                <div className='flex flex-col gap-1'>
+                  <TextHeading className='text-sm'>APR</TextHeading>
                   <div className='flex flex-col gap-1'>
-                    <p>
-                      {formatAmount(pool.account?.staked0 ?? 0, true)} {pool.token0.symbol}
-                    </p>
-                    <p>
-                      {formatAmount(pool.account?.staked1 ?? 0, true)} {pool.token1.symbol}
-                    </p>
+                    <Paragraph className='text-xs'>{formatAmount(pool.gauge.apr)}%</Paragraph>
                   </div>
-                </CustomTooltip>
-              </>
-            )}
-          </div>
-        ),
-        earnings: (
-          <div className='flex w-full items-center gap-1'>
-            <p className='min-w-0 truncate'>${formatAmount(pool.account?.earnedUsd ?? 0)}</p>
-            {!pool.account?.earnedUsd.isZero() && (
-              <>
-                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`earnings-${pool.address}`} />
-                <CustomTooltip id={`earnings-${pool.address}`}>
-                  <div className='flex flex-col gap-1'>
-                    <p>
-                      {formatAmount(pool.account?.gaugeEarned ?? 0, true)} {currentProject.oToken.symbol}
-                    </p>
-                  </div>
-                </CustomTooltip>
-              </>
-            )}
-          </div>
-        ),
-        action: (
-          <>
-            <EmphasisButton
-              className='w-full p-2 text-sm lg:text-base'
-              disabled={(!pending && pool.account?.earnedUsd?.isZero()) ?? true}
-              onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
-            >
-              {t('Claim')}
-            </EmphasisButton>
-            <EmphasisButton
-              className='w-full p-2 text-sm lg:text-base'
-              onClick={() => push(`/pools/${pool.pairAddress}`)}
-            >
-              {t('Manage')}
-            </EmphasisButton>
-          </>
-        ),
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(sortedData), push, t],
+                </div>
+              </CustomTooltip>
+            </div>
+          ), */
+          tvl: (
+            <div className='flex w-full items-center gap-1'>
+              <p>${formatAmount(pool.gauge.tvl)}</p>
+              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pool.address}`} />
+              <CustomTooltip id={`tvl-${pool.address}`}>
+                <div className='flex flex-col gap-1'>
+                  <p>
+                    {formatAmount(pool.token0.reserve)} {pool.token0.symbol}
+                  </p>
+                  <p>
+                    {formatAmount(pool.token1.reserve)} {pool.token1.symbol}
+                  </p>
+                </div>
+              </CustomTooltip>
+            </div>
+          ),
+          mystake: (
+            <div className='flex w-full items-center gap-1'>
+              <p className='min-w-0 truncate'>${formatAmount(pool.account?.stakedUsd ?? 0)}</p>
+              {!pool.account?.stakedUsd.isZero() && (
+                <>
+                  <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`staked-${pool.address}`} />
+                  <CustomTooltip id={`staked-${pool.address}`}>
+                    <div className='flex flex-col gap-1'>
+                      <p>
+                        {formatAmount(pool.account?.staked0 ?? 0, true)} {pool.token0.symbol}
+                      </p>
+                      <p>
+                        {formatAmount(pool.account?.staked1 ?? 0, true)} {pool.token1.symbol}
+                      </p>
+                    </div>
+                  </CustomTooltip>
+                </>
+              )}
+            </div>
+          ),
+          earnings: (
+            <div className='flex w-full items-center gap-1'>
+              <p className='min-w-0 truncate'>${formatAmount(pool.account?.earnedUsd ?? 0)}</p>
+              {!pool.account?.earnedUsd.isZero() && (
+                <>
+                  <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`earnings-${pool.address}`} />
+                  <CustomTooltip id={`earnings-${pool.address}`}>
+                    <div className='flex flex-col gap-1'>
+                      <p>
+                        {formatAmount(pool.account?.gaugeEarned ?? 0, true)} {currentProject.oToken.symbol}
+                      </p>
+                    </div>
+                  </CustomTooltip>
+                </>
+              )}
+            </div>
+          ),
+          action: (
+            <>
+              <EmphasisButton
+                className='w-full p-2 text-sm lg:text-base'
+                disabled={(!pending && pool.account?.earnedUsd?.isZero()) ?? true}
+                onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
+              >
+                {t('Claim')}
+              </EmphasisButton>
+              <EmphasisButton
+                className='w-full p-2 text-sm lg:text-base'
+                onClick={() => push(`/pools/${pool.pairAddress}`)}
+              >
+                {t('Manage')}
+              </EmphasisButton>
+            </>
+          ),
+        }
+      }),
+    [sortedData, push, t, currentProject.oToken.symbol, onGaugeHarvest, pending],
   )
 
   useEffect(() => {
@@ -283,7 +303,7 @@ export default function SingleDepositsPage() {
       <div className='flex flex-col items-center justify-between md:flex-row'>
         <div className='w-full max-w-[480px]'>
           <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single Sided Vaults')}</h1>
-          <p className='mt-1 text-base md:text-lg'>{t('Single-side text')}</p>
+          <p className='mt-1 text-base md:text-lg'>{poolDescription}</p>
         </div>
 
         <div className='mt-6 flex flex-col justify-between lg:mt-0 lg:flex-row'>
