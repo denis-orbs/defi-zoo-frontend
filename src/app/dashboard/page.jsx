@@ -69,18 +69,18 @@ export default function HoldingsPage() {
   const { currentProject } = useProject()
 
   const veNFTholdings = useMemo(
-    () => veNfts.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
+    () => veNfts?.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
     [veNfts],
   )
 
   const totalFarmed = useMemo(
-    () => pools.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
+    () => pools?.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
     [pools],
   )
 
   const filteredPools = useMemo(() => {
     let result = []
-    const stakedPools = userPools.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
+    const stakedPools = userPools?.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
     let validPools
     let validManuals
 

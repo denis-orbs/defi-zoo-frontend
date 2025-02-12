@@ -30,6 +30,7 @@ export interface ProjectConfig {
   veNft: Asset
   oToken: Asset
   bToken: Asset
+  bridge?: string
   branding: {
     tokenLogo: string
     appUrl: string
@@ -64,7 +65,8 @@ const projectContentConfig: Record<
     },
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Linea',
-      heroText: "Step into the heart of Linea's intrinsic on-chain liquidity marketplace...",
+      heroText: `Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure,
+        we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!`,
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
     },
@@ -89,6 +91,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/ocelex/favicon.ico',
       manifest: '/favicon/ocelex/site.webmanifest',
     },
+    bridge: 'https://bridge.zircuit.com/',
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Zircuit',
       heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
@@ -102,7 +105,7 @@ const projectContentConfig: Record<
       medium: 'https://mirror.xyz/ocelex.eth',
       telegram: 'https://t.me/ocelexfi',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
-      analyticsUrl: null,
+      analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
       gtag: 'G-SYVY2Y0NJD',
     },

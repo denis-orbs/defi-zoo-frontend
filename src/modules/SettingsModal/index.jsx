@@ -1,7 +1,5 @@
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
-import { bsc } from 'viem/chains'
-import { useChainId } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Input from '@/components/input'
@@ -11,7 +9,7 @@ import Toggle from '@/components/toggle'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
 import { SettingsIcon } from '@/svgs'
 
-import { LiquidityHubSettings } from '../LiquidityHub/components'
+import { RouteAggregators } from './RouteAggregators'
 
 const slipageTolerance = [0.1, 0.5, 1]
 
@@ -19,7 +17,6 @@ function TxnSettings() {
   const [popup, setPopup] = useState(false)
   const { slippage, deadline, updateSlippage, updateDeadline } = useSettings()
   const { showChart, toggleChartDisplay } = useChartSettings()
-  const chainId = useChainId()
   const t = useTranslations()
 
   const selections = useMemo(
@@ -51,39 +48,50 @@ function TxnSettings() {
         title='Transaction Settings'
       >
         <ModalBody>
-          <div className='flex w-full flex-col items-start justify-start gap-3'>
-            <p className='text-lg font-medium'>{t('Slippage Tolerance')}</p>
-            <div className='inline-flex w-full justify-between'>
-              <Selection data={selections} />
+          <div className='flex w-full flex-col items-start justify-start gap-6'>
+            <div className='flex w-full flex-col items-start justify-start gap-3'>
+              <p className='text-lg font-medium'>{t('Slippage Tolerance')}</p>
+              <div className='inline-flex w-full justify-between'>
+                <Selection data={selections} />
+                <Input
+                  classNames={{
+                    input: 'w-[110px]',
+                  }}
+                  val={slippage}
+                  onChange={e => updateSlippage(Number(e.target.value) || 0)}
+                  suffix='%'
+                />
+              </div>
+            </div>
+
+            <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
+              <p className='text-lg font-medium'>{t('Transaction Deadline')}</p>
               <Input
                 classNames={{
-                  input: 'w-[110px]',
+                  input: 'w-[120px] pr-[82px]',
                 }}
-                val={slippage}
-                onChange={e => updateSlippage(Number(e.target.value) || 0)}
-                suffix='%'
+                val={deadline}
+                onChange={e => updateDeadline(Number(e.target.value) || 0)}
+                suffix={t('minutes')}
+                max={50}
               />
             </div>
-          </div>
-          <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
-            <p className='text-lg font-medium'>{t('Transaction Deadline')}</p>
-            <Input
-              classNames={{
-                input: 'w-[120px] pr-[82px]',
-              }}
-              val={deadline}
-              onChange={e => updateDeadline(Number(e.target.value) || 0)}
-              suffix={t('minutes')}
-              max={50}
-            />
-          </div>
-          <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
-            <div className='flex w-full items-center justify-between'>
-              <p className='text-lg font-medium'>{t('Show Chart')}</p>
-              <Toggle checked={showChart} onChange={toggleChartDisplay} />
+
+            <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
+              <div className='flex w-full items-center justify-between'>
+                <p className='text-lg font-medium'>{t('Show Chart')}</p>
+                <Toggle checked={showChart} onChange={toggleChartDisplay} />
+              </div>
             </div>
+
+            {/* Divider */}
+            <div className='h-px w-full bg-neutral-700' />
+
+            {/* Route Aggregators section */}
+            <RouteAggregators />
+
+            {/* <LiquidityHubSettings /> */}
           </div>
-          {chainId === bsc.id && <LiquidityHubSettings />}
         </ModalBody>
       </Modal>
     </>

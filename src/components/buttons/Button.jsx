@@ -25,9 +25,9 @@ function Button({
         !disabled && 'active:outline-focus',
         responsive ? 'p-2 text-xs lg:px-4 lg:py-3 lg:text-base lg:leading-tight' : 'px-4 py-3 text-base leading-tight',
         variant === CompTypes.Primary && [
-          'bg-primary-600 text-primary-100',
-          !disabled && 'hover:bg-primary-700 hover:text-primary-200',
-          !disabled && 'active:bg-primary-600 active:text-primary-100',
+          'bg-primary-600 text-buttonText',
+          !disabled && 'hover:bg-primary-700 hover:text-buttonText',
+          !disabled && 'active:bg-primary-600 active:text-buttonText',
           disabled && 'bg-neutral-700 text-neutral-500',
         ],
         variant === CompTypes.Error && [
@@ -67,7 +67,7 @@ function Button({
         ],
         variant === CompTypes.Trailing && [
           'relative flex items-center overflow-hidden pl-6 pr-4',
-          'bg-primary-600 hover:bg-primary-700',
+          'bg-primary-600 text-buttonText hover:bg-primary-700',
         ],
         disabled && 'cursor-not-allowed',
         isLoading && [],
@@ -124,14 +124,14 @@ function Button({
       {variant === CompTypes.Trailing ? (
         <>
           <span className='z-10'>{children}</span>
-          <svg xmlns='http://www.w3.org/2000/svg' width='16' height='17' viewBox='0 0 16 17' fill='none'>
-            <path
-              d='M6 12.5L10 8.5L6 4.5'
-              stroke='white'
-              strokeWidth='2'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-            />
+          <svg
+            xmlns='http://www.w3.org/2000/svg'
+            width='16'
+            height='17'
+            viewBox='0 0 16 17'
+            className='stroke-buttonText'
+          >
+            <path d='M6 12.5L10 8.5L6 4.5' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
           </svg>
           <div className='icon-button absolute -bottom-4 left-[19px] h-[46px] w-[100px] rounded-full blur-md' />
         </>

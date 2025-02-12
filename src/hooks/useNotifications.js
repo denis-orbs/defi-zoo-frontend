@@ -52,7 +52,7 @@ const CLICK_NOTIFICATION = gql`
 
 export const fetchUserNotifcations = async id => {
   try {
-    const { notifications } = await v4Client.request(V4_NOTIFICATIONS, { userId: id.toLowerCase() })
+    const { notifications } = await v4Client.request(V4_NOTIFICATIONS, { userId: id?.toLowerCase() })
 
     return notifications
   } catch (error) {
@@ -95,7 +95,7 @@ export function useNotificationsSubscription(callback) {
           error: error => console.log(error),
         },
         {
-          userId: account.toLowerCase(),
+          userId: account?.toLowerCase(),
         },
       )
       unSubscribeRef.current = unsubscribe

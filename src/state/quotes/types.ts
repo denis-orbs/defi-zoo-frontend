@@ -1,15 +1,8 @@
 import { Address } from 'viem'
 
+import { QuoteSource } from '@/config/routing'
 import { V1Route } from '@/hooks/v1/useV1Routes'
 import { Currency, CurrencyAmount, NATIVE, Token, TradeType } from '@/lib/sdk'
-
-export enum QuoteSource {
-  FUSION = 'Fusion',
-  V1 = 'V1',
-  KYBER = 'KyberSwap',
-  ODOS = 'Odos',
-  OPENOCEAN = 'OpenOcean',
-}
 
 export type RouteHop = {
   tokenIn: string

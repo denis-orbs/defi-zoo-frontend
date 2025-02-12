@@ -4,42 +4,40 @@ import { useTranslations } from 'next-intl'
 import React, { memo, useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
-import { CheckCircleIcon, ChevronDownIcon } from '@/svgs'
+import { ChevronDownIcon, SearchIcon } from '@/svgs'
 
 import Input from '../input'
 
-function VeTheDropdown({
-  className,
-  data,
-  selected,
-  setSelected,
-  placeHolder,
-  isApproved,
-  approvedId,
-  setApprovedId,
-  noSearch = false,
-  isLocale = true,
-}) {
+function VeTheDropdown({ className, data, selected, setSelected, placeHolder, isLocale = true, searchable = true }) {
   const [open, setOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
   const wrapperRef = useRef(null)
   const t = useTranslations()
 
-  // Simplified click handler without preventDefault
   function handleClick() {
     setOpen(!open)
   }
 
-  // Basic click outside handler
   useEffect(() => {
     const handler = event => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
         setOpen(false)
+        setSearchTerm('')
       }
     }
 
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [])
+
+  const filteredData = data?.filter(item => {
+    const label = isLocale && item.label ? t(item.label) : item.label
+    return label.toLowerCase().includes(searchTerm.toLowerCase())
+  })
+
+  const handleSearchInputClick = e => {
+    e.stopPropagation()
+  }
 
   return (
     <div className={cn('relative', className)} ref={wrapperRef} onClick={handleClick}>
@@ -60,52 +58,57 @@ function VeTheDropdown({
         readOnly
       />
 
-      {open && (
-        <div
-          className={cn(
-            'absolute z-50 mt-2 max-h-[400px] w-full flex-col items-start justify-start gap-1 overflow-y-scroll',
-            'rounded-xl border border-neutral-600 bg-neutral-800 p-2 shadow-lg',
-          )}
-        >
-          {data?.map((item, idx) => (
-            <button
-              className={cn(
-                'w-full cursor-pointer rounded-md p-3 text-left text-neutral-300',
-                'hover:bg-neutral-700 hover:text-neutral-50',
-              )}
-              key={`dropdown-${idx}`}
-              onClick={e => {
-                e.stopPropagation()
-                setSelected(item)
-                setOpen(false)
-              }}
-              type='button'
-            >
-              <span className='pr-2'>{`${isLocale && item.label ? t(item.label) : item.label}`}</span>
-              <br />
-              {item.balance && <span className='text-xs text-neutral-400'>{`veNFT balance: ${item.balance}`}</span>}
-            </button>
-          ))}
-
-          {!noSearch && (
-            <div className='mt-2 border-t border-neutral-600 pt-2' onClick={e => e.stopPropagation()}>
-              <Input
-                val={approvedId}
-                type='number'
-                onChange={e => setApprovedId(e.target.value)}
-                placeholder='Search'
-                TrailingIcon={isApproved ? <CheckCircleIcon /> : null}
-              />
-            </div>
+      <div
+        className={cn(
+          'absolute z-50 mt-2 w-full flex-col items-start justify-start gap-1',
+          'rounded-xl border border-neutral-600 bg-neutral-800 shadow-lg',
+          'transition-all duration-150 ease-out',
+          !open && 'hidden',
+        )}
+      >
+        {searchable && (
+          <div className='sticky top-0 w-full space-y-2 border-b border-neutral-600 p-2'>
+            <Input
+              type='text'
+              val={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              placeholder={t('Search...')}
+              TrailingIcon={<SearchIcon className='h-4 w-4 text-neutral-400' />}
+              onClick={handleSearchInputClick}
+            />
+          </div>
+        )}
+        <div className='max-h-[300px] w-full overflow-y-auto p-2'>
+          {filteredData?.length > 0 ? (
+            filteredData.map((item, idx) => (
+              <button
+                className={cn(
+                  'w-full cursor-pointer rounded-md p-3 text-left text-neutral-300',
+                  'hover:bg-neutral-700 hover:text-neutral-50',
+                )}
+                key={`dropdown-${idx}`}
+                onClick={e => {
+                  e.stopPropagation()
+                  setSelected(item)
+                  setOpen(false)
+                  setSearchTerm('')
+                }}
+                type='button'
+              >
+                <span className='pr-2'>{`${isLocale && item.label ? t(item.label) : item.label}`}</span>
+                <br />
+                {item?.voting_amount && (
+                  <span className='text-xs text-neutral-400'>{`${t('Balance')}: ${item.voting_amount?.toFixed(2)}`}</span>
+                )}
+              </button>
+            ))
+          ) : (
+            <div className='p-3 text-center text-neutral-400'>{t('No results found')}</div>
           )}
         </div>
-      )}
+      </div>
     </div>
   )
 }
 
-// Simplified memo comparison
-export default memo(
-  VeTheDropdown,
-  (prev, next) => prev.selected === next.selected && prev.approvedId === next.approvedId,
-)
+export default memo(VeTheDropdown, (prev, next) => prev.selected === next.selected)

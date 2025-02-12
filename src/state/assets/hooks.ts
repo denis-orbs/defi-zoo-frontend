@@ -44,15 +44,17 @@ export function useAssets() {
     queryFn: () => fetchAssets({ chainId }),
   })
 
+  const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
+
   // Sanity Check Verified assets query - runs in background
   const verifiedAssetsQuery = useQuery({
-    queryKey: ['verifiedAssets', chainId],
+    queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
     queryFn: () =>
       fetchVerifiedAssets({
         chainId,
         baseAssets: baseAssetsQuery.data ?? [],
       }),
-    enabled: !!baseAssetsQuery.data,
+    enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
   })
 
   // Return combined query result with verified data taking precedence
@@ -168,6 +170,7 @@ export function useCheckTokenAllowance({
   return useQuery<boolean, Error>({
     queryKey: ['checkTokenAllowance', chainId, tokenAddress, address, spender, amount],
     queryFn: () => checkTokenAllowance({ tokenAddress, owner: address, spender, amount }),
+    enabled: !!chainId && !!tokenAddress && !!address && !!spender && !!amount,
   })
 }
 

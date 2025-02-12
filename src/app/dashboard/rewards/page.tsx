@@ -98,10 +98,8 @@ export default function RewardsPage() {
               data={
                 filteredVeNFTs.length > 0
                   ? filteredVeNFTs.map(item => ({
-                      id: item.id,
+                      ...item,
                       label: `${currentProject.veNft.symbol} #${item.id}`,
-                      value: item.id,
-                      balance: formatAmount(item.voting_amount, false, 3),
                     }))
                   : []
               }
@@ -113,9 +111,6 @@ export default function RewardsPage() {
               }}
               placeHolder={`Select ${currentProject.veNft.symbol}`}
               isLocale={false}
-              isApproved
-              approvedId={veNft?.id}
-              setApprovedId={setVeNft}
             />
           </>
           <CurrentRewards rewards={currentRewards} veNft={veNft} />
