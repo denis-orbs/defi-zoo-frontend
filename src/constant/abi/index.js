@@ -19,6 +19,7 @@ import muonAbi from './muon.json'
 import optionsAbi from './options'
 import pairAbi from './pair'
 import pairAPIAbi from './pairAPI'
+import preMiningAbi from './preMining'
 import rewardEarnedAbi from './rewardEarned.json'
 import rewardsAPIAbi from './rewardsAPI.json'
 import routerAbi from './router'
@@ -53,6 +54,7 @@ export {
   optionsAbi,
   pairAbi,
   pairAPIAbi,
+  preMiningAbi,
   rewardEarnedAbi,
   rewardsAPIAbi,
   routerAbi,
