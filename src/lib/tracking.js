@@ -1,5 +1,7 @@
 /* global gtag */
 
+import { PROTOCOL_TOKEN } from '@/config'
+
 // NOTE: Using pre-existing analytics metrics and dimensions to map into our data
 const analyticsMapper = {
   amountUSD: 'value',
@@ -38,15 +40,29 @@ const trackEvent = (eventType, eventName, params) => {
 }
 
 export const trackSwap = ({
-  eventName,
   walletAddress,
+  router,
   fromAmount,
   fromCurrency,
   toAmount,
   toCurrency,
+  fromAddress,
+  toAddress,
   contractAddress,
   amountUSD,
+  chainId,
 }) => {
+  // Check if the swap is to buy/sell project's token
+  const projectTokenAddress = PROTOCOL_TOKEN[chainId].address
+  let special
+  if (projectTokenAddress) {
+    special =
+      projectTokenAddress.toLowerCase() === fromAddress.toLowerCase()
+        ? 'token-sell'
+        : projectTokenAddress.toLowerCase() === toAddress.toLowerCase()
+          ? 'token-buy'
+          : null
+  }
   const eventType = 'swap'
   const parameters = {
     walletAddress: walletAddress.substring(2),
@@ -56,8 +72,11 @@ export const trackSwap = ({
     toAmount,
     toCurrency,
     amountUSD,
+    router,
+    special,
+    chainId,
   }
-  trackEvent(eventType, eventName, parameters)
+  trackEvent(eventType, 'swap', parameters)
 }
 
 export const trackRewards = ({ walletAddress, amountUSD, rebase = false, harvest = false }) => {

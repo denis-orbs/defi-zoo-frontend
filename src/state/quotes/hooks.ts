@@ -287,8 +287,6 @@ export const useSwap = () => {
         }
       }
 
-      console.log({ trade })
-
       const config = QUOTE_CONFIG[source]
       if (!config || !config.mutationFn) {
         throw new Error(`Unsupported swap type: ${source}`)
@@ -302,43 +300,33 @@ export const useSwap = () => {
         chainId,
       })
 
-      console.log(receipt)
-
       const toAssetPrice = await fetchPrice(
         trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
         baseAssets,
       )
 
-      const eventName = `${source}-swap`
       const walletAddress = receipt.from
       const fromAmount = fromWei(trade.inputAmount.numerator.toString()).toNumber()
+      const fromAddress = trade.inputAmount.currency.address
       const fromCurrency = trade.inputAmount.currency.symbol
       const toAmount = fromWei(trade.outputAmount.numerator.toString()).toNumber()
       const toCurrency = trade.outputAmount.currency.symbol
+      const toAddress = trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address
       const contractAddress = receipt.to
 
       const amountUSD = Number(toAmount) * toAssetPrice
-
-      console.log({
-        eventName,
-        walletAddress,
-        fromAmount,
-        fromCurrency,
-        toAmount,
-        toCurrency,
-        contractAddress,
-        amountUSD,
-      })
-
       trackSwap({
-        eventName,
         walletAddress,
         fromAmount,
         fromCurrency,
+        fromAddress,
         toAmount,
+        toAddress,
         toCurrency,
         contractAddress,
         amountUSD,
+        router: source,
+        chainId,
       })
 
       return receipt
