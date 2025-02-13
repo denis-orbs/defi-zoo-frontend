@@ -88,9 +88,9 @@ export const trackRewards = ({ walletAddress, amountUSD, rebase = false, harvest
 
 export const trackLiquidity = ({
   walletAddress,
-  amount,
-  amount0,
-  amount1,
+  amount = null,
+  amount0 = null,
+  amount1 = null,
   currency,
   contractAddress,
   amountUSD,

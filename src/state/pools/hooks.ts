@@ -5,6 +5,8 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
+import { getAlm } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking'
 import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -268,10 +270,22 @@ export function useGaugeStake() {
 
       return receipt
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const depositToken = variables.pool.allowed0 ? variables.pool.token0 : variables.pool.token1
+      return { depositToken }
+    },
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      trackLiquidity({
+        walletAddress: account as String,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.gauge.address,
+        alm: getAlm(variables.pool),
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+      })
     },
   })
 }
@@ -285,6 +299,7 @@ export function useGaugeStake() {
  */
 export function useGaugeUnstake() {
   const queryClient = useQueryClient()
+  const { address: account } = useAccount()
 
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
@@ -300,11 +315,20 @@ export function useGaugeUnstake() {
 
       return receipt
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      trackLiquidity({
+        unstake: true,
+        walletAddress: account as String,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.gauge.address,
+        alm: getAlm(variables.pool),
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+      })
     },
   })
 }

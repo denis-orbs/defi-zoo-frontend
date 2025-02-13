@@ -33,3 +33,12 @@ export function fetchPrice(address, baseAssets) {
   }
   return 0
 }
+
+export const getAlm = pool => {
+  console.log(pool)
+  if (pool.title.includes('Gamma')) return 'Gamma'
+  if (pool.title.includes('Steer')) return 'Steer'
+  if (pool.title.includes('Clip')) return 'Clip Finance'
+  if (pool.title.includes('Yield')) return 'Ichi'
+  return 'Undefined'
+}
