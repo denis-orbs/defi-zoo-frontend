@@ -259,6 +259,8 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
 export function GroupTransactionWatcher() {
   const { data } = useTransactions()
   const [cachedGroups, setCachedGroups] = useState<Record<string, CachedGroup>>({})
+  console.log('cachedGroups', cachedGroups)
+  console.log('data', data)
   const CACHE_DURATION = 5000 // 5 seconds - matched with countdown timer
 
   // Track groups and cache them when they're removed
