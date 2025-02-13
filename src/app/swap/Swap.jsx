@@ -315,7 +315,7 @@ export default function Swap({
         )}
       </Box>
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
-        {showChart && <SwapChart assetIn={toAsset} assetOut={fromAsset} />}
+        {showChart && <SwapChart assetIn={fromAsset} assetOut={toAsset} />}
         <Box className='flex flex-col gap-4'>
           <div className='flex justify-between' onClick={() => refetch()}>
             <div className='flex items-center gap-2'>
