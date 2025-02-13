@@ -1132,5 +1132,6 @@
   "Single Deposits": "单币存款",
   "Choose Sort": "选择排序",
   "Zircuit Mainnet": "Zircuit 主网",
-  "Linea Mainnet": "Linea 主网"
+  "Linea Mainnet": "Linea 主网",
+  "Delegation description": "委托您的 {symbol} 投票权，无需每周投票。享受无缝的设置后即可忘记的机制。"
 }
