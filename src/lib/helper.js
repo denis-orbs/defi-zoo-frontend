@@ -40,6 +40,6 @@ export const getAlm = pool => {
   if (pool.title.includes('Steer')) return 'Steer'
   if (pool.title.includes('Clip')) return 'Clip Finance'
   if (pool.title.includes('Yield')) return 'Ichi'
-  if (!pool.isFusion && (pool.type.includes('Volatile') || pool.type.includes('Stable'))) return 'Classic'
+  if (!pool.isFusion && (pool.type.includes('Volatile') || pool.type.includes('Stable'))) return 'V1'
   return 'Undefined'
 }

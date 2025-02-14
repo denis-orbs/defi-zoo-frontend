@@ -55,9 +55,6 @@ export function useAlgebraDeposit() {
     }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
 
-      console.log({ pool })
-      console.log({ position })
-
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)
       const amount1Wei = parseUnits(amount1, pool.token1.decimals)
