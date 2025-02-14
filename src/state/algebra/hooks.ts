@@ -4,7 +4,9 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { Pool, Position } from '@/lib/fusion-sdk'
+import { fetchPrice } from '@/lib/helper'
 import { Currency, Percent } from '@/lib/sdk'
+import { trackLiquidity } from '@/lib/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -27,6 +29,7 @@ export function useAlgebraDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -51,6 +54,9 @@ export function useAlgebraDeposit() {
       createPool?: boolean
     }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
+
+      console.log({ pool })
+      console.log({ position })
 
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)
@@ -106,10 +112,27 @@ export function useAlgebraDeposit() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
+      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
+      return { amountUSD }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['positions'] })
       queryClient.invalidateQueries({ queryKey: ['algebra'] })
+
+      trackLiquidity({
+        add: true,
+        walletAddress: account as String,
+        amount0: variables.amount0,
+        amount1: variables.amount1,
+        currency: '', // variables.pool.symbol,
+        contractAddress: '', // variables.pool.address,
+        alm: 'Gamma',
+        amountUSD: context.amountUSD,
+      })
     },
   })
 }

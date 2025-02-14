@@ -5,7 +5,9 @@ import { readContract } from 'wagmi/actions'
 
 import { NATIVE_CURRENCY } from '@/config'
 import { gammaHypervisorAbi } from '@/constant/abi/fusion'
-import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
+import { fetchPrice } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking'
+import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -25,6 +27,7 @@ export function useGammaDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -92,9 +95,25 @@ export function useGammaDeposit() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
+      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
+      return { amountUSD }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackLiquidity({
+        add: true,
+        walletAddress: account as String,
+        amount0: variables.amount0,
+        amount1: variables.amount1,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.address,
+        alm: 'Gamma',
+        amountUSD: context.amountUSD,
+      })
     },
   })
 }
@@ -108,6 +127,7 @@ export function useGammaAddAndStake() {
   const { mutateAsync: deposit } = useGammaDeposit()
   const { mutateAsync: stake } = useGaugeStake()
   const queryClient = useQueryClient()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -153,6 +173,22 @@ export function useGammaAddAndStake() {
         args: [account],
       })
 
+      // Track add liquidity
+      const price0 = fetchPrice(pool.token0.address, baseAssets)
+      const price1 = fetchPrice(pool.token1.address, baseAssets)
+      const amountUSD = price0 * Number(amount0) + price1 * Number(amount1)
+
+      trackLiquidity({
+        add: true,
+        walletAddress: account as String,
+        amount0,
+        amount1,
+        currency: pool.symbol,
+        contractAddress: pool.address,
+        alm: 'Gamma',
+        amountUSD,
+      })
+
       // Stake LP tokens
       const stakeReceipt = await stake({
         pool,
@@ -162,11 +198,20 @@ export function useGammaAddAndStake() {
       return {
         depositReceipt,
         stakeReceipt,
+        lpBalance,
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackLiquidity({
+        walletAddress: account as String,
+        amount: data.lpBalance,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.address,
+        alm: 'Gamma',
+        amountUSD: variables.pool.lpPrice * Number(data.lpBalance),
+      })
     },
   })
 }
@@ -188,10 +233,19 @@ export function useGammaRemove() {
         account,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      trackLiquidity({
+        remove: true,
+        walletAddress: account,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.address,
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: 'Gamma',
+      })
     },
   })
 }
