@@ -5,12 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
-import './styles.css'
-
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
+import ProgressBar from '@/components/loadingBar'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
@@ -24,9 +23,6 @@ import { InfoIcon } from '@/svgs'
 import AddLiquidityModal from '../pools/addLiquidityModal'
 
 const BIG_ZERO = new BigNumber(0)
-
-const poolDescription =
-  'Deposit single-sided liquidity and let us handle the rest. Our vaults maintain optimized exposure ratios (typically 70/30) to minimize impermanent loss while maximizing yields.'
 
 const sortOptions = [
   {
@@ -131,10 +127,11 @@ export default function SingleDepositsPage() {
     [filteredPools, sort],
   )
 
+  console.log('sortedData', sortedData)
+
   const formattedVaults = useMemo(
     () =>
       sortedData.map(pool => {
-        // DEtermine deposit token of singlesided pool
         const isToken0Deposit = pool.allowed0
         const depositToken = isToken0Deposit ? pool.token0 : pool.token1
         const otherToken = isToken0Deposit ? pool.token1 : pool.token0
@@ -179,12 +176,18 @@ export default function SingleDepositsPage() {
                 </div>
               </div>
               <div className='relative flex h-10 w-full items-center justify-center'>
-                <div className='pool-bar' />
-                <div className='pool-completion-bar' style={{ width: `${formatAmount(poolPercentage)}%` }} />
-                <div className='percentage'>
-                  {formatAmount(poolPercentage)}% {depositToken.symbol}
-                </div>
+                <ProgressBar
+                  progress={Number(formatAmount(poolPercentage))}
+                  glow
+                  label={`${formatAmount(poolPercentage)}% ${depositToken.symbol}`}
+                  className='w-full'
+                />
               </div>
+              <p className='text-sm text-neutral-400'>
+                Strategy maintains {pool.percentage}%+ exposure to {depositToken.symbol} via concentrated liquidity in{' '}
+                {depositToken.symbol}/{otherToken.symbol} pool, targeting {pool.percentage}/{100 - pool.percentage}{' '}
+                split on redemptions. Low-Med IL risk.
+              </p>
             </div>
           ),
           /* apr: (
@@ -302,8 +305,18 @@ export default function SingleDepositsPage() {
     <div>
       <div className='flex flex-col items-center justify-between md:flex-row'>
         <div className='w-full max-w-[480px]'>
-          <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single Sided Vaults')}</h1>
-          <p className='mt-1 text-base md:text-lg'>{poolDescription}</p>
+          <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single token deposits')}</h1>
+          <p className='mt-1 text-base md:text-lg'>
+            Deposit single-sided liquidity and let ICHI handle the rest. Sit back and start earning!{' '}
+            <a
+              href='https://lynex.gitbook.io/lynex-docs/protocol-overview/automated-liquidity-management/ichi'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary-600 hover:text-primary-500'
+            >
+              Learn More
+            </a>
+          </p>
         </div>
 
         <div className='mt-6 flex flex-col justify-between lg:mt-0 lg:flex-row'>
