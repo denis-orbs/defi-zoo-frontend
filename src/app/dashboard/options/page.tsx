@@ -1,12 +1,14 @@
 'use client'
 
+import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React from 'react'
+import React, { useMemo } from 'react'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import { Info } from '@/components/alert'
 import { PrimaryButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
+import { formatAmount } from '@/lib/utils'
 import { useClaimAllGaugeRewards, usePools } from '@/state/pools'
 
 export default function OptionsPage() {
@@ -15,6 +17,12 @@ export default function OptionsPage() {
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const t = useTranslations()
+
+  const totalFarmed = useMemo(
+    () =>
+      farmedPools?.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
+    [farmedPools],
+  )
 
   return (
     <div className='flex flex-col gap-5'>
@@ -46,6 +54,7 @@ export default function OptionsPage() {
             if (!pendingAll) {
               onGaugeAllHarvest({
                 gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                amount: formatAmount(totalFarmed),
               })
             }
           }}

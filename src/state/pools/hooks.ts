@@ -5,8 +5,9 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
+import useWallet from '@/hooks/useWallet'
 import { getAlm } from '@/lib/helper'
-import { trackLiquidity } from '@/lib/tracking'
+import { trackLiquidity, trackRewards } from '@/lib/tracking'
 import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -202,10 +203,12 @@ export function useClaimGaugeRewards() {
  */
 export function useClaimAllGaugeRewards() {
   const queryClient = useQueryClient()
-  const chainId = useChainId()
+  const { account, chainId } = useWallet()
+  const prices = usePrices()
 
   return useMutation({
-    mutationFn: async ({ gaugeAddresses }: { gaugeAddresses: Address[] }) => {
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    mutationFn: async ({ gaugeAddresses, amount }: { gaugeAddresses: Address[]; amount?: string }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
@@ -219,10 +222,15 @@ export function useClaimAllGaugeRewards() {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackRewards({
+        harvest: true,
+        walletAddress: account,
+        amountUSD: Number(variables.amount) * prices.PROJECT_TOKEN,
+      })
     },
   })
 }

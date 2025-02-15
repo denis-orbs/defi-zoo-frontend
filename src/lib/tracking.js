@@ -79,9 +79,21 @@ export const trackSwap = ({
   trackEvent(eventType, 'swap', parameters)
 }
 
-export const trackRewards = ({ walletAddress, amountUSD, rebase = false, harvest = false }) => {
+export const trackRewards = ({
+  walletAddress,
+  amountUSD = null,
+  rebase = false,
+  feesAndBribes = false,
+  harvest = false,
+}) => {
   const eventType = 'claim'
-  const eventName = harvest ? 'harvest-rewards' : rebase ? 'claim-rebase' : 'claim-all-rewards'
+  const eventName = harvest
+    ? 'harvest-rewards'
+    : rebase
+      ? 'claim-rebase'
+      : feesAndBribes
+        ? 'fees-and-bribes'
+        : 'claim-all-rewards'
   const parameters = { walletAddress: walletAddress.substring(2), amountUSD }
   trackEvent(eventType, eventName, parameters)
 }
@@ -132,19 +144,28 @@ export const trackLiquidity = ({
   trackEvent(eventType, eventName, parameters)
 }
 
-export const trackLocks = ({ walletAddress, amount, veLynxId, delegatee, unlockDate, maxLocked, delegate = false }) => {
+export const trackLocks = ({
+  walletAddress,
+  amount = null,
+  veNFTid = null,
+  delegatee = null,
+  delegateToManager = false,
+  unlockDate = null,
+  maxLocked = null,
+  delegate = false,
+}) => {
   if (delegate) {
     const eventType = 'delegate'
-    const eventName = 'delegate-velynx'
+    const eventName = 'delegate-veNFT'
     const parameters = {
       walletAddress: walletAddress.substring(2),
-      veLynxId,
-      delegatee: delegatee.substring(2),
+      veNFTid,
+      delegatee: delegateToManager ? delegatee : delegatee.substring(2),
     }
     trackEvent(eventType, eventName, parameters)
   } else {
     const eventType = 'lock'
-    const eventName = 'lock-lynx'
+    const eventName = 'lock-token'
     const parameters = {
       walletAddress: walletAddress.substring(2),
       amount,

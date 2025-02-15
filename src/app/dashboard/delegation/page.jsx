@@ -228,7 +228,7 @@ export default function DelegationPage() {
             <PrimaryButton
               disabled={delegationPending || !veNft}
               onClick={() => {
-                onDelegate({ id: veNft.id, to: manager.address })
+                onDelegate({ id: veNft.id, to: manager.address, manager: manager.title })
               }}
             >
               Delegate

@@ -80,6 +80,7 @@ export default function RewardsPage() {
                 claimAll({
                   pools: veNFTRewards,
                   veNft,
+                  totalUsd,
                 })
               }}
               disabled={isClaimAllPending || totalUsd.isZero()}
