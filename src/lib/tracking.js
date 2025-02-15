@@ -181,18 +181,22 @@ export const trackOptions = ({
   fromAmount,
   toAmount,
   amountUSD,
-  olynxToLynx = false,
-  olynxToVeLynx = false,
+  optionToProjectToken = false,
+  optionToVeNFT = false,
 }) => {
   const eventType = 'swap'
-  const eventName = olynxToLynx ? 'olynx-to-lynx' : olynxToVeLynx ? 'olynx-to-velynx' : 'bvelynx-to-velynx'
+  const eventName = optionToProjectToken
+    ? 'option-to-token'
+    : optionToVeNFT
+      ? 'option-to-veNFT'
+      : 'bribeOption-to-veNFT'
   const parameters = {
     walletAddress: walletAddress.substring(2),
     fromAmount,
-    fromCurrency: olynxToLynx || olynxToVeLynx ? 'olynx' : 'bvelynx',
+    fromCurrency: optionToProjectToken || optionToVeNFT ? 'option' : 'bribeOption',
     contractAddress: '',
-    toAmount: olynxToLynx ? toAmount : fromAmount,
-    toCurrency: olynxToLynx ? 'lynx' : 'velynx',
+    toAmount: optionToProjectToken ? toAmount : fromAmount,
+    toCurrency: optionToProjectToken ? 'token' : 'veNFT',
     amountUSD,
   }
   trackEvent(eventType, eventName, parameters)
