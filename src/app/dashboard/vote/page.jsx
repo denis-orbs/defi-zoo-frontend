@@ -538,7 +538,7 @@ export default function VotePage() {
                       weights.push(Math.round(Number(weight) * 100))
                     }
                   }
-                  onVote({ tokens, weights })
+                  onVote({ tokens, weights, totalVotingPower })
                 }}
               >
                 {votePending ? t('Casting Votes...') : t('Cast Votes')}

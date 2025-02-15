@@ -201,3 +201,19 @@ export const trackOptions = ({
   }
   trackEvent(eventType, eventName, parameters)
 }
+
+export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }) => {
+  const eventType = 'vote'
+  const eventName = 'vote'
+  if (gauges?.length > 0) {
+    for (let i = 0; i < gauges.length; i++) {
+      const parameters = {
+        walletAddress: walletAddress.substring(2),
+        gaugeVoted: gauges[i].substring(2),
+        epoch,
+        totalVotingPower,
+      }
+      trackEvent(eventType, eventName, parameters)
+    }
+  }
+}
