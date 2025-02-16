@@ -214,7 +214,9 @@ export default function DelegationPage() {
         activeVotes: <Paragraph>{formatAmount(manager.epochVotes)}</Paragraph>,
         totalVotes: <Paragraph>{formatAmount(manager.votingPower)}</Paragraph>,
         action:
-          veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
+          manager.title === 'defiedge' ? (
+            <PrimaryButton disabled>Delegate</PrimaryButton>
+          ) : veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
             <PrimaryButton
               className='bg-error-400 hover:bg-error-400'
               disabled={delegationPending}
@@ -294,8 +296,7 @@ export default function DelegationPage() {
           <div className='flex items-center space-x-4'>
             <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <p className='text-xs md:text-base'>
-              Delegate your veLYNX voting power, eliminating the requirement for weekly voting. Enjoy a seamless
-              'set-and-forget' mechanic.
+              {t('Delegation description', { symbol: currentProject.veNft.symbol })}
             </p>
           </div>
           <TertiaryButton
