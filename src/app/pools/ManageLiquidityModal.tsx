@@ -8,7 +8,6 @@ import Modal from '@/components/modal'
 const ADD_STEPS = ['Select Pair', 'Choose Strategy', 'Add Liquidity']
 
 export default function ManageLiquidityModal({ popup, setPopup, pool = null, isSingleDeposit = false }) {
-  // Start at step 2 if pool is provided, step 1 otherwise
   const [currentStep, setCurrentStep] = useState(isSingleDeposit ? 2 : 1)
 
   return (
