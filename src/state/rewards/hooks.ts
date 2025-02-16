@@ -4,6 +4,7 @@ import { Address } from 'viem'
 import { useAccount } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import usePrices from '@/hooks/usePrices'
 import useWallet from '@/hooks/useWallet'
 import { trackRewards } from '@/lib/tracking'
 import { formatAmount } from '@/lib/utils'
@@ -208,6 +209,7 @@ export const useClaimBribesAndFees = () => {
         feesAndBribes: true,
         walletAddress: account,
         amountUSD: formatAmount(variables.pool.totalUsd),
+        pool: variables.pool.address,
       })
     },
   })
@@ -295,9 +297,14 @@ export const useClaimAllBribesAndFees = () => {
 export const useClaimRebase = () => {
   const { account } = useWallet()
   const queryClient = useQueryClient()
+  const prices = usePrices()
   return useMutation({
     mutationFn: claimRebase,
-    onSuccess: () => {
+    onMutate: variables => {
+      const usdValue = formatAmount(variables.veNft.voting_amount.times(prices.PROJECT_TOKEN))
+      return { usdValue }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
@@ -306,6 +313,7 @@ export const useClaimRebase = () => {
       trackRewards({
         rebase: true,
         walletAddress: account,
+        amountUSD: context.usdValue,
       })
     },
   })

@@ -82,6 +82,7 @@ export const trackSwap = ({
 export const trackRewards = ({
   walletAddress,
   amountUSD = null,
+  pool = null,
   rebase = false,
   feesAndBribes = false,
   harvest = false,
@@ -94,7 +95,7 @@ export const trackRewards = ({
       : feesAndBribes
         ? 'fees-and-bribes'
         : 'claim-all-rewards'
-  const parameters = { walletAddress: walletAddress.substring(2), amountUSD }
+  const parameters = { walletAddress: walletAddress.substring(2), amountUSD, pool: pool.substring(2) }
   trackEvent(eventType, eventName, parameters)
 }
 

@@ -93,7 +93,7 @@ export function useIchiDeposit() {
         walletAddress: account as String,
         amount: variables.amount,
         currency: variables.pool.symbol,
-        contractAddress: CONTRACTS.vaultDeployer[chainId],
+        contractAddress: variables.pool.gauge.address,
         alm: 'Ichi',
         amountUSD: fetchPrice(context.depositToken.address, baseAssets) * Number(variables.amount),
       })

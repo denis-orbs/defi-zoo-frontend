@@ -163,7 +163,6 @@ export const useExerciseBribeVoteEscrowToken = () => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       trackOptions({
-        optionToVeNFT: true,
         walletAddress: account,
         fromAmount: variables.bribeAmount,
         toAmount: variables.bribeAmount,
@@ -202,7 +201,6 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       trackOptions({
-        optionToVeNFT: true,
         walletAddress: account,
         fromAmount: variables.bribeAmount,
         toAmount: variables.bribeAmount,
