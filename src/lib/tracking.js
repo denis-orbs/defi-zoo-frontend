@@ -194,10 +194,10 @@ export const trackOptions = ({
   const parameters = {
     walletAddress: walletAddress.substring(2),
     fromAmount,
-    fromCurrency: optionToProjectToken || optionToVeNFT ? 'option' : 'bribeOption',
+    fromCurrency: optionToProjectToken || optionToVeNFT ? 'optionToken' : 'bribeOptionToken',
     contractAddress: '',
     toAmount: optionToProjectToken ? toAmount : fromAmount,
-    toCurrency: optionToProjectToken ? 'token' : 'veNFT',
+    toCurrency: optionToProjectToken ? 'ProjectToken' : 'veNFT',
     amountUSD,
   }
   trackEvent(eventType, eventName, parameters)

@@ -306,10 +306,10 @@ export const useSwap = () => {
       )
 
       const walletAddress = receipt.from
-      const fromAmount = fromWei(trade.inputAmount.numerator.toString()).toNumber()
+      const fromAmount = fromWei(trade.inputAmount.numerator.toString(), trade.inputAmount.currency.decimals).toNumber()
       const fromAddress = trade.inputAmount.currency.address
       const fromCurrency = trade.inputAmount.currency.symbol
-      const toAmount = fromWei(trade.outputAmount.numerator.toString()).toNumber()
+      const toAmount = fromWei(trade.outputAmount.numerator.toString(), trade.outputAmount.currency.decimals).toNumber()
       const toCurrency = trade.outputAmount.currency.symbol
       const toAddress = trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address
       const contractAddress = receipt.to
