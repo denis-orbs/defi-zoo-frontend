@@ -176,9 +176,11 @@ export function useProjectPools() {
  */
 export function useClaimGaugeRewards() {
   const queryClient = useQueryClient()
+  const { account } = useWallet()
 
   return useMutation({
-    mutationFn: async ({ gaugeAddress }: { gaugeAddress: Address }) => {
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    mutationFn: async ({ gaugeAddress, amountUSD }: { gaugeAddress: Address; amountUSD?: string }) => {
       try {
         const receipt = await claimGaugeRewards({ gaugeAddress })
         return receipt
@@ -187,10 +189,16 @@ export function useClaimGaugeRewards() {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackRewards({
+        harvest: true,
+        walletAddress: account,
+        amountUSD: variables.amountUSD,
+        pool: variables.gaugeAddress,
+      })
     },
   })
 }
@@ -227,7 +235,7 @@ export function useClaimAllGaugeRewards() {
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       trackRewards({
-        harvest: true,
+        harvestAll: true,
         walletAddress: account,
         amountUSD: Number(variables.amount) * prices.PROJECT_TOKEN,
       })

@@ -239,7 +239,12 @@ export default function SingleDepositsPage() {
             <EmphasisButton
               className='w-full p-2 text-sm lg:text-base'
               disabled={(!pending && pool.account?.earnedUsd?.isZero()) ?? true}
-              onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
+              onClick={() =>
+                onGaugeHarvest({
+                  gaugeAddress: pool.gauge.address,
+                  amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
+                })
+              }
             >
               {t('Claim')}
             </EmphasisButton>

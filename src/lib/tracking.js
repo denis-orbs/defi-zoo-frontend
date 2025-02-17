@@ -86,16 +86,19 @@ export const trackRewards = ({
   rebase = false,
   feesAndBribes = false,
   harvest = false,
+  harvestAll = false,
 }) => {
   const eventType = 'claim'
-  const eventName = harvest
-    ? 'harvest-rewards'
-    : rebase
-      ? 'claim-rebase'
-      : feesAndBribes
-        ? 'fees-and-bribes'
-        : 'claim-all-rewards'
-  const parameters = { walletAddress: walletAddress.substring(2), amountUSD, pool: pool.substring(2) }
+  const eventName = harvestAll
+    ? 'harvest-all'
+    : harvest
+      ? 'harvest-pool'
+      : rebase
+        ? 'claim-rebase'
+        : feesAndBribes
+          ? 'claim-fees-and-bribes'
+          : 'claim-all-rewards'
+  const parameters = { walletAddress: walletAddress.substring(2), amountUSD, pool: pool?.substring(2) }
   trackEvent(eventType, eventName, parameters)
 }
 
