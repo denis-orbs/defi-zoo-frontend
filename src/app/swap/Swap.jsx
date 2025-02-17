@@ -39,11 +39,6 @@ const Twap = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.Twap),
   loading: () => <Skeleton className='h-64' />,
 })
 
-const Orders = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.Orders), {
-  ssr: false,
-  loading: () => <Skeleton className='h-64' />,
-})
-
 export default function Swap({
   fromAsset,
   toAsset,
@@ -270,27 +265,26 @@ export default function Swap({
 
   return (
     <>
-      <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
-        <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />
-        <Box className='w-full max-w-[480px]'>
-          <div className='mb-3 flex items-center justify-between'>
-            <h2>{t(title)}</h2>
-            <div className='flex items-center gap-2'>
-              <TxnSettings />
+      {isTwap ? (
+        <Twap
+          fromAsset={fromAsset}
+          toAsset={toAsset}
+          setFromAddress={setFromAddress}
+          setToAddress={setToAddress}
+          limit={swapType === SWAP_TYPES.LIMIT}
+          swapTypeSelections={swapTypeSelections}
+        />
+      ) : (
+        <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
+          <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />
+          <Box className='w-full max-w-[480px]'>
+            <div className='mb-3 flex items-center justify-between'>
+              <h2>{t(title)}</h2>
+              <div className='flex items-center gap-2'>
+                <TxnSettings />
+              </div>
             </div>
-          </div>
-          {isTwap ? (
-            <Twap
-              setFromAmount={setTypedValue}
-              fromAsset={fromAsset}
-              toAsset={toAsset}
-              setFromAddress={setFromAddress}
-              setToAddress={setToAddress}
-              outAmount={bestQuote?.outputAmount || bestQuote?.outputAmount}
-              fromAmount={typedValue}
-              limit={swapType === SWAP_TYPES.LIMIT}
-            />
-          ) : (
+
             <>
               <div className='my-3 flex flex-col items-end gap-2'>
                 <Tabs data={inputPercents} />
@@ -371,9 +365,9 @@ export default function Swap({
                 <ConnectButton className='mt-3 w-full' />
               )}
             </>
-          )}
-        </Box>
-      </div>
+          </Box>
+        </div>
+      )}
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
         {showChart && <SwapChart assetIn={toAsset} assetOut={fromAsset} />}
         <Box className='flex flex-col gap-4'>
@@ -383,48 +377,44 @@ export default function Swap({
               Refresh Quote
             </TextButton>
           </div>
-          {isTwap ? (
-            <Orders />
-          ) : (
-            <>
-              {loadingQuote ? (
-                <Skeleton className='h-[200px] w-full' />
-              ) : (
-                <div>
-                  <div className='flex items-center justify-between'>
-                    <div className='flex items-center gap-2'>
-                      <NextImage src={fromAsset?.logoURI} alt='' className='h-5 w-5' />
-                      <Paragraph>
-                        {formatAmount(formattedAmounts[Field.CURRENCY_A])} {fromAsset?.symbol}
-                      </Paragraph>
-                    </div>
-                    <div className='flex items-center gap-2'>
-                      <Paragraph>
-                        {formatAmount(formattedAmounts[Field.CURRENCY_B])} {toAsset?.symbol}
-                      </Paragraph>
-                      <NextImage src={toAsset?.logoURI} alt='' className='h-5 w-5' />
-                    </div>
+          <>
+            {loadingQuote ? (
+              <Skeleton className='h-[200px] w-full' />
+            ) : (
+              <div>
+                <div className='flex items-center justify-between'>
+                  <div className='flex items-center gap-2'>
+                    <NextImage src={fromAsset?.logoURI} alt='' className='h-5 w-5' />
+                    <Paragraph>
+                      {formatAmount(formattedAmounts[Field.CURRENCY_A])} {fromAsset?.symbol}
+                    </Paragraph>
                   </div>
-                  <div className='-mx-4 lg:-mx-6'>
-                    {bestQuote?.quoteSource === QuoteSource.ODOS ? (
-                      <div className='relative h-[200px] w-full'>
-                        <Image
-                          className='h-[300px] w-full'
-                          src={bestQuote?.routeImage}
-                          alt='best route'
-                          width={920}
-                          height={300}
-                          priority
-                        />
-                      </div>
-                    ) : (
-                      <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
-                    )}
+                  <div className='flex items-center gap-2'>
+                    <Paragraph>
+                      {formatAmount(formattedAmounts[Field.CURRENCY_B])} {toAsset?.symbol}
+                    </Paragraph>
+                    <NextImage src={toAsset?.logoURI} alt='' className='h-5 w-5' />
                   </div>
                 </div>
-              )}
-            </>
-          )}
+                <div className='-mx-4 lg:-mx-6'>
+                  {bestQuote?.quoteSource === QuoteSource.ODOS ? (
+                    <div className='relative h-[200px] w-full'>
+                      <Image
+                        className='h-[300px] w-full'
+                        src={bestQuote?.routeImage}
+                        alt='best route'
+                        width={920}
+                        height={300}
+                        priority
+                      />
+                    </div>
+                  ) : (
+                    <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         </Box>
       </div>
       <WarningModal
