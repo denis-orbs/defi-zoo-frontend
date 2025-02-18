@@ -21,6 +21,7 @@ import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { QuoteSource } from '@/config/routing'
 import { SWAP_TYPES } from '@/constant'
+import { useProject } from '@/context/ProjectProvider'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import useWallet from '@/hooks/useWallet'
 import { tryParseAmount } from '@/lib/fusion'
@@ -53,6 +54,7 @@ export default function Swap({
   setSwapType,
 }) {
   const [typedValue, setTypedValue] = useState('')
+  const { currentFeatures } = useProject()
   const [isWarning, setIsWarning] = useState(false)
   const { slippage, deadline } = useSettings()
   const { account } = useWallet()
@@ -235,11 +237,15 @@ export default function Swap({
     }
   }, [bestQuote, isWrap, isUnwrap, onWrap, onUnwrap, parsedAmount, handleSwap, chainId])
 
-  const SWAP_TYPES_ITEMS = [
-    { key: SWAP_TYPES.SWAP, label: 'Swap' },
-    { key: SWAP_TYPES.TWAP, label: 'TWAP' },
-    { key: SWAP_TYPES.LIMIT, label: 'Limit' },
-  ]
+  const SWAP_TYPES_ITEMS = useMemo(() => {
+    const items = [{ key: SWAP_TYPES.SWAP, label: 'Swap' }]
+
+    if (currentFeatures?.twap) {
+      items.push({ key: SWAP_TYPES.TWAP, label: 'TWAP' }, { key: SWAP_TYPES.LIMIT, label: 'Limit' })
+    }
+
+    return items
+  }, [currentFeatures])
 
   const title = useMemo(() => {
     switch (swapType) {
@@ -262,14 +268,14 @@ export default function Swap({
         },
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [swapType, setSwapType],
+    [swapType, setSwapType, SWAP_TYPES_ITEMS],
   )
   const isTwap = swapType === SWAP_TYPES.TWAP || swapType === SWAP_TYPES.LIMIT
 
   return (
     <>
       <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
-        <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />
+        {SWAP_TYPES_ITEMS.length > 1 && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
         <Box className='w-full max-w-[480px]'>
           <div className='mb-3 flex items-center justify-between'>
             <h2 className='z-50'>{t(title)}</h2>
