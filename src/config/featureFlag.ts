@@ -5,14 +5,17 @@ import { SupportedChainIds } from './chains'
 export enum FeatureFlag {
   // Misc Features
   SquidBridge = 'squidBridge',
+  Twap = 'twap',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
   [linea.id]: {
     [FeatureFlag.SquidBridge]: true,
+    [FeatureFlag.Twap]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
+    [FeatureFlag.Twap]: false,
   },
 }
 

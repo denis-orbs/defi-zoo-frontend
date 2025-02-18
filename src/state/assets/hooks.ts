@@ -6,7 +6,7 @@ import { useAccount, useChainId } from 'wagmi'
 import CONTRACTS from '@/config/contracts'
 import { findTokenBalance } from '@/state/assets/utils'
 
-import { approveToken, wrapNativeToken } from './mutations'
+import { approveToken, unwrapNativeToken, wrapNativeToken } from './mutations'
 import {
   checkTokenAllowance,
   fetchAssets,
@@ -307,6 +307,25 @@ export function useWrapNativeToken() {
   return useMutation({
     mutationFn: async ({ amountWei, chainId }: { amountWei: bigint; chainId: number }) =>
       wrapNativeToken({ amountWei, chainId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+    },
+  })
+}
+
+/**
+ * Hook to unwrap native tokens.
+ * Invalidates relevant queries after successful unwrapping.
+ *
+ * @returns {Object} Mutation object for unwrapping native tokens
+ */
+export function useUnwrapNativeToken() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ amountWei, chainId }: { amountWei: bigint; chainId: number }) =>
+      unwrapNativeToken({ amountWei, chainId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
