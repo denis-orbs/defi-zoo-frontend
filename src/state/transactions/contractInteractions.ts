@@ -3,10 +3,10 @@ import { getAccount, sendTransaction, writeContract } from 'wagmi/actions'
 
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
-import { checkContractCallLimits, estimateGasWithBuffer, findOptimalChunkSize } from './utils'
+import { ClaimItem, estimateGasWithBuffer, findOptimalClaimChunks } from './utils'
 import { initializeTransaction, watchTransaction } from './watcher'
 
-const DEBUG = true
+const DEBUG = process.env.NEXT_PUBLIC_PRODUCTION === 'false'
 const debugLog = (...args: any[]) => {
   if (DEBUG) console.log(...args)
 }
@@ -146,10 +146,11 @@ export const writeAndWatchContract = async ({
   address,
   abi,
   functionName,
-  args,
+  args: originalArgs,
   value,
   title,
   description,
+  isChunk = false,
 }: {
   address: Address
   abi: any
@@ -158,6 +159,7 @@ export const writeAndWatchContract = async ({
   value?: bigint
   title?: string
   description?: string
+  isChunk?: boolean
 }) => {
   debugLog('📤 Preparing contract call:', {
     address,
@@ -168,65 +170,160 @@ export const writeAndWatchContract = async ({
   const { chainId, address: account } = getAccount(wagmiConfig)
   if (!chainId || !account) throw new Error('Missing chainId or account')
 
-  const { needsSplit, reason, estimatedGas } = await checkContractCallLimits({
-    address,
-    abi,
-    functionName,
-    args,
-    chainId,
-    account,
-  })
+  // Handle special chunking for claim functions
+  if (!isChunk && (functionName === 'claimBribes' || functionName === 'claimFees')) {
+    const [addresses, tokens, veNftId] = originalArgs
 
-  debugLog('📤 Preparing contract call:', {
-    needsSplit,
-    reason,
-    estimatedGas,
-  })
+    const items: ClaimItem[] = addresses.map((addr: Address, i: number) => ({
+      address: addr,
+      tokens: tokens[i],
+    }))
 
-  // Handle chunking logic for large arrays directly in this function
-  if (needsSplit && Array.isArray(args[0])) {
-    const [firstArray, secondArray, ...otherArgs] = args
+    const chunks = await findOptimalClaimChunks({
+      items,
+      veNftId,
+      chainId,
+      functionName: functionName as 'claimBribes' | 'claimFees',
+    })
 
-    const makeArgs = (chunk: any[]) => {
-      const indices = chunk.map((_, i) => i)
-      return [indices.map(i => firstArray[i]), indices.map(i => secondArray[i]), ...otherArgs]
+    if (chunks.length > 1) {
+      debugLog('🔄 Processing claim chunks:', {
+        totalChunks: chunks.length,
+        functionName,
+      })
+
+      const results = []
+      // Process chunks sequentially
+      for (let index = 0; index < chunks.length; index++) {
+        const chunk = chunks[index]
+        const chunkDescription = `Batch ${index + 1} of ${chunks.length} - Processing ${chunk.addresses.length} items\n${description || ''}`
+
+        try {
+          const result = await writeAndWatchContract({
+            address,
+            abi,
+            functionName,
+            args: [chunk.addresses, chunk.tokens, veNftId],
+            value,
+            title,
+            description: chunkDescription,
+            isChunk: true,
+          })
+          results.push(result)
+        } catch (error: any) {
+          debugLog('❌ Chunk failed:', {
+            chunkIndex: index,
+            error: error.message,
+          })
+          throw error
+        }
+      }
+
+      debugLog('✅ All claim chunks processed:', {
+        totalChunks: chunks.length,
+        functionName,
+      })
+
+      return results
     }
 
-    const chunkSize = await findOptimalChunkSize({
+    // If only one chunk, continue with normal processing
+    originalArgs = [chunks[0].addresses, chunks[0].tokens, veNftId]
+  }
+
+  // Legacy array chunking logic - preserved for reference
+  // Currently using specialized claim chunking for claimBribes and claimFees
+  /*
+  if (Array.isArray(originalArgs[0]) && originalArgs[0].length > 1 && !isChunk) {
+    const [firstArray, secondArray, ...otherArgs] = originalArgs
+    const totalItems = firstArray.length
+
+    debugLog('🔍 Analyzing batch transaction:', {
+      totalItems,
+      functionName,
+      chainId,
+    })
+
+    const makeArgs = (chunk: any[], startIndex: number) =>
+      [
+        chunk.map(item => firstArray[startIndex + chunk.indexOf(item)]),
+        secondArray ? chunk.map(item => secondArray[startIndex + chunk.indexOf(item)]) : undefined,
+        ...otherArgs,
+      ].filter(Boolean)
+
+    const chunks = await findOptimalChunks({
       items: firstArray,
       address,
       abi,
       functionName,
-      makeArgs,
+      makeArgs: items => makeArgs(items, 0),
       chainId,
       account,
     })
 
-    const totalChunks = Math.ceil(firstArray.length / chunkSize)
-
-    for (let i = 0; i < firstArray.length; i += chunkSize) {
-      const chunk = firstArray.slice(i, i + chunkSize)
-      const chunkNumber = Math.floor(i / chunkSize) + 1
-      const chunkArgs = makeArgs(chunk)
-
-      await writeAndWatchContract({
-        address,
-        abi,
-        functionName,
-        args: chunkArgs,
-        title: totalChunks > 1 ? `${title} (${chunkNumber}/${totalChunks})` : title,
-        description: totalChunks > 1 ? `${description} (Batch ${chunkNumber} of ${totalChunks})` : description,
+    const totalChunkItems = chunks.reduce((sum, chunk) => sum + chunk.length, 0)
+    if (totalChunkItems !== totalItems) {
+      debugLog('❌ Chunk validation failed:', {
+        totalItems,
+        totalChunkItems,
+        difference: totalItems - totalChunkItems,
+        chunks: chunks.map(c => c.length),
       })
+      throw new Error(`Chunk validation failed: ${totalChunkItems} items in chunks vs ${totalItems} total items`)
     }
 
-    return
+    if (chunks.length > 1) {
+      let processedItems = 0
+
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i]
+        debugLog(`🔄 Processing chunk ${i + 1}/${chunks.length}:`, {
+          chunkSize: chunk.length,
+          startIndex: processedItems,
+          remainingItems: totalItems - (processedItems + chunk.length),
+          functionName,
+        })
+
+        const chunkArgs = makeArgs(chunk, processedItems)
+        const chunkDescription = `Batch ${i + 1} of ${chunks.length} - Processing ${chunk.length} items\n${description || ''}`
+
+        await writeAndWatchContract({
+          address,
+          abi,
+          functionName,
+          args: chunkArgs,
+          value,
+          title,
+          description: chunkDescription,
+          isChunk: true,
+        })
+
+        processedItems += chunk.length
+      }
+
+      if (processedItems !== totalItems) {
+        throw new Error(`Processing mismatch: ${processedItems} processed vs ${totalItems} total`)
+      }
+
+      debugLog('✅ Batch processing complete:', {
+        totalProcessed: processedItems,
+        totalItems,
+        numberOfChunks: chunks.length,
+        functionName,
+      })
+
+      return
+    }
+
+    originalArgs = makeArgs(chunks[0], 0)
   }
+  */
 
   const transactionId = `${address}-${functionName}-${Date.now()}`
   const { handleError } = initializeTransaction({
     id: transactionId,
     method: functionName,
-    args,
+    args: originalArgs,
     contractAddress: address,
     title,
     description,
@@ -237,7 +334,7 @@ export const writeAndWatchContract = async ({
       address,
       abi,
       functionName,
-      args,
+      args: originalArgs,
       account,
       chainId,
       value,
@@ -250,7 +347,7 @@ export const writeAndWatchContract = async ({
         address,
         abi,
         functionName,
-        args,
+        args: originalArgs,
         chainId,
         account,
         value,
@@ -267,7 +364,7 @@ export const writeAndWatchContract = async ({
     return await watchTransaction({
       hash,
       method: functionName,
-      args,
+      args: originalArgs,
       contractAddress: address,
       title,
       description,

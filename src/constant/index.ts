@@ -300,7 +300,7 @@ export const FusionRangeType = {
   MANUAL_RANGE: 'manual',
 }
 
-export const GAMMA_TYPES = ['Narrow', 'Wide', 'Correlated', 'CL_Stable']
+export const GAMMA_TYPES = ['Narrow', 'Wide', 'Correlated', 'CL_Stable', 'Clip']
 
 export const TAX_ASSETS: ChainRecord<string[]> = {
   [bsc.id]: [

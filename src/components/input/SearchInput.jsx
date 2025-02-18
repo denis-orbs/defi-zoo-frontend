@@ -19,7 +19,7 @@ function SearchInput({
       val={val}
       onChange={e => setVal(e.target.value)}
       placeholder={placeholder}
-      LeadingIcon={<SearchIcon />}
+      LeadingIcon={<SearchIcon className='stroke-neutral-400' />}
       TrailingIcon={
         (showIconClearText && val) || showIconClose ? (
           <XIcon

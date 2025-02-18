@@ -5,6 +5,7 @@ import { useAccount } from 'wagmi'
 import { CONTRACTS } from '@/config'
 import { useUserBalances } from '@/state/assets'
 import { useGauges } from '@/state/pools'
+import { startTransactionGroup } from '@/state/transactions/groups'
 import { VeNFT } from '@/state/veNFT'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 
@@ -24,7 +25,7 @@ export const useGetVeNFTRewards = ({ veNft }: { veNft: VeNFT | null }) => {
     queryFn: () => fetchGetVeNFTRewards({ chainId, gauges, assets, veNft }),
     // Only enable the query when we have all required data AND veNft exists
     enabled: !!gauges && !!assets && !!veNft,
-    refetchInterval: 500000, // 5 minutes
+    refetchInterval: 30000, // 30 seconds
     placeholderData: [],
   })
 }
@@ -60,7 +61,7 @@ export const useGetAllRewards = () => {
 
       // Fetch rewards for all veNFTs in parallel
       const allRewards = await Promise.all(
-        veNfts.map(veNft => fetchGetVeNFTRewards({ chainId, gauges, assets: userBalances, veNft })),
+        veNfts.map(veNft => fetchGetVeNFTRewards({ chainId, gauges, assets: userBalances, veNft, isAllRewards: true })),
       )
 
       // Merge and deduplicate rewards by pool address
@@ -174,11 +175,26 @@ export const useClaimBribesAndFees = () => {
         fetchBribeRewards({ pool, veNft }),
         fetchFeeRewards({ pool, veNft }),
       ])
+
       // Execute claims in parallel
-      const [bribeReceipt, feeReceipt] = await Promise.all([
-        claimBribes({ pool, veNft, bribeTokens }),
-        claimFees({ pool, veNft, feeTokens }),
-      ])
+      if (bribeTokens.length > 0 && feeTokens.length > 0) {
+        startTransactionGroup({
+          title: 'Claim Rewards',
+          description: `Claiming rewards for veNFT #${veNft.id}`,
+          steps: [
+            {
+              title: 'Claim Bribes',
+              description: `Claiming bribes for veNFT #${veNft.id}`,
+            },
+            {
+              title: 'Claim Fees',
+              description: `Claiming fees for veNFT #${veNft.id}`,
+            },
+          ],
+        })
+      }
+      const bribeReceipt = await claimBribes({ pool, veNft, bribeTokens })
+      const feeReceipt = await claimFees({ pool, veNft, feeTokens })
 
       return { bribeReceipt, feeReceipt }
     },
@@ -295,24 +311,56 @@ export const useClaimAllRewards = () => {
         const bribeRewards = pools.filter(pool => pool.isBribeExist)
         const feeRewards = pools.filter(pool => pool.isFeeExist)
 
-        // Claim bribes if any exist
+        // Determine which claims we'll need to make
+        const claimSteps = []
+        const claimOperations = []
+
+        // Add bribe claims if any exist
         if (bribeRewards.length > 0) {
           for (const veNft of veNfts) {
-            await claimAllBribes({ pools: bribeRewards, veNft })
+            claimSteps.push({
+              title: 'Claim Bribes',
+              description: `Claiming bribes for veNFT #${veNft.id}`,
+            })
+            claimOperations.push(() => claimAllBribes({ pools: bribeRewards, veNft }))
           }
         }
 
-        // Claim fees if any exist
+        // Add fee claims if any exist
         if (feeRewards.length > 0) {
           for (const veNft of veNfts) {
-            await claimAllFees({ pools: feeRewards, veNft })
+            claimSteps.push({
+              title: 'Claim Fees',
+              description: `Claiming fees for veNFT #${veNft.id}`,
+            })
+            claimOperations.push(() => claimAllFees({ pools: feeRewards, veNft }))
           }
         }
 
-        // Claim rebases for all veNFTs
+        // Add rebase claims if any veNFTs exist
         if (veNfts.length > 0) {
           for (const veNft of veNfts) {
-            await claimRebaseMutation({ veNft })
+            if (veNft.rebase_amount?.gt(0)) {
+              claimSteps.push({
+                title: 'Claim Rebase',
+                description: `Claiming rebase rewards for veNFT #${veNft.id}`,
+              })
+              claimOperations.push(() => claimRebaseMutation({ veNft }))
+            }
+          }
+        }
+
+        // Only start transaction group if there are operations to perform
+        if (claimOperations.length > 0) {
+          startTransactionGroup({
+            title: 'Claim All Rewards',
+            description: `Claiming all rewards for ${veNfts.length} veNFT${veNfts.length > 1 ? 's' : ''}`,
+            steps: claimSteps,
+          })
+
+          // Execute all claim operations in sequence
+          for (const operation of claimOperations) {
+            await operation()
           }
         }
 
@@ -351,27 +399,49 @@ export const useClaimAllVeNFTRewards = () => {
         const bribeRewards = pools.filter(pool => pool.isBribeExist)
         const feeRewards = pools.filter(pool => pool.isFeeExist)
 
-        // Claim bribes if any exist
+        // Determine which claims we'll need to make
+        const claimSteps = []
+        const claimOperations = []
+
+        // Add bribe claims if any exist
         if (bribeRewards.length > 0) {
-          await claimAllBribes({
-            pools: bribeRewards,
-            veNft,
+          claimSteps.push({
+            title: 'Claim Bribes',
+            description: `Claiming bribes for veNFT #${veNft.id}`,
           })
+          claimOperations.push(() => claimAllBribes({ pools: bribeRewards, veNft }))
         }
 
-        // Claim fees if any exist
+        // Add fee claims if any exist
         if (feeRewards.length > 0) {
-          await claimAllFees({
-            pools: feeRewards,
-            veNft,
+          claimSteps.push({
+            title: 'Claim Fees',
+            description: `Claiming fees for veNFT #${veNft.id}`,
           })
+          claimOperations.push(() => claimAllFees({ pools: feeRewards, veNft }))
         }
 
-        // Claim rebase if available
+        // Add rebase claim if available
         if (veNft.rebase_amount?.gt(0)) {
-          await claimRebaseMutation({
-            veNft,
+          claimSteps.push({
+            title: 'Claim Rebase',
+            description: `Claiming rebase rewards for veNFT #${veNft.id}`,
           })
+          claimOperations.push(() => claimRebaseMutation({ veNft }))
+        }
+
+        // Only start transaction group if there are operations to perform
+        if (claimOperations.length > 0) {
+          startTransactionGroup({
+            title: 'Claim All Rewards',
+            description: `Claiming all rewards for veNFT #${veNft.id}`,
+            steps: claimSteps,
+          })
+
+          // Execute all claim operations in sequence
+          for (const operation of claimOperations) {
+            await operation()
+          }
         }
 
         return true

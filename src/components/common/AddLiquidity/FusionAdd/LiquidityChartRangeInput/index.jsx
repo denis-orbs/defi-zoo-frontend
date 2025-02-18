@@ -3,6 +3,7 @@ import { batch } from 'react-redux'
 
 import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { Bound } from '@/stateV1/fusion/actions'
 
 import { Chart } from './Chart'
@@ -42,6 +43,8 @@ export default function LiquidityChartRangeInput({
   interactive,
   handleShow = true,
 }) {
+  const { currentColors } = useProject()
+
   const isSorted = currencyA && currencyB && currencyA?.wrapped.sortsBefore(currencyB?.wrapped)
 
   const { isLoading, error, formattedData } = useDensityChartData({
@@ -127,12 +130,12 @@ export default function LiquidityChartRangeInput({
             margins={{ top: 10, right: 2, bottom: 20, left: 0 }}
             styles={{
               area: {
-                selection: '#f0ad6e',
+                selection: currentColors.primary[400],
               },
               brush: {
                 handle: {
-                  west: '#dc7500',
-                  east: '#dc7500',
+                  west: currentColors.primary[600],
+                  east: currentColors.primary[600],
                 },
               },
             }}

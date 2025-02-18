@@ -296,7 +296,7 @@
   "Merge veTHE #[id1] to veTHE #[id2]": "将 veTHE # {id1} 合并到 veTHE # {id2}",
   "Split": "拆分",
   "Split Description": "您可以将您的 veTHE 拆分成较小的锁定仓位。在输入数量时，只接受整数。由于投票奖励与您的钱包绑定，因此拆分后您将不会丢失它们。",
-  "Split veTHE #[Number] into": "将 veTHE # {id} 拆分为",
+  "Split {veSymbol} #{id} into": "拆分 {veSymbol} #{id}",
   "2 tokens": "2 个代币",
   "3 tokens": "3 个代币",
   "4 tokens": "4 个代币",
@@ -1132,5 +1132,6 @@
   "Single Deposits": "单币存款",
   "Choose Sort": "选择排序",
   "Zircuit Mainnet": "Zircuit 主网",
-  "Linea Mainnet": "Linea 主网"
+  "Linea Mainnet": "Linea 主网",
+  "Delegation description": "委托您的 {symbol} 投票权，无需每周投票。享受无缝的设置后即可忘记的机制。"
 }

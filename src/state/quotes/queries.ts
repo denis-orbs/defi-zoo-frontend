@@ -4,6 +4,7 @@ import { BigNumber } from 'bignumber.js'
 import { Address, zeroAddress } from 'viem'
 
 import { colorThemes, CONTRACTS, projectContent } from '@/config'
+import { QuoteSource } from '@/config/routing'
 import { ZERO_ADDRESS } from '@/constant'
 import { routerAbi } from '@/constant/abi'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
@@ -16,7 +17,6 @@ import {
   BaseQuoteParams,
   OpenOceanQuoteParams,
   QuoteReponse,
-  QuoteSource,
   V1QuoteParams,
   V3QuoteParams,
 } from '@/state/quotes/types'

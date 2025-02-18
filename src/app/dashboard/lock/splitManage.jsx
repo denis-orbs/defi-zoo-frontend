@@ -8,6 +8,7 @@ import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import Selection from '@/components/selection'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useSplitVeNFT } from '@/state/veNFT/hooks'
@@ -21,6 +22,7 @@ export default function SplitManage({ selected, setPopup }) {
   const [percentArr, setPercentArr] = useState([])
   const { mutate: split, isPending } = useSplitVeNFT()
   const t = useTranslations()
+  const { currentProject } = useProject()
 
   const lockSelections = useMemo(
     () => [
@@ -94,7 +96,7 @@ export default function SplitManage({ selected, setPopup }) {
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>{t('Split veNFT #[Number] into', { id: selected.id })}</TextHeading>
+          <TextHeading>{t(`Split ${currentProject.veNft.symbol} #${selected.id} into`)}</TextHeading>
           <Selection data={lockSelections} isFull />
         </div>
         {isCustom && (
@@ -120,7 +122,8 @@ export default function SplitManage({ selected, setPopup }) {
               <div className='flex items-center justify-between'>
                 <TextHeading>{t('Token [x]', { x: idx + 1 })}</TextHeading>
                 <Paragraph>
-                  veNFT {t('Amount')}: {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}
+                  {currentProject.veNft.symbol} {t('Amount')}:{' '}
+                  {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}
                 </Paragraph>
               </div>
               <Input

@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { Address, maxUint256 } from 'viem'
-import { linea, zircuit } from 'viem/chains'
 import { useAccount, useChainId, useGasPrice } from 'wagmi'
 
 import { CONTRACTS, SupportedChainIds } from '@/config'
+import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
@@ -12,7 +12,8 @@ import { Currency, CurrencyAmount } from '@/lib/sdk'
 import { Asset } from '@/state/assets'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
-import { QuoteReponse, QuoteSource } from '@/state/quotes/types'
+import { QuoteReponse } from '@/state/quotes/types'
+import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
 
 import {
   executeFusionSwap,
@@ -66,10 +67,126 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
     },
   }
 
-const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, QuoteSource[]> = {
-  [linea.id]: [QuoteSource.ODOS, QuoteSource.KYBER, QuoteSource.FUSION, QuoteSource.V1],
-  [zircuit.id]: [QuoteSource.FUSION, QuoteSource.V1],
-}
+/**
+ * @file Quote Handling System
+ * @description This file implements a sophisticated quote aggregation system that fetches and compares quotes
+ * from multiple DEX aggregators and AMMs to find the best possible swap rate.
+ */
+
+/**
+ * @function useBestQuote
+ * @description Main hook for fetching and comparing quotes from multiple sources
+ *
+ * @param {Object} props - Quote request parameters
+ * @param {CurrencyAmount<Currency>} props.amountIn - Amount of input token
+ * @param {Asset} props.assetIn - Input token asset details
+ * @param {Asset} props.assetOut - Output token asset details
+ * @param {string} props.fromAmount - Input amount as string
+ * @param {number} props.slippage - Allowed slippage percentage
+ * @param {boolean} props.multihop - Whether to allow multi-hop routes
+ *
+ * @returns {UseQueryResult<QuoteResponse | null>} Query result containing the best quote
+ *
+ * @flow
+ * 1. Validates input parameters and chain configuration
+ * 2. Fetches quotes from all enabled sources in parallel
+ * 3. Each quote request has a 3-second timeout
+ * 4. Filters out failed or timed-out quotes
+ * 5. Compares valid quotes to find the best rate
+ * 6. Auto-refreshes every 10 seconds
+ *
+ * @example
+ * const { data: bestQuote, isLoading } = useBestQuote({
+ *   amountIn: parsedAmount,
+ *   assetIn: tokenIn,
+ *   assetOut: tokenOut,
+ *   fromAmount: "1000000000000000000",
+ *   slippage: 0.5,
+ *   multihop: true
+ * })
+ */
+
+/**
+ * @typedef {Object} QuoteResponse
+ * @property {QuoteSource} quoteSource - Source of the quote (e.g., "Fusion", "V1", "Odos")
+ * @property {string} outputAmount - Expected output amount
+ * @property {string} minimumAmountOut - Minimum output with slippage
+ * @property {string} priceImpact - Expected price impact
+ * @property {string} [fee] - Optional fee information
+ * @property {string} [routeImage] - Optional route visualization URL
+ * @property {Route[]} [routes] - Optional detailed routing information
+ * @property {Object} trade - Trade execution details
+ */
+
+/**
+ * @typedef {Object} Route
+ * @property {number} percentage - Percentage of swap through this route
+ * @property {RouteHop[]} path - Sequence of hops in the route
+ */
+
+/**
+ * @typedef {Object} RouteHop
+ * @property {string} tokenIn - Input token address for this hop
+ * @property {string} tokenOut - Output token address for this hop
+ * @property {number} percentage - Percentage of swap through this hop
+ */
+
+/**
+ * @internal
+ * @function withTimeout
+ * Creates a promise that rejects if not resolved within specified timeout
+ *
+ * @param {Promise<any>} promise - Original promise to wrap with timeout
+ * @param {number} timeout - Timeout in milliseconds
+ * @returns {Promise<any>} Promise with timeout
+ */
+
+/**
+ * @internal
+ * Quote Processing Pipeline:
+ * 1. Input Validation
+ *    - Checks for valid currencies, amounts, and chain configuration
+ *    - Verifies at least one quote source is enabled
+ *
+ * 2. Quote Collection
+ *    - Maps over enabled sources (configured in settings)
+ *    - Each source gets its own promise with timeout
+ *    - Failed requests return null instead of throwing
+ *
+ * 3. Quote Comparison
+ *    - Filters out null responses
+ *    - Compares output amounts using BigNumber
+ *    - Returns quote with highest output amount
+ *
+ * 4. Auto-Refresh
+ *    - Quotes refresh every 10 seconds
+ *    - Keeps prices current in volatile markets
+ */
+
+/**
+ * @note Error Handling
+ * The system is designed to be resilient:
+ * - Individual quote failures don't affect other sources
+ * - Timeouts prevent hanging on slow responses
+ * - All errors are caught and handled gracefully
+ * - Returns null only if all sources fail
+ */
+
+/**
+ * @note Configuration
+ * Quote sources are configured in settings and can be:
+ * - Enabled/disabled by users
+ * - Chain-specific
+ * - Timeout after 3 seconds
+ * Each source must implement standard interface for consistency
+ */
+
+/**
+ * @see Related Files
+ * - src/config/routing.ts - Quote source configuration
+ * - src/state/quotes/types.ts - Type definitions
+ * - src/state/settings/hooks.ts - Quote source settings
+ */
 
 export const useBestQuote = (props: {
   amountIn: CurrencyAmount<Currency> | undefined
@@ -79,23 +196,16 @@ export const useBestQuote = (props: {
   slippage: number
   multihop?: boolean
 }) => {
-  const chainId = useChainId()
+  const chainId = useChainId() as SupportedChainIds
   const { address: account } = useAccount()
   const { data: gasPrice } = useGasPrice()
   const currencyIn = useCurrency(props.assetIn ? props.assetIn.address : undefined)
   const currencyOut = useCurrency(props.assetOut ? props.assetOut.address : undefined)
 
-  const { routes: v3Routes } = useAllV3Routes(
-    currencyIn,
-    currencyOut,
-    // CHAIN_QUOTE_SOURCES[chainId].includes(QuoteSource.FUSION),
-  )
-  const v1Routes = useV1Routes(
-    props.amountIn,
-    currencyOut,
-    props.multihop,
-    // CHAIN_QUOTE_SOURCES[chainId].includes(QuoteSource.V1),
-  )
+  const { routes: v3Routes } = useAllV3Routes(currencyIn, currencyOut)
+  const v1Routes = useV1Routes(props.amountIn, currencyOut, props.multihop)
+  const { enabledSources } = useQuoteSourceSettings()
+  const quoteSources = enabledSources ?? CHAIN_QUOTE_SOURCES[chainId]
 
   return useQuery<QuoteReponse | null>({
     queryKey: [
@@ -106,27 +216,38 @@ export const useBestQuote = (props: {
       currencyOut?.wrapped?.address ?? 'NATIVE',
     ],
     queryFn: async () => {
-      // First get quotes from all other sources
-      const sources = CHAIN_QUOTE_SOURCES[chainId]?.filter(source => source !== QuoteSource.LIQUIDITY_HUB)
+      // Helper function to create a promise with timeout
+      const withTimeout = (promise: Promise<any>, timeout: number) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) => {
+            setTimeout(() => {
+              reject(new Error('Quote request timeout'))
+            }, timeout)
+          }),
+        ])
 
-      const queryPromises = sources?.map(source => {
+      const queryPromises = quoteSources?.map(source => {
         const config = QUOTE_CONFIG[source]
         if (!config) return Promise.resolve(null)
 
-        return config
-          .queryFn({
-            ...props,
-            account,
-            chainId,
-            gasPrice: gasPrice?.toString(),
-            v3Routes,
-            v1Routes,
-            currencyIn,
-            currencyOut,
-            currencyInUsdPrice: props?.assetIn?.price?.toString(),
-            currencyOutUsdPrice: props?.assetOut?.price?.toString(),
-          })
-          .catch(() => null)
+        return withTimeout(
+          config
+            .queryFn({
+              ...props,
+              account,
+              chainId,
+              gasPrice: gasPrice?.toString(),
+              v3Routes,
+              v1Routes,
+              currencyIn,
+              currencyOut,
+              currencyInUsdPrice: props?.assetIn?.price?.toString(),
+              currencyOutUsdPrice: props?.assetOut?.price?.toString(),
+            })
+            .catch(() => null),
+          3000, // 3 seconds timeout
+        ).catch(() => null)
       })
 
       const quotes = await Promise.all(queryPromises)
@@ -141,7 +262,7 @@ export const useBestQuote = (props: {
       })
 
       // Try Liquidity Hub with the best quote
-      if (CHAIN_QUOTE_SOURCES[chainId]?.includes(QuoteSource.LIQUIDITY_HUB)) {
+      if (quoteSources?.includes(QuoteSource.LIQUIDITY_HUB)) {
         const liquidityHubQuote = await fetchLiquidityHubQuote({
           ...props,
           account,

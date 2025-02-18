@@ -156,18 +156,12 @@ export default function VotePage() {
     if (!searchText || searchText === '') {
       return result
     }
-    return (
-      result &&
-      result.filter(item => {
-        const withSpace = item.symbol.replace('/', ' ')
-        const withComma = item.symbol.replace('/', ',')
-        return (
-          item.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-          withSpace.toLowerCase().includes(searchText.toLowerCase()) ||
-          withComma.toLowerCase().includes(searchText.toLowerCase())
-        )
-      })
-    )
+
+    return result.filter(item => {
+      const searchTerms = searchText.toLowerCase().split(' ')
+      const poolText = `${item.symbol} ${item.title}`.toLowerCase()
+      return searchTerms.every(term => poolText.includes(term))
+    })
   }, [userPools, searchText, isVoted])
 
   const totalPercent = useMemo(
@@ -251,8 +245,23 @@ export default function VotePage() {
               logo2={pool.token1?.logoURI}
             />
             <div className='flex flex-col'>
-              <TextHeading>{pool.symbol}</TextHeading>
-              <Paragraph className='text-sm'>{pool.title}</Paragraph>
+              <TextHeading>
+                {pool.symbol
+                  .replace('vAMM-', '')
+                  .replace('sAMM-', '')
+                  .replace(' (Wide)', '')
+                  .replace(' (Narrow)', '')
+                  .replace(' (Dynamic)', '')
+                  .replace(' (YieldIQ)', '')
+                  .replace(/ \([^)]*\)/g, '')}
+              </TextHeading>
+              <Paragraph className='text-sm'>
+                {pool.title?.toLowerCase().startsWith('vamm')
+                  ? 'Classic'
+                  : pool.title?.toLowerCase().startsWith('samm')
+                    ? 'Stable'
+                    : pool.title}
+              </Paragraph>
             </div>
           </div>
         ),
@@ -311,25 +320,25 @@ export default function VotePage() {
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(pool.votes?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
-              {formatAmount(Math.ceil(pool.votes?.weightPercent || 0))}%
+              {formatAmount(pool.votes?.weightPercent, 2)}%
             </TextSubHeading>
           </div>
         ),
         action: (
           <Input
-            className='w-full'
+            className='w-full min-w-[170px]'
             min={0}
-            step={1}
+            step={0.01}
             val={percent[pool.address] || ''}
             onChange={e => {
+              const inputValue = e.target.value.replace(/[^0-9.]/g, '')
               const val = isNaN(Number(percent[pool.address])) ? 0 : Number(percent[pool.address])
-              const newVal =
-                isNaN(Number(e.target.value)) || Number(e.target.value) < 0 ? 0 : Math.floor(Number(e.target.value))
+              const newVal = isNaN(Number(inputValue)) || Number(inputValue) < 0 ? 0 : Number(inputValue)
               const maxValue = 100 - totalPercent + val === 0 ? '' : 100 - totalPercent + val
               const final = newVal === 0 ? '' : Math.min(newVal, maxValue)
               setPercent({
                 ...percent,
-                [pool.address]: !e.target.value ? '' : final,
+                [pool.address]: !inputValue ? '' : final,
               })
             }}
             placeholder='Enter vote'
@@ -535,7 +544,7 @@ export default function VotePage() {
                   for (const [token, weight] of Object.entries(percent)) {
                     if (!isNaN(Number(weight)) && Number(weight) > 0) {
                       tokens.push(token)
-                      weights.push(Number(weight))
+                      weights.push(Math.round(Number(weight) * 100))
                     }
                   }
                   onVote({ tokens, weights })

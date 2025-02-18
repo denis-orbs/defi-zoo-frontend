@@ -35,6 +35,7 @@ export enum ContractName {
   SteerPeriphery = 'steerPeriphery',
   VaultDeployer = 'vaultDeployer',
   PoolDeployer = 'poolDeployer',
+  BulkBribePlacer = 'bulkBribePlacer',
   LiquidityHubRouter = 'liquidityHubRouter',
   // Not a contract but important for each franchise
   // Fusion
@@ -148,7 +149,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xaCe08222DDC8e57a8c86c6229901405d4EEE6673',
   },
   [ContractName.SteerPeriphery]: {
-    [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
+    [linea.id]: '0x0C5c5BEB833fD382b04e039f151942DC3D9A60ce',
     [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
   },
   [ContractName.LiquidityHubRouter]: {
@@ -162,6 +163,12 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PairInitCodeHash]: {
     [linea.id]: '0xf40e8808230a29863f9f7f99beb90d28bca2c60094e78d93cca67f746dbfd142',
     [zircuit.id]: '0xf206c05263bc9c6e871952d25765d40c8f80f8b8b8e0336e5ea33068092eedc8',
+  },
+
+  // Administrative Contracts
+  [ContractName.BulkBribePlacer]: {
+    [linea.id]: '0x3b84f5C8ebdB55218e68a9eA700124C42c633E49',
+    [zircuit.id]: '0x6aDEB1c65CabcCFfd2A562dC9542a2D6FDD6E0d4',
   },
 }
 

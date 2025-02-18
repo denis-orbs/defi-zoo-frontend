@@ -317,8 +317,8 @@ function Chart({ assetIn, assetOut }: { assetIn: Asset; assetOut: Asset }) {
               onClick={() => setSelectedPeriod(period as TimePeriod)}
               className={`rounded-md px-3 py-1 text-sm ${
                 selectedPeriod === period
-                  ? 'bg-primary-500 text-white'
-                  : 'bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700'
+                  ? 'bg-primary-500 text-buttonText'
+                  : 'bg-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700'
               }`}
             >
               {period}

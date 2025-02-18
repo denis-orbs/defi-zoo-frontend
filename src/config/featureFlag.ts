@@ -1,0 +1,22 @@
+import { linea, zircuit } from 'viem/chains'
+
+import { SupportedChainIds } from './chains'
+
+export enum FeatureFlag {
+  // Misc Features
+  SquidBridge = 'squidBridge',
+}
+
+const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
+  [linea.id]: {
+    [FeatureFlag.SquidBridge]: true,
+  },
+  [zircuit.id]: {
+    [FeatureFlag.SquidBridge]: false,
+  },
+}
+
+// Helper function to safely check feature flags
+export const isFeatureEnabled = (chainId: number, feature: FeatureFlag): boolean => !!FEATURE_FLAGS[chainId]?.[feature]
+
+export default FEATURE_FLAGS
