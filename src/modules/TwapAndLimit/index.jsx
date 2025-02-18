@@ -18,10 +18,6 @@ import { InfoIcon } from '@/svgs'
 import { EmphasisButton } from '@/components/buttons/Button'
 import Toggle from '@/components/toggle'
 import { zeroAddress } from 'viem'
-import { useTranslations } from 'next-intl'
-import Selection from '@/components/selection'
-import Box from '@/components/box'
-import TxnSettings from '../SettingsModal'
 
 const configs = [Configs.Lynex]
 
@@ -94,18 +90,17 @@ const uiPreferences = {
   },
 }
 
-function Twap({ fromAsset, toAsset, setFromAddress, setToAddress, limit, title, swapTypeSelections }) {
+function Twap({ fromAsset, toAsset, setFromAsset, setToAsset, limit }) {
   const { address: account, chainId } = useAccount()
   const { slippage } = useSettings()
-  const t = useTranslations()
   const { openConnectModal } = useConnectModal()
   const { data } = useWalletClient()
   const { refetch: refetchBalances } = useUserBalances()
 
   const currencyIn = useCurrency(fromAsset ? fromAsset.address : undefined)
   const parsedAmount = tryParseAmount('1', currencyIn ?? undefined)
-  const onSrcTokenSelect = useCallback(asset => setFromAddress(asset.address), [setFromAddress])
-  const onDstTokenSelect = useCallback(asset => setToAddress(asset.address), [setToAddress])
+  const onSrcTokenSelect = useCallback(asset => setFromAsset(asset), [setFromAsset])
+  const onDstTokenSelect = useCallback(asset => setToAsset(asset), [setToAsset])
 
   const { data: bestQuote, isLoading: loadingQuote } = useBestQuote({
     assetIn: fromAsset,
@@ -118,9 +113,9 @@ function Twap({ fromAsset, toAsset, setFromAddress, setToAddress, limit, title, 
   const connect = useCallback(() => openConnectModal(), [openConnectModal])
 
   const onSwitchTokens = useCallback(() => {
-    setFromAddress(toAsset.address)
-    setToAddress(fromAsset.address)
-  }, [fromAsset, setFromAddress, setToAddress, toAsset])
+    setFromAsset(toAsset)
+    setToAsset(fromAsset)
+  }, [fromAsset, setFromAsset, setToAsset, toAsset])
 
   const config = useMemo(() => configs.find(it => it.chainId === chainId) || configs[0], [chainId])
   const srcToken = useMemo(() => parseAsset(fromAsset), [fromAsset])
@@ -156,25 +151,14 @@ function Twap({ fromAsset, toAsset, setFromAddress, setToAddress, limit, title, 
         refetchBalances,
       }}
     >
-      <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
-        <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />
-        <Box className='w-full max-w-[480px]'>
-          <div className='mb-3 flex items-center justify-between'>
-            <h2>{t(title)}</h2>
-            <div className='flex items-center gap-2'>
-              <TxnSettings />
-            </div>
-          </div>
-          <div className='twap-container'>
-            <Content isLimit={limit} />
-            <Widget.ErrorMessage />
-            <Widget.ShowConfirmationButton />
-          </div>
-        </Box>
-        <Widget.PoweredByOrbs />
-        <Widget.Orders />
-        <Widget.LimitPriceWarning />
+      <div className='twap-container'>
+        <Content isLimit={limit} />
+        <Widget.ErrorMessage />
+        <Widget.ShowConfirmationButton />
       </div>
+      <Widget.PoweredByOrbs />
+      <Widget.Orders />
+      <Widget.LimitPriceWarning />
     </WidgetProvider>
   )
 }

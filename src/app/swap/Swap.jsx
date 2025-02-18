@@ -42,8 +42,8 @@ const Twap = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.Twap),
 export default function Swap({
   fromAsset,
   toAsset,
-  setFromAddress,
-  setToAddress,
+  setFromAsset,
+  setToAsset,
   isWrap,
   isUnwrap,
   onWrap,
@@ -268,36 +268,33 @@ export default function Swap({
 
   return (
     <>
-      {isTwap ? (
-        <Twap
-          fromAsset={fromAsset}
-          toAsset={toAsset}
-          setFromAddress={setFromAddress}
-          setToAddress={setToAddress}
-          limit={swapType === SWAP_TYPES.LIMIT}
-          swapTypeSelections={swapTypeSelections}
-          title={title}
-        />
-      ) : (
-        <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
-          <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />
-          <Box className='w-full max-w-[480px]'>
-            <div className='mb-3 flex items-center justify-between'>
-              <h2 className='z-50'>{t(title)}</h2>
-              <div className='flex items-center gap-2'>
-                <TxnSettings />
-              </div>
+      <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
+        <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />
+        <Box className='w-full max-w-[480px]'>
+          <div className='mb-3 flex items-center justify-between'>
+            <h2 className='z-50'>{t(title)}</h2>
+            <div className='flex items-center gap-2'>
+              <TxnSettings />
             </div>
-
+          </div>
+          {isTwap ? (
+            <Twap
+              fromAsset={fromAsset}
+              toAsset={toAsset}
+              setFromAsset={setFromAsset}
+              setToAsset={setToAsset}
+              limit={swapType === SWAP_TYPES.LIMIT}
+            />
+          ) : (
             <>
               <div className='my-3 flex flex-col items-end gap-2'>
                 <Tabs data={inputPercents} />
                 <div className='relative flex w-full flex-col items-end gap-2'>
                   <TokenInput
                     asset={fromAsset}
-                    setAsset={asset => setFromAddress(asset.address)}
+                    setAsset={asset => setFromAsset(asset)}
                     otherAsset={toAsset}
-                    setOtherAsset={asset => setToAddress(asset.address)}
+                    setOtherAsset={asset => setToAsset(asset)}
                     amount={formattedAmounts[Field.CURRENCY_A]}
                     useFormattedAmount
                     setAmount={val => {
@@ -309,15 +306,15 @@ export default function Swap({
                     className='absolute left-0 right-0 top-[84px] z-10 m-auto'
                     Icon={SwitchVerticalIcon}
                     onClick={() => {
-                      setFromAddress(toAsset.address)
-                      setToAddress(fromAsset.address)
+                      setFromAsset(toAsset)
+                      setToAsset(fromAsset)
                     }}
                   />
                   <TokenInput
                     asset={toAsset}
-                    setAsset={asset => setToAddress(asset.address)}
+                    setAsset={asset => setToAsset(asset)}
                     otherAsset={fromAsset}
-                    setOtherAsset={asset => setFromAddress(asset.address)}
+                    setOtherAsset={asset => setFromAsset(asset)}
                     amount={formattedAmounts[Field.CURRENCY_B]}
                     useFormattedAmount
                     disabled
@@ -369,9 +366,10 @@ export default function Swap({
                 <ConnectButton className='mt-3 w-full' />
               )}
             </>
-          </Box>
-        </div>
-      )}
+          )}
+        </Box>
+      </div>
+
       <div className='flex w-full max-w-[920px] flex-col gap-4'>
         {showChart && <SwapChart assetIn={fromAsset} assetOut={toAsset} />}
         <Box className='flex flex-col gap-4'>
@@ -379,7 +377,7 @@ export default function Swap({
             <div className='flex items-center gap-2'>
               {loadingQuote && <Skeleton className='h-6 w-16' />}
               <TextHeading className='text-xl'>
-                {isWrap ? 'Wrap Native' : isUnwrap ? 'Unwrap Native' : `${bestQuote?.quoteSource} Routing`}
+                {isWrap ? 'Wrap Native' : isUnwrap ? 'Unwrap Native' : `${bestQuote?.quoteSource ?? ''} Routing`}
               </TextHeading>
             </div>
 

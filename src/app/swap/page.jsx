@@ -2,7 +2,7 @@
 
 /* eslint-disable simple-import-sort/imports */
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { SWAP_TYPES } from '@/constant'
 import { useWrapNativeToken, useUnwrapNativeToken, useUserBalances } from '@/state/assets'
 import { useChainId } from 'wagmi'
@@ -23,7 +23,6 @@ export default function SwapPage() {
   const { mutate: onWrap, isPending: wrapPending } = useWrapNativeToken()
   const { mutate: onUnwrap, isPending: unwrapPending } = useUnwrapNativeToken()
 
-  // // Move all browser API usage into useEffect
   // // Move all browser API usage into useEffect
   useEffect(() => {
     // Handle URL params after mount
@@ -129,27 +128,21 @@ export default function SwapPage() {
     return false
   }, [fromAsset, toAsset, chainId])
 
+  const handleFromAddressChange = useCallback(asset => {
+    setFromAddress(asset.isNative ? asset.symbol : asset.address)
+  }, [])
+
+  const handleToAddressChange = useCallback(asset => {
+    setToAddress(asset.isNative ? asset.symbol : asset.address)
+  }, [])
+
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      {/* TODO: Add swap fusion & classic */}
-      {/* <SwapBest
-        fromAsset={fromAsset}
-        toAsset={toAsset}
-        setFromAddress={setFromAddress}
-        setToAddress={setToAddress}
-        isWrap={isWrap}
-        isUnwrap={isUnwrap}
-        onWrap={onWrap}
-        onUnwrap={onUnwrap}
-        wrapPending={wrapPending}
-        setSwapType={setSwapType}
-        swapType={swapType}
-      /> */}
       <Swap
         fromAsset={fromAsset}
         toAsset={toAsset}
-        setFromAddress={setFromAddress}
-        setToAddress={setToAddress}
+        setFromAsset={handleFromAddressChange}
+        setToAsset={handleToAddressChange}
         isWrap={isWrap}
         isUnwrap={isUnwrap}
         onWrap={onWrap}
