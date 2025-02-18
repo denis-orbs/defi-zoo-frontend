@@ -36,6 +36,10 @@ const trackEvent = (eventType, eventName, params) => {
   //   eventName,
   //   parameters: params,
   // })
+
+  /* TODO: Uncomment when finishing tracking testing
+  if (isProduction && !isDefiZoo) trackGoogle(eventType, eventName, params)
+  */
   trackGoogle(eventType, eventName, params)
 }
 

@@ -12,6 +12,7 @@ import '@rainbow-me/rainbowkit/styles.css'
 
 import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
+import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
 
 import Loading from './loading'
@@ -59,7 +60,7 @@ export const metadata = {
 export const revalidate = 30
 
 export default function RootLayout({ children }) {
-  const analyticsId = siteConfig.gtag
+  const analyticsId = getActiveGtag()
   return (
     <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />
