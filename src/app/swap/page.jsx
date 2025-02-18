@@ -4,24 +4,34 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { SWAP_TYPES } from '@/constant'
-import { useWrap } from '@/hooks/useSwap'
+import { useWrapNativeToken, useUnwrapNativeToken, useUserBalances } from '@/state/assets'
 import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
-import { useUserBalances } from '@/state/assets'
 import { NATIVE_CURRENCY } from '@/config/tokens'
 import Swap from './Swap'
 
 export default function SwapPage() {
+  const searchParams = useSearchParams()
+  const [swapType, setSwapType] = useState(SWAP_TYPES.SWAP)
   const [fromAsset, setFromAsset] = useState(null)
   const [toAsset, setToAsset] = useState(null)
   const [fromAddress, setFromAddress] = useState(null)
   const [toAddress, setToAddress] = useState(null)
-  const searchParams = useSearchParams()
-  const [swapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
   const chainId = useChainId()
   const { push } = useRouter()
   const { data: assets } = useUserBalances()
-  const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
+  const { mutate: onWrap, isPending: wrapPending } = useWrapNativeToken()
+  const { mutate: onUnwrap, isPending: unwrapPending } = useUnwrapNativeToken()
+
+  // // Move all browser API usage into useEffect
+  // // Move all browser API usage into useEffect
+  useEffect(() => {
+    // Handle URL params after mount
+    const swapTypeParam = searchParams?.get('swapType')
+    if (swapTypeParam) {
+      setSwapType(swapTypeParam)
+    }
+  }, [searchParams])
 
   // Modify this useEffect to only set defaults if there are no URL parameters
   useEffect(() => {
@@ -144,7 +154,9 @@ export default function SwapPage() {
         isUnwrap={isUnwrap}
         onWrap={onWrap}
         onUnwrap={onUnwrap}
-        wrapPending={wrapPending}
+        wrapPending={wrapPending || unwrapPending}
+        setSwapType={setSwapType}
+        swapType={swapType}
       />
     </div>
   )
