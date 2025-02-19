@@ -145,7 +145,8 @@ export async function fetchUserPoolData({
       pool.extraRewards?.map(reward => {
         const result = extraRewardsResults[extraRewardsIndex++]
         const matchingAsset = assets.find(asset => asset.address.toLowerCase() === reward.tokenAddress.toLowerCase())
-        const amount = new BigNumber(result.status === 'success' ? result.result.toString() : '0')
+        const resultValue = result.status === 'success' && result.result ? result.result : 0n
+        const amount = new BigNumber(resultValue.toString())
         const formattedAmount = formatUnits(BigInt(amount.toString()), matchingAsset?.decimals || 18)
         const amountInUsd = amount
           .div(new BigNumber(10).pow(matchingAsset?.decimals || 18))
