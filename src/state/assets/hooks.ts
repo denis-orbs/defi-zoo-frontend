@@ -61,6 +61,7 @@ export function useAssets() {
   return {
     ...baseAssetsQuery,
     data: verifiedAssetsQuery.data ?? baseAssetsQuery.data ?? [],
+    verifiedAssets: verifiedAssetsQuery.data,
   }
 }
 

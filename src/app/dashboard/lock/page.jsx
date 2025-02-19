@@ -202,9 +202,9 @@ export default function LockPage() {
           <Info className='justify-between bg-primary-900/20 lg:p-6'>
             <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <p>
-              Lock {currentProject.branding.tokenName} into {currentProject.veName} to earn and govern. Vote with
-              {currentProject.veName} to earn voting incentives and trading fees. {currentProject.veName} can be
-              transferred, merged and split. You can hold multiple positions.
+              Lock {currentProject.token.symbol} into {currentProject.veNft.symbol} to earn and govern. Vote with{' '}
+              {currentProject.veNft.symbol} to earn voting incentives and trading fees. {currentProject.veNft.symbol}{' '}
+              can be transferred, merged and split. You can hold multiple positions.
             </p>
             <TertiaryButton className='min-w-fit' onClick={() => goToDoc(currentProject.socials.docs)}>
               {t('Learn More')}

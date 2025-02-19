@@ -37,7 +37,7 @@
   "Spot Description": "Trade hundreds of spot and perpetual pairs with up to 60x leverage – permissionless and non-custodial.",
   "PASSIVE INCOME": "PASSIVE INCOME",
   "Stake and Earn": "Stake and Earn",
-  "Stake Description": "Stake your digital assets to create revenue streams. From concentrated liquidity to Single Token Vaults that make DeFi easy – there’s something for everyone.",
+  "Stake Description": "Stake your digital assets to create revenue streams. From concentrated liquidity to Single Token pools that make DeFi easy – there’s something for everyone.",
   "Learn More": "Learn More",
   "SOCIALFI MEETS TRADING": "SOCIALFI MEETS TRADING",
   "The Social Layer": "The Social Layer",
@@ -1143,5 +1143,7 @@
   "Single-side text": "Deposit single-sided liquidity and let us handle the rest. Sit back and start earning!",
   "Merge into existing veNFT": "Merge into existing veNFT",
   "Single Voter": "Single Voter",
-  "Delegation description": "Delegate your {symbol} voting power, eliminating the requirement for weekly voting. Enjoy a seamless set-and-forget mechanic."
+  "Delegation description": "Delegate your {symbol} voting power, eliminating the requirement for weekly voting. Enjoy a seamless set-and-forget mechanic.",
+  "Please select a veNFT": "Please select a veNFT",
+  "You don't have rewards or you need to select a veNFT": "You don't have rewards or you need to select a veNFT"
 }

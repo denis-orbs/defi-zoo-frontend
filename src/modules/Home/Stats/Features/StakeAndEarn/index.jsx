@@ -224,7 +224,7 @@ export function StakeAndEarn({ noAnimation }) {
           'stake-and-earn-card-4 absolute [--x-multiplier:3] [--y-multiplier:-3]',
           'translate-x-[calc(var(--x-multiplier)*18px)] translate-y-[calc(var(--y-multiplier)*13px)] rotate-[15deg]',
         )}
-        arr={2.1}
+        arr={41.1}
         netReturn={123.45}
         tvl='16.4M'
         netReturn30d={12.33}

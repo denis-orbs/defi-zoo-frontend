@@ -153,13 +153,21 @@ export default function SingleDepositsPage() {
                 </div>
               </div>
               <div className='flex items-center gap-1'>
-                <p className='text-sm md:text-base'>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
+                <span className='hidden text-xs md:block'>Up to:</span>
+                <span className='text-sm font-semibold text-success-700 md:text-base'>
+                  {formatAmount(pool.gauge.apr)}% APR
+                </span>
                 <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
                 <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
                   <div className='flex flex-col gap-1'>
                     <TextHeading className='text-sm'>APR</TextHeading>
-                    <div className='flex flex-col gap-1'>
-                      <Paragraph className='text-xs'>{formatAmount(pool.gauge.apr)}%</Paragraph>
+                    <div className='flex justify-between gap-3 text-xs'>
+                      <span>{`${currentProject.oToken.symbol} → ${currentProject.veNft.symbol}`}</span>
+                      <span>{formatAmount(pool.gauge.apr, true)}%</span>
+                    </div>
+                    <div className='flex justify-between gap-3 text-xs'>
+                      <span>{`${currentProject.oToken.symbol} → ${currentProject.token.symbol}`}</span>
+                      <span>{formatAmount(pool.gauge.minApr, true)}%</span>
                     </div>
                   </div>
                 </CustomTooltip>
@@ -264,7 +272,7 @@ export default function SingleDepositsPage() {
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [searchText])
+  }, [searchText, stakedOnly])
 
   const stats = useMemo(() => {
     let myStake = BIG_ZERO
