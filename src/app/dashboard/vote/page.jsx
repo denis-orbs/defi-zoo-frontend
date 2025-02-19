@@ -28,7 +28,7 @@ import {
   useUserVotingAccountInfo,
   useVoteForGauges,
 } from '@/state/veNFT/hooks'
-import { InfoIcon } from '@/svgs'
+import { InfoIcon, XIcon } from '@/svgs'
 
 const sortOptions = [
   {
@@ -409,6 +409,21 @@ export default function VotePage() {
     return totalEpochVotes.div(epochTotalVotes).times(100).toNumber()
   }, [totalEpochVotes, epochTotalVotes])
 
+  const votedGauges = useMemo(() => {
+    const temp = []
+    for (let i = 0; i < Object.keys(percent).length; i++) {
+      const key = Object.keys(percent)[i]
+      if (!isNaN(Number(percent[key])) && Number(percent[key]) !== 0) {
+        const found = pools.find(pool => pool.address === key)
+        temp.push({
+          ...found,
+          votes: percent[key],
+        })
+      }
+    }
+    return temp
+  }, [pools, percent])
+
   useEffect(() => {
     setCurrentPage(1)
   }, [isVoted, searchText])
@@ -512,6 +527,71 @@ export default function VotePage() {
               <SearchInput className='w-full lg:w-auto' val={searchText} setVal={setSearchText} />
             </div>
           </div>
+          {votedGauges.length > 0 && (
+            <>
+              <div className='mb-4 mt-1.5 flex w-full space-x-4 overflow-auto  pb-2 lg:-mt-2.5 lg:mb-0 lg:space-x-8 lg:pb-0'>
+                {votedGauges.map((pool, idx) => (
+                  <div
+                    key={idx}
+                    className='flex max-w-[320px] flex-shrink-0 items-center rounded-md bg-neutral-900 p-1 pl-2 lg:my-4'
+                  >
+                    <div className='flex w-3/4 items-center rounded-bl-md rounded-tl-md border-r border-primary-900'>
+                      <XIcon
+                        className='h-8 w-8 stroke-neutral-400'
+                        onClick={() => {
+                          setPercent({
+                            ...percent,
+                            [pool.address]: '',
+                          })
+                        }}
+                      />
+                      <div className='ml-1.5 flex w-full items-center space-x-2 py-1.5'>
+                        <div className='flex items-center'>
+                          <IconGroup
+                            className='-space-x-2'
+                            classNames={{
+                              image: 'outline-2 w-7 h-7',
+                            }}
+                            logo1={pool.token0?.logoURI}
+                            logo2={pool.token1?.logoURI}
+                          />
+                        </div>
+                        <div className=' text-white'>
+                          <p className='f-f-fg text-[14px] font-semibold leading-5 lg:text-base'>
+                            {pool.symbol.split(' ')[0]}
+                          </p>
+                          <p className='text-[9px] leading-none tracking-[0.66px]'>{pool.title}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className='relative w-1/5 lg:w-[20%]'>
+                      <input
+                        onChange={e => {
+                          const val = isNaN(Number(percent[pool.address])) ? 0 : Number(percent[pool.address])
+                          const newVal =
+                            isNaN(Number(e.target.value)) || Number(e.target.value) < 0
+                              ? 0
+                              : Math.floor(Number(e.target.value))
+                          const maxValue = 100 - totalPercent + val === 0 ? '' : 100 - totalPercent + val
+                          const final = newVal === 0 ? '' : totalPercent - val + newVal > 100 ? maxValue : newVal
+                          setPercent({
+                            ...percent,
+                            [pool.address]: !e.target.value ? '' : final,
+                          })
+                        }}
+                        type='number'
+                        className='w-full border-none bg-transparent py-3 pl-3 text-lg font-medium text-white lg:text-xl'
+                        value={pool.votes}
+                      />
+                      <span className='absolute right-0 z-10 -mr-1.5 mt-3 text-lg font-medium text-white lg:mr-1.5 lg:text-xl'>
+                        %
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <Table
             sortOptions={sortOptions}
             data={finalPools}

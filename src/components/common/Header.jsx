@@ -21,7 +21,7 @@ import TxnModal from '@/modules/TxnModal'
 import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
-import { Notification } from './Notification'
+// import { Notification } from './Notification'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
@@ -534,7 +534,7 @@ function Header() {
             {isDefiZoo && <ChainSelect t={t} />}
             <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
-            <Notification />
+            {/* <Notification /> */}
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
           </div>
         </div>
