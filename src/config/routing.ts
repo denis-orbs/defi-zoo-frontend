@@ -12,6 +12,7 @@ export enum QuoteSource {
   KYBER = 'KyberSwap',
   ODOS = 'Odos',
   OPENOCEAN = 'OpenOcean',
+  LIQUIDITY_HUB = 'LiquidityHub',
 }
 
 export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSource; enabled: boolean }[]> = {

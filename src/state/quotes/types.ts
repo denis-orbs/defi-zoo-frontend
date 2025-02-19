@@ -42,6 +42,7 @@ export type BaseQuoteParams = {
 
 export type AggregatorQuoteParams = BaseQuoteParams & {
   account: Address
+  chainId: number
 }
 
 export type OpenOceanQuoteParams = AggregatorQuoteParams & {
