@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react'
 
 import { PrimaryBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
-import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons/Button'
+import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
@@ -105,9 +105,9 @@ export default function NotStaked({ pool }) {
         )}
       </div>
       <div className='mt-auto flex w-full gap-3'>
-        <TextButton className='w-full' onClick={() => setPopup(true)}>
+        <OutlinedButton className='w-full' onClick={() => setPopup(true)}>
           {t('Stake')}
-        </TextButton>
+        </OutlinedButton>
         {isLegacy ? (
           <>
             <OutlinedButton

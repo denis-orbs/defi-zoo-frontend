@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
@@ -23,6 +22,7 @@ import { Pair } from '@/state/pairs/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
+import ManageLiquidityModal from './ManageLiquidityModal'
 import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
 
 const sortOptions: SortOption[] = [
@@ -68,14 +68,15 @@ const sortOptions: SortOption[] = [
 export default function PoolsPage() {
   const [searchText, setSearchText] = useState('')
   const [isInactive, setIsInactive] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
   const [sort, setSort] = useState(sortOptions[2])
   const [filter, setFilter] = useState(PAIR_TYPES.All)
   const [strategy, setStrategy] = useState(STRATEGIES.All)
   const [currentPage, setCurrentPage] = useState(1)
-  const { push } = useRouter()
   const { data: pairs } = usePairs()
   const t = useTranslations()
+  const [isManageOpen, setIsManageOpen] = useState(false)
+  const [selectedPool, setSelectedPool] = useState(null)
 
   const filteredPools = useMemo(() => {
     let final = pairs?.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0)) || []
@@ -234,12 +235,18 @@ export default function PoolsPage() {
       volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
       fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
       action: (
-        <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pair?.address}`)}>
+        <EmphasisButton
+          className='w-full lg:w-fit'
+          onClick={() => {
+            setSelectedPool(pair)
+            setIsManageOpen(true)
+          }}
+        >
           {t('Manage')}
         </EmphasisButton>
       ),
     }))
-  }, [sortedData, push, t])
+  }, [sortedData, t])
 
   const strategySelections = useMemo(
     () =>
@@ -309,7 +316,7 @@ export default function PoolsPage() {
               />
             </div>
           </div>
-          <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsOpen(true)}>
+          <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsAddLiquidityOpen(true)}>
             {t('Add Liquidity')}
           </PrimaryButton>
         </div>
@@ -323,7 +330,8 @@ export default function PoolsPage() {
         />
       </div>
 
-      <AddLiquidityModal popup={isOpen} setPopup={setIsOpen} />
+      <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
+      <ManageLiquidityModal popup={isManageOpen} setPopup={setIsManageOpen} pool={selectedPool} />
     </div>
   )
 }
