@@ -25,7 +25,7 @@ import ManageLiquidityModal from '../pools/ManageLiquidityModal'
 const BIG_ZERO = new BigNumber(0)
 
 const poolDescription =
-  'This strategy maintains a Target Exposure of 70%+ towards WETH only, by depositing WETH lopsided into WETH/LYNX concentrated liquidity pool. Aims to give back 70%+ WETH and ~30% LYNX during redemptions. Low to Medium exposure to Impermanent Loss.'
+  'This strategy maintains a target exposure of 70%+ towards WETH only, by depositing WETH lopsided into WETH/LYNX concentrated liquidity pool. Aims to give back 70%+ WETH and ~30% LYNX during redemptions. Low to medium exposure to impermanent loss.'
 
 const sortOptions = [
   {
