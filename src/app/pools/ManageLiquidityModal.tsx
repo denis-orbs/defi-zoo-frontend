@@ -7,7 +7,13 @@ import Modal from '@/components/modal'
 
 const ADD_STEPS = ['Select Pair', 'Choose Strategy', 'Add Liquidity']
 
-export default function ManageLiquidityModal({ popup, setPopup, pool = null, isSingleDeposit = false }) {
+export default function ManageLiquidityModal({
+  popup,
+  setPopup,
+  setSelectedPool,
+  pool = null,
+  isSingleDeposit = false,
+}) {
   const [currentStep, setCurrentStep] = useState(isSingleDeposit ? 2 : 1)
 
   return (
@@ -15,6 +21,7 @@ export default function ManageLiquidityModal({ popup, setPopup, pool = null, isS
       isOpen={popup}
       closeModal={() => {
         setPopup(false)
+        setSelectedPool(null)
         setCurrentStep(isSingleDeposit ? 2 : 1)
       }}
       title={pool ? pool.symbol : ADD_STEPS[currentStep]}

@@ -373,7 +373,13 @@ export default function SingleDepositsPage() {
 
       <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
       {selectedPool && (
-        <ManageLiquidityModal popup={isManageOpen} setPopup={setIsManageOpen} pool={selectedPool} isSingleDeposit />
+        <ManageLiquidityModal
+          popup={isManageOpen}
+          setPopup={setIsManageOpen}
+          setSelectedPool={setSelectedPool}
+          pool={selectedPool}
+          isSingleDeposit
+        />
       )}
     </div>
   )
