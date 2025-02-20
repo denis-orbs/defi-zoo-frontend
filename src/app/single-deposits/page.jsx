@@ -20,6 +20,7 @@ import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hoo
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from '../pools/addLiquidityModal'
+import ManageLiquidityModal from '../pools/ManageLiquidityModal'
 
 const BIG_ZERO = new BigNumber(0)
 
@@ -71,7 +72,9 @@ export default function SingleDepositsPage() {
   const { currentProject } = useProject()
   const [searchText, setSearchText] = useState('')
   const [stakedOnly, setStakedOnly] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
+  const [isManageOpen, setIsManageOpen] = useState(false)
+  const [selectedPool, setSelectedPool] = useState(null)
   const [sort, setSort] = useState(sortOptions[2])
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
@@ -245,7 +248,10 @@ export default function SingleDepositsPage() {
             </EmphasisButton>
             <EmphasisButton
               className='w-full p-2 text-sm lg:text-base'
-              onClick={() => push(`/pools/${pool.pairAddress}`)}
+              onClick={() => {
+                setSelectedPool(pool)
+                setIsManageOpen(true)
+              }}
             >
               {t('Manage')}
             </EmphasisButton>
@@ -340,7 +346,7 @@ export default function SingleDepositsPage() {
             >
               {t('Claim All')}
             </PrimaryButton>
-            <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsOpen(true)}>
+            <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsAddLiquidityOpen(true)}>
               {t('Add Liquidity')}
             </PrimaryButton>
           </div>
@@ -357,7 +363,16 @@ export default function SingleDepositsPage() {
         )}
       </div>
 
-      <AddLiquidityModal popup={isOpen} setPopup={setIsOpen} />
+      <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
+      {selectedPool && (
+        <ManageLiquidityModal
+          popup={isManageOpen}
+          setPopup={setIsManageOpen}
+          setSelectedPool={setSelectedPool}
+          pool={selectedPool}
+          isSingleDeposit
+        />
+      )}
     </div>
   )
 }

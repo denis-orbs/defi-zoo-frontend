@@ -4,7 +4,6 @@ import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { useProject } from '@/context/ProjectProvider'
-import usePrices from '@/hooks/usePrices'
 import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -33,7 +32,6 @@ export function usePools() {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
-  const prices = usePrices()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
@@ -57,6 +55,7 @@ export function usePools() {
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
+    placeholderData: old => old,
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
@@ -71,11 +70,10 @@ export function usePools() {
         chainId,
         address: address!,
         pools: currentPools,
-        prices,
+        assets: assets ?? [],
       }),
-
-    enabled: !!address && currentPools.length > 0,
-    placeholderData: currentPools, // Show current pools while loading user data
+    enabled: !!address && currentPools.length > 0 && !!assets,
+    placeholderData: old => old,
     staleTime: 60_000, // Cache user data for 1 minute
   })
 
@@ -173,11 +171,13 @@ export function useProjectPools() {
  */
 export function useClaimGaugeRewards() {
   const queryClient = useQueryClient()
+  const { address: account, chainId } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ gaugeAddress }: { gaugeAddress: Address }) => {
+    mutationFn: async ({ gaugeAddress, tokens }: { gaugeAddress: Address; tokens?: Address[] }) => {
       try {
-        const receipt = await claimGaugeRewards({ gaugeAddress })
+        console.log('claimGaugeRewards', gaugeAddress, tokens, account, chainId)
+        const receipt = await claimGaugeRewards({ gaugeAddress, tokens, account, chainId })
         return receipt
       } catch (error) {
         console.error('Error claiming gauge rewards:', error)
