@@ -419,7 +419,15 @@ export default function PoolsPage() {
       </div>
 
       <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
-      <ManageLiquidityModal popup={isManageOpen} setPopup={setIsManageOpen} pool={selectedPool} />
+      {selectedPool && (
+        <ManageLiquidityModal
+          popup={isManageOpen}
+          setPopup={setIsManageOpen}
+          setSelectedPool={setSelectedPool}
+          pool={selectedPool}
+          isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
+        />
+      )}
     </div>
   )
 }
