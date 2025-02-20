@@ -213,29 +213,28 @@ export default function DelegationPage() {
         ),
         activeVotes: <Paragraph>{formatAmount(manager.epochVotes)}</Paragraph>,
         totalVotes: <Paragraph>{formatAmount(manager.votingPower)}</Paragraph>,
-        action:
-          manager.title === 'defiedge' ? (
-            <PrimaryButton disabled>Delegate</PrimaryButton>
-          ) : veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
-            <PrimaryButton
-              className='bg-error-400 hover:bg-error-400'
-              disabled={delegationPending}
-              onClick={() => {
-                onDelegate({ id: veNft.id, to: account })
-              }}
-            >
-              Undelegate
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton
-              disabled={delegationPending || !veNft}
-              onClick={() => {
-                onDelegate({ id: veNft.id, to: manager.address, manager: manager.title })
-              }}
-            >
-              Delegate
-            </PrimaryButton>
-          ),
+        action: ['defiedge', 'clipfinance'].includes(manager.title) ? (
+          <PrimaryButton disabled>Delegate</PrimaryButton>
+        ) : veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
+          <PrimaryButton
+            className='bg-error-400 hover:bg-error-400'
+            disabled={delegationPending}
+            onClick={() => {
+              onDelegate({ id: veNft.id, to: account })
+            }}
+          >
+            Undelegate
+          </PrimaryButton>
+        ) : (
+          <PrimaryButton
+            disabled={delegationPending || !veNft}
+            onClick={() => {
+              onDelegate({ id: veNft.id, to: manager.address })
+            }}
+          >
+            Delegate
+          </PrimaryButton>
+        ),
       })) ?? [],
     [managers, veNft, account, delegationPending, currentProject.socials.analyticsUrl, onDelegate, t],
   )

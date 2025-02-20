@@ -36,7 +36,6 @@ export function usePools() {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
-  const prices = usePrices()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
@@ -60,6 +59,7 @@ export function usePools() {
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
+    placeholderData: old => old,
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
@@ -74,11 +74,10 @@ export function usePools() {
         chainId,
         address: address!,
         pools: currentPools,
-        prices,
+        assets: assets ?? [],
       }),
-
-    enabled: !!address && currentPools.length > 0,
-    placeholderData: currentPools, // Show current pools while loading user data
+    enabled: !!address && currentPools.length > 0 && !!assets,
+    placeholderData: old => old,
     staleTime: 60_000, // Cache user data for 1 minute
   })
 
@@ -176,13 +175,22 @@ export function useProjectPools() {
  */
 export function useClaimGaugeRewards() {
   const queryClient = useQueryClient()
-  const { account } = useWallet()
+  const { address: account, chainId } = useAccount()
 
   return useMutation({
-    // eslint-disable-next-line unused-imports/no-unused-vars
-    mutationFn: async ({ gaugeAddress, amountUSD }: { gaugeAddress: Address; amountUSD?: string }) => {
+    mutationFn: async ({
+      gaugeAddress,
+      tokens,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      amountUSD,
+    }: {
+      gaugeAddress: Address
+      tokens?: Address[]
+      amountUSD?: string
+    }) => {
       try {
-        const receipt = await claimGaugeRewards({ gaugeAddress })
+        console.log('claimGaugeRewards', gaugeAddress, tokens, account, chainId)
+        const receipt = await claimGaugeRewards({ gaugeAddress, tokens, account, chainId })
         return receipt
       } catch (error) {
         console.error('Error claiming gauge rewards:', error)
