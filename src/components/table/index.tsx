@@ -14,6 +14,8 @@ import { TextIconButton } from '../buttons/IconButton'
 import Input from '../input'
 import { TextHeading, TextSubHeading } from '../typography'
 
+const NumberOfRows = [10, 20, 30, 40]
+
 interface PaginateCellProps {
   children: React.ReactNode
   className?: string
@@ -201,12 +203,14 @@ function Table({
   const query = useMemo(() => new URLSearchParams(searchParams.toString()), [searchParams])
   const [inputPage, setInputPage] = useState('')
   const [showPopover, setShowPopover] = useState(false)
+  const [rowDropDown, setRowDropDown] = useState(false)
+  const [sizeOfPage, setSizeOfPAge] = useState(pageSize)
 
   const pageCount = useMemo(() => {
-    const count = Math.ceil((totalItems || data.length) / pageSize)
+    const count = Math.ceil((totalItems || data.length) / sizeOfPage)
 
     return limitPage && limitPage < count ? limitPage : count
-  }, [data.length, limitPage, pageSize, totalItems])
+  }, [data.length, limitPage, sizeOfPage, totalItems])
 
   const handleRedirectPage = useCallback(
     (newPage: number) => {
@@ -363,7 +367,7 @@ function Table({
                       ))}
                     </tr>
                   )}
-                  {(totalItems ? data : data.slice((currentPage - 1) * pageSize, currentPage * pageSize)).map(
+                  {(totalItems ? data : data.slice((currentPage - 1) * sizeOfPage, currentPage * sizeOfPage)).map(
                     (ele, eleIdx) => {
                       if (hightLightById) {
                         return (
@@ -446,7 +450,7 @@ function Table({
               </div>
             )}
             {!loading &&
-              (totalItems ? data : data.slice((currentPage - 1) * pageSize, currentPage * pageSize)).map(
+              (totalItems ? data : data.slice((currentPage - 1) * sizeOfPage, currentPage * sizeOfPage)).map(
                 (ele, eleIdx) => (
                   <div
                     className={cn(
@@ -489,8 +493,42 @@ function Table({
           </>
         )}
       </div>
-      {!loading && pageCount > 1 && !hidePagination && (
+      {!loading && !hidePagination && (
         <div className='flex justify-center sm:justify-end'>
+          <div className='flex items-center space-x-2'>
+            <p>Show: </p>{' '}
+            <div className='relative z-20'>
+              <div
+                onClick={() => {
+                  setRowDropDown(!rowDropDown)
+                }}
+                className='flex cursor-pointer items-center space-x-1'
+              >
+                <p>{sizeOfPage} Rows</p>
+                <ArrowDownIcon
+                  className={cn(
+                    'transfrom h-4 w-4 cursor-pointer stroke-neutral-400 transition-all duration-150 ease-out',
+                  )}
+                />
+              </div>
+              {rowDropDown && (
+                <div className='absolute top-8 overflow-auto rounded-md bg-neutral-600 py-2.5 pl-3 pr-6 text-xs leading-6 text-white md:text-base'>
+                  {NumberOfRows.map((item, idx) => (
+                    <div
+                      onClick={() => {
+                        setSizeOfPAge(item)
+                        setRowDropDown(false)
+                      }}
+                      className='flex cursor-pointer items-center space-x-1'
+                      key={idx * Math.random()}
+                    >
+                      <span>{item}</span> <p>Rows</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
           <ul className='relative flex w-fit items-center justify-center gap-2 px-5 py-3 lg:justify-end'>
             <PaginateCell
               onClick={() => {
