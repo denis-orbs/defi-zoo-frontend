@@ -8,13 +8,22 @@ import { writeAndWatchContract } from '@/state/transactions'
  * Claims rewards from a single gauge
  * @param gaugeAddress Address of the gauge to claim from
  */
-export const claimGaugeRewards = async ({ gaugeAddress }: { gaugeAddress: Address }) => {
+export const claimGaugeRewards = async ({
+  gaugeAddress,
+  chainId,
+  account,
+  tokens,
+}: {
+  gaugeAddress: Address
+  chainId: number
+  account: Address
+  tokens?: Address[]
+}) => {
   const receipt = await writeAndWatchContract({
     address: gaugeAddress,
     abi: gaugeAbi,
     functionName: 'getReward',
-    args: [],
-    title: 'Claim Rewards',
+    args: [account, tokens ? [CONTRACTS.optionsToken[chainId], ...tokens] : [CONTRACTS.optionsToken[chainId]]],
     description: 'Claiming gauge rewards',
   })
 
