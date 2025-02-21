@@ -14,6 +14,7 @@ import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { BLUECHIPS } from '@/config/tokens'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useIchiPairs } from '@/state/pairs'
@@ -187,6 +188,20 @@ export default function SingleDepositsPage() {
                     <TextHeading>{formattedSymbol}</TextHeading>
                     <Paragraph className='text-sm'>Single-sided Deposit</Paragraph>
                   </div>
+                  <div className='ml-2 hidden flex-col space-y-1.5 lg:flex xl:flex-row xl:space-x-1.5 xl:space-y-0'>
+                    <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
+                      Thick
+                    </div>
+                    {BLUECHIPS[pool.chainId]?.[depositToken.symbol] ? (
+                      <div className='whitespace-nowrap rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
+                        Bluechip
+                      </div>
+                    ) : (
+                      <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
+                        LST
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className='flex items-start gap-1 pt-1'>
                   <p className='text-sm md:text-base'>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
@@ -223,6 +238,20 @@ export default function SingleDepositsPage() {
                 liquidity pool. Aims to give back {pool.percentage}%+ {depositToken.symbol} and ~{100 - pool.percentage}
                 % {otherToken.symbol} during redemptions. Low to Medium exposure to Impermanent Loss.
               </p>
+              <div className='flex space-x-2 lg:hidden'>
+                <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
+                  Thick
+                </div>
+                {BLUECHIPS[pool.chainId]?.[depositToken.symbol] ? (
+                  <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
+                    Bluechip
+                  </div>
+                ) : (
+                  <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
+                    LST
+                  </div>
+                )}
+              </div>
             </div>
           ),
           /* apr: (
