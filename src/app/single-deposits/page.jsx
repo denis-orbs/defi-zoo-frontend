@@ -1,7 +1,6 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -76,7 +75,6 @@ export default function SingleDepositsPage() {
   const [selectedPool, setSelectedPool] = useState(null)
   const [sort, setSort] = useState(sortOptions[2])
   const [currentPage, setCurrentPage] = useState(1)
-  const { push } = useRouter()
   const t = useTranslations()
   const { data: ichiPools } = useIchiPairs()
   const { mutateAsync: claimRewards, isPending: pending } = useClaimGaugeRewards()
@@ -339,7 +337,10 @@ export default function SingleDepositsPage() {
               </EmphasisButton>
               <EmphasisButton
                 className='w-full p-2 text-sm lg:text-base'
-                onClick={() => push(`/pools/${pool.pairAddress}`)}
+                onClick={() => {
+                  setSelectedPool(pool)
+                  setIsManageOpen(true)
+                }}
               >
                 {t('Manage')}
               </EmphasisButton>
@@ -349,7 +350,6 @@ export default function SingleDepositsPage() {
       }),
     [
       sortedData,
-      push,
       t,
       currentProject.oToken.symbol,
       currentProject.token.symbol,
