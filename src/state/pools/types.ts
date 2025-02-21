@@ -12,6 +12,7 @@ export interface Bribe {
   decimals: number
   amount: string
   symbol: string
+  logoURI: string
 }
 
 export interface Bribes {
@@ -47,6 +48,8 @@ export interface ExtraReward {
   rewardPerSecondUsd: string
   rewardPerSecond: string
   apr: number
+  symbol: string
+  logoURI: string
 }
 
 export interface PoolAccount {
@@ -64,6 +67,14 @@ export interface PoolAccount {
   totalLp: BigNumber
   totalUsd: BigNumber
   walletBalance?: BigNumber
+  extraRewards?: {
+    amount: BigNumber
+    formattedAmount: string
+    address: Address
+    symbol: string
+    amountInUsd: BigNumber
+    logoURI: string
+  }[]
 }
 
 export interface Pool {
@@ -89,4 +100,38 @@ export interface Pool {
   depositToken?: string
   allowed0?: boolean
   allowed1?: boolean
+}
+
+// Response from pairAPI
+export type PairInfo = {
+  pair_address: string
+  symbol: string
+  name: string
+  decimals: bigint
+  stable: boolean
+  total_supply: bigint
+  token0: string
+  token0_symbol: string
+  token0_decimals: bigint
+  reserve0: bigint
+  claimable0: bigint
+  token1: string
+  token1_symbol: string
+  token1_decimals: bigint
+  reserve1: bigint
+  claimable1: bigint
+  gauge: string
+  gauge_total_supply: bigint
+  fee: string
+  bribe: string
+  emissions: bigint
+  emissions_token: string
+  emissions_token_decimals: bigint
+  account_lp_balance: bigint
+  account_token0_balance: bigint
+  account_token1_balance: bigint
+  account_gauge_balance: bigint
+  account_locked_gauge_balance: bigint
+  account_lock_end: bigint
+  account_gauge_earned: bigint
 }
