@@ -390,7 +390,7 @@ export default function SingleDepositsPage() {
           <p className='mt-1 text-base md:text-lg'>
             Deposit single-sided liquidity and let ICHI handle the rest. Sit back and start earning!{' '}
             <a
-              href='https://lynex.gitbook.io/lynex-docs/protocol-overview/automated-liquidity-management/ichi'
+              href={currentProject.socials.docs}
               target='_blank'
               rel='noopener noreferrer'
               className='text-primary-600 hover:text-primary-500'
