@@ -122,7 +122,7 @@ const projectContentConfig: Record<
       heroText: `Step into the heart of Polygon's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
       infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Catex now!`,
       heroDesktopBackground: '/projects/catex/hero.png',
-      heroLogo: '/projects/catex/hero.png',
+      heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
     },
     socials: {
       twitter: 'https://x.com/catexfi',
