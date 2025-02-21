@@ -3,7 +3,7 @@
 import BigNumber from 'bignumber.js'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
@@ -78,9 +78,10 @@ export default function SingleDepositsPage() {
   const { push } = useRouter()
   const t = useTranslations()
   const { data: ichiPools } = useIchiPairs()
-  const { mutate: onGaugeHarvest, isPending: pending } = useClaimGaugeRewards()
+  const { mutateAsync: claimRewards, isPending: pending } = useClaimGaugeRewards()
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
+  const [claimingPoolAddress, setClaimingPoolAddress] = useState(null)
 
   const filteredPools = useMemo(() => {
     let result = ichiPools
@@ -131,6 +132,28 @@ export default function SingleDepositsPage() {
   )
 
   console.log('sortedData', sortedData)
+
+  const handleClaim = useCallback(
+    async pool => {
+      try {
+        setClaimingPoolAddress(pool.gauge.address)
+        // Get extra reward token addresses that have non-zero amounts
+        const extraRewardTokens = pool.account?.extraRewards
+          ?.filter(reward => reward.amount.gt(0))
+          .map(reward => reward.address)
+
+        await claimRewards({
+          gaugeAddress: pool.gauge.address,
+          tokens: extraRewardTokens, // Pass extra reward tokens if they exist
+        })
+      } catch (error) {
+        console.error('Failed to claim rewards:', error)
+      } finally {
+        setClaimingPoolAddress(null)
+      }
+    },
+    [claimRewards],
+  )
 
   const formattedVaults = useMemo(
     () =>
@@ -246,22 +269,42 @@ export default function SingleDepositsPage() {
           ),
           earnings: (
             <div className='flex w-full flex-col pt-3'>
-              <p className='min-w-0 truncate'>${formatAmount(pool.account?.earnedUsd ?? 0)}</p>
-              {!pool.account?.earnedUsd.isZero() && (
-                <div className='mt-1 flex flex-col text-sm text-neutral-400'>
-                  <p>
-                    {formatAmount(pool.account?.gaugeEarned ?? 0, true)} {currentProject.oToken.symbol}
-                  </p>
-                </div>
-              )}
+              {(() => {
+                const gaugeUsd = pool.account?.earnedUsd ?? new BigNumber(0)
+                const extraRewardsUsd = (pool.account?.extraRewards ?? []).reduce(
+                  (sum, reward) => sum.plus(reward.amountInUsd ?? new BigNumber(0)),
+                  new BigNumber(0),
+                )
+                const totalUsd = gaugeUsd.plus(extraRewardsUsd)
+
+                return (
+                  <>
+                    <p className='min-w-0 truncate'>${formatAmount(totalUsd)}</p>
+                    {!totalUsd.isZero() && (
+                      <div className='mt-1 flex flex-col text-sm text-neutral-400'>
+                        <p>
+                          {formatAmount(pool.account?.gaugeEarned ?? 0, true)} {currentProject.oToken.symbol}
+                        </p>
+                        {pool.account?.extraRewards?.map((reward, index) =>
+                          reward.amount?.gt(0) ? (
+                            <p key={index}>
+                              {formatAmount(reward.formattedAmount)} {reward.symbol}
+                            </p>
+                          ) : null,
+                        )}
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
             </div>
           ),
           action: (
             <div className='flex h-full w-full flex-col justify-center gap-2 pt-3'>
               <EmphasisButton
                 className='w-full p-2 text-sm lg:text-base'
-                disabled={(!pending && pool.account?.earnedUsd?.isZero()) ?? true}
-                onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
+                disabled={claimingPoolAddress === pool.gauge.address || (!pending && pool.account?.earnedUsd?.isZero())}
+                onClick={() => handleClaim(pool)}
               >
                 {t('Claim')}
               </EmphasisButton>
@@ -282,7 +325,8 @@ export default function SingleDepositsPage() {
       currentProject.oToken.symbol,
       currentProject.token.symbol,
       currentProject.veNft.name,
-      onGaugeHarvest,
+      handleClaim,
+      claimingPoolAddress,
       pending,
     ],
   )
