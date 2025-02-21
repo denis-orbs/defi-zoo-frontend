@@ -46,7 +46,7 @@ function Button({
           'border border-primary-600 text-primary-600',
           !disabled && 'hover:border-primary-700 hover:text-primary-700',
           !disabled && 'active:border-primary-600 active:text-primary-600',
-          disabled && 'border-neutral-700 text-neutral-700',
+          disabled && 'border-neutral-400 text-neutral-400',
         ],
         variant === CompTypes.Text && [
           'text-neutral-400',
