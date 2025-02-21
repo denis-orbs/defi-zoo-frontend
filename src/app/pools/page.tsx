@@ -217,7 +217,9 @@ export default function PoolsPage() {
       ),
       apr: (
         <div className='flex items-center gap-1'>
-          <Paragraph className='font-semibold text-success-700'>{pair?.apr}</Paragraph>
+          <Paragraph className='rounded-full bg-primary-800/30 px-2 py-1 font-semibold text-primary-500'>
+            {pair?.apr}
+          </Paragraph>
           {pair?.subpools?.length > 0 && (
             <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pair?.address}`} />
           )}

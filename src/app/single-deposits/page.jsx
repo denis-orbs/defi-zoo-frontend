@@ -152,11 +152,9 @@ export default function SingleDepositsPage() {
                   <Paragraph className='text-sm'>Single-sided Deposit</Paragraph>
                 </div>
               </div>
-              <div className='flex items-center gap-1'>
+              <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
                 <span className='hidden text-xs md:block'>Up to:</span>
-                <span className='text-sm font-semibold text-success-700 md:text-base'>
-                  {formatAmount(pool.gauge.apr)}% APR
-                </span>
+                <span className='text-sm font-semibold md:text-base'>{formatAmount(pool.gauge.apr)}% APR</span>
                 <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
                 <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
                   <div className='flex flex-col gap-1'>

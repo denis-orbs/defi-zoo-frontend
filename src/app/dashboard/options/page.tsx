@@ -42,6 +42,7 @@ export default function OptionsPage() {
         </Info>
         <PrimaryButton
           className='w-full lg:w-auto'
+          disabled={pendingAll || farmedPools?.length === 0}
           onClick={() => {
             if (!pendingAll) {
               onGaugeAllHarvest({

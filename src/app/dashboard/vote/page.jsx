@@ -84,6 +84,7 @@ export default function VotePage() {
   const [searchText, setSearchText] = useState('')
   const { address: account } = useAccount()
   const [isVoted, setIsVoted] = useState(false)
+  const [isStaked, setIsStaked] = useState(false)
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
@@ -152,7 +153,10 @@ export default function VotePage() {
   )
 
   const filteredPools = useMemo(() => {
-    const result = userPools.filter(pool => (isVoted && !pool.votes.weight.isZero()) || !isVoted)
+    let result = [...userPools]
+    result = userPools.filter(pool => (isStaked && !pool.account?.stakedUsd?.isZero()) || !isStaked)
+
+    result = result.filter(pool => (isVoted && !pool.votes.weight.isZero()) || !isVoted)
     if (!searchText || searchText === '') {
       return result
     }
@@ -162,7 +166,7 @@ export default function VotePage() {
       const poolText = `${item.symbol} ${item.title}`.toLowerCase()
       return searchTerms.every(term => poolText.includes(term))
     })
-  }, [userPools, searchText, isVoted])
+  }, [userPools, searchText, isVoted, isStaked])
 
   const totalPercent = useMemo(
     () => Object.values(percent).reduce((sum, current) => sum + (!current || current === '' ? 0 : Number(current)), 0),
@@ -457,7 +461,7 @@ export default function VotePage() {
             <div className='flex items-center gap-1'>
               <TextHeading className='text-xl'>${formatAmount(voteEmissions)}</TextHeading>
             </div>
-            <Paragraph className='text-xs'>{t('Vote Emissions')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Emissions / % of Vote')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
@@ -502,6 +506,13 @@ export default function VotePage() {
               <TextHeading className='text-xl'>{t('Votes')}</TextHeading>
               <Toggle
                 className='lg:hidden'
+                checked={isStaked}
+                onChange={() => setIsStaked(!isStaked)}
+                toggleId='staked'
+                label='Staked Only'
+              />
+              <Toggle
+                className='lg:hidden'
                 checked={isVoted}
                 onChange={() => setIsVoted(!isVoted)}
                 toggleId='voted'
@@ -517,6 +528,13 @@ export default function VotePage() {
                   setSelected={ele => setSort(ele)}
                 />
               </div>
+              <Toggle
+                className='hidden lg:flex'
+                checked={isStaked}
+                onChange={() => setIsStaked(!isStaked)}
+                toggleId='staked'
+                label='Staked Only'
+              />
               <Toggle
                 className='hidden lg:flex'
                 checked={isVoted}
