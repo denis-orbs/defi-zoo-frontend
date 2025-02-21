@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react'
 
 import { GreenBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
-import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons/Button'
+import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
@@ -73,7 +73,7 @@ export default function Staked({ pool }) {
           </div>
         </div>
         <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>{t('Net Return')}</Paragraph>
+          <Paragraph className='text-sm'>{t('Rewards')}</Paragraph>
           <div className='flex items-center gap-1'>
             <TextHeading>${formatAmount(pool.account.earnedUsd, true)}</TextHeading>
             <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`net-${pool.address}`} />
@@ -81,26 +81,25 @@ export default function Staked({ pool }) {
               {pool.account.gaugeEarned && (
                 <p>{`${formatAmount(pool.account.gaugeEarned)} ${currentProject.oToken.symbol}`}</p>
               )}
-              {pool.account.earned0 && <p>{`${formatAmount(pool.account.earned0)} ${pool.token0.symbol}`}</p>}
-              {pool.account.earned1 && <p>{`${formatAmount(pool.account.earned1)} ${pool.token1.symbol}`}</p>}
-              {pool.account.earned2 && <p>{`${formatAmount(pool.account.earned2)} ${pool.reward.symbol}`}</p>}
+              {/*
+              TODO: Add extra rewards
               {pool.account.extraRewards && (
                 <p>{`${formatAmount(pool.account.extraRewards.amount)} ${pool.account.extraRewards.symbol}`}</p>
-              )}
+              )} */}
             </CustomTooltip>
           </div>
         </div>
       </div>
       <div className='mt-auto flex w-full gap-3'>
-        <TextButton className='w-full' onClick={() => setPopup(true)}>
+        <OutlinedButton className='w-full' onClick={() => setPopup(true)}>
           {t('Unstake')}
-        </TextButton>
+        </OutlinedButton>
         <OutlinedButton
           className='w-full'
           onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
           disabled={harvestPending || pool.account.earnedUsd.isZero()}
         >
-          {t('Harvest')}
+          {t('Claim')}
         </OutlinedButton>
         <EmphasisButton
           className='w-full'

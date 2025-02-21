@@ -157,18 +157,12 @@ export default function VotePage() {
     if (!searchText || searchText === '') {
       return result
     }
-    return (
-      result &&
-      result.filter(item => {
-        const withSpace = item.symbol.replace('/', ' ')
-        const withComma = item.symbol.replace('/', ',')
-        return (
-          item.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-          withSpace.toLowerCase().includes(searchText.toLowerCase()) ||
-          withComma.toLowerCase().includes(searchText.toLowerCase())
-        )
-      })
-    )
+
+    return result.filter(item => {
+      const searchTerms = searchText.toLowerCase().split(' ')
+      const poolText = `${item.symbol} ${item.title}`.toLowerCase()
+      return searchTerms.every(term => poolText.includes(term))
+    })
   }, [userPools, searchText, isVoted])
 
   const totalPercent = useMemo(
@@ -252,8 +246,23 @@ export default function VotePage() {
               logo2={pool.token1?.logoURI}
             />
             <div className='flex flex-col'>
-              <TextHeading>{pool.symbol}</TextHeading>
-              <Paragraph className='text-sm'>{pool.title}</Paragraph>
+              <TextHeading>
+                {pool.symbol
+                  .replace('vAMM-', '')
+                  .replace('sAMM-', '')
+                  .replace(' (Wide)', '')
+                  .replace(' (Narrow)', '')
+                  .replace(' (Dynamic)', '')
+                  .replace(' (YieldIQ)', '')
+                  .replace(/ \([^)]*\)/g, '')}
+              </TextHeading>
+              <Paragraph className='text-sm'>
+                {pool.title?.toLowerCase().startsWith('vamm')
+                  ? 'Classic'
+                  : pool.title?.toLowerCase().startsWith('samm')
+                    ? 'Stable'
+                    : pool.title}
+              </Paragraph>
             </div>
           </div>
         ),

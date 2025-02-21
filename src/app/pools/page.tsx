@@ -1,8 +1,8 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ProjectPools from '@/app/pools/projectPools'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
@@ -20,9 +20,13 @@ import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
+import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
+import { Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
+import ManageLiquidityModal from './ManageLiquidityModal'
+import MyPositions from './MyPositions'
 import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
 
 const sortOptions: SortOption[] = [
@@ -68,14 +72,33 @@ const sortOptions: SortOption[] = [
 export default function PoolsPage() {
   const [searchText, setSearchText] = useState('')
   const [isInactive, setIsInactive] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
   const [sort, setSort] = useState(sortOptions[2])
   const [filter, setFilter] = useState(PAIR_TYPES.All)
   const [strategy, setStrategy] = useState(STRATEGIES.All)
   const [currentPage, setCurrentPage] = useState(1)
-  const { push } = useRouter()
+  const [view, setView] = useState('pools')
   const { data: pairs } = usePairs()
   const t = useTranslations()
+  const [isManageOpen, setIsManageOpen] = useState(false)
+  const [selectedPool, setSelectedPool] = useState(null)
+  const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
+
+  const viewSelections = useMemo(
+    () => [
+      {
+        label: 'Pools',
+        active: view === 'pools',
+        onClickHandler: () => setView('pools'),
+      },
+      {
+        label: 'My Positions',
+        active: view === 'positions',
+        onClickHandler: () => setView('positions'),
+      },
+    ],
+    [view],
+  )
 
   const filteredPools = useMemo(() => {
     let final = pairs?.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0)) || []
@@ -234,12 +257,18 @@ export default function PoolsPage() {
       volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
       fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
       action: (
-        <EmphasisButton className='w-full lg:w-fit' onClick={() => push(`/pools/${pair?.address}`)}>
+        <EmphasisButton
+          className='w-full lg:w-fit'
+          onClick={() => {
+            setSelectedPool(pair)
+            setIsManageOpen(true)
+          }}
+        >
           {t('Manage')}
         </EmphasisButton>
       ),
     }))
-  }, [sortedData, push, t])
+  }, [sortedData, t])
 
   const strategySelections = useMemo(
     () =>
@@ -257,18 +286,64 @@ export default function PoolsPage() {
     setCurrentPage(1)
   }, [filter, strategy, searchText, isInactive])
 
+  const handleManagePosition = useCallback((pool: Pool) => {
+    setSelectedPool(pool)
+    setIsManageOpen(true)
+  }, [])
+
+  const positionsWithBalance = useMemo(
+    () =>
+      sortedData?.filter(pair =>
+        pair.subpools?.some(pool => {
+          const hasBalance = pool.account && pool.account.gaugeBalance?.gt(0)
+          // Filter based on inactive state
+          return isInactive ? !pool.gauge.isAlive && hasBalance : pool.gauge.isAlive && hasBalance
+        }),
+      ) || [],
+    [sortedData, isInactive],
+  )
+
+  const handleClaimAll = useCallback(async () => {
+    try {
+      const gaugeAddresses = positionsWithBalance
+        .flatMap(pair => pair.subpools)
+        .filter(pool => pool?.account?.gaugeEarned?.gt(0))
+        .map(pool => pool.gauge.address)
+
+      await claimAllRewards({ gaugeAddresses })
+    } catch (error) {
+      console.error('Failed to claim all rewards:', error)
+    }
+  }, [claimAllRewards, positionsWithBalance])
+
+  const totalRewards = useMemo(
+    () =>
+      positionsWithBalance.reduce((total, pair) => {
+        const pairRewards = pair.subpools?.reduce(
+          (poolTotal, pool) => poolTotal.plus(pool.account?.earnedUsd || 0),
+          new BigNumber(0),
+        )
+        return total.plus(pairRewards || 0)
+      }, new BigNumber(0)),
+    [positionsWithBalance],
+  )
+
   return (
     <div>
       <ProjectPools />
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
-          <TextHeading className='text-xl'>{isInactive ? t('Inactive Pools') : t('Active Pools')}</TextHeading>
+          <TextHeading className='text-xl'>
+            {isInactive
+              ? t(`Inactive ${view === 'pools' ? 'Pools' : 'Staked Positions'}`)
+              : t(`Active ${view === 'pools' ? 'Pools' : 'Staked Positions'}`)}
+          </TextHeading>
           <Toggle
             className='lg:hidden'
             checked={isInactive}
             onChange={() => setIsInactive(!isInactive)}
             toggleId='active'
-            label='Inactive Pools'
+            label={`Inactive ${view === 'pools' ? 'Pools' : 'Positions'}`}
           />
         </div>
         <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
@@ -279,25 +354,27 @@ export default function PoolsPage() {
               setVal={setSearchText}
               onClear={() => setSearchText('')}
             />
-            <Dropdown
-              className='w-full lg:w-[220px]'
-              data={Object.values(PAIR_TYPES).map(item => ({
-                label: item,
-                value: item,
-                width: 'w-full lg:w-[220px]',
-              }))}
-              selected={filter}
-              setSelected={ele => setFilter(ele.label)}
-              placeHolder='Choose Category'
-              listClassNames=''
-            />
-            {filter === PAIR_TYPES.LSD && <Selection data={strategySelections} isFull />}
+            <>
+              <Dropdown
+                className='w-full lg:w-[220px]'
+                data={Object.values(PAIR_TYPES).map(item => ({
+                  label: item,
+                  value: item,
+                  width: 'w-full lg:w-[220px]',
+                }))}
+                selected={filter}
+                setSelected={ele => setFilter(ele.label)}
+                placeHolder='Choose Category'
+                listClassNames=''
+              />
+              {filter === PAIR_TYPES.LSD && <Selection data={strategySelections} isFull />}
+            </>
             <Toggle
               className='hidden lg:flex'
               checked={isInactive}
               onChange={() => setIsInactive(!isInactive)}
               toggleId='active'
-              label='Inactive Pools'
+              label={`Inactive ${view === 'pools' ? 'Pools' : 'Positions'}`}
             />
             <div className='flex items-center justify-between gap-2 lg:hidden'>
               <Paragraph>{t('Sort By')}</Paragraph>
@@ -309,21 +386,48 @@ export default function PoolsPage() {
               />
             </div>
           </div>
-          <PrimaryButton className='w-full lg:w-auto' onClick={() => setIsOpen(true)}>
-            {t('Add Liquidity')}
-          </PrimaryButton>
+          <div className='flex w-full items-center gap-2 lg:w-auto'>
+            <Selection className='flex-1 lg:w-[250px]' data={viewSelections} isFull />
+            {view === 'pools' ? (
+              <PrimaryButton className='w-full lg:w-auto lg:min-w-[185px]' onClick={() => setIsAddLiquidityOpen(true)}>
+                {t('Add Liquidity')}
+              </PrimaryButton>
+            ) : (
+              <PrimaryButton
+                className='w-full lg:w-auto lg:min-w-[185px]'
+                onClick={handleClaimAll}
+                disabled={isClaimAllPending}
+              >
+                {`${t('Claim All')} ($${formatAmount(totalRewards)})`}
+              </PrimaryButton>
+            )}
+          </div>
         </div>
-        <Table
-          sortOptions={sortOptions}
-          data={finalPools}
-          sort={sort}
-          setSort={setSort}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-        />
+
+        {view === 'pools' ? (
+          <Table
+            sortOptions={sortOptions}
+            data={finalPools}
+            sort={sort}
+            setSort={setSort}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+        ) : (
+          <MyPositions positionsWithBalance={positionsWithBalance} onManage={handleManagePosition} />
+        )}
       </div>
 
-      <AddLiquidityModal popup={isOpen} setPopup={setIsOpen} />
+      <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
+      {selectedPool && (
+        <ManageLiquidityModal
+          popup={isManageOpen}
+          setPopup={setIsManageOpen}
+          setSelectedPool={setSelectedPool}
+          pool={selectedPool}
+          isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
+        />
+      )}
     </div>
   )
 }

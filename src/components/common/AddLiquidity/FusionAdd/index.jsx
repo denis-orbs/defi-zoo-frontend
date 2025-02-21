@@ -9,9 +9,9 @@ import IchiAdd from './IchiAdd'
 export default function FusionAdd({ strategy, isModal, isAdd }) {
   return (
     <>
-      {strategy.title.includes('Yield') ? (
+      {strategy?.title?.includes('Yield') ? (
         <IchiAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
-      ) : strategy.title.includes('DefiEdge') ? (
+      ) : strategy?.title?.includes('DefiEdge') ? (
         <DefiedgeAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
       ) : (
         <GammaAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />

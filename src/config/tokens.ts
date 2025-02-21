@@ -1,3 +1,4 @@
+import { zeroAddress } from 'viem'
 import { linea, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config/chains'
@@ -12,7 +13,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     chainId: linea.id,
     decimals: 18,
     logoURI: 'https://cdn.thena.fi/assets/ETH.png',
-    address: '0x0',
+    address: zeroAddress,
     isNative: true,
   },
   [zircuit.id]: {
@@ -21,7 +22,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     chainId: zircuit.id,
     decimals: 18,
     logoURI: 'https://cdn.thena.fi/assets/ETH.png',
-    address: '0x0',
+    address: zeroAddress,
     isNative: true,
   },
 }

@@ -177,7 +177,7 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
 
     if (mintInfo?.noLiquidity) return '0.3%'
 
-    return `${mintInfo?.dynamicFee ?? 0 / 10000}%`
+    return `${parseFloat(((mintInfo?.dynamicFee ?? 0) / 10000).toFixed(3))}%`
   }, [mintInfo])
 
   const risk = useMemo(() => {

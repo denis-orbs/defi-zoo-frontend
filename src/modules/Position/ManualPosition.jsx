@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react'
 
 import { GreenBadge, PrimaryBadge, YellowBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
-import { EmphasisButton, OutlinedButton, TextButton } from '@/components/buttons/Button'
+import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
@@ -197,9 +197,9 @@ export default function ManualPosition({ pool }) {
         </div>
       </div>
       <div className='flex w-full gap-3'>
-        <TextButton className='w-full' disabled={!fees || feesInUsd.isZero()} onClick={() => setClaimPopup(true)}>
+        <OutlinedButton className='w-full' disabled={!fees || feesInUsd.isZero()} onClick={() => setClaimPopup(true)}>
           {t('Claim')}
-        </TextButton>
+        </OutlinedButton>
         {Number(liquidity) > 0 ? (
           <OutlinedButton className='w-full' onClick={() => setRemovePopup(true)}>
             {t('Remove')}
