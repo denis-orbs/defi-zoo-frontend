@@ -303,19 +303,6 @@ export default function PoolsPage() {
     [sortedData, isInactive],
   )
 
-  const handleClaimAll = useCallback(async () => {
-    try {
-      const gaugeAddresses = positionsWithBalance
-        .flatMap(pair => pair.subpools)
-        .filter(pool => pool?.account?.gaugeEarned?.gt(0))
-        .map(pool => pool.gauge.address)
-
-      await claimAllRewards({ gaugeAddresses })
-    } catch (error) {
-      console.error('Failed to claim all rewards:', error)
-    }
-  }, [claimAllRewards, positionsWithBalance])
-
   const totalRewards = useMemo(
     () =>
       positionsWithBalance.reduce((total, pair) => {
@@ -327,6 +314,27 @@ export default function PoolsPage() {
       }, new BigNumber(0)),
     [positionsWithBalance],
   )
+
+  const handleClaimAll = useCallback(async () => {
+    try {
+      const gaugeAddresses = positionsWithBalance
+        .flatMap(pair => pair.subpools)
+        .filter(pool => pool?.account?.gaugeEarned?.gt(0))
+        .map(pool => pool.gauge.address)
+
+      const amount = positionsWithBalance.reduce((total, pair) => {
+        const pairRewards = pair.subpools?.reduce(
+          (poolTotal, pool) => poolTotal.plus(pool.account?.gaugeEarned || 0),
+          new BigNumber(0),
+        )
+        return total.plus(pairRewards || 0)
+      }, new BigNumber(0))
+
+      await claimAllRewards({ gaugeAddresses, amount: formatAmount(amount) })
+    } catch (error) {
+      console.error('Failed to claim all rewards:', error)
+    }
+  }, [claimAllRewards, positionsWithBalance])
 
   return (
     <div>

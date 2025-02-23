@@ -3,9 +3,8 @@ import { maxUint256 } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import usePrices from '@/hooks/usePrices'
 import { trackOptions } from '@/lib/tracking'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useBribeToken, useOptionsToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import {
@@ -86,7 +85,7 @@ export const useExercise = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
-  const prices = usePrices()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ principalToken, amount, optionAmount }: ExerciseParams) => {
@@ -130,7 +129,7 @@ export const useExercise = () => {
         walletAddress: account,
         fromAmount: variables.optionAmount,
         toAmount: variables.optionAmount,
-        amountUSD: Number(variables.optionAmount) * (prices.PROJECT_TOKEN ?? 0),
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
       })
     },
   })
@@ -143,7 +142,7 @@ export const useExercise = () => {
 export const useExerciseBribeVoteEscrowToken = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
-  const prices = usePrices()
+  const { data: bribeToken } = useBribeToken()
 
   return useMutation({
     mutationFn: async ({ bribeAmount }: { bribeAmount: string }) => {
@@ -166,7 +165,7 @@ export const useExerciseBribeVoteEscrowToken = () => {
         walletAddress: account,
         fromAmount: variables.bribeAmount,
         toAmount: variables.bribeAmount,
-        amountUSD: Number(variables.bribeAmount) * (prices.PROJECT_TOKEN ?? 0),
+        amountUSD: Number(variables.bribeAmount) * (bribeToken?.price ?? 0),
       })
     },
   })
@@ -179,7 +178,7 @@ export const useExerciseBribeVoteEscrowToken = () => {
 export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
-  const prices = usePrices()
+  const { data: bribeToken } = useBribeToken()
 
   return useMutation({
     mutationFn: async ({ bribeAmount, targetId }: { bribeAmount: string; targetId: number }) => {
@@ -204,7 +203,7 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
         walletAddress: account,
         fromAmount: variables.bribeAmount,
         toAmount: variables.bribeAmount,
-        amountUSD: Number(variables.bribeAmount) * (prices.PROJECT_TOKEN ?? 0),
+        amountUSD: Number(variables.bribeAmount) * (bribeToken?.price ?? 0),
       })
     },
   })
@@ -217,7 +216,7 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
 export const useExerciseOptionToVeNFT = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
-  const prices = usePrices()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ optionAmount }: { optionAmount: string }) => {
@@ -238,7 +237,7 @@ export const useExerciseOptionToVeNFT = () => {
         walletAddress: account,
         fromAmount: variables.optionAmount,
         toAmount: variables.optionAmount,
-        amountUSD: Number(variables.optionAmount) * (prices.PROJECT_TOKEN ?? 0),
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
       })
     },
   })
@@ -251,7 +250,7 @@ export const useExerciseOptionToVeNFT = () => {
 export const useExerciseOptionToVeNFTAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
-  const prices = usePrices()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ optionAmount, targetId }: { optionAmount: string; targetId: number }) => {
@@ -273,7 +272,7 @@ export const useExerciseOptionToVeNFTAndMerge = () => {
         walletAddress: account,
         fromAmount: variables.optionAmount,
         toAmount: variables.optionAmount,
-        amountUSD: Number(variables.optionAmount) * (prices.PROJECT_TOKEN ?? 0),
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
       })
     },
   })

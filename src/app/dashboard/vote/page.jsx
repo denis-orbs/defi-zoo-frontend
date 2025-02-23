@@ -2,7 +2,7 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
 
@@ -17,9 +17,9 @@ import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
-import usePrices from '@/hooks/usePrices'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount } from '@/lib/utils'
+import { useProtocolToken } from '@/state/assets'
 import { usePools } from '@/state/pools'
 import {
   usePokeVotes,
@@ -88,7 +88,7 @@ export default function VotePage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
   const { data: pools } = usePools()
-  const prices = usePrices()
+  const { data: protocolToken } = useProtocolToken()
   const { voteEmissions } = useVoteEmissions()
   const { data: votingAccountInformation } = useUserVotingAccountInfo()
   const { days, hours, mins, epoch } = useEpochTimer()
@@ -374,7 +374,7 @@ export default function VotePage() {
   }, [userPools])
 
   const avgApr = useMemo(() => {
-    if (userPools && userPools.length > 0 && prices) {
+    if (userPools && userPools.length > 0 && protocolToken) {
       const totalBribe = userPools.reduce(
         (sum, cur) => sum.plus(cur.gauge?.bribeUsd || new BigNumber(0)),
         new BigNumber(0),
@@ -383,11 +383,11 @@ export default function VotePage() {
         (sum, cur) => sum.plus(cur.gauge?.weight || new BigNumber(0)),
         new BigNumber(0),
       )
-      const totalVoteUsd = totalWeight.times(prices?.PROJECT_TOKEN || 0)
+      const totalVoteUsd = totalWeight.times(protocolToken?.price || 0)
       return totalVoteUsd.isZero() ? 0 : totalBribe.times(52).div(totalVoteUsd).times(100)
     }
     return new BigNumber(0)
-  }, [userPools, prices])
+  }, [userPools, protocolToken])
 
   const errorMsg = useMemo(() => {
     if (votingAccountInformation?.votingPower?.isZero()) {

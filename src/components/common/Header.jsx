@@ -13,11 +13,11 @@ import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
 import { AuthToken, LOCALES } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
-import usePrices from '@/hooks/usePrices'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
+import { useProtocolToken } from '@/state/assets'
 import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
@@ -260,7 +260,7 @@ function Header() {
   const { push } = router
   const pathname = usePathname()
   const { account } = useWallet()
-  const prices = usePrices()
+  const { data: protocolToken } = useProtocolToken()
   const t = useTranslations()
   const { signWallet } = useSignWallet()
 
@@ -523,9 +523,9 @@ function Header() {
                 alt={`${currentProject.title} token logo`}
                 className='h-4 w-4 lg:h-5 lg:w-5'
               />
-              {prices.PROJECT_TOKEN > 0 ? (
+              {protocolToken?.price > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>
-                  ${formatAmount(prices.PROJECT_TOKEN)}
+                  ${formatAmount(protocolToken?.price ?? 0)}
                 </Paragraph>
               ) : (
                 <Skeleton className='h-5 w-10' />

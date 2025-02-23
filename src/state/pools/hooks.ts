@@ -4,11 +4,10 @@ import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { useProject } from '@/context/ProjectProvider'
-import usePrices from '@/hooks/usePrices'
 import useWallet from '@/hooks/useWallet'
 import { getAlm } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking'
-import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
+import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
@@ -220,7 +219,7 @@ export function useClaimGaugeRewards() {
 export function useClaimAllGaugeRewards() {
   const queryClient = useQueryClient()
   const { account, chainId } = useWallet()
-  const prices = usePrices()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     // eslint-disable-next-line unused-imports/no-unused-vars
@@ -245,7 +244,8 @@ export function useClaimAllGaugeRewards() {
       trackRewards({
         harvestAll: true,
         walletAddress: account,
-        amountUSD: Number(variables.amount) * prices.PROJECT_TOKEN,
+        amountUSD: Number(variables.amount) * (optionToken?.price ?? 0),
+        optionAmount: variables.amount,
       })
     },
   })

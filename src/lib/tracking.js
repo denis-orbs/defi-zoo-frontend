@@ -86,6 +86,7 @@ export const trackSwap = ({
 export const trackRewards = ({
   walletAddress,
   amountUSD = null,
+  optionAmount = null,
   pool = null,
   rebase = false,
   feesAndBribes = false,
@@ -102,7 +103,7 @@ export const trackRewards = ({
         : feesAndBribes
           ? 'claim-fees-and-bribes'
           : 'claim-all-rewards'
-  const parameters = { walletAddress: walletAddress.substring(2), amountUSD, pool: pool?.substring(2) }
+  const parameters = { walletAddress: walletAddress.substring(2), amountUSD, optionAmount, pool: pool?.substring(2) }
   trackEvent(eventType, eventName, parameters)
 }
 
@@ -204,7 +205,7 @@ export const trackOptions = ({
     fromCurrency: optionToProjectToken || optionToVeNFT ? 'optionToken' : 'bribeOptionToken',
     contractAddress: '',
     toAmount: optionToProjectToken ? toAmount : fromAmount,
-    toCurrency: optionToProjectToken ? 'ProjectToken' : 'veNFT',
+    toCurrency: optionToProjectToken ? 'projectToken' : 'veNFT',
     amountUSD,
   }
   trackEvent(eventType, eventName, parameters)

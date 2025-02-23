@@ -34,8 +34,8 @@ export default function OptionsPage() {
                 {currentProject.oToken.name} is the Emissions Options Token for the {currentProject.title} Ecosystem
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem for {currentProject.token.name}: Exchange {currentProject.oToken.name} for{' '}
-                {currentProject.token.name} at a discounted rate.
+                - Redeem for {currentProject.token.symbol}: Exchange {currentProject.oToken.name} for{' '}
+                {currentProject.token.symbol} at a discounted rate.
               </p>
               <p className='text-xs md:text-base'>
                 - Redeem for {currentProject.veNft.symbol}: Exchange {currentProject.oToken.name} for{' '}
