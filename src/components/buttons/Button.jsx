@@ -42,7 +42,7 @@ function Button({
           disabled && 'bg-neutral-700 text-neutral-500',
         ],
         variant === CompTypes.Tertiary && [
-          'px-[15px] py-[11px]',
+          'px-3 py-2',
           'border border-primary-600 text-primary-600',
           !disabled && 'hover:border-primary-700 hover:text-primary-700',
           !disabled && 'active:border-primary-600 active:text-primary-600',

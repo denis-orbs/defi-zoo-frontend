@@ -152,7 +152,7 @@ export const ocelexTheme: ThemeColors = {
   },
   buttonText: '#0f0d09',
   rose: '#FFE4E6',
-  focus: '#006cff',
+  focus: '#E3EF79',
 }
 
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {

@@ -506,7 +506,7 @@ function Header() {
                             }}
                           >
                             <TextHeading>{subitem.heading}</TextHeading>
-                            <TextSubHeading>{subitem.subheading}</TextSubHeading>
+                            <TextSubHeading className='text-neutral-400'>{subitem.subheading}</TextSubHeading>
                           </div>
                         ))}
                       </div>

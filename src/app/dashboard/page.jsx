@@ -16,7 +16,6 @@ import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
-import { useVaults } from '@/context/vaultsContext'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
@@ -48,20 +47,15 @@ export default function HoldingsPage() {
   const [filter, setFilter] = useState(FILTERS.All)
   const router = useRouter()
   const { push } = router
-  const vaults = useVaults()
   const { data: veNfts } = useUserVeNFTs()
   const { data: userManuals } = useUserManualPositions()
-
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
   const {
     data: { totalUsd },
   } = useGetAllRewards()
   const { data: pools } = usePools()
 
-  const userPools = useMemo(
-    () => [...pools, ...vaults].filter(item => item?.account?.totalLp?.gt(0) ?? false),
-    [pools, vaults],
-  )
+  const userPools = useMemo(() => [...pools].filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0)) ?? []
