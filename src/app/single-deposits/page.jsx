@@ -342,7 +342,7 @@ export default function SingleDepositsPage() {
                   setIsManageOpen(true)
                 }}
               >
-                {t('Manage')}
+                {t('Add')}
               </EmphasisButton>
             </div>
           ),
