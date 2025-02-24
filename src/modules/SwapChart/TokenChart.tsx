@@ -37,7 +37,7 @@ export default function TokenChart({
       const date = new Date(timestamp * 1000)
       switch (period) {
         case '24H':
-          return d3.timeFormat('%H:00')(new Date(timestamp * 1000))
+          return d3.timeFormat('%H:00')(date)
         case '1W':
           return d3.timeFormat('%a')(date)
         case '1M':
@@ -220,22 +220,17 @@ export default function TokenChart({
 
       const timestamp = d.date * 1000
       const now = new Date(timestamp)
-      const timeFormat: Intl.DateTimeFormatOptions =
-        period === '24H'
-          ? { hour: 'numeric' as const, timeZone: 'UTC' }
-          : {
-              year: 'numeric' as const,
-              month: 'short' as const,
-              day: 'numeric' as const,
-              hour: 'numeric' as const,
-              minute: '2-digit' as const,
-              timeZone: 'UTC',
-            }
 
-      const time =
-        period === '24H'
-          ? `${now.toLocaleString(locale, timeFormat)}:00 (UTC)`
-          : `${now.toLocaleString(locale, timeFormat)} (UTC)`
+      // Use same format for all periods
+      const timeFormat: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }
+
+      const time = now.toLocaleString(locale, timeFormat)
 
       setHoverValue(d.value)
       setHoverDate(time)
