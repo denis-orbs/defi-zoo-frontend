@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { useSwitchChain } from 'wagmi'
 
+import { TextIconButton } from '@/components/buttons/IconButton'
 import CircleImage from '@/components/image/CircleImage'
 import { SUPPORTED_CHAINS } from '@/config'
 import { projectContent } from '@/config/content'
@@ -38,18 +39,13 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
+            onClick={e => e.stopPropagation()}
             className='relative z-[10000] w-[min(calc(100%-2rem),400px)] overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-xl'
           >
             {/* Header */}
             <div className='flex items-center justify-between border-b border-neutral-800 px-4 py-3'>
               <h3 className='font-medium text-neutral-50'>{t('Switch Network')}</h3>
-              <button
-                type='button'
-                onClick={closeModal}
-                className='rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-50'
-              >
-                <XIcon className='h-5 w-5' />
-              </button>
+              <TextIconButton Icon={XIcon} onClick={closeModal} />
             </div>
 
             {/* Content */}
