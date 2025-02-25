@@ -406,7 +406,7 @@
   "Confirm Voting Incentive": "Confirm Voting Incentive",
   "Add Voting Incentive": "Add Voting Incentive",
   "What is a Voting Incentive": "What is a Voting Incentive?",
-  "Voting Incentive Description": "To encourage votes towards specific pools, protocols or projects may deposit additional rewards or incentives into those pools' gauges. These incentives are designed to attract more voting power by offering token holders higher potential returns for their votes. Essentially, the more voting power a gauge receives, the more THE emissions are allocated to the liquidity pool.",
+  "Voting Incentive Description": "To encourage votes towards specific pools, protocols or projects may deposit additional rewards or incentives into those pools' gauges. These incentives are designed to attract more voting power by offering token holders higher potential returns for their votes. Essentially, the more voting power a gauge receives, the more protocol emissions are allocated to the liquidity pool.",
   "Transactions": "Transactions",
   "Pairs": "Pairs",
   "Price": "Price",
