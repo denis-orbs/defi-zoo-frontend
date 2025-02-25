@@ -182,10 +182,13 @@ export function useClaimGaugeRewards() {
       tokens,
       // eslint-disable-next-line unused-imports/no-unused-vars
       amountUSD,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      amount,
     }: {
       gaugeAddress: Address
       tokens?: Address[]
       amountUSD?: string
+      amount?: string
     }) => {
       try {
         console.log('claimGaugeRewards', gaugeAddress, tokens, account, chainId)
@@ -204,6 +207,7 @@ export function useClaimGaugeRewards() {
         harvest: true,
         walletAddress: account,
         amountUSD: variables.amountUSD,
+        optionAmount: variables.amount,
         pool: variables.gaugeAddress,
       })
     },
