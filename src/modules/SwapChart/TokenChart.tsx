@@ -221,7 +221,6 @@ export default function TokenChart({
       const timestamp = d.date * 1000
       const now = new Date(timestamp)
 
-      // Use same format for all periods
       const timeFormat: Intl.DateTimeFormatOptions = {
         year: 'numeric',
         month: 'short',
