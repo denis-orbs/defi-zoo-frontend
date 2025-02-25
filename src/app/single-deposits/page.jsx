@@ -29,17 +29,15 @@ const sortOptions = [
   {
     label: 'Pair',
     value: 'pair',
-    width: 'lg:w-[45%]',
+    width: 'lg:w-[35%]',
     isDesc: true,
   },
-  /*
   {
     label: 'APR',
     value: 'apr',
     width: 'lg:w-[15%]',
     isDesc: true,
   },
-  */
   {
     label: 'TVL',
     value: 'tvl',
@@ -55,7 +53,7 @@ const sortOptions = [
   {
     label: 'Earnings',
     value: 'earnings',
-    width: 'lg:w-[calc(25%-135px)]',
+    width: 'lg:w-[calc(20%-135px)]',
     isDesc: true,
   },
   {
@@ -175,16 +173,15 @@ export default function SingleDepositsPage() {
               <div className='flex w-full items-start justify-between gap-3'>
                 <div className='flex items-center space-x-3'>
                   <IconGroup
-                    className='-space-x-2'
+                    className='h-7 w-7'
                     classNames={{
                       image: 'outline-2 w-7 h-7',
                     }}
                     logo1={depositToken.logoURI}
-                    logo2={otherToken.logoURI}
                   />
                   <div className='flex flex-col'>
                     <TextHeading>{formattedSymbol}</TextHeading>
-                    <Paragraph className='text-sm'>Single-sided Deposit</Paragraph>
+                    <Paragraph className='text-sm'>Single-sided {depositToken.symbol}</Paragraph>
                   </div>
                   <div className='ml-2 hidden flex-col space-y-1.5 lg:flex xl:flex-row xl:space-x-1.5 xl:space-y-0'>
                     <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
@@ -201,26 +198,6 @@ export default function SingleDepositsPage() {
                     )}
                   </div>
                 </div>
-                <div className='flex items-start gap-1 pt-1'>
-                  <p className='text-sm md:text-base'>Up to: {formatAmount(pool.gauge.apr)}% APR</p>
-                  <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
-                  <CustomTooltip className='min-w-[200px]' id={`apr-${pool.address}`}>
-                    <div className='flex flex-col gap-2'>
-                      <div className='flex justify-between gap-6'>
-                        <span>
-                          {currentProject.oToken.symbol} → {currentProject.veNft.name}
-                        </span>
-                        <span>{formatAmount(pool.gauge.apr)}%</span>
-                      </div>
-                      <div className='flex justify-between gap-6'>
-                        <span>
-                          {currentProject.oToken.symbol} → {currentProject.token.symbol}
-                        </span>
-                        <span>{formatAmount(pool.gauge.minApr)}%</span>
-                      </div>
-                    </div>
-                  </CustomTooltip>
-                </div>
               </div>
               <div className='relative flex h-10 w-full items-center justify-center'>
                 <ProgressBar
@@ -230,12 +207,6 @@ export default function SingleDepositsPage() {
                   className='w-full'
                 />
               </div>
-              <p className='text-sm text-neutral-400'>
-                This strategy maintains a Target Exposure of {pool.percentage}%+ towards {depositToken.symbol} only,
-                depositing {depositToken.symbol} lopsided into {depositToken.symbol}/{otherToken.symbol} concentrated
-                liquidity pool. Aims to give back {pool.percentage}%+ {depositToken.symbol} and ~{100 - pool.percentage}
-                % {otherToken.symbol} during redemptions. Low to Medium exposure to Impermanent Loss.
-              </p>
               <div className='flex space-x-2 lg:hidden'>
                 <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
                   Thick
@@ -252,20 +223,28 @@ export default function SingleDepositsPage() {
               </div>
             </div>
           ),
-          /* apr: (
-            <div className='flex items-center gap-1'>
-              <Paragraph>Up to: {formatAmount(pool.gauge.apr)}%</Paragraph>
-              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`pair-${pool.address}`} />
-              <CustomTooltip className='min-w-[130px]' id={`pair-${pool.address}`}>
-                <div className='flex flex-col gap-1'>
-                  <TextHeading className='text-sm'>APR</TextHeading>
-                  <div className='flex flex-col gap-1'>
-                    <Paragraph className='text-xs'>{formatAmount(pool.gauge.apr)}%</Paragraph>
+          apr: (
+            <div className='flex items-center gap-1 pt-3'>
+              <p className='text-sm md:text-base'>{formatAmount(pool.gauge.apr)}%</p>
+              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
+              <CustomTooltip className='min-w-[200px]' id={`apr-${pool.address}`}>
+                <div className='flex flex-col gap-2'>
+                  <div className='flex justify-between gap-6'>
+                    <span>
+                      {currentProject.oToken.symbol} → {currentProject.veNft.name}
+                    </span>
+                    <span>{formatAmount(pool.gauge.apr)}%</span>
+                  </div>
+                  <div className='flex justify-between gap-6'>
+                    <span>
+                      {currentProject.oToken.symbol} → {currentProject.token.symbol}
+                    </span>
+                    <span>{formatAmount(pool.gauge.minApr)}%</span>
                   </div>
                 </div>
               </CustomTooltip>
             </div>
-          ), */
+          ),
           tvl: (
             <div className='flex w-full flex-col pt-3'>
               <p>${formatAmount(pool.gauge.tvl)}</p>
@@ -387,17 +366,21 @@ export default function SingleDepositsPage() {
       <div className='flex flex-col items-center justify-between md:flex-row'>
         <div className='w-full max-w-[480px]'>
           <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single token deposits')}</h1>
-          <p className='mt-1 text-base md:text-lg'>
-            Deposit single-sided liquidity and let ICHI handle the rest. Sit back and start earning!{' '}
-            <a
-              href={currentProject.socials.docs}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary-600 hover:text-primary-500'
-            >
-              Learn More
-            </a>
-          </p>
+          <div className='mt-4 flex flex-col gap-2'>
+            <p className='text-lg font-medium text-neutral-50'>Deposit one token and let ICHI handle the rest!</p>
+            <p className='text-base text-neutral-400'>
+              Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated
+              liquidity positions, reducing impermanent loss risk.{' '}
+              <a
+                href={currentProject.socials.docs}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='text-primary-600 hover:text-primary-500'
+              >
+                Learn More
+              </a>
+            </p>
+          </div>
         </div>
 
         <div className='mt-6 flex flex-col justify-between lg:mt-0 lg:flex-row'>
