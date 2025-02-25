@@ -391,7 +391,7 @@
   "Remove [symbolA] and [symbolB]": "Remove {symbolA} and {symbolB}",
   "Add a Gauge": "Add a Gauge",
   "What are Gauges": "What are Gauges?",
-  "Gauges Description": "Gauges are used to measure voting power. veTHE holders can allocate their voting power to different liquidity pools through these gauges. This voting determines how the protocol’s emissions or rewards are distributed among the pools. The more voting power a pool has via the gauge, the larger the share of THE rewards it receives.",
+  "Gauges Description": "Gauges are used for measuring the voting power. Voters can allocate their voting power to different liquidity pools through these gauges. This voting determines how the protocol’s emissions or rewards are distributed among the pools. The more voting power a pool has via the gauge, the larger the share of emission rewards it receives.",
   "Gauge": "Gauge",
   "Create New Gauge": "Create a new gauge which can be used for staking and voting.",
   "Back": "Back",
