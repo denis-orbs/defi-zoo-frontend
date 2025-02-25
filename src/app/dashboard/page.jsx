@@ -145,32 +145,36 @@ export default function HoldingsPage() {
       <h2>{t('Assets')}</h2>
       {account ? (
         <div className='flex flex-col gap-10'>
-          <div className='grid grid-cols-2 items-center gap-2 lg:flex lg:flex-row lg:gap-6'>
-            <Box className='flex flex-col gap-2 lg:w-full'>
+          <div className='flex flex-row flex-wrap gap-2 lg:flex-nowrap lg:gap-4'>
+            <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt='token logo' />
-                <TextHeading className='text-2xl'>{formatAmount(protocolToken?.formattedBalance || 0)}</TextHeading>
+                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.token.logoURI} alt='token logo' />
+                <TextHeading className='truncate text-lg lg:text-2xl'>
+                  {formatAmount(protocolToken?.formattedBalance || 0)}
+                </TextHeading>
               </div>
-              <Paragraph className='text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
+              <Paragraph className='truncate text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
             </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
+            <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
-                <TextHeading className='text-2xl'>{formatAmount(optionsToken?.formattedBalance || 0)}</TextHeading>
+                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.oToken.logoURI} alt='oToken logo' />
+                <TextHeading className='truncate text-lg lg:text-2xl'>
+                  {formatAmount(optionsToken?.formattedBalance || 0)}
+                </TextHeading>
               </div>
-              <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
+              <Paragraph className='truncate text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
             </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
+            <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
-                <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
+                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.oToken.logoURI} alt='oToken logo' />
+                <TextHeading className='truncate text-lg lg:text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
               <div className='flex items-center justify-between'>
-                <Paragraph className='text-xs'>{`Unclaimed ${currentProject.oToken.symbol}`}</Paragraph>
+                <Paragraph className='truncate text-xs'>{`Unclaimed ${currentProject.oToken.symbol}`}</Paragraph>
                 {farmedPools.length > 0 && (
                   <div
                     className={cn(
-                      'cursor-pointer text-xs font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
+                      'shrink-0 cursor-pointer text-xs font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
                       pending && 'text-neutral-700',
                     )}
                     onClick={() => {
@@ -186,25 +190,27 @@ export default function HoldingsPage() {
                 )}
               </div>
             </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
+            <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.bToken.logoURI} alt='bToken logo' />
-                <TextHeading className='text-2xl'>{formatAmount(bribeToken?.formattedBalance || 0)}</TextHeading>
+                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.bToken.logoURI} alt='bToken logo' />
+                <TextHeading className='truncate text-lg lg:text-2xl'>
+                  {formatAmount(bribeToken?.formattedBalance || 0)}
+                </TextHeading>
               </div>
-              <Paragraph className='text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
+              <Paragraph className='truncate text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
             </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
+            <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='veToken logo' />
-                <TextHeading className='text-2xl'>{formatAmount(veNFTholdings)}</TextHeading>
+                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.veNft.logoURI} alt='veToken logo' />
+                <TextHeading className='truncate text-lg lg:text-2xl'>{formatAmount(veNFTholdings)}</TextHeading>
               </div>
-              <Paragraph className='text-xs'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
+              <Paragraph className='truncate text-xs'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
             </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
+            <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <TextHeading className='text-2xl'>${formatAmount(totalUsd)}</TextHeading>
+                <TextHeading className='truncate text-lg lg:text-2xl'>${formatAmount(totalUsd)}</TextHeading>
               </div>
-              <Paragraph className='text-xs'>{t('Voting Rewards')}</Paragraph>
+              <Paragraph className='truncate text-xs'>{t('Voting Rewards')}</Paragraph>
             </Box>
           </div>
           <div className='flex flex-col gap-4'>
