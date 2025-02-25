@@ -35,7 +35,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const chainIdToCheck = accountChainId ?? chainId
   const shouldShowModal = !allowedChains.includes(chainIdToCheck as SupportedChainIds)
 
-  // Update modal state when chain compatibility changes
   useEffect(() => {
     setIsModalOpen(shouldShowModal)
   }, [shouldShowModal])
