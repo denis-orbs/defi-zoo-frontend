@@ -34,7 +34,7 @@
     "src/app/dashboard/options/vetoken.jsx",
     "src/hooks/fusion/useSteer.js",
     "src/components/common/AddLiquidity/SelectPair.jsx",
-    "src/lib/tracking.js"
+    "src/lib/tracking.ts"
   ],
   "exclude": ["node_modules"]
 }
