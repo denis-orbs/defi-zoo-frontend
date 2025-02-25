@@ -166,7 +166,7 @@ export default function HoldingsPage() {
                 <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
               </div>
               <div className='flex items-center justify-between'>
-                <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} farmed`}</Paragraph>
+                <Paragraph className='text-xs'>{`Unclaimed ${currentProject.oToken.symbol}`}</Paragraph>
                 {farmedPools.length > 0 && (
                   <div
                     className={cn(
@@ -181,7 +181,7 @@ export default function HoldingsPage() {
                       }
                     }}
                   >
-                    {t('Harvest')}
+                    {t('Claim')}
                   </div>
                 )}
               </div>

@@ -5,7 +5,6 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { formatUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { Info } from '@/components/alert'
 import { EmphasisButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
@@ -26,7 +25,12 @@ import {
 import useUserVeNFTs from '@/state/veNFT/hooks'
 import { ArrowDownIcon } from '@/svgs'
 
-export default function OptionsSwap() {
+interface OptionsSwapProps {
+  initialInputSymbol?: string
+  initialOutputSymbol?: string
+}
+
+export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }: OptionsSwapProps = {}) {
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { currentProject } = useProject()
@@ -68,13 +72,24 @@ export default function OptionsSwap() {
     setSelectedVeNFT(null)
   }, [chainId])
 
-  // Set initial tokens once they're loaded
+  // Update the useEffect to use initialInputSymbol and initialOutputSymbol
   useEffect(() => {
-    if (optionsToken && protocolToken && !selectedInputSymbol) {
+    if (initialInputSymbol && initialOutputSymbol) {
+      setSelectedInputSymbol(initialInputSymbol)
+      setSelectedOutputSymbol(initialOutputSymbol)
+    } else if (optionsToken && protocolToken && !selectedInputSymbol) {
       setSelectedInputSymbol(optionsToken.symbol)
       setSelectedOutputSymbol(currentProject?.veNft?.symbol)
     }
-  }, [optionsToken, protocolToken, currentProject?.veNft?.symbol, selectedInputSymbol, chainId])
+  }, [
+    optionsToken,
+    protocolToken,
+    currentProject?.veNft?.symbol,
+    selectedInputSymbol,
+    chainId,
+    initialInputSymbol,
+    initialOutputSymbol,
+  ])
 
   // Get current tokens based on selected symbols
   const currentInputToken = useMemo(() => {
@@ -256,17 +271,7 @@ export default function OptionsSwap() {
   ])
 
   return (
-    <div className='mx-auto flex w-full max-w-[500px] flex-col space-y-4'>
-      <Info className='text-sm'>
-        <p>
-          {selectedInputSymbol === optionsToken?.symbol
-            ? selectedOutputSymbol === protocolToken?.symbol
-              ? `Redeem for ${currentProject?.token?.symbol}: Exchange ${optionsToken?.symbol} for ${currentProject?.token?.symbol} at a discounted rate.`
-              : `Redeem for ${currentProject?.veNft?.symbol}: Exchange ${optionsToken?.symbol} for ${currentProject?.veNft?.symbol}.`
-            : `Redeem ${selectedInputSymbol} for ${currentProject?.veNft?.symbol}`}
-        </p>
-      </Info>
-
+    <div className='flex w-full flex-col space-y-4'>
       <div className='rounded-xl bg-neutral-900 p-4'>
         <div className='flex flex-col gap-2'>
           {/* Input Token */}
