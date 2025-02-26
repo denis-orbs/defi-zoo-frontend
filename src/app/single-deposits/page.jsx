@@ -132,8 +132,6 @@ export default function SingleDepositsPage() {
     [filteredPools, sort],
   )
 
-  console.log('sortedData', sortedData)
-
   const handleClaim = useCallback(
     async pool => {
       try {
