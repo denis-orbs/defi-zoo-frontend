@@ -16,7 +16,7 @@ interface ProjectServiceUrls {
 // TODO: Setup environments for staging and production
 const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
   [linea.id]: {
-    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://staging-api.lynex.fi',
+    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://lynex-api-feat-terminol-5ho8d1.herokuapp.com',
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
