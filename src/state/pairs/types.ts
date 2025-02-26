@@ -43,4 +43,11 @@ export interface Pair extends BasePair {
   lowApr: number
   highApr: number
   subpools: Pool[]
+  manager?: string
+  variant?: string
+  points?: Array<{
+    name: string
+    logoUrl: string
+    infoUrl: string
+  }>
 }
