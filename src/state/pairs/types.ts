@@ -23,6 +23,14 @@ export interface BasePair {
   isStable: boolean
   isHotPool: boolean
   isNewListing: boolean
+  manager?: string
+  variant?: string
+  type?: string
+  points?: Array<{
+    name: string
+    logoUrl: string
+    infoUrl: string
+  }>
 }
 
 // Extended pair data with enriched information
