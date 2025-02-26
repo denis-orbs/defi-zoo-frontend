@@ -12,6 +12,7 @@ import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import Input from '@/components/input'
 import SearchInput from '@/components/input/SearchInput'
+import ProgressBar from '@/components/loadingBar'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
@@ -474,27 +475,11 @@ export default function VotePage() {
         </div>
 
         {/* Pulsing Glow Progress Bar */}
-        <div className='relative h-6 w-full overflow-hidden rounded-full bg-neutral-600'>
-          <div
-            className={cn(
-              'relative h-full overflow-hidden transition-all duration-300',
-              votesCastedPercentage >= 100 ? 'bg-success-600' : 'bg-primary-600',
-            )}
-            style={{ width: `${Math.min(votesCastedPercentage, 100)}%` }}
-          >
-            <div
-              className='absolute inset-0 animate-pulse-glow'
-              style={{
-                background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent)',
-                width: '50%',
-                height: '100%',
-              }}
-            />
-          </div>
-          <span className='absolute inset-0 flex items-center justify-center text-base font-medium text-white'>
-            {formatAmount(votesCastedPercentage)}% Votes Casted
-          </span>
-        </div>
+        <ProgressBar
+          progress={votesCastedPercentage}
+          glow
+          label={`${formatAmount(votesCastedPercentage)}% Votes Casted`}
+        />
 
         <div className='flex flex-col gap-4'>
           <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
