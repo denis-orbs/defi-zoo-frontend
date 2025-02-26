@@ -11,7 +11,7 @@ import { Stars } from './Stars'
 
 export function ProjectCore() {
   const [scope, animate] = useAnimate()
-  const { verifiedAssets: assets } = useAssets()
+  const { data: assets } = useAssets()
 
   // Wrap displayAssets initialization in useMemo
   const displayAssets = useMemo(

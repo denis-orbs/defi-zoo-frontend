@@ -413,20 +413,16 @@ export default function VotePage() {
     return totalEpochVotes.div(epochTotalVotes).times(100).toNumber()
   }, [totalEpochVotes, epochTotalVotes])
 
-  const votedGauges = useMemo(() => {
-    const temp = []
-    for (let i = 0; i < Object.keys(percent).length; i++) {
-      const key = Object.keys(percent)[i]
-      if (!isNaN(Number(percent[key])) && Number(percent[key]) !== 0) {
-        const found = pools.find(pool => pool.address === key)
-        temp.push({
-          ...found,
-          votes: percent[key],
-        })
-      }
-    }
-    return temp
-  }, [pools, percent])
+  const votedGauges = useMemo(
+    () =>
+      Object.entries(percent)
+        .filter(([_, votes]) => !isNaN(Number(votes)) && Number(votes) > 0)
+        .map(([address, votes]) => ({
+          ...pools.find(pool => pool.address === address),
+          votes,
+        })),
+    [pools, percent],
+  )
 
   useEffect(() => {
     setCurrentPage(1)
@@ -551,7 +547,7 @@ export default function VotePage() {
                 {votedGauges.map((pool, idx) => (
                   <div
                     key={idx}
-                    className='flex max-w-[320px] flex-shrink-0 items-center rounded-md bg-neutral-900 p-1 pl-2 lg:my-4'
+                    className='flex max-w-[350px] flex-shrink-0 items-center rounded-md bg-neutral-900 p-1 pl-2 lg:my-4'
                   >
                     <div className='flex w-3/4 items-center rounded-bl-md rounded-tl-md border-r border-primary-900'>
                       <XIcon
