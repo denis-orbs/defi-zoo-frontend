@@ -5,7 +5,7 @@ import { readContract } from 'wagmi/actions'
 
 import { defiedgeStrategyAbi } from '@/constant/abi/fusion'
 import { fetchPrice } from '@/lib/helper'
-import { trackLiquidity } from '@/lib/tracking'
+import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
@@ -119,12 +119,12 @@ export function useDefiedgeDeposit() {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       trackLiquidity({
         add: true,
-        walletAddress: account as String,
+        walletAddress: account as string,
         amount0: variables.amount0,
         amount1: variables.amount1,
         currency: variables.pool.symbol,
         contractAddress: variables.pool.address,
-        alm: 'Gamma',
+        alm: 'Defiedge',
         amountUSD: context.amountUSD,
       })
     },
@@ -140,7 +140,6 @@ export function useDefiedgeAddAndStake() {
   const { mutateAsync: deposit } = useDefiedgeDeposit()
   const { mutateAsync: stake } = useGaugeStake()
   const queryClient = useQueryClient()
-  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -170,22 +169,6 @@ export function useDefiedgeAddAndStake() {
         args: [account],
       })
 
-      // Track add liquidity
-      const price0 = fetchPrice(pool.token0.address, baseAssets)
-      const price1 = fetchPrice(pool.token1.address, baseAssets)
-      const amountUSD = price0 * Number(amount0) + price1 * Number(amount1)
-
-      trackLiquidity({
-        add: true,
-        walletAddress: account as String,
-        amount0,
-        amount1,
-        currency: pool.symbol,
-        contractAddress: pool.address,
-        alm: 'Gamma',
-        amountUSD,
-      })
-
       // Stake LP tokens
       const stakeReceipt = await stake({
         pool,
@@ -198,17 +181,9 @@ export function useDefiedgeAddAndStake() {
         lpBalance,
       }
     },
-    onSuccess: (data, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
-      trackLiquidity({
-        walletAddress: account as String,
-        amount: data.lpBalance,
-        currency: variables.pool.symbol,
-        contractAddress: variables.pool.address,
-        alm: 'Gamma',
-        amountUSD: variables.pool.lpPrice * Number(data.lpBalance),
-      })
     },
   })
 }
@@ -243,7 +218,7 @@ export function useDefiedgeRemove() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
-        alm: 'Gamma',
+        alm: 'Defiedge',
       })
     },
   })

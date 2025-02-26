@@ -1,8 +1,9 @@
 /* global gtag */
 
 import { PROTOCOL_TOKEN } from '@/config'
+import { LiquidityParams, LockParams, OptionParams, RewardsParams, SwapParams, VoteParams } from '@/lib/tracking/types'
 
-import { fromWei } from './utils'
+import { fromWei } from '../utils'
 
 // NOTE: Using pre-existing analytics metrics and dimensions to map into our data
 const analyticsMapper = {
@@ -49,7 +50,7 @@ const trackEvent = (eventType, eventName, params) => {
   trackGoogle(eventType, eventName, params)
 }
 
-export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId }) => {
+export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId }: SwapParams) => {
   try {
     const walletAddress = receipt.from.substring(2)
     const fromAmount = fromWei(trade.inputAmount.numerator.toString(), trade.inputAmount.currency.decimals).toNumber()
@@ -92,14 +93,14 @@ export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId }) => 
 
 export const trackRewards = ({
   walletAddress,
-  amountUSD = null,
-  optionAmount = null,
-  pool = null,
-  rebase = false,
-  feesAndBribes = false,
-  harvest = false,
-  harvestAll = false,
-}) => {
+  amountUSD,
+  optionAmount,
+  pool,
+  rebase,
+  feesAndBribes,
+  harvest,
+  harvestAll,
+}: RewardsParams) => {
   try {
     const eventType = 'claim'
     const eventName = harvestAll
@@ -120,17 +121,17 @@ export const trackRewards = ({
 
 export const trackLiquidity = ({
   walletAddress,
-  amount = null,
-  amount0 = null,
-  amount1 = null,
+  amount,
+  amount0,
+  amount1,
   currency,
   contractAddress,
   amountUSD,
   alm,
-  add = false,
-  remove = false,
-  unstake = false,
-}) => {
+  add,
+  remove,
+  unstake,
+}: LiquidityParams) => {
   try {
     const eventType = 'deposit'
     const eventName = remove
@@ -177,7 +178,7 @@ export const trackLocks = ({
   unlockDate = null,
   maxLocked = null,
   delegate = false,
-}) => {
+}: LockParams) => {
   try {
     if (delegate) {
       const eventType = 'delegate'
@@ -211,7 +212,7 @@ export const trackOptions = ({
   amountUSD,
   optionToProjectToken = false,
   optionToVeNFT = false,
-}) => {
+}: OptionParams) => {
   try {
     const eventType = 'swap'
     const eventName = optionToProjectToken
@@ -234,7 +235,7 @@ export const trackOptions = ({
   }
 }
 
-export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }) => {
+export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }: VoteParams) => {
   try {
     const eventType = 'vote'
     const eventName = 'vote'

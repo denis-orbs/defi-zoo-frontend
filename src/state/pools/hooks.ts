@@ -6,7 +6,7 @@ import { useAccount, useChainId } from 'wagmi'
 import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
 import { getAlm } from '@/lib/helper'
-import { trackLiquidity, trackRewards } from '@/lib/tracking'
+import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -191,7 +191,6 @@ export function useClaimGaugeRewards() {
       amount?: string
     }) => {
       try {
-        console.log('claimGaugeRewards', gaugeAddress, tokens, account, chainId)
         const receipt = await claimGaugeRewards({ gaugeAddress, tokens, account, chainId })
         return receipt
       } catch (error) {
@@ -307,7 +306,7 @@ export function useGaugeStake() {
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       trackLiquidity({
-        walletAddress: account as String,
+        walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
@@ -350,7 +349,7 @@ export function useGaugeUnstake() {
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
       trackLiquidity({
         unstake: true,
-        walletAddress: account as String,
+        walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,

@@ -3,7 +3,7 @@ import { maxUint256 } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { trackOptions } from '@/lib/tracking'
+import { trackOptions } from '@/lib/tracking/tracking'
 import { useApproveToken, useBribeToken, useOptionsToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 

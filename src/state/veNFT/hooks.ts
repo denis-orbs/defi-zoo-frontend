@@ -6,7 +6,7 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { getCurrentEpochStartTime, useEpochTimer } from '@/hooks/useGeneral'
-import { trackLocks, trackVoting } from '@/lib/tracking'
+import { trackLocks, trackVoting } from '@/lib/tracking/tracking'
 import { formatAmount } from '@/lib/utils'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'

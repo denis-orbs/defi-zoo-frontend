@@ -6,7 +6,7 @@ import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { Pool, Position } from '@/lib/fusion-sdk'
 import { fetchPrice } from '@/lib/helper'
 import { Currency, Percent } from '@/lib/sdk'
-import { trackLiquidity } from '@/lib/tracking'
+import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -122,12 +122,12 @@ export function useAlgebraDeposit() {
 
       trackLiquidity({
         add: true,
-        walletAddress: account as String,
+        walletAddress: account as string,
         amount0: variables.amount0,
         amount1: variables.amount1,
-        currency: '', // variables.pool.symbol,
-        contractAddress: '', // variables.pool.address,
-        alm: 'Gamma',
+        currency: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
+        contractAddress: CONTRACTS.nonfungiblePositionManager[chainId],
+        alm: 'Algebra',
         amountUSD: context.amountUSD,
       })
     },

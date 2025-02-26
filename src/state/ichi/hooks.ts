@@ -6,7 +6,7 @@ import { readContract } from 'wagmi/actions'
 import { CONTRACTS } from '@/config'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { fetchPrice } from '@/lib/helper'
-import { trackLiquidity } from '@/lib/tracking'
+import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
@@ -90,7 +90,7 @@ export function useIchiDeposit() {
       queryClient.invalidateQueries({ queryKey: ['ichiVaults'] })
       trackLiquidity({
         add: true,
-        walletAddress: account as String,
+        walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,

@@ -5,7 +5,7 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import { fetchPrice } from '@/lib/helper'
-import { trackLiquidity } from '@/lib/tracking'
+import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { Pair } from '@/state/pairs'
@@ -119,7 +119,7 @@ export function useV1Add() {
       queryClient.invalidateQueries({ queryKey: ['v1Pools'] })
       trackLiquidity({
         add: true,
-        walletAddress: account as String,
+        walletAddress: account as string,
         amount0: variables.firstAmount,
         amount1: variables.secondAmount,
         currency: context.symbol,

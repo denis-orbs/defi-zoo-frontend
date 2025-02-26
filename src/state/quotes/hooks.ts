@@ -10,7 +10,7 @@ import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
 import { fetchPrice } from '@/lib/helper'
 import { Currency, CurrencyAmount } from '@/lib/sdk'
-import { trackSwap } from '@/lib/tracking'
+import { trackSwap } from '@/lib/tracking/tracking'
 import { Asset } from '@/state/assets'
 import { useApproveToken, useAssets } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -350,6 +350,8 @@ export const useSwap = () => {
         trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
         baseAssets,
       )
+      console.log(typeof chainId)
+
       trackSwap({
         receipt,
         trade,

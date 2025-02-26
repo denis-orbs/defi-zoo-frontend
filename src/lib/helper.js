@@ -35,7 +35,6 @@ export function fetchPrice(address, baseAssets) {
 }
 
 export const getAlm = pool => {
-  console.log(pool)
   if (pool.title.includes('Gamma')) return 'Gamma'
   if (pool.title.includes('Steer')) return 'Steer'
   if (pool.title.includes('Clip')) return 'Clip Finance'
