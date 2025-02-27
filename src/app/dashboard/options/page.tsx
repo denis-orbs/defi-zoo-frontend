@@ -10,7 +10,7 @@ import Box from '@/components/box'
 import { TertiaryButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import { Paragraph, TextHeading } from '@/components/typography'
-
+import { useProject } from '@/context/ProjectProvider'
 import { cn, formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolTokens } from '@/state/assets'
 import { useClaimAllGaugeRewards, usePools } from '@/state/pools'
@@ -68,12 +68,6 @@ export default function OptionsPage() {
   }, [])
 
   const currentType = searchParams.get('type') || 'options'
-
-  const totalFarmed = useMemo(
-    () =>
-      farmedPools?.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
-    [farmedPools],
-  )
 
   return (
     <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-6'>
