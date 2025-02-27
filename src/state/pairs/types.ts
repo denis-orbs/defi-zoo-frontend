@@ -2,15 +2,13 @@ import { Address } from 'viem'
 
 import { PAIR_TYPES } from '@/constant'
 import { Asset } from '@/state/assets'
-import { Pool } from '@/state/pools'
+import { Manager, Pool } from '@/state/pools/types'
 
-export enum Manager {
-  ICHI = 'Ichi',
-  CLIP = 'Clip Finance',
-  CLASSIC = 'Classic',
-  DEFIEDGE = 'Defiedge',
-  GAMMA = 'Gamma',
-  STEER = 'Steer',
+export enum PoolVariant {
+  UNIV4 = 'uniV4',
+  UNIV3 = 'uniV3',
+  ALGEBRAV3 = 'algebraV3',
+  CLASSIC = 'classic',
 }
 
 // Base pair data from API
@@ -32,8 +30,8 @@ export interface BasePair {
   isStable: boolean
   isHotPool: boolean
   isNewListing: boolean
+  variant: PoolVariant
   manager?: Manager
-  variant?: string
   type?: string
   points?: Array<{
     name: string
@@ -51,9 +49,8 @@ export interface Pair extends BasePair {
   apr: string
   lowApr: number
   highApr: number
-  subpools: (Pool & { manager?: Manager })[]
-  manager?: Manager
-  variant?: string
+  subpools: (Pool & { manager: Manager })[]
+  variant: PoolVariant
   points?: Array<{
     name: string
     logoUrl: string

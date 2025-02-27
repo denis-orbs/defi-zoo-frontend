@@ -21,7 +21,7 @@ import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
-import { Pool } from '@/state/pools/types'
+import { Manager, Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -116,11 +116,11 @@ export default function PoolsPage() {
               !!item?.subpools?.find(ele => {
                 switch (strategy) {
                   case STRATEGIES.Gamma:
-                    return GAMMA_TYPES.includes(ele?.type)
+                    return ele.manager === Manager.GAMMA
                   case STRATEGIES.DefiEdge:
-                    return ele?.title?.includes('DefiEdge')
+                    return ele.manager === Manager.DEFIEDGE
                   case STRATEGIES.ICHI:
-                    return ele?.title?.includes('Yield')
+                    return ele.manager === Manager.ICHI
                   default:
                     return false
                 }

@@ -3,6 +3,15 @@ import { Address } from 'viem'
 
 import { Asset } from '@/state/assets'
 
+export enum Manager {
+  ICHI = 'Ichi',
+  CLIP = 'Clip Finance',
+  CLASSIC = 'Classic',
+  DEFIEDGE = 'Defiedge',
+  GAMMA = 'Gamma',
+  STEER = 'Steer',
+}
+
 export interface Token extends Asset {
   reserve: number
 }
@@ -96,6 +105,7 @@ export interface Pool {
   pairAddress: Address
   tvl?: BigNumber
   account?: PoolAccount
+  manager: Manager
   // For ichi one sided pools (vault)
   depositToken?: string
   allowed0?: boolean
