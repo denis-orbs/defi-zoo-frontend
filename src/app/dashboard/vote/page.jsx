@@ -29,7 +29,7 @@ import {
   useUserVotingAccountInfo,
   useVoteForGauges,
 } from '@/state/veNFT/hooks'
-import { InfoIcon } from '@/svgs'
+import { InfoIcon, XIcon } from '@/svgs'
 
 const sortOptions = [
   {
@@ -85,6 +85,7 @@ export default function VotePage() {
   const [searchText, setSearchText] = useState('')
   const { address: account } = useAccount()
   const [isVoted, setIsVoted] = useState(false)
+  const [isStaked, setIsStaked] = useState(false)
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
@@ -153,7 +154,10 @@ export default function VotePage() {
   )
 
   const filteredPools = useMemo(() => {
-    const result = userPools.filter(pool => (isVoted && !pool.votes.weight.isZero()) || !isVoted)
+    let result = [...userPools]
+    result = userPools.filter(pool => (isStaked && !pool.account?.stakedUsd?.isZero()) || !isStaked)
+
+    result = result.filter(pool => (isVoted && !pool.votes.weight.isZero()) || !isVoted)
     if (!searchText || searchText === '') {
       return result
     }
@@ -163,7 +167,7 @@ export default function VotePage() {
       const poolText = `${item.symbol} ${item.title}`.toLowerCase()
       return searchTerms.every(term => poolText.includes(term))
     })
-  }, [userPools, searchText, isVoted])
+  }, [userPools, searchText, isVoted, isStaked])
 
   const totalPercent = useMemo(
     () => Object.values(percent).reduce((sum, current) => sum + (!current || current === '' ? 0 : Number(current)), 0),
@@ -321,7 +325,7 @@ export default function VotePage() {
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(pool.votes?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
-              {formatAmount(pool.votes?.weightPercent, 2)}%
+              {formatAmount(pool.votes?.weightPercent || 0, 2)}%
             </TextSubHeading>
           </div>
         ),
@@ -410,6 +414,17 @@ export default function VotePage() {
     return totalEpochVotes.div(epochTotalVotes).times(100).toNumber()
   }, [totalEpochVotes, epochTotalVotes])
 
+  const votedGauges = useMemo(
+    () =>
+      Object.entries(percent)
+        .filter(([_, votes]) => !isNaN(Number(votes)) && Number(votes) > 0)
+        .map(([address, votes]) => ({
+          ...pools.find(pool => pool.address === address),
+          votes,
+        })),
+    [pools, percent],
+  )
+
   useEffect(() => {
     setCurrentPage(1)
   }, [isVoted, searchText])
@@ -443,7 +458,7 @@ export default function VotePage() {
             <div className='flex items-center gap-1'>
               <TextHeading className='text-xl'>${formatAmount(voteEmissions)}</TextHeading>
             </div>
-            <Paragraph className='text-xs'>{t('Vote Emissions')}</Paragraph>
+            <Paragraph className='text-xs'>{t('Emissions / % of Vote')}</Paragraph>
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <div className='flex items-center gap-1'>
@@ -472,6 +487,13 @@ export default function VotePage() {
               <TextHeading className='text-xl'>{t('Votes')}</TextHeading>
               <Toggle
                 className='lg:hidden'
+                checked={isStaked}
+                onChange={() => setIsStaked(!isStaked)}
+                toggleId='staked'
+                label='Staked Only'
+              />
+              <Toggle
+                className='lg:hidden'
                 checked={isVoted}
                 onChange={() => setIsVoted(!isVoted)}
                 toggleId='voted'
@@ -489,6 +511,13 @@ export default function VotePage() {
               </div>
               <Toggle
                 className='hidden lg:flex'
+                checked={isStaked}
+                onChange={() => setIsStaked(!isStaked)}
+                toggleId='staked'
+                label='Staked Only'
+              />
+              <Toggle
+                className='hidden lg:flex'
                 checked={isVoted}
                 onChange={() => setIsVoted(!isVoted)}
                 toggleId='active'
@@ -497,6 +526,71 @@ export default function VotePage() {
               <SearchInput className='w-full lg:w-auto' val={searchText} setVal={setSearchText} />
             </div>
           </div>
+          {votedGauges.length > 0 && (
+            <>
+              <div className='mb-4 mt-1.5 flex w-full space-x-4 overflow-auto  pb-2 lg:-mt-2.5 lg:mb-0 lg:space-x-8 lg:pb-0'>
+                {votedGauges.map((pool, idx) => (
+                  <div
+                    key={idx}
+                    className='flex max-w-[350px] flex-shrink-0 items-center rounded-md bg-neutral-900 p-1 pl-2 lg:my-4'
+                  >
+                    <div className='flex w-3/4 items-center rounded-bl-md rounded-tl-md border-r border-primary-900'>
+                      <XIcon
+                        className='h-8 w-8 stroke-neutral-400'
+                        onClick={() => {
+                          setPercent({
+                            ...percent,
+                            [pool.address]: '',
+                          })
+                        }}
+                      />
+                      <div className='ml-1.5 flex w-full items-center space-x-2 py-1.5'>
+                        <div className='flex items-center'>
+                          <IconGroup
+                            className='-space-x-2'
+                            classNames={{
+                              image: 'outline-2 w-7 h-7',
+                            }}
+                            logo1={pool.token0?.logoURI}
+                            logo2={pool.token1?.logoURI}
+                          />
+                        </div>
+                        <div className=' text-white'>
+                          <p className='f-f-fg text-[14px] font-semibold leading-5 lg:text-base'>
+                            {pool.symbol.split(' ')[0]}
+                          </p>
+                          <p className='text-[9px] leading-none tracking-[0.66px]'>{pool.title}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className='relative w-1/5 lg:w-[20%]'>
+                      <input
+                        onChange={e => {
+                          const val = isNaN(Number(percent[pool.address])) ? 0 : Number(percent[pool.address])
+                          const newVal =
+                            isNaN(Number(e.target.value)) || Number(e.target.value) < 0
+                              ? 0
+                              : Math.floor(Number(e.target.value))
+                          const maxValue = 100 - totalPercent + val === 0 ? '' : 100 - totalPercent + val
+                          const final = newVal === 0 ? '' : totalPercent - val + newVal > 100 ? maxValue : newVal
+                          setPercent({
+                            ...percent,
+                            [pool.address]: !e.target.value ? '' : final,
+                          })
+                        }}
+                        type='number'
+                        className='w-full border-none bg-transparent py-3 pl-3 text-lg font-medium text-white lg:text-xl'
+                        value={pool.votes}
+                      />
+                      <span className='absolute right-0 z-10 -mr-1.5 mt-3 text-lg font-medium text-white lg:mr-1.5 lg:text-xl'>
+                        %
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <Table
             sortOptions={sortOptions}
             data={finalPools}

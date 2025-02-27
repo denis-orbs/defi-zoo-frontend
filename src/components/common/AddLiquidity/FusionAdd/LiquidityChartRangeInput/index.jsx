@@ -10,8 +10,8 @@ import { Chart } from './Chart'
 import { useDensityChartData } from './hooks'
 
 const ZOOM_LEVEL = {
-  initialMin: 0.9,
-  initialMax: 1.1,
+  initialMin: 0.5,
+  initialMax: 1.5,
   min: 0.00001,
   max: 20,
 }

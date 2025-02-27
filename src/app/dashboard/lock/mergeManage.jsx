@@ -13,7 +13,7 @@ import { useProject } from '@/context/ProjectProvider'
 import { warnToast } from '@/lib/notify'
 import { formatAmount } from '@/lib/utils'
 import useUserVeNFTs, { useMergeVeNFT } from '@/state/veNFT/hooks'
-import { AlertTriangleIcon, InfoCirclePrimary } from '@/svgs'
+import { AlertTriangleIcon, InfoCircleWhite } from '@/svgs'
 
 export default function MergeManage({ selected }) {
   const [mergeTo, setMergeTo] = useState(null)
@@ -112,7 +112,7 @@ export default function MergeManage({ selected }) {
             </>
           )}
           <div className='flex items-center gap-2 rounded-lg bg-neutral-800 p-4'>
-            <InfoCirclePrimary className='h-5 w-5 min-w-5' />
+            <InfoCircleWhite className='h-5 w-5 min-w-5' />
             <Paragraph className='text-neutral-300'>
               {t(
                 'Merging/splitting will cause a loss of unclaimed and pending rewards, make sure to claim everything beforehand.',
