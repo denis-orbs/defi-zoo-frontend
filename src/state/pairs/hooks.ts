@@ -3,11 +3,11 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { useAssets } from '@/state/assets'
 import { usePools } from '@/state/pools'
-import { Pool } from '@/state/pools/types'
+import { Manager } from '@/state/pools/types'
 
 import { claimFeeRewards } from './mutations'
 import { buildPairs, fetchPairs } from './queries'
-import { BasePair, Manager, Pair } from './types'
+import { BasePair, Pair } from './types'
 
 export function usePairs() {
   const chainId = useChainId()
@@ -64,12 +64,7 @@ export function useIchiPairs() {
   const { data: pairs, ...rest } = usePairs()
   return {
     ...rest,
-    data:
-      pairs?.flatMap(pair =>
-        pair.subpools.filter(
-          (subpool): subpool is Pool & { manager: Manager } => 'manager' in subpool && subpool.manager === Manager.ICHI,
-        ),
-      ) ?? [],
+    data: pairs?.flatMap(pair => pair.subpools.filter(pool => pool.manager === Manager.ICHI)) ?? [],
   }
 }
 
