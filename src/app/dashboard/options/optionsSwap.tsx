@@ -28,9 +28,10 @@ import { ArrowDownIcon } from '@/svgs'
 interface OptionsSwapProps {
   initialInputSymbol?: string
   initialOutputSymbol?: string
+  onTokenChange?: (inputSymbol: string, outputSymbol: string) => void
 }
 
-export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }: OptionsSwapProps = {}) {
+export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol, onTokenChange }: OptionsSwapProps = {}) {
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { currentProject } = useProject()
@@ -74,22 +75,12 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
 
   // Update the useEffect to use initialInputSymbol and initialOutputSymbol
   useEffect(() => {
-    if (initialInputSymbol && initialOutputSymbol) {
-      setSelectedInputSymbol(initialInputSymbol)
-      setSelectedOutputSymbol(initialOutputSymbol)
-    } else if (optionsToken && protocolToken && !selectedInputSymbol) {
-      setSelectedInputSymbol(optionsToken.symbol)
-      setSelectedOutputSymbol(currentProject?.veNft?.symbol)
-    }
-  }, [
-    optionsToken,
-    protocolToken,
-    currentProject?.veNft?.symbol,
-    selectedInputSymbol,
-    chainId,
-    initialInputSymbol,
-    initialOutputSymbol,
-  ])
+    const input = initialInputSymbol || optionsToken?.symbol
+    const output = initialOutputSymbol || currentProject?.veNft?.symbol
+
+    if (input) setSelectedInputSymbol(input)
+    if (output) setSelectedOutputSymbol(output)
+  }, [optionsToken?.symbol, currentProject?.veNft?.symbol, initialInputSymbol, initialOutputSymbol])
 
   // Get current tokens based on selected symbols
   const currentInputToken = useMemo(() => {
@@ -119,11 +110,26 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
 
   // Update handlers for symbol instead of full token
   const handleInputTokenChange = token => {
-    setSelectedInputSymbol(token?.symbol)
+    const newInputSymbol = token?.symbol
+    setSelectedInputSymbol(newInputSymbol)
+
+    // If oToken is selected, only allow protocol token or veNFT as output
+    if (newInputSymbol === optionsToken?.symbol) {
+      if (selectedOutputSymbol !== protocolToken?.symbol && selectedOutputSymbol !== currentProject?.veNft?.symbol) {
+        setSelectedOutputSymbol(currentProject?.veNft?.symbol)
+      }
+    } else if (newInputSymbol === bribeToken?.symbol) {
+      // If bToken is selected, only allow veNFT as output
+      setSelectedOutputSymbol(currentProject?.veNft?.symbol)
+    }
+
+    onTokenChange?.(newInputSymbol, selectedOutputSymbol)
   }
 
   const handleOutputTokenChange = token => {
-    setSelectedOutputSymbol(token?.symbol)
+    const newOutputSymbol = token?.symbol
+    setSelectedOutputSymbol(newOutputSymbol)
+    onTokenChange?.(selectedInputSymbol, newOutputSymbol)
   }
 
   // For bribe token
