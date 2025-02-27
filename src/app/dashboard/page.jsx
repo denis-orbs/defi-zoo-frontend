@@ -16,7 +16,6 @@ import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
-import { useVaults } from '@/context/vaultsContext'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
@@ -48,20 +47,15 @@ export default function HoldingsPage() {
   const [filter, setFilter] = useState(FILTERS.All)
   const router = useRouter()
   const { push } = router
-  const vaults = useVaults()
   const { data: veNfts } = useUserVeNFTs()
   const { data: userManuals } = useUserManualPositions()
-
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
   const {
     data: { totalUsd },
   } = useGetAllRewards()
   const { data: pools } = usePools()
 
-  const userPools = useMemo(
-    () => [...pools, ...vaults].filter(item => item?.account?.totalLp?.gt(0) ?? false),
-    [pools, vaults],
-  )
+  const userPools = useMemo(() => [...pools].filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0)) ?? []
@@ -148,26 +142,25 @@ export default function HoldingsPage() {
           <div className='flex flex-row flex-wrap gap-2 lg:flex-nowrap lg:gap-4'>
             <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.token.logoURI} alt='token logo' />
-                <TextHeading className='truncate text-lg lg:text-2xl'>
-                  {formatAmount(protocolToken?.formattedBalance || 0)}
-                </TextHeading>
+                <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt='token logo' />
+                <TextHeading className='text-xl'>{formatAmount(protocolToken?.formattedBalance || 0)}</TextHeading>
+                <span className='text-sm text-neutral-200'>{`($${formatAmount((protocolToken?.price ?? 0) * (protocolToken?.formattedBalance ?? 0), false, 2)})`}</span>
               </div>
               <Paragraph className='truncate text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
             </Box>
             <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.oToken.logoURI} alt='oToken logo' />
-                <TextHeading className='truncate text-lg lg:text-2xl'>
-                  {formatAmount(optionsToken?.formattedBalance || 0)}
-                </TextHeading>
+                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+                <TextHeading className='text-xl'>{formatAmount(optionsToken?.formattedBalance || 0)}</TextHeading>
+                <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (optionsToken?.formattedBalance ?? 0), false, 2)})`}</span>
               </div>
               <Paragraph className='truncate text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
             </Box>
             <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.oToken.logoURI} alt='oToken logo' />
-                <TextHeading className='truncate text-lg lg:text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
+                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+                <TextHeading className='text-xl'>{formatAmount(totalFarmed)}</TextHeading>
+                <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (totalFarmed ?? 0), false, 2)})`}</span>
               </div>
               <div className='flex items-center justify-between'>
                 <Paragraph className='truncate text-xs'>{`Unclaimed ${currentProject.oToken.symbol}`}</Paragraph>
@@ -181,6 +174,7 @@ export default function HoldingsPage() {
                       if (!pending) {
                         onGaugeAllHarvest({
                           gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                          amount: formatAmount(totalFarmed),
                         })
                       }
                     }}
@@ -192,23 +186,22 @@ export default function HoldingsPage() {
             </Box>
             <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.bToken.logoURI} alt='bToken logo' />
-                <TextHeading className='truncate text-lg lg:text-2xl'>
-                  {formatAmount(bribeToken?.formattedBalance || 0)}
-                </TextHeading>
+                <CircleImage className='h-5 w-5' src={currentProject.bToken.logoURI} alt='bToken logo' />
+                <TextHeading className='text-xl'>{formatAmount(bribeToken?.formattedBalance || 0)}</TextHeading>
+                <span className='text-sm text-neutral-200'>{`($${formatAmount((bribeToken?.price ?? 0) * (bribeToken?.formattedBalance ?? 0), false, 2)})`}</span>
               </div>
               <Paragraph className='truncate text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
             </Box>
             <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5 shrink-0' src={currentProject.veNft.logoURI} alt='veToken logo' />
-                <TextHeading className='truncate text-lg lg:text-2xl'>{formatAmount(veNFTholdings)}</TextHeading>
+                <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt='veToken logo' />
+                <TextHeading className='text-xl'>{formatAmount(veNFTholdings)}</TextHeading>
               </div>
               <Paragraph className='truncate text-xs'>{`${currentProject.veNft.symbol} Holdings`}</Paragraph>
             </Box>
             <Box className='flex min-w-[140px] flex-1 flex-col gap-2'>
               <div className='flex items-center gap-1'>
-                <TextHeading className='truncate text-lg lg:text-2xl'>${formatAmount(totalUsd)}</TextHeading>
+                <TextHeading className='text-xl'>${formatAmount(totalUsd)}</TextHeading>
               </div>
               <Paragraph className='truncate text-xs'>{t('Voting Rewards')}</Paragraph>
             </Box>

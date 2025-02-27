@@ -19,6 +19,7 @@ import PoolTitle from '@/modules/PoolTitle'
 import { usePairs } from '@/state/pairs'
 import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
+import { PlusCircleIcon } from '@/svgs'
 
 export default function V1Add({
   pairType,
@@ -189,6 +190,7 @@ export default function V1Add({
               amount={firstAmount}
               onAmountChange={onFirstChange}
             />
+            <PlusCircleIcon className='h-8 w-8 self-center stroke-primary-800' />
             <BalanceInput
               title={`${t('Asset')} 2`}
               asset={secondAsset}

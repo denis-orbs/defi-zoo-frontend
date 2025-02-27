@@ -83,7 +83,7 @@ export default function PairDetailPage({ params }) {
                 className='hidden lg:flex'
                 Icon={ExternalIcon}
                 onClick={() => {
-                  window.open(`${getBlockExplorerUrl[chainId]}/address/${pair.address}`, '_blank')
+                  window.open(`${getBlockExplorerUrl(chainId)}/address/${pair.address}`, '_blank')
                 }}
               />
               <SecondaryButton
@@ -93,7 +93,13 @@ export default function PairDetailPage({ params }) {
               >
                 {t('Add Liquidity')}
               </SecondaryButton>
-              <PrimaryButton>{t('Swap')}</PrimaryButton>
+              <PrimaryButton
+                onClick={() => {
+                  push(`/swap?inputCurrency=${pair.token0.address}&outputCurrency=${pair.token1.address}&type=SWAP`)
+                }}
+              >
+                {t('Swap')}
+              </PrimaryButton>
             </div>
           </div>
         </div>
@@ -107,7 +113,7 @@ export default function PairDetailPage({ params }) {
               <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token0.symbol })}</Paragraph>
             </div>
             <NeutralBadge>
-              1 {pair.token0.symbol} = {formatAmount(pair.token0.derived / pair.token1.derived)} {pair.token1.symbol}
+              1 {pair.token0.symbol} = {formatAmount(pair.token0Derived / pair.token1Derived)} {pair.token1.symbol}
             </NeutralBadge>
           </Box>
           <Box className='flex justify-between'>
@@ -119,7 +125,7 @@ export default function PairDetailPage({ params }) {
               <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token1.symbol })}</Paragraph>
             </div>
             <NeutralBadge>
-              1 {pair.token1.symbol} = {formatAmount(pair.token1.derived / pair.token0.derived)} {pair.token0.symbol}
+              1 {pair.token1.symbol} = {formatAmount(pair.token1Derived / pair.token0Derived)} {pair.token0.symbol}
             </NeutralBadge>
           </Box>
         </div>

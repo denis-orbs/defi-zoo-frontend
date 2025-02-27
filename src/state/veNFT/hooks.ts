@@ -5,7 +5,9 @@ import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { getCurrentEpochStartTime } from '@/hooks/useGeneral'
+import { getCurrentEpochStartTime, useEpochTimer } from '@/hooks/useGeneral'
+import { trackLocks, trackVoting } from '@/lib/tracking/tracking'
+import { formatAmount } from '@/lib/utils'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { fetchTotalVotingPower, fetchUserVotingAccountInfo, fetchVeNFTsFromAddress } from '@/state/veNFT/queries'
@@ -219,10 +221,16 @@ export function useCreateVeNFTLock() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      trackLocks({
+        walletAddress: account,
+        amount: variables.amount,
+        maxLocked: variables.isPermanent,
+        unlockDate: `${variables.selectedDate.getDay()}/${variables.selectedDate.getMonth()}/${variables.selectedDate.getFullYear()}`,
+      })
     },
   })
 }
@@ -335,10 +343,20 @@ export function useUnlockPermanentVeNFT() {
  */
 export function useVoteForGauges() {
   const queryClient = useQueryClient()
-  const { chainId } = useAccount()
+  const { chainId, address: account } = useAccount()
+  const { epoch } = useEpochTimer()
 
   return useMutation({
-    mutationFn: async ({ tokens, weights }: { tokens: Address[]; weights: number[] }) => {
+    mutationFn: async ({
+      tokens,
+      weights,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      totalVotingPower,
+    }: {
+      tokens: Address[]
+      weights: number[]
+      totalVotingPower: BigNumber
+    }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       // Filter out zero votes
@@ -352,9 +370,15 @@ export function useVoteForGauges() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['gauges'] })
+      trackVoting({
+        walletAddress: account,
+        gauges: variables.tokens,
+        epoch,
+        totalVotingPower: formatAmount(variables.totalVotingPower),
+      })
     },
   })
 }
@@ -424,7 +448,8 @@ export function useDelegate() {
   const { chainId, address: account } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ id, to }: { id: string; to: Address }) => {
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    mutationFn: async ({ id, to, manager }: { id: string; to: Address; manager: string }) => {
       if (!chainId || !account) throw new Error('Missing chainId or account')
       const receipt = await delegate({
         chainId,
@@ -433,11 +458,18 @@ export function useDelegate() {
       })
       return receipt
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['managers'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['autoVoters'] })
+      trackLocks({
+        delegate: true,
+        walletAddress: account,
+        veNFTid: variables.id,
+        delegatee: variables.manager ?? variables.to,
+        delegateToManager: !!variables.manager,
+      })
     },
   })
 }
