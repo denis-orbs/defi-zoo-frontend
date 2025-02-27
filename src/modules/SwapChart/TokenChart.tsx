@@ -16,7 +16,7 @@ interface TokenChartProps {
   locale: string
   setHoverValue: (value: number | undefined) => void
   setHoverDate: (date: string | undefined) => void
-  period: '24H' | '1W' | '1M'
+  period: '24H' | '1W' | '1M' | '3M'
   isLoading?: boolean
 }
 
@@ -41,6 +41,8 @@ export default function TokenChart({
         case '1W':
           return d3.timeFormat('%a')(date)
         case '1M':
+          return d3.timeFormat('%b %d')(date)
+        case '3M':
           return d3.timeFormat('%b %d')(date)
         default:
           return d3.timeFormat('%b %d')(date)

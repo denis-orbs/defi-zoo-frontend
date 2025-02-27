@@ -97,8 +97,8 @@ function Stats() {
           <div className='flex flex-col justify-center space-y-10 pb-20 pt-12 sm:flex-row sm:items-center sm:justify-between sm:space-x-[20px] sm:space-y-0 sm:py-8 md:space-x-[136px]'>
             {statsData.map((item, idx) => (
               <div key={idx} className='flex items-start space-x-5'>
-                <div className='relative flex h-12 w-12 flex-col items-center justify-center rounded-xl border border-white border-opacity-10 bg-white bg-opacity-[0.04] p-1.5 lg:h-14 lg:w-14 lg:p-2'>
-                  <div className='shadow-box flex h-9 w-9 flex-col items-center justify-center rounded-lg bg-primary-500 lg:h-10 lg:w-10'>
+                <div className='relative flex h-14 w-14 flex-col items-center justify-center rounded-xl border border-white border-opacity-10 bg-white bg-opacity-[0.04] p-1.5 lg:p-2'>
+                  <div className='shadow-box flex h-10 w-10 flex-col items-center justify-center rounded-lg bg-primary-500'>
                     <HomeImage className='w-fit' alt='icon' src={item.svg} />
                   </div>
                   <HomeImage
@@ -108,11 +108,9 @@ function Stats() {
                   />
                 </div>
                 <div className='flex flex-col gap-3'>
-                  <p className='text-base leading-4 tracking-[-0.64px] text-white/40'>{t(item.description)}</p>
+                  <p className='text-xl leading-4 tracking-[-0.64px] text-white/40'>{t(item.description)}</p>
                   {item.value ? (
-                    <p className=' text-xl font-semibold leading-[14px] tracking-[-0.8px] lg:text-4xl lg:leading-[25px] lg:tracking-[1.44px]'>
-                      {item.value}
-                    </p>
+                    <p className=' text-3xl font-semibold leading-6 tracking-[1.44px] lg:text-4xl'>{item.value}</p>
                   ) : (
                     <Skeleton className='h-[25px] w-[100px]' />
                   )}

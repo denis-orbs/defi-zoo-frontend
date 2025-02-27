@@ -20,7 +20,7 @@ import { useProtocolToken } from '@/state/assets'
 import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
-import { InfoCirclePrimary } from '@/svgs'
+import { InfoCircleWhite } from '@/svgs'
 
 const managerSortOptions = [
   {
@@ -293,7 +293,7 @@ export default function DelegationPage() {
       <div className='flex flex-col space-y-4'>
         <Info className='justify-between border-transparent bg-transparent lg:p-6'>
           <div className='flex items-center space-x-4'>
-            <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
+            <InfoCircleWhite className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <p className='text-xs md:text-base'>
               {t('Delegation description', { symbol: currentProject.veNft.symbol })}
             </p>
