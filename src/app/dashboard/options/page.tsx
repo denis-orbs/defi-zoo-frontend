@@ -7,10 +7,11 @@ import React, { useCallback, useMemo } from 'react'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import Box from '@/components/box'
+import { TertiaryButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { cn, formatAmount } from '@/lib/utils'
+import { cn, formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolTokens } from '@/state/assets'
 import { useClaimAllGaugeRewards, usePools } from '@/state/pools'
 
@@ -28,7 +29,7 @@ export default function OptionsPage() {
     [pools],
   )
 
-  // Get swap configuration based on URL type parameter
+  // Get swap configuration based on URL
   const swapConfig = useMemo(() => {
     const type = searchParams.get('type')
     const configs = {
@@ -58,13 +59,11 @@ export default function OptionsPage() {
     currentProject.veNft.symbol,
   ])
 
-  // Function to handle holdings box clicks
+  // Function to handle holdings divs clicks
   const handleHoldingsClick = useCallback((type: 'protocol' | 'options' | 'bribe') => {
-    // Update the URL with the selected type
     const newSearchParams = new URLSearchParams(window.location.search)
     newSearchParams.set('type', type)
     window.history.replaceState(null, '', `?${newSearchParams.toString()}`)
-    // Force a re-render
     window.dispatchEvent(new Event('popstate'))
   }, [])
 
@@ -72,41 +71,63 @@ export default function OptionsPage() {
 
   return (
     <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-6'>
-      <h2>{t('Options')}</h2>
+      <div className='flex flex-col gap-4'>
+        <h2>{t('Options')}</h2>
+        <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+          <Paragraph className='text-neutral-400'>
+            Use your <span className='text-primary-600'>{currentProject.oToken.name}</span> (
+            {currentProject.oToken.symbol}) and <span className='text-primary-600'>{currentProject.bToken.name}</span> (
+            {currentProject.bToken.symbol}) rewards, to increase your {currentProject.veNft.symbol} and{' '}
+            {currentProject.token.symbol} holdings.
+          </Paragraph>
+          <TertiaryButton
+            className='min-w-fit'
+            onClick={() => goToDoc(`${currentProject.socials.docs}/tokenomics/otokenomics`)}
+          >
+            {t('Learn More')}
+          </TertiaryButton>
+        </div>
+      </div>
 
-      {/* Holdings Grid - Now at the top */}
-      <div className='hidden grid-cols-2 gap-4 sm:grid xl:grid-cols-4'>
+      {/* Holdings Grid */}
+      <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
         <Box
-          className='flex cursor-pointer flex-col gap-2 transition-colors hover:bg-neutral-800'
+          className='hidden cursor-pointer flex-col gap-2 transition-colors hover:bg-neutral-800 sm:flex'
           onClick={() => handleHoldingsClick('protocol')}
         >
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt='token logo' />
-            <TextHeading className='text-2xl'>{formatAmount(protocolToken?.formattedBalance || 0)}</TextHeading>
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.token.logoURI} alt='token logo' />
+            <TextHeading className='text-base md:text-xl lg:text-2xl'>
+              {formatAmount(protocolToken?.formattedBalance || 0, false, 1)}
+            </TextHeading>
           </div>
-          <Paragraph className='text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
+          <Paragraph className='text-[10px] md:text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
         </Box>
         <Box
           className='flex cursor-pointer flex-col gap-2 transition-colors hover:bg-neutral-800'
           onClick={() => handleHoldingsClick('options')}
         >
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
-            <TextHeading className='text-2xl'>{formatAmount(optionsToken?.formattedBalance || 0)}</TextHeading>
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+            <TextHeading className='text-base md:text-xl lg:text-2xl'>
+              {formatAmount(optionsToken?.formattedBalance || 0, false, 1)}
+            </TextHeading>
           </div>
-          <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
+          <Paragraph className='text-[10px] md:text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
         </Box>
-        <Box className='flex flex-col gap-2'>
+        <Box className='hidden flex-col gap-2 sm:flex'>
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
-            <TextHeading className='text-2xl'>{formatAmount(totalFarmed)}</TextHeading>
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+            <TextHeading className='text-base md:text-xl lg:text-2xl'>
+              {formatAmount(totalFarmed, false, 1)}
+            </TextHeading>
           </div>
           <div className='flex items-center justify-between'>
-            <Paragraph className='text-xs'>Unclaimed {currentProject.oToken.symbol}</Paragraph>
+            <Paragraph className='text-[10px] md:text-xs'>Unclaimed {currentProject.oToken.symbol}</Paragraph>
             {farmedPools.length > 0 && (
               <div
                 className={cn(
-                  'cursor-pointer text-xs font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
+                  'cursor-pointer text-[10px] font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700 md:text-xs',
                   pendingAll && 'text-neutral-700',
                 )}
                 onClick={() => {
@@ -127,23 +148,27 @@ export default function OptionsPage() {
           onClick={() => handleHoldingsClick('bribe')}
         >
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-5 w-5' src={currentProject.bToken.logoURI} alt='bToken logo' />
-            <TextHeading className='text-2xl'>{formatAmount(bribeToken?.formattedBalance || 0)}</TextHeading>
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.bToken.logoURI} alt='bToken logo' />
+            <TextHeading className='text-base md:text-xl lg:text-2xl'>
+              {formatAmount(bribeToken?.formattedBalance || 0, false, 1)}
+            </TextHeading>
           </div>
-          <Paragraph className='text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
+          <Paragraph className='text-[10px] md:text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
         </Box>
       </div>
 
-      <div className='flex flex-col gap-6 lg:flex-row lg:items-start'>
-        {/* Left side - Options Swap */}
-        <div className='w-full lg:sticky lg:top-[200px] lg:w-[550px]'>
+      {/* Mobile/Tablet OptionsSwap */}
+      <div className='flex w-full flex-col gap-6 lg:hidden'>
+        <OptionsSwap initialInputSymbol={swapConfig.input} initialOutputSymbol={swapConfig.output} />
+      </div>
+
+      {/* Desktop Layout */}
+      <div className='hidden flex-col gap-6 lg:flex lg:flex-row lg:items-start'>
+        <div className='w-full lg:sticky lg:top-[200px] lg:order-1 lg:w-[40%] 2xl:w-[40%]'>
           <OptionsSwap initialInputSymbol={swapConfig.input} initialOutputSymbol={swapConfig.output} />
         </div>
-
-        {/* Right side - Info */}
-        <div className='flex flex-1 flex-col gap-6'>
-          {/* Info Section */}
-          <div className='hidden flex-col gap-6 rounded-2xl bg-neutral-900 p-6 lg:flex'>
+        <div className='flex flex-1 flex-col gap-6 lg:order-2 lg:w-[60%] 2xl:w-[60%]'>
+          <div className='flex flex-col gap-6 rounded-2xl bg-neutral-900 p-6'>
             <TextHeading className='text-xl font-medium'>
               {currentProject.oToken.name} - Emissions Options Token
             </TextHeading>
