@@ -54,7 +54,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'LYNX',
     chainId: linea.id,
     decimals: 18,
-    logoURI: 'https://app.lynex.fi/logo.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
     address: '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af',
   },
   [zircuit.id]: {
@@ -73,7 +73,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'bveLYNX',
     chainId: linea.id,
     decimals: 18,
-    logoURI: 'https://alpha.lynex.fi/images/tokens/bveLYNX.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/bveLYNX.png',
     address: '0xe8a4c9b6a2b79fd844c9e3adbc8dc841eece557b',
   },
   [zircuit.id]: {
@@ -92,7 +92,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'oLYNX',
     chainId: linea.id,
     decimals: 18,
-    logoURI: 'https://app.lynex.fi/images/tokens/oLYNX.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/oLYNX.png',
     address: '0x63349ba5e1f71252ecd56e8f950d1a518b400b60',
   },
   [zircuit.id]: {
@@ -111,7 +111,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     symbol: 'veLYNX',
     chainId: linea.id,
     decimals: 18,
-    logoURI: 'https://app.lynex.fi/images/tokens/veLynx.svg',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/veLYNX.png',
     address: '0x8D95f56b0Bac46e8ac1d3A3F12FB1E5BC39b4c0c',
   },
   [zircuit.id]: {
