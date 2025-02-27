@@ -57,9 +57,9 @@ const projectContentConfig: Record<
     title: 'Lynex',
     chain: linea,
     branding: {
-      tokenLogo: 'https://app.lynex.fi/logo.png',
+      tokenLogo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
       appUrl: 'https://app.lynex.fi/',
-      logoUri: 'https://app.lynex.fi/images/header/logo.svg',
+      logoUri: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/metadata/lynex.svg',
       favicon: '/favicon/lynex/favicon.ico',
       manifest: '/favicon/lynex/site.webmanifest',
     },
