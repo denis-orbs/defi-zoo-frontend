@@ -29,7 +29,7 @@ function PaginateCell({ children, className, active, onClick, disabled }: Pagina
     <li
       role='presentation'
       className={cn(
-        'flex h-8 w-fit min-w-8 items-center justify-center stroke-neutral-300 px-[2px] text-neutral-300',
+        'flex h-8 w-fit min-w-6 items-center justify-center stroke-neutral-300 px-[2px] text-neutral-300',
         'hover:bg-neutral-700 hover:stroke-neutral-200 hover:text-neutral-200',
         'outline outline-2 outline-offset-4 outline-transparent',
         'cursor-pointer rounded transition-all duration-150 ease-out',
@@ -495,16 +495,16 @@ function Table({
       </div>
       {!loading && !hidePagination && (
         <div className='flex justify-center sm:justify-end'>
-          <div className='flex items-center space-x-2'>
-            <p>Show: </p>{' '}
+          <div className='flex flex-col items-start justify-center md:flex-row md:items-center md:space-x-2'>
+            <p className='text-xs md:text-base'>Show: </p>{' '}
             <div className='relative z-20'>
               <div
                 onClick={() => {
                   setRowDropDown(!rowDropDown)
                 }}
-                className='flex cursor-pointer items-center space-x-1'
+                className='flex cursor-pointer items-start space-x-1 md:items-center'
               >
-                <p>{sizeOfPage} Rows</p>
+                <p className='text-xs md:text-base'>{sizeOfPage} Rows</p>
                 <ArrowDownIcon
                   className={cn(
                     'transfrom h-4 w-4 cursor-pointer stroke-neutral-400 transition-all duration-150 ease-out',
@@ -529,7 +529,7 @@ function Table({
               )}
             </div>
           </div>
-          <ul className='relative flex w-fit items-center justify-center gap-2 px-5 py-3 lg:justify-end'>
+          <ul className='relative flex w-fit items-center justify-center gap-2 px-2 py-3 md:px-5 lg:justify-end'>
             <PaginateCell
               onClick={() => {
                 if (currentPage !== 1) {
@@ -584,6 +584,7 @@ function Table({
                         setCurrentPage(currentPage > 3 ? currentPage - 1 : currentPage + 1)
                       }
                     }}
+                    className='min-w-3 px-0'
                   >
                     ...
                   </PaginateCell>
@@ -609,6 +610,7 @@ function Table({
                         setCurrentPage(currentPage > pageCount - 2 ? currentPage - 1 : currentPage + 1)
                       }
                     }}
+                    className='min-w-3 px-0'
                   >
                     ...
                   </PaginateCell>
