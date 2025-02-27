@@ -20,7 +20,7 @@ export function NoRewards() {
       </Highlight>
       <div className='flex flex-col items-center gap-3'>
         <h2>{t('No Rewards Found')}</h2>
-        <Paragraph className='mt-3 text-center'>{t('No Rewards to Display')}</Paragraph>
+        <Paragraph className='mt-3 text-center'>{t("You don't have rewards or you need to select a veNFT")}</Paragraph>
       </div>
       <PrimaryButton onClick={() => push('/dashboard/vote')}>{t('Explore Votes')}</PrimaryButton>
     </div>

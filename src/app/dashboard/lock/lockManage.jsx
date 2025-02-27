@@ -16,7 +16,7 @@ import { useProject } from '@/context/ProjectProvider'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useExtendVeNFTLock, useIncreaseVeNFTAmount, useUnlockPermanentVeNFT } from '@/state/veNFT/hooks'
-import { InfoCirclePrimary } from '@/svgs'
+import { InfoCircleWhite } from '@/svgs'
 
 const week = 86400 * 7 * 1000
 const minTimeStamp = 86400 * 14 * 1000
@@ -210,7 +210,7 @@ export default function LockManage({ selected, protocolToken }) {
               {showVotingPowerWarning && (
                 <div className='bg-warning-500/10 flex w-full items-center gap-2 rounded-lg py-2'>
                   <Info className='w-full'>
-                    <InfoCirclePrimary className='h-5 w-5 shrink-0' />
+                    <InfoCircleWhite className='h-5 w-5 shrink-0' />
                     <Paragraph className='text-warning-500 text-sm'>
                       {t('Lock duration can only be extended')}
                     </Paragraph>

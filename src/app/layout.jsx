@@ -12,6 +12,7 @@ import '@rainbow-me/rainbowkit/styles.css'
 
 import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
+import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
 
 import Loading from './loading'
@@ -26,7 +27,7 @@ const montserrat = Montserrat({
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 
 export const metadata = {
-  metadataBase: new URL(siteConfig.url),
+  // metadataBase: new URL(siteConfig.url),
   title: {
     default: `Home | ${siteConfig.title}`,
     template: `%s | ${siteConfig.title}`,
@@ -40,11 +41,11 @@ export const metadata = {
   },
   manifest: siteConfig.branding.manifest,
   openGraph: {
-    url: siteConfig.url,
+    // url: siteConfig.url,
     title: siteConfig.title,
     description: siteConfig.description,
     siteName: siteConfig.title,
-    images: [`${siteConfig.url}/cover.png`],
+    images: [`${siteConfig.title}/cover.png`],
     type: 'website',
     locale: 'en_US',
   },
@@ -52,14 +53,14 @@ export const metadata = {
     card: 'summary_large_image',
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [`${siteConfig.url}/cover.png`],
+    images: [`${siteConfig.title}/cover.png`],
   },
 }
 
 export const revalidate = 30
 
 export default function RootLayout({ children }) {
-  const analyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
+  const analyticsId = getActiveGtag()
   return (
     <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />

@@ -3,7 +3,8 @@ import { maxUint256 } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { useApproveToken } from '@/state/assets/hooks'
+import { trackOptions } from '@/lib/tracking/tracking'
+import { useApproveToken, useBribeToken, useOptionsToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import {
@@ -84,6 +85,7 @@ export const useExercise = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ principalToken, amount, optionAmount }: ExerciseParams) => {
@@ -120,8 +122,15 @@ export const useExercise = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      trackOptions({
+        optionToProjectToken: true,
+        walletAddress: account,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
+      })
     },
   })
 }
@@ -133,6 +142,7 @@ export const useExercise = () => {
 export const useExerciseBribeVoteEscrowToken = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: bribeToken } = useBribeToken()
 
   return useMutation({
     mutationFn: async ({ bribeAmount }: { bribeAmount: string }) => {
@@ -148,8 +158,15 @@ export const useExerciseBribeVoteEscrowToken = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      trackOptions({
+        walletAddress: account,
+        fromAmount: variables.bribeAmount,
+        toAmount: variables.bribeAmount,
+        amountUSD: Number(variables.bribeAmount) * (bribeToken?.price ?? 0),
+      })
     },
   })
 }
@@ -161,6 +178,7 @@ export const useExerciseBribeVoteEscrowToken = () => {
 export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: bribeToken } = useBribeToken()
 
   return useMutation({
     mutationFn: async ({ bribeAmount, targetId }: { bribeAmount: string; targetId: number }) => {
@@ -177,9 +195,16 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      trackOptions({
+        walletAddress: account,
+        fromAmount: variables.bribeAmount,
+        toAmount: variables.bribeAmount,
+        amountUSD: Number(variables.bribeAmount) * (bribeToken?.price ?? 0),
+      })
     },
   })
 }
@@ -191,6 +216,7 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
 export const useExerciseOptionToVeNFT = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ optionAmount }: { optionAmount: string }) => {
@@ -201,11 +227,18 @@ export const useExerciseOptionToVeNFT = () => {
         chainId,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['options'] })
+      trackOptions({
+        optionToVeNFT: true,
+        walletAddress: account,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
+      })
     },
   })
 }
@@ -217,6 +250,7 @@ export const useExerciseOptionToVeNFT = () => {
 export const useExerciseOptionToVeNFTAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ optionAmount, targetId }: { optionAmount: string; targetId: number }) => {
@@ -228,11 +262,18 @@ export const useExerciseOptionToVeNFTAndMerge = () => {
         chainId,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['options'] })
+      trackOptions({
+        optionToVeNFT: true,
+        walletAddress: account,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
+      })
     },
   })
 }

@@ -96,7 +96,13 @@ export default function Staked({ pool }) {
         </OutlinedButton>
         <OutlinedButton
           className='w-full'
-          onClick={() => onGaugeHarvest({ gaugeAddress: pool.gauge.address })}
+          onClick={() =>
+            onGaugeHarvest({
+              gaugeAddress: pool.gauge.address,
+              amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
+              amount: formatAmount(pool.account?.gaugeEarned ?? 0),
+            })
+          }
           disabled={harvestPending || pool.account.earnedUsd.isZero()}
         >
           {t('Claim')}

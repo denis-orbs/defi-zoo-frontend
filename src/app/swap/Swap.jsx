@@ -9,7 +9,7 @@ import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
 import Box from '@/components/box'
-import { EmphasisButton, TextButton } from '@/components/buttons/Button'
+import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import { EmphasisIconButton } from '@/components/buttons/IconButton'
 import NextImage from '@/components/image/NextImage'
@@ -360,14 +360,14 @@ export default function Swap({
                 </div>
               )}
               {account ? (
-                <EmphasisButton
+                <PrimaryButton
                   className='mt-3 w-full'
                   isLoading={isSwapPending || loadingQuote}
                   disabled={btnMsg.isError || wrapPending || isSwapPending || loadingQuote}
                   onClick={onSwapClick}
                 >
                   {btnMsg.label}
-                </EmphasisButton>
+                </PrimaryButton>
               ) : (
                 <ConnectButton className='mt-3 w-full' />
               )}

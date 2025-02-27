@@ -5,7 +5,9 @@ import { readContract } from 'wagmi/actions'
 
 import { CONTRACTS } from '@/config'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
-import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
+import { fetchPrice } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking/tracking'
+import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -24,6 +26,7 @@ export function useIchiDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -68,7 +71,7 @@ export function useIchiDeposit() {
         })
       }
 
-      return addLiquidityToIchiVault({
+      return await addLiquidityToIchiVault({
         pool,
         amountWei,
         slippage,
@@ -76,11 +79,24 @@ export function useIchiDeposit() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const depositToken = variables.pool.allowed0 ? variables.pool.token0 : variables.pool.token1
+      return { depositToken }
+    },
+    onSuccess: (data, variables, context) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['ichiVaults'] })
+      trackLiquidity({
+        add: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.gauge.address,
+        alm: 'Ichi',
+        amountUSD: fetchPrice(context.depositToken.address, baseAssets) * Number(variables.amount),
+      })
     },
   })
 }
@@ -173,11 +189,20 @@ export function useIchiRemove() {
         account,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['ichiVaults'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      trackLiquidity({
+        remove: true,
+        walletAddress: account,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.address,
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: 'Ichi',
+      })
     },
   })
 }

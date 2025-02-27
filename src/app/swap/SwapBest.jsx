@@ -7,7 +7,7 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import { Alert } from '@/components/alert'
 import Box from '@/components/box'
-import { EmphasisButton, TextButton } from '@/components/buttons/Button'
+import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import { EmphasisIconButton } from '@/components/buttons/IconButton'
 import NextImage from '@/components/image/NextImage'
@@ -351,7 +351,7 @@ export default function SwapBest({
                 </div>
               )}
               {account ? (
-                <EmphasisButton
+                <PrimaryButton
                   className='mt-3 w-full'
                   disabled={
                     !fromAmount || quotePending || swapPending || LHSwapPending || wrapPending || btnMsg.isError
@@ -369,7 +369,7 @@ export default function SwapBest({
                   }}
                 >
                   {btnMsg.label}
-                </EmphasisButton>
+                </PrimaryButton>
               ) : (
                 <ConnectButton className='mt-3 w-full' />
               )}

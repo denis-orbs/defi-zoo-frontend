@@ -45,6 +45,7 @@ const TIME_PERIODS = {
   '24H': 24 * 60 * 60,
   '1W': 7 * 24 * 60 * 60,
   '1M': 30 * 24 * 60 * 60,
+  '3M': 3 * 30 * 24 * 60 * 60,
 } as const
 
 type TimePeriod = keyof typeof TIME_PERIODS
@@ -65,11 +66,11 @@ const HOUR_DATAS = gql`
   }
 `
 
-// Daily data for 1W and 1M views
+// Daily data for 1W, 1M, 3M views
 const DAY_DATAS = gql`
   query tokenDayCharts($address: String!, $startTime: Int!, $skip: Int!) {
     tokenDayDatas(
-      first: 30 # Enough for 1M view
+      first: 90 # Enough for 3M view
       skip: $skip
       where: { token: $address, date_gte: $startTime }
       orderBy: date

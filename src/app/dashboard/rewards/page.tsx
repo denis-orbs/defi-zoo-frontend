@@ -9,6 +9,7 @@ import { useAccount } from 'wagmi'
 import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import Spinner from '@/components/spinner'
 import { Paragraph } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
@@ -30,7 +31,7 @@ export default function RewardsPage() {
   const t = useTranslations()
   const { data: protocolToken } = useProtocolToken()
   const { data: userVeNFTs } = useUserVeNFTs()
-  const { data: veNFTRewards } = useGetVeNFTRewards({ veNft })
+  const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
   const [showSettings, setShowSettings] = useState(false)
 
   const filteredVeNFTs = useMemo(
@@ -67,7 +68,7 @@ export default function RewardsPage() {
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex flex-col gap-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebase here.</Paragraph>
+          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebases here.</Paragraph>
         </div>
         {account && (
           <Info className='relative flex w-full justify-between bg-opacity-30 p-5 lg:w-[550px] lg:p-8'>
@@ -93,6 +94,7 @@ export default function RewardsPage() {
                   claimAll({
                     pools: veNFTRewards,
                     veNft,
+                    totalUsd,
                   })
                 }}
                 disabled={isClaimAllPending || totalUsd.isZero()}
@@ -127,7 +129,14 @@ export default function RewardsPage() {
               isLocale={false}
             />
           </>
-          <CurrentRewards rewards={currentRewards} veNft={veNft} />
+          {rewardsIsLoading || isFetching ? (
+            <div className='my-6 flex w-full items-center justify-center gap-4'>
+              <p className='text-lg'>Loading...</p>
+              <Spinner className='' />
+            </div>
+          ) : (
+            <CurrentRewards rewards={currentRewards} veNft={veNft} />
+          )}
         </>
       )}
 
