@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { formatUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { EmphasisButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import TokenInput from '@/components/input/TokenInput'
@@ -411,7 +411,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
       {/* Action Button */}
       <div className='w-full'>
         {account ? (
-          <EmphasisButton
+          <PrimaryButton
             className='h-12 w-full text-lg'
             disabled={
               isDisabled ||
@@ -430,7 +430,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
             isExercisingOptionToVeAndMerge
               ? 'Processing...'
               : `Swap ${selectedInputSymbol} for ${currentOutputToken?.symbol}`}
-          </EmphasisButton>
+          </PrimaryButton>
         ) : (
           <ConnectButton className='h-12 w-full text-lg' />
         )}
