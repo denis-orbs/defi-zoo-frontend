@@ -1,8 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 import { useAccount } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import usePrices from '@/hooks/usePrices'
+import useWallet from '@/hooks/useWallet'
+import { trackRewards } from '@/lib/tracking/tracking'
+import { formatAmount } from '@/lib/utils'
 import { useUserBalances } from '@/state/assets'
 import { useGauges } from '@/state/pools'
 import { startTransactionGroup } from '@/state/transactions/groups'
@@ -165,6 +170,7 @@ export const useClaimFees = () => {
  * @returns Mutation for claiming both bribe and fee rewards
  */
 export const useClaimBribesAndFees = () => {
+  const { account } = useWallet()
   const { mutateAsync: claimBribes } = useClaimBribes()
   const { mutateAsync: claimFees } = useClaimFees()
 
@@ -197,6 +203,14 @@ export const useClaimBribesAndFees = () => {
       const feeReceipt = await claimFees({ pool, veNft, feeTokens })
 
       return { bribeReceipt, feeReceipt }
+    },
+    onSuccess: (data, variables) => {
+      trackRewards({
+        feesAndBribes: true,
+        walletAddress: account,
+        amountUSD: formatAmount(variables.pool.totalUsd),
+        pool: variables.pool.address,
+      })
     },
   })
 }
@@ -281,15 +295,26 @@ export const useClaimAllBribesAndFees = () => {
  * @returns Mutation for claiming rebase rewards
  */
 export const useClaimRebase = () => {
+  const { account } = useWallet()
   const queryClient = useQueryClient()
+  const prices = usePrices()
   return useMutation({
     mutationFn: claimRebase,
-    onSuccess: () => {
+    onMutate: variables => {
+      const usdValue = formatAmount(variables.veNft.voting_amount.times(prices.PROJECT_TOKEN))
+      return { usdValue }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
+      trackRewards({
+        rebase: true,
+        walletAddress: account,
+        amountUSD: context.usdValue,
+      })
     },
   })
 }
@@ -388,13 +413,15 @@ export const useClaimAllRewards = () => {
  * @returns Mutation for claiming all rewards for one veNFT
  */
 export const useClaimAllVeNFTRewards = () => {
+  const { account } = useWallet()
   const queryClient = useQueryClient()
   const { mutateAsync: claimAllBribes } = useClaimAllBribes()
   const { mutateAsync: claimAllFees } = useClaimAllFees()
   const { mutateAsync: claimRebaseMutation } = useClaimRebase()
 
   return useMutation({
-    mutationFn: async ({ pools, veNft }: { pools: PoolWithRewards[]; veNft: VeNFT }) => {
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    mutationFn: async ({ pools, veNft, totalUsd }: { pools: PoolWithRewards[]; veNft: VeNFT; totalUsd: BigNumber }) => {
       try {
         const bribeRewards = pools.filter(pool => pool.isBribeExist)
         const feeRewards = pools.filter(pool => pool.isFeeExist)
@@ -450,7 +477,7 @@ export const useClaimAllVeNFTRewards = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
@@ -458,6 +485,10 @@ export const useClaimAllVeNFTRewards = () => {
       queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
       queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
+      trackRewards({
+        walletAddress: account,
+        amountUSD: formatAmount(variables.totalUsd),
+      })
     },
   })
 }

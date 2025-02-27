@@ -5,7 +5,9 @@ import { readContract } from 'wagmi/actions'
 
 import { NATIVE_CURRENCY } from '@/config'
 import { clipHypervisorAbi } from '@/constant/abi/fusion'
-import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
+import { fetchPrice } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking/tracking'
+import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -24,6 +26,7 @@ export function useClipDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -90,9 +93,25 @@ export function useClipDeposit() {
         account,
       })
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
+      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
+      return { amountUSD }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackLiquidity({
+        add: true,
+        walletAddress: account as string,
+        amount0: variables.amount0,
+        amount1: variables.amount1,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.address,
+        alm: 'Clipfinance',
+        amountUSD: context.amountUSD,
+      })
     },
   })
 }
@@ -160,6 +179,7 @@ export function useClipAddAndStake() {
       return {
         depositReceipt,
         stakeReceipt,
+        lpBalance,
       }
     },
     onSuccess: () => {
@@ -189,10 +209,19 @@ export function useClipRemove() {
         account,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      trackLiquidity({
+        remove: true,
+        walletAddress: account,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.address,
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: 'Clipfinance',
+      })
     },
   })
 }

@@ -144,6 +144,8 @@ export default function SingleDepositsPage() {
         await claimRewards({
           gaugeAddress: pool.gauge.address,
           tokens: extraRewardTokens, // Pass extra reward tokens if they exist
+          amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
+          amount: formatAmount(pool.account?.gaugeEarned ?? 0),
         })
       } catch (error) {
         console.error('Failed to claim rewards:', error)
@@ -350,17 +352,19 @@ export default function SingleDepositsPage() {
     let myUnstaked = BIG_ZERO
     let total = BIG_ZERO
     let earnings = BIG_ZERO
+    let earningsAmount = BIG_ZERO
     let tvl = BIG_ZERO
 
     ichiPools?.forEach(pool => {
       myStake = myStake.plus(pool.account?.stakedUsd ?? BIG_ZERO)
       total = total.plus(pool.account?.totalUsd ?? BIG_ZERO)
       earnings = earnings.plus(pool.account?.earnedUsd ?? BIG_ZERO)
+      earningsAmount = earningsAmount.plus(pool.account?.gaugeEarned ?? BIG_ZERO)
       tvl = tvl.plus(pool.gauge?.tvl ?? BIG_ZERO)
     })
 
     myUnstaked = total.minus(myStake)
-    return { myStake, myUnstaked, earnings, tvl }
+    return { myStake, myUnstaked, earnings, earningsAmount, tvl }
   }, [ichiPools])
 
   return (
@@ -433,6 +437,7 @@ export default function SingleDepositsPage() {
                 if (!pendingAll) {
                   onGaugeAllHarvest({
                     gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                    amount: formatAmount(stats.earningsAmount),
                   })
                 }
               }}

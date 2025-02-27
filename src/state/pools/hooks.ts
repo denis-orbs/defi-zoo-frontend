@@ -4,7 +4,10 @@ import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { useProject } from '@/context/ProjectProvider'
-import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
+import useWallet from '@/hooks/useWallet'
+import { getAlm } from '@/lib/helper'
+import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
+import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
@@ -174,9 +177,20 @@ export function useClaimGaugeRewards() {
   const { address: account, chainId } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ gaugeAddress, tokens }: { gaugeAddress: Address; tokens?: Address[] }) => {
+    mutationFn: async ({
+      gaugeAddress,
+      tokens,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      amountUSD,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      amount,
+    }: {
+      gaugeAddress: Address
+      tokens?: Address[]
+      amountUSD?: string
+      amount?: string
+    }) => {
       try {
-        console.log('claimGaugeRewards', gaugeAddress, tokens, account, chainId)
         const receipt = await claimGaugeRewards({ gaugeAddress, tokens, account, chainId })
         return receipt
       } catch (error) {
@@ -184,10 +198,17 @@ export function useClaimGaugeRewards() {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackRewards({
+        harvest: true,
+        walletAddress: account,
+        amountUSD: variables.amountUSD,
+        optionAmount: variables.amount,
+        pool: variables.gaugeAddress,
+      })
     },
   })
 }
@@ -200,10 +221,12 @@ export function useClaimGaugeRewards() {
  */
 export function useClaimAllGaugeRewards() {
   const queryClient = useQueryClient()
-  const chainId = useChainId()
+  const { account, chainId } = useWallet()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
-    mutationFn: async ({ gaugeAddresses }: { gaugeAddresses: Address[] }) => {
+    // eslint-disable-next-line unused-imports/no-unused-vars
+    mutationFn: async ({ gaugeAddresses, amount }: { gaugeAddresses: Address[]; amount?: string }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
@@ -217,10 +240,16 @@ export function useClaimAllGaugeRewards() {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      trackRewards({
+        harvestAll: true,
+        walletAddress: account,
+        amountUSD: Number(variables.amount) * (optionToken?.price ?? 0),
+        optionAmount: variables.amount,
+      })
     },
   })
 }
@@ -268,10 +297,22 @@ export function useGaugeStake() {
 
       return receipt
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const depositToken = variables.pool.allowed0 ? variables.pool.token0 : variables.pool.token1
+      return { depositToken }
+    },
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      trackLiquidity({
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.gauge.address,
+        alm: getAlm(variables.pool),
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+      })
     },
   })
 }
@@ -285,6 +326,7 @@ export function useGaugeStake() {
  */
 export function useGaugeUnstake() {
   const queryClient = useQueryClient()
+  const { address: account } = useAccount()
 
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: number }) => {
@@ -300,11 +342,20 @@ export function useGaugeUnstake() {
 
       return receipt
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['pairs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      trackLiquidity({
+        unstake: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: variables.pool.gauge.address,
+        alm: getAlm(variables.pool),
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+      })
     },
   })
 }

@@ -4,7 +4,9 @@ import { Address, erc20Abi, formatUnits, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
+import { fetchPrice } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking/tracking'
+import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { Pair } from '@/state/pairs'
 import { useGaugeStake } from '@/state/pools'
@@ -104,10 +106,27 @@ export function useV1Add() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const amountUSD =
+        variables.firstAsset.price * Number(variables.firstAmount) +
+        variables.secondAsset.price * Number(variables.secondAmount)
+      const symbol = `${variables.isStable ? 'sAMM' : 'vAMM'}-${variables.firstAsset.symbol}/${variables.secondAsset.symbol}`
+      return { amountUSD, symbol }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['v1Pools'] })
+      trackLiquidity({
+        add: true,
+        walletAddress: account as string,
+        amount0: variables.firstAmount,
+        amount1: variables.secondAmount,
+        currency: context.symbol,
+        contractAddress: CONTRACTS.solidlyRouter[chainId],
+        alm: 'V1',
+        amountUSD: context.amountUSD,
+      })
     },
   })
 }
@@ -188,7 +207,7 @@ export function useV1AddAndStake() {
         amount: formatUnits(lpBalance, 18),
       })
 
-      return stakeReceipt
+      return { stakeReceipt }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
@@ -207,6 +226,7 @@ export function useV1Remove() {
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -254,10 +274,25 @@ export function useV1Remove() {
         chainId,
       })
     },
-    onSuccess: () => {
+    onMutate: variables => {
+      const price0 = fetchPrice(variables.pair.token0.address, baseAssets)
+      const price1 = fetchPrice(variables.pair.token1.address, baseAssets)
+      const amountUSD = price0 * Number(variables.firstAmount) + price1 * Number(variables.secondAmount)
+      return { amountUSD }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['v1Pools'] })
+      trackLiquidity({
+        remove: true,
+        walletAddress: account,
+        amount: variables.withdrawAmount,
+        currency: variables.pair.symbol,
+        contractAddress: variables.pair.address,
+        amountUSD: context.amountUSD,
+        alm: 'V1',
+      })
     },
   })
 }

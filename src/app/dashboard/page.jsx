@@ -174,6 +174,7 @@ export default function HoldingsPage() {
                       if (!pending) {
                         onGaugeAllHarvest({
                           gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                          amount: formatAmount(totalFarmed),
                         })
                       }
                     }}
