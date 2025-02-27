@@ -7,7 +7,7 @@ import { Pool } from '@/state/pools/types'
 
 import { claimFeeRewards } from './mutations'
 import { buildPairs, fetchPairs } from './queries'
-import { BasePair, Pair } from './types'
+import { BasePair, Manager, Pair } from './types'
 
 export function usePairs() {
   const chainId = useChainId()
@@ -67,8 +67,7 @@ export function useIchiPairs() {
     data:
       pairs?.flatMap(pair =>
         pair.subpools.filter(
-          (subpool): subpool is Pool & { manager: string } =>
-            'manager' in subpool && (subpool.manager as string).toLowerCase() === 'ichi',
+          (subpool): subpool is Pool & { manager: Manager } => 'manager' in subpool && subpool.manager === Manager.ICHI,
         ),
       ) ?? [],
   }

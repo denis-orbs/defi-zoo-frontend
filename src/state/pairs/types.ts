@@ -4,6 +4,15 @@ import { PAIR_TYPES } from '@/constant'
 import { Asset } from '@/state/assets'
 import { Pool } from '@/state/pools'
 
+export enum Manager {
+  ICHI = 'Ichi',
+  CLIP = 'Clip Finance',
+  CLASSIC = 'Classic',
+  DEFIEDGE = 'Defiedge',
+  GAMMA = 'Gamma',
+  STEER = 'Steer',
+}
+
 // Base pair data from API
 export interface BasePair {
   address: Address
@@ -23,7 +32,7 @@ export interface BasePair {
   isStable: boolean
   isHotPool: boolean
   isNewListing: boolean
-  manager?: string
+  manager?: Manager
   variant?: string
   type?: string
   points?: Array<{
@@ -42,8 +51,8 @@ export interface Pair extends BasePair {
   apr: string
   lowApr: number
   highApr: number
-  subpools: Pool[]
-  manager?: string
+  subpools: (Pool & { manager?: Manager })[]
+  manager?: Manager
   variant?: string
   points?: Array<{
     name: string
