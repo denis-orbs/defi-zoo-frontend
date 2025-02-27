@@ -68,7 +68,7 @@ export default function RewardsPage() {
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex flex-col gap-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebase here.</Paragraph>
+          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebases here.</Paragraph>
         </div>
         {account && (
           <Info className='relative flex w-full justify-between bg-opacity-30 p-5 lg:w-[550px] lg:p-8'>

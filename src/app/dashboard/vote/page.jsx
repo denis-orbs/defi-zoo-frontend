@@ -470,7 +470,7 @@ export default function VotePage() {
             <TextHeading className='text-xl'>
               {days}d {hours}h {mins}m
             </TextHeading>
-            <Paragraph className='text-xs'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{t('Epoch [epoch] Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
 

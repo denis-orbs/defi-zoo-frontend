@@ -163,7 +163,7 @@ export default function HoldingsPage() {
                 <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (totalFarmed ?? 0), false, 2)})`}</span>
               </div>
               <div className='flex items-center justify-between'>
-                <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} farmed`}</Paragraph>
+                <Paragraph className='text-xs'>{`${currentProject.oToken.symbol} Farmed`}</Paragraph>
                 {farmedPools.length > 0 && (
                   <div
                     className={cn(
