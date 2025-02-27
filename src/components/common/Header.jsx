@@ -343,7 +343,7 @@ function Header() {
             onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
           },
           {
-            heading: t('Gauges'),
+            heading: t('Incentives'),
             subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
             onClickHandler: () => push('/protocols'),
           },
