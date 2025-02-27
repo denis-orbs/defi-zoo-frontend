@@ -6,7 +6,6 @@ import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
-import { NeutralBadge, PrimaryBadge } from '@/components/badges/Badge'
 import { EmphasisButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
 import Selection from '@/components/selection'
@@ -20,6 +19,7 @@ import { useCurrency } from '@/hooks/fusion/Tokens'
 import { callMulti } from '@/lib/contractActions'
 import { cn, formatAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import { usePairs } from '@/state/pairs'
+import { Manager } from '@/state/pools/types'
 import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { InfoCircleWhite, InfoIcon } from '@/svgs'
@@ -105,10 +105,18 @@ export default function ChooseStrategy({
     )
     if (!found) return
     const pool = (fusionPairs ?? []).find(ele => found.address.toLowerCase() === ele.address)
-    return {
+    const result = {
       ...found,
       currentTick: Number(pool?.globalState.tick || 0),
     }
+    console.log('Pair in ChooseStrategy:', {
+      pair: result,
+      subpools: result?.subpools,
+      firstAsset,
+      secondAsset,
+      pairType,
+    })
+    return result
   }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
 
   const dispatch = useDispatch()
@@ -154,22 +162,23 @@ export default function ChooseStrategy({
   const { [Bound.LOWER]: priceLower, [Bound.UPPER]: priceUpper } = useMemo(() => mintInfo.pricesAtTicks, [mintInfo])
 
   useEffect(() => {
-    if (!price) return
+    if (!price || !strategy) return
 
     dispatch(updateSelectedPreset({ preset: preset ? preset.type : null }))
 
     onLeftRangeInput(preset ? String(+price * preset.min) : '')
     onRightRangeInput(preset ? String(+price * preset.max) : '')
     onChangePresetRange(preset)
-    if (strategy) {
-      onChangeLiquidityRangeType(
-        GAMMA_TYPES.includes(strategy.type)
-          ? FusionRangeType.GAMMA_RANGE
-          : strategy.title.includes('DefiEdge')
-            ? FusionRangeType.DEFIEDGE_RANGE
-            : FusionRangeType.ICHI_RANGE,
-      )
-    }
+
+    // Map Manager to FusionRangeType directly
+    const rangeType =
+      {
+        [Manager.GAMMA]: FusionRangeType.GAMMA_RANGE,
+        [Manager.DEFIEDGE]: FusionRangeType.DEFIEDGE_RANGE,
+        [Manager.ICHI]: FusionRangeType.ICHI_RANGE,
+      }[strategy.manager] || FusionRangeType.MANUAL_RANGE
+
+    onChangeLiquidityRangeType(rangeType)
   }, [
     preset,
     strategy,
@@ -187,7 +196,9 @@ export default function ChooseStrategy({
       content: (
         <div className='flex flex-1 items-center justify-between'>
           <div>
-            <TextHeading>{GAMMA_TYPES.includes(sub.title) ? 'Gamma' : sub.title}</TextHeading>
+            <TextHeading>
+              {sub.manager === Manager.ICHI ? `Yield IQ (${sub.type})` : `${sub.manager} (${sub.type})`}
+            </TextHeading>
             <div className='mt-1 flex gap-2'>
               <div className='flex items-center gap-1'>
                 <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
@@ -199,7 +210,7 @@ export default function ChooseStrategy({
               </div>
             </div>
           </div>
-          {GAMMA_TYPES.includes(sub.title) &&
+          {/* {GAMMA_TYPES.includes(sub.title) &&
             (strategy?.address === sub.address ? (
               <PrimaryBadge>{sub.title}</PrimaryBadge>
             ) : (
@@ -214,7 +225,7 @@ export default function ChooseStrategy({
               <NeutralBadge>
                 {sub.allowed.symbol} {t('Deposit')}
               </NeutralBadge>
-            ))}
+            ))} */}
         </div>
       ),
       active: strategy?.address === sub.address,
