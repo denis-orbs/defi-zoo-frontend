@@ -1,12 +1,14 @@
 'use client'
 
+import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React from 'react'
+import React, { useMemo } from 'react'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import { Info } from '@/components/alert'
 import { PrimaryButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
+import { formatAmount } from '@/lib/utils'
 import { useClaimAllGaugeRewards, usePools } from '@/state/pools'
 
 export default function OptionsPage() {
@@ -15,6 +17,12 @@ export default function OptionsPage() {
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const t = useTranslations()
+
+  const totalFarmed = useMemo(
+    () =>
+      farmedPools?.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
+    [farmedPools],
+  )
 
   return (
     <div className='flex flex-col gap-5'>
@@ -26,8 +34,8 @@ export default function OptionsPage() {
                 {currentProject.oToken.name} is the Emissions Options Token for the {currentProject.title} Ecosystem
               </p>
               <p className='text-xs md:text-base'>
-                - Redeem for {currentProject.token.name}: Exchange {currentProject.oToken.name} for{' '}
-                {currentProject.token.name} at a discounted rate.
+                - Redeem for {currentProject.token.symbol}: Exchange {currentProject.oToken.name} for{' '}
+                {currentProject.token.symbol} at a discounted rate.
               </p>
               <p className='text-xs md:text-base'>
                 - Redeem for {currentProject.veNft.symbol}: Exchange {currentProject.oToken.name} for{' '}
@@ -42,10 +50,12 @@ export default function OptionsPage() {
         </Info>
         <PrimaryButton
           className='w-full lg:w-auto'
+          disabled={pendingAll || farmedPools?.length === 0}
           onClick={() => {
             if (!pendingAll) {
               onGaugeAllHarvest({
                 gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                amount: formatAmount(totalFarmed),
               })
             }
           }}

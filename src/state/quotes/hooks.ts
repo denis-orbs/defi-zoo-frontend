@@ -8,9 +8,11 @@ import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
+import { fetchPrice } from '@/lib/helper'
 import { Currency, CurrencyAmount } from '@/lib/sdk'
+import { trackSwap } from '@/lib/tracking/tracking'
 import { Asset } from '@/state/assets'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useAssets } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { QuoteReponse } from '@/state/quotes/types'
 import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
@@ -296,6 +298,7 @@ export const useSwap = () => {
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
   const queryClient = useQueryClient()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -342,6 +345,21 @@ export const useSwap = () => {
         deadline,
         chainId,
       })
+
+      const toAssetPrice = await fetchPrice(
+        trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
+        baseAssets,
+      )
+      console.log(typeof chainId)
+
+      trackSwap({
+        receipt,
+        trade,
+        toAssetPrice,
+        router: source,
+        chainId,
+      })
+
       return receipt
     },
     onSuccess: () => {

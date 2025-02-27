@@ -92,7 +92,8 @@ export function FutureOfTrading() {
         />
         <p className='mt-6 text-center leading-6 text-white/[0.55] xl:text-start'>
           {t(
-            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving ${currentProject.chainName} projects with their liquidity needs.`,
+            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, 
+            serving ${currentProject.chain.name.split(' ')[0]} projects with their liquidity needs.`,
           )}
         </p>
         <TrailingButton
