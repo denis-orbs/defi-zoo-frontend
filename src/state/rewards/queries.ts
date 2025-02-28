@@ -88,6 +88,7 @@ export const fetchGetVeNFTRewards = async ({
   veNft: VeNFT
   isAllRewards?: boolean
 }): Promise<PoolWithRewards[]> => {
+  console.log('fetching veNFT rewards', { gauges, assets, veNft })
   const callsRewards = gauges.map(
     pool =>
       ({
