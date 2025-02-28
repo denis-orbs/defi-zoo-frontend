@@ -102,7 +102,7 @@ export default function VotePage() {
 
   const totalVotingPower = useMemo(() => {
     if (votingAccountInformation) {
-      return votingAccountInformation.epochVotes
+      return votingAccountInformation.votingPower
     }
     return new BigNumber(0)
   }, [votingAccountInformation])
