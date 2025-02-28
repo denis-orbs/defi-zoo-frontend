@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo } from 'react'
 import { useAccount, useChainId } from 'wagmi'
 
 import NetworkSwitchModal from '@/components/modal/NetworkSwitchModal'
@@ -29,15 +29,6 @@ const ProjectContext = createContext<ProjectContextType | undefined>(undefined)
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const chainId = useChainId() as SupportedChainIds
   const { chainId: accountChainId } = useAccount()
-  const [isModalOpen, setIsModalOpen] = useState(false)
-
-  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
-  const chainIdToCheck = accountChainId ?? chainId
-  const shouldShowModal = !allowedChains.includes(chainIdToCheck as SupportedChainIds)
-
-  useEffect(() => {
-    setIsModalOpen(shouldShowModal)
-  }, [shouldShowModal])
 
   useEffect(() => {
     document.documentElement.classList.remove(...SUPPORTED_CHAIN_IDS.map(id => `theme-${id}`))
@@ -53,9 +44,16 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     [chainId],
   )
 
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  const chainIdToCheck = accountChainId ?? chainId
+
   return (
     <ProjectContext.Provider value={value}>
-      <NetworkSwitchModal isOpen={isModalOpen} closeModal={() => setIsModalOpen(false)} allowedChains={allowedChains} />
+      <NetworkSwitchModal
+        isOpen={!allowedChains.includes(chainIdToCheck as SupportedChainIds)}
+        closeModal={() => {}}
+        allowedChains={allowedChains}
+      />
       {children}
     </ProjectContext.Provider>
   )
