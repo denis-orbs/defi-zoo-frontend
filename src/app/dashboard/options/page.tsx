@@ -1,7 +1,6 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo } from 'react'
 
@@ -13,6 +12,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { cn, formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolTokens } from '@/state/assets'
+import { useOptionsSwapState } from '@/state/options/hooks'
 import { useClaimAllGaugeRewards, usePools } from '@/state/pools'
 
 export default function OptionsPage() {
@@ -22,52 +22,20 @@ export default function OptionsPage() {
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const t = useTranslations()
-  const searchParams = useSearchParams()
+  const { currentType, currentTokens, updateSwapType } = useOptionsSwapState()
 
   const totalFarmed = useMemo(
     () => pools?.reduce((sum, curr) => sum.plus(curr?.account?.gaugeEarned ?? new BigNumber(0)), new BigNumber(0)),
     [pools],
   )
 
-  // Get swap configuration based on URL
-  const swapConfig = useMemo(() => {
-    const type = searchParams.get('type')
-    const configs = {
-      protocol: {
-        input: currentProject.oToken.symbol,
-        output: currentProject.token.symbol,
-      },
-      options: {
-        input: currentProject.oToken.symbol,
-        output: currentProject.veNft.symbol,
-      },
-      bribe: {
-        input: currentProject.bToken.symbol,
-        output: currentProject.veNft.symbol,
-      },
-      default: {
-        input: currentProject.oToken.symbol,
-        output: currentProject.veNft.symbol,
-      },
-    }
-    return configs[type] || configs.default
-  }, [
-    searchParams,
-    currentProject.bToken.symbol,
-    currentProject.oToken.symbol,
-    currentProject.token.symbol,
-    currentProject.veNft.symbol,
-  ])
-
   // Function to handle holdings divs clicks
-  const handleHoldingsClick = useCallback((type: 'protocol' | 'options' | 'bribe') => {
-    const newSearchParams = new URLSearchParams(window.location.search)
-    newSearchParams.set('type', type)
-    window.history.replaceState(null, '', `?${newSearchParams.toString()}`)
-    window.dispatchEvent(new Event('popstate'))
-  }, [])
-
-  const currentType = searchParams.get('type') || 'options'
+  const handleHoldingsClick = useCallback(
+    (type: 'protocol' | 'options' | 'bribe') => {
+      updateSwapType(type)
+    },
+    [updateSwapType],
+  )
 
   return (
     <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-6'>
@@ -159,13 +127,13 @@ export default function OptionsPage() {
 
       {/* Mobile/Tablet OptionsSwap */}
       <div className='flex w-full flex-col gap-6 lg:hidden'>
-        <OptionsSwap initialInputSymbol={swapConfig.input} initialOutputSymbol={swapConfig.output} />
+        <OptionsSwap initialInputSymbol={currentTokens.input} initialOutputSymbol={currentTokens.output} />
       </div>
 
       {/* Desktop Layout */}
       <div className='hidden flex-col gap-6 lg:flex lg:flex-row lg:items-start'>
         <div className='w-full lg:sticky lg:top-[200px] lg:order-1 lg:w-[40%] 2xl:w-[40%]'>
-          <OptionsSwap initialInputSymbol={swapConfig.input} initialOutputSymbol={swapConfig.output} />
+          <OptionsSwap initialInputSymbol={currentTokens.input} initialOutputSymbol={currentTokens.output} />
         </div>
         <div className='flex flex-1 flex-col gap-6 lg:order-2 lg:w-[60%] 2xl:w-[60%]'>
           <div className='flex flex-col gap-6 rounded-2xl bg-neutral-900 p-6'>
