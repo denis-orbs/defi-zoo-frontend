@@ -4,8 +4,8 @@ import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { preMiningAbi } from '@/constant/abi'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { PreMiningPool } from './types'
 

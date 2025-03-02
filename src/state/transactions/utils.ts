@@ -6,9 +6,9 @@ import { estimateGas, getAccount } from 'wagmi/actions'
 import { CONTRACTS } from '@/config'
 import { CHAIN_CLAIM_GAS } from '@/config/chains'
 import { voterAbi } from '@/constant/abi'
+import { wagmiConfig } from '@/lib/wagmi'
 import { GAS_BUFFER_PERCENT } from '@/state/transactions/constants'
 import store from '@/stateV1'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { TransactionStatus } from './types'
 

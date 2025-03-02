@@ -12,6 +12,7 @@ import { computeRealizedLPFeePercent } from '@/lib/fusion/computeRealizedLPFeePe
 import { encodeRouteToPath, Trade } from '@/lib/fusion-sdk'
 import { CurrencyAmount, JSBI, NATIVE, TradeType } from '@/lib/sdk'
 import { fromWei } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import {
   AggregatorQuoteParams,
   BaseQuoteParams,
@@ -27,7 +28,6 @@ import {
   getOpenOceanRoutes,
   getV1Routes,
 } from '@/state/quotes/utils'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 // API configuration for different aggregators
 // TODO: Make dynamic and move to config

@@ -5,10 +5,10 @@ import { Address } from 'viem'
 import { CONTRACTS } from '@/config'
 import { bribeAbi, veNFTAPIAbi } from '@/constant/abi'
 import { fromWei } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
 import { Pool } from '@/state/pools'
 import { VeNFT } from '@/state/veNFT'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { PoolWithRewards } from './types'
 

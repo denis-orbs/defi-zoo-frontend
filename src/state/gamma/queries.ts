@@ -1,8 +1,8 @@
 import { readContracts } from '@wagmi/core'
 
 import { gammaHypervisorAbi } from '@/constant/abi/fusion'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 /**
  * Fetches Gamma pool range information including base lower/upper bounds and current tick

@@ -4,9 +4,9 @@ import { Address } from 'viem'
 import { CONTRACTS } from '@/config'
 import { gammaClearingAbi, gammaHypervisorAbi, gammaUniProxyAbi } from '@/constant/abi/fusion'
 import { successToast } from '@/lib/notify'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
 import { writeAndWatchContract } from '@/state/transactions'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 /**
  * Adds liquidity to a Gamma pool with deposit limit handling

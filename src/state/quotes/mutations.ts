@@ -8,8 +8,8 @@ import { isZero } from '@/lib/fusion'
 import { SwapRouter } from '@/lib/fusion/entities/swapRouter'
 import swapErrorToUserReadableMessage from '@/lib/fusion/swapErrorToUserReadableMessage'
 import { JSBI, Percent, TradeType } from '@/lib/sdk'
+import { wagmiConfig } from '@/lib/wagmi'
 import { sendAndWatchTransaction } from '@/state/transactions'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 const KYBER_API = 'https://aggregator-api.kyberswap.com/linea/api/v1'
 

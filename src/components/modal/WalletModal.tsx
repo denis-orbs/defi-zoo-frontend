@@ -1,0 +1,132 @@
+'use client'
+
+import Image from 'next/image'
+import { useTranslations } from 'next-intl'
+import { useState } from 'react'
+import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
+
+import { PrimaryButton } from '@/components/buttons/Button'
+import Modal, { ModalBody } from '@/components/modal'
+import { getOrderedChains } from '@/config'
+import { connectors as walletConnectors } from '@/lib/wallets'
+
+interface WalletModalProps {
+  isOpen: boolean
+  closeModal: () => void
+}
+
+export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
+  const t = useTranslations()
+  const { connect, isPending, error } = useConnect()
+  const { disconnect } = useDisconnect()
+  const { isConnected, address } = useAccount()
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
+  const supportedChains = getOrderedChains()
+  const [selectedConnectorId, setSelectedConnectorId] = useState<string | null>(null)
+
+  // Determine if we're on the right chain
+  const isWrongNetwork = isConnected && !supportedChains.some(chain => chain.id === chainId)
+
+  const handleConnect = (connector: any) => {
+    setSelectedConnectorId(connector.id)
+    connect({ connector: connector.connector })
+  }
+
+  const handleDisconnect = () => {
+    disconnect()
+    closeModal()
+  }
+
+  const handleSwitchChain = () => {
+    // Default to first chain in our supported chains
+    if (supportedChains.length > 0) {
+      switchChain({ chainId: supportedChains[0].id })
+    }
+  }
+
+  // Display network switching UI if on wrong network
+  if (isWrongNetwork) {
+    return (
+      <Modal
+        isOpen={isOpen}
+        closeModal={closeModal}
+        title={t('Wrong Network')}
+        zIndex={60}
+        isIntl={false}
+        background={undefined}
+      >
+        <ModalBody className=''>
+          <div className='flex flex-col items-center gap-4'>
+            <p className='text-neutral-100'>{t('Please switch to a supported network')}</p>
+            <PrimaryButton onClick={handleSwitchChain}>{t('Switch Network')}</PrimaryButton>
+          </div>
+        </ModalBody>
+      </Modal>
+    )
+  }
+
+  // Display account management if connected
+  if (isConnected && address) {
+    return (
+      <Modal
+        isOpen={isOpen}
+        closeModal={closeModal}
+        title={t('Account')}
+        zIndex={60}
+        isIntl={false}
+        background={undefined}
+      >
+        <ModalBody className=''>
+          <div className='flex flex-col items-center gap-4'>
+            <div className='w-full rounded-lg bg-neutral-800 p-4'>
+              <p className='text-sm text-neutral-400'>{t('Connected with')}</p>
+              <p className='font-medium text-neutral-100'>{address}</p>
+            </div>
+            <PrimaryButton onClick={handleDisconnect} className='w-full'>
+              {t('Disconnect')}
+            </PrimaryButton>
+          </div>
+        </ModalBody>
+      </Modal>
+    )
+  }
+
+  // Display wallet selection options
+  return (
+    <Modal
+      isOpen={isOpen}
+      closeModal={closeModal}
+      title={t('Connect Wallet')}
+      zIndex={60}
+      isIntl={false}
+      background={undefined}
+    >
+      <ModalBody className=''>
+        <div className='flex flex-col gap-4'>
+          {error && (
+            <div className='rounded-md bg-red-900/20 p-3 text-red-400'>
+              {error.message || t('Error connecting wallet')}
+            </div>
+          )}
+
+          {walletConnectors.map(wallet => (
+            <button
+              key={wallet.id}
+              type='button'
+              onClick={() => handleConnect(wallet)}
+              disabled={isPending && selectedConnectorId === wallet.id}
+              className='flex w-full items-center justify-between rounded-lg border border-neutral-700 p-4 transition-colors hover:bg-neutral-800'
+            >
+              <span className='flex items-center gap-3 font-medium text-neutral-100'>
+                {wallet.icon && <Image src={wallet.icon} alt={wallet.name} width={24} height={24} />}
+                {wallet.name}
+                {isPending && selectedConnectorId === wallet.id && ' (connecting...)'}
+              </span>
+            </button>
+          ))}
+        </div>
+      </ModalBody>
+    </Modal>
+  )
+}
