@@ -21,7 +21,7 @@ import { PairInfo, Pool } from './types'
  * @throws {Error} If the network request fails
  */
 export async function fetchPools({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<Pool[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
+  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`, { next: { revalidate: 3600 } })
   if (!response.ok) {
     throw new Error('Failed to fetch pools, Network response was not ok')
   }

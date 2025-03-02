@@ -1,10 +1,9 @@
-import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { preMiningAbi } from '@/constant/abi'
-import { wagmiConfig } from '@/lib/wagmi'
+import { cachedReadContracts } from '@/lib/cached-contract'
 import { Pool } from '@/state/pools/types'
 
 import { PreMiningPool } from './types'
@@ -20,7 +19,7 @@ export async function enrichPoolsWithPreMiningData({
   pools: Pool[]
 }): Promise<PreMiningPool[]> {
   // First get the pool length and global info
-  const poolLengthResult = await readContracts(wagmiConfig, {
+  const poolLengthResult = await cachedReadContracts({
     contracts:
       // @ts-ignore
       [
@@ -66,7 +65,7 @@ export async function enrichPoolsWithPreMiningData({
     args: [i],
   }))
 
-  const poolInfoResults = await readContracts(wagmiConfig, {
+  const poolInfoResults = await cachedReadContracts({
     contracts: poolInfoContracts,
   })
 
@@ -135,7 +134,7 @@ export async function fetchUserPreMiningData({
     ])
     .flat()
 
-  const results = await readContracts(wagmiConfig, {
+  const results = await cachedReadContracts({
     contracts,
   })
 
