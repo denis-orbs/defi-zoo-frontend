@@ -15,16 +15,7 @@ type Props = {
 // This must be a client component to properly initialize WagmiProvider
 export function WagmiClientProvider({ children, initialState }: Props) {
   // Create a client-side QueryClient that persists across the session
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 60 * 1000, // 1 minute
-          },
-        },
-      }),
-  )
+  const [queryClient] = useState(() => new QueryClient())
 
   useEffect(() => {
     setQueryClient(queryClient)
