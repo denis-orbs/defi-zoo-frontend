@@ -1,4 +1,6 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
+import { cache } from 'react'
+import { Address } from 'viem'
 import { getAccount } from 'wagmi/actions'
 
 import { getActiveChainId } from '@/config'
@@ -10,7 +12,54 @@ import { enrichPoolsWithPreMiningData, fetchUserPreMiningData } from '@/state/pr
 
 import Pools from './pools'
 
-// Fetch data on the server
+// Add Next.js caching directives
+export const dynamic = 'force-dynamic' // Use dynamic rendering for user-specific data
+export const revalidate = 300 // Cache for 5 minutes
+
+// Cache base data using React's cache() function
+const getBaseData = cache(async (chainId: number) => {
+  // Fetch assets
+  const assets = await fetchAssets({ chainId })
+
+  // Fetch and enrich pools in parallel with assets
+  const pools = await fetchPools({ chainId, assets })
+  const enrichedPools = await enrichPoolsWithGaugeData(pools, assets)
+
+  // Prefetch pre-mining data
+  const preMiningPools = await enrichPoolsWithPreMiningData({
+    chainId,
+    pools: enrichedPools || [],
+  })
+
+  return { assets, enrichedPools, preMiningPools }
+})
+
+// Cache user data per user address
+const getUserData = cache(async (chainId: number, walletAddress: Address, baseData: any) => {
+  const { assets, enrichedPools, preMiningPools } = baseData
+
+  if (!walletAddress) return null
+
+  // Fetch user data in parallel
+  const [userAssets, nativeBalance, userPools, userPreMiningPools] = await Promise.all([
+    fetchUserAssets({ assets, account: walletAddress }),
+    fetchUserNativeBalance({ chainId, assets, account: walletAddress }),
+    fetchUserPoolData({
+      chainId,
+      address: walletAddress,
+      pools: enrichedPools,
+      assets,
+    }),
+    fetchUserPreMiningData({
+      chainId,
+      address: walletAddress,
+      pools: preMiningPools,
+    }),
+  ])
+
+  return { userAssets, nativeBalance, userPools, userPreMiningPools }
+})
+
 async function fetchPreMiningData() {
   // Create a server-side query client
   const queryClient = new QueryClient()
@@ -22,77 +71,45 @@ async function fetchPreMiningData() {
   const account = getAccount(wagmiConfig)
   const walletAddress = account.address
 
-  // First fetch assets
-  const assets = await fetchAssets({ chainId })
+  // Fetch base data (can be cached across users)
+  const baseData = await getBaseData(chainId)
+  const { assets, enrichedPools, preMiningPools } = baseData
 
-  // Cache the assets data using the correct query keys
+  // Cache the assets data
   queryClient.setQueryData(['baseAssets', chainId], assets)
   queryClient.setQueryData(['verifiedAssets', chainId, assets.length], assets)
 
-  // Enrich with user-specific asset data if we have an address
+  // Cache base pool data
+  queryClient.setQueryData(['pools', chainId], enrichedPools)
+  queryClient.setQueryData(['preMiningPools', chainId], preMiningPools)
+
+  // Fetch user-specific data if needed
   if (walletAddress) {
-    // Fetch user balances
-    const userAssets = await fetchUserAssets({ assets, account: walletAddress })
-    const nativeBalance = await fetchUserNativeBalance({ chainId, assets, account: walletAddress })
+    const userData = await getUserData(chainId, walletAddress, baseData)
 
-    // Cache user-specific asset data
-    queryClient.setQueryData(['userBalances', chainId, walletAddress], [nativeBalance, ...userAssets])
-  }
+    if (userData) {
+      const { userAssets, nativeBalance, userPools, userPreMiningPools } = userData
 
-  // Then fetch pools using the assets
-  const pools = await fetchPools({ chainId, assets })
-
-  // Enrich with gauge data
-  const enrichedPools = await enrichPoolsWithGaugeData(pools, assets)
-
-  // If we have a user address, enrich with user-specific pool data
-  if (walletAddress) {
-    const userPools = await fetchUserPoolData({
-      chainId,
-      address: walletAddress,
-      pools: enrichedPools,
-      assets,
-    })
-
-    // Cache the user-specific pool data
-    queryClient.setQueryData(['pools', chainId, 'user', walletAddress, enrichedPools], userPools)
-    queryClient.setQueryData(['pools'], userPools)
+      // Cache user-specific data
+      queryClient.setQueryData(['userBalances', chainId, walletAddress], [nativeBalance, ...userAssets])
+      queryClient.setQueryData(['pools', chainId, 'user', walletAddress, enrichedPools.length], userPools)
+      queryClient.setQueryData(['pools'], userPools)
+      queryClient.setQueryData(['preMiningPools', chainId, walletAddress], userPreMiningPools)
+      queryClient.setQueryData(['preMiningPools', chainId], userPreMiningPools)
+    }
   } else {
-    // Cache the pools data without user-specific info
     queryClient.setQueryData(['pools'], enrichedPools)
   }
 
-  // Prefetch pre-mining data
-  const preMiningPools = await enrichPoolsWithPreMiningData({
-    chainId,
-    pools: enrichedPools || [],
-  })
-
-  // If we have a user address, enrich with user-specific pre-mining data
-  if (walletAddress) {
-    const userPreMiningPools = await fetchUserPreMiningData({
-      chainId,
-      address: walletAddress,
-      pools: preMiningPools,
-    })
-
-    // Cache with user-specific data
-    queryClient.setQueryData(['preMiningPools', chainId, walletAddress], userPreMiningPools)
-    queryClient.setQueryData(['preMiningPools', chainId], userPreMiningPools)
-  } else {
-    // Cache without user-specific data
-    queryClient.setQueryData(['preMiningPools', chainId], preMiningPools)
-  }
-
-  // Dehydrate the query client to send to the client
-  const dehydratedState = dehydrate(queryClient)
-
   return {
-    dehydratedState: serializeData(dehydratedState),
+    dehydratedState: serializeData(dehydrate(queryClient)),
   }
 }
 
+// This is the page component that Next.js renders
 export default async function MiningPage() {
+  // Pre-fetch all data at the top level - this ensures the data is ready
+  // when the page is served, giving instant SSR without loading states
   const { dehydratedState } = await fetchPreMiningData()
 
   return (
