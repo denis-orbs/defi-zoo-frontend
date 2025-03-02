@@ -12,7 +12,7 @@ import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { usePreMiningPools } from '@/state/preMining/hooks'
 
-const sortOptions: SortOption[] = [
+export const sortOptions: SortOption[] = [
   {
     label: 'Pool',
     value: 'pool',

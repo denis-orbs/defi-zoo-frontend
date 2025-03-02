@@ -48,6 +48,8 @@ async function fetchData() {
     pools: enrichedPools || [],
   })
 
+  console.log('preMiningPools', preMiningPools)
+
   await prefetchQuery({
     queryKey: ['preMiningPools', chainId],
     queryFn: () => Promise.resolve(preMiningPools),
