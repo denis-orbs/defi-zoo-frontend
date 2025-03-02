@@ -21,18 +21,28 @@ import { PoolWithRewards } from './types'
 // QUERIES
 export const useGetVeNFTRewards = ({ veNft }: { veNft: VeNFT | null }) => {
   // Get gauges data internally
-  const { data: gauges } = useGauges()
-  const { data: assets } = useUserBalances()
+  const { data: gauges, isLoading: gaugesLoading } = useGauges()
+  const { data: assets, isLoading: assetsLoading } = useUserBalances()
   const { chainId, address: account } = useAccount()
 
-  return useQuery<PoolWithRewards[], Error>({
+  const result = useQuery<PoolWithRewards[], Error>({
     queryKey: ['veNFTRewards', chainId, account, veNft?.id],
     queryFn: () => fetchGetVeNFTRewards({ chainId, gauges, assets, veNft }),
     // Only enable the query when we have all required data AND veNft exists
-    enabled: !!gauges && !!assets && !!veNft,
+    enabled: !!veNft && gauges?.length > 0 && assets?.length > 0,
     refetchInterval: 30000, // 30 seconds
-    placeholderData: [],
+    placeholderData: prevData => prevData ?? [],
+    staleTime: 10000, // 10 seconds
   })
+
+  // Create a custom isLoading state that accounts for dependencies loading
+  const isLoading = (gaugesLoading || assetsLoading || result.isLoading) && !!veNft && !result.data?.length
+
+  // Return the query result with our custom isLoading state
+  return {
+    ...result,
+    isLoading,
+  }
 }
 
 export const useGetBribeRewards = ({ pool, veNft }: { pool: PoolWithRewards; veNft: VeNFT }) =>
