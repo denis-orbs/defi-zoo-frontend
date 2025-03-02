@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { createReducer } from '@reduxjs/toolkit'
 
-import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_CLAIM_GAS, SupportedChainIds } from '@/config/chains'
 import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 
 import {
@@ -10,6 +10,7 @@ import {
   resetQuoteSources,
   toggleChart,
   toggleQuoteSource,
+  updateClaimGas,
   updateDeadline,
   updateLocale,
   updateSlippage,
@@ -24,6 +25,15 @@ const initialEnabledQuoteSources = Object.keys(CHAIN_QUOTE_SOURCES).reduce((acc,
   }
 }, {})
 
+// Create initial claim gas settings
+const initialClaimGas = Object.keys(CHAIN_QUOTE_SOURCES).reduce((acc, chainId) => {
+  const numericChainId = Number(chainId) as SupportedChainIds
+  return {
+    ...acc,
+    [chainId]: CHAIN_CLAIM_GAS[numericChainId].toString(),
+  }
+}, {})
+
 export interface SettingsState {
   isWalletOpen: boolean
   slippage: number
@@ -31,6 +41,7 @@ export interface SettingsState {
   locale: string
   showChart: boolean
   enabledQuoteSources: Record<number, QuoteSource[]>
+  claimGas: Record<number, string>
 }
 
 const initialState: SettingsState = {
@@ -40,6 +51,7 @@ const initialState: SettingsState = {
   locale: 'en',
   showChart: true,
   enabledQuoteSources: initialEnabledQuoteSources,
+  claimGas: initialClaimGas,
 }
 
 export default createReducer(initialState, builder =>
@@ -93,6 +105,13 @@ export default createReducer(initialState, builder =>
       enabledQuoteSources: {
         ...state.enabledQuoteSources,
         [chainId]: CHAIN_QUOTE_SOURCES[chainId]?.filter(({ enabled }) => enabled)?.map(({ source }) => source) || [],
+      },
+    }))
+    .addCase(updateClaimGas, (state, { payload: { chainId, gas } }) => ({
+      ...state,
+      claimGas: {
+        ...state.claimGas,
+        [chainId]: gas,
       },
     })),
 )

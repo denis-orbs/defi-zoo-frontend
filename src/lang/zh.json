@@ -169,8 +169,8 @@
   "Manage": "管理",
   "Select Pair": "选择货币对",
   "Pool Type": "流动性池类型",
-  "Conc Desc": "在自定义价格范围内分配的流动性。您可以手动设置此范围，也可以选择集中流动性自动做市商（CLAMM）选项之一，管理您的流动性。",
-  "Stable Desc": "Curve V1类型的稳定类型流动性池，您在其中以50/50比例提供稳定币的流动性。",
+  "Conc Desc": "流动性在自定义价格范围内分配，可以手动设置，也可以通过自动流动性管理器的优化策略自动管理。",
+  "Stable Desc": "经典的稳定池，专为稳定、挂钩和相关的资产而设计，其中流动性通常以平衡的比例增加和提取。",
   "Classic Desc": "Uniswap V2 类型波动性池，专为不相联的货币对而设计，您根据池中资产余额的比例提供流动性。",
   "Continue": "继续",
   "Choose Strategy": "选择策略",
@@ -318,7 +318,7 @@
   "veTHE Balance": "veTHE 余额",
   "Emissions vote": "每1%投票占比对应的代币排放量",
   "Average Voting APR": "平均投票年化利率",
-  "EPOCH [epoch] Ends in": "Epoch {epoch} 结束于",
+  "Epoch [epoch] Ends in": "Epoch {epoch} 结束于",
   "Votes": "投票",
   "Total Votes": "总投票数",
   "Voting Incentives": "投票激励",
@@ -1132,5 +1132,6 @@
   "Single Deposits": "单币存款",
   "Choose Sort": "选择排序",
   "Zircuit Mainnet": "Zircuit 主网",
-  "Linea Mainnet": "Linea 主网"
+  "Linea Mainnet": "Linea 主网",
+  "Delegation description": "委托您的 {symbol} 投票权，无需每周投票。享受无缝的设置后即可忘记的机制。"
 }

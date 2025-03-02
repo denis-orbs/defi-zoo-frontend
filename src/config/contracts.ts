@@ -37,6 +37,7 @@ export enum ContractName {
   PoolDeployer = 'poolDeployer',
   BulkBribePlacer = 'bulkBribePlacer',
   PreMining = 'preMining',
+  LiquidityHubRouter = 'liquidityHubRouter',
   // Not a contract but important for each franchise
   // Fusion
   PoolInitCodeHash = 'poolInitCodeHash',
@@ -155,6 +156,10 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PreMining]: {
     [linea.id]: '0xbf05db69176E47Bf89A6b19F7492d50751D20452',
     [zircuit.id]: '0x87063e4C7121f30658C82bc75f8bab5dF75760F9',
+  },
+  [ContractName.LiquidityHubRouter]: {
+    [linea.id]: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
+    [zircuit.id]: '0x0',
   },
   [ContractName.PoolInitCodeHash]: {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',

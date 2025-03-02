@@ -8,15 +8,31 @@ import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
+import { fetchPrice } from '@/lib/helper'
 import { Currency, CurrencyAmount } from '@/lib/sdk'
+import { trackSwap } from '@/lib/tracking/tracking'
 import { Asset } from '@/state/assets'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useAssets } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { QuoteReponse } from '@/state/quotes/types'
 import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
 
-import { executeFusionSwap, executeKyberSwap, executeOdosSwap, executeOpenOceanSwap, executeV1Swap } from './mutations'
-import { fetchKyberQuote, fetchOdosQuote, fetchOpenOceanQuote, fetchV1Quote, fetchV3Quote } from './queries'
+import {
+  executeFusionSwap,
+  executeKyberSwap,
+  executeLiquidityHubSwap,
+  executeOdosSwap,
+  executeOpenOceanSwap,
+  executeV1Swap,
+} from './mutations'
+import {
+  fetchKyberQuote,
+  fetchLiquidityHubQuote,
+  fetchOdosQuote,
+  fetchOpenOceanQuote,
+  fetchV1Quote,
+  fetchV3Quote,
+} from './queries'
 
 const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router: Record<SupportedChainIds, string> }> =
   {
@@ -44,6 +60,12 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
       queryFn: fetchV1Quote,
       mutationFn: executeV1Swap,
       router: CONTRACTS.solidlyRouter,
+    },
+    [QuoteSource.LIQUIDITY_HUB]: {
+      queryFn: fetchLiquidityHubQuote,
+      mutationFn: executeLiquidityHubSwap,
+      // Need the LH router
+      router: CONTRACTS.liquidityHubRouter,
     },
   }
 
@@ -235,12 +257,39 @@ export const useBestQuote = (props: {
 
       if (validQuotes.length === 0) return null
 
-      return validQuotes.reduce((best, current) => {
+      // Find the best quote from other sources
+      const bestQuote = validQuotes.reduce((best, current) => {
         if (!best) return current
         return new BigNumber(current.outputAmount).gt(best.outputAmount) ? current : best
       })
+
+      // Try Liquidity Hub with the best quote
+      if (quoteSources?.includes(QuoteSource.LIQUIDITY_HUB)) {
+        const liquidityHubQuote = await fetchLiquidityHubQuote({
+          ...props,
+          account,
+          chainId,
+          currencyIn,
+          currencyOut,
+          currencyInUsdPrice: props?.assetIn?.price?.toString(),
+          currencyOutUsdPrice: props?.assetOut?.price?.toString(),
+          bestQuote,
+        })
+
+        // Return Liquidity Hub quote if it's better, otherwise return best quote
+        return liquidityHubQuote || bestQuote
+      }
+
+      return bestQuote
     },
-    enabled: !!(currencyIn && currencyOut && props?.fromAmount && chainId && gasPrice && enabledSources.length > 0),
+    enabled: !!(
+      currencyIn &&
+      currencyOut &&
+      props?.fromAmount &&
+      chainId &&
+      gasPrice &&
+      CHAIN_QUOTE_SOURCES[chainId]?.length > 0
+    ),
     refetchInterval: 10000,
   })
 }
@@ -249,6 +298,7 @@ export const useSwap = () => {
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
   const queryClient = useQueryClient()
+  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -295,6 +345,21 @@ export const useSwap = () => {
         deadline,
         chainId,
       })
+
+      const toAssetPrice = await fetchPrice(
+        trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
+        baseAssets,
+      )
+      console.log(typeof chainId)
+
+      trackSwap({
+        receipt,
+        trade,
+        toAssetPrice,
+        router: source,
+        chainId,
+      })
+
       return receipt
     },
     onSuccess: () => {

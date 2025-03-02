@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useChainId } from 'wagmi'
 
-import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_CLAIM_GAS, SupportedChainIds } from '@/config/chains'
 import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 import { LOCALES } from '@/constant'
 import { RootState } from '@/stateV1'
@@ -13,6 +13,7 @@ import {
   resetQuoteSources,
   toggleChart,
   toggleQuoteSource,
+  updateClaimGas,
   updateDeadline,
   updateLocale,
   updateSlippage,
@@ -123,4 +124,23 @@ export const useQuoteSourceSettings = () => {
     toggleSource,
     resetToDefault,
   }
+}
+
+export const useClaimGasSettings = () => {
+  const rawChainId = useChainId()
+  const chainId = rawChainId as SupportedChainIds
+  const dispatch = useDispatch()
+
+  const claimGas = useSelector(
+    (state: RootState) => state?.settings?.claimGas?.[chainId] ?? CHAIN_CLAIM_GAS[chainId].toString(),
+  )
+
+  const _updateClaimGas = useCallback(
+    (gas: string) => {
+      dispatch(updateClaimGas({ chainId, gas }))
+    },
+    [dispatch, chainId],
+  )
+
+  return { claimGas, updateClaimGas: _updateClaimGas }
 }

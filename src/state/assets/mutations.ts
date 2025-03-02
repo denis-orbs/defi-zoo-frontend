@@ -29,7 +29,7 @@ export async function approveToken({
 }
 
 /**
- * Wraps native token (ETH/BNB) to wrapped version (WETH/WBNB)
+ * Wraps native token
  */
 export const wrapNativeToken = async ({ amountWei, chainId }: { amountWei: bigint; chainId: number }) =>
   await writeAndWatchContract({
@@ -50,4 +50,27 @@ export const wrapNativeToken = async ({ amountWei, chainId }: { amountWei: bigin
     value: amountWei,
     title: 'Wrap Native Token',
     description: `Wrapping ${NATIVE_CURRENCY[chainId].symbol}`,
+  } as any)
+
+/**
+ * Unwraps wrapped native token
+ */
+export const unwrapNativeToken = async ({ amountWei, chainId }: { amountWei: bigint; chainId: number }) =>
+  await writeAndWatchContract({
+    address: CONTRACTS.wrappedNative[chainId],
+    abi: [
+      {
+        constant: false,
+        inputs: [{ name: 'wad', type: 'uint256' }],
+        name: 'withdraw',
+        outputs: [],
+        payable: false,
+        stateMutability: 'nonpayable',
+        type: 'function',
+      },
+    ],
+    functionName: 'withdraw',
+    args: [amountWei],
+    title: 'Unwrap Native Token',
+    description: `Unwrapping ${NATIVE_CURRENCY[chainId].symbol}`,
   } as any)

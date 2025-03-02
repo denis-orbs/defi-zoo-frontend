@@ -87,21 +87,19 @@ export function FutureOfTrading() {
         <Heading
           heading={t('Collaborative Liquidity Layer')}
           title={t('HOW IT WORKS')}
-          wrapperStyles='items-center xl:items-start'
+          wrapperStyles='items-center xl:items-start z-10'
           headingExtraSytles='text-center xl:text-start'
         />
-        <p className='mt-6 text-center leading-6 text-white/[0.55] xl:text-start'>
+        <p className='mt-6 text-center leading-6 text-neutral-300 xl:text-start'>
           {t(
-            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving ${currentProject.chainName} projects with their liquidity needs.`,
+            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, 
+            serving ${currentProject.chain.name.split(' ')[0]} projects with their liquidity needs.`,
           )}
         </p>
         <TrailingButton
           className='mt-7 lg:mt-12'
           onClick={() => {
-            window.open(
-              `https://docs.${currentProject.title}.fi/${currentProject.title}/the-tokenomics/initial-supply-and-emissions-schedule`,
-              '_blank',
-            )
+            window.open(currentProject.homeContent.tokenimicsUrl, '_blank')
           }}
         >
           {t(`${currentProject.token.name} Tokenomics`)}

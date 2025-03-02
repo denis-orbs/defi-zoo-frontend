@@ -238,32 +238,34 @@ function Footer({ isHomePage = false }) {
           </svg>
         </div>
       </div>
-      <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-neutral-200/[0.04] bg-primary-900/20 px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
-        <AnimatedIcon
-          externalLink={currentProject.socials.twitter}
-          hoverData='X'
-          icon='/images/footer/xmb.svg'
-          iconColored='/images/footer/xcolored.svg'
-        />
-        <AnimatedIcon
-          externalLink={currentProject.socials.discord}
-          hoverData='Discord'
-          icon='/images/footer/discordmb.svg'
-          iconColored='/images/footer/discordcolored.svg'
-        />
-        <AnimatedIcon
-          externalLink={currentProject.socials.medium}
-          hoverData='Medium'
-          icon='/images/footer/vectormb.svg'
-          iconColored='/images/footer/vectorcolored.svg'
-        />
-        <AnimatedIcon
-          externalLink={currentProject.socials.telegram}
-          hoverData='Telegram'
-          icon='/images/footer/telegrammb.svg'
-          iconColored='/images/footer/telegramcolored.svg'
-        />
-      </div>
+      {isHomePage && (
+        <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-neutral-200/[0.04] bg-primary-900/20 px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
+          <AnimatedIcon
+            externalLink={currentProject.socials.twitter}
+            hoverData='X'
+            icon='/images/footer/xmb.svg'
+            iconColored='/images/footer/xcolored.svg'
+          />
+          <AnimatedIcon
+            externalLink={currentProject.socials.discord}
+            hoverData='Discord'
+            icon='/images/footer/discordmb.svg'
+            iconColored='/images/footer/discordcolored.svg'
+          />
+          <AnimatedIcon
+            externalLink={currentProject.socials.medium}
+            hoverData='Medium'
+            icon='/images/footer/vectormb.svg'
+            iconColored='/images/footer/vectorcolored.svg'
+          />
+          <AnimatedIcon
+            externalLink={currentProject.socials.telegram}
+            hoverData='Telegram'
+            icon='/images/footer/telegrammb.svg'
+            iconColored='/images/footer/telegramcolored.svg'
+          />
+        </div>
+      )}
     </>
   )
 }

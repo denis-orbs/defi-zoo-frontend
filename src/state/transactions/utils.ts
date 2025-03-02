@@ -1,10 +1,13 @@
+import BigNumber from 'bignumber.js'
 import { Address, encodeFunctionData } from 'viem'
 import { linea } from 'viem/chains'
 import { estimateGas, getAccount } from 'wagmi/actions'
 
 import { CONTRACTS } from '@/config'
+import { CHAIN_CLAIM_GAS } from '@/config/chains'
 import { voterAbi } from '@/constant/abi'
 import { GAS_BUFFER_PERCENT } from '@/state/transactions/constants'
+import store from '@/stateV1'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { TransactionStatus } from './types'
@@ -395,7 +398,15 @@ export async function findOptimalClaimChunks({
   functionName: 'claimBribes' | 'claimFees'
   retryCount?: number
 }): Promise<ClaimChunk[]> {
-  const maxGas = getChainGasThreshold(chainId)
+  const state = store?.getState()
+  const userSetGas = state?.settings?.claimGas?.[chainId]
+  const userGasSetting = userSetGas ? BigNumber(userSetGas) : CHAIN_CLAIM_GAS[chainId]
+
+  debugLog('✅ Full batch viable:', {
+    userGasSetting: userGasSetting.toString(),
+  })
+
+  const maxGas = userGasSetting
   const { address: account } = getAccount(wagmiConfig)
   if (!account) throw new Error('No account connected')
 
@@ -463,8 +474,20 @@ export async function findOptimalClaimChunks({
     })
 
     const [leftChunks, rightChunks] = await Promise.all([
-      findOptimalClaimChunks({ items: items.slice(0, mid), veNftId, chainId, functionName, retryCount }),
-      findOptimalClaimChunks({ items: items.slice(mid), veNftId, chainId, functionName, retryCount }),
+      findOptimalClaimChunks({
+        items: items.slice(0, mid),
+        veNftId,
+        chainId,
+        functionName,
+        retryCount,
+      }),
+      findOptimalClaimChunks({
+        items: items.slice(mid),
+        veNftId,
+        chainId,
+        functionName,
+        retryCount,
+      }),
     ])
 
     const finalChunks = [...leftChunks, ...rightChunks]
@@ -500,8 +523,20 @@ export async function findOptimalClaimChunks({
 
     const mid = Math.floor(items.length / 2)
     const [leftChunks, rightChunks] = await Promise.all([
-      findOptimalClaimChunks({ items: items.slice(0, mid), veNftId, chainId, functionName, retryCount }),
-      findOptimalClaimChunks({ items: items.slice(mid), veNftId, chainId, functionName, retryCount }),
+      findOptimalClaimChunks({
+        items: items.slice(0, mid),
+        veNftId,
+        chainId,
+        functionName,
+        retryCount,
+      }),
+      findOptimalClaimChunks({
+        items: items.slice(mid),
+        veNftId,
+        chainId,
+        functionName,
+        retryCount,
+      }),
     ])
 
     return [...leftChunks, ...rightChunks]

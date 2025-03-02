@@ -60,7 +60,7 @@ export function Features() {
     introduction: {
       heading: 'Spot Trading',
       title: `INTRODUCING ${currentProject.title}`,
-      description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
+      description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.`,
       buttonAction: '',
       background: '',
       label: 'Trade Now',

@@ -2,26 +2,35 @@
 
 /* eslint-disable simple-import-sort/imports */
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { SWAP_TYPES } from '@/constant'
-import { useWrap } from '@/hooks/useSwap'
+import { useWrapNativeToken, useUnwrapNativeToken, useUserBalances } from '@/state/assets'
 import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
-import { useUserBalances } from '@/state/assets'
 import { NATIVE_CURRENCY } from '@/config/tokens'
 import Swap from './Swap'
 
 export default function SwapPage() {
+  const searchParams = useSearchParams()
+  const [swapType, setSwapType] = useState(SWAP_TYPES.SWAP)
   const [fromAsset, setFromAsset] = useState(null)
   const [toAsset, setToAsset] = useState(null)
   const [fromAddress, setFromAddress] = useState(null)
   const [toAddress, setToAddress] = useState(null)
-  const searchParams = useSearchParams()
-  const [swapType] = useState(searchParams.get('swapType') || SWAP_TYPES.SWAP)
   const chainId = useChainId()
   const { push } = useRouter()
   const { data: assets } = useUserBalances()
-  const { onWrap, onUnwrap, pending: wrapPending } = useWrap()
+  const { mutate: onWrap, isPending: wrapPending } = useWrapNativeToken()
+  const { mutate: onUnwrap, isPending: unwrapPending } = useUnwrapNativeToken()
+
+  // // Move all browser API usage into useEffect
+  useEffect(() => {
+    // Handle URL params after mount
+    const swapTypeParam = searchParams?.get('swapType')
+    if (swapTypeParam) {
+      setSwapType(swapTypeParam)
+    }
+  }, [searchParams])
 
   // Modify this useEffect to only set defaults if there are no URL parameters
   useEffect(() => {
@@ -119,32 +128,28 @@ export default function SwapPage() {
     return false
   }, [fromAsset, toAsset, chainId])
 
+  const handleFromAddressChange = useCallback(asset => {
+    setFromAddress(asset.isNative ? asset.symbol : asset.address)
+  }, [])
+
+  const handleToAddressChange = useCallback(asset => {
+    setToAddress(asset.isNative ? asset.symbol : asset.address)
+  }, [])
+
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      {/* TODO: Add swap fusion & classic */}
-      {/* <SwapBest
-        fromAsset={fromAsset}
-        toAsset={toAsset}
-        setFromAddress={setFromAddress}
-        setToAddress={setToAddress}
-        isWrap={isWrap}
-        isUnwrap={isUnwrap}
-        onWrap={onWrap}
-        onUnwrap={onUnwrap}
-        wrapPending={wrapPending}
-        setSwapType={setSwapType}
-        swapType={swapType}
-      /> */}
       <Swap
         fromAsset={fromAsset}
         toAsset={toAsset}
-        setFromAddress={setFromAddress}
-        setToAddress={setToAddress}
+        setFromAsset={handleFromAddressChange}
+        setToAsset={handleToAddressChange}
         isWrap={isWrap}
         isUnwrap={isUnwrap}
         onWrap={onWrap}
         onUnwrap={onUnwrap}
-        wrapPending={wrapPending}
+        wrapPending={wrapPending || unwrapPending}
+        setSwapType={setSwapType}
+        swapType={swapType}
       />
     </div>
   )

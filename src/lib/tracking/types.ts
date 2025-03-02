@@ -1,0 +1,59 @@
+export type SwapParams = {
+  receipt: any
+  trade: any
+  toAssetPrice: number
+  router: string
+  chainId: number
+}
+
+export type RewardsParams = {
+  walletAddress: string
+  amountUSD?: string | number
+  optionAmount?: string | number
+  pool?: string
+  rebase?: boolean
+  feesAndBribes?: boolean
+  harvest?: boolean
+  harvestAll?: boolean
+}
+
+export type LiquidityParams = {
+  walletAddress: string
+  amount?: string | number
+  amount0?: string | number
+  amount1?: string | number
+  currency: string
+  contractAddress: string
+  amountUSD: string | number
+  alm: string
+  add?: boolean
+  remove?: boolean
+  unstake?: boolean
+}
+
+export type LockParams = {
+  walletAddress: string
+  amount?: string | number
+  veNFTid?: string
+  delegatee?: string
+  delegateToManager?: boolean
+  unlockDate?: string
+  maxLocked?: boolean
+  delegate?: boolean
+}
+
+export type OptionParams = {
+  walletAddress: string
+  fromAmount: string
+  toAmount: string
+  amountUSD: string | number
+  optionToProjectToken?: boolean
+  optionToVeNFT?: boolean
+}
+
+export type VoteParams = {
+  walletAddress: string
+  gauges: string[]
+  epoch: number
+  totalVotingPower: string
+}

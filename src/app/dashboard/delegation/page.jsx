@@ -20,7 +20,7 @@ import { useProtocolToken } from '@/state/assets'
 import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
-import { InfoCirclePrimary } from '@/svgs'
+import { InfoCircleWhite } from '@/svgs'
 
 const managerSortOptions = [
   {
@@ -213,27 +213,28 @@ export default function DelegationPage() {
         ),
         activeVotes: <Paragraph>{formatAmount(manager.epochVotes)}</Paragraph>,
         totalVotes: <Paragraph>{formatAmount(manager.votingPower)}</Paragraph>,
-        action:
-          veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
-            <PrimaryButton
-              className='bg-error-400 hover:bg-error-400'
-              disabled={delegationPending}
-              onClick={() => {
-                onDelegate({ id: veNft.id, to: account })
-              }}
-            >
-              Undelegate
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton
-              disabled={delegationPending || !veNft}
-              onClick={() => {
-                onDelegate({ id: veNft.id, to: manager.address })
-              }}
-            >
-              Delegate
-            </PrimaryButton>
-          ),
+        action: ['defiedge', 'clipfinance'].includes(manager.title) ? (
+          <PrimaryButton disabled>Delegate</PrimaryButton>
+        ) : veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
+          <PrimaryButton
+            className='bg-error-400 hover:bg-error-400'
+            disabled={delegationPending}
+            onClick={() => {
+              onDelegate({ id: veNft.id, to: account })
+            }}
+          >
+            Undelegate
+          </PrimaryButton>
+        ) : (
+          <PrimaryButton
+            disabled={delegationPending || !veNft}
+            onClick={() => {
+              onDelegate({ id: veNft.id, to: manager.address })
+            }}
+          >
+            Delegate
+          </PrimaryButton>
+        ),
       })) ?? [],
     [managers, veNft, account, delegationPending, currentProject.socials.analyticsUrl, onDelegate, t],
   )
@@ -292,10 +293,9 @@ export default function DelegationPage() {
       <div className='flex flex-col space-y-4'>
         <Info className='justify-between border-transparent bg-transparent lg:p-6'>
           <div className='flex items-center space-x-4'>
-            <InfoCirclePrimary className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
+            <InfoCircleWhite className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
             <p className='text-xs md:text-base'>
-              Delegate your veLYNX voting power, eliminating the requirement for weekly voting. Enjoy a seamless
-              'set-and-forget' mechanic.
+              {t('Delegation description', { symbol: currentProject.veNft.symbol })}
             </p>
           </div>
           <TertiaryButton

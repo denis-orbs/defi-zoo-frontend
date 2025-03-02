@@ -7,6 +7,7 @@ import { useAssets } from '@/context/assetsContext'
 const usePrices = () => {
   const [prices, setPrices] = useState({
     PROJECT_TOKEN: 0,
+    OPTIONS_TOKEN: 0,
     NATIVE: 0,
   })
   const assets = useAssets()
@@ -17,12 +18,16 @@ const usePrices = () => {
       const projectAsset = assets.find(
         asset => asset.address.toLowerCase() === CONTRACTS.protocolToken[chainId].toLowerCase(),
       )
+      const optionAsset = assets.find(
+        asset => asset.address.toLowerCase() === CONTRACTS.optionsToken[chainId].toLowerCase(),
+      )
       const nativeAsset = assets.find(
         asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId].toLowerCase(),
       )
       // TODO: Check these hardcoded addresses. Vasuveda's edit: did stuff here
       setPrices({
         PROJECT_TOKEN: projectAsset?.price || 0,
+        OPTIONS_TOKEN: optionAsset?.price || 0,
         NATIVE: nativeAsset?.price || 0,
       })
     }

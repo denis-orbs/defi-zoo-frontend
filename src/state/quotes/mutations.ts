@@ -1,4 +1,4 @@
-import { getPublicClient } from '@wagmi/core'
+import { getPublicClient, waitForTransactionReceipt } from '@wagmi/core'
 import { Address, encodeFunctionData, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
@@ -307,4 +307,31 @@ export const executeOdosSwap = async ({
   })
 
   return receipt
+}
+
+export const executeLiquidityHubSwap = async ({ trade, account, chainId }) => {
+  try {
+    const response = await fetch(`https://hub.orbs.network/swapx?chainId=${chainId}`, {
+      method: 'POST',
+      body: JSON.stringify({
+        inToken: trade.executionData.inToken,
+        outToken: trade.executionData.outToken,
+        inAmount: trade.inputAmount.quotient.toString(),
+        user: account,
+        signature: trade.executionData.signature,
+        ...trade.executionData,
+      }),
+    })
+
+    const swap = await response.json()
+    if (!swap?.txHash) {
+      throw new Error('Missing txHash')
+    }
+
+    const receipt = await waitForTransactionReceipt(wagmiConfig, swap.txHash)
+    return receipt
+  } catch (error) {
+    console.error('Liquidity Hub swap error:', error)
+    throw error
+  }
 }

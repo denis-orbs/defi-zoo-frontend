@@ -10,18 +10,18 @@ import { useChainId, useSwitchChain } from 'wagmi'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
-import { AuthToken, LOCALES } from '@/constant'
+import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
-import usePrices from '@/hooks/usePrices'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
-import { useLocaleSettings } from '@/stateV1/settings/hooks'
+import { useProtocolToken } from '@/state/assets'
+// import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
-import { Notification } from './Notification'
+// import { Notification } from './Notification'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
@@ -34,10 +34,10 @@ const chains = SUPPORTED_CHAINS.map(chain => ({
   label: chain.name,
 }))
 
-const langs = [
+/* const langs = [
   { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
   { img: '/images/zh.png', lang: LOCALES.zh, label: '中文' },
-]
+] */
 
 function ChainSelect({ t }) {
   const [open, setOpen] = useState(false)
@@ -189,7 +189,7 @@ function ChainMobileSelect({ t }) {
   )
 }
 
-function LanguageSelect() {
+/* function LanguageSelect() {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
   const { locale, updateLanguage } = useLocaleSettings()
@@ -248,7 +248,7 @@ function LanguageSelect() {
       </div>
     </div>
   )
-}
+} */
 
 function Header() {
   const [selected, setSelected] = useState(null)
@@ -260,7 +260,7 @@ function Header() {
   const { push } = router
   const pathname = usePathname()
   const { account } = useWallet()
-  const prices = usePrices()
+  const { data: protocolToken } = useProtocolToken()
   const t = useTranslations()
   const { signWallet } = useSignWallet()
 
@@ -295,9 +295,6 @@ function Header() {
       {
         label: t('Dashboard'),
         active: pathname.includes('/dashboard'),
-        onClickHandler: () => {
-          push('/dashboard')
-        },
         sub: [
           {
             heading: t('My Assets'),
@@ -344,6 +341,11 @@ function Header() {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
             onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
+          },
+          {
+            heading: t('Incentives'),
+            subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
+            onClickHandler: () => push('/protocols'),
           },
           {
             heading: t('Docs'),
@@ -506,7 +508,7 @@ function Header() {
                             }}
                           >
                             <TextHeading>{subitem.heading}</TextHeading>
-                            <TextSubHeading>{subitem.subheading}</TextSubHeading>
+                            <TextSubHeading className='text-neutral-400'>{subitem.subheading}</TextSubHeading>
                           </div>
                         ))}
                       </div>
@@ -523,18 +525,18 @@ function Header() {
                 alt={`${currentProject.title} token logo`}
                 className='h-4 w-4 lg:h-5 lg:w-5'
               />
-              {prices.PROJECT_TOKEN > 0 ? (
+              {protocolToken?.price > 0 ? (
                 <Paragraph className='text-xs font-medium lg:text-base'>
-                  ${formatAmount(prices.PROJECT_TOKEN)}
+                  ${formatAmount(protocolToken?.price ?? 0)}
                 </Paragraph>
               ) : (
                 <Skeleton className='h-5 w-10' />
               )}
             </div>
             {isDefiZoo && <ChainSelect t={t} />}
-            <LanguageSelect />
+            {/* <LanguageSelect /> */}
             {!isSmallScreen() && <ConnectButton className='flex' />}
-            <Notification />
+            {/* <Notification /> */}
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
           </div>
         </div>

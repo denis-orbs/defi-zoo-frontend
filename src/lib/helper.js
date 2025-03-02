@@ -25,3 +25,20 @@ export const truncateEthAddress = address => {
   if (!match) return address
   return `${match[1]}…${match[2]}`
 }
+
+export function fetchPrice(address, baseAssets) {
+  if (baseAssets.length > 0 && address) {
+    const asset = baseAssets.find(ele => ele.address.toLowerCase() === address.toLowerCase())
+    return asset ? asset.price : 0
+  }
+  return 0
+}
+
+export const getAlm = pool => {
+  if (pool.title.includes('Gamma')) return 'Gamma'
+  if (pool.title.includes('Steer')) return 'Steer'
+  if (pool.title.includes('Clip')) return 'Clip Finance'
+  if (pool.title.includes('Yield')) return 'Ichi'
+  if (!pool.isFusion && (pool.type.includes('Volatile') || pool.type.includes('Stable'))) return 'V1'
+  return 'Undefined'
+}
