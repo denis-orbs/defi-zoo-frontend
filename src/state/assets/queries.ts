@@ -19,7 +19,7 @@ import { Asset } from './types'
  * @throws {Error} If the network request fails
  */
 export async function fetchAssets({ chainId }: { chainId: number }): Promise<Asset[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`, { next: { revalidate: 3600 } })
+  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`)
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
