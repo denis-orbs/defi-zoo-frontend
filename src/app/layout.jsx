@@ -60,10 +60,23 @@ export const metadata = {
   },
 }
 
-const initialState = cookieToInitialState(wagmiConfig, headers().get('cookie'))
-
 export default function RootLayout({ children }) {
   const analyticsId = getActiveGtag()
+  // Create a function to safely get initial state
+  const getInitialState = () => {
+    try {
+      const headersList = headers()
+      return cookieToInitialState(wagmiConfig, headersList.get('cookie'))
+    } catch (error) {
+      console.error('Error getting initial state:', error)
+      // Return undefined if headers() fails
+      return undefined
+    }
+  }
+
+  // Try to get initial state, but handle errors gracefully
+  const initialState = getInitialState()
+
   return (
     <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />

@@ -96,12 +96,8 @@ export default async function MiningPage() {
   const { dehydratedState } = await fetchPreMiningData()
 
   return (
-    <main className='desktop-bg flex min-h-screen flex-col'>
-      <section className='layout'>
-        <HydrationBoundary state={dehydratedState}>
-          <Pools />
-        </HydrationBoundary>
-      </section>
-    </main>
+    <HydrationBoundary state={dehydratedState}>
+      <Pools />
+    </HydrationBoundary>
   )
 }
