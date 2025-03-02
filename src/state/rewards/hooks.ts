@@ -15,7 +15,7 @@ import { VeNFT } from '@/state/veNFT'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 
 import { claimAllBribeRewards, claimAllFeeRewards, claimBribeRewards, claimFeeRewards, claimRebase } from './mutations'
-import { fetchBribeRewards, fetchFeeRewards, fetchGetVeNFTRewards } from './queries'
+import { checkNeedsEpochCatchup, fetchBribeRewards, fetchFeeRewards, fetchGetVeNFTRewards } from './queries'
 import { PoolWithRewards } from './types'
 
 // QUERIES
@@ -430,8 +430,7 @@ export const useClaimAllVeNFTRewards = () => {
   const { mutateAsync: claimRebaseMutation } = useClaimRebase()
 
   return useMutation({
-    // eslint-disable-next-line unused-imports/no-unused-vars
-    mutationFn: async ({ pools, veNft, totalUsd }: { pools: PoolWithRewards[]; veNft: VeNFT; totalUsd: BigNumber }) => {
+    mutationFn: async ({ pools, veNft }: { pools: PoolWithRewards[]; veNft: VeNFT; totalUsd: BigNumber }) => {
       try {
         const bribeRewards = pools.filter(pool => pool.isBribeExist)
         const feeRewards = pools.filter(pool => pool.isFeeExist)
@@ -487,7 +486,7 @@ export const useClaimAllVeNFTRewards = () => {
         throw error
       }
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
@@ -500,5 +499,24 @@ export const useClaimAllVeNFTRewards = () => {
         amountUSD: formatAmount(variables.totalUsd),
       })
     },
+  })
+}
+
+/**
+ * Hook to check if a veNFT needs epoch catchup for claiming rewards
+ * Returns information about contracts that need catchup
+ */
+export const useNeedsEpochCatchup = (veNft: VeNFT | null) => {
+  const { chainId } = useAccount()
+  const { data: gauges } = useGauges()
+
+  return useQuery({
+    queryKey: ['needsEpochCatchup', chainId, veNft?.id, gauges?.length],
+    queryFn: async () => {
+      if (!chainId || !veNft || !gauges?.length) return { needsCatchup: false, contractsToCheck: [] }
+      return checkNeedsEpochCatchup({ chainId, veNft, gauges })
+    },
+    enabled: !!chainId && !!veNft && !!gauges?.length,
+    staleTime: 3600000, // 1 hour
   })
 }

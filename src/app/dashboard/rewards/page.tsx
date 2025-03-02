@@ -14,7 +14,7 @@ import { Paragraph } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useClaimAllVeNFTRewards, useGetVeNFTRewards } from '@/state/rewards'
+import { useClaimAllVeNFTRewards, useGetVeNFTRewards, useNeedsEpochCatchup } from '@/state/rewards'
 import { VeNFT } from '@/state/veNFT'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 import { CoinsStackedIcon, SettingsIcon } from '@/svgs'
@@ -33,7 +33,8 @@ export default function RewardsPage() {
   const { data: userVeNFTs, isLoading: veNFTsLoading } = useUserVeNFTs()
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
   const [showSettings, setShowSettings] = useState(false)
-
+  const { data: needsEpochCatchup } = useNeedsEpochCatchup(veNft)
+  console.log(needsEpochCatchup, 'needsEpochCatchup')
   const filteredVeNFTs = useMemo(
     () => userVeNFTs?.sort((a, b) => b.amount?.minus(a.amount).toNumber()) || [],
     [userVeNFTs],
