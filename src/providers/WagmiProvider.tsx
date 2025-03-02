@@ -1,6 +1,6 @@
 'use client'
 
-import { HydrationBoundary, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactNode, useEffect, useState } from 'react'
 import { WagmiProvider } from 'wagmi'
 
@@ -10,11 +10,10 @@ import { wagmiConfig } from '@/lib/wagmi'
 type Props = {
   children: ReactNode
   initialState?: any
-  dehydratedState?: unknown
 }
 
 // This must be a client component to properly initialize WagmiProvider
-export function WagmiClientProvider({ children, initialState, dehydratedState }: Props) {
+export function WagmiClientProvider({ children, initialState }: Props) {
   // Create a client-side QueryClient that persists across the session
   const [queryClient] = useState(
     () =>
@@ -33,9 +32,7 @@ export function WagmiClientProvider({ children, initialState, dehydratedState }:
 
   return (
     <WagmiProvider config={wagmiConfig} initialState={initialState}>
-      <QueryClientProvider client={queryClient}>
-        <HydrationBoundary state={dehydratedState}>{children}</HydrationBoundary>
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </WagmiProvider>
   )
 }

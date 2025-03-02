@@ -1,5 +1,6 @@
 'use client'
 
+import BigNumber from 'bignumber.js'
 import Image from 'next/image'
 import { useState } from 'react'
 
@@ -76,9 +77,14 @@ export default function Pools() {
   // Format pools data
   const formatPoolsData = poolsData =>
     poolsData.map(pool => {
-      const totalStakedNum = Number(pool.totalStaked.dividedBy(1e18).toString())
+      // Convert totalStaked to BigNumber if it's not already one
+      const totalStakedBN = BigNumber.isBigNumber(pool.totalStaked)
+        ? pool.totalStaked
+        : new BigNumber(pool.totalStaked.toString())
+
+      const totalStakedNum = Number(totalStakedBN.dividedBy(1e18).toString())
       const totalStakedUsdNum = Number(
-        pool.totalStaked
+        totalStakedBN
           .dividedBy(1e18)
           .times(pool.lpPrice || 0)
           .toString(),

@@ -12,7 +12,7 @@ export function usePreMiningPools() {
 
   console.log('pools', pools)
   const { data: preMiningPools, isLoading: isPreMiningLoading } = useQuery({
-    queryKey: ['preMiningPools', chainId, pools],
+    queryKey: ['preMiningPools', chainId],
     queryFn: () => enrichPoolsWithPreMiningData({ chainId, pools: pools || [] }),
     enabled: Boolean(pools) && !isPoolsLoading,
     placeholderData: prev => prev,
