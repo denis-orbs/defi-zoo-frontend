@@ -217,14 +217,21 @@ export default function PoolsPage() {
         </div>
       ),
       apr: (
-        <div className='flex items-center gap-1 rounded-full'>
-          <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
-            <Paragraph className=' font-semibold text-primary-500'>{pair?.apr}</Paragraph>
+        <div className='md:flex md:items-center md:gap-1'>
+          <div className='mb-2 flex items-center gap-1 md:mb-0'>
+            <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
+              <Paragraph className='whitespace-nowrap text-sm font-semibold text-primary-500 md:text-base'>
+                {pair?.apr}
+              </Paragraph>
+              <InfoIcon className='h-4 w-4 stroke-neutral-400 md:hidden' data-tooltip-id={`pair-${pair?.address}`} />
+            </div>
+            <InfoIcon
+              className='hidden h-4 w-4 stroke-neutral-400 md:block'
+              data-tooltip-id={`pair-${pair?.address}`}
+            />
           </div>
-          {pair?.subpools?.length > 0 && (
-            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pair?.address}`} />
-          )}
           <Points
+            className='pl-2 md:pl-0'
             points={
               Array.from(
                 new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),

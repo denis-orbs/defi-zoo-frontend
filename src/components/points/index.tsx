@@ -30,7 +30,7 @@ export default function Points({ points, className = '' }: PointsProps) {
 
   return (
     <div className={`relative flex items-center ${className}`} ref={containerRef}>
-      <div className='relative z-0 flex cursor-pointer md:-space-x-2' onClick={() => setIsOpen(!isOpen)}>
+      <div className='relative z-0 flex cursor-pointer -space-x-2' onClick={() => setIsOpen(!isOpen)}>
         {[...points].reverse().map((point, index) => (
           <div key={`point-${index}`} className='relative' style={{ zIndex: index + 1 }}>
             <div
