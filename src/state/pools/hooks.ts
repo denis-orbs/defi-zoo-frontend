@@ -48,6 +48,8 @@ export function usePools() {
     refetchInterval: 60_000, // refetch every 1 minute
   })
 
+  console.log('base pools', basePoolsQuery)
+
   const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
 
   // Step 2: Verify pools against trusted source in background

@@ -2,7 +2,7 @@ import { toast } from 'react-toastify'
 import { linea } from 'viem/chains'
 
 import { ErrorMessage, SuccessMessage, WarnMessage } from '@/components/message'
-import { SupportedChainIds } from '@/constant'
+import { SupportedChainIds } from '@/config'
 import { TxHash } from '@/types'
 
 export function successToast(

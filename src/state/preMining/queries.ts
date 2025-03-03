@@ -99,6 +99,12 @@ export async function enrichPoolsWithPreMiningData({
         startTime,
         endTime,
         harvestEnabled,
+        token0: {
+          ...matchingPool.token0,
+        },
+        token1: {
+          ...matchingPool.token1,
+        },
       } as PreMiningPool
     })
     .filter((pool): pool is PreMiningPool => pool !== null)

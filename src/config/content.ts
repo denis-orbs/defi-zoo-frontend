@@ -129,6 +129,7 @@ const projectContentConfig: Record<
       infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Catex now!`,
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
+      tokenimicsUrl: '',
     },
     socials: {
       twitter: 'https://x.com/catexfi',
@@ -138,6 +139,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
+      gtag: '',
     },
   },
 }
