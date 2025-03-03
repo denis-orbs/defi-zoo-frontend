@@ -1,9 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useMemo } from 'react'
 import { maxUint256 } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useProject } from '@/context/ProjectProvider'
+import { trackOptions } from '@/lib/tracking/tracking'
+import { useProtocolTokens } from '@/state/assets'
+import { useApproveToken, useBribeToken, useOptionsToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import {
@@ -84,6 +89,7 @@ export const useExercise = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ principalToken, amount, optionAmount }: ExerciseParams) => {
@@ -120,8 +126,15 @@ export const useExercise = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      trackOptions({
+        optionToProjectToken: true,
+        walletAddress: account,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
+      })
     },
   })
 }
@@ -133,6 +146,7 @@ export const useExercise = () => {
 export const useExerciseBribeVoteEscrowToken = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: bribeToken } = useBribeToken()
 
   return useMutation({
     mutationFn: async ({ bribeAmount }: { bribeAmount: string }) => {
@@ -148,8 +162,15 @@ export const useExerciseBribeVoteEscrowToken = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      trackOptions({
+        walletAddress: account,
+        fromAmount: variables.bribeAmount,
+        toAmount: variables.bribeAmount,
+        amountUSD: Number(variables.bribeAmount) * (bribeToken?.price ?? 0),
+      })
     },
   })
 }
@@ -161,6 +182,7 @@ export const useExerciseBribeVoteEscrowToken = () => {
 export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: bribeToken } = useBribeToken()
 
   return useMutation({
     mutationFn: async ({ bribeAmount, targetId }: { bribeAmount: string; targetId: number }) => {
@@ -177,9 +199,16 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
         throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      trackOptions({
+        walletAddress: account,
+        fromAmount: variables.bribeAmount,
+        toAmount: variables.bribeAmount,
+        amountUSD: Number(variables.bribeAmount) * (bribeToken?.price ?? 0),
+      })
     },
   })
 }
@@ -191,6 +220,7 @@ export const useExerciseBribeVoteEscrowTokenAndMerge = () => {
 export const useExerciseOptionToVeNFT = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ optionAmount }: { optionAmount: string }) => {
@@ -201,11 +231,18 @@ export const useExerciseOptionToVeNFT = () => {
         chainId,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['options'] })
+      trackOptions({
+        optionToVeNFT: true,
+        walletAddress: account,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
+      })
     },
   })
 }
@@ -217,6 +254,7 @@ export const useExerciseOptionToVeNFT = () => {
 export const useExerciseOptionToVeNFTAndMerge = () => {
   const queryClient = useQueryClient()
   const { address: account, chainId } = useAccount()
+  const { data: optionToken } = useOptionsToken()
 
   return useMutation({
     mutationFn: async ({ optionAmount, targetId }: { optionAmount: string; targetId: number }) => {
@@ -228,11 +266,116 @@ export const useExerciseOptionToVeNFTAndMerge = () => {
         chainId,
       })
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['options'] })
+      trackOptions({
+        optionToVeNFT: true,
+        walletAddress: account,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),
+      })
     },
   })
+}
+
+export type SwapType = 'protocol' | 'options' | 'bribe'
+
+/**
+ * Hook to manage options swap state and URL synchronization
+ * Handles token selection and type management for the options swap interface
+ */
+export function useOptionsSwapState() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const { currentProject } = useProject()
+  const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
+
+  // Get the current type from URL or default to 'options'
+  const currentType = (searchParams.get('type') as SwapType) || 'options'
+
+  // Define the mapping between types and tokens
+  const typeToTokens = useMemo(
+    () => ({
+      protocol: {
+        input: optionsToken?.symbol,
+        output: protocolToken?.symbol,
+      },
+      options: {
+        input: optionsToken?.symbol,
+        output: currentProject?.veNft?.symbol,
+      },
+      bribe: {
+        input: bribeToken?.symbol,
+        output: currentProject?.veNft?.symbol,
+      },
+    }),
+    [optionsToken?.symbol, protocolToken?.symbol, bribeToken?.symbol, currentProject?.veNft?.symbol],
+  )
+
+  // Update URL and return new tokens
+  const updateSwapType = useCallback(
+    (type: SwapType) => {
+      const newParams = new URLSearchParams(searchParams.toString())
+      newParams.set('type', type)
+      router.replace(`?${newParams.toString()}`, { scroll: false })
+      return typeToTokens[type]
+    },
+    [router, searchParams, typeToTokens],
+  )
+
+  // Get type based on input/output combination
+  const getTypeFromTokens = useCallback(
+    (input: string, output: string) => {
+      if (input === bribeToken?.symbol) {
+        return 'bribe'
+      }
+      if (input === optionsToken?.symbol) {
+        return output === protocolToken?.symbol ? 'protocol' : 'options'
+      }
+      return null
+    },
+    [bribeToken?.symbol, optionsToken?.symbol, protocolToken?.symbol],
+  )
+
+  // Handle input token changes
+  const handleInputChange = useCallback(
+    (inputSymbol: string) => {
+      if (inputSymbol === bribeToken?.symbol) {
+        return updateSwapType('bribe')
+      }
+      if (inputSymbol === optionsToken?.symbol) {
+        // Keep the current output if valid, otherwise default to options
+        const currentOutput = typeToTokens[currentType].output
+        const newType = currentOutput === protocolToken?.symbol ? 'protocol' : 'options'
+        return updateSwapType(newType)
+      }
+      return null
+    },
+    [bribeToken?.symbol, optionsToken?.symbol, currentType, typeToTokens, protocolToken?.symbol, updateSwapType],
+  )
+
+  // Handle output token changes
+  const handleOutputChange = useCallback(
+    (outputSymbol: string) => {
+      const currentInput = typeToTokens[currentType].input
+      const newType = getTypeFromTokens(currentInput, outputSymbol)
+      if (newType) {
+        return updateSwapType(newType)
+      }
+      return null
+    },
+    [currentType, typeToTokens, getTypeFromTokens, updateSwapType],
+  )
+
+  return {
+    currentType,
+    currentTokens: typeToTokens[currentType],
+    updateSwapType,
+    handleInputChange,
+    handleOutputChange,
+  }
 }

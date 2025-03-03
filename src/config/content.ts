@@ -19,6 +19,7 @@ interface ProjectSocials {
   legalDisclaimer: string
   analyticsUrl: string
   docs: string
+  gtag: string
 }
 
 export interface ProjectConfig {
@@ -43,6 +44,7 @@ export interface ProjectConfig {
     heroDesktopBackground: string
     heroMobileBackground?: string
     heroLogo: string
+    tokenimicsUrl: string
   }
   socials: ProjectSocials
 }
@@ -56,9 +58,9 @@ const projectContentConfig: Record<
     title: 'Lynex',
     chain: linea,
     branding: {
-      tokenLogo: 'https://app.lynex.fi/logo.png',
+      tokenLogo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
       appUrl: 'https://app.lynex.fi/',
-      logoUri: 'https://app.lynex.fi/images/header/logo.svg',
+      logoUri: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/metadata/lynex.svg',
       favicon: '/favicon/lynex/favicon.ico',
       manifest: '/favicon/lynex/site.webmanifest',
     },
@@ -68,6 +70,7 @@ const projectContentConfig: Record<
         we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!`,
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
+      tokenimicsUrl: 'https://lynex.gitbook.io/lynex-docs/tokenomics/initial-token-distribution',
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
@@ -77,6 +80,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
       docs: 'https://lynex.gitbook.io/lynex-docs',
+      gtag: 'G-QHZWQ6S63W',
     },
   },
   [zircuit.id]: {
@@ -96,6 +100,7 @@ const projectContentConfig: Record<
       infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!`,
       heroDesktopBackground: '/projects/ocelex/hero.png',
       heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
+      tokenimicsUrl: 'https://ocelex.gitbook.io/ocelex/tokenomics/initial-supply-and-emissions-schedule',
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
@@ -105,6 +110,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
+      gtag: 'G-SYVY2Y0NJD',
     },
   },
 }

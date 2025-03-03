@@ -9,6 +9,7 @@ import { useAccount } from 'wagmi'
 import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import Spinner from '@/components/spinner'
 import { Paragraph } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
@@ -29,14 +30,19 @@ export default function RewardsPage() {
   const { mutate: claimAll, isPending: isClaimAllPending } = useClaimAllVeNFTRewards()
   const t = useTranslations()
   const { data: protocolToken } = useProtocolToken()
-  const { data: userVeNFTs } = useUserVeNFTs()
-  const { data: veNFTRewards } = useGetVeNFTRewards({ veNft })
+  const { data: userVeNFTs, isLoading: veNFTsLoading } = useUserVeNFTs()
+  const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
   const [showSettings, setShowSettings] = useState(false)
 
   const filteredVeNFTs = useMemo(
-    () => userVeNFTs.sort((a, b) => b.amount?.minus(a.amount).toNumber()) ?? [], // Sort by position size
+    () => userVeNFTs?.sort((a, b) => b.amount?.minus(a.amount).toNumber()) || [],
     [userVeNFTs],
   )
+
+  // Reset veNft when changing chains
+  useEffect(() => {
+    setVeNft(null)
+  }, [chainId])
 
   const currentRewards = useMemo(
     () => [...(veNft ? filteredVeNFTs.filter(nft => nft.id === veNft.id) : []), ...(veNft ? veNFTRewards : [])],
@@ -52,22 +58,25 @@ export default function RewardsPage() {
     return new BigNumber(0)
   }, [veNFTRewards, veNft, protocolToken])
 
+  // Create a unique key that changes when the data changes
+  const dropdownKey = useMemo(
+    () => `venft-dropdown-${userVeNFTs ? userVeNFTs.length : 'loading'}-${veNFTsLoading ? 'loading' : 'loaded'}`,
+    [userVeNFTs, veNFTsLoading],
+  )
+
+  // Set the first veNFT when data is loaded
   useEffect(() => {
-    if (!veNft && filteredVeNFTs.length > 0) {
+    if (!veNft && filteredVeNFTs.length > 0 && !veNFTsLoading) {
       setVeNft(filteredVeNFTs[0])
     }
-  }, [filteredVeNFTs, veNft])
-
-  useEffect(() => {
-    setVeNft(null)
-  }, [chainId])
+  }, [filteredVeNFTs, veNFTsLoading, veNft])
 
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex flex-col gap-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebase here.</Paragraph>
+          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebases here.</Paragraph>
         </div>
         {account && (
           <Info className='relative flex w-full justify-between bg-opacity-30 p-5 lg:w-[550px] lg:p-8'>
@@ -93,6 +102,7 @@ export default function RewardsPage() {
                   claimAll({
                     pools: veNFTRewards,
                     veNft,
+                    totalUsd,
                   })
                 }}
                 disabled={isClaimAllPending || totalUsd.isZero()}
@@ -106,8 +116,9 @@ export default function RewardsPage() {
       {!account && <NotConnected />}
       {account && (
         <>
-          <>
+          <div className='flex items-center gap-3'>
             <VeTheDropdown
+              key={dropdownKey}
               className='w-full lg:w-[250px]'
               data={
                 filteredVeNFTs.length > 0
@@ -123,10 +134,18 @@ export default function RewardsPage() {
                   setVeNft(filteredVeNFTs.find(nft => nft.id === ele.id) ?? null)
                 }
               }}
-              placeHolder={`Select ${currentProject.veNft.symbol}`}
+              placeHolder={
+                veNFTsLoading
+                  ? `Loading ${currentProject.veNft.symbol}...`
+                  : filteredVeNFTs.length === 0
+                    ? `No ${currentProject.veNft.symbol} found`
+                    : `Select ${currentProject.veNft.symbol}`
+              }
               isLocale={false}
             />
-          </>
+            {(rewardsIsLoading || isFetching) && veNft && <Spinner className='h-5 w-5' />}
+          </div>
+
           <CurrentRewards rewards={currentRewards} veNft={veNft} />
         </>
       )}

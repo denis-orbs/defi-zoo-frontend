@@ -8,6 +8,7 @@ export const getSiteConfig = () => {
     description: project.homeContent.heroText,
     url: project.branding.appUrl,
     branding: project.branding,
+    gtag: project.socials.gtag,
   }
 }
 

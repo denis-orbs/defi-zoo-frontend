@@ -14,6 +14,8 @@ import { TextIconButton } from '../buttons/IconButton'
 import Input from '../input'
 import { TextHeading, TextSubHeading } from '../typography'
 
+const NumberOfRows = [10, 20, 30, 40]
+
 interface PaginateCellProps {
   children: React.ReactNode
   className?: string
@@ -27,7 +29,7 @@ function PaginateCell({ children, className, active, onClick, disabled }: Pagina
     <li
       role='presentation'
       className={cn(
-        'flex h-8 w-fit min-w-8 items-center justify-center stroke-neutral-300 px-[2px] text-neutral-300',
+        'flex h-8 w-fit min-w-6 items-center justify-center stroke-neutral-300 px-[2px] text-neutral-300',
         'hover:bg-neutral-700 hover:stroke-neutral-200 hover:text-neutral-200',
         'outline outline-2 outline-offset-4 outline-transparent',
         'cursor-pointer rounded transition-all duration-150 ease-out',
@@ -201,12 +203,14 @@ function Table({
   const query = useMemo(() => new URLSearchParams(searchParams.toString()), [searchParams])
   const [inputPage, setInputPage] = useState('')
   const [showPopover, setShowPopover] = useState(false)
+  const [rowDropDown, setRowDropDown] = useState(false)
+  const [sizeOfPage, setSizeOfPAge] = useState(pageSize)
 
   const pageCount = useMemo(() => {
-    const count = Math.ceil((totalItems || data.length) / pageSize)
+    const count = Math.ceil((totalItems || data.length) / sizeOfPage)
 
     return limitPage && limitPage < count ? limitPage : count
-  }, [data.length, limitPage, pageSize, totalItems])
+  }, [data.length, limitPage, sizeOfPage, totalItems])
 
   const handleRedirectPage = useCallback(
     (newPage: number) => {
@@ -363,7 +367,7 @@ function Table({
                       ))}
                     </tr>
                   )}
-                  {(totalItems ? data : data.slice((currentPage - 1) * pageSize, currentPage * pageSize)).map(
+                  {(totalItems ? data : data.slice((currentPage - 1) * sizeOfPage, currentPage * sizeOfPage)).map(
                     (ele, eleIdx) => {
                       if (hightLightById) {
                         return (
@@ -446,7 +450,7 @@ function Table({
               </div>
             )}
             {!loading &&
-              (totalItems ? data : data.slice((currentPage - 1) * pageSize, currentPage * pageSize)).map(
+              (totalItems ? data : data.slice((currentPage - 1) * sizeOfPage, currentPage * sizeOfPage)).map(
                 (ele, eleIdx) => (
                   <div
                     className={cn(
@@ -489,9 +493,43 @@ function Table({
           </>
         )}
       </div>
-      {!loading && pageCount > 1 && !hidePagination && (
+      {!loading && !hidePagination && (
         <div className='flex justify-center sm:justify-end'>
-          <ul className='relative flex w-fit items-center justify-center gap-2 px-5 py-3 lg:justify-end'>
+          <div className='flex flex-col items-start justify-center md:flex-row md:items-center md:space-x-2'>
+            <p className='text-xs md:text-base'>Show: </p>{' '}
+            <div className='relative z-20'>
+              <div
+                onClick={() => {
+                  setRowDropDown(!rowDropDown)
+                }}
+                className='flex cursor-pointer items-start space-x-1 md:items-center'
+              >
+                <p className='text-xs md:text-base'>{sizeOfPage} Rows</p>
+                <ArrowDownIcon
+                  className={cn(
+                    'transfrom h-4 w-4 cursor-pointer stroke-neutral-400 transition-all duration-150 ease-out',
+                  )}
+                />
+              </div>
+              {rowDropDown && (
+                <div className='absolute top-8 overflow-auto rounded-md bg-neutral-600 py-2.5 pl-3 pr-6 text-xs leading-6 text-white md:text-base'>
+                  {NumberOfRows.map((item, idx) => (
+                    <div
+                      onClick={() => {
+                        setSizeOfPAge(item)
+                        setRowDropDown(false)
+                      }}
+                      className='flex cursor-pointer items-center space-x-1'
+                      key={idx * Math.random()}
+                    >
+                      <span>{item}</span> <p>Rows</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <ul className='relative flex w-fit items-center justify-center gap-2 px-2 py-3 md:px-5 lg:justify-end'>
             <PaginateCell
               onClick={() => {
                 if (currentPage !== 1) {
@@ -546,6 +584,7 @@ function Table({
                         setCurrentPage(currentPage > 3 ? currentPage - 1 : currentPage + 1)
                       }
                     }}
+                    className='min-w-3 px-0'
                   >
                     ...
                   </PaginateCell>
@@ -571,6 +610,7 @@ function Table({
                         setCurrentPage(currentPage > pageCount - 2 ? currentPage - 1 : currentPage + 1)
                       }
                     }}
+                    className='min-w-3 px-0'
                   >
                     ...
                   </PaginateCell>

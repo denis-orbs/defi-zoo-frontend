@@ -10,8 +10,8 @@ import Table from '@/components/table'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import usePrices from '@/hooks/usePrices'
 import { formatAmount } from '@/lib/utils'
+import { useProtocolToken } from '@/state/assets'
 import { useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
 import { InfoIcon } from '@/svgs'
 
@@ -48,7 +48,7 @@ export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
   const [claimingId, setClaimingId] = useState(null)
-  const prices = usePrices()
+  const { data: protocolToken } = useProtocolToken()
   const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
   const t = useTranslations()
   const { currentProject } = useProject()
@@ -79,10 +79,10 @@ export default function CurrentRewards({ rewards, veNft }) {
               type: <Paragraph>{t('Rebase')}</Paragraph>,
               tokens: (
                 <div className='flex items-center gap-1'>
-                  <Paragraph>${formatAmount(pool.rebase_amount.times(prices.PROJECT_TOKEN))}</Paragraph>
+                  <Paragraph>${formatAmount(pool.rebase_amount.times(protocolToken?.price ?? 0))}</Paragraph>
                   <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
                   <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
-                    {formatAmount(pool.rebase_amount)} {currentProject.token.name}
+                    {formatAmount(pool.rebase_amount)} {currentProject.token.symbol}
                   </CustomTooltip>
                 </div>
               ),
@@ -173,7 +173,7 @@ export default function CurrentRewards({ rewards, veNft }) {
         .filter(Boolean),
     [
       rewards,
-      prices.PROJECT_TOKEN,
+      protocolToken?.price,
       t,
       claimingId,
       rebasePending,
@@ -181,7 +181,7 @@ export default function CurrentRewards({ rewards, veNft }) {
       claimBribesAndFees,
       claimRebase,
       currentProject.branding.tokenLogo,
-      currentProject.token.name,
+      currentProject.token.symbol,
       currentProject.veNft.name,
       veNft,
     ],
