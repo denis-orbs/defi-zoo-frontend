@@ -106,6 +106,11 @@ export interface Pool {
   tvl?: BigNumber
   account?: PoolAccount
   manager: Manager
+  points?: Array<{
+    name: string
+    logoUrl: string
+    infoUrl: string
+  }>
   // For ichi one sided pools (vault)
   depositToken?: string
   allowed0?: boolean
