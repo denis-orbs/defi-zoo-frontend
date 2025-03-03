@@ -1,8 +1,9 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { createTransform, FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } from 'redux-persist'
 import createWebStorage from 'redux-persist/lib/storage/createWebStorage'
+import { linea } from 'viem/chains'
 
-import { SupportedChainIds } from '@/config/chains'
+import { CHAIN_CLAIM_GAS, SupportedChainIds } from '@/config/chains'
 import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
 
 import fusionReducer from './fusion/reducer'
@@ -74,6 +75,44 @@ const cleanupQuoteSourcesTransform = createTransform(
   { whitelist: ['settings'] },
 )
 
+// Add a new transform to update claim gas values
+const updateClaimGasTransform = createTransform(
+  // transform state on its way to being serialized and persisted
+  (inboundState: any) => inboundState,
+  // transform state being rehydrated
+  (outboundState: any) => {
+    // If there's no outboundState or no claimGas, return state as-is
+    if (!outboundState || !outboundState.claimGas) {
+      return outboundState
+    }
+
+    try {
+      // Create a new claimGas object with updated values
+      const updatedClaimGas = { ...outboundState.claimGas }
+
+      // For each chain, check if the stored value is the old one and needs updating
+      Object.keys(CHAIN_CLAIM_GAS).forEach(chainId => {
+        const numericChainId = Number(chainId) as SupportedChainIds
+
+        // For Linea specifically, check if it has the old value ('7000000')
+        if (numericChainId === linea.id && updatedClaimGas[chainId] === '7000000') {
+          updatedClaimGas[chainId] = CHAIN_CLAIM_GAS[numericChainId]
+        }
+      })
+
+      return {
+        ...outboundState,
+        claimGas: updatedClaimGas,
+      }
+    } catch (error) {
+      // If anything fails, return original state
+      console.warn('Failed to update claim gas values:', error)
+      return outboundState
+    }
+  },
+  { whitelist: ['settings'] },
+)
+
 const storage = typeof window !== 'undefined' ? createWebStorage('local') : createNoopStorage()
 const PERSISTED_KEYS = ['transactions', 'settings']
 
@@ -83,7 +122,7 @@ const persistConfig = {
   blacklist: [],
   storage,
   version: 1,
-  transforms: [cleanupQuoteSourcesTransform], // Add the transform
+  transforms: [cleanupQuoteSourcesTransform, updateClaimGasTransform], // Add the new transform
 }
 
 const persistedReducer = persistReducer(

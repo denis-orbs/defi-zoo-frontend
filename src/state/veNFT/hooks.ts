@@ -347,16 +347,7 @@ export function useVoteForGauges() {
   const { epoch } = useEpochTimer()
 
   return useMutation({
-    mutationFn: async ({
-      tokens,
-      weights,
-      // eslint-disable-next-line unused-imports/no-unused-vars
-      totalVotingPower,
-    }: {
-      tokens: Address[]
-      weights: number[]
-      totalVotingPower: BigNumber
-    }) => {
+    mutationFn: async ({ tokens, weights }: { tokens: Address[]; weights: number[]; totalVotingPower: BigNumber }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       // Filter out zero votes
@@ -370,7 +361,7 @@ export function useVoteForGauges() {
         chainId,
       })
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       queryClient.invalidateQueries({ queryKey: ['gauges'] })
       trackVoting({

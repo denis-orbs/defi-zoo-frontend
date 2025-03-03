@@ -1,9 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useMemo } from 'react'
 import { maxUint256 } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { useProject } from '@/context/ProjectProvider'
 import { trackOptions } from '@/lib/tracking/tracking'
+import { useProtocolTokens } from '@/state/assets'
 import { useApproveToken, useBribeToken, useOptionsToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -276,4 +280,102 @@ export const useExerciseOptionToVeNFTAndMerge = () => {
       })
     },
   })
+}
+
+export type SwapType = 'protocol' | 'options' | 'bribe'
+
+/**
+ * Hook to manage options swap state and URL synchronization
+ * Handles token selection and type management for the options swap interface
+ */
+export function useOptionsSwapState() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const { currentProject } = useProject()
+  const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
+
+  // Get the current type from URL or default to 'options'
+  const currentType = (searchParams.get('type') as SwapType) || 'options'
+
+  // Define the mapping between types and tokens
+  const typeToTokens = useMemo(
+    () => ({
+      protocol: {
+        input: optionsToken?.symbol,
+        output: protocolToken?.symbol,
+      },
+      options: {
+        input: optionsToken?.symbol,
+        output: currentProject?.veNft?.symbol,
+      },
+      bribe: {
+        input: bribeToken?.symbol,
+        output: currentProject?.veNft?.symbol,
+      },
+    }),
+    [optionsToken?.symbol, protocolToken?.symbol, bribeToken?.symbol, currentProject?.veNft?.symbol],
+  )
+
+  // Update URL and return new tokens
+  const updateSwapType = useCallback(
+    (type: SwapType) => {
+      const newParams = new URLSearchParams(searchParams.toString())
+      newParams.set('type', type)
+      router.replace(`?${newParams.toString()}`, { scroll: false })
+      return typeToTokens[type]
+    },
+    [router, searchParams, typeToTokens],
+  )
+
+  // Get type based on input/output combination
+  const getTypeFromTokens = useCallback(
+    (input: string, output: string) => {
+      if (input === bribeToken?.symbol) {
+        return 'bribe'
+      }
+      if (input === optionsToken?.symbol) {
+        return output === protocolToken?.symbol ? 'protocol' : 'options'
+      }
+      return null
+    },
+    [bribeToken?.symbol, optionsToken?.symbol, protocolToken?.symbol],
+  )
+
+  // Handle input token changes
+  const handleInputChange = useCallback(
+    (inputSymbol: string) => {
+      if (inputSymbol === bribeToken?.symbol) {
+        return updateSwapType('bribe')
+      }
+      if (inputSymbol === optionsToken?.symbol) {
+        // Keep the current output if valid, otherwise default to options
+        const currentOutput = typeToTokens[currentType].output
+        const newType = currentOutput === protocolToken?.symbol ? 'protocol' : 'options'
+        return updateSwapType(newType)
+      }
+      return null
+    },
+    [bribeToken?.symbol, optionsToken?.symbol, currentType, typeToTokens, protocolToken?.symbol, updateSwapType],
+  )
+
+  // Handle output token changes
+  const handleOutputChange = useCallback(
+    (outputSymbol: string) => {
+      const currentInput = typeToTokens[currentType].input
+      const newType = getTypeFromTokens(currentInput, outputSymbol)
+      if (newType) {
+        return updateSwapType(newType)
+      }
+      return null
+    },
+    [currentType, typeToTokens, getTypeFromTokens, updateSwapType],
+  )
+
+  return {
+    currentType,
+    currentTokens: typeToTokens[currentType],
+    updateSwapType,
+    handleInputChange,
+    handleOutputChange,
+  }
 }

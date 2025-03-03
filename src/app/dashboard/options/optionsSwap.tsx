@@ -5,8 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { formatUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { Info } from '@/components/alert'
-import { EmphasisButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import TokenInput from '@/components/input/TokenInput'
@@ -22,11 +21,17 @@ import {
   useExerciseOptionToVeNFT,
   useExerciseOptionToVeNFTAndMerge,
   useOptionsData,
+  useOptionsSwapState,
 } from '@/state/options/hooks'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 import { ArrowDownIcon } from '@/svgs'
 
-export default function OptionsSwap() {
+interface OptionsSwapProps {
+  initialInputSymbol?: string
+  initialOutputSymbol?: string
+}
+
+export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }: OptionsSwapProps = {}) {
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { currentProject } = useProject()
@@ -68,13 +73,16 @@ export default function OptionsSwap() {
     setSelectedVeNFT(null)
   }, [chainId])
 
-  // Set initial tokens once they're loaded
+  const { currentTokens, handleInputChange, handleOutputChange } = useOptionsSwapState()
+
+  // Simplified useEffect that just handles initial state
   useEffect(() => {
-    if (optionsToken && protocolToken && !selectedInputSymbol) {
-      setSelectedInputSymbol(optionsToken.symbol)
-      setSelectedOutputSymbol(currentProject?.veNft?.symbol)
-    }
-  }, [optionsToken, protocolToken, currentProject?.veNft?.symbol, selectedInputSymbol, chainId])
+    const input = initialInputSymbol || currentTokens.input
+    const output = initialOutputSymbol || currentTokens.output
+
+    if (input) setSelectedInputSymbol(input)
+    if (output) setSelectedOutputSymbol(output)
+  }, [currentTokens, initialInputSymbol, initialOutputSymbol])
 
   // Get current tokens based on selected symbols
   const currentInputToken = useMemo(() => {
@@ -102,13 +110,23 @@ export default function OptionsSwap() {
     }
   }, [selectedOutputSymbol, protocolToken, currentProject?.veNft, veNftBalance])
 
-  // Update handlers for symbol instead of full token
+  // Simplified handlers that just manage local state
   const handleInputTokenChange = token => {
-    setSelectedInputSymbol(token?.symbol)
+    const newInputSymbol = token?.symbol
+    const newTokens = handleInputChange(newInputSymbol)
+    if (newTokens) {
+      setSelectedInputSymbol(newTokens.input)
+      setSelectedOutputSymbol(newTokens.output)
+    }
   }
 
   const handleOutputTokenChange = token => {
-    setSelectedOutputSymbol(token?.symbol)
+    const newOutputSymbol = token?.symbol
+    const newTokens = handleOutputChange(newOutputSymbol)
+    if (newTokens) {
+      setSelectedInputSymbol(newTokens.input)
+      setSelectedOutputSymbol(newTokens.output)
+    }
   }
 
   // For bribe token
@@ -256,17 +274,7 @@ export default function OptionsSwap() {
   ])
 
   return (
-    <div className='mx-auto flex w-full max-w-[500px] flex-col space-y-4'>
-      <Info className='text-sm'>
-        <p>
-          {selectedInputSymbol === optionsToken?.symbol
-            ? selectedOutputSymbol === protocolToken?.symbol
-              ? `Redeem for ${currentProject?.token?.symbol}: Exchange ${optionsToken?.symbol} for ${currentProject?.token?.symbol} at a discounted rate.`
-              : `Redeem for ${currentProject?.veNft?.symbol}: Exchange ${optionsToken?.symbol} for ${currentProject?.veNft?.symbol}.`
-            : `Redeem ${selectedInputSymbol} for ${currentProject?.veNft?.symbol}`}
-        </p>
-      </Info>
-
+    <div className='flex w-full flex-col space-y-4'>
       <div className='rounded-xl bg-neutral-900 p-4'>
         <div className='flex flex-col gap-2'>
           {/* Input Token */}
@@ -406,7 +414,7 @@ export default function OptionsSwap() {
       {/* Action Button */}
       <div className='w-full'>
         {account ? (
-          <EmphasisButton
+          <PrimaryButton
             className='h-12 w-full text-lg'
             disabled={
               isDisabled ||
@@ -425,7 +433,7 @@ export default function OptionsSwap() {
             isExercisingOptionToVeAndMerge
               ? 'Processing...'
               : `Swap ${selectedInputSymbol} for ${currentOutputToken?.symbol}`}
-          </EmphasisButton>
+          </PrimaryButton>
         ) : (
           <ConnectButton className='h-12 w-full text-lg' />
         )}

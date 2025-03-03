@@ -157,10 +157,10 @@ export function useProjectPools() {
       pools
         ?.filter(
           pool =>
-            (pool.token0.address.toLowerCase() === currentProject.token.address.toLowerCase() ||
-              pool.token1.address.toLowerCase() === currentProject.token.address.toLowerCase()) &&
-            pool.gauge.tvl.gt(10000),
+            pool.token0.address.toLowerCase() === currentProject.token.address.toLowerCase() ||
+            pool.token1.address.toLowerCase() === currentProject.token.address.toLowerCase(),
         )
+        .filter(pool => (currentProject.chain.id === 59144 ? pool.gauge.tvl.gt(10000) : pool.gauge.tvl.gt(1000)))
         .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
         .slice(0, 5) ?? [],
   }

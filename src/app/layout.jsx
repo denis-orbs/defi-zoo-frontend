@@ -27,7 +27,7 @@ const montserrat = Montserrat({
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 
 export const metadata = {
-  metadataBase: new URL(siteConfig.url),
+  // metadataBase: new URL(siteConfig.url),
   title: {
     default: `Home | ${siteConfig.title}`,
     template: `%s | ${siteConfig.title}`,
@@ -41,11 +41,11 @@ export const metadata = {
   },
   manifest: siteConfig.branding.manifest,
   openGraph: {
-    url: siteConfig.url,
+    // url: siteConfig.url,
     title: siteConfig.title,
     description: siteConfig.description,
     siteName: siteConfig.title,
-    images: [`${siteConfig.url}/cover.png`],
+    images: [`${siteConfig.title}/cover.png`],
     type: 'website',
     locale: 'en_US',
   },
@@ -53,7 +53,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [`${siteConfig.url}/cover.png`],
+    images: [`${siteConfig.title}/cover.png`],
   },
 }
 

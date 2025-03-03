@@ -395,14 +395,14 @@ export default function VotePage() {
   }, [userPools, protocolToken])
 
   const errorMsg = useMemo(() => {
-    if (votingAccountInformation?.votingPower?.isZero()) {
+    if (votingAccountInformation?.epochVotes?.isZero()) {
       return 'No voting power'
     }
     if (totalPercent !== 100) {
       return 'Total votes must equal 100%'
     }
     return null
-  }, [totalPercent, votingAccountInformation?.votingPower])
+  }, [totalPercent, votingAccountInformation?.epochVotes])
 
   const totalEpochVotes = useMemo(
     () => pools.reduce((sum, pool) => sum.plus(pool.gauge?.weight || 0), new BigNumber(0)),
@@ -470,7 +470,7 @@ export default function VotePage() {
             <TextHeading className='text-xl'>
               {days}d {hours}h {mins}m
             </TextHeading>
-            <Paragraph className='text-xs'>{t('EPOCH [epoch] Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{t('Epoch [epoch] Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
 

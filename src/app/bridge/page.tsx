@@ -16,7 +16,7 @@ function Bridge() {
     integratorId: 'squid-swap-widget',
     companyName: currentProject.title,
     style: {
-      neutralContent: currentColors.neutral[600],
+      neutralContent: currentColors.neutral[400],
       baseContent: currentColors.neutral[50],
       base100: currentColors.neutral[900],
       base200: currentColors.neutral[800],
