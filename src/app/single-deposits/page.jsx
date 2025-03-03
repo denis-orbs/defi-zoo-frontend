@@ -229,14 +229,13 @@ export default function SingleDepositsPage() {
             </div>
           ),
           apr: (
-            <div className='flex flex-col gap-2 pt-3 md:flex-row md:items-center md:gap-1'>
+            <div className='flex items-center gap-1 pt-3'>
               <div className='flex items-center gap-1 text-nowrap rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
                 <span className='hidden text-xs md:block'>Up to:</span>
                 <span className='text-sm font-semibold md:text-base'>{formatAmount(pool.gauge.apr)}%</span>
-                <InfoIcon className='size-4 stroke-neutral-400 md:hidden' data-tooltip-id={`apr-${pool.address}`} />
               </div>
-              <InfoIcon className='hidden size-4 stroke-neutral-400 md:block' data-tooltip-id={`apr-${pool.address}`} />
-              <Points className='flex-col items-start gap-1 md:flex-row md:items-center' points={pool.points} />
+              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
+              <Points points={pool.points} />
               <CustomTooltip className='min-w-[130px]' id={`apr-${pool.address}`}>
                 <div className='flex flex-col gap-1'>
                   <TextHeading className='text-sm'>APR</TextHeading>

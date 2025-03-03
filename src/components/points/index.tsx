@@ -30,14 +30,22 @@ export default function Points({ points, className = '' }: PointsProps) {
 
   return (
     <div className={`relative flex items-center ${className}`} ref={containerRef}>
-      <div className='relative z-0 flex cursor-pointer -space-x-2' onClick={() => setIsOpen(!isOpen)}>
+      <div className='relative z-0 flex cursor-pointer md:-space-x-2' onClick={() => setIsOpen(!isOpen)}>
         {[...points].reverse().map((point, index) => (
           <div key={`point-${index}`} className='relative' style={{ zIndex: index + 1 }}>
             <div
-              className='size-5 rounded-full p-[1px] transition-transform hover:scale-110'
-              style={{ borderColor: currentColors.neutral[500], borderWidth: '1px' }}
+              className='size-5 rounded-full transition-transform hover:scale-110'
+              style={{
+                borderColor: currentColors.neutral[500],
+                borderWidth: '1px',
+                backgroundColor: '#1f1f1f',
+                position: 'relative',
+              }}
             >
-              <NextImage src={point.logoUrl} alt={point.name} className='size-full rounded-full object-cover' />
+              <div className='absolute inset-0 rounded-full bg-neutral-700' />
+              <div className='absolute inset-[1px] overflow-hidden rounded-full bg-neutral-700'>
+                <NextImage src={point.logoUrl} alt={point.name} className='size-full object-cover' />
+              </div>
             </div>
           </div>
         ))}
