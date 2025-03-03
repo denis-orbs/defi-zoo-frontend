@@ -27,10 +27,56 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.FUSION, enabled: true },
     { source: QuoteSource.V1, enabled: true },
   ],
-  [polygon.id]: [
-    { source: QuoteSource.ODOS, enabled: true },
-    { source: QuoteSource.KYBER, enabled: true },
-  ],
+  [polygon.id]: [{ source: QuoteSource.KYBER, enabled: true }],
+}
+
+// Simplified approach with Partial<Record>
+export type AggregatorConfig = {
+  KYBER?: {
+    API: string
+    NATIVE_ADDRESS: string
+  }
+  ODOS?: {
+    API: string
+    ASSEMBLE_API: string
+    SOURCES: string[]
+    REFERRAL_CODE: number
+  }
+  OPENOCEAN?: {
+    API: string
+    ENABLED_DEX_IDS: string
+    CONNECTORS: string
+    REFERRER: string
+  }
+}
+
+// Chain-specific aggregator configurations
+export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConfig>> = {
+  [linea.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/linea/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+    ODOS: {
+      API: 'https://api.odos.xyz/sor/quote/v2',
+      ASSEMBLE_API: 'https://api.odos.xyz/sor/assemble',
+      SOURCES: ['Wrapped Ether', 'Lynex Fusion', 'Lynex V1 Volatile', 'Lynex V1 Stable', 'Overnight Exchange'],
+      REFERRAL_CODE: 1930311944,
+    },
+    OPENOCEAN: {
+      API: 'https://open-api.openocean.finance/v3/linea',
+      ENABLED_DEX_IDS: '19,18',
+      CONNECTORS:
+        '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af,0x63349BA5E1F71252eCD56E8F950D1A518B400b60,0xb79dd08ea68a908a97220c76d19a6aa9cbde4376,0x11d8680c7f8f82f623e840130eb06c33d9f90c89,0xB5beDd42000b71FddE22D3eE8a79Bd49A568fC8F',
+      REFERRER: '0xDb73ba19F072D0Fbc865781Ba468A9F8B77aD2C4',
+    },
+  },
+  [polygon.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/polygon/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+  },
 }
 
 // Convert our Asset type to Uniswap SDK Token

@@ -2,6 +2,7 @@ import { getPublicClient, waitForTransactionReceipt } from '@wagmi/core'
 import { Address, encodeFunctionData, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
+import { AGGREGATOR_CONFIG } from '@/config/routing'
 import { TAX_ASSETS } from '@/config/tokens'
 import { routerAbi } from '@/constant/abi'
 import { isZero } from '@/lib/fusion'
@@ -10,8 +11,6 @@ import swapErrorToUserReadableMessage from '@/lib/fusion/swapErrorToUserReadable
 import { JSBI, Percent, TradeType } from '@/lib/sdk'
 import { wagmiConfig } from '@/lib/wagmi'
 import { sendAndWatchTransaction } from '@/state/transactions'
-
-const KYBER_API = 'https://aggregator-api.kyberswap.com/linea/api/v1'
 
 /**
  * Executes a swap using the Fusion router
@@ -225,6 +224,11 @@ export const executeOpenOceanSwap = async ({
  * @param chainId Current chain ID
  */
 export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainId }) => {
+  const config = AGGREGATOR_CONFIG[chainId]?.KYBER
+  if (!config) {
+    throw new Error(`KyberSwap not configured for chain ${chainId}`)
+  }
+
   // Build the swap route using Kyber's API
   const buildPayload = {
     routeSummary: trade.executionData,
@@ -233,7 +237,7 @@ export const executeKyberSwap = async ({ trade, account, allowedSlippage, chainI
     slippageTolerance: allowedSlippage * 100, // Convert to basis points
   }
 
-  const response = await fetch(`${KYBER_API}/route/build`, {
+  const response = await fetch(`${config.API}/route/build`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(buildPayload),
@@ -274,6 +278,11 @@ export const executeOdosSwap = async ({
   account: Address
   chainId: number
 }) => {
+  const config = AGGREGATOR_CONFIG[chainId]?.ODOS
+  if (!config) {
+    throw new Error(`Odos not configured for chain ${chainId}`)
+  }
+
   // Build the swap route using Odos's API
   const assembleRequestBody = {
     userAddr: account,
@@ -281,7 +290,7 @@ export const executeOdosSwap = async ({
     simulate: true, // For gas estimation
   }
 
-  const assembleUrl = 'https://api.odos.xyz/sor/assemble'
+  const assembleUrl = config.ASSEMBLE_API
 
   const response = await fetch(assembleUrl, {
     method: 'POST',

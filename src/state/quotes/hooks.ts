@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
+import { useMemo } from 'react'
 import { Address, maxUint256 } from 'viem'
 import { useAccount, useChainId, useGasPrice } from 'wagmi'
 
@@ -204,10 +205,32 @@ export const useBestQuote = (props: {
   const currencyIn = useCurrency(props.assetIn ? props.assetIn.address : undefined)
   const currencyOut = useCurrency(props.assetOut ? props.assetOut.address : undefined)
 
-  const { routes: v3Routes } = useAllV3Routes(currencyIn, currencyOut)
-  const v1Routes = useV1Routes(props.amountIn, currencyOut, props.multihop)
+  // Check if this chain needs v3 routes
+  const needsV3Routes = useMemo(
+    () => CHAIN_QUOTE_SOURCES[chainId]?.some(source => source.source === QuoteSource.FUSION && source.enabled),
+    [chainId],
+  )
+
+  // Check if this chain needs v1 routes
+  const needsV1Routes = useMemo(
+    () => CHAIN_QUOTE_SOURCES[chainId]?.some(source => source.source === QuoteSource.V1 && source.enabled),
+    [chainId],
+  )
+
+  // Only get routes if needed for this chain
+  const { routes: v3Routes = [] } = useAllV3Routes(
+    needsV3Routes ? currencyIn : undefined,
+    needsV3Routes ? currencyOut : undefined,
+  )
+
+  const v1Routes = useV1Routes(
+    needsV1Routes ? props.amountIn : undefined,
+    needsV1Routes ? currencyOut : undefined,
+    props.multihop,
+  )
+
   const { enabledSources } = useQuoteSourceSettings()
-  const quoteSources = enabledSources ?? CHAIN_QUOTE_SOURCES[chainId]
+  const quoteSources = enabledSources ?? CHAIN_QUOTE_SOURCES[chainId].filter(s => s.enabled).map(s => s.source)
 
   return useQuery<QuoteReponse | null>({
     queryKey: [

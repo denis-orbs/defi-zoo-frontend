@@ -134,7 +134,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.KyberRouter]: {
     [linea.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [zircuit.id]: zeroAddress,
-    [polygon.id]: zeroAddress,
+    [polygon.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
   },
   // END
   [ContractName.FusionRouter]: {
