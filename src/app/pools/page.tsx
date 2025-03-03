@@ -2,7 +2,7 @@
 
 import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ProjectPools from '@/app/pools/projectPools'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
@@ -10,6 +10,7 @@ import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import SearchInput from '@/components/input/SearchInput'
+import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
@@ -21,7 +22,7 @@ import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
-import { Manager, Pool } from '@/state/pools/types'
+import { Manager, PointData, Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -223,6 +224,13 @@ export default function PoolsPage() {
           {pair?.subpools?.length > 0 && (
             <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pair?.address}`} />
           )}
+          <Points
+            points={
+              Array.from(
+                new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
+              ) as PointData[]
+            }
+          />
           <CustomTooltip className='min-w-[130px]' id={`pair-${pair?.address}`}>
             <div className='flex flex-col gap-1'>
               <TextHeading className='text-sm'>APR</TextHeading>

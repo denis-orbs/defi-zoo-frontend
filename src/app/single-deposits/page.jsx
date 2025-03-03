@@ -9,6 +9,7 @@ import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import ProgressBar from '@/components/loadingBar'
+import Points from '@/components/points'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
@@ -234,6 +235,7 @@ export default function SingleDepositsPage() {
                 <span className='text-sm font-semibold md:text-base'>{formatAmount(pool.gauge.apr)}%</span>
               </div>
               <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
+              <Points points={pool.points} />
               <CustomTooltip className='min-w-[130px]' id={`apr-${pool.address}`}>
                 <div className='flex flex-col gap-1'>
                   <TextHeading className='text-sm'>APR</TextHeading>
