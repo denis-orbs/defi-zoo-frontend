@@ -3,6 +3,12 @@ import { Address } from 'viem'
 
 import { Asset } from '@/state/assets'
 
+export interface PointData {
+  name: string
+  logoUrl: string
+  infoUrl: string
+}
+
 export enum Manager {
   ICHI = 'Ichi',
   CLIP = 'Clip Finance',
@@ -106,11 +112,7 @@ export interface Pool {
   tvl?: BigNumber
   account?: PoolAccount
   manager: Manager
-  points?: Array<{
-    name: string
-    logoUrl: string
-    infoUrl: string
-  }>
+  points?: PointData[]
   // For ichi one sided pools (vault)
   depositToken?: string
   allowed0?: boolean

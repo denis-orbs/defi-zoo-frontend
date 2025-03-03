@@ -2,7 +2,7 @@ import { Address } from 'viem'
 
 import { PAIR_TYPES } from '@/constant'
 import { Asset } from '@/state/assets'
-import { Manager, Pool } from '@/state/pools/types'
+import { Manager, PointData, Pool } from '@/state/pools/types'
 
 export enum PoolVariant {
   UNIV4 = 'uniV4',
@@ -33,11 +33,7 @@ export interface BasePair {
   variant: PoolVariant
   manager?: Manager
   type?: string
-  points?: Array<{
-    name: string
-    logoUrl: string
-    infoUrl: string
-  }>
+  points?: PointData[]
 }
 
 // Extended pair data with enriched information
@@ -51,9 +47,4 @@ export interface Pair extends BasePair {
   highApr: number
   subpools: (Pool & { manager: Manager })[]
   variant: PoolVariant
-  points?: Array<{
-    name: string
-    logoUrl: string
-    infoUrl: string
-  }>
 }
