@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
@@ -12,8 +12,8 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
-import { InfoIcon } from '@/svgs'
+import { useClaimBribes, useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
+import { ChevronDownIcon, InfoIcon } from '@/svgs'
 
 import { NoRewards } from './NoRewards'
 
@@ -44,10 +44,58 @@ const sortOptions = [
   },
 ]
 
+function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }) {
+  const t = useTranslations()
+  const { mutateAsync: claimBribes, isPending: isBribesPending } = useClaimBribes()
+
+  if (!isOpen) return null
+
+  // Only show dropdown for non-rebase rewards that have incentives
+  const isRebaseReward = pool && Number(pool.id) > 0
+  if (isRebaseReward) return null
+
+  const incentiveRewards = pool.rewards.slice(2)
+  if (incentiveRewards.length === 0) return null
+
+  const handleClaimBribes = async (token = null) => {
+    const bribeTokens = token ? [token] : incentiveRewards.map(r => r.address)
+    await claimBribes({ pool, veNft, bribeTokens })
+    setIsOpen(false)
+  }
+
+  return (
+    <div className='absolute right-0 top-full z-[9999] mt-1 w-48 rounded-md border border-neutral-600 bg-neutral-800 shadow-lg'>
+      <div className='py-1'>
+        <button
+          type='button'
+          className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
+          onClick={() => handleClaimBribes()}
+          disabled={isBribesPending}
+        >
+          {t('Claim only incentives')}
+        </button>
+        {incentiveRewards.map(reward => (
+          <button
+            type='button'
+            key={reward.address}
+            className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
+            onClick={() => handleClaimBribes(reward.address)}
+            disabled={isBribesPending}
+          >
+            {t('Claim')} {reward.symbol} {t('incentives')}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
   const [claimingId, setClaimingId] = useState(null)
+  const [enhancedClaiming, setEnhancedClaiming] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState(null)
   const { data: protocolToken } = useProtocolToken()
   const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
   const t = useTranslations()
@@ -59,6 +107,17 @@ export default function CurrentRewards({ rewards, veNft }) {
   )
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
+
+  const handleDropdownToggle = useCallback(
+    poolAddress => {
+      if (openDropdown === poolAddress) {
+        setOpenDropdown(null)
+      } else {
+        setOpenDropdown(poolAddress)
+      }
+    },
+    [openDropdown],
+  )
 
   const finalVeNFTs = useMemo(
     () =>
@@ -81,38 +140,42 @@ export default function CurrentRewards({ rewards, veNft }) {
                 <div className='flex items-center gap-1'>
                   <Paragraph>${formatAmount(pool.rebase_amount.times(protocolToken?.price ?? 0))}</Paragraph>
                   <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
-                  <CustomTooltip className='min-w-[136px]' id={`vethe-${pool.id}`}>
+                  <CustomTooltip className='min-w-[136px] border border-neutral-600' id={`vethe-${pool.id}`}>
                     {formatAmount(pool.rebase_amount)} {currentProject.token.symbol}
                   </CustomTooltip>
                 </div>
               ),
               action: (
-                <EmphasisButton
-                  className={`w-full lg:w-fit ${
-                    isDisabled ? 'cursor-not-allowed bg-neutral-700 opacity-50 hover:bg-neutral-700' : ''
-                  }`}
-                  onClick={() => {
-                    if (isDisabled) return
-                    setClaimingId(pool.id)
-                    claimRebase(
-                      { veNft: pool },
-                      {
-                        onSuccess: () => {
-                          setClaimingId(null)
+                <div className='relative flex items-center'>
+                  <EmphasisButton
+                    className={`w-full lg:w-fit ${
+                      isDisabled ? 'cursor-not-allowed bg-neutral-700 opacity-50 hover:bg-neutral-700' : ''
+                    }`}
+                    onClick={() => {
+                      if (isDisabled) return
+                      setClaimingId(pool.id)
+                      claimRebase(
+                        { veNft: pool },
+                        {
+                          onSuccess: () => {
+                            setClaimingId(null)
+                          },
+                          onError: () => setClaimingId(null),
                         },
-                        onError: () => setClaimingId(null),
-                      },
-                    )
-                  }}
-                  disabled={isDisabled}
-                >
-                  {claimingId === pool.id ? t('Claiming...') : t('Claim')}
-                </EmphasisButton>
+                      )
+                    }}
+                    disabled={isDisabled}
+                  >
+                    {claimingId === pool.id ? t('Claiming...') : t('Claim')}
+                  </EmphasisButton>
+                  {enhancedClaiming && <div className='ml-2 w-6' />}
+                </div>
               ),
             }
           }
           if (!isVeNFT) {
             const isDisabled = claimingId === pool.address || isBribesAndFeesPending
+            const hasIncentives = pool.rewards.slice(2).length > 0
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -135,36 +198,82 @@ export default function CurrentRewards({ rewards, veNft }) {
                 <div className='flex items-center gap-1'>
                   <Paragraph>${formatAmount(pool.totalUsd)}</Paragraph>
                   <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`projected-${pool.address}`} />
-                  <CustomTooltip className='min-w-[136px]' id={`projected-${pool.address}`}>
-                    <div className='flex flex-col gap-1'>
-                      {pool.rewards &&
-                        pool.rewards.map((reward, index) => (
-                          <p key={`reward-${index}`}>{`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}</p>
-                        ))}
+                  <CustomTooltip className='min-w-[136px] border border-neutral-600' id={`projected-${pool.address}`}>
+                    <div className='flex flex-col gap-2'>
+                      {pool.rewards && pool.rewards.length > 0 && (
+                        <>
+                          {pool.rewards.slice(0, 2).length > 0 && (
+                            <div className='flex flex-col gap-1'>
+                              <Paragraph className='text-xs font-medium text-neutral-400'>{t('Fees')}</Paragraph>
+                              {pool.rewards.slice(0, 2).map((reward, index) => (
+                                <p key={`fee-${index}`}>
+                                  {`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}
+                                </p>
+                              ))}
+                            </div>
+                          )}
+                          {pool.rewards.slice(2).length > 0 && (
+                            <div className='flex flex-col gap-1'>
+                              <Paragraph className='text-xs font-medium text-neutral-400'>{t('Incentives')}</Paragraph>
+                              {pool.rewards.slice(2).map((reward, index) => (
+                                <p key={`incentive-${index}`}>
+                                  {`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}
+                                </p>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
                   </CustomTooltip>
                 </div>
               ),
               action: (
-                <EmphasisButton
-                  className={`w-full lg:w-fit ${
-                    isDisabled ? 'cursor-not-allowed bg-neutral-700 opacity-50 hover:bg-neutral-700' : ''
-                  }`}
-                  onClick={() => {
-                    if (isDisabled) return
-                    setClaimingId(pool.address)
-                    claimBribesAndFees(
-                      { pool, veNft },
-                      {
-                        onSuccess: () => setClaimingId(null),
-                        onError: () => setClaimingId(null),
-                      },
-                    )
-                  }}
-                  disabled={isDisabled}
-                >
-                  {claimingId === pool.address ? t('Claiming...') : t('Claim')}
-                </EmphasisButton>
+                <div className='relative flex items-center'>
+                  <EmphasisButton
+                    className={`w-full lg:w-fit ${
+                      isDisabled ? 'cursor-not-allowed bg-neutral-700 opacity-50 hover:bg-neutral-700' : ''
+                    }`}
+                    onClick={() => {
+                      if (isDisabled) return
+                      setClaimingId(pool.address)
+                      claimBribesAndFees(
+                        { pool, veNft },
+                        {
+                          onSuccess: () => setClaimingId(null),
+                          onError: () => setClaimingId(null),
+                        },
+                      )
+                    }}
+                    disabled={isDisabled}
+                  >
+                    {claimingId === pool.address ? t('Claiming...') : t('Claim')}
+                  </EmphasisButton>
+                  {enhancedClaiming && (
+                    <>
+                      {hasIncentives ? (
+                        <>
+                          <button
+                            type='button'
+                            className='ml-2 rounded-full p-1 hover:bg-neutral-700'
+                            onClick={() => handleDropdownToggle(pool.address)}
+                            aria-label={t('Toggle enhanced claiming options')}
+                          >
+                            <ChevronDownIcon className='h-4 w-4 stroke-white' />
+                          </button>
+                          <ClaimDropdown
+                            pool={pool}
+                            veNft={veNft}
+                            isOpen={openDropdown === pool.address}
+                            setIsOpen={setOpenDropdown}
+                          />
+                        </>
+                      ) : (
+                        <div className='ml-2 w-6' />
+                      )}
+                    </>
+                  )}
+                </div>
               ),
             }
           }
@@ -184,24 +293,46 @@ export default function CurrentRewards({ rewards, veNft }) {
       currentProject.token.symbol,
       currentProject.veNft.name,
       veNft,
+      enhancedClaiming,
+      openDropdown,
+      handleDropdownToggle,
     ],
   )
 
   return hasRewards ? (
-    <Table
-      sortOptions={sortOptions}
-      data={finalVeNFTs.map(pool => ({
-        ...pool,
-        action: React.cloneElement(pool.action, {
-          disabled:
-            (claimingId === pool.id && rebasePending) || (claimingId === pool.address && isBribesAndFeesPending),
-        }),
-      }))}
-      sort={sort}
-      setSort={setSort}
-      currentPage={currentPage}
-      setCurrentPage={setCurrentPage}
-    />
+    <div className='flex flex-col gap-4'>
+      <div className='flex items-center justify-end gap-2'>
+        <Paragraph>{t('Enhanced Claiming')}</Paragraph>
+        <button
+          type='button'
+          className={`h-6 w-12 rounded-full transition-colors duration-200 ease-in-out ${
+            enhancedClaiming ? 'bg-primary-600' : 'bg-neutral-700'
+          }`}
+          onClick={() => setEnhancedClaiming(!enhancedClaiming)}
+          aria-label={t('Toggle enhanced claiming')}
+        >
+          <div
+            className={`h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ease-in-out ${
+              enhancedClaiming ? 'translate-x-7' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+      <Table
+        sortOptions={sortOptions}
+        data={finalVeNFTs.map(pool => ({
+          ...pool,
+          action: React.cloneElement(pool.action, {
+            disabled:
+              (claimingId === pool.id && rebasePending) || (claimingId === pool.address && isBribesAndFeesPending),
+          }),
+        }))}
+        sort={sort}
+        setSort={setSort}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+      />
+    </div>
   ) : (
     <NoRewards />
   )
