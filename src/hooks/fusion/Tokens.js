@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { zeroAddress } from 'viem'
 import { useChainId } from 'wagmi'
 
 import { NATIVE_CURRENCY } from '@/config'
@@ -23,7 +24,7 @@ export const useCurrency = currencyId => {
   const chainId = useChainId()
   const isNative =
     currencyId?.toUpperCase() === NATIVE_CURRENCY[chainId].symbol.toUpperCase() ||
-    currencyId?.toLowerCase() === '0x0000000000000000000000000000000000000000'
+    currencyId?.toLowerCase() === zeroAddress
   const token = useToken(isNative ? undefined : currencyId)
   return isNative ? NATIVE.onChain(chainId) : token
 }
