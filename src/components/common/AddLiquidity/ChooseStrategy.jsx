@@ -68,12 +68,12 @@ const fetchIchiInfo = async (chainId, strategy) => {
 
 const fetchStrategyInfo = async (chainId, strategy, currentTick) => {
   let preset
-  if (GAMMA_TYPES.includes(strategy.title)) {
+  if (GAMMA_TYPES.includes(strategy.type)) {
     preset = await fetchGammaInfo(chainId, strategy)
-  } else if (strategy.title.includes('DefiEdge')) {
+  } else if (strategy.type.includes('DefiEdge')) {
     preset = await fetchDefiedgeInfo(chainId, strategy, currentTick)
     // ICHI
-  } else if (strategy.title.includes('Yield')) {
+  } else if (strategy.type.includes('Single')) {
     preset = await fetchIchiInfo(chainId, strategy, currentTick)
   }
   return preset
@@ -93,7 +93,7 @@ export default function ChooseStrategy({
   isModal,
 }) {
   const { data: pairs } = usePairs()
-  console.log('Pairs in ChooseStrategy:', pairs?.[0])
+  console.log('Pair in ChooseStrategy:', pairs?.[0])
   const fusionPairs = useFusionPairs()
   const t = useTranslations()
 
@@ -110,13 +110,6 @@ export default function ChooseStrategy({
       ...found,
       currentTick: Number(pool?.globalState.tick || 0),
     }
-    console.log('Pair in ChooseStrategy:', {
-      pair: result,
-      subpools: result?.subpools,
-      firstAsset,
-      secondAsset,
-      pairType,
-    })
     return result
   }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
 
