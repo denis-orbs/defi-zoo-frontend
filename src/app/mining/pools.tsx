@@ -186,10 +186,7 @@ export default function Pools({ initialPools = [] }) {
           .toString(),
       )
 
-      // Don't show loading states if we already have the data
-      // Only show loading if we're still loading AND don't have the data yet
-      const hasPreMiningData = !!pool.allocPoint || !!pool.rewardsPerSecond
-      const isLoadingThisPool = isLoadingPreMining || !hasPreMiningData
+      const isLoadingThisPool = isLoadingPreMining
 
       return {
         pool: (
