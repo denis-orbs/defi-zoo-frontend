@@ -62,7 +62,10 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
 
   const isStablecoinPair = useMemo(() => {
     const stablecoins = stableAssets.map(token => token.address)
-    return stablecoins.includes(baseCurrency?.wrapped?.address) && stablecoins.includes(quoteCurrency.wrapped.address)
+    return (
+      stablecoins.includes(baseCurrency?.wrapped?.address ?? baseCurrency?.address) &&
+      stablecoins.includes(quoteCurrency?.wrapped?.address ?? quoteCurrency?.address)
+    )
   }, [baseCurrency, quoteCurrency, stableAssets])
 
   // get value and prices at ticks
