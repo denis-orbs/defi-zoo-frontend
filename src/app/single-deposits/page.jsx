@@ -388,7 +388,7 @@ export default function SingleDepositsPage() {
               Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated
               liquidity positions, reducing impermanent loss risk.{' '}
               <a
-                href={currentProject.socials.docs}
+                href={`${currentProject.socials.docs}/protocol-overview/automated-liquidity-management/ichi`}
                 target='_blank'
                 rel='noopener noreferrer'
                 className='text-primary-600 hover:text-primary-500'
