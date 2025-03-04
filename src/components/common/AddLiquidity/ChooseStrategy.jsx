@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
@@ -93,6 +93,7 @@ export default function ChooseStrategy({
   isModal,
 }) {
   const { data: pairs } = usePairs()
+  console.log('Pairs in ChooseStrategy:', pairs?.[0])
   const fusionPairs = useFusionPairs()
   const t = useTranslations()
 
@@ -197,7 +198,13 @@ export default function ChooseStrategy({
         <div className='flex flex-1 items-center justify-between'>
           <div>
             <TextHeading>
-              {sub.manager === Manager.ICHI ? `Yield IQ (${sub.type})` : `${sub.manager} (${sub.type})`}
+              {sub.manager === 'Ichi'
+                ? `${sub.manager} (${sub.type} ${
+                    sub.token0.address.toLowerCase() === sub.depositToken.toLowerCase()
+                      ? sub.token0.symbol
+                      : sub.token1.symbol
+                  })`
+                : `${sub.manager} (${sub.type})`}
             </TextHeading>
             <div className='mt-1 flex gap-2'>
               <div className='flex items-center gap-1'>
@@ -210,22 +217,6 @@ export default function ChooseStrategy({
               </div>
             </div>
           </div>
-          {/* {GAMMA_TYPES.includes(sub.title) &&
-            (strategy?.address === sub.address ? (
-              <PrimaryBadge>{sub.title}</PrimaryBadge>
-            ) : (
-              <NeutralBadge>{sub.title}</NeutralBadge>
-            ))}
-          {sub.title === 'ICHI' &&
-            (strategy?.address === sub.address ? (
-              <PrimaryBadge>
-                {sub.allowed.symbol} {t('Deposit')}
-              </PrimaryBadge>
-            ) : (
-              <NeutralBadge>
-                {sub.allowed.symbol} {t('Deposit')}
-              </NeutralBadge>
-            ))} */}
         </div>
       ),
       active: strategy?.address === sub.address,
