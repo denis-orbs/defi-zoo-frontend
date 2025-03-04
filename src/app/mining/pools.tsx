@@ -10,8 +10,10 @@ import { SortOption } from '@/components/table/SortOption'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
+import { useProtocolToken } from '@/state/assets'
 import { usePools } from '@/state/pools/hooks'
 import { usePreMiningPools } from '@/state/preMining/hooks'
+import { PreMiningPool } from '@/state/preMining/types'
 
 export const sortOptions: SortOption[] = [
   {
@@ -52,12 +54,45 @@ export const sortOptions: SortOption[] = [
   },
 ]
 
+const calculateApr = (pool: PreMiningPool, protocolTokenPrice?: number) => {
+  if (!pool || !protocolTokenPrice) return '~'
+
+  // Get seconds per year
+  const SECONDS_PER_YEAR = 365 * 24 * 60 * 60
+
+  // Calculate rewards per year in protocol tokens
+  // Note: rewardsPerSecond is already in wei, so we need to divide by 1e18
+  const rewardsPerSecond = pool.rewardsPerSecond?.dividedBy(1e18).toNumber() || 0
+  const rewardsPerYear = rewardsPerSecond * SECONDS_PER_YEAR
+
+  // Calculate rewards per year in USD
+  const rewardsPerYearUsd = rewardsPerYear * (protocolTokenPrice || 0)
+
+  // Get total staked in USD
+  const totalStakedUsd = pool.totalStaked
+    ? pool.totalStaked
+        .dividedBy(1e18)
+        .times(pool.lpPrice || 0)
+        .toNumber()
+    : 0
+
+  // Calculate APR
+  if (totalStakedUsd === 0) return '∞'
+
+  const apr = (rewardsPerYearUsd / totalStakedUsd) * 100
+
+  // Return formatted APR with 2 decimal places
+  // Cap at 10000% to prevent unrealistic numbers
+  return Math.min(apr, 10000).toFixed(2)
+}
+
 export default function Pools({ initialPools = [] }) {
   console.log('initialPools', initialPools)
 
   // Make sure this query key exactly matches what we set in the server component
   const { data: queryPools, isLoading: isLoadingPools } = usePools()
   const { data: preMiningPools, isLoading: isLoadingPreMining } = usePreMiningPools()
+  const { data: protocolTokens } = useProtocolToken()
 
   // Use server-provided pools until client-side hydration is complete
   const basePools = useMemo(() => {
@@ -72,7 +107,7 @@ export default function Pools({ initialPools = [] }) {
 
   // Merge data from both sources but ensure base pools render immediately
   const pools = useMemo(() => {
-    // Guard against empty data
+    // Always start with base pools for SSR
     if (!basePools || basePools.length === 0) {
       console.log('No base pools available, returning empty array')
       return []
@@ -80,38 +115,36 @@ export default function Pools({ initialPools = [] }) {
 
     console.log('Using base pools for rendering:', basePools.length)
 
-    // If pre-mining data isn't loaded yet, just use base pools
+    // If pre-mining data isn't loaded yet, show base pools with loading state
     if (!preMiningPools) {
       return basePools
     }
 
-    // Create a map of pre-mining pools by address for quick lookup
+    // Create a map of pre-mining pools by stake token for quick lookup
     const preMiningPoolMap = preMiningPools.reduce((acc, pool) => {
-      acc[pool.address.toLowerCase()] = pool
+      acc[pool.stakeToken.toLowerCase()] = pool
       return acc
     }, {})
 
-    // Enrich base pools with pre-mining data when available
+    // Enhance base pools with pre-mining data when available
     return basePools.map(basePool => {
       const preMiningPool = preMiningPoolMap[basePool.address.toLowerCase()]
       if (preMiningPool) {
-        // Return the pre-mining pool but PRESERVE token data from base pool
         return {
           ...basePool,
-          ...preMiningPool,
-          // Explicitly preserve token data to prevent image loss
-          token0: {
-            ...preMiningPool.token0,
-            logoURI: basePool.token0?.logoURI || preMiningPool.token0?.logoURI,
-            symbol: basePool.token0?.symbol || preMiningPool.token0?.symbol,
-          },
-          token1: {
-            ...preMiningPool.token1,
-            logoURI: basePool.token1?.logoURI || preMiningPool.token1?.logoURI,
-            symbol: basePool.token1?.symbol || preMiningPool.token1?.symbol,
-          },
+          allocPoint: preMiningPool.allocPoint,
+          totalStaked: preMiningPool.totalStaked,
+          lastRewardTime: preMiningPool.lastRewardTime,
+          accRewardPerShare: preMiningPool.accRewardPerShare,
+          depositFeeBP: preMiningPool.depositFeeBP,
+          pid: preMiningPool.pid,
+          rewardsPerSecond: preMiningPool.rewardsPerSecond,
+          startTime: preMiningPool.startTime,
+          endTime: preMiningPool.endTime,
+          harvestEnabled: preMiningPool.harvestEnabled,
         }
       }
+      // Return base pool with loading state for pre-mining data
       return basePool
     })
   }, [basePools, preMiningPools])
@@ -140,9 +173,10 @@ export default function Pools({ initialPools = [] }) {
   const formatPoolsData = poolsData =>
     poolsData.map(pool => {
       // Add null check for totalStaked
-      const totalStakedBN = BigNumber.isBigNumber(pool.totalStaked)
-        ? pool.totalStaked
-        : new BigNumber((pool.totalStaked || 0).toString())
+      const totalStakedBN =
+        pool.totalStaked && BigNumber.isBigNumber(pool.totalStaked)
+          ? pool.totalStaked
+          : new BigNumber((pool.totalStaked || 0).toString())
 
       const totalStakedNum = Number(totalStakedBN.dividedBy(1e18).toString())
       const totalStakedUsdNum = Number(
@@ -152,22 +186,21 @@ export default function Pools({ initialPools = [] }) {
           .toString(),
       )
 
-      // For single side pools, match deposit token with either token0 or token1
-      const isSingleSide = pool.type?.toLowerCase() === 'yieldiq'
-      const depositTokenLogo = isSingleSide
-        ? pool.depositToken === pool.token0?.symbol
-          ? pool.token0?.logoURI
-          : pool.token1?.logoURI
-        : null
-
       // Check if this pool is being loaded from pre-mining data
-      const isLoadingThisPool = isLoadingPreMining && basePools?.some(p => p.address === pool.address)
+      const isLoadingThisPool =
+        isLoadingPreMining && !preMiningPools?.find(p => p.stakeToken.toLowerCase() === pool.address.toLowerCase())
 
       return {
         pool: (
           <div className='flex items-center gap-3'>
-            {isSingleSide ? (
-              <Image src={depositTokenLogo} alt='token' width={28} height={28} className='rounded-full' />
+            {pool.type?.toLowerCase() === 'yieldiq' ? (
+              <Image
+                src={pool.depositToken === pool.token0?.symbol ? pool.token0?.logoURI : pool.token1?.logoURI}
+                alt='token'
+                width={28}
+                height={28}
+                className='rounded-full'
+              />
             ) : (
               <IconGroup
                 className='-space-x-2'
@@ -186,18 +219,18 @@ export default function Pools({ initialPools = [] }) {
         multiplier: (
           <div className='flex items-center'>
             {isLoadingThisPool ? (
-              <div className='h-4 w-12 animate-pulse rounded-md bg-primary-500/30' />
+              <div className='h-5 w-12 animate-pulse rounded-md bg-primary-500/30' />
             ) : (
-              <Paragraph>{(Number(pool.allocPoint) / 100).toFixed(2)}x</Paragraph>
+              <Paragraph>{(Number(pool.allocPoint || 0) / 100).toFixed(2)}x</Paragraph>
             )}
           </div>
         ),
         apr: (
           <div className='flex items-center'>
             {isLoadingThisPool ? (
-              <div className='h-4 w-12 animate-pulse rounded-md bg-primary-500/30' />
+              <div className='h-5 w-14 animate-pulse rounded-md bg-primary-500/30' />
             ) : (
-              <Paragraph>~</Paragraph>
+              <Paragraph>{calculateApr(pool, protocolTokens?.price)}%</Paragraph>
             )}
           </div>
         ),
@@ -206,7 +239,7 @@ export default function Pools({ initialPools = [] }) {
           <div className='flex flex-col items-start'>
             {isLoadingThisPool ? (
               <div className='space-y-1.5'>
-                <div className='h-4 w-24 animate-pulse rounded-md bg-primary-500/30' />
+                <div className='h-5 w-24 animate-pulse rounded-md bg-primary-500/30' />
                 <div className='h-3.5 w-20 animate-pulse rounded-md bg-primary-500/20' />
               </div>
             ) : (
@@ -220,7 +253,7 @@ export default function Pools({ initialPools = [] }) {
         myStake: (
           <div className='flex flex-col items-start'>
             {isLoadingThisPool ? (
-              <div className='h-4 w-16 animate-pulse rounded-md bg-primary-500/30' />
+              <div className='h-5 w-16 animate-pulse rounded-md bg-primary-500/30' />
             ) : (
               <Paragraph>-</Paragraph>
             )}
@@ -229,7 +262,7 @@ export default function Pools({ initialPools = [] }) {
         earnings: (
           <div className='flex items-center'>
             {isLoadingThisPool ? (
-              <div className='h-4 w-16 animate-pulse rounded-md bg-primary-500/30' />
+              <div className='h-5 w-16 animate-pulse rounded-md bg-primary-500/30' />
             ) : (
               <Paragraph>-</Paragraph>
             )}
