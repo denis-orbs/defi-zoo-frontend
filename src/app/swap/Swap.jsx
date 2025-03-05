@@ -427,6 +427,13 @@ export default function Swap({
                       ) : (
                         <>
                           <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
+                          {!loadingQuote && bestQuote?.quoteSource === QuoteSource.FUSION && (
+                            <div className='relative'>
+                              <div className='absolute bottom-2 right-2'>
+                                <NextImage src='/images/algebra.svg' alt='Algebra' className='h-5' />
+                              </div>
+                            </div>
+                          )}
                         </>
                       )}
                     </div>
