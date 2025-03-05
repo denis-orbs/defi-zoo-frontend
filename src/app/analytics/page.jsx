@@ -12,6 +12,7 @@ import { EmphasisButton } from '@/components/buttons/Button'
 import BarChart from '@/components/charts/BarChart'
 import HoverableChart from '@/components/charts/HoverableChart'
 import LineChart from '@/components/charts/LineChart'
+import NextImage from '@/components/image/NextImage'
 import Skeleton from '@/components/skeleton'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useTokens } from '@/context/tokensContext'
@@ -48,7 +49,10 @@ export default function AnalyticsPage() {
   return (
     <div className='flex flex-col gap-10'>
       <div className='flex flex-col gap-4'>
-        <h2>{t('Analytics')}</h2>
+        <div className='flex items-center justify-between'>
+          <h2>{t('Analytics')}</h2>
+          <NextImage src='/images/algebra.svg' alt='Algebra' className='w-150 h-15' />
+        </div>
         <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
           <HoverableChart
             chartData={chartData}
