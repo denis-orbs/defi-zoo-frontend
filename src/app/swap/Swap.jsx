@@ -278,7 +278,7 @@ export default function Swap({
         {SWAP_TYPES_ITEMS.length > 1 && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
         <Box className='w-full max-w-[480px]'>
           <div className='mb-3 flex items-center justify-between'>
-            <h2 className='z-50'>{t(title)}</h2>
+            <h2 className='z-10'>{t(title)}</h2>
             <div className='flex items-center gap-2'>
               <TxnSettings />
             </div>
@@ -427,6 +427,13 @@ export default function Swap({
                       ) : (
                         <>
                           <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
+                          {!loadingQuote && bestQuote?.quoteSource === QuoteSource.FUSION && (
+                            <div className='relative'>
+                              <div className='absolute bottom-2 right-2'>
+                                <NextImage src='/images/algebra.svg' alt='Algebra' className='h-5' />
+                              </div>
+                            </div>
+                          )}
                         </>
                       )}
                     </div>
