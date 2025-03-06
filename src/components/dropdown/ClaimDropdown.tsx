@@ -1,0 +1,116 @@
+import { useTranslations } from 'next-intl'
+import React, { useEffect, useRef } from 'react'
+
+import { useClaimBribes, useClaimFees } from '@/state/rewards'
+
+interface ClaimDropdownProps {
+  pool: any // TODO: Add proper type
+  veNft: any // TODO: Add proper type
+  isOpen: boolean
+  setIsOpen: (isOpen: boolean) => void
+}
+
+export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimDropdownProps) {
+  const t = useTranslations()
+  const { mutateAsync: claimBribes, isPending: isBribesPending } = useClaimBribes()
+  const { mutateAsync: claimFees, isPending: isFeesPending } = useClaimFees()
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isOpen, setIsOpen])
+
+  if (!isOpen) return null
+
+  // Only show dropdown for non-rebase rewards that have incentives
+  const isRebaseReward = pool && Number(pool.id) > 0
+  if (isRebaseReward) return null
+
+  const incentiveRewards = pool.rewards.slice(2)
+  const feeRewards = pool.rewards.slice(0, 2)
+
+  if (incentiveRewards.length === 0 && feeRewards.length === 0) return null
+
+  const handleClaimBribes = async (token = null) => {
+    const bribeTokens = token ? [token] : incentiveRewards.map(r => r.address)
+    await claimBribes({ pool, veNft, bribeTokens })
+    setIsOpen(false)
+  }
+
+  const handleClaimFees = async (token = null) => {
+    const feeTokens = token ? [token] : feeRewards.map(r => r.address)
+    await claimFees({ pool, veNft, feeTokens })
+    setIsOpen(false)
+  }
+
+  return (
+    <div
+      ref={dropdownRef}
+      className='absolute right-0 top-full z-[9999] mt-1 w-48 rounded-md border border-neutral-600 bg-neutral-800 shadow-lg'
+    >
+      <div className='py-1'>
+        {/* Incentives Section */}
+        {incentiveRewards.length > 0 && (
+          <>
+            <button
+              type='button'
+              className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
+              onClick={() => handleClaimBribes()}
+              disabled={isBribesPending}
+            >
+              {t('Claim all incentives')}
+            </button>
+            {incentiveRewards.length > 1 &&
+              incentiveRewards.map(reward => (
+                <button
+                  type='button'
+                  key={reward.address}
+                  className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
+                  onClick={() => handleClaimBribes(reward.address)}
+                  disabled={isBribesPending}
+                >
+                  {t('Claim')} {reward.symbol} {t('incentives')}
+                </button>
+              ))}
+          </>
+        )}
+
+        {/* Fees Section */}
+        {feeRewards.length > 0 && (
+          <>
+            {incentiveRewards.length > 0 && <div className='my-1 border-t border-neutral-600' />}
+            <button
+              type='button'
+              className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
+              onClick={() => handleClaimFees()}
+              disabled={isFeesPending}
+            >
+              {t('Claim all fees')}
+            </button>
+            {feeRewards.length > 1 &&
+              feeRewards.map(reward => (
+                <button
+                  type='button'
+                  key={reward.address}
+                  className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
+                  onClick={() => handleClaimFees(reward.address)}
+                  disabled={isFeesPending}
+                >
+                  {t('Claim')} {reward.symbol} {t('fees')}
+                </button>
+              ))}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
