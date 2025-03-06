@@ -10,6 +10,7 @@ import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import InfoBox from '@/components/infobox'
+import Selection from '@/components/selection'
 import Table from '@/components/table'
 import { Paragraph, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
@@ -113,6 +114,7 @@ export default function DelegationPage() {
   const [autoVoterSort, setAutoVoterSort] = useState(autoVoterSortOptions[4])
   const [managerCurrentPage, setManagerCurrentPage] = useState(1)
   const [autoVoterCurrentPage, setAutoVoterCurrentPage] = useState(1)
+  const [view, setView] = useState('managers')
   const { data: managers } = useManagers()
   const { data: autoVoters } = useAutoVoters()
   const { currentProject } = useProject()
@@ -287,6 +289,22 @@ export default function DelegationPage() {
     [autoVoters, veNft, account, delegationPending, onDelegate, t],
   )
 
+  const viewSelections = useMemo(
+    () => [
+      {
+        label: 'Managers',
+        active: view === 'managers',
+        onClickHandler: () => setView('managers'),
+      },
+      {
+        label: 'Auto-voters',
+        active: view === 'autovoters',
+        onClickHandler: () => setView('autovoters'),
+      },
+    ],
+    [view],
+  )
+
   return (
     <div className='flex flex-col gap-4'>
       <h2>{t('Delegate')}</h2>
@@ -305,51 +323,68 @@ export default function DelegationPage() {
             {t('Learn More')}
           </TertiaryButton>
         </Info>
-        <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between'>
-          <VeTheDropdown
-            className='w-full lg:w-[220px]'
-            data={
-              filteredVeNFTs.length > 0
-                ? filteredVeNFTs.map(item => ({
-                    ...item,
-                    label: `${currentProject.veNft.symbol} #${item.id}`,
-                  }))
-                : []
-            }
-            selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
-            setSelected={ele => {
-              if (ele?.id) {
-                setVeNftId(ele.id)
+        <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
+          <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
+            <VeTheDropdown
+              className='w-full lg:w-[220px]'
+              data={
+                filteredVeNFTs.length > 0
+                  ? filteredVeNFTs.map(item => ({
+                      ...item,
+                      label: `${currentProject.veNft.symbol} #${item.id}`,
+                    }))
+                  : []
               }
-            }}
-            placeHolder={`Select ${currentProject.veNft.symbol}`}
-            isLocale={false}
-          />
-          <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[70%] xl:w-2/3' />
+              selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
+              setSelected={ele => {
+                if (ele?.id) {
+                  setVeNftId(ele.id)
+                }
+              }}
+              placeHolder={`Select ${currentProject.veNft.symbol}`}
+              isLocale={false}
+            />
+            {finalAutoVoters.length > 0 && (
+              <div className='hidden lg:flex lg:items-center'>
+                <Selection className='h-[52px] w-[280px]' data={viewSelections} isFull isTall />
+              </div>
+            )}
+          </div>
+          <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[85%] xl:w-[90%]' />
         </div>
-        <p className='text-2xl font-semibold'>Managers</p>
-        <Table
-          sortOptions={managerSortOptions}
-          data={finalManagers}
-          tableBasic
-          sort={managerSort}
-          setSort={setManagerSort}
-          currentPage={managerCurrentPage}
-          setCurrentPage={setManagerCurrentPage}
-        />
+
         {finalAutoVoters.length > 0 && (
+          <div className='flex w-full items-center lg:hidden'>
+            <Selection className='h-[52px] w-full' data={viewSelections} isFull isTall />
+          </div>
+        )}
+
+        {view === 'managers' ? (
           <>
-            <p className='text-2xl font-semibold'>Auto-voters</p>
             <Table
-              sortOptions={autoVoterSortOptions}
-              data={finalAutoVoters}
+              sortOptions={managerSortOptions}
+              data={finalManagers}
               tableBasic
-              sort={autoVoterSort}
-              setSort={setAutoVoterSort}
-              currentPage={autoVoterCurrentPage}
-              setCurrentPage={setAutoVoterCurrentPage}
+              sort={managerSort}
+              setSort={setManagerSort}
+              currentPage={managerCurrentPage}
+              setCurrentPage={setManagerCurrentPage}
             />
           </>
+        ) : (
+          finalAutoVoters.length > 0 && (
+            <>
+              <Table
+                sortOptions={autoVoterSortOptions}
+                data={finalAutoVoters}
+                tableBasic
+                sort={autoVoterSort}
+                setSort={setAutoVoterSort}
+                currentPage={autoVoterCurrentPage}
+                setCurrentPage={setAutoVoterCurrentPage}
+              />
+            </>
+          )
         )}
       </div>
     </div>

@@ -128,13 +128,7 @@ export default function VotePage() {
             )
             const currentVotes = found ? found.weight : new BigNumber(0)
 
-            const hasAnyNewVotes = Object.keys(percent).some(key => percent[key] !== '')
-
-            const newVotes = new BigNumber(percent[pair.address] || 0)
-              .times(votingAccountInformation.epochVotes)
-              .div(100)
-
-            const totalVotes = hasAnyNewVotes ? newVotes : currentVotes
+            const totalVotes = currentVotes
 
             if (!totalVotes.isZero()) {
               const rewards = perRewards?.times(totalVotes)?.div(1000) || new BigNumber(0)
@@ -151,7 +145,7 @@ export default function VotePage() {
             votes,
           }
         }),
-    [pools, votingAccountInformation, percent],
+    [pools, votingAccountInformation],
   )
 
   const filteredPools = useMemo(() => {
@@ -324,6 +318,7 @@ export default function VotePage() {
         ),
         your: (
           <div className='flex flex-col'>
+            {/* This displays the actual current votes, not affected by typing in the input field */}
             <Paragraph>{formatAmount(pool.votes?.weight)}</Paragraph>
             <TextSubHeading className='text-base leading-tight'>
               {formatAmount(pool.votes?.weightPercent || 0, 2)}%
