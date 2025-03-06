@@ -274,7 +274,7 @@ export default function Swap({
 
   return (
     <>
-      <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
+      <div className='w-full min-w-0 md:w-[448px] lg:w-[680px]'>
         {SWAP_TYPES_ITEMS.length > 1 && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
         <Box className='w-full max-w-[480px]'>
           <div className='mb-3 flex items-center justify-between'>
