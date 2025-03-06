@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
 
 import { EmphasisButton } from '@/components/buttons/Button'
+import ClaimDropdown from '@/components/dropdown/ClaimDropdown'
 import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Table from '@/components/table'
@@ -12,7 +13,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useClaimBribes, useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
+import { useClaimBribesAndFees, useClaimRebase } from '@/state/rewards'
 import { ChevronDownIcon, InfoIcon } from '@/svgs'
 
 import { NoRewards } from './NoRewards'
@@ -43,52 +44,6 @@ const sortOptions = [
     disabled: true,
   },
 ]
-
-function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }) {
-  const t = useTranslations()
-  const { mutateAsync: claimBribes, isPending: isBribesPending } = useClaimBribes()
-
-  if (!isOpen) return null
-
-  // Only show dropdown for non-rebase rewards that have incentives
-  const isRebaseReward = pool && Number(pool.id) > 0
-  if (isRebaseReward) return null
-
-  const incentiveRewards = pool.rewards.slice(2)
-  if (incentiveRewards.length === 0) return null
-
-  const handleClaimBribes = async (token = null) => {
-    const bribeTokens = token ? [token] : incentiveRewards.map(r => r.address)
-    await claimBribes({ pool, veNft, bribeTokens })
-    setIsOpen(false)
-  }
-
-  return (
-    <div className='absolute right-0 top-full z-[9999] mt-1 w-48 rounded-md border border-neutral-600 bg-neutral-800 shadow-lg'>
-      <div className='py-1'>
-        <button
-          type='button'
-          className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
-          onClick={() => handleClaimBribes()}
-          disabled={isBribesPending}
-        >
-          {t('Claim only incentives')}
-        </button>
-        {incentiveRewards.map(reward => (
-          <button
-            type='button'
-            key={reward.address}
-            className='block w-full px-4 py-2 text-sm text-white hover:bg-neutral-700'
-            onClick={() => handleClaimBribes(reward.address)}
-            disabled={isBribesPending}
-          >
-            {t('Claim')} {reward.symbol} {t('incentives')}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
@@ -176,6 +131,8 @@ export default function CurrentRewards({ rewards, veNft }) {
           if (!isVeNFT) {
             const isDisabled = claimingId === pool.address || isBribesAndFeesPending
             const hasIncentives = pool.rewards.slice(2).length > 0
+            const hasFees = pool.rewards.slice(0, 2).length > 0
+            const hasClaimableRewards = hasIncentives || hasFees
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -251,7 +208,7 @@ export default function CurrentRewards({ rewards, veNft }) {
                   </EmphasisButton>
                   {enhancedClaiming && (
                     <>
-                      {hasIncentives ? (
+                      {hasClaimableRewards ? (
                         <>
                           <button
                             type='button'
@@ -305,15 +262,15 @@ export default function CurrentRewards({ rewards, veNft }) {
         <Paragraph>{t('Enhanced Claiming')}</Paragraph>
         <button
           type='button'
-          className={`h-6 w-12 rounded-full transition-colors duration-200 ease-in-out ${
+          className={`h-[18px] w-9 rounded-full transition-colors duration-200 ease-in-out ${
             enhancedClaiming ? 'bg-primary-600' : 'bg-neutral-700'
           }`}
           onClick={() => setEnhancedClaiming(!enhancedClaiming)}
           aria-label={t('Toggle enhanced claiming')}
         >
           <div
-            className={`h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ease-in-out ${
-              enhancedClaiming ? 'translate-x-7' : 'translate-x-1'
+            className={`h-3 w-3 transform rounded-full bg-white transition-transform duration-200 ease-in-out ${
+              enhancedClaiming ? 'translate-x-[22px]' : 'translate-x-1'
             }`}
           />
         </button>
