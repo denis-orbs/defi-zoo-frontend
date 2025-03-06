@@ -2,10 +2,12 @@ import { useTranslations } from 'next-intl'
 import React, { useEffect, useRef } from 'react'
 
 import { useClaimBribes, useClaimFees } from '@/state/rewards'
+import { PoolWithRewards } from '@/state/rewards/types'
+import { VeNFT } from '@/state/veNFT'
 
 interface ClaimDropdownProps {
-  pool: any // TODO: Add proper type
-  veNft: any // TODO: Add proper type
+  pool: PoolWithRewards
+  veNft: VeNFT
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
 }
@@ -31,8 +33,8 @@ export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimD
 
   if (!isOpen) return null
 
-  // Only show dropdown for non-rebase rewards that have incentives
-  const isRebaseReward = pool && Number(pool.id) > 0
+  // Only show dropdown for pool rewards (non-rebase rewards)
+  const isRebaseReward = !pool.address
   if (isRebaseReward) return null
 
   const incentiveRewards = pool.rewards.slice(2)
