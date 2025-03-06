@@ -18,33 +18,6 @@ import { ChevronDownIcon, InfoIcon } from '@/svgs'
 
 import { NoRewards } from './NoRewards'
 
-const sortOptions = [
-  {
-    label: 'ID',
-    value: 'id',
-    width: 'lg:w-[30%]',
-    isDesc: true,
-  },
-  {
-    label: 'Type of Reward',
-    value: 'type',
-    width: 'lg:w-[30%]',
-    isDesc: true,
-  },
-  {
-    label: 'Tokens',
-    value: 'tokens',
-    width: 'lg:flex-1',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:w-fit',
-    disabled: true,
-  },
-]
-
 export default function CurrentRewards({ rewards, veNft }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
@@ -62,6 +35,51 @@ export default function CurrentRewards({ rewards, veNft }) {
   )
   // const { data: bribeRewards } = useGetBribeRewards({ pool: rewards[0], veNft: currentProject.veToken })
   // const { data: feeRewards } = useGetFeeRewards({ pool: rewards[0], veNft: currentProject.veToken })
+
+  const sortOptions = [
+    {
+      label: 'ID',
+      value: 'id',
+      width: 'lg:w-[30%]',
+      isDesc: true,
+    },
+    {
+      label: 'Type of Reward',
+      value: 'type',
+      width: 'lg:w-[30%]',
+      isDesc: true,
+    },
+    {
+      label: 'Tokens',
+      value: 'tokens',
+      width: 'lg:flex-1',
+      isDesc: true,
+    },
+    {
+      label: (
+        <div className='flex items-center justify-end gap-2'>
+          {t('Enhanced Claiming')}
+          <button
+            type='button'
+            className={`h-[18px] w-9 rounded-full transition-colors duration-200 ease-in-out ${
+              enhancedClaiming ? 'bg-primary-600' : 'bg-neutral-700'
+            }`}
+            onClick={() => setEnhancedClaiming(!enhancedClaiming)}
+            aria-label={t('Toggle enhanced claiming')}
+          >
+            <div
+              className={`h-3 w-3 transform rounded-full bg-white transition-transform duration-200 ease-in-out ${
+                enhancedClaiming ? 'translate-x-[22px]' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+      ),
+      value: 'action',
+      width: 'lg:w-fit',
+      disabled: true,
+    },
+  ]
 
   const handleDropdownToggle = useCallback(
     poolAddress => {
@@ -258,23 +276,6 @@ export default function CurrentRewards({ rewards, veNft }) {
 
   return hasRewards ? (
     <div className='flex flex-col gap-4'>
-      <div className='flex items-center justify-end gap-2'>
-        <Paragraph>{t('Enhanced Claiming')}</Paragraph>
-        <button
-          type='button'
-          className={`h-[18px] w-9 rounded-full transition-colors duration-200 ease-in-out ${
-            enhancedClaiming ? 'bg-primary-600' : 'bg-neutral-700'
-          }`}
-          onClick={() => setEnhancedClaiming(!enhancedClaiming)}
-          aria-label={t('Toggle enhanced claiming')}
-        >
-          <div
-            className={`h-3 w-3 transform rounded-full bg-white transition-transform duration-200 ease-in-out ${
-              enhancedClaiming ? 'translate-x-[22px]' : 'translate-x-1'
-            }`}
-          />
-        </button>
-      </div>
       <Table
         sortOptions={sortOptions}
         data={finalVeNFTs.map(pool => ({
