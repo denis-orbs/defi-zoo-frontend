@@ -114,7 +114,12 @@ export default function CurrentRewards({ rewards, veNft }) {
                   <Paragraph>${formatAmount(pool.rebase_amount.times(protocolToken?.price ?? 0))}</Paragraph>
                   <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`vethe-${pool.id}`} />
                   <CustomTooltip className='min-w-[136px] border border-neutral-600' id={`vethe-${pool.id}`}>
-                    {formatAmount(pool.rebase_amount)} {currentProject.token.symbol}
+                    <div className='flex flex-col gap-1'>
+                      <Paragraph className='text-xs font-medium text-neutral-400'>{t('Rebase')}</Paragraph>
+                      <p>
+                        {formatAmount(pool.rebase_amount)} {currentProject.token.symbol}
+                      </p>
+                    </div>
                   </CustomTooltip>
                 </div>
               ),
@@ -177,24 +182,28 @@ export default function CurrentRewards({ rewards, veNft }) {
                     <div className='flex flex-col gap-2'>
                       {pool.rewards && pool.rewards.length > 0 && (
                         <>
-                          {pool.rewards.slice(0, 2).length > 0 && (
+                          {pool.rewards.filter(reward => reward.isFee).length > 0 && (
                             <div className='flex flex-col gap-1'>
                               <Paragraph className='text-xs font-medium text-neutral-400'>{t('Fees')}</Paragraph>
-                              {pool.rewards.slice(0, 2).map((reward, index) => (
-                                <p key={`fee-${index}`}>
-                                  {`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}
-                                </p>
-                              ))}
+                              {pool.rewards
+                                .filter(reward => reward.isFee)
+                                .map((reward, index) => (
+                                  <p key={`fee-${index}`}>
+                                    {`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}
+                                  </p>
+                                ))}
                             </div>
                           )}
-                          {pool.rewards.slice(2).length > 0 && (
+                          {pool.rewards.filter(reward => !reward.isFee).length > 0 && (
                             <div className='flex flex-col gap-1'>
                               <Paragraph className='text-xs font-medium text-neutral-400'>{t('Incentives')}</Paragraph>
-                              {pool.rewards.slice(2).map((reward, index) => (
-                                <p key={`incentive-${index}`}>
-                                  {`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}
-                                </p>
-                              ))}
+                              {pool.rewards
+                                .filter(reward => !reward.isFee)
+                                .map((reward, index) => (
+                                  <p key={`incentive-${index}`}>
+                                    {`${formatAmount(reward.amount, false, 5)} ${reward.symbol}`}
+                                  </p>
+                                ))}
                             </div>
                           )}
                         </>
