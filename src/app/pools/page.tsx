@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ProjectPools from '@/app/pools/projectPools'
+import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
@@ -216,31 +217,27 @@ export default function PoolsPage() {
         </div>
       ),
       apr: (
-        <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
-          <Paragraph className=' font-semibold text-primary-500'>{pair?.apr}</Paragraph>
-          {pair?.subpools?.length > 0 && (
-            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pair?.address}`} />
-          )}
-          <CustomTooltip className='min-w-[130px]' id={`pair-${pair?.address}`}>
+        <AprDisplay
+          apr={pair?.apr ?? 0}
+          poolAddress={pair.address}
+          withTooltip={pair?.subpools?.length > 0}
+          tooltip={
             <div className='flex flex-col gap-1'>
-              <TextHeading className='text-sm'>APR</TextHeading>
-              <div className='flex flex-col gap-1'>
-                {pair?.subpools?.map((sub, idx) => (
-                  <div className='flex justify-between gap-2' key={`pair-${idx}`}>
-                    <div className='flex gap-1'>
-                      <TextHeading className='text-xs'>
-                        {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
-                      </TextHeading>
-                      {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
-                      {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
-                    </div>
-                    <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
+              {pair?.subpools?.map((sub, idx) => (
+                <div className='flex justify-between gap-2' key={`pair-${idx}`}>
+                  <div className='flex gap-1'>
+                    <TextHeading className='text-xs'>
+                      {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
+                    </TextHeading>
+                    {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
+                    {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
                   </div>
-                ))}
-              </div>
+                  <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
+                </div>
+              ))}
             </div>
-          </CustomTooltip>
-        </div>
+          }
+        />
       ),
       tvl: (
         <div className='flex items-center gap-1'>

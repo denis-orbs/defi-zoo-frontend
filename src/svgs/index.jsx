@@ -78,6 +78,7 @@ import RandomDice from '~/svgs/random-dice.svg'
 import RedditIcon from '~/svgs/reddit.svg'
 import RefreshIcon from '~/svgs/refresh.svg'
 import RegisterIcon from '~/svgs/register.svg'
+import RocketIcon from '~/svgs/rocket.svg'
 import SearchIcon from '~/svgs/search.svg'
 import SecondPrizeIcon from '~/svgs/second-prize.svg'
 import SendIcon from '~/svgs/send.svg'
@@ -193,6 +194,7 @@ export {
   RedditIcon,
   RefreshIcon,
   RegisterIcon,
+  RocketIcon,
   RoundedTHETokenIcon,
   SearchIcon,
   SecondPrizeIcon,
