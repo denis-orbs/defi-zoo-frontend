@@ -37,8 +37,8 @@ export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimD
   const isRebaseReward = !pool.address
   if (isRebaseReward) return null
 
-  const incentiveRewards = pool.rewards.slice(2)
-  const feeRewards = pool.rewards.slice(0, 2)
+  const incentiveRewards = pool.rewards.filter(reward => !reward.isFee)
+  const feeRewards = pool.rewards.filter(reward => reward.isFee)
 
   if (incentiveRewards.length === 0 && feeRewards.length === 0) return null
 

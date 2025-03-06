@@ -23,6 +23,7 @@ type RewardItem = {
   token: Address
   amount: bigint
   decimals: number
+  isFee: boolean
 }
 
 // Helper function to process contract calls in chunks
@@ -115,22 +116,27 @@ export const fetchGetVeNFTRewards = async ({
       rewardArray.forEach((reward, idx) => {
         const { token: address, amount, decimals } = reward
 
-        // Check if it's a fee or bribe
-        if (idx < 2) {
+        // First two rewards are fees, rest are bribes/incentives
+        const isFee = idx < 2
+
+        // Check if it's a fee or bribe based on position
+        if (isFee) {
           isFeeExist = isFeeExist || Number(amount) > 0
         } else {
           isBribeExist = isBribeExist || Number(amount) > 0
         }
 
         if (Number(amount) > 0) {
-          if (!result[address]) {
-            result[address] = {
+          const key = `${address}-${isFee ? 'fee' : 'incentive'}`
+          if (!result[key]) {
+            result[key] = {
               address,
               amount: fromWei(Number(amount), decimals),
               decimals,
+              isFee,
             }
           } else {
-            result[address].amount = result[address].amount.plus(fromWei(Number(amount), decimals))
+            result[key].amount = result[key].amount.plus(fromWei(Number(amount), decimals))
           }
         }
       })
