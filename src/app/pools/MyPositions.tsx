@@ -5,6 +5,7 @@ import NextImage from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
 
+import AprDisplay from '@/components/apr'
 import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import Table from '@/components/table'
@@ -112,7 +113,7 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
                 </div>
               </div>
             ),
-            apr: <Paragraph>{formatAmount(pool?.gauge?.apr)}%</Paragraph>,
+            apr: <AprDisplay apr={`${formatAmount(pool?.gauge?.apr)}%`} />,
             value: (
               <div className='flex items-center gap-1'>
                 <Paragraph>${formatAmount(pool?.account?.totalUsd || 0)}</Paragraph>
