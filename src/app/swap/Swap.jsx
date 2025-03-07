@@ -78,6 +78,7 @@ export default function Swap({
     amountIn: parsedAmount,
     fromAmount: typedValue,
     slippage,
+    skip: showWrap,
   })
 
   const { mutateAsync: swap, isPending: isSwapPending } = useSwap()
