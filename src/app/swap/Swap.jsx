@@ -78,6 +78,7 @@ export default function Swap({
     amountIn: parsedAmount,
     fromAmount: typedValue,
     slippage,
+    skip: showWrap,
   })
 
   const { mutateAsync: swap, isPending: isSwapPending } = useSwap()
@@ -226,12 +227,12 @@ export default function Swap({
   }, [bestQuote, swap, account, chainId, slippage, deadline])
 
   const onSwapClick = useCallback(() => {
-    if (parseFloat(bestQuote?.priceImpact) > 5) {
-      setIsWarning(true)
-    } else if (isWrap) {
+    if (isWrap) {
       onWrap({ amountWei: parsedAmount?.quotient, chainId })
     } else if (isUnwrap) {
       onUnwrap({ amountWei: parsedAmount?.quotient, chainId })
+    } else if (parseFloat(bestQuote?.priceImpact) > 5) {
+      setIsWarning(true)
     } else {
       handleSwap()
     }
