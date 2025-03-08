@@ -48,15 +48,15 @@ export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen, toggleBu
   if (incentiveRewards.length === 0 && feeRewards.length === 0) return null
 
   const handleClaimBribes = async (token = null) => {
+    setIsOpen(false)
     const bribeTokens = token ? [token] : incentiveRewards.map(r => r.address)
     await claimBribes({ pool, veNft, bribeTokens })
-    setIsOpen(false)
   }
 
   const handleClaimFees = async (token = null) => {
+    setIsOpen(false)
     const feeTokens = token ? [token] : feeRewards.map(r => r.address)
     await claimFees({ pool, veNft, feeTokens })
-    setIsOpen(false)
   }
 
   return (
