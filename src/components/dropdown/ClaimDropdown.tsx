@@ -10,9 +10,10 @@ interface ClaimDropdownProps {
   veNft: VeNFT
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
+  toggleButtonRef: React.RefObject<HTMLButtonElement>
 }
 
-export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimDropdownProps) {
+export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen, toggleButtonRef }: ClaimDropdownProps) {
   const t = useTranslations()
   const { mutateAsync: claimBribes, isPending: isBribesPending } = useClaimBribes()
   const { mutateAsync: claimFees, isPending: isFeesPending } = useClaimFees()
@@ -20,7 +21,11 @@ export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimD
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        !toggleButtonRef.current?.contains(event.target as Node)
+      ) {
         setIsOpen(false)
       }
     }
@@ -29,7 +34,7 @@ export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimD
       document.addEventListener('mousedown', handleClickOutside)
       return () => document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [isOpen, setIsOpen])
+  }, [isOpen, setIsOpen, toggleButtonRef])
 
   if (!isOpen) return null
 
@@ -57,7 +62,7 @@ export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen }: ClaimD
   return (
     <div
       ref={dropdownRef}
-      className='absolute right-0 top-full z-[9999] mt-1 w-48 rounded-md border border-neutral-600 bg-neutral-800 shadow-lg'
+      className='absolute left-0 right-0 top-full z-[9999] mt-1 w-48 rounded-md border border-neutral-600 bg-neutral-800 shadow-lg lg:left-auto lg:right-0'
     >
       <div className='py-1'>
         {/* Incentives Section */}

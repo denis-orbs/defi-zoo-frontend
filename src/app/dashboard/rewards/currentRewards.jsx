@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import ClaimDropdown from '@/components/dropdown/ClaimDropdown'
@@ -24,6 +24,7 @@ export default function CurrentRewards({ rewards, veNft }) {
   const [claimingId, setClaimingId] = useState(null)
   const [enhancedClaiming, setEnhancedClaiming] = useState(false)
   const [openDropdown, setOpenDropdown] = useState(null)
+  const toggleButtonRefs = useRef({})
   const { data: protocolToken } = useProtocolToken()
   const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
   const t = useTranslations()
@@ -57,7 +58,7 @@ export default function CurrentRewards({ rewards, veNft }) {
     },
     {
       label: (
-        <div className='flex items-center justify-end gap-2'>
+        <div className='hidden items-center justify-end gap-2 lg:flex'>
           {t('Enhanced Claiming')}
           <button
             type='button'
@@ -156,6 +157,11 @@ export default function CurrentRewards({ rewards, veNft }) {
             const hasIncentives = pool.rewards.slice(2).length > 0
             const hasFees = pool.rewards.slice(0, 2).length > 0
             const hasClaimableRewards = hasIncentives || hasFees
+
+            if (!toggleButtonRefs.current[pool.address]) {
+              toggleButtonRefs.current[pool.address] = React.createRef()
+            }
+
             return {
               id: (
                 <div className='flex items-center gap-3'>
@@ -238,18 +244,24 @@ export default function CurrentRewards({ rewards, veNft }) {
                       {hasClaimableRewards ? (
                         <>
                           <button
+                            ref={toggleButtonRefs.current[pool.address]}
                             type='button'
                             className='ml-2 rounded-full p-1 hover:bg-neutral-700'
                             onClick={() => handleDropdownToggle(pool.address)}
                             aria-label={t('Toggle enhanced claiming options')}
                           >
-                            <ChevronDownIcon className='h-4 w-4 stroke-white' />
+                            <ChevronDownIcon
+                              className={`h-4 w-4 transform stroke-white transition-transform duration-200 ${
+                                openDropdown === pool.address ? 'rotate-180' : ''
+                              }`}
+                            />
                           </button>
                           <ClaimDropdown
                             pool={pool}
                             veNft={veNft}
                             isOpen={openDropdown === pool.address}
                             setIsOpen={setOpenDropdown}
+                            toggleButtonRef={toggleButtonRefs.current[pool.address]}
                           />
                         </>
                       ) : (
@@ -285,6 +297,23 @@ export default function CurrentRewards({ rewards, veNft }) {
 
   return hasRewards ? (
     <div className='flex flex-col gap-4'>
+      <div className='flex items-center justify-end gap-2 lg:hidden'>
+        <Paragraph>{t('Enhanced Claiming')}</Paragraph>
+        <button
+          type='button'
+          className={`h-[18px] w-9 rounded-full transition-colors duration-200 ease-in-out ${
+            enhancedClaiming ? 'bg-primary-600' : 'bg-neutral-700'
+          }`}
+          onClick={() => setEnhancedClaiming(!enhancedClaiming)}
+          aria-label={t('Toggle enhanced claiming')}
+        >
+          <div
+            className={`h-3 w-3 transform rounded-full bg-white transition-transform duration-200 ease-in-out ${
+              enhancedClaiming ? 'translate-x-[22px]' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
       <Table
         sortOptions={sortOptions}
         data={finalVeNFTs.map(pool => ({
