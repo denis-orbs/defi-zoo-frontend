@@ -11,6 +11,7 @@ import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import SearchInput from '@/components/input/SearchInput'
+import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
@@ -22,7 +23,7 @@ import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
-import { Pool } from '@/state/pools/types'
+import { Manager, PointData, Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -117,11 +118,11 @@ export default function PoolsPage() {
               !!item?.subpools?.find(ele => {
                 switch (strategy) {
                   case STRATEGIES.Gamma:
-                    return GAMMA_TYPES.includes(ele?.type)
+                    return ele.manager === Manager.GAMMA
                   case STRATEGIES.DefiEdge:
-                    return ele?.title?.includes('DefiEdge')
+                    return ele.manager === Manager.DEFIEDGE
                   case STRATEGIES.ICHI:
-                    return ele?.title?.includes('Yield')
+                    return ele.manager === Manager.ICHI
                   default:
                     return false
                 }
@@ -217,27 +218,36 @@ export default function PoolsPage() {
         </div>
       ),
       apr: (
-        <AprDisplay
-          apr={pair?.apr ?? 0}
-          poolAddress={pair.address}
-          withTooltip={pair?.subpools?.length > 0}
-          tooltip={
-            <div className='flex flex-col gap-1'>
-              {pair?.subpools?.map((sub, idx) => (
-                <div className='flex justify-between gap-2' key={`pair-${idx}`}>
-                  <div className='flex gap-1'>
-                    <TextHeading className='text-xs'>
-                      {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
-                    </TextHeading>
-                    {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
-                    {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
+        <>
+          <AprDisplay
+            apr={`${formatAmount(pair?.highApr ?? 0, true)}%`}
+            poolAddress={pair.address}
+            withTooltip={pair?.subpools?.length > 0}
+            tooltip={
+              <div className='flex flex-col gap-1'>
+                {pair?.subpools?.map((sub, idx) => (
+                  <div className='flex justify-between gap-2' key={`pair-${idx}`}>
+                    <div className='flex gap-1'>
+                      <TextHeading className='text-xs'>
+                        {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
+                      </TextHeading>
+                      {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
+                      {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
+                    </div>
+                    <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>
-                  <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
-                </div>
-              ))}
-            </div>
-          }
-        />
+                ))}
+              </div>
+            }
+          />
+          <Points
+            points={
+              Array.from(
+                new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
+              ) as PointData[]
+            }
+          />
+        </>
       ),
       tvl: (
         <div className='flex items-center gap-1'>
