@@ -94,7 +94,6 @@ export default function ChooseStrategy({
   isModal,
 }) {
   const { data: pairs } = usePairs()
-  console.log('Pair in ChooseStrategy:', pairs?.[0])
   const fusionPairs = useFusionPairs()
   const t = useTranslations()
 
