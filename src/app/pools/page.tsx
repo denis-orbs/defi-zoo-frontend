@@ -113,14 +113,18 @@ export default function PoolsPage() {
         ? final
         : final.filter(
             item =>
-              !!item?.subpools?.find(ele => {
+              !!item?.subpools?.find(sub => {
                 switch (strategy) {
                   case STRATEGIES.Gamma:
-                    return GAMMA_TYPES.includes(ele?.type)
+                    return GAMMA_TYPES.includes(sub?.type)
                   case STRATEGIES.DefiEdge:
-                    return ele?.title?.includes('DefiEdge')
+                    return sub?.title?.toLowerCase().includes('defiedge')
                   case STRATEGIES.ICHI:
-                    return ele?.title?.includes('Yield')
+                    return (
+                      sub?.title?.toLowerCase().includes('single deposit') || sub?.title?.toLowerCase().includes('ichi')
+                    )
+                  case STRATEGIES.Steer:
+                    return sub?.title?.toLowerCase().includes('steer')
                   default:
                     return false
                 }
@@ -130,12 +134,32 @@ export default function PoolsPage() {
     return !searchText
       ? res
       : res?.filter(item => {
+          const searchQuery = searchText.toLowerCase()
           const withSpace = item?.symbol?.replace('/', ' ')
           const withComma = item?.symbol?.replace('/', ',')
+
+          const strategyMatch = item?.subpools?.some(sub =>
+            Object.values(STRATEGIES).some(
+              strategyName =>
+                sub?.title?.toLowerCase().includes(strategyName.toLowerCase()) &&
+                strategyName.toLowerCase().includes(searchQuery),
+            ),
+          )
+          const typeMatch = (() => {
+            const poolType = item?.type?.toLowerCase()
+
+            // Convert "classic" search to match "volatile" type
+            if (searchQuery === 'classic' && poolType === 'volatile') return true
+
+            return poolType.includes(searchQuery)
+          })()
+
           return (
-            item?.symbol?.toLowerCase().includes(searchText.toLowerCase()) ||
-            withSpace?.toLowerCase().includes(searchText.toLowerCase()) ||
-            withComma?.toLowerCase().includes(searchText.toLowerCase())
+            item?.symbol?.toLowerCase().includes(searchQuery) ||
+            withSpace?.toLowerCase().includes(searchQuery) ||
+            withComma?.toLowerCase().includes(searchQuery) ||
+            strategyMatch ||
+            typeMatch
           )
         })
   }, [filter, strategy, searchText, pairs, isInactive])
