@@ -31,3 +31,17 @@ export interface PoolWithRewards extends Pool {
     weightPercent: BigNumber
   }
 }
+
+// Define a type for pools that need epoch catchup
+export interface CatchupGauge extends PoolWithRewards {
+  type: 'bribe' | 'fee'
+  epochsPassed: number
+  typeNote?: string
+}
+
+// Define a type for the return value
+export type EpochCatchupResult = {
+  needsCatchup: boolean
+  nftIsOld: boolean
+  affectedGauges: CatchupGauge[]
+}

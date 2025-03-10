@@ -5,7 +5,6 @@ import { useAccount } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import usePrices from '@/hooks/usePrices'
-import useWallet from '@/hooks/useWallet'
 import { trackRewards } from '@/lib/tracking/tracking'
 import { formatAmount } from '@/lib/utils'
 import { useUserBalances } from '@/state/assets'
@@ -16,7 +15,7 @@ import useUserVeNFTs from '@/state/veNFT/hooks'
 
 import { claimAllBribeRewards, claimAllFeeRewards, claimBribeRewards, claimFeeRewards, claimRebase } from './mutations'
 import { checkNeedsEpochCatchup, fetchBribeRewards, fetchFeeRewards, fetchGetVeNFTRewards } from './queries'
-import { PoolWithRewards } from './types'
+import { CatchupGauge, EpochCatchupResult, PoolWithRewards } from './types'
 
 // QUERIES
 export const useGetVeNFTRewards = ({ veNft }: { veNft: VeNFT | null }) => {
@@ -180,7 +179,7 @@ export const useClaimFees = () => {
  * @returns Mutation for claiming both bribe and fee rewards
  */
 export const useClaimBribesAndFees = () => {
-  const { account } = useWallet()
+  const { address: account } = useAccount()
   const { mutateAsync: claimBribes } = useClaimBribes()
   const { mutateAsync: claimFees } = useClaimFees()
 
@@ -305,7 +304,7 @@ export const useClaimAllBribesAndFees = () => {
  * @returns Mutation for claiming rebase rewards
  */
 export const useClaimRebase = () => {
-  const { account } = useWallet()
+  const { address: account } = useAccount()
   const queryClient = useQueryClient()
   const prices = usePrices()
   return useMutation({
@@ -423,7 +422,7 @@ export const useClaimAllRewards = () => {
  * @returns Mutation for claiming all rewards for one veNFT
  */
 export const useClaimAllVeNFTRewards = () => {
-  const { account } = useWallet()
+  const { address: account } = useAccount()
   const queryClient = useQueryClient()
   const { mutateAsync: claimAllBribes } = useClaimAllBribes()
   const { mutateAsync: claimAllFees } = useClaimAllFees()
@@ -507,16 +506,82 @@ export const useClaimAllVeNFTRewards = () => {
  * Returns information about contracts that need catchup
  */
 export const useNeedsEpochCatchup = (veNft: VeNFT | null) => {
-  const { chainId } = useAccount()
   const { data: gauges } = useGauges()
+  const { data: assets } = useUserBalances()
+  const { chainId } = useAccount()
 
-  return useQuery({
-    queryKey: ['needsEpochCatchup', chainId, veNft?.id, gauges?.length],
-    queryFn: async () => {
-      if (!chainId || !veNft || !gauges?.length) return { needsCatchup: false, contractsToCheck: [] }
-      return checkNeedsEpochCatchup({ chainId, veNft, gauges })
+  return useQuery<EpochCatchupResult, Error>({
+    queryKey: ['needsEpochCatchup', chainId, veNft?.id],
+    queryFn: () => checkNeedsEpochCatchup({ chainId, veNft, gauges, assets }),
+    enabled: !!veNft && !!chainId && !!gauges?.length && !!assets?.length,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    placeholderData: {
+      needsCatchup: false,
+      nftIsOld: false,
+      affectedGauges: [],
     },
-    enabled: !!chainId && !!veNft && !!gauges?.length,
-    staleTime: 3600000, // 1 hour
+  })
+}
+
+/**
+ * Hook to catch up epochs for both bribe and fee rewards
+ * Similar to useClaimBribesAndFees but skips fetching rewards
+ * @returns Mutation for catching up epochs
+ */
+export const useCatchupEpochs = () => {
+  const queryClient = useQueryClient()
+  const { mutateAsync: claimBribes } = useClaimBribes()
+  const { mutateAsync: claimFees } = useClaimFees()
+
+  return useMutation({
+    mutationFn: async ({ pool, veNft }: { pool: CatchupGauge; veNft: VeNFT }) => {
+      // Determine which claims to make based on pool type
+      const needsBribeCatchup = pool.type === 'bribe' || pool.typeNote?.includes('bribe')
+      const needsFeeCatchup = pool.type === 'fee' || pool.typeNote?.includes('fee')
+
+      // Get the actual token addresses from the gauge's bribe and fee contracts
+      let bribeTokens: Address[] = []
+      let feeTokens: Address[] = []
+
+      // If we need to catch up bribes, get the bribe tokens from the gauge
+      if (needsBribeCatchup && pool.gauge?.bribe) {
+        // Use the bribe tokens from the gauge if available
+        if (pool.gauge.bribes?.bribe) {
+          bribeTokens = pool.gauge.bribes.bribe.map(bribe => bribe.address as Address)
+        }
+      }
+
+      // If we need to catch up fees, get the fee tokens from the gauge
+      if (needsFeeCatchup && pool.gauge?.fee) {
+        // Use the fee tokens from the gauge if available
+        if (pool.gauge.bribes?.fee) {
+          feeTokens = pool.gauge.bribes.fee.map(fee => fee.address as Address)
+        }
+      }
+
+      // Execute catchups as needed
+      let bribeReceipt = null
+      let feeReceipt = null
+
+      if (needsBribeCatchup && bribeTokens.length > 0) {
+        bribeReceipt = await claimBribes({ pool, veNft, bribeTokens })
+      }
+
+      if (needsFeeCatchup && feeTokens.length > 0) {
+        feeReceipt = await claimFees({ pool, veNft, feeTokens })
+      }
+
+      return { bribeReceipt, feeReceipt }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['rewards'] })
+      queryClient.invalidateQueries({ queryKey: ['bribeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['needsEpochCatchup'] })
+    },
   })
 }

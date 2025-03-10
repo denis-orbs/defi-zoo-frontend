@@ -10,7 +10,7 @@ import { Pool } from '@/state/pools'
 import { VeNFT } from '@/state/veNFT'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
-import { PoolWithRewards } from './types'
+import { EpochCatchupResult, PoolWithRewards, Reward } from './types'
 
 type ContractResult<T> = {
   error?: Error
@@ -232,44 +232,89 @@ export const fetchFeeRewards = async ({ pool, veNft }: { pool: PoolWithRewards; 
   return feeTokens
 }
 
-// Define a type for the return value
-type EpochCatchupResult = {
-  needsCatchup: boolean
-  affectedGauges: {
-    address: Address
-    name?: string
-    type: 'bribe' | 'fee'
-    epochsPassed: number
-  }[]
-}
-
 export const checkNeedsEpochCatchup = async ({
   chainId,
   veNft,
   gauges,
+  assets,
 }: {
   chainId: number
   veNft: VeNFT
   gauges: Pool[]
+  assets: Asset[]
 }): Promise<EpochCatchupResult> => {
   try {
-    const matchingGauges = gauges.filter(gauge =>
-      veNft.votes?.some(vote => vote.address.toLowerCase() === gauge.address.toLowerCase()),
-    )
+    // First check if the veNFT itself is older than 50 epochs
+    const currentTimestamp = Math.floor(Date.now() / 1000)
+    const WEEK = 604800
 
-    const bribeGauges = matchingGauges.filter(gauge => gauge.gauge?.bribe)
-    const feeGauges = matchingGauges.filter(gauge => gauge.gauge?.fee)
+    // Get veNFT first escrow point
+    const veNftResult = await readContracts(wagmiConfig, {
+      // @ts-ignore
+      contracts: [
+        {
+          address: CONTRACTS.veNFT[chainId],
+          functionName: 'getFirstEscrowPoint',
+          abi: veNFTAbi,
+          args: [BigInt(veNft.id)] as const,
+        } as const,
+      ],
+      allowFailure: true,
+    })
 
-    if (matchingGauges.length === 0 || (bribeGauges.length === 0 && feeGauges.length === 0)) {
-      return { needsCatchup: false, affectedGauges: [] }
+    let firstEscrowTimestamp = 0
+    if (veNftResult[0].status === 'success' && veNftResult[0].result) {
+      firstEscrowTimestamp = Number(veNftResult[0].result[1]) // Second item in the tuple
     }
 
-    // Create contract calls for all bribe and fee contracts
+    // Check if veNFT is older than 50 epochs
+    let nftIsOld = false
+    if (firstEscrowTimestamp > 0) {
+      const epochsPassed = Math.floor((currentTimestamp - firstEscrowTimestamp) / WEEK)
+      nftIsOld = epochsPassed >= 50
+
+      // If veNFT is newer than 50 epochs, no catchup needed
+      if (!nftIsOld) {
+        return { needsCatchup: false, nftIsOld: false, affectedGauges: [] }
+      }
+    }
+
+    // Find gauges where the user has votes
+    const matchingGauges = gauges.filter(gauge =>
+      veNft.votes?.some(vote => vote.address.toLowerCase() === gauge.address.toLowerCase() && Number(vote.weight) > 0),
+    )
+
+    if (matchingGauges.length === 0) {
+      return { needsCatchup: false, nftIsOld, affectedGauges: [] }
+    }
+
+    // First, get all pools with rewards to check which ones already have visible rewards
+    const poolsWithRewards = await fetchGetVeNFTRewards({
+      chainId,
+      gauges: matchingGauges,
+      assets,
+      veNft,
+      isAllRewards: true,
+    })
+
+    // Create a map of gauge addresses to their rewards status
+    const gaugeRewardsMap = new Map<string, boolean>()
+    poolsWithRewards.forEach(pool => {
+      // If the pool has visible rewards, mark it as not needing catchup
+      gaugeRewardsMap.set(pool.address.toLowerCase(), pool.rewards.length > 0 && pool.totalUsd.gt(0))
+    })
+
+    // Create contract calls for all bribe and fee contracts of voted gauges
     const calls = []
     const contractInfos = []
 
     // Add calls for all bribe contracts
-    bribeGauges.forEach(gauge => {
+    matchingGauges.forEach(gauge => {
+      // Skip gauges that already have visible rewards
+      if (gaugeRewardsMap.get(gauge.address.toLowerCase())) {
+        return
+      }
+
       if (gauge.gauge?.bribe) {
         calls.push({
           address: gauge.gauge.bribe,
@@ -278,16 +323,19 @@ export const checkNeedsEpochCatchup = async ({
         } as const)
 
         contractInfos.push({
-          address: gauge.address,
-          name: gauge.symbol,
+          gauge,
           type: 'bribe' as const,
-          contractAddress: gauge.gauge.bribe,
         })
       }
     })
 
     // Add calls for all fee contracts
-    feeGauges.forEach(gauge => {
+    matchingGauges.forEach(gauge => {
+      // Skip gauges that already have visible rewards
+      if (gaugeRewardsMap.get(gauge.address.toLowerCase())) {
+        return
+      }
+
       if (gauge.gauge?.fee) {
         calls.push({
           address: gauge.gauge.fee,
@@ -296,28 +344,17 @@ export const checkNeedsEpochCatchup = async ({
         } as const)
 
         contractInfos.push({
-          address: gauge.address,
-          name: gauge.symbol,
+          gauge,
           type: 'fee' as const,
-          contractAddress: gauge.gauge.fee,
         })
       }
     })
 
-    // Add call for veNFT first escrow point
-    calls.push({
-      address: CONTRACTS.veNFT[chainId],
-      functionName: 'getFirstEscrowPoint',
-      abi: veNFTAbi,
-      args: [BigInt(veNft.id)] as const,
-    } as const)
-
     // Skip if no calls to make
     if (calls.length === 0) {
-      return { needsCatchup: false, affectedGauges: [] }
+      return { needsCatchup: false, nftIsOld, affectedGauges: [] }
     }
 
-    // Use readContracts for efficient multicall
     const results = await readContracts(
       wagmiConfig,
       // @ts-ignore
@@ -327,21 +364,10 @@ export const checkNeedsEpochCatchup = async ({
       },
     )
 
-    // Get the current timestamp
-    const currentTimestamp = Math.floor(Date.now() / 1000)
-    const WEEK = 604800
-
-    // Process veNFT escrow timestamp (last result)
-    const lastResult = results[results.length - 1]
-    let firstEscrowTimestamp = 0
-    if (lastResult.status === 'success' && lastResult.result) {
-      firstEscrowTimestamp = Number(lastResult.result[1]) // Second item in the tuple
-    }
-
     // Process all bribe and fee timestamps and identify affected gauges
-    const affectedGauges = []
+    const tempAffectedGauges = []
 
-    for (let i = 0; i < results.length - 1; i++) {
+    for (let i = 0; i < results.length; i++) {
       if (results[i].status === 'success' && results[i].result) {
         const timestamp = Number(results[i].result)
 
@@ -353,10 +379,9 @@ export const checkNeedsEpochCatchup = async ({
 
           const epochsPassed = Math.floor((currentTimestamp - minTimestamp) / WEEK)
 
-          // Based on the contract code, exactly 50 epochs is the limit
-          // But we'll only flag it if it's significantly over the limit to avoid false positives
+          // Only flag gauges that have passed the 50 epoch threshold
           if (epochsPassed >= 50) {
-            affectedGauges.push({
+            tempAffectedGauges.push({
               ...contractInfos[i],
               epochsPassed,
             })
@@ -365,12 +390,84 @@ export const checkNeedsEpochCatchup = async ({
       }
     }
 
+    // Merge gauges with the same address
+    const gaugeMap = new Map()
+
+    tempAffectedGauges.forEach(item => {
+      const key = item.gauge.address.toLowerCase()
+
+      if (!gaugeMap.has(key)) {
+        gaugeMap.set(key, {
+          gauge: item.gauge,
+          types: [item.type],
+          epochsPassed: item.epochsPassed,
+        })
+      } else {
+        const existing = gaugeMap.get(key)
+        if (!existing.types.includes(item.type)) {
+          existing.types.push(item.type)
+        }
+        // Keep the highest epoch count
+        existing.epochsPassed = Math.max(existing.epochsPassed, item.epochsPassed)
+      }
+    })
+
+    // Convert the merged gauges back to the expected format with PoolWithRewards structure
+    const affectedGauges = Array.from(gaugeMap.values()).map(item => {
+      // Create mock rewards from bribes and fees
+      const mockRewards: Reward[] = []
+
+      // Add bribe tokens if this gauge has bribes
+      if (item.types.includes('bribe') && item.gauge.gauge?.bribes?.bribe) {
+        item.gauge.gauge.bribes.bribe.forEach(bribe => {
+          mockRewards.push({
+            address: bribe.address as Address,
+            amount: new BigNumber(0),
+            decimals: bribe.decimals,
+            symbol: bribe.symbol,
+          })
+        })
+      }
+
+      // Add fee tokens if this gauge has fees
+      if (item.types.includes('fee') && item.gauge.gauge?.bribes?.fee) {
+        item.gauge.gauge.bribes.fee.forEach(fee => {
+          mockRewards.push({
+            address: fee.address as Address,
+            amount: new BigNumber(0),
+            decimals: fee.decimals,
+            symbol: fee.symbol,
+          })
+        })
+      }
+
+      // Create a PoolWithRewards object
+      return {
+        ...item.gauge,
+        rewards: mockRewards,
+        totalUsd: new BigNumber(0),
+        votes: {
+          weight: new BigNumber(0),
+          weightPercent: new BigNumber(0),
+        },
+        type: item.types[0] as 'bribe' | 'fee',
+        epochsPassed: item.epochsPassed,
+        typeNote: item.types.length > 1 ? `${item.types.join(' & ')}` : undefined,
+      } as PoolWithRewards & {
+        type: 'bribe' | 'fee'
+        epochsPassed: number
+        typeNote?: string
+      }
+    })
+
+    // Only return needsCatchup true if we have affected gauges
     return {
       needsCatchup: affectedGauges.length > 0,
+      nftIsOld,
       affectedGauges,
     }
   } catch (error) {
     console.error('Error checking if user needs epoch catchup:', error)
-    return { needsCatchup: false, affectedGauges: [] }
+    return { needsCatchup: false, nftIsOld: false, affectedGauges: [] }
   }
 }
