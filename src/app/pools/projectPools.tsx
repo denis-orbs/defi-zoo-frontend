@@ -31,7 +31,7 @@ export default function ProjectPools() {
                   <IconGroup
                     className='-space-x-3'
                     classNames={{
-                      image: 'outline-4 w-8 h-8',
+                      image: 'w-8 h-8',
                     }}
                     logo1={pool.token0.logoURI}
                     logo2={pool.token1.logoURI}

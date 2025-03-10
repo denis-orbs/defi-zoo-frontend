@@ -78,6 +78,7 @@ export default function Swap({
     amountIn: parsedAmount,
     fromAmount: typedValue,
     slippage,
+    skip: showWrap,
   })
 
   const { mutateAsync: swap, isPending: isSwapPending } = useSwap()
@@ -226,12 +227,12 @@ export default function Swap({
   }, [bestQuote, swap, account, chainId, slippage, deadline])
 
   const onSwapClick = useCallback(() => {
-    if (parseFloat(bestQuote?.priceImpact) > 5) {
-      setIsWarning(true)
-    } else if (isWrap) {
+    if (isWrap) {
       onWrap({ amountWei: parsedAmount?.quotient, chainId })
     } else if (isUnwrap) {
       onUnwrap({ amountWei: parsedAmount?.quotient, chainId })
+    } else if (parseFloat(bestQuote?.priceImpact) > 5) {
+      setIsWarning(true)
     } else {
       handleSwap()
     }
@@ -274,11 +275,11 @@ export default function Swap({
 
   return (
     <>
-      <div className='w-full min-w-0 md:w-[448px] 2xl:w-[480px]'>
+      <div className='w-full min-w-0 md:w-[448px] lg:w-[680px]'>
         {SWAP_TYPES_ITEMS.length > 1 && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
         <Box className='w-full max-w-[480px]'>
           <div className='mb-3 flex items-center justify-between'>
-            <h2 className='z-50'>{t(title)}</h2>
+            <h2 className='z-10'>{t(title)}</h2>
             <div className='flex items-center gap-2'>
               <TxnSettings />
             </div>
@@ -427,6 +428,13 @@ export default function Swap({
                       ) : (
                         <>
                           <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
+                          {!loadingQuote && bestQuote?.quoteSource === QuoteSource.FUSION && (
+                            <div className='relative'>
+                              <div className='absolute bottom-2 right-2'>
+                                <NextImage src='/images/algebra.svg' alt='Algebra' className='h-5' />
+                              </div>
+                            </div>
+                          )}
                         </>
                       )}
                     </div>

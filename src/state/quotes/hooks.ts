@@ -198,6 +198,7 @@ export const useBestQuote = (props: {
   fromAmount: string
   slippage: number
   multihop?: boolean
+  skip?: boolean
 }) => {
   const chainId = useChainId() as SupportedChainIds
   const { address: account } = useAccount()
@@ -306,6 +307,7 @@ export const useBestQuote = (props: {
       return bestQuote
     },
     enabled: !!(
+      !props.skip &&
       currencyIn &&
       currencyOut &&
       props?.fromAmount &&

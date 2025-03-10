@@ -2,12 +2,12 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { useSwitchChain } from 'wagmi'
+import { useDisconnect, useSwitchChain } from 'wagmi'
 
+import { OutlinedButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import { SUPPORTED_CHAINS } from '@/config'
 import { projectContent } from '@/config/content'
-import { XIcon } from '@/svgs'
 
 interface NetworkSwitchModalProps {
   isOpen: boolean
@@ -17,7 +17,13 @@ interface NetworkSwitchModalProps {
 
 function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitchModalProps) {
   const { switchChain } = useSwitchChain()
+  const { disconnect } = useDisconnect()
   const t = useTranslations()
+
+  const handleDisconnect = () => {
+    disconnect()
+    closeModal()
+  }
 
   return (
     <AnimatePresence>
@@ -28,7 +34,6 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={closeModal}
             className='absolute inset-0 bg-black/50 backdrop-blur-sm'
           />
 
@@ -43,13 +48,6 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
             {/* Header */}
             <div className='flex items-center justify-between border-b border-neutral-800 px-4 py-3'>
               <h3 className='font-medium text-neutral-50'>{t('Switch Network')}</h3>
-              <button
-                type='button'
-                onClick={closeModal}
-                className='rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-50'
-              >
-                <XIcon className='h-5 w-5' />
-              </button>
             </div>
 
             {/* Content */}
@@ -81,6 +79,11 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
                     </div>
                   </motion.button>
                 ))}
+              </div>
+              <div className='mt-4'>
+                <OutlinedButton onClick={handleDisconnect} className='w-full'>
+                  Disconnect Wallet
+                </OutlinedButton>
               </div>
             </div>
           </motion.div>
