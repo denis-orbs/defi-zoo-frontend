@@ -164,8 +164,6 @@ export default function ChooseStrategy({
     onLeftRangeInput(preset ? String(+price * preset.min) : '')
     onRightRangeInput(preset ? String(+price * preset.max) : '')
     onChangePresetRange(preset)
-
-    // Map Manager to FusionRangeType directly
     const rangeType =
       {
         [Manager.GAMMA]: FusionRangeType.GAMMA_RANGE,
@@ -191,15 +189,7 @@ export default function ChooseStrategy({
       content: (
         <div className='flex flex-1 items-center justify-between'>
           <div>
-            <TextHeading>
-              {sub.manager === 'Ichi'
-                ? `${sub.manager} (${sub.type} ${
-                    sub.token0.address.toLowerCase() === sub.depositToken.toLowerCase()
-                      ? sub.token0.symbol
-                      : sub.token1.symbol
-                  })`
-                : `${sub.manager} (${sub.type})`}
-            </TextHeading>
+            <TextHeading>{sub.title}</TextHeading>
             <div className='mt-1 flex gap-2'>
               <div className='flex items-center gap-1'>
                 <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
