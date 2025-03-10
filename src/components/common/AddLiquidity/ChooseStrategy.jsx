@@ -8,6 +8,7 @@ import { useChainId } from 'wagmi'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
+import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
@@ -207,6 +208,9 @@ export default function ChooseStrategy({
               <div className='flex items-center gap-1'>
                 <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
                 <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
+              </div>
+              <div onClick={e => e.stopPropagation()}>
+                <Points points={sub.points} />
               </div>
             </div>
           </div>
