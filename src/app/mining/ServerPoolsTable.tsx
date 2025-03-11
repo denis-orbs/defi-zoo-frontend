@@ -12,7 +12,7 @@ import { sortOptions } from './sortOptions'
 
 // Server-side version of formatPoolsData that doesn't include client-side handlers
 function formatPoolsData(poolsData) {
-  return poolsData.map(pool => {
+  return poolsData.map((pool, index) => {
     // Calculate total staked values
     const totalStakedBN = pool.totalStaked || 0
     const totalStakedNum = Number(totalStakedBN.dividedBy?.(1e18).toString() || 0)
@@ -33,6 +33,8 @@ function formatPoolsData(poolsData) {
               width={28}
               height={28}
               className='rounded-full'
+              priority={index < 3} // Prioritize first few visible tokens
+              loading={index < 3 ? 'eager' : 'lazy'}
             />
           ) : (
             <IconGroup
@@ -85,12 +87,17 @@ export default function ServerPoolsTable({
   currentPage = 1,
   translations = {},
 }) {
+  // Only process visible pools for initial render
+  const pageSize = 10
+  const startIndex = (currentPage - 1) * pageSize
+  const visiblePools = pools.slice(startIndex, startIndex + pageSize)
+
   // Update sortOptions to remove the Earnings column
   const updatedSortOptions = sortOptions.filter(option => option.value !== 'earnings')
 
   // Separate pools into regular and single side (YieldIQ)
-  const singleSidePools = pools?.filter(pool => pool.type?.toLowerCase() === 'yieldiq') || []
-  const regularPools = pools?.filter(pool => pool.type?.toLowerCase() !== 'yieldiq') || []
+  const singleSidePools = visiblePools?.filter(pool => pool.type?.toLowerCase() === 'yieldiq') || []
+  const regularPools = visiblePools?.filter(pool => pool.type?.toLowerCase() !== 'yieldiq') || []
 
   // Sort the pools based on current sort option
   const sortedRegularPools = sortPools(regularPools, currentSort, null)
