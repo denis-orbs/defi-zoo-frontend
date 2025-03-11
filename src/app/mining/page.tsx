@@ -1,8 +1,8 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { headers } from 'next/headers'
+import { Suspense } from 'react'
 import { cookieToInitialState } from 'wagmi'
 
-import { Paragraph, TextHeading } from '@/components/typography'
 import { getQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
@@ -70,67 +70,47 @@ export default async function MiningPage({ searchParams }) {
   // Get sort parameters from URL or use defaults
   const sortValue = searchParams?.sort || 'multiplier'
   const isDesc = searchParams?.isDesc !== 'false' // Default to true if not explicitly false
-  const page = parseInt(searchParams?.page || '1', 10)
 
-  // Create current sort object that matches SortOption type
+  // Create current sort object
   const currentSort = {
-    label: 'Sort', // Adding the required label property
+    label: 'Sort',
     value: sortValue,
     isDesc,
-    width: '', // Adding width property if required
+    width: '',
   }
 
-  // Server-side rendered content
-  const serverContent = (
-    <div className='flex flex-col gap-8'>
-      <div className='flex flex-col gap-2'>
-        <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
-        <Paragraph className='max-w-3xl text-neutral-300'>
-          Pair your tokens to provide liquidity. Stake the LP tokens to earn fees and participate in early mining.{' '}
-          <a href='/docs' target='_blank' rel='noopener noreferrer' className='text-primary-500 hover:text-primary-400'>
-            Learn More
-          </a>
-        </Paragraph>
-      </div>
-
-      <div className='flex flex-col gap-4'>
-        <div className='flex items-center justify-between'>
-          <TextHeading className='text-xl'>Active Pools</TextHeading>
-          {/* <div className='flex w-full items-center gap-2 lg:w-auto'>
-            <Selection
-              className='flex-1 lg:w-[250px]'
-              data={[
-                {
-                  label: 'Pools',
-                  active: true,
-                  onClickHandler: () => {},
-                },
-                {
-                  label: 'My Positions',
-                  active: false,
-                  onClickHandler: () => {},
-                },
-              ]}
-              isFull
-            />
-          </div> */}
-        </div>
-
-        <ServerPoolsTable pools={initialPools} currentSort={currentSort} currentPage={page} />
-      </div>
-    </div>
-  )
-
-  // For client-side hydration
+  // Extract the critical content as plain HTML
   return (
-    <HydrationBoundary state={dehydratedState}>
-      {/* Show server-rendered content first */}
-      {serverContent}
-
-      {/* Client component will take over after hydration */}
-      <div className='hidden'>
-        <Pools initialPools={initialPools} />
+    <>
+      {/* Critical content rendered as static HTML - no JS dependencies */}
+      <div className='flex flex-col gap-8'>
+        <div className='flex flex-col gap-2'>
+          <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
+          <p className='max-w-3xl text-neutral-300'>
+            Pair your tokens to provide liquidity. Stake the LP tokens to earn fees and participate in early mining.{' '}
+            <a href='/docs' className='text-primary-500 hover:text-primary-400'>
+              Learn More
+            </a>
+          </p>
+        </div>
       </div>
-    </HydrationBoundary>
+
+      {/* Hydration boundary only for interactive elements */}
+      <HydrationBoundary state={dehydratedState}>
+        <div className='mt-8 flex flex-col gap-4'>
+          <Suspense>
+            <ServerPoolsTable
+              pools={initialPools}
+              currentSort={currentSort}
+              currentPage={parseInt(searchParams?.page || '1', 10)}
+            />
+          </Suspense>
+
+          <div className='hidden'>
+            <Pools initialPools={initialPools} />
+          </div>
+        </div>
+      </HydrationBoundary>
+    </>
   )
 }
