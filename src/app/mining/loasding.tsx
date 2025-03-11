@@ -1,36 +1,91 @@
+import Selection from '@/components/selection'
+import Table from '@/components/table'
 import { Paragraph, TextHeading } from '@/components/typography'
 
-// Define sort options directly in the loading component instead of importing
+// Define sort options directly in the loading component to match pools.tsx
 const sortOptions = [
   {
     label: 'Pool',
     value: 'pool',
     width: 'lg:w-[30%]',
+    isDesc: true,
   },
   {
     label: 'Multiplier',
     value: 'multiplier',
     width: 'lg:w-[15%]',
+    isDesc: true,
   },
   {
     label: 'APR',
     value: 'apr',
     width: 'lg:w-[10%]',
+    isDesc: true,
   },
   {
     label: 'Total Staked',
     value: 'totalStaked',
     width: 'lg:w-[20%]',
+    isDesc: true,
   },
   {
     label: 'My Stake',
     value: 'myStake',
     width: 'lg:w-[15%]',
+    isDesc: true,
+  },
+]
+
+// Create skeleton data that matches the structure of your real data
+const createSkeletonData = (count = 5) =>
+  Array(count)
+    .fill(null)
+    .map(() => ({
+      pool: (
+        <div className='flex items-center gap-3'>
+          <div className='flex -space-x-2'>
+            <div className='h-7 w-7 animate-pulse rounded-full bg-primary-500/30' />
+            <div className='h-7 w-7 animate-pulse rounded-full bg-primary-500/30' />
+          </div>
+          <div className='h-5 w-20 animate-pulse rounded-md bg-primary-500/30' />
+        </div>
+      ),
+      multiplier: (
+        <div className='flex items-center'>
+          <div className='h-5 w-12 animate-pulse rounded-md bg-primary-500/30' />
+        </div>
+      ),
+      apr: (
+        <div className='flex items-center'>
+          <div className='h-5 w-14 animate-pulse rounded-md bg-primary-500/30' />
+        </div>
+      ),
+      totalStaked: (
+        <div className='flex flex-col items-start'>
+          <div className='space-y-1.5'>
+            <div className='h-5 w-24 animate-pulse rounded-md bg-primary-500/30' />
+            <div className='h-3.5 w-20 animate-pulse rounded-md bg-primary-500/20' />
+          </div>
+        </div>
+      ),
+      myStake: (
+        <div className='flex items-center'>
+          <div className='h-8 w-16 animate-pulse rounded-md bg-primary-500/30' />
+        </div>
+      ),
+    }))
+
+// Create view selections that match the real component
+const viewSelections = [
+  {
+    label: 'Pools',
+    active: true,
+    onClickHandler: () => {},
   },
   {
-    label: 'Earnings',
-    value: 'earnings',
-    width: 'lg:w-[10%]',
+    label: 'My Positions',
+    active: false,
+    onClickHandler: () => {},
   },
 ]
 
@@ -44,63 +99,23 @@ export default function MiningLoading() {
         </Paragraph>
       </div>
 
-      <div>
-        <TextHeading className='mb-4'>Liquidity Mining</TextHeading>
-        {/* Skeleton table without using the Table component */}
-        <div className='animate-pulse'>
-          <div className='rounded-lg border border-neutral-800 bg-neutral-900'>
-            {/* Header */}
-            <div className='flex border-b border-neutral-800 p-4'>
-              {sortOptions.map((option, index) => (
-                <div key={index} className={option.width || 'flex-1'}>
-                  <div className='h-6 w-20 rounded bg-gray-700' />
-                </div>
-              ))}
-            </div>
-            {/* Body */}
-            {Array(5)
-              .fill(0)
-              .map((_, rowIndex) => (
-                <div key={rowIndex} className='flex border-b border-neutral-800 p-4'>
-                  {sortOptions.map((option, colIndex) => (
-                    <div key={colIndex} className={option.width || 'flex-1'}>
-                      <div className={`h-7 w-${colIndex === 0 ? '36' : '16'} rounded bg-gray-700`} />
-                      {colIndex === 3 && <div className='mt-1 h-5 w-20 rounded bg-gray-700' />}
-                    </div>
-                  ))}
-                </div>
-              ))}
+      <div className='flex flex-col gap-4'>
+        <div className='flex items-center justify-between'>
+          <TextHeading className='text-xl'>Active Pools</TextHeading>
+          <div className='flex w-full items-center gap-2 lg:w-auto'>
+            <Selection className='flex-1 lg:w-[250px]' data={viewSelections} isFull />
           </div>
         </div>
-      </div>
 
-      <div>
-        <TextHeading className='mb-4'>Single Side Staking</TextHeading>
-        {/* Skeleton table without using the Table component */}
-        <div className='animate-pulse'>
-          <div className='rounded-lg border border-neutral-800 bg-neutral-900'>
-            {/* Header */}
-            <div className='flex border-b border-neutral-800 p-4'>
-              {sortOptions.map((option, index) => (
-                <div key={index} className={option.width || 'flex-1'}>
-                  <div className='h-6 w-20 rounded bg-gray-700' />
-                </div>
-              ))}
-            </div>
-            {/* Body */}
-            {Array(3)
-              .fill(0)
-              .map((_, rowIndex) => (
-                <div key={rowIndex} className='flex border-b border-neutral-800 p-4'>
-                  {sortOptions.map((option, colIndex) => (
-                    <div key={colIndex} className={option.width || 'flex-1'}>
-                      <div className={`h-7 w-${colIndex === 0 ? '36' : '16'} rounded bg-gray-700`} />
-                      {colIndex === 3 && <div className='mt-1 h-5 w-20 rounded bg-gray-700' />}
-                    </div>
-                  ))}
-                </div>
-              ))}
-          </div>
+        <div>
+          <Table
+            sortOptions={sortOptions}
+            data={createSkeletonData()}
+            sort={sortOptions[1]}
+            setSort={() => {}}
+            currentPage={1}
+            setCurrentPage={() => {}}
+          />
         </div>
       </div>
     </div>
