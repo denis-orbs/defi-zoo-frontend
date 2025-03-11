@@ -19,6 +19,7 @@ export interface Reward {
   amount: BigNumber
   decimals: number
   symbol?: string
+  isFee?: boolean
 }
 
 export interface PoolWithRewards extends Pool {
