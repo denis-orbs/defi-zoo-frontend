@@ -82,7 +82,7 @@ export default async function MiningPage({ searchParams }) {
   return (
     <>
       {/* Critical content rendered as static HTML - no JS dependencies */}
-      <div className='flex flex-col gap-8'>
+      {/* <div className='flex flex-col gap-8'>
         <div className='flex flex-col gap-2'>
           <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
@@ -92,7 +92,7 @@ export default async function MiningPage({ searchParams }) {
             </a>
           </p>
         </div>
-      </div>
+      </div> */}
 
       {/* Hydration boundary only for interactive elements */}
       <HydrationBoundary state={dehydratedState}>
