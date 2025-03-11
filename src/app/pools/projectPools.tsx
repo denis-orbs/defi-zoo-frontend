@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import React from 'react'
 
+import AprDisplay from '@/components/apr'
 import Box from '@/components/box'
 import IconGroup from '@/components/icongroup'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -47,7 +48,7 @@ export default function ProjectPools() {
                 <div className='flex items-center justify-between'>
                   <Paragraph className='text-sm'>{t('APR')}</Paragraph>
                   <div className='flex items-center gap-1'>
-                    <TextHeading className='text-sm'>{formatAmount(pool.gauge.apr)}%</TextHeading>
+                    <AprDisplay apr={`${formatAmount(pool.gauge.apr ?? 0, true)}%`} small />
                   </div>
                 </div>
                 <div className='flex items-center justify-between'>

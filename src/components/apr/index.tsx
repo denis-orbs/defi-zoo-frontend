@@ -10,15 +10,16 @@ interface AprDisplayProps {
   tooltip?: JSX.Element
   withIcon?: boolean
   poolAddress?: string
+  small?: boolean
 }
 
-function AprDisplay({ apr, withTooltip, tooltip, withIcon, poolAddress }: AprDisplayProps): JSX.Element {
+function AprDisplay({ apr, withTooltip, tooltip, withIcon, poolAddress, small }: AprDisplayProps): JSX.Element {
   return (
     <div className='flex items-center justify-start gap-2'>
       <div className='flex items-center gap-1 text-nowrap rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
         <div className='flex items-center gap-2'>
           {withIcon && <RocketIcon className='h-4 w-4 fill-primary-400' />}
-          <span className='font-bold'>{apr}</span>
+          <span className={`${small && 'text-sm'} font-bold`}>{apr}</span>
         </div>
       </div>
       {withTooltip && tooltip && (
