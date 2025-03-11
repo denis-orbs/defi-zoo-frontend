@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
 
-import { serviceUrls } from '@/config'
+import { NATIVE_CURRENCY, serviceUrls, WRAPPED_NATIVE } from '@/config'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { Asset } from '@/state/assets'
@@ -38,10 +38,12 @@ export async function buildPairs({
   basePairs,
   assets,
   pools,
+  chainId,
 }: {
   basePairs: BasePair[]
   assets: Asset[]
   pools: Pool[]
+  chainId: number
 }): Promise<Pair[]> {
   if (!assets?.length || !pools?.length || !basePairs?.length) {
     return []
@@ -50,8 +52,10 @@ export async function buildPairs({
   return basePairs.map(pair => {
     const asset0 = assets.find(asset => asset.address.toLowerCase() === pair.token0.address.toLowerCase())
     const asset1 = assets.find(asset => asset.address.toLowerCase() === pair.token1.address.toLowerCase())
-    const symbol0 = asset0?.symbol === 'WETH' ? 'ETH' : asset0?.symbol || 'UNKNOWN'
-    const symbol1 = asset1?.symbol === 'WETH' ? 'ETH' : asset1?.symbol || 'UNKNOWN'
+    const symbol0 =
+      asset0?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset0?.symbol || 'UNKNOWN'
+    const symbol1 =
+      asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || 'UNKNOWN'
 
     // Find all matching pools for this pair
     const matchingPools = pools
@@ -77,7 +81,7 @@ export async function buildPairs({
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
-      .filter(pool => pool.gauge?.isAlive !== false && new BigNumber(pool.gauge?.apr || 0).gt(0))
+      // .filter(pool => pool.gauge?.isAlive !== false && new BigNumber(pool.gauge?.apr || 0).gt(0))
       .sort((a, b) => new BigNumber(b.gauge?.apr || 0).minus(new BigNumber(a.gauge?.apr || 0)).toNumber())
 
     const validAprs = matchingPools.map(pool => new BigNumber(pool.gauge?.apr || 0)).filter(apr => apr.gt(0))

@@ -2,9 +2,13 @@
 
 import BigNumber from 'bignumber.js'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
+import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
+import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
+import Selection from '@/components/selection'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -12,8 +16,10 @@ import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
 import { usePools } from '@/state/pools/hooks'
-import { usePreMiningPools } from '@/state/preMining/hooks'
+import { useUserPreMiningData } from '@/state/preMining/hooks'
 import { PreMiningPool } from '@/state/preMining/types'
+
+import MyMiningPositions from './MyMiningPositions'
 
 export const sortOptions: SortOption[] = [
   {
@@ -87,11 +93,12 @@ const calculateApr = (pool: PreMiningPool, protocolTokenPrice?: number) => {
 }
 
 export default function Pools({ initialPools = [] }) {
+  const t = useTranslations()
   console.log('initialPools', initialPools)
 
   // Make sure this query key exactly matches what we set in the server component
   const { data: queryPools, isLoading: isLoadingPools } = usePools()
-  const { data: preMiningPools, isLoading: isLoadingPreMining } = usePreMiningPools()
+  const { data: preMiningPools, isLoading: isLoadingPreMining } = useUserPreMiningData()
   const { data: protocolTokens } = useProtocolToken()
 
   // Use server-provided pools until client-side hydration is complete
@@ -165,6 +172,10 @@ export default function Pools({ initialPools = [] }) {
     isDesc: true,
   } as SortOption)
 
+  // Rename state variables to match your convention
+  const [isManageOpen, setIsManageOpen] = useState(false)
+  const [selectedPool, setSelectedPool] = useState(null)
+
   // Separate pools into regular and single side (YieldIQ)
   const singleSidePools = pools?.filter(pool => pool.type?.toLowerCase() === 'yieldiq') || []
   const regularPools = pools?.filter(pool => pool.type?.toLowerCase() !== 'yieldiq') || []
@@ -186,7 +197,8 @@ export default function Pools({ initialPools = [] }) {
           .toString(),
       )
 
-      const isLoadingThisPool = isLoadingPreMining
+      // Check both loading states and if pre-mining data is missing
+      const isLoadingThisPool = isLoadingPreMining || isLoadingPools || !preMiningPools
 
       return {
         pool: (
@@ -249,20 +261,19 @@ export default function Pools({ initialPools = [] }) {
           </div>
         ),
         myStake: (
-          <div className='flex flex-col items-start'>
-            {isLoadingThisPool ? (
-              <div className='h-5 w-16 animate-pulse rounded-md bg-primary-500/30' />
-            ) : (
-              <Paragraph>-</Paragraph>
-            )}
-          </div>
-        ),
-        earnings: (
           <div className='flex items-center'>
             {isLoadingThisPool ? (
-              <div className='h-5 w-16 animate-pulse rounded-md bg-primary-500/30' />
+              <div className='h-8 w-16 animate-pulse rounded-md bg-primary-500/30' />
             ) : (
-              <Paragraph>-</Paragraph>
+              <EmphasisButton
+                data-action='add'
+                onClick={() => {
+                  setSelectedPool(pool)
+                  setIsManageOpen(true)
+                }}
+              >
+                Add & Stake
+              </EmphasisButton>
             )}
           </div>
         ),
@@ -282,12 +293,40 @@ export default function Pools({ initialPools = [] }) {
           ? Number(b.allocPoint) - Number(a.allocPoint)
           : Number(a.allocPoint) - Number(b.allocPoint)
       }
+      if (sortOption.value === 'apr') {
+        const aprA = parseFloat(calculateApr(a, protocolTokens?.price) || '0')
+        const aprB = parseFloat(calculateApr(b, protocolTokens?.price) || '0')
+        return sortOption.isDesc ? aprB - aprA : aprA - aprB
+      }
       return 0
     })
 
   // Sort first, then format
   const finalRegularPools = formatPoolsData(sortPools(regularPools, sort))
   const finalSingleSidePools = formatPoolsData(sortPools(singleSidePools, singleSideSort))
+
+  // Update sortOptions to remove the Earnings column
+  const updatedSortOptions = sortOptions.filter(option => option.value !== 'earnings')
+
+  // Add view state
+  const [view, setView] = useState('pools')
+
+  // Add view selections
+  const viewSelections = useMemo(
+    () => [
+      {
+        label: 'Pools',
+        active: view === 'pools',
+        onClickHandler: () => setView('pools'),
+      },
+      {
+        label: 'My Positions',
+        active: view === 'positions',
+        onClickHandler: () => setView('positions'),
+      },
+    ],
+    [view],
+  )
 
   return (
     <div className='flex flex-col gap-8'>
@@ -313,33 +352,58 @@ export default function Pools({ initialPools = [] }) {
           <div className='h-64 rounded-lg bg-primary-500/20' />
         </div>
       ) : (
-        <>
-          <div>
-            <TextHeading className='mb-4'>Liquidity Mining</TextHeading>
-            <Table
-              sortOptions={sortOptions}
-              data={finalRegularPools}
-              sort={sort}
-              setSort={setSort}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-            />
+        <div className='flex flex-col gap-4'>
+          <div className='flex items-center justify-between'>
+            <TextHeading className='text-xl'>
+              {t(`Active ${view === 'pools' ? 'Pools' : 'Staked Positions'}`)}
+            </TextHeading>
+            <div className='flex w-full items-center gap-2 lg:w-auto'>
+              <Selection className='flex-1 lg:w-[250px]' data={viewSelections} isFull />
+            </div>
           </div>
 
-          {finalSingleSidePools.length > 0 && (
-            <div>
-              <TextHeading className='mb-4'>Single Side Staking</TextHeading>
-              <Table
-                sortOptions={sortOptions}
-                data={finalSingleSidePools}
-                sort={singleSideSort}
-                setSort={setSingleSideSort}
-                currentPage={singleSideCurrentPage}
-                setCurrentPage={setSingleSideCurrentPage}
-              />
-            </div>
+          {view === 'pools' ? (
+            <>
+              <div>
+                <Table
+                  sortOptions={updatedSortOptions}
+                  data={finalRegularPools}
+                  sort={sort}
+                  setSort={setSort}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                />
+              </div>
+
+              {finalSingleSidePools.length > 0 && (
+                <div>
+                  <TextHeading className='mb-4'>Single Side Staking</TextHeading>
+                  <Table
+                    sortOptions={updatedSortOptions}
+                    data={finalSingleSidePools}
+                    sort={singleSideSort}
+                    setSort={setSingleSideSort}
+                    currentPage={singleSideCurrentPage}
+                    setCurrentPage={setSingleSideCurrentPage}
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <MyMiningPositions
+              pools={preMiningPools}
+              isInactive={false}
+              onManage={pool => {
+                setSelectedPool(pool)
+                setIsManageOpen(true)
+              }}
+            />
           )}
-        </>
+        </div>
+      )}
+
+      {selectedPool && (
+        <ManageLiquidityModalV2 isOpen={isManageOpen} onClose={() => setIsManageOpen(false)} pool={selectedPool} />
       )}
     </div>
   )

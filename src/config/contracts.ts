@@ -91,7 +91,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PairAPI]: {
     [linea.id]: '0x6c84329CC8c37376eb32db50a17F3bFc917c3665',
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
-    [polygon.id]: zeroAddress,
+    [polygon.id]: '0x857b8D61b7216E906E55bb5dca2A0b04F0485334',
   },
   // TODO: Add pairApiSimple for linea & zircuit
   // PairAPISimple is the same as PairApi we can remove
@@ -155,7 +155,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.GammaUniProxy]: {
     [linea.id]: '0xFc13Ebe7FEB9595D70195E9168aA7F3acE153621',
     [zircuit.id]: '0x41Be49Fb2eB229722E40626E2D92A490979c53D9',
-    [polygon.id]: zeroAddress,
+    [polygon.id]: '0x0ddE95c42f4621080909492e679333eBd722C0b4',
   },
   [ContractName.VaultDepositGuard]: {
     [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',

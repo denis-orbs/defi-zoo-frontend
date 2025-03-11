@@ -10,6 +10,7 @@ import { useChainId, useSwitchChain } from 'wagmi'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
@@ -270,28 +271,42 @@ function Header() {
     }
   }, [account, signWallet])
 
-  const menus = useMemo(
-    () => [
+  const menus = useMemo(() => {
+    const chainId = currentProject.chain.id
+    return [
       {
         label: t('Swap'),
         active: pathname.includes('/swap'),
         onClickHandler: () => push('/swap'),
       },
-      {
-        label: t('Single Deposits'),
-        active: pathname.includes('/single-deposits'),
-        onClickHandler: () => {
-          push('/single-deposits')
-        },
-        isHighlight: true,
-      },
-      {
-        label: t('Pools'),
-        active: pathname.includes('/pools'),
-        onClickHandler: () => {
-          push('/pools')
-        },
-      },
+      isFeatureEnabled(chainId, FeatureFlag.PreMining)
+        ? {
+            label: t('Pre Mining'),
+            active: pathname.includes('/mining'),
+            onClickHandler: () => {
+              push('/mining')
+            },
+            isHighlight: true,
+          }
+        : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
+          ? {
+              label: t('Single Deposits'),
+              active: pathname.includes('/single-deposits'),
+              onClickHandler: () => {
+                push('/single-deposits')
+              },
+              isHighlight: true,
+            }
+          : null,
+      isFeatureEnabled(chainId, FeatureFlag.Pools)
+        ? {
+            label: t('Pools'),
+            active: pathname.includes('/pools'),
+            onClickHandler: () => {
+              push('/pools')
+            },
+          }
+        : null,
       {
         label: t('Dashboard'),
         active: pathname.includes('/dashboard'),
@@ -356,9 +371,8 @@ function Header() {
           },
         ],
       },
-    ],
-    [t, pathname, currentProject, push, currentFeatures?.squidBridge],
-  )
+    ].filter(Boolean)
+  }, [t, pathname, currentProject, push, currentFeatures?.squidBridge])
 
   const submenus = useMemo(() => {
     const subs = [

@@ -19,95 +19,97 @@ export async function enrichPoolsWithPreMiningData({
   chainId: number
   pools: Pool[]
 }): Promise<PreMiningPool[]> {
-  // First get the pool length and global info
-  const poolLengthResult = await readContracts(wagmiConfig, {
-    contracts:
-      // @ts-ignore
-      [
-        {
-          address: CONTRACTS.preMining[chainId],
-          abi: preMiningAbi,
-          functionName: 'poolLength',
-        },
-        {
-          address: CONTRACTS.preMining[chainId],
-          abi: preMiningAbi,
-          functionName: 'startTime',
-        },
-        {
-          address: CONTRACTS.preMining[chainId],
-          abi: preMiningAbi,
-          functionName: 'endTime',
-        },
-        {
-          address: CONTRACTS.preMining[chainId],
-          abi: preMiningAbi,
-          functionName: 'harvestEnable',
-        },
-      ],
-  })
-
-  if (poolLengthResult[0]?.status !== 'success') {
-    throw new Error('Failed to fetch pool length')
-  }
-
-  console.log('poolLengthResult', poolLengthResult)
-
-  const poolLength = Number(poolLengthResult[0].result)
-  const startTime = Number(poolLengthResult[1].result)
-  const endTime = Number(poolLengthResult[2].result)
-  const harvestEnabled = Boolean(poolLengthResult[3].result)
-
-  // Then fetch all pool info
-  const poolInfoContracts = Array.from({ length: poolLength }, (_, i) => ({
-    address: CONTRACTS.preMining[chainId],
-    abi: preMiningAbi,
-    functionName: 'poolInfo',
-    args: [i],
-  }))
-
-  const poolInfoResults = await readContracts(wagmiConfig, {
-    contracts: poolInfoContracts,
-  })
-
-  console.log('poolInfoResults', poolInfoResults)
-
-  // Only return pools that have matching stake tokens in the pre-mining contract
-  return poolInfoResults
-    .map((result, pid) => {
-      if (result.status !== 'success') return null
-
-      const [stakeToken, allocPoint, totalStaked, lastRewardTime, accRewardPerShare, depositFeeBP] =
-        result.result as unknown as [Address, bigint, bigint, bigint, bigint, number]
-
-      const matchingPool = pools.find(pool => pool.address.toLowerCase() === stakeToken.toLowerCase())
-
-      // If no matching pool, this isn't a pre-mining pool we care about
-      if (!matchingPool) return null
-
-      // We found a match! Combine the pool data with the pre-mining data
-      return {
-        ...matchingPool,
-        pid,
-        stakeToken,
-        allocPoint,
-        lastRewardTime,
-        accRewardPerShare,
-        depositFeeBP,
-        rewardsPerSecond: new BigNumber(accRewardPerShare.toString()),
-        totalStaked: new BigNumber(totalStaked.toString()),
-        startTime,
-        endTime,
-        harvestEnabled,
-        token0: {
-          ...matchingPool.token0,
-        },
-        token1: {
-          ...matchingPool.token1,
-        },
-      } as PreMiningPool
+  try {
+    // First get the pool length and global info
+    const poolLengthResult = await readContracts(wagmiConfig, {
+      contracts:
+        // @ts-ignore
+        [
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'poolLength',
+          },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'startTime',
+          },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'endTime',
+          },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'harvestEnable',
+          },
+        ],
     })
-    .filter((pool): pool is PreMiningPool => pool !== null)
+
+    if (poolLengthResult[0]?.status !== 'success') {
+      console.error('Failed to fetch pool length', poolLengthResult)
+      return []
+    }
+
+    const poolLength = Number(poolLengthResult[0].result)
+    const startTime = Number(poolLengthResult[1].result)
+    const endTime = Number(poolLengthResult[2].result)
+    const harvestEnabled = Boolean(poolLengthResult[3].result)
+
+    // Then fetch all pool info
+    const poolInfoContracts = Array.from({ length: poolLength }, (_, i) => ({
+      address: CONTRACTS.preMining[chainId],
+      abi: preMiningAbi,
+      functionName: 'poolInfo',
+      args: [i],
+    }))
+
+    const poolInfoResults = await readContracts(wagmiConfig, {
+      contracts: poolInfoContracts,
+    })
+
+    // Only return pools that have matching stake tokens in the pre-mining contract
+    return poolInfoResults
+      .map((result, pid) => {
+        if (result.status !== 'success') return null
+
+        const [stakeToken, allocPoint, totalStaked, lastRewardTime, accRewardPerShare, depositFeeBP] =
+          result.result as unknown as [Address, bigint, bigint, bigint, bigint, number]
+
+        const matchingPool = pools.find(pool => pool.address.toLowerCase() === stakeToken.toLowerCase())
+
+        // If no matching pool, this isn't a pre-mining pool we care about
+        if (!matchingPool) return null
+
+        // We found a match! Combine the pool data with the pre-mining data
+        return {
+          ...matchingPool,
+          pid,
+          stakeToken,
+          allocPoint,
+          lastRewardTime,
+          accRewardPerShare,
+          depositFeeBP,
+          rewardsPerSecond: new BigNumber(accRewardPerShare.toString()),
+          totalStaked: new BigNumber(totalStaked.toString()),
+          startTime,
+          endTime,
+          harvestEnabled,
+          token0: {
+            ...matchingPool.token0,
+          },
+          token1: {
+            ...matchingPool.token1,
+          },
+        } as PreMiningPool
+      })
+      .filter((pool): pool is PreMiningPool => pool !== null)
+  } catch (error) {
+    console.error('Error enriching pools with pre-mining data:', error)
+    return []
+  }
 }
 
 /**
@@ -122,48 +124,56 @@ export async function fetchUserPreMiningData({
   address: Address
   pools: PreMiningPool[]
 }): Promise<PreMiningPool[]> {
-  const contracts = pools
-    .map(pool => [
-      // Get user info (staked balance, etc)
-      {
-        address: CONTRACTS.preMining[chainId],
-        abi: preMiningAbi,
-        functionName: 'userInfo',
-        args: [pool.pid, address],
-      },
-      // Get pending rewards
-      {
-        address: CONTRACTS.preMining[chainId],
-        abi: preMiningAbi,
-        functionName: 'pendingRewards',
-        args: [pool.pid, address],
-      },
-    ])
-    .flat()
+  try {
+    console.log('use rpre pools', pools)
+    const contracts = pools
+      .map(pool => [
+        // Get user info (staked balance, etc)
+        {
+          address: CONTRACTS.preMining[chainId],
+          abi: preMiningAbi,
+          functionName: 'userInfo',
+          args: [pool.pid, address],
+        },
+        // Get pending rewards
+        {
+          address: CONTRACTS.preMining[chainId],
+          abi: preMiningAbi,
+          functionName: 'pendingRewards',
+          args: [pool.pid, address],
+        },
+      ])
+      .flat()
 
-  const results = await readContracts(wagmiConfig, {
-    contracts,
-  })
+    const results = await readContracts(wagmiConfig, {
+      contracts,
+    })
 
-  return pools.map((pool, i) => {
-    const userInfo = results[i * 2]
-    const pendingRewards = results[i * 2 + 1]
+    console.log('results', results)
 
-    if (userInfo?.status !== 'success' || pendingRewards?.status !== 'success') {
-      return pool
-    }
+    return pools.map((pool, i) => {
+      const userInfo = results[i * 2]
+      const pendingRewards = results[i * 2 + 1]
 
-    const userInfoResult = userInfo.result as unknown as [bigint, bigint, bigint] // [amount, rewardDebt, pendingReward]
-    const pendingRewardsResult = pendingRewards.result as unknown as bigint
+      if (userInfo?.status !== 'success' || pendingRewards?.status !== 'success') {
+        return pool
+      }
 
-    return {
-      ...pool,
-      account: {
-        ...pool.account,
-        stakedBalance: new BigNumber(userInfoResult[0].toString()),
-        earnings: new BigNumber(pendingRewardsResult.toString()),
-        stakedUsd: new BigNumber(userInfoResult[0].toString()).times(pool.lpPrice || 0),
-      },
-    }
-  })
+      const userInfoResult = userInfo.result as unknown as [bigint, bigint, bigint] // [amount, rewardDebt, pendingReward]
+      const pendingRewardsResult = pendingRewards.result as unknown as bigint
+
+      return {
+        ...pool,
+        account: {
+          ...pool.account,
+          stakedBalance: new BigNumber(userInfoResult[0].toString()),
+          earnings: new BigNumber(pendingRewardsResult.toString()),
+          stakedUsd: new BigNumber(userInfoResult[0].toString()).times(pool.lpPrice || 0),
+        },
+      }
+    })
+  } catch (error) {
+    console.error('Error fetching user pre-mining data:', error)
+    return pools
+  }
 }

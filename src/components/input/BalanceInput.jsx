@@ -10,8 +10,6 @@ import { useUserBalances } from '@/state/assets'
 
 import AssetDropdown from '../dropdown/AssetDropdown'
 import IconGroup from '../icongroup'
-// import { InfoIcon } from '@/svgs'
-// import { Alert } from '../alert'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
 import Tabs from '../tabs'

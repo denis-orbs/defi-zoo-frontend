@@ -10,12 +10,12 @@ import { trackLiquidity } from '@/lib/tracking/tracking'
 import { wagmiConfig } from '@/lib/wagmi'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
-import { useGaugeStake } from '@/state/pools'
+import { useSmartStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
 import { startTransactionGroup } from '@/state/transactions/groups'
 
 import { addLiquidityToGammaPool, removeLiquidityFromGammaPool } from './mutations'
-import { fetchGammaPoolRange } from './queries'
+import { fetchGammaDepositAmount, fetchGammaPoolRange } from './queries'
 
 /**
  * Hook for depositing into a Gamma pool
@@ -125,7 +125,7 @@ export function useGammaDeposit() {
 export function useGammaAddAndStake() {
   const { address: account } = useAccount()
   const { mutateAsync: deposit } = useGammaDeposit()
-  const { mutateAsync: stake } = useGaugeStake()
+  const { mutateAsync: stake } = useSmartStake()
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -143,7 +143,7 @@ export function useGammaAddAndStake() {
       // Start the transaction group
       startTransactionGroup({
         title: 'Deposit and Stake LP',
-        description: `Deposit ${pool.symbol} and stake in gauge`,
+        description: `Deposit ${pool.symbol} and stake`,
         steps: [
           {
             title: 'Add Liquidity',
@@ -151,7 +151,7 @@ export function useGammaAddAndStake() {
           },
           {
             title: 'Stake LP',
-            description: 'Staking LP tokens in gauge',
+            description: 'Staking LP tokens',
           },
         ],
       })
@@ -234,5 +234,45 @@ export function useGammaPoolRange(pool?: Pool) {
     },
     enabled: Boolean(pool),
     refetchInterval: 10000, // Refetch every 10 seconds
+  })
+}
+
+/**
+ * Hook to get the optimal deposit amount for the paired token in a Gamma pool
+ */
+export function useGammaDepositAmount(pool?: Pool, inputAmount?: string, inputToken?: 'token0' | 'token1') {
+  const chainId = useChainId()
+
+  return useQuery({
+    queryKey: ['gamma', 'depositAmount', pool?.address, inputAmount, inputToken],
+    queryFn: async () => {
+      if (!pool || !inputAmount || !inputToken || parseFloat(inputAmount) <= 0) return null
+
+      const tokenAddress = inputToken === 'token0' ? pool.token0.address : pool.token1.address
+      const tokenDecimals = inputToken === 'token0' ? pool.token0.decimals : pool.token1.decimals
+      const amount = parseUnits(inputAmount, tokenDecimals)
+
+      const result = await fetchGammaDepositAmount({
+        pool,
+        tokenAddress,
+        amount,
+        chainId,
+      })
+
+      if (!result) return null
+
+      const [amountStart, amountEnd] = result
+      const otherToken = inputToken === 'token0' ? 'token1' : 'token0'
+      const otherTokenDecimals = inputToken === 'token0' ? pool.token1.decimals : pool.token0.decimals
+
+      // Return the average of start and end as the recommended amount
+      const recommendedAmount = formatUnits((amountStart + amountEnd) / 2n, otherTokenDecimals)
+
+      return {
+        [otherToken]: recommendedAmount,
+      }
+    },
+    enabled: Boolean(pool && inputAmount && inputToken && parseFloat(inputAmount) > 0),
+    staleTime: 30000, // 30 seconds
   })
 }
