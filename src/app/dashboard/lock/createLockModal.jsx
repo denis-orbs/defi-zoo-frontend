@@ -191,7 +191,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
           </div>
 
           <div className='flex items-center justify-between'>
-            <Paragraph>{t(`${protocolToken?.veNft?.symbol} Voting Power`)}</Paragraph>
+            <Paragraph>{t('Voting Power')}</Paragraph>
             <TextHeading>{votingPower}</TextHeading>
           </div>
         </div>
