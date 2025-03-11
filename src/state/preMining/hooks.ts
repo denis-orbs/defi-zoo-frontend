@@ -28,12 +28,11 @@ export function usePreMiningPools() {
     enabled: Boolean(pools) && !isPoolsLoading,
 
     // Use previous data while fetching new data to prevent UI flicker
-    // This maintains the last successful result during subsequent fetches
     placeholderData: prev => prev,
 
-    // Garbage collection time - how long to keep inactive data in cache
-    // 0 means remove it immediately when query becomes inactive
-    gcTime: 0,
+    // Add proper caching configuration
+    refetchInterval: 60 * 1000, // 1 minute - refetch data every minute
+    gcTime: 5 * 60 * 1000, // 5 minutes - keep data in cache for this long
   })
 
   return {
@@ -64,7 +63,9 @@ export function useUserPreMiningData() {
       }),
     enabled: Boolean(address) && Boolean(preMiningPools) && !isPreMiningPoolsLoading,
     placeholderData: prev => prev,
-    gcTime: 0,
+    // Add proper caching configuration
+    staleTime: 60 * 1000, // 1 minute
+    gcTime: 5 * 60 * 1000, // 5 minutes
   })
 
   console.log('userPreMiningPools', userPreMiningPools)
