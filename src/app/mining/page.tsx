@@ -7,7 +7,7 @@ import { serializeData } from '@/lib/serialization'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
-import { fetchPools, fetchVerifiedPools } from '@/state/pools/queries'
+import { fetchPools } from '@/state/pools/queries'
 
 import Pools from './pools'
 
@@ -16,7 +16,6 @@ export const revalidate = 60 // revalidate every 60 seconds
 
 // Define consistent query keys - make sure these match what's used in hooks
 const POOLS_QUERY_KEY = 'basePools'
-const VERIFIED_POOLS_QUERY_KEY = 'verifiedPools'
 const ASSETS_QUERY_KEY = 'baseAssets'
 
 async function fetchData() {
@@ -49,23 +48,13 @@ async function fetchData() {
     const basePools = await fetchPools({ chainId, assets })
     console.log('Basic pools fetched server-side:', basePools.length)
 
+    // Set pools in cache
     queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
-    // Add the verification step server-side
-    console.log('Verifying pools server-side')
-    const verifiedPools = await fetchVerifiedPools({
-      chainId,
-      basePools,
-    })
-    console.log('Verified pools server-side:', verifiedPools.length)
-
-    // Set the verified pools in the query cache
-    queryClient.setQueryData([VERIFIED_POOLS_QUERY_KEY, chainId, basePools.length], verifiedPools)
-
-    // Return the properly dehydrated state
+    // Return the properly dehydrated state with base pools
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: verifiedPools, // Pass verified pools directly as props as a fallback
+      initialPools: basePools, // Pass base pools directly as props
     }
   } catch (error) {
     console.error('Error fetching data server-side:', error)
