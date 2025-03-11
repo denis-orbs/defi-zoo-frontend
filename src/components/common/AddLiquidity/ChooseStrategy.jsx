@@ -13,7 +13,7 @@ import Selection from '@/components/selection'
 import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { FusionRangeType, GAMMA_TYPES } from '@/constant'
+import { FusionRangeType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
@@ -69,13 +69,19 @@ const fetchIchiInfo = async (chainId, strategy) => {
 
 const fetchStrategyInfo = async (chainId, strategy, currentTick) => {
   let preset
-  if (GAMMA_TYPES.includes(strategy.type)) {
-    preset = await fetchGammaInfo(chainId, strategy)
-  } else if (strategy.type.includes('DefiEdge')) {
-    preset = await fetchDefiedgeInfo(chainId, strategy, currentTick)
-    // ICHI
-  } else if (strategy.type.includes('Single')) {
-    preset = await fetchIchiInfo(chainId, strategy, currentTick)
+  switch (strategy.manager) {
+    case Manager.GAMMA:
+    case Manager.CLIP:
+      preset = await fetchGammaInfo(chainId, strategy)
+      break
+    case Manager.DEFIEDGE:
+      preset = await fetchDefiedgeInfo(chainId, strategy, currentTick)
+      break
+    case Manager.ICHI:
+      preset = await fetchIchiInfo(chainId, strategy, currentTick)
+      break
+    default:
+      return undefined
   }
   return preset
 }
