@@ -227,8 +227,8 @@ export default function SingleDepositsPage() {
               <div className='flex items-center gap-1 text-nowrap rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
                 <span className='hidden text-xs md:block'>Up to:</span>
                 <span className='text-sm font-semibold md:text-base'>{formatAmount(pool.gauge.apr)}%</span>
+                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
               </div>
-              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
               <Points className='pl-2 md:pl-0' points={pool.points} />
               <CustomTooltip className='min-w-[130px]' id={`apr-${pool.address}`}>
                 <div className='flex flex-col gap-1'>
