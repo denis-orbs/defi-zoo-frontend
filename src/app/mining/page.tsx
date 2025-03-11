@@ -10,7 +10,6 @@ import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
 import { fetchPools } from '@/state/pools/queries'
 
-import Pools from './pools'
 import ServerPoolsTable from './ServerPoolsTable'
 
 // Set the revalidation time for ISR - cache will be invalidated after this time
@@ -105,10 +104,6 @@ export default async function MiningPage({ searchParams }) {
               currentPage={parseInt(searchParams?.page || '1', 10)}
             />
           </Suspense>
-
-          <div className='hidden'>
-            <Pools initialPools={initialPools} />
-          </div>
         </div>
       </HydrationBoundary>
     </>
