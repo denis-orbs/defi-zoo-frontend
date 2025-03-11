@@ -218,17 +218,14 @@ export default function PoolsPage() {
       ),
       apr: (
         <div className='md:flex md:items-center md:gap-1'>
-          <div className='mb-2 flex items-center gap-1 md:mb-0'>
-            <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
-              <Paragraph className='whitespace-nowrap text-sm font-semibold text-primary-500 md:text-base'>
-                {pair?.apr}
-              </Paragraph>
-              <InfoIcon className='h-4 w-4 stroke-neutral-400 md:hidden' data-tooltip-id={`pair-${pair?.address}`} />
-            </div>
-            <InfoIcon
-              className='hidden h-4 w-4 stroke-neutral-400 md:block'
-              data-tooltip-id={`pair-${pair?.address}`}
-            />
+          <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
+            <Paragraph className='whitespace-nowrap font-semibold text-primary-500'>{pair?.apr}</Paragraph>
+            {pair?.subpools?.length > 0 && (
+              <InfoIcon
+                className='h-4 w-4 flex-shrink-0 stroke-neutral-400'
+                data-tooltip-id={`pair-${pair?.address}`}
+              />
+            )}
           </div>
           <Points
             className='pl-2 md:pl-0'
