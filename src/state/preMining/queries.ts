@@ -103,6 +103,15 @@ export async function enrichPoolsWithPreMiningData({
           token1: {
             ...matchingPool.token1,
           },
+          // Initialize account with required properties if it exists
+          account: matchingPool.account
+            ? {
+                ...matchingPool.account,
+                stakedBalance: new BigNumber(0),
+                earnings: new BigNumber(0),
+                stakedUsd: new BigNumber(0),
+              }
+            : undefined,
         } as PreMiningPool
       })
       .filter((pool): pool is PreMiningPool => pool !== null)
