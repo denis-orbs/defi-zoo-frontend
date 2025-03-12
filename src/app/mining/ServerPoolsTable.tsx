@@ -35,7 +35,6 @@ export default function ServerPoolsTable({
   currentSort = { label: 'Multiplier', value: 'multiplier', isDesc: true, width: 'lg:w-[15%]' },
   currentPage = 1,
   translations = {},
-  isLoading = false,
 }) {
   // Update sortOptions to remove the Earnings column
   const updatedSortOptions = sortOptions.filter(option => option.value !== 'earnings')
@@ -47,15 +46,17 @@ export default function ServerPoolsTable({
   // Function to format pools data with access to loading states
   function formatPoolsData(poolsData) {
     return poolsData.map((pool, index) => {
-      // Calculate total staked values
+      // Calculate total staked values (only if data is available)
       const totalStakedBN = pool.totalStaked || 0
-      const totalStakedNum = Number(totalStakedBN.dividedBy?.(1e18).toString() || 0)
-      const totalStakedUsdNum = Number(
-        totalStakedBN
-          .dividedBy?.(1e18)
-          .times(pool.lpPrice || 0)
-          .toString() || 0,
-      )
+      const totalStakedNum = totalStakedBN ? Number(totalStakedBN.dividedBy?.(1e18).toString() || 0) : 0
+      const totalStakedUsdNum = totalStakedBN
+        ? Number(
+            totalStakedBN
+              .dividedBy?.(1e18)
+              .times(pool.lpPrice || 0)
+              .toString() || 0,
+          )
+        : 0
 
       return {
         pool: (
@@ -87,7 +88,7 @@ export default function ServerPoolsTable({
         ),
         multiplier: (
           <div className='flex items-center'>
-            {isLoading ? (
+            {pool.allocPoint === null ? (
               <div className='h-6 w-12 animate-pulse rounded bg-neutral-800' />
             ) : (
               <Paragraph>{(Number(pool.allocPoint || 0) / 100).toFixed(2)}x</Paragraph>
@@ -96,7 +97,7 @@ export default function ServerPoolsTable({
         ),
         apr: (
           <div className='flex items-center'>
-            {isLoading ? (
+            {pool.allocPoint === null ? (
               <div className='h-6 w-16 animate-pulse rounded bg-neutral-800' />
             ) : (
               <Paragraph>{calculateApr(pool, null)}%</Paragraph>
@@ -106,7 +107,7 @@ export default function ServerPoolsTable({
         totalStakedUsdNum,
         totalStaked: (
           <div className='flex flex-col items-start'>
-            {isLoading ? (
+            {pool.totalStaked === null ? (
               <>
                 <div className='mb-1 h-5 w-24 animate-pulse rounded bg-neutral-800' />
                 <div className='h-4 w-20 animate-pulse rounded bg-neutral-800' />
@@ -130,8 +131,8 @@ export default function ServerPoolsTable({
         ),
         // Add raw values for client-side sorting
         _totalStakedUsdNum: totalStakedUsdNum,
-        _allocPoint: Number(pool.allocPoint || 0),
-        _apr: parseFloat(calculateApr(pool, null) || '0'),
+        _allocPoint: pool.allocPoint !== null ? Number(pool.allocPoint || 0) : 0,
+        _apr: pool.allocPoint !== null ? parseFloat(calculateApr(pool, null) || '0') : 0,
       }
     })
   }
