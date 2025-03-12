@@ -278,7 +278,7 @@ export default function PoolsPage() {
             setIsManageOpen(true)
           }}
         >
-          {t('Manage')}
+          {t('Add')}
         </EmphasisButton>
       ),
     }))
