@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from 'react'
 
+import { FeatureFlag } from '@/config/featureFlag'
 import { useProject } from '@/context/ProjectProvider'
 
 function Bridge() {
-  const { currentColors, currentProject } = useProject()
+  const { currentColors, currentProject, currentFeatures } = useProject()
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     setIsLoading(true)
   }, [currentProject])
+
+  const isSquidBridgeEnabled = currentFeatures[FeatureFlag.SquidBridge]
 
   // Updated configuration for Squid v2 with correct theme structure
   const iframeConfig = {
@@ -123,8 +126,8 @@ function Bridge() {
       },
     },
   }
-  const containerStyles = 'h-[720px] w-full max-w-[440px] rounded-[1.875rem] border-2'
 
+  const containerStyles = 'h-[720px] w-full max-w-[440px] rounded-[1.875rem] border-2'
   const encodedConfig = encodeURIComponent(JSON.stringify(iframeConfig))
   const src = `https://studio.squidrouter.com/iframe?config=${encodedConfig}`
 
@@ -133,77 +136,127 @@ function Bridge() {
       <section>
         <div className='swap-bg fixed left-0 right-0 mx-auto' />
         <div className='layout'>
-          <div className='flex w-full flex-col items-center'>
-            <div className='flex w-full min-w-0 flex-col items-center md:w-[448px] 2xl:w-[480px]'>
-              <div className='mb-6 text-center'>
-                <h2 className='mb-2 text-2xl font-semibold'>Bridge</h2>
-                <p className='text-neutral-400'>
-                  Seamlessly bridge your assets to {currentProject.chain.name} using our cross-chain swap
-                </p>
+          <div className='flex w-full flex-col'>
+            <h1 className='mb-6 text-center text-3xl font-semibold'>Bridge</h1>
+            {/* Main content container */}
+            <div className='flex w-full flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center'>
+              {/* Left column - Squid Widget */}
+              <div className='w-full max-w-[480px]'>
+                {isSquidBridgeEnabled && (
+                  <div className='flex w-full flex-col items-center'>
+                    <div className='mb-4 h-[72px] text-center'>
+                      <h2 className='mb-2 text-xl font-semibold'>Cross-Chain Swap</h2>
+                      <p className='text-neutral-400'>Seamlessly bridge your assets with our cross-chain swap</p>
+                    </div>
+                    {isLoading && (
+                      <div
+                        className={`relative ${containerStyles} animate-pulse rounded-[1.875rem] bg-neutral-800/50`}
+                        style={{ borderColor: currentColors.neutral[800] }}
+                      >
+                        <div className='flex h-full flex-col p-8'>
+                          {/* Header with title and buttons */}
+                          <div className='mb-8 flex items-center justify-between'>
+                            <div className='h-8 w-24 rounded-lg bg-neutral-700/50' />
+                            <div className='flex gap-3'>
+                              <div className='h-10 w-10 rounded-full bg-neutral-700/50' />
+                              <div className='h-10 w-10 rounded-full bg-neutral-700/50' />
+                            </div>
+                          </div>
+
+                          {/* From section */}
+                          <div className='mb-2'>
+                            <div className='mb-4 h-6 w-16 rounded bg-neutral-700/50' />
+                            <div className='h-32 w-full rounded-xl bg-neutral-700/30 p-4'>
+                              <div className='mb-4 flex justify-between'>
+                                <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' />
+                                <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' />
+                              </div>
+                              <div className='h-8 w-1/4 rounded bg-neutral-700/50' />
+                            </div>
+                          </div>
+
+                          {/* To section */}
+                          <div className='mb-2'>
+                            <div className='mb-4 h-6 w-16 rounded bg-neutral-700/50' />
+                            <div className='h-32 w-full rounded-xl bg-neutral-700/30 p-4'>
+                              <div className='mb-4 flex justify-between'>
+                                <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' />
+                                <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' />
+                              </div>
+                              <div className='h-8 w-1/4 rounded bg-neutral-700/50' />
+                            </div>
+                          </div>
+
+                          {/* Fee estimate */}
+                          <div className='mb-4 h-16 w-full rounded-lg bg-neutral-700/30 p-4'>
+                            <div className='h-6 w-1/3 rounded bg-neutral-700/50' />
+                          </div>
+
+                          {/* Connect wallet button */}
+                          <div className='mt-auto'>
+                            <div className='h-14 w-full rounded-lg bg-primary-500/50' />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <iframe
+                      title='squid_widget'
+                      src={src}
+                      className={`transition-opacity duration-300 ${containerStyles} ${
+                        isLoading ? 'opacity-0' : 'opacity-100'
+                      }`}
+                      style={{ borderColor: currentColors.neutral[800] }}
+                      onLoad={() => setIsLoading(false)}
+                    />
+                  </div>
+                )}
               </div>
-              {isLoading && (
+
+              {/* Right column - Bridge Partners */}
+              <div className='mt-8 w-full max-w-[480px] lg:mt-0'>
+                <div className='h-[72px] text-center lg:mb-4'>
+                  <h2 className='mb-2 text-xl font-semibold'>Trusted Partners</h2>
+                  <p className='text-neutral-400'>Alternative bridging solutions from our trusted partners</p>
+                </div>
                 <div
-                  className={`relative ${containerStyles} animate-pulse rounded-[1.875rem] bg-neutral-800/50`}
+                  className='flex h-[720px] w-full flex-col rounded-[1.875rem] border-2 bg-neutral-900/50 p-8 backdrop-blur-sm'
                   style={{ borderColor: currentColors.neutral[800] }}
                 >
-                  <div className='flex h-full flex-col p-8'>
-                    {/* Header with title and buttons */}
-                    <div className='mb-8 flex items-center justify-between'>
-                      <div className='h-8 w-24 rounded-lg bg-neutral-700/50' /> {/* "Swap" text */}
-                      <div className='flex gap-3'>
-                        <div className='h-10 w-10 rounded-full bg-neutral-700/50' /> {/* History button */}
-                        <div className='h-10 w-10 rounded-full bg-neutral-700/50' /> {/* Settings button */}
-                      </div>
-                    </div>
+                  <div className='flex flex-col gap-2 overflow-y-auto'>
+                    {currentProject.bridgePartners.map((partner, index) => (
+                      <a
+                        key={index}
+                        href={partner.link}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='group flex items-center rounded-xl bg-neutral-800/50 p-3 transition-all hover:bg-neutral-800'
+                      >
+                        {/* Logo placeholder */}
+                        <div className='mr-3 h-8 w-8 rounded-full bg-neutral-700/50' />
 
-                    {/* From section */}
-                    <div className='mb-2'>
-                      <div className='mb-4 h-6 w-16 rounded bg-neutral-700/50' /> {/* "From" text */}
-                      <div className='h-32 w-full rounded-xl bg-neutral-700/30 p-4'>
-                        {' '}
-                        {/* From container */}
-                        <div className='mb-4 flex justify-between'>
-                          <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Chain selector */}
-                          <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Token selector */}
-                        </div>
-                        <div className='h-8 w-1/4 rounded bg-neutral-700/50' /> {/* Amount */}
-                      </div>
-                    </div>
+                        <span className='text-lg font-medium text-neutral-50'>{partner.name}</span>
 
-                    {/* To section */}
-                    <div className='mb-2'>
-                      <div className='mb-4 h-6 w-16 rounded bg-neutral-700/50' /> {/* "To" text */}
-                      <div className='h-32 w-full rounded-xl bg-neutral-700/30 p-4'>
-                        {' '}
-                        {/* To container */}
-                        <div className='mb-4 flex justify-between'>
-                          <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Chain selector */}
-                          <div className='h-12 w-1/3 rounded-lg bg-neutral-700/50' /> {/* Token selector */}
-                        </div>
-                        <div className='h-8 w-1/4 rounded bg-neutral-700/50' /> {/* Amount */}
-                      </div>
-                    </div>
-
-                    {/* Fee estimate */}
-                    <div className='mb-4 h-16 w-full rounded-lg bg-neutral-700/30 p-4'>
-                      <div className='h-6 w-1/3 rounded bg-neutral-700/50' />
-                    </div>
-
-                    {/* Connect wallet button */}
-                    <div className='mt-auto'>
-                      <div className='h-14 w-full rounded-lg bg-primary-500/50' />
-                    </div>
+                        <svg
+                          width='16'
+                          height='16'
+                          viewBox='0 0 24 24'
+                          fill='none'
+                          stroke='currentColor'
+                          strokeWidth='2'
+                          strokeLinecap='round'
+                          strokeLinejoin='round'
+                          className='ml-auto text-neutral-400 transition-colors group-hover:text-primary-500'
+                        >
+                          <path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' />
+                          <polyline points='15 3 21 3 21 9' />
+                          <line x1='10' y1='14' x2='21' y2='3' />
+                        </svg>
+                      </a>
+                    ))}
                   </div>
                 </div>
-              )}
-
-              <iframe
-                title='squid_widget'
-                src={src}
-                className={`transition-opacity duration-300 ${containerStyles} ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-                style={{ borderColor: currentColors.neutral[800] }}
-                onLoad={() => setIsLoading(false)}
-              />
+              </div>
             </div>
           </div>
         </div>
