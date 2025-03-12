@@ -1,11 +1,11 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { headers } from 'next/headers'
 import { Suspense } from 'react'
-import { polygon } from 'viem/chains'
 import { cookieToInitialState } from 'wagmi'
 
 import { getQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
+import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
 import { fetchPools } from '@/state/pools/queries'
@@ -33,8 +33,7 @@ async function fetchData() {
     }
 
     // Get the chain ID safely, using wagmi state when available
-    const chainId = polygon.id // getSafeChainIdFromState(wagmiState)
-    console.log('wagmiState', wagmiState)
+    const chainId = getSafeChainIdFromState(wagmiState)
     console.log('Using chain ID for data fetching:', chainId)
 
     // First fetch assets for token images

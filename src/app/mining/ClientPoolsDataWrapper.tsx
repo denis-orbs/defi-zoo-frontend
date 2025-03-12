@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { usePreMiningPools, useUserPreMiningData } from '@/state/preMining/hooks'
+import { useUserPreMiningData } from '@/state/preMining/hooks'
 
 import ServerPoolsTable from './ServerPoolsTable'
 
@@ -11,8 +11,7 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
   const [isInitialRender, setIsInitialRender] = React.useState(true)
 
   // Fetch pre-mining data on the client
-  const { data: preMiningPools, isLoading: isPreMiningLoading } = usePreMiningPools()
-  const { data: userPreMiningData, isLoading: isUserDataLoading } = useUserPreMiningData()
+  const { data: preMiningPools, isLoading } = useUserPreMiningData()
 
   // Merge server-side pools with client-side pre-mining data
   const enrichedPools = React.useMemo(() => {
@@ -20,12 +19,11 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
     if (isInitialRender) return initialPools
 
     // Only enhance with client data after initial render
-    if (!initialPools || isPreMiningLoading) return initialPools
+    if (!initialPools || isLoading) return initialPools
 
     return initialPools.map(pool => {
       // Find matching pre-mining pool data
       const preMiningPool = preMiningPools?.find(p => p.address === pool.address)
-      const userPool = userPreMiningData?.find(p => p.address === pool.address)
 
       // Merge data, preserving server values and adding client data
       return {
@@ -34,23 +32,23 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
         allocPoint: preMiningPool?.allocPoint || pool.allocPoint,
         totalStaked: preMiningPool?.totalStaked || pool.totalStaked,
         // Add user-specific data
-        userStaked: userPool?.account.staked0,
-        pendingRewards: userPool?.account.earnedUsd,
+        userStaked: preMiningPool?.account.staked0,
+        pendingRewards: preMiningPool?.account.earnedUsd,
       }
     })
-  }, [initialPools, preMiningPools, userPreMiningData, isPreMiningLoading, isInitialRender])
+  }, [initialPools, preMiningPools, isInitialRender, isLoading])
 
   // After hydration, mark as no longer initial render
   React.useEffect(() => {
-    if (isInitialRender) {
-      // Use requestIdleCallback or setTimeout to defer this update
-      // until after the initial render is complete
+    if (isInitialRender && !isLoading) {
+      // Only update when client data is actually loaded
+      // This prevents flashing between server and client data
       const timer = setTimeout(() => {
         setIsInitialRender(false)
       }, 0)
       return () => clearTimeout(timer)
     }
-  }, [isInitialRender])
+  }, [isInitialRender, isLoading])
 
   return (
     <ServerPoolsTable
@@ -58,7 +56,7 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
       currentSort={currentSort}
       currentPage={currentPage}
       translations={translations}
-      isUserDataLoading={isUserDataLoading}
+      isLoading={isLoading}
     />
   )
 }
