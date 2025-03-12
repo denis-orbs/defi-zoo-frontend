@@ -1,10 +1,9 @@
-import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import { HydrationBoundary } from '@tanstack/react-query'
 import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { cookieToInitialState } from 'wagmi'
 
-import { getQueryClient } from '@/lib/query-client'
-import { serializeData } from '@/lib/serialization'
+// import { getQueryClient } from '@/lib/query-client'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
@@ -16,12 +15,12 @@ import ServerPoolsTable from './ServerPoolsTable'
 export const revalidate = 60 // revalidate every 60 seconds
 
 // Define consistent query keys - make sure these match what's used in hooks
-const POOLS_QUERY_KEY = 'basePools'
-const ASSETS_QUERY_KEY = 'baseAssets'
+// const POOLS_QUERY_KEY = 'basePools'
+// const ASSETS_QUERY_KEY = 'baseAssets'
 
 async function fetchData() {
   try {
-    const queryClient = getQueryClient()
+    // const queryClient = getQueryClient()
 
     // Get initial state from cookies to determine user's chain
     let wagmiState
@@ -36,39 +35,24 @@ async function fetchData() {
     const chainId = getSafeChainIdFromState(wagmiState)
     console.log('Using chain ID for data fetching:', chainId)
 
-    // First fetch assets for token images
+    // First fetch assets for token images - but don't store in query cache yet
     console.log('Fetching assets server-side')
     const assets = await fetchAssets({ chainId })
     console.log('Assets fetched server-side:', assets.length)
 
-    // Only keep assets that are needed for the initial pools display
-    // This is more efficient than slicing arbitrarily
+    // Fetch all pools but only use first 10 for initial render
+    console.log('Fetching pools server-side')
     const basePools = await fetchPools({ chainId, assets })
     console.log('Basic pools fetched server-side:', basePools.length)
 
-    // Only store the first 10 pools in the query cache
-    const initialPools = basePools.slice(0, 1)
+    // Only use first 10 pools for initial render
+    const initialPools = basePools.slice(0, 10)
 
-    // Extract unique asset IDs from the initial pools
-    const initialPoolAssetIds = new Set()
-    initialPools.forEach(pool => {
-      if (pool.token0) initialPoolAssetIds.add(pool.token0.address)
-      if (pool.token1) initialPoolAssetIds.add(pool.token1.address)
-      // Add any other relevant token references from your pool structure
-    })
-
-    // Filter assets to only include those used in initial pools
-    const initialAssets = assets.filter(asset => initialPoolAssetIds.has(asset.address))
-    console.log('Initial assets:', initialAssets.length)
-
-    // Set only the necessary assets in the query cache
-    queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], initialAssets)
-
-    // Set only the sliced pools data in cache
-    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, initialAssets], initialPools)
+    // Don't store anything in query cache - let client fetch data as needed
+    // This completely eliminates the hydration payload overhead
 
     return {
-      dehydratedState: serializeData(dehydrate(queryClient)),
+      dehydratedState: null, // Don't dehydrate any state
       initialPools,
     }
   } catch (error) {
@@ -108,17 +92,21 @@ export default async function MiningPage({ searchParams }) {
         </div>
       </div>
 
-      {/* Hydration boundary only for interactive elements */}
+      {/* Render initial pools without hydration boundary */}
+      <div className='mt-8 flex flex-col gap-4'>
+        <Suspense>
+          <ServerPoolsTable
+            pools={initialPools}
+            currentSort={currentSort}
+            currentPage={parseInt(searchParams?.page || '1', 10)}
+          />
+        </Suspense>
+      </div>
+
+      {/* Add a client component that will fetch data after hydration */}
+      {/* You'll need to create this component */}
       <HydrationBoundary state={dehydratedState}>
-        <div className='mt-8 flex flex-col gap-4'>
-          <Suspense>
-            <ServerPoolsTable
-              pools={initialPools}
-              currentSort={currentSort}
-              currentPage={parseInt(searchParams?.page || '1', 10)}
-            />
-          </Suspense>
-        </div>
+        <div className='hidden'>{/* This is just a placeholder for hydration */}</div>
       </HydrationBoundary>
     </>
   )
