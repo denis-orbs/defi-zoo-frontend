@@ -41,22 +41,34 @@ async function fetchData() {
     const assets = await fetchAssets({ chainId })
     console.log('Assets fetched server-side:', assets.length)
 
-    // Directly set the assets in the query cache
-    queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
-
-    // Now fetch pools with the assets included
-    console.log('Fetching pools server-side')
+    // Only keep assets that are needed for the initial pools display
+    // This is more efficient than slicing arbitrarily
     const basePools = await fetchPools({ chainId, assets })
     console.log('Basic pools fetched server-side:', basePools.length)
 
-    // Set full pools data in cache
-    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
+    // Only store the first 10 pools in the query cache
+    const initialPools = basePools.slice(0, 10)
 
-    // Return only first 10 pools for initial render to improve performance
-    // Client will have access to full data via query cache
+    // Extract unique asset IDs from the initial pools
+    const initialPoolAssetIds = new Set()
+    initialPools.forEach(pool => {
+      if (pool.token0) initialPoolAssetIds.add(pool.token0.address)
+      if (pool.token1) initialPoolAssetIds.add(pool.token1.address)
+      // Add any other relevant token references from your pool structure
+    })
+
+    // Filter assets to only include those used in initial pools
+    const initialAssets = assets.filter(asset => initialPoolAssetIds.has(asset.address))
+
+    // Set only the necessary assets in the query cache
+    queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], initialAssets)
+
+    // Set only the sliced pools data in cache
+    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, initialAssets], initialPools)
+
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: basePools.slice(0, 5),
+      initialPools,
     }
   } catch (error) {
     console.error('Error fetching data server-side:', error)
