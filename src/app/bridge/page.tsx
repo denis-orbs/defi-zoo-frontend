@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
 
@@ -12,10 +12,10 @@ function Bridge() {
     setIsLoading(true)
   }, [currentProject])
 
+  // Updated configuration for Squid v2
   const iframeConfig = {
-    integratorId: 'squid-swap-widget',
-    companyName: currentProject.title,
-    style: {
+    integratorId: 'lynex-swap-widget', // Updated integrator ID
+    theme: {
       neutralContent: currentColors.neutral[400],
       baseContent: currentColors.neutral[50],
       base100: currentColors.neutral[900],
@@ -34,41 +34,22 @@ function Bridge() {
       roundedDropDown: '7px',
     },
     slippage: 1.5,
-    infiniteApproval: false,
-    enableExpress: true,
-    apiUrl: 'https://api.squidrouter.com',
-    mainLogoUrl: currentProject.branding.logoUri,
-    comingSoonChainIds: [],
-    titles: {
-      swap: 'Swap',
-      settings: 'Settings',
-      wallets: 'Wallets',
-      tokens: 'Select Token',
-      chains: 'Select Chain',
-      history: 'History',
-      transaction: 'Transaction',
-      allTokens: 'Select Token',
-      destination: 'Destination address',
-      depositAddress: 'Deposit address',
-      seimetamask: 'Important message!',
-    },
-    priceImpactWarnings: {
-      warning: 3,
-      critical: 5,
-    },
-    environment: 'mainnet',
-    showOnRampLink: true,
-    defaultTokens: [],
+    apiUrl: 'https://apiplus.squidrouter.com', // Updated API URL
     iframeBackgroundColorHex: currentColors.neutral[900],
     loadPreviousStateFromLocalStorage: true,
-    initialFromChainId: 1,
-    initialToChainId: currentProject.chain.id,
-    initialAssets: {},
+    initialAssets: {
+      from: {
+        chainId: '1', // Ethereum mainnet
+      },
+      to: {
+        chainId: String(currentProject.chain.id),
+      },
+    },
   }
   const containerStyles = 'h-[720px] w-full max-w-[440px] rounded-[1.875rem] border-2'
 
   const encodedConfig = encodeURIComponent(JSON.stringify(iframeConfig))
-  const src = `https://widget.squidrouter.com/iframe?config=${encodedConfig}`
+  const src = `https://studio.squidrouter.com/iframe?config=${encodedConfig}` // Updated iframe URL
 
   return (
     <main className='relative flex min-h-screen flex-col'>
