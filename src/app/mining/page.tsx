@@ -1,10 +1,11 @@
-import { HydrationBoundary } from '@tanstack/react-query'
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { headers } from 'next/headers'
 import { Suspense } from 'react'
+import { polygon } from 'viem/chains'
 import { cookieToInitialState } from 'wagmi'
 
-// import { getQueryClient } from '@/lib/query-client'
-import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
+import { getQueryClient } from '@/lib/query-client'
+import { serializeData } from '@/lib/serialization'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
 import { fetchPools } from '@/state/pools/queries'
@@ -15,12 +16,12 @@ import ServerPoolsTable from './ServerPoolsTable'
 export const revalidate = 60 // revalidate every 60 seconds
 
 // Define consistent query keys - make sure these match what's used in hooks
-// const POOLS_QUERY_KEY = 'basePools'
-// const ASSETS_QUERY_KEY = 'baseAssets'
+const POOLS_QUERY_KEY = 'basePools'
+const ASSETS_QUERY_KEY = 'baseAssets'
 
 async function fetchData() {
   try {
-    // const queryClient = getQueryClient()
+    const queryClient = getQueryClient()
 
     // Get initial state from cookies to determine user's chain
     let wagmiState
@@ -32,28 +33,31 @@ async function fetchData() {
     }
 
     // Get the chain ID safely, using wagmi state when available
-    const chainId = getSafeChainIdFromState(wagmiState)
+    const chainId = polygon.id // getSafeChainIdFromState(wagmiState)
+    console.log('wagmiState', wagmiState)
     console.log('Using chain ID for data fetching:', chainId)
 
-    // First fetch assets for token images - but don't store in query cache yet
+    // First fetch assets for token images
     console.log('Fetching assets server-side')
     const assets = await fetchAssets({ chainId })
     console.log('Assets fetched server-side:', assets.length)
 
-    // Fetch all pools but only use first 10 for initial render
+    // Directly set the assets in the query cache
+    queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
+
+    // Now fetch pools with the assets included
     console.log('Fetching pools server-side')
     const basePools = await fetchPools({ chainId, assets })
     console.log('Basic pools fetched server-side:', basePools.length)
 
-    // Only use first 10 pools for initial render
-    const initialPools = basePools.slice(0, 10)
+    // Set full pools data in cache
+    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
-    // Don't store anything in query cache - let client fetch data as needed
-    // This completely eliminates the hydration payload overhead
-
+    // Return only first 10 pools for initial render to improve performance
+    // Client will have access to full data via query cache
     return {
-      dehydratedState: null, // Don't dehydrate any state
-      initialPools,
+      dehydratedState: serializeData(dehydrate(queryClient)),
+      initialPools: basePools.slice(0, 5),
     }
   } catch (error) {
     console.error('Error fetching data server-side:', error)
@@ -92,21 +96,17 @@ export default async function MiningPage({ searchParams }) {
         </div>
       </div>
 
-      {/* Render initial pools without hydration boundary */}
-      <div className='mt-8 flex flex-col gap-4'>
-        <Suspense>
-          <ServerPoolsTable
-            pools={initialPools}
-            currentSort={currentSort}
-            currentPage={parseInt(searchParams?.page || '1', 10)}
-          />
-        </Suspense>
-      </div>
-
-      {/* Add a client component that will fetch data after hydration */}
-      {/* You'll need to create this component */}
+      {/* Hydration boundary only for interactive elements */}
       <HydrationBoundary state={dehydratedState}>
-        <div className='hidden'>{/* This is just a placeholder for hydration */}</div>
+        <div className='mt-8 flex flex-col gap-4'>
+          <Suspense>
+            <ServerPoolsTable
+              pools={initialPools}
+              currentSort={currentSort}
+              currentPage={parseInt(searchParams?.page || '1', 10)}
+            />
+          </Suspense>
+        </div>
       </HydrationBoundary>
     </>
   )
