@@ -49,13 +49,14 @@ async function fetchData() {
     const basePools = await fetchPools({ chainId, assets })
     console.log('Basic pools fetched server-side:', basePools.length)
 
-    // Set pools in cache
+    // Set full pools data in cache
     queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
-    // Return the properly dehydrated state with base pools
+    // Return only first 10 pools for initial render to improve performance
+    // Client will have access to full data via query cache
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: basePools,
+      initialPools: basePools.slice(0, 5),
     }
   } catch (error) {
     console.error('Error fetching data server-side:', error)
@@ -82,7 +83,7 @@ export default async function MiningPage({ searchParams }) {
   return (
     <>
       {/* Critical content rendered as static HTML - no JS dependencies */}
-      {/* <div className='flex flex-col gap-8'>
+      <div className='flex flex-col gap-8'>
         <div className='flex flex-col gap-2'>
           <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
@@ -92,7 +93,7 @@ export default async function MiningPage({ searchParams }) {
             </a>
           </p>
         </div>
-      </div> */}
+      </div>
 
       {/* Hydration boundary only for interactive elements */}
       <HydrationBoundary state={dehydratedState}>
