@@ -48,8 +48,9 @@ export const unstakeFromPreMining = async ({
   amount: string | number
   chainId: number
 }) => {
+  console.log('unstakeFromPreMining', pid, amount)
   const amountWei = parseUnits(amount.toString(), 18).toString()
-
+  console.log('amountWei', pid, amountWei)
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.preMining[chainId],
     abi: preMiningAbi,

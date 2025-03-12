@@ -1,7 +1,7 @@
 import { BigNumber } from 'bignumber.js'
 import { Address } from 'viem'
 
-import { Pool } from '@/state/pools/types'
+import { Pool, PoolAccount } from '@/state/pools/types'
 
 // Contract response type for poolInfo
 export interface PreMiningPoolInfo {
@@ -13,12 +13,21 @@ export interface PreMiningPoolInfo {
   depositFeeBP: number
 }
 
+export interface PreMiningPoolAccount extends Partial<PoolAccount> {
+  stakedBalance: BigNumber
+  earnings: BigNumber
+  stakedUsd: BigNumber
+}
+
 // Final enriched pool type
-export interface PreMiningPool extends Omit<Pool, 'gauge' | 'totalStaked'>, Omit<PreMiningPoolInfo, 'totalStaked'> {
+export interface PreMiningPool
+  extends Omit<Pool, 'gauge' | 'totalStaked' | 'account'>,
+    Omit<PreMiningPoolInfo, 'totalStaked'> {
   pid: number // Index in the pre-mining contract
   rewardsPerSecond: BigNumber
   startTime: number
   endTime: number
   harvestEnabled: boolean
   totalStaked: BigNumber
+  account?: PreMiningPoolAccount
 }

@@ -39,3 +39,37 @@ export const sortOptions: SortOption[] = [
     isDesc: true,
   },
 ]
+
+// Sort options for mining positions
+export const miningPositionsSortOptions: SortOption[] = [
+  {
+    label: 'Position',
+    value: 'position',
+    width: 'lg:w-[30%]',
+    isDesc: false,
+  },
+  {
+    label: 'My APR',
+    value: 'apr',
+    width: 'lg:w-[15%]',
+    isDesc: true,
+  },
+  {
+    label: 'Value',
+    value: 'value',
+    width: 'lg:w-[20%]',
+    isDesc: true,
+  },
+  {
+    label: 'Rewards',
+    value: 'rewards',
+    width: 'lg:w-[15%]',
+    isDesc: true,
+  },
+  {
+    label: '',
+    value: 'actions',
+    width: 'lg:w-[20%]',
+    disabled: true,
+  },
+]

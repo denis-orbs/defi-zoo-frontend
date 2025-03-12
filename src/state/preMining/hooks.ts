@@ -19,7 +19,7 @@ export function usePreMiningPools() {
   // Fetch and manage pre-mining specific data
   const { data: preMiningPools, isLoading: isPreMiningLoading } = useQuery({
     // Unique key for this query, changes when chainId changes
-    queryKey: ['preMiningPools', chainId],
+    queryKey: ['preMiningPools', chainId, pools?.length],
 
     // Function to fetch pre-mining data and enrich it with pool information
     queryFn: () => enrichPoolsWithPreMiningData({ chainId, pools: pools || [] }),
@@ -31,7 +31,7 @@ export function usePreMiningPools() {
     placeholderData: prev => prev,
 
     // Add proper caching configuration
-    refetchInterval: 60 * 1000, // 1 minute - refetch data every minute
+    staleTime: 60 * 1000, // 1 minute - consider data fresh for this long
     gcTime: 5 * 60 * 1000, // 5 minutes - keep data in cache for this long
   })
 
@@ -48,7 +48,7 @@ export function usePreMiningPools() {
 /**
  * Hook to fetch user-specific pre-mining data
  */
-export function useUserPreMiningData() {
+export function useUserPreMiningData({ initialPools }: { initialPools?: PreMiningPool[] }) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: preMiningPools, isLoading: isPreMiningPoolsLoading } = usePreMiningPools()
@@ -59,19 +59,17 @@ export function useUserPreMiningData() {
       fetchUserPreMiningData({
         chainId,
         address: address as Address,
-        pools: preMiningPools || [],
+        pools: preMiningPools || initialPools || [],
       }),
     enabled: Boolean(address) && Boolean(preMiningPools) && !isPreMiningPoolsLoading,
+    initialData: initialPools,
     placeholderData: prev => prev,
-    // Add proper caching configuration
-    staleTime: 60 * 1000, // 1 minute
-    gcTime: 5 * 60 * 1000, // 5 minutes
   })
 
-  console.log('userPreMiningPools', userPreMiningPools)
+  const displayData = userPreMiningPools?.length > 0 ? userPreMiningPools : initialPools
 
   return {
-    data: userPreMiningPools,
+    data: displayData,
     isLoading: isPreMiningPoolsLoading || isUserDataLoading,
   }
 }

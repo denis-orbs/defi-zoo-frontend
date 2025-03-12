@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import React from 'react'
 
 import IconGroup from '@/components/icongroup'
@@ -7,6 +6,7 @@ import ServerTable from '@/components/table/ServerTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 
+import { AddStakeButton } from './ActionButtons'
 import { calculateApr } from './poolsUtils'
 import { sortOptions } from './sortOptions'
 
@@ -122,11 +122,7 @@ export default function ServerPoolsTable({
         ),
         myStake: (
           <div className='flex items-center'>
-            <Link href={`/mining/manage/${pool.id}`} className='inline-block'>
-              <span className='just inline-flex h-9 items-center justify-center rounded-lg bg-primary-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'>
-                Add & Stake
-              </span>
-            </Link>
+            <AddStakeButton pool={pool} />
           </div>
         ),
         // Add raw values for client-side sorting

@@ -1,66 +1,56 @@
 import BigNumber from 'bignumber.js'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 
-import { EmphasisButton } from '@/components/buttons/Button'
+import { AddStakeButton, UnstakeButton } from '@/app/mining/ActionButtons'
 import IconGroup from '@/components/icongroup'
-import Table from '@/components/table'
-import { SortOption } from '@/components/table/SortOption'
+import ServerTable from '@/components/table/ServerTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
+import { PreMiningPool } from '@/state/preMining/types'
 import { InfoIcon } from '@/svgs'
 
+import { miningPositionsSortOptions } from './sortOptions'
+
 interface MyMiningPositionsProps {
-  pools: any[]
-  onManage: (pool: any) => void
+  pools: PreMiningPool[]
   isInactive: boolean
 }
 
-const sortOptions: SortOption[] = [
-  {
-    label: 'Position',
-    value: 'position',
-    width: 'lg:w-[30%]',
-    isDesc: false,
-  },
-  {
-    label: 'My APR',
-    value: 'apr',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Value',
-    value: 'value',
-    width: 'lg:w-[20%]',
-    isDesc: true,
-  },
-  {
-    label: 'Rewards',
-    value: 'rewards',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'actions',
-    width: 'lg:w-[20%]',
-    disabled: true,
-  },
-]
+// Function to sort data server-side
+function sortServerData(data, currentSort) {
+  if (!data || !currentSort) return data
 
-export default function MyMiningPositions({ pools, onManage, isInactive }: MyMiningPositionsProps) {
+  return [...data].sort((a, b) => {
+    if (currentSort.value === 'value') {
+      return currentSort.isDesc ? b._value - a._value : a._value - b._value
+    }
+    if (currentSort.value === 'apr') {
+      return currentSort.isDesc ? b._apr - a._apr : a._apr - b._apr
+    }
+    if (currentSort.value === 'rewards') {
+      return currentSort.isDesc ? b._rewards - a._rewards : a._rewards - b._rewards
+    }
+    return 0
+  })
+}
+
+export default function MyMiningPositions({ pools, isInactive }: MyMiningPositionsProps) {
   const t = useTranslations()
-  const [sort, setSort] = useState<SortOption>(sortOptions[2]) // Default to Value sorting
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentSort] = useState({
+    ...miningPositionsSortOptions[2],
+    isDesc: miningPositionsSortOptions[2].isDesc ?? true,
+  })
+  const [currentPage] = useState(1)
 
   // Filter pools to only show those with staked positions
   const stakedPools = pools.filter(pool => pool.account?.stakedBalance && pool.account.stakedBalance.gt(0))
 
-  const tableData = useMemo(() => {
-    const data = stakedPools.map(pool => {
+  // Format the data for the table
+  const formatPoolsData = poolsData =>
+    poolsData.map(pool => {
       const totalStakedBN = pool.account?.stakedBalance || new BigNumber(0)
       const totalStakedNum = Number(totalStakedBN.dividedBy(1e18).toString())
       const totalStakedUsdNum = Number(
@@ -147,44 +137,19 @@ export default function MyMiningPositions({ pools, onManage, isInactive }: MyMin
         ),
         actions: (
           <div className='flex w-full items-center gap-2'>
-            <EmphasisButton className='flex-1' onClick={() => onManage(pool)} data-action='add'>
-              {t('Add')}
-            </EmphasisButton>
-            <EmphasisButton className='flex-1' onClick={() => onManage(pool)} data-action='unstake' variant='secondary'>
-              {t('Unstake')}
-            </EmphasisButton>
+            <AddStakeButton pool={pool} />
+            <UnstakeButton pool={pool} />
           </div>
         ),
-        _value: new BigNumber(totalStakedUsdNum),
+        // Raw values for sorting
+        _value: totalStakedUsdNum,
         _apr: Number(pool.allocPoint || 0) / 100,
-        _rewards: new BigNumber(earnedUsdNum),
+        _rewards: earnedUsdNum,
       }
     })
 
-    // Sort the data
-    if (sort) {
-      data.sort((a, b) => {
-        switch (sort.value) {
-          case 'value':
-            return sort.isDesc ? b._value.minus(a._value).toNumber() : a._value.minus(b._value).toNumber()
-          case 'apr':
-            return sort.isDesc ? b._apr - a._apr : a._apr - b._apr
-          case 'rewards':
-            return sort.isDesc ? b._rewards.minus(a._rewards).toNumber() : a._rewards.minus(b._rewards).toNumber()
-          default:
-            return 0
-        }
-      })
-    }
-
-    // Convert BigNumber values to strings after sorting
-    return data.map(item => ({
-      ...item,
-      _value: item._value.toString(),
-      _rewards: item._rewards.toString(),
-      _apr: item._apr.toString(),
-    }))
-  }, [stakedPools, sort, onManage, t])
+  const formattedData = formatPoolsData(stakedPools)
+  const sortedData = sortServerData(formattedData, currentSort)
 
   if (!stakedPools || stakedPools.length === 0) {
     return (
@@ -203,13 +168,15 @@ export default function MyMiningPositions({ pools, onManage, isInactive }: MyMin
 
   return (
     <div className='flex flex-col gap-4'>
-      <Table
-        sortOptions={sortOptions}
-        data={tableData}
-        sort={sort}
-        setSort={setSort}
+      <ServerTable
+        sortOptions={miningPositionsSortOptions}
+        data={sortedData}
+        currentSort={currentSort}
         currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
+        totalItems={stakedPools.length}
+        pageSize={10}
+        translations={{}}
+        useClientPagination
       />
     </div>
   )
