@@ -1,16 +1,16 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { headers } from 'next/headers'
 import { Suspense } from 'react'
-import { polygon } from 'viem/chains'
 import { cookieToInitialState } from 'wagmi'
 
 import { getQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
+import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
 import { fetchPools } from '@/state/pools/queries'
 
-import ServerPoolsTable from './ServerPoolsTable'
+import ClientPoolsDataWrapper from './ClientPoolsDataWrapper'
 
 // Set the revalidation time for ISR - cache will be invalidated after this time
 export const revalidate = 60 // revalidate every 60 seconds
@@ -33,8 +33,7 @@ async function fetchData() {
     }
 
     // Get the chain ID safely, using wagmi state when available
-    const chainId = polygon.id // getSafeChainIdFromState(wagmiState)
-    console.log('wagmiState', wagmiState)
+    const chainId = getSafeChainIdFromState(wagmiState)
     console.log('Using chain ID for data fetching:', chainId)
 
     // First fetch assets for token images
@@ -57,7 +56,7 @@ async function fetchData() {
     // Client will have access to full data via query cache
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: basePools.slice(0, 5),
+      initialPools: basePools,
     }
   } catch (error) {
     console.error('Error fetching data server-side:', error)
@@ -99,12 +98,8 @@ export default async function MiningPage({ searchParams }) {
       {/* Hydration boundary only for interactive elements */}
       <HydrationBoundary state={dehydratedState}>
         <div className='mt-8 flex flex-col gap-4'>
-          <Suspense>
-            <ServerPoolsTable
-              pools={initialPools}
-              currentSort={currentSort}
-              currentPage={parseInt(searchParams?.page || '1', 10)}
-            />
+          <Suspense fallback={<div className='animate-pulse'>Loading pools...</div>}>
+            <ClientPoolsDataWrapper initialPools={initialPools} currentSort={currentSort} />
           </Suspense>
         </div>
       </HydrationBoundary>
