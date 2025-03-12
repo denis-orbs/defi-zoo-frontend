@@ -47,7 +47,7 @@ async function fetchData() {
     console.log('Basic pools fetched server-side:', basePools.length)
 
     // Only store the first 10 pools in the query cache
-    const initialPools = basePools.slice(0, 10)
+    const initialPools = basePools.slice(0, 1)
 
     // Extract unique asset IDs from the initial pools
     const initialPoolAssetIds = new Set()
@@ -59,6 +59,7 @@ async function fetchData() {
 
     // Filter assets to only include those used in initial pools
     const initialAssets = assets.filter(asset => initialPoolAssetIds.has(asset.address))
+    console.log('Initial assets:', initialAssets.length)
 
     // Set only the necessary assets in the query cache
     queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], initialAssets)
