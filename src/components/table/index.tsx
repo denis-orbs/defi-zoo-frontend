@@ -293,7 +293,7 @@ function Table({
 
   return (
     <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
-      <div className='overflow-x-auto'>
+      <div className='overflow-visible'>
         {tableBasic ? (
           <table className={`w-full ${loading ? 'min-h-[500px]' : ''}`}>
             <thead>

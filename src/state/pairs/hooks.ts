@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccount, useChainId } from 'wagmi'
 
 import { useAssets } from '@/state/assets'
-import { Manager, usePools } from '@/state/pools'
+import { usePools } from '@/state/pools'
+import { Manager } from '@/state/pools/types'
 
 import { claimFeeRewards } from './mutations'
 import { buildPairs, fetchPairs } from './queries'

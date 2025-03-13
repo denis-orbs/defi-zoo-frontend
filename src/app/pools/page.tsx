@@ -2,7 +2,7 @@
 
 import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ProjectPools from '@/app/pools/projectPools'
 import AprDisplay from '@/components/apr'
@@ -18,7 +18,7 @@ import { SortOption } from '@/components/table/SortOption'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
+import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
@@ -228,11 +228,10 @@ export default function PoolsPage() {
                 {pair?.subpools?.map((sub, idx) => (
                   <div className='flex justify-between gap-2' key={`pair-${idx}`}>
                     <div className='flex gap-1'>
-                      <TextHeading className='text-xs'>
-                        {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
-                      </TextHeading>
-                      {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
-                      {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
+                      <TextHeading className='text-xs'>{sub?.title}</TextHeading>
+                      {sub?.manager === Manager.ICHI && (
+                        <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>
+                      )}
                     </div>
                     <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>
@@ -271,7 +270,7 @@ export default function PoolsPage() {
             setIsManageOpen(true)
           }}
         >
-          {t('Manage')}
+          {t('Add')}
         </EmphasisButton>
       ),
     }))

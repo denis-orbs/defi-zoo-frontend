@@ -197,7 +197,7 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
                   onClick={() => onManage(pool)}
                   disabled={claimingPoolAddress === pool?.gauge?.address}
                 >
-                  {t('Manage')}
+                  {t('Add')}
                 </EmphasisButton>
                 <EmphasisButton
                   className='flex-1'

@@ -2,7 +2,7 @@ import { Address } from 'viem'
 
 import { PAIR_TYPES } from '@/constant'
 import { Asset } from '@/state/assets'
-import { Manager, PointData, Pool } from '@/state/pools'
+import { Manager, PointData, Pool } from '@/state/pools/types'
 
 export enum PoolVariant {
   UNIV4 = 'uniV4',
