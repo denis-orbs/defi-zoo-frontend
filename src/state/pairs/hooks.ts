@@ -3,6 +3,7 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { useAssets } from '@/state/assets'
 import { usePools } from '@/state/pools'
+import { Manager } from '@/state/pools/types'
 
 import { claimFeeRewards } from './mutations'
 import { buildPairs, fetchPairs } from './queries'
@@ -63,7 +64,7 @@ export function useIchiPairs() {
   const { data: pairs, ...rest } = usePairs()
   return {
     ...rest,
-    data: pairs?.flatMap(pair => pair.subpools.filter(subpool => subpool.type.toLowerCase() === 'yieldiq')) ?? [],
+    data: pairs?.flatMap(pair => pair.subpools.filter(pool => pool.manager === Manager.ICHI)) ?? [],
   }
 }
 

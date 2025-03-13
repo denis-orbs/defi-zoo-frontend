@@ -2,13 +2,14 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import ProgressBar from '@/components/loadingBar'
+import Points from '@/components/points'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
@@ -226,8 +227,9 @@ export default function SingleDepositsPage() {
               <div className='flex items-center gap-1 text-nowrap rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
                 <span className='hidden text-xs md:block'>Up to:</span>
                 <span className='text-sm font-semibold md:text-base'>{formatAmount(pool.gauge.apr)}%</span>
+                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
               </div>
-              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
+              <Points className='pl-2 md:pl-0' points={pool.points} />
               <CustomTooltip className='min-w-[130px]' id={`apr-${pool.address}`}>
                 <div className='flex flex-col gap-1'>
                   <TextHeading className='text-sm'>APR</TextHeading>
@@ -372,7 +374,7 @@ export default function SingleDepositsPage() {
               Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated
               liquidity positions, reducing impermanent loss risk.{' '}
               <a
-                href={currentProject.socials.docs}
+                href={`${currentProject.socials.docs}/protocol-overview/automated-liquidity-management/ichi`}
                 target='_blank'
                 rel='noopener noreferrer'
                 className='text-primary-600 hover:text-primary-500'

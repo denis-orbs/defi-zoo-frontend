@@ -53,8 +53,8 @@ export default function PairDetailPage({ params }) {
                 classNames={{
                   image: 'outline-4 w-[48px] h-[48px] lg:w-[56px] lg:h-[56px]',
                 }}
-                logo1={pair.token0.logoURI}
-                logo2={pair.token1.logoURI}
+                logo1={pair.token0?.logoURI}
+                logo2={pair.token1?.logoURI}
               />
               <div className='flex w-full flex-col gap-0.5 lg:gap-2'>
                 <div className='flex items-center justify-between gap-3 lg:justify-start'>
@@ -107,7 +107,7 @@ export default function PairDetailPage({ params }) {
           <Box className='flex justify-between'>
             <div className='flex flex-col gap-2'>
               <div className='flex items-center gap-2'>
-                <CircleImage className='h-6 w-6' src={pair.token0.logoURI} alt='token 0' />
+                <CircleImage className='h-6 w-6' src={pair.token0?.logoURI} alt='token 0' />
                 <TextHeading className='text-2xl'>{formatAmount(pair.reserve0)}</TextHeading>
               </div>
               <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token0.symbol })}</Paragraph>
@@ -119,7 +119,7 @@ export default function PairDetailPage({ params }) {
           <Box className='flex justify-between'>
             <div className='flex flex-col gap-2'>
               <div className='flex items-center gap-2'>
-                <CircleImage className='h-6 w-6' src={pair.token1.logoURI} alt='token 1' />
+                <CircleImage className='h-6 w-6' src={pair.token1?.logoURI} alt='token 1' />
                 <TextHeading className='text-2xl'>{formatAmount(pair.reserve1)}</TextHeading>
               </div>
               <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token1.symbol })}</Paragraph>
