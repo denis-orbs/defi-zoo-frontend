@@ -50,7 +50,7 @@ export default function AnalyticsTokensPage() {
           {topMovers.map(asset => (
             <Box className='flex items-start justify-between' key={`asset-${asset.address}`}>
               <div className='flex items-center gap-3'>
-                <CircleImage className='h-8 w-8' src={asset.logoURI} alt='token logo' />
+                <CircleImage className='h-8 w-8' src={asset?.logoURI} alt='token logo' />
                 <div className='flex flex-col'>
                   <TextHeading className='text-lg'>{asset.symbol}</TextHeading>
                   <TextSubHeading>${formatAmount(asset.price)}</TextSubHeading>

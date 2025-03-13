@@ -97,8 +97,8 @@ export default function PairsTable({ data, hidePagination = false }) {
               classNames={{
                 image: 'outline-2 w-7 h-7',
               }}
-              logo1={item.token0.logoURI}
-              logo2={item.token1.logoURI}
+              logo1={item.token0?.logoURI}
+              logo2={item.token1?.logoURI}
             />
             <div className='flex flex-col'>
               <TextHeading>{item.symbol}</TextHeading>

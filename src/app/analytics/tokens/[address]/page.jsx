@@ -48,7 +48,7 @@ export default function TokenDetailPage({ params }) {
           </TextButton>
           <div className='flex flex-col items-start  justify-between gap-4 lg:flex-row lg:items-end'>
             <div className='flex w-full items-center gap-4'>
-              <CircleImage className='h-[48px] w-[48px] lg:h-[56px] lg:w-[56px]' src={token.logoURI} alt='' />
+              <CircleImage className='h-[48px] w-[48px] lg:h-[56px] lg:w-[56px]' src={token?.logoURI} alt='' />
               <div className='flex w-full flex-col gap-0.5 lg:gap-2'>
                 <div className='flex items-center justify-between gap-3 lg:justify-start'>
                   <TextHeading className='text-xl leading-normal lg:text-3xl'>{token.symbol}</TextHeading>

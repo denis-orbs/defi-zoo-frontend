@@ -80,7 +80,7 @@ export default function HoldingsPage() {
 
     switch (filter) {
       case FILTERS.ICHI:
-        result = stakedPools.filter(ele => ele.title.includes('Yield'))
+        result = stakedPools.filter(ele => ele.title.includes('Single'))
         break
 
       case FILTERS.DefiEdge:
