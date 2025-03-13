@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ProjectPools from '@/app/pools/projectPools'
+import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
@@ -217,27 +218,12 @@ export default function PoolsPage() {
         </div>
       ),
       apr: (
-        <div className='md:flex md:items-center md:gap-1'>
-          <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
-            <Paragraph className='whitespace-nowrap font-semibold text-primary-500'>{pair?.apr}</Paragraph>
-            {pair?.subpools?.length > 0 && (
-              <InfoIcon
-                className='h-4 w-4 flex-shrink-0 stroke-neutral-400'
-                data-tooltip-id={`pair-${pair?.address}`}
-              />
-            )}
-          </div>
-          <Points
-            className='pl-2 md:pl-0'
-            points={
-              Array.from(
-                new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
-              ) as PointData[]
-            }
-          />
-          <CustomTooltip className='min-w-[130px]' id={`pair-${pair?.address}`}>
-            <div className='flex flex-col gap-1'>
-              <TextHeading className='text-sm'>APR</TextHeading>
+        <>
+          <AprDisplay
+            apr={`${formatAmount(pair?.highApr ?? 0, true)}%`}
+            poolAddress={pair.address}
+            withTooltip={pair?.subpools?.length > 0}
+            tooltip={
               <div className='flex flex-col gap-1'>
                 {pair?.subpools?.map((sub, idx) => (
                   <div className='flex justify-between gap-2' key={`pair-${idx}`}>
@@ -251,9 +237,16 @@ export default function PoolsPage() {
                   </div>
                 ))}
               </div>
-            </div>
-          </CustomTooltip>
-        </div>
+            }
+          />
+          <Points
+            points={
+              Array.from(
+                new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
+              ) as PointData[]
+            }
+          />
+        </>
       ),
       tvl: (
         <div className='flex items-center gap-1'>
