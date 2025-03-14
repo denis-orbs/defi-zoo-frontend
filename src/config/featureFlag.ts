@@ -10,6 +10,7 @@ export enum FeatureFlag {
   SingleDeposit = 'singleDeposit',
   Pools = 'pools',
   Ido = 'ido',
+  Dashboard = 'dashboard',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -20,6 +21,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -28,6 +30,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
   },
   [polygon.id]: {
     [FeatureFlag.SquidBridge]: true,
@@ -35,6 +38,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: false,
     [FeatureFlag.Ido]: true,
+    [FeatureFlag.Dashboard]: false,
   },
 }
 
