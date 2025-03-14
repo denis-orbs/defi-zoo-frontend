@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 
+import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useUserPreMiningData } from '@/state/preMining/hooks'
 import { PreMiningPool } from '@/state/preMining/types'
@@ -11,6 +12,7 @@ import ServerPoolsTable from './ServerPoolsTable'
 
 export default function ClientPoolsDataWrapper({ initialPools, currentSort, currentPage = 1, translations = {} }) {
   const [view, setView] = useState('pools')
+  const [searchText, setSearchText] = useState('')
 
   // Fetch pre-mining data on the client
   const { data: preMiningPools } = useUserPreMiningData({ initialPools })
@@ -32,6 +34,7 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
           stakedBalance: preMiningPool?.account?.stakedBalance ?? null,
           earnings: preMiningPool?.account?.earnings ?? null,
           stakedUsd: preMiningPool?.account?.stakedUsd ?? null,
+          lpBalance: preMiningPool?.account?.lpBalance ?? null,
         },
       }
     })
@@ -62,8 +65,19 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='flex items-center justify-end'>
-        <Selection className='w-[250px]' data={viewSelections} isFull />
+      <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
+        <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
+          <SearchInput
+            className='w-full lg:w-[220px]'
+            val={searchText}
+            setVal={setSearchText}
+            onClear={() => setSearchText('')}
+            placeholder='Search pools'
+          />
+        </div>
+        <div className='flex items-center justify-end'>
+          <Selection className='w-[250px]' data={viewSelections} isFull />
+        </div>
       </div>
 
       {view === 'pools' ? (
@@ -72,9 +86,10 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
           currentSort={currentSort}
           currentPage={currentPage}
           translations={translations}
+          searchText={searchText}
         />
       ) : (
-        <MyMiningPositions pools={stakedPools} isInactive={false} />
+        <MyMiningPositions pools={stakedPools} isInactive={false} searchText={searchText} />
       )}
     </div>
   )

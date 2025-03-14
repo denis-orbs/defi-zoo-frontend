@@ -17,25 +17,19 @@ export const sortOptions: SortOption[] = [
   {
     label: 'APR',
     value: 'apr',
-    width: 'lg:w-[10%]',
+    width: 'lg:w-[15%]',
     isDesc: true,
   },
   {
     label: 'Total Staked',
     value: 'totalStaked',
-    width: 'lg:w-[20%]',
+    width: 'lg:w-[25%]',
     isDesc: true,
   },
   {
-    label: 'My Stake',
+    label: '',
     value: 'myStake',
     width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Earnings',
-    value: 'earnings',
-    width: 'lg:w-[10%]',
     isDesc: true,
   },
 ]

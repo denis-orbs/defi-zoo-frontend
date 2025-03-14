@@ -17,6 +17,7 @@ import { miningPositionsSortOptions } from './sortOptions'
 interface MyMiningPositionsProps {
   pools: PreMiningPool[]
   isInactive: boolean
+  searchText?: string
 }
 
 // Function to sort data server-side
@@ -37,7 +38,23 @@ function sortServerData(data, currentSort) {
   })
 }
 
-export default function MyMiningPositions({ pools, isInactive }: MyMiningPositionsProps) {
+// Function to filter pools by search text
+function filterPoolsBySearch(pools, searchText) {
+  if (!searchText) return pools
+
+  const lowerSearchText = searchText.toLowerCase()
+  return pools.filter(pool => {
+    const symbol = pool.symbol?.toLowerCase() || ''
+    const withSpace = symbol.replace('/', ' ')
+    const withComma = symbol.replace('/', ',')
+
+    return (
+      symbol.includes(lowerSearchText) || withSpace.includes(lowerSearchText) || withComma.includes(lowerSearchText)
+    )
+  })
+}
+
+export default function MyMiningPositions({ pools, isInactive, searchText = '' }: MyMiningPositionsProps) {
   const t = useTranslations()
   const [currentSort] = useState({
     ...miningPositionsSortOptions[2],
@@ -47,6 +64,9 @@ export default function MyMiningPositions({ pools, isInactive }: MyMiningPositio
 
   // Filter pools to only show those with staked positions
   const stakedPools = pools.filter(pool => pool.account?.stakedBalance && pool.account.stakedBalance.gt(0))
+
+  // Apply search filter
+  const filteredPools = filterPoolsBySearch(stakedPools, searchText)
 
   // Format the data for the table
   const formatPoolsData = poolsData =>
@@ -148,10 +168,23 @@ export default function MyMiningPositions({ pools, isInactive }: MyMiningPositio
       }
     })
 
-  const formattedData = formatPoolsData(stakedPools)
+  const formattedData = formatPoolsData(filteredPools)
   const sortedData = sortServerData(formattedData, currentSort)
 
-  if (!stakedPools || stakedPools.length === 0) {
+  if (!filteredPools || filteredPools.length === 0) {
+    // If we have staked pools but none match the search
+    if (stakedPools.length > 0 && searchText) {
+      return (
+        <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
+          <TextHeading className='mb-2 text-xl'>No Matching Positions</TextHeading>
+          <Paragraph className='max-w-md text-neutral-400'>
+            No positions match your search. Try a different search term.
+          </Paragraph>
+        </div>
+      )
+    }
+
+    // Default no positions message
     return (
       <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
         <TextHeading className='mb-2 text-xl'>
@@ -173,7 +206,7 @@ export default function MyMiningPositions({ pools, isInactive }: MyMiningPositio
         data={sortedData}
         currentSort={currentSort}
         currentPage={currentPage}
-        totalItems={stakedPools.length}
+        totalItems={filteredPools.length}
         pageSize={10}
         translations={{}}
         useClientPagination

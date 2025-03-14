@@ -30,18 +30,38 @@ function sortServerData(data, currentSort) {
   })
 }
 
+// Function to filter pools by search text
+function filterPoolsBySearch(pools, searchText) {
+  if (!searchText) return pools
+
+  const lowerSearchText = searchText.toLowerCase()
+  return pools.filter(pool => {
+    const symbol = pool.symbol?.toLowerCase() || ''
+    const withSpace = symbol.replace('/', ' ')
+    const withComma = symbol.replace('/', ',')
+
+    return (
+      symbol.includes(lowerSearchText) || withSpace.includes(lowerSearchText) || withComma.includes(lowerSearchText)
+    )
+  })
+}
+
 export default function ServerPoolsTable({
   pools = [],
   currentSort = { label: 'Multiplier', value: 'multiplier', isDesc: true, width: 'lg:w-[15%]' },
   currentPage = 1,
   translations = {},
+  searchText = '', // Add searchText prop with default empty string
 }) {
   // Update sortOptions to remove the Earnings column
   const updatedSortOptions = sortOptions.filter(option => option.value !== 'earnings')
 
+  // Filter pools by search text first
+  const searchFilteredPools = filterPoolsBySearch(pools, searchText)
+
   // Separate pools into regular and single side (YieldIQ)
-  const singleSidePools = pools?.filter(pool => pool.type?.toLowerCase() === 'yieldiq') || []
-  const regularPools = pools?.filter(pool => pool.type?.toLowerCase() !== 'yieldiq') || []
+  const singleSidePools = searchFilteredPools?.filter(pool => pool.type?.toLowerCase() === 'yieldiq') || []
+  const regularPools = searchFilteredPools?.filter(pool => pool.type?.toLowerCase() !== 'yieldiq') || []
 
   // Function to format pools data with access to loading states
   function formatPoolsData(poolsData) {
