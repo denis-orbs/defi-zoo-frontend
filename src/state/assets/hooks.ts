@@ -38,7 +38,7 @@ export function useAssets() {
     queryFn: () => fetchAssets({ chainId }),
   })
 
-  // const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
+  //  const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
 
   // // Sanity Check Verified assets query - runs in background
   // const verifiedAssetsQuery = useQuery({
