@@ -241,7 +241,8 @@ input[type='radio']:checked:after {
 
 .bg-landing-page-gradient {
   border: 1px solid theme('colors.error-900' / 8%);
-  background: linear-gradient(0deg, theme('colors.neutral-950' / 45%) 0%, theme('colors.neutral-950' / 45%) 100%),
+  background:
+    linear-gradient(0deg, theme('colors.neutral-950' / 45%) 0%, theme('colors.neutral-950' / 45%) 100%),
     theme('colors.neutral-950');
 }
 
@@ -535,6 +536,7 @@ input[type='radio']:checked:after {
 .animated-border-box {
   display: inline-block;
   position: relative;
+  animation-delay: 0s !important;
   overflow: hidden;
   z-index: 0;
   border-radius: 0.75rem;

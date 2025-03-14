@@ -9,6 +9,7 @@ export enum FeatureFlag {
   PreMining = 'preMining',
   SingleDeposit = 'singleDeposit',
   Pools = 'pools',
+  Ido = 'ido',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -18,6 +19,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -25,12 +27,14 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
   },
   [polygon.id]: {
     [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: false,
+    [FeatureFlag.Ido]: true,
   },
 }
 

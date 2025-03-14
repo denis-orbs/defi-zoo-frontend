@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useChainId, useSwitchChain } from 'wagmi'
 
+import AnimatedBorderBox from '@/components/animatedBorderBox'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
@@ -307,6 +308,16 @@ function Header() {
             },
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Ido)
+        ? {
+            label: t('IDO'),
+            active: pathname.includes('/ido'),
+            onClickHandler: () => {
+              push('/ido')
+            },
+            isHighlight: true,
+          }
+        : null,
       {
         label: t('Dashboard'),
         active: pathname.includes('/dashboard'),
@@ -462,32 +473,23 @@ function Header() {
                       setOpenMenu(null)
                     }}
                   >
-                    <div
-                      className={cn(
-                        item.isHighlight ? 'animated-border-box after:bg-neutral-900 hover:after:bg-primary-600 ' : '',
-                        item.active && 'after:bg-neutral-800',
-                        item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
-                        openMenu === item.label && 'after:bg-neutral-800',
-                      )}
-                    >
+                    <AnimatedBorderBox highlighted={item.isHighlight}>
                       <span
                         className={cn(
                           'flex h-11 cursor-pointer items-center justify-center',
                           'rounded-lg px-4 py-2.5 font-medium text-neutral-200 lg:px-2 xl:px-4',
                           'outline outline-2 outline-offset-4 outline-transparent',
                           'transition-all duration-150 ease-out',
-                          !item.isHighlight && 'hover:bg-neutral-800',
-                          !item.isHighlight && item.active && 'bg-neutral-800',
-                          !item.isHighlight &&
-                            item.disabled &&
-                            'disabled:cursor-not-allowed disabled:outline-transparent',
-                          !item.isHighlight && openMenu === item.label && 'bg-neutral-800',
+                          'hover:bg-neutral-800',
+                          item.active && 'bg-neutral-800',
+                          item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
+                          openMenu === item.label && 'bg-neutral-800',
                         )}
                         onClick={() => item.onClickHandler && item.onClickHandler()}
                       >
                         {item.label}
                       </span>
-                    </div>
+                    </AnimatedBorderBox>
                   </div>
                   {item.sub && (
                     <div

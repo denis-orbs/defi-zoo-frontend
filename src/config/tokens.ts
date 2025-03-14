@@ -89,7 +89,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: polygon.id,
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
-    address: '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
+    address: WRAPPED_NATIVE[polygon.id].address, // '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
   },
 }
 
@@ -231,14 +231,14 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
     },
   },
   [polygon.id]: {
-    // USDC: {
-    //   name: 'USDC',
-    //   symbol: 'USDC',
-    //   address: '0x2791bca1f2de4661ed88a30c99a7a9449aa84174',
-    //   chainId: polygon.id,
-    //   decimals: 6,
-    //   logoURI: 'https://cdn.thena.fi/assets/USDC.png',
-    // },
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x2791bca1f2de4661ed88a30c99a7a9449aa84174',
+      chainId: polygon.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
     DAI: {
       name: 'DAI',
       symbol: 'DAI',
