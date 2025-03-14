@@ -1,5 +1,6 @@
 import bribeAbi from './bribe'
 import bribeTokenAbi from './bribeToken'
+import crowdsaleAbi from './crowdsale'
 import dibsAbi from './dibs.json'
 import dibsLotteryAbi from './dibsLottery.json'
 import dibsRewarderAbi from './dibsRewarder.json'
@@ -19,6 +20,7 @@ import muonAbi from './muon.json'
 import optionsAbi from './options'
 import pairAbi from './pair'
 import pairAPIAbi from './pairAPI'
+import pointsListAbi from './pointsList'
 import preMiningAbi from './preMining'
 import rewardEarnedAbi from './rewardEarned.json'
 import rewardsAPIAbi from './rewardsAPI.json'
@@ -37,6 +39,7 @@ export {
   bribeAbi,
   bribeTokenAbi,
   characterSetAbi,
+  crowdsaleAbi,
   dibsAbi,
   dibsLotteryAbi,
   dibsRewarderAbi,
@@ -54,6 +57,7 @@ export {
   optionsAbi,
   pairAbi,
   pairAPIAbi,
+  pointsListAbi,
   preMiningAbi,
   rewardEarnedAbi,
   rewardsAPIAbi,

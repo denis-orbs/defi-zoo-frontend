@@ -3,7 +3,7 @@ import BigNumber from 'bignumber.js'
 import { Address, erc20Abi, formatUnits } from 'viem'
 
 import { serviceUrls } from '@/config'
-import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
+import { NATIVE_CURRENCY, STABLECOINS, WRAPPED_NATIVE } from '@/config/tokens'
 import { sanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/lib/wagmi'
 
@@ -24,7 +24,10 @@ export async function fetchAssets({ chainId }: { chainId: number }): Promise<Ass
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
   const apiAssets = await response.json()
-  return apiAssets
+  console.log('apiAssets', apiAssets)
+  console.log('STABLECOINS[chainId]', STABLECOINS[chainId])
+  console.log('combined', [STABLECOINS[chainId].DAI, ...apiAssets])
+  return [STABLECOINS[chainId].DAI, ...apiAssets]
 }
 
 /**

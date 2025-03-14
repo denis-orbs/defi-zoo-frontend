@@ -88,8 +88,8 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'CTX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/CTX.png',
-    address: '0xc2132d05d31c914a87c6611c10748aeb04b58e8f',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
+    address: '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
   },
 }
 
@@ -228,6 +228,24 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       chainId: zircuit.id,
       decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/USDe.png',
+    },
+  },
+  [polygon.id]: {
+    // USDC: {
+    //   name: 'USDC',
+    //   symbol: 'USDC',
+    //   address: '0x2791bca1f2de4661ed88a30c99a7a9449aa84174',
+    //   chainId: polygon.id,
+    //   decimals: 6,
+    //   logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    // },
+    DAI: {
+      name: 'DAI',
+      symbol: 'DAI',
+      address: '0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/DAI.png',
     },
   },
 }

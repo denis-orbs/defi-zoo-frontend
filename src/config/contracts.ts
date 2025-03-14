@@ -38,6 +38,8 @@ export enum ContractName {
   BulkBribePlacer = 'bulkBribePlacer',
   PreMining = 'preMining',
   LiquidityHubRouter = 'liquidityHubRouter',
+  Crowdsale = 'crowdsale',
+  PointsList = 'pointsList',
   // Not a contract but important for each franchise
   // Fusion
   PoolInitCodeHash = 'poolInitCodeHash',
@@ -187,6 +189,18 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
   },
+  [ContractName.Crowdsale]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: '0x7e4FE4D163C78B9948DFA0976e131556FFDb16D8',
+  },
+  [ContractName.PointsList]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: '0xFfd1A0EE83C2cCE900C1a3A163c778F7fdF77570',
+  },
+
+  // Init Hashes
   [ContractName.PoolInitCodeHash]: {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
     [zircuit.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
