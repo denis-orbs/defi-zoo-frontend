@@ -287,6 +287,7 @@ function Header() {
             onClickHandler: () => {
               push('/mining')
             },
+            onMouseEnter: () => router.prefetch('/mining'),
             isHighlight: true,
           }
         : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
@@ -315,6 +316,7 @@ function Header() {
             onClickHandler: () => {
               push('/ido')
             },
+            onMouseEnter: () => router.prefetch('/ido'),
             isHighlight: true,
           }
         : null,
@@ -383,7 +385,7 @@ function Header() {
         ],
       },
     ].filter(Boolean)
-  }, [t, pathname, currentProject, push, currentFeatures?.squidBridge])
+  }, [t, pathname, currentProject, push, currentFeatures?.squidBridge, router])
 
   const submenus = useMemo(() => {
     const subs = [
@@ -467,7 +469,11 @@ function Header() {
                   <div
                     className='flex items-center justify-center py-3'
                     onMouseEnter={() => {
+                      console.log('onMouseEnter', item.label)
                       setOpenMenu(item.label)
+                      if (item.onMouseEnter) {
+                        item.onMouseEnter()
+                      }
                     }}
                     onMouseLeave={() => {
                       setOpenMenu(null)
