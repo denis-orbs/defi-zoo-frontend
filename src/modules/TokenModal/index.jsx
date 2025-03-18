@@ -9,9 +9,10 @@ import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { TRENDING_ASSETS } from '@/config/tokens'
 import useWallet from '@/hooks/useWallet'
-import { addToken, formatAmount, goScan } from '@/lib/utils'
-import { useUserBalances } from '@/state/assets'
-import { ExternalIcon, PlusCircleIcon } from '@/svgs'
+import { addToken, formatAmount, goScan, isValidAddress } from '@/lib/utils'
+import { useTokenByAddress, useUserBalances } from '@/state/assets'
+import { isImportedToken, saveImportedToken } from '@/state/assets/storage'
+import { ExternalIcon, InfoCirclePrimary, PlusCircleIcon } from '@/svgs'
 
 function TokenModal({
   popup,
@@ -23,8 +24,6 @@ function TokenModal({
   onAssetSelect = () => {},
   baseAssets: providedBaseAssets,
 }) {
-  // TODO: Add trending assets
-
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
   const { data: defaultBaseAssets = [] } = useUserBalances()
@@ -32,7 +31,16 @@ function TokenModal({
   const chainId = useChainId()
   const t = useTranslations()
 
+  // Token address search
+  const { data: searchedToken } = useTokenByAddress({
+    address: isValidAddress(searchText) ? searchText : undefined,
+  })
+
   const filteredAssets = useMemo(() => {
+    if (isValidAddress(searchText)) {
+      return searchedToken ? [searchedToken] : []
+    }
+
     const filtered = searchText
       ? baseAssets.filter(
           asset =>
@@ -46,7 +54,12 @@ function TokenModal({
       const bValue = Number(b?.formattedBalance || 0) * (b?.price || 0)
       return bValue - aValue // Sort in descending order
     })
-  }, [baseAssets, searchText])
+  }, [baseAssets, searchText, searchedToken])
+
+  const isImportableToken = useMemo(() => {
+    if (!searchedToken) return false
+    return !baseAssets.some(asset => asset.address.toLowerCase() === searchedToken.address.toLowerCase())
+  }, [searchedToken, baseAssets])
 
   const trendingAssets = useMemo(
     () => baseAssets.filter(asset => TRENDING_ASSETS?.[chainId]?.includes(asset.address.toLocaleLowerCase())),
@@ -75,7 +88,7 @@ function TokenModal({
           {trendingAssets.map((item, idx) => (
             <div
               key={idx}
-              className='flex cursor-pointer items-center gap-2 rounded-lg bg-neutral-800 p-3'
+              className='flex cursor-pointer items-center gap-1 rounded-lg bg-neutral-800 p-2'
               onClick={() => {
                 if (otherAsset && otherAsset.address === item.address) {
                   const temp = selectedAsset
@@ -88,7 +101,7 @@ function TokenModal({
                 setPopup(false)
               }}
             >
-              <CircleImage src={item.logoURI} className='h-8 w-8' alt='token' />
+              <CircleImage src={item.logoURI} className='h-6 w-6' alt='token' />
               <div>
                 <TextHeading className='text-sm'>{item.symbol}</TextHeading>
                 {/* <TextSubHeading>{formatAmount(item.balance)}</TextSubHeading> */}
@@ -124,9 +137,17 @@ function TokenModal({
                     <TextHeading>{item.symbol}</TextHeading>
                     {!item.isNative && (
                       <div className='flex items-center gap-1'>
+                        {isImportedToken(item) && (
+                          <>
+                            <InfoCirclePrimary className='h-4 w-4' data-tooltip-id={`imported-tooltip-${idx}`} />
+                            <CustomTooltip id={`imported-tooltip-${idx}`} className='rounded-md !py-2'>
+                              <TextHeading className='text-xs'>{t('Imported Token')}</TextHeading>
+                            </CustomTooltip>
+                          </>
+                        )}
                         {account && (
                           <PlusCircleIcon
-                            className='h-3 w-3 stroke-neutral-400 hover:stroke-neutral-50'
+                            className='h-4 w-4 stroke-neutral-400 hover:stroke-neutral-50'
                             onClick={e => {
                               e.stopPropagation()
                               e.preventDefault()
@@ -139,7 +160,7 @@ function TokenModal({
                           <TextHeading className='text-xs'>{t('Add to Wallet')}</TextHeading>
                         </CustomTooltip>
                         <ExternalIcon
-                          className='h-3 w-3 stroke-neutral-400 hover:stroke-neutral-50'
+                          className='h-4 w-4 stroke-neutral-400 hover:stroke-neutral-50'
                           onClick={e => {
                             e.stopPropagation()
                             e.preventDefault()
@@ -158,10 +179,35 @@ function TokenModal({
               </div>
               {account && (
                 <div className='flex flex-col items-end'>
-                  <TextHeading>{formatAmount(item?.formattedBalance) || ''}</TextHeading>
-                  <TextSubHeading>
-                    ${formatAmount(Number(item?.formattedBalance || 0) * (item?.price || 0))}
-                  </TextSubHeading>
+                  {isImportableToken ? (
+                    <button
+                      type='button'
+                      className='rounded-lg bg-neutral-700 px-3 py-1 text-sm text-neutral-50 hover:bg-neutral-600'
+                      onClick={e => {
+                        e.stopPropagation()
+                        e.preventDefault()
+                        if (otherAsset && otherAsset.address === item.address) {
+                          const temp = selectedAsset
+                          setSelectedAsset(otherAsset)
+                          setOtherAsset(temp)
+                        } else {
+                          setSelectedAsset(item)
+                        }
+                        saveImportedToken(item)
+                        onAssetSelect()
+                        setPopup(false)
+                      }}
+                    >
+                      {t('Import')}
+                    </button>
+                  ) : (
+                    <>
+                      <TextHeading>{formatAmount(item?.formattedBalance) || ''}</TextHeading>
+                      <TextSubHeading>
+                        ${formatAmount(Number(item?.formattedBalance || 0) * (item?.price || 0))}
+                      </TextSubHeading>
+                    </>
+                  )}
                 </div>
               )}
             </div>

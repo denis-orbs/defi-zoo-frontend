@@ -28,10 +28,11 @@ import { tryParseAmount } from '@/lib/fusion'
 import { formatAmount } from '@/lib/utils'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'
+import { isImportedToken } from '@/state/assets/storage'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
 import { Field } from '@/stateV1/fusion/actions'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
-import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
+import { InfoIcon, RefreshIcon, SwitchVerticalIcon, WarningIcon } from '@/svgs'
 
 import WarningModal from './WarningModal'
 
@@ -65,6 +66,11 @@ export default function Swap({
   const { showChart } = useChartSettings()
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])
+
+  const hasImportedToken = useMemo(() => {
+    if (!fromAsset || !toAsset) return false
+    return isImportedToken(fromAsset) || isImportedToken(toAsset)
+  }, [fromAsset, toAsset])
 
   const parsedAmount = tryParseAmount(typedValue, currencyIn ?? undefined)
 
@@ -329,6 +335,12 @@ export default function Swap({
                   {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
                 </div>
               </div>
+              {hasImportedToken && (
+                <Alert className='mb-3'>
+                  <WarningIcon className='h-6 w-6' />
+                  <p className='text-sm'>{t('WARNING! Token imported; trade at your own risk.')}</p>
+                </Alert>
+              )}
               {bestQuote && !showWrap && (
                 <div className='flex flex-col gap-2 py-3'>
                   <div className='flex items-center justify-between'>
@@ -360,6 +372,7 @@ export default function Swap({
                   )}
                 </div>
               )}
+
               {account ? (
                 <PrimaryButton
                   className='mt-3 w-full'
