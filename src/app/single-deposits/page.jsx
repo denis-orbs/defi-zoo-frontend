@@ -194,7 +194,7 @@ export default function SingleDepositsPage() {
                       </div>
                     ) : (
                       <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
-                        Bluechip Input
+                        Bluechip
                       </div>
                     )}
                   </div>
@@ -215,7 +215,7 @@ export default function SingleDepositsPage() {
                   </div>
                 ) : (
                   <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
-                    Bluechip Input
+                    Bluechip
                   </div>
                 )}
               </div>
