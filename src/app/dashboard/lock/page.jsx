@@ -3,7 +3,7 @@
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { Info } from '@/components/alert'
 import { EmphasisButton, PrimaryButton, SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
@@ -11,6 +11,7 @@ import Highlight from '@/components/highlight'
 import Spinner from '@/components/spinner'
 import Table from '@/components/table'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { getBlockExplorerUrl } from '@/config/chains'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
@@ -26,6 +27,7 @@ export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
   const { address: account } = useAccount()
+  const chainId = useChainId()
   const { data: managers } = useManagers()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -158,17 +160,34 @@ export default function LockPage() {
           </div>
         ),
         delegated: (
-          <Paragraph
-            className={
-              veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
-                ? 'text-success-600'
-                : 'text-error-600'
-            }
-          >
-            {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
-              ? managers?.find(m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase())?.title || t('Delegated')
-              : t('Not Delegated')}
-          </Paragraph>
+          <div className='flex flex-col gap-1'>
+            <Paragraph
+              className={
+                veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
+                  ? 'text-success-600'
+                  : 'text-error-600'
+              }
+            >
+              {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
+                ? (() => {
+                    const manager = managers?.find(
+                      m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                    )?.title
+                    return manager ? manager.charAt(0).toUpperCase() + manager.slice(1) : t('Auto-voter')
+                  })() || t('Auto-voter')
+                : t('Not Delegated')}
+            </Paragraph>
+            {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase() && (
+              <a
+                href={`${getBlockExplorerUrl(chainId)}/address/${veNFT.delegatee}`}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='text-xs text-neutral-400 hover:text-neutral-500'
+              >
+                {`${veNFT.delegatee.slice(0, 6)}...${veNFT.delegatee.slice(-4)}`}
+              </a>
+            )}
+          </div>
         ),
         action: veNFT.voting_amount.isZero() ? (
           <SecondaryButton
@@ -191,7 +210,7 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, chainId],
   )
 
   return (
