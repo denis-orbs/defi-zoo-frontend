@@ -41,5 +41,5 @@ export function getOrderedChains() {
 
 export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [linea.id]: '4500000',
-  [zircuit.id]: '8000000',
+  [zircuit.id]: '6500000',
 }
