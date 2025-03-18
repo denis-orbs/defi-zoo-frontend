@@ -259,7 +259,7 @@ export default function ChooseStrategy({
     ],
   )
 
-  // const isV1Strategy = useMemo(() => strategy?.manager === Manager.CLASSIC, [strategy])
+  const isV1Strategy = useMemo(() => strategy?.manager === Manager.CLASSIC, [strategy])
 
   return (
     <>
@@ -331,7 +331,7 @@ export default function ChooseStrategy({
           <EmphasisButton
             disabled={!strategy}
             onClick={() => {
-              setCurrentStep(2)
+              setCurrentStep(isV1Strategy ? 3 : 2)
             }}
           >
             {t('Continue')}
