@@ -1,20 +1,20 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import DoubleInput from '@/components/input/DoubleInput'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES } from '@/constant'
 import { warnToast } from '@/lib/notify'
 import { formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useClipRemove } from '@/state/clip/hooks'
 import { useDefiedgeRemove } from '@/state/defiedge/hooks'
 import { useGammaRemove } from '@/state/gamma/hooks'
 import { useIchiRemove } from '@/state/ichi/hooks'
+import { Manager } from '@/state/pools/types'
 import { useSteerRemove } from '@/state/steer/hooks'
 import { useV1Remove } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
@@ -59,9 +59,9 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   }, [setPopup])
 
   // ============= Strategy Type Detection =============
-  const isClipStrategy = strategy?.title?.includes('Clip')
-  const isGammaStrategy = GAMMA_TYPES.includes(strategy?.type)
-  const isSteerStrategy = strategy?.title?.includes('Steer')
+  const isClipStrategy = strategy?.manager === Manager.CLIP
+  const isGammaStrategy = strategy?.manager === Manager.GAMMA
+  const isSteerStrategy = strategy?.manager === Manager.STEER
 
   // ============= Combined Strategy Values =============
   // Determine which mutation to use for Gamma/Clip/Steer strategies
@@ -94,9 +94,9 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
       }).then(callback)
     } else if (isClipStrategy || isGammaStrategy || isSteerStrategy) {
       strategyRemove({ pool: strategy, amount }).then(callback)
-    } else if (strategy.title.includes('Yield')) {
+    } else if (strategy.manager === Manager.ICHI) {
       onIchiRemove({ pool: strategy, amount }).then(callback)
-    } else if (strategy.title.includes('DefiEdge')) {
+    } else if (strategy.manager === Manager.DEFIEDGE) {
       onDefiedgeRemove({ pool: strategy, amount }).then(callback)
     }
   }, [

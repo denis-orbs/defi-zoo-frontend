@@ -399,7 +399,10 @@ export async function findOptimalClaimChunks({
   retryCount?: number
 }): Promise<ClaimChunk[]> {
   const state = store?.getState()
-  const userSetGas = state?.settings?.claimGas?.[chainId]
+  const userSetGas =
+    chainId === linea.id
+      ? (state?.settings?.claimGas?.[chainId] ?? CHAIN_CLAIM_GAS[chainId].toString())
+      : CHAIN_CLAIM_GAS[chainId].toString()
   const userGasSetting = userSetGas ? BigNumber(userSetGas) : CHAIN_CLAIM_GAS[chainId]
 
   debugLog('✅ Full batch viable:', {

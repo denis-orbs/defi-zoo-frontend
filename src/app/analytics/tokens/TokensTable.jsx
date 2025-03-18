@@ -83,7 +83,7 @@ export default function TokensTable({ data, hidePagination = false }) {
       sortedData.map(item => ({
         asset: (
           <div className='flex items-center gap-3'>
-            <CircleImage className='h-8 w-8' src={item.logoURI} alt='token logo' />
+            <CircleImage className='h-8 w-8' src={item?.logoURI} alt='token logo' />
             <TextHeading>{item.symbol}</TextHeading>
           </div>
         ),

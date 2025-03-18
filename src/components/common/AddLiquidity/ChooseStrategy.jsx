@@ -1,25 +1,26 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
-import { NeutralBadge, PrimaryBadge } from '@/components/badges/Badge'
 import { EmphasisButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
+import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { FusionRangeType, GAMMA_TYPES } from '@/constant'
+import { FusionRangeType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { callMulti } from '@/lib/contractActions'
 import { cn, formatAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import { usePairs } from '@/state/pairs'
+import { Manager } from '@/state/pools/types'
 import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { InfoCircleWhite, InfoIcon } from '@/svgs'
@@ -68,13 +69,19 @@ const fetchIchiInfo = async (chainId, strategy) => {
 
 const fetchStrategyInfo = async (chainId, strategy, currentTick) => {
   let preset
-  if (GAMMA_TYPES.includes(strategy.title)) {
-    preset = await fetchGammaInfo(chainId, strategy)
-  } else if (strategy.title.includes('DefiEdge')) {
-    preset = await fetchDefiedgeInfo(chainId, strategy, currentTick)
-    // ICHI
-  } else if (strategy.title.includes('Yield')) {
-    preset = await fetchIchiInfo(chainId, strategy, currentTick)
+  switch (strategy.manager) {
+    case Manager.GAMMA:
+    case Manager.CLIP:
+      preset = await fetchGammaInfo(chainId, strategy)
+      break
+    case Manager.DEFIEDGE:
+      preset = await fetchDefiedgeInfo(chainId, strategy, currentTick)
+      break
+    case Manager.ICHI:
+      preset = await fetchIchiInfo(chainId, strategy, currentTick)
+      break
+    default:
+      return undefined
   }
   return preset
 }
@@ -99,16 +106,17 @@ export default function ChooseStrategy({
   const pair = useMemo(() => {
     const found = (pairs ?? []).find(
       ele =>
-        [ele.token0.address, ele.token1.address].includes(wrappedAddress(firstAsset)) &&
-        [ele.token0.address, ele.token1.address].includes(wrappedAddress(secondAsset)) &&
+        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(firstAsset)) &&
+        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(secondAsset)) &&
         pairType === ele.type,
     )
     if (!found) return
     const pool = (fusionPairs ?? []).find(ele => found.address.toLowerCase() === ele.address)
-    return {
+    const result = {
       ...found,
       currentTick: Number(pool?.globalState.tick || 0),
     }
+    return result
   }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
 
   const dispatch = useDispatch()
@@ -154,22 +162,21 @@ export default function ChooseStrategy({
   const { [Bound.LOWER]: priceLower, [Bound.UPPER]: priceUpper } = useMemo(() => mintInfo.pricesAtTicks, [mintInfo])
 
   useEffect(() => {
-    if (!price) return
+    if (!price || !strategy) return
 
     dispatch(updateSelectedPreset({ preset: preset ? preset.type : null }))
 
     onLeftRangeInput(preset ? String(+price * preset.min) : '')
     onRightRangeInput(preset ? String(+price * preset.max) : '')
     onChangePresetRange(preset)
-    if (strategy) {
-      onChangeLiquidityRangeType(
-        GAMMA_TYPES.includes(strategy.type)
-          ? FusionRangeType.GAMMA_RANGE
-          : strategy.title.includes('DefiEdge')
-            ? FusionRangeType.DEFIEDGE_RANGE
-            : FusionRangeType.ICHI_RANGE,
-      )
-    }
+    const rangeType =
+      {
+        [Manager.GAMMA]: FusionRangeType.GAMMA_RANGE,
+        [Manager.DEFIEDGE]: FusionRangeType.DEFIEDGE_RANGE,
+        [Manager.ICHI]: FusionRangeType.ICHI_RANGE,
+      }[strategy.manager] || FusionRangeType.MANUAL_RANGE
+
+    onChangeLiquidityRangeType(rangeType)
   }, [
     preset,
     strategy,
@@ -187,7 +194,7 @@ export default function ChooseStrategy({
       content: (
         <div className='flex flex-1 items-center justify-between'>
           <div>
-            <TextHeading>{GAMMA_TYPES.includes(sub.title) ? 'Gamma' : sub.title}</TextHeading>
+            <TextHeading>{sub.title}</TextHeading>
             <div className='mt-1 flex gap-2'>
               <div className='flex items-center gap-1'>
                 <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
@@ -197,24 +204,11 @@ export default function ChooseStrategy({
                 <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
                 <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
               </div>
+              <div onClick={e => e.stopPropagation()}>
+                <Points points={sub.points} />
+              </div>
             </div>
           </div>
-          {GAMMA_TYPES.includes(sub.title) &&
-            (strategy?.address === sub.address ? (
-              <PrimaryBadge>{sub.title}</PrimaryBadge>
-            ) : (
-              <NeutralBadge>{sub.title}</NeutralBadge>
-            ))}
-          {sub.title === 'ICHI' &&
-            (strategy?.address === sub.address ? (
-              <PrimaryBadge>
-                {sub.allowed.symbol} {t('Deposit')}
-              </PrimaryBadge>
-            ) : (
-              <NeutralBadge>
-                {sub.allowed.symbol} {t('Deposit')}
-              </NeutralBadge>
-            ))}
         </div>
       ),
       active: strategy?.address === sub.address,
@@ -264,6 +258,8 @@ export default function ChooseStrategy({
       setStrategy,
     ],
   )
+
+  const isV1Strategy = useMemo(() => strategy?.manager === Manager.CLASSIC, [strategy])
 
   return (
     <>
@@ -335,7 +331,7 @@ export default function ChooseStrategy({
           <EmphasisButton
             disabled={!strategy}
             onClick={() => {
-              setCurrentStep(2)
+              setCurrentStep(isV1Strategy ? 3 : 2)
             }}
           >
             {t('Continue')}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useChainId } from 'wagmi'
+import { linea } from 'wagmi/chains'
 
 import { CHAIN_CLAIM_GAS, SupportedChainIds } from '@/config/chains'
 import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
@@ -131,9 +132,15 @@ export const useClaimGasSettings = () => {
   const chainId = rawChainId as SupportedChainIds
   const dispatch = useDispatch()
 
-  const claimGas = useSelector(
-    (state: RootState) => state?.settings?.claimGas?.[chainId] ?? CHAIN_CLAIM_GAS[chainId].toString(),
-  )
+  // Only use state value for Linea, otherwise use default from config
+  const claimGas = useSelector((state: RootState) => {
+    // For Linea, use the state value if it exists
+    if (chainId === linea.id) {
+      return state?.settings?.claimGas?.[chainId] ?? CHAIN_CLAIM_GAS[chainId].toString()
+    }
+    // For all other chains, always use the default value
+    return CHAIN_CLAIM_GAS[chainId].toString()
+  })
 
   const _updateClaimGas = useCallback(
     (gas: string) => {

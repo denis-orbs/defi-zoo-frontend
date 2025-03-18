@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
 
+import AprDisplay from '@/components/apr'
 import Box from '@/components/box'
 import { EmphasisButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
@@ -264,7 +265,7 @@ export default function VotePage() {
             </div>
           </div>
         ),
-        apr: <Paragraph>{formatAmount(pool.gauge?.voteApr, true)}%</Paragraph>,
+        apr: <AprDisplay apr={`${formatAmount(pool.gauge?.voteApr, true)}%`} />,
         votes: (
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(pool.gauge?.weight)}</Paragraph>

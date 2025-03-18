@@ -57,6 +57,17 @@ export async function buildPairs({
     const symbol1 =
       asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || 'UNKNOWN'
 
+    // Enrich tokens with reserve information from the pair
+    const token0 = {
+      ...asset0,
+      reserve: pair.reserve0,
+    }
+
+    const token1 = {
+      ...asset1,
+      reserve: pair.reserve1,
+    }
+
     // Find all matching pools for this pair
     const matchingPools = pools
       .filter(pool => {
@@ -100,8 +111,11 @@ export async function buildPairs({
       ...pair,
       type: pair.isFusion ? PAIR_TYPES.LSD : pair.isStable ? PAIR_TYPES.STABLE : 'Volatile',
       symbol: `${symbol0}/${symbol1}`,
-      token0: asset0,
-      token1: asset1,
+      manager: pair.manager,
+      variant: pair.variant,
+      points: pair.points,
+      token0,
+      token1,
       apr,
       lowApr,
       highApr,
