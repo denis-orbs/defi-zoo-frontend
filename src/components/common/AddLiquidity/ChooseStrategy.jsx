@@ -259,6 +259,8 @@ export default function ChooseStrategy({
     ],
   )
 
+  // const isV1Strategy = useMemo(() => strategy?.manager === Manager.CLASSIC, [strategy])
+
   return (
     <>
       <div className={cn('inline-flex w-full flex-col gap-5', isModal && 'p-3 lg:px-6')}>

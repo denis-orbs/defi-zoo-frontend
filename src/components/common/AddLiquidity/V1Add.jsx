@@ -35,8 +35,8 @@ export default function V1Add({
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { slippage, deadline } = useSettings()
-  const { mutate: addLiquidity, isLoading: addLoading } = useV1Add()
-  const { mutate: addAndStake, isLoading: stakeLoading } = useV1AddAndStake()
+  const { mutate: addLiquidity, isPending: addPending } = useV1Add()
+  const { mutate: addAndStake, isPending: stakePending } = useV1AddAndStake()
   const { data: pairs } = usePairs()
   const t = useTranslations()
 
@@ -60,6 +60,11 @@ export default function V1Add({
 
   const strategy = useMemo(() => {
     if (!pair) return undefined
+
+    if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
+      return pair
+    }
+
     // For subpools, find the first non-Fusion, non-Gamma pool
     return pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
   }, [pair])
@@ -160,9 +165,6 @@ export default function V1Add({
       chainId,
       amountToWrap: amountToWrap?.toString(),
     })
-
-    setFirstAmount('')
-    setSecondAmount('')
   }, [
     firstAmount,
     secondAmount,
@@ -218,19 +220,22 @@ export default function V1Add({
                   </div>
                 </div>
               </div>
-              <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
-                <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
-                <div className='flex flex-col gap-3'>
-                  <div className='flex items-center justify-between'>
-                    <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
-                    <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
+              {strategy.subpools?.length > 0 ||
+                (strategy?.gauge && (
+                  <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
+                    <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
+                    <div className='flex flex-col gap-3'>
+                      <div className='flex items-center justify-between'>
+                        <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
+                        <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
+                        <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
+                      </div>
+                    </div>
                   </div>
-                  <div className='flex items-center justify-between'>
-                    <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                    <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
-                  </div>
-                </div>
-              </div>
+                ))}
             </>
           ) : (
             <div className='flex flex-col gap-4'>
@@ -253,17 +258,17 @@ export default function V1Add({
               <div className='flex gap-4'>
                 <PrimaryButton
                   className='flex-1'
-                  disabled={addLoading || !firstAmount || !secondAmount || errorMsg}
-                  loading={addLoading}
+                  disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
+                  loading={addPending}
                   onClick={onAddLiquidity}
                 >
-                  {errorMsg || t('Add')}
+                  {errorMsg || (addPending ? t('Adding...') : t('Add'))}
                 </PrimaryButton>
-                {strategy && (
+                {strategy && (strategy.subpools?.length > 0 || strategy?.gauge) && (
                   <SecondaryButton
                     className='flex-1'
-                    disabled={stakeLoading || !firstAmount || !secondAmount || errorMsg}
-                    loading={stakeLoading}
+                    disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
+                    loading={stakePending}
                     onClick={() => {
                       addAndStake({
                         pool: strategy,
@@ -284,7 +289,7 @@ export default function V1Add({
                       setSecondAmount('')
                     }}
                   >
-                    {t('Add & Stake')}
+                    {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
                   </SecondaryButton>
                 )}
               </div>

@@ -89,6 +89,17 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
         ) : (
           <ManualAdd firstAsset={firstAsset} secondAsset={secondAsset} isReverse={isReverse} isModal={isModal} />
         ))}
+      {currentStep === 3 && (
+        <V1Add
+          pairType={pairType}
+          firstAsset={firstAsset}
+          setFirstAddress={setFirstAddress}
+          secondAsset={secondAsset}
+          setSecondAddress={setSecondAddress}
+          isModal={isModal}
+          isAdd={isAdd}
+        />
+      )}
     </>
   )
 }
