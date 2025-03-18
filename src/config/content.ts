@@ -11,6 +11,12 @@ import {
   PROTOCOL_VE_NFT,
 } from './tokens'
 
+interface BridgePartner {
+  name: string
+  link: string
+  logo?: string
+}
+
 interface ProjectSocials {
   twitter: string
   discord: string
@@ -31,6 +37,7 @@ export interface ProjectConfig {
   oToken: Asset
   bToken: Asset
   bridge?: string
+  bridgePartners: BridgePartner[]
   branding: {
     tokenLogo: string
     appUrl: string
@@ -64,6 +71,53 @@ const projectContentConfig: Record<
       favicon: '/favicon/lynex/favicon.ico',
       manifest: '/favicon/lynex/site.webmanifest',
     },
+    bridgePartners: [
+      {
+        name: 'Linea Bridge',
+        link: 'https://bridge.linea.build/',
+        logo: 'linea-bridge.png',
+      },
+      {
+        name: 'Owlto',
+        link: 'https://owlto.finance/bridge',
+        logo: 'owlto-bridge.jpeg',
+      },
+      {
+        name: 'Symbiosis',
+        link: 'https://app.symbiosis.finance/swap?chainOut=Linea&tokenOut=ETH',
+        logo: 'symbiosis-bridge.svg',
+      },
+      {
+        name: 'Orbiter',
+        link: 'https://www.orbiter.finance/?source=Ethereum&dest=Linea&token=ETH',
+        logo: 'orbiter-bridge.png',
+      },
+      {
+        name: 'Rhino.fi',
+        link: 'https://app.rhino.fi/bridge?token=ETH&chainOut=LINEA&chain=BASE',
+        logo: 'rhino-bridge.svg',
+      },
+      {
+        name: 'XRGB',
+        link: 'https://www.xrgb.xyz/',
+        logo: 'xrgb-bridge.jpg',
+      },
+      {
+        name: 'Free.tech',
+        link: 'https://free.tech/',
+        logo: 'freetech-bridge.png',
+      },
+      {
+        name: 'Galaxy',
+        link: 'https://galaxy.exchange/swap?affiliate=lynex',
+        logo: 'galaxy-bridge.png',
+      },
+      {
+        name: 'Retro Bridge',
+        link: 'https://app.retrobridge.io/?tokenFrom=ETH&source=Ethereum&destination=Linea&tokenTo=ETH',
+        logo: 'retro-bridge.png',
+      },
+    ],
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Linea',
       heroText: `Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure,
@@ -94,6 +148,7 @@ const projectContentConfig: Record<
       manifest: '/favicon/ocelex/site.webmanifest',
     },
     bridge: 'https://bridge.zircuit.com/',
+    bridgePartners: [],
     homeContent: {
       heroTitle: 'The Native Liquidity Layer Of Zircuit',
       heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
