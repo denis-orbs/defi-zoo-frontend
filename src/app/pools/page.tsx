@@ -3,6 +3,7 @@
 import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import ProjectPools from '@/app/pools/projectPools'
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
@@ -19,6 +20,7 @@ import { SortOption } from '@/components/table/SortOption'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
@@ -28,6 +30,7 @@ import { Manager, PointData, Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
+import ManageLiquidityModal from './ManageLiquidityModal'
 import MyPositions from './MyPositions'
 import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
 
@@ -85,6 +88,8 @@ export default function PoolsPage() {
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedPool, setSelectedPool] = useState(null)
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
+
+  const chainId = useChainId()
 
   console.log('pairs', pairs)
 
@@ -458,16 +463,18 @@ export default function PoolsPage() {
       </div>
 
       <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
-      {selectedPool && (
-        // <ManageLiquidityModal
-        //   popup={isManageOpen}
-        //   setPopup={setIsManageOpen}
-        //   setSelectedPool={setSelectedPool}
-        //   pool={selectedPool}
-        //   isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
-        // />
-        <ManageLiquidityModalV2 isOpen={isManageOpen} onClose={() => setIsManageOpen(false)} pair={selectedPool} />
-      )}
+      {selectedPool &&
+        (isFeatureEnabled(chainId, FeatureFlag.V2ManageLiquidity) ? (
+          <ManageLiquidityModalV2 isOpen={isManageOpen} onClose={() => setIsManageOpen(false)} pair={selectedPool} />
+        ) : (
+          <ManageLiquidityModal
+            popup={isManageOpen}
+            setPopup={setIsManageOpen}
+            setSelectedPool={setSelectedPool}
+            pool={selectedPool}
+            isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
+          />
+        ))}
     </div>
   )
 }

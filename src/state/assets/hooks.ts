@@ -7,7 +7,13 @@ import CONTRACTS from '@/config/contracts'
 import { findTokenBalance } from '@/state/assets/utils'
 
 import { approveToken, unwrapNativeToken, wrapNativeToken } from './mutations'
-import { checkTokenAllowance, fetchAssets, fetchUserAssets, fetchUserNativeBalance } from './queries'
+import {
+  checkTokenAllowance,
+  fetchAssets,
+  fetchUserAssets,
+  fetchUserNativeBalance,
+  fetchVerifiedAssets,
+} from './queries'
 import { Asset } from './types'
 
 /**
@@ -38,24 +44,23 @@ export function useAssets() {
     queryFn: () => fetchAssets({ chainId }),
   })
 
-  //  const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
+  const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
 
   // // Sanity Check Verified assets query - runs in background
-  // const verifiedAssetsQuery = useQuery({
-  //   queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
-  //   queryFn: () =>
-  //     fetchVerifiedAssets({
-  //       chainId,
-  //       baseAssets: baseAssetsQuery.data ?? [],
-  //     }),
-  //   enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
-  // })
+  const verifiedAssetsQuery = useQuery({
+    queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
+    queryFn: () =>
+      fetchVerifiedAssets({
+        chainId,
+        baseAssets: baseAssetsQuery.data ?? [],
+      }),
+    enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
+  })
 
   // Return combined query result with verified data taking precedence
   return {
     ...baseAssetsQuery,
-    // data: verifiedAssetsQuery.data ?? baseAssetsQuery.data ?? [],
-    data: baseAssetsQuery.data,
+    data: verifiedAssetsQuery.data ?? baseAssetsQuery.data ?? [],
   }
 }
 

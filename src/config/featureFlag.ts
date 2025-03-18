@@ -11,6 +11,8 @@ export enum FeatureFlag {
   Pools = 'pools',
   Ido = 'ido',
   Dashboard = 'dashboard',
+  // Temp feature flag until we can move over everybody to v2
+  V2ManageLiquidity = 'v2ManageLiquidity',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -39,6 +41,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Pools]: false,
     [FeatureFlag.Ido]: true,
     [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.V2ManageLiquidity]: true,
   },
 }
 
