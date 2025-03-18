@@ -2,6 +2,8 @@
 
 import React from 'react'
 
+import { Manager } from '@/state/pools/types'
+
 import DefiedgeAdd from './DefiedgeAdd'
 import GammaAdd from './GammaAdd'
 import IchiAdd from './IchiAdd'
@@ -9,9 +11,9 @@ import IchiAdd from './IchiAdd'
 export default function FusionAdd({ strategy, isModal, isAdd }) {
   return (
     <>
-      {strategy?.title?.includes('Yield') ? (
+      {strategy?.manager === Manager.ICHI ? (
         <IchiAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
-      ) : strategy?.title?.includes('DefiEdge') ? (
+      ) : strategy?.manager === Manager.DEFIEDGE ? (
         <DefiedgeAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />
       ) : (
         <GammaAdd strategy={strategy} isModal={isModal} isAdd={isAdd} />

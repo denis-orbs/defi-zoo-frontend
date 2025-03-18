@@ -2,23 +2,23 @@
 
 import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import ProgressBar from '@/components/loadingBar'
+import Points from '@/components/points'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
-import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { STABLECOINS } from '@/config/tokens'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useIchiPairs } from '@/state/pairs'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
-import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from '../pools/addLiquidityModal'
 import ManageLiquidityModal from '../pools/ManageLiquidityModal'
@@ -222,26 +222,26 @@ export default function SingleDepositsPage() {
             </div>
           ),
           apr: (
-            <div className='flex items-center gap-1 pt-3'>
-              <div className='flex items-center gap-1 text-nowrap rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
-                <span className='hidden text-xs md:block'>Up to:</span>
-                <span className='text-sm font-semibold md:text-base'>{formatAmount(pool.gauge.apr)}%</span>
-              </div>
-              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`apr-${pool.address}`} />
-              <CustomTooltip className='min-w-[130px]' id={`apr-${pool.address}`}>
-                <div className='flex flex-col gap-1'>
-                  <TextHeading className='text-sm'>APR</TextHeading>
-                  <div className='flex justify-between gap-3 text-xs'>
-                    <span>{`${currentProject.oToken.symbol} → ${currentProject.veNft.name}`}</span>
-                    <span>{formatAmount(pool.gauge.apr, true)}%</span>
+            <>
+              <AprDisplay
+                apr={`${formatAmount(pool.gauge.apr)}%`}
+                poolAddress={pool.address}
+                withTooltip
+                tooltip={
+                  <div className='flex flex-col gap-1'>
+                    <div className='flex justify-between gap-3 text-xs'>
+                      <span>{`${currentProject.oToken.symbol} → ${currentProject.veNft.name}`}</span>
+                      <span>{formatAmount(pool.gauge.apr, true)}%</span>
+                    </div>
+                    <div className='flex justify-between gap-3 text-xs'>
+                      <span>{`${currentProject.oToken.symbol} → ${currentProject.token.symbol}`}</span>
+                      <span>{formatAmount(pool.gauge.minApr, true)}%</span>
+                    </div>
                   </div>
-                  <div className='flex justify-between gap-3 text-xs'>
-                    <span>{`${currentProject.oToken.symbol} → ${currentProject.token.symbol}`}</span>
-                    <span>{formatAmount(pool.gauge.minApr, true)}%</span>
-                  </div>
-                </div>
-              </CustomTooltip>
-            </div>
+                }
+              />
+              <Points points={pool.points} />
+            </>
           ),
           tvl: (
             <div className='flex min-h-[80px] w-full flex-col items-start justify-start pt-3'>
@@ -372,7 +372,7 @@ export default function SingleDepositsPage() {
               Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated
               liquidity positions, reducing impermanent loss risk.{' '}
               <a
-                href={currentProject.socials.docs}
+                href={`${currentProject.socials.docs}/protocol-overview/automated-liquidity-management/ichi`}
                 target='_blank'
                 rel='noopener noreferrer'
                 className='text-primary-600 hover:text-primary-500'

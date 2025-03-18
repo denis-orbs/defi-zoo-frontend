@@ -2,26 +2,28 @@
 
 import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ProjectPools from '@/app/pools/projectPools'
+import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import SearchInput from '@/components/input/SearchInput'
+import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
+import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
-import { Pool } from '@/state/pools/types'
+import { Manager, PointData, Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -116,15 +118,11 @@ export default function PoolsPage() {
               !!item?.subpools?.find(sub => {
                 switch (strategy) {
                   case STRATEGIES.Gamma:
-                    return GAMMA_TYPES.includes(sub?.type)
+                    return sub.manager === Manager.GAMMA
                   case STRATEGIES.DefiEdge:
-                    return sub?.title?.toLowerCase().includes('defiedge')
+                    return sub.manager === Manager.DEFIEDGE
                   case STRATEGIES.ICHI:
-                    return (
-                      sub?.title?.toLowerCase().includes('single deposit') || sub?.title?.toLowerCase().includes('ichi')
-                    )
-                  case STRATEGIES.Steer:
-                    return sub?.title?.toLowerCase().includes('steer')
+                    return sub.manager === Manager.ICHI
                   default:
                     return false
                 }
@@ -138,13 +136,16 @@ export default function PoolsPage() {
           const withSpace = item?.symbol?.replace('/', ' ')
           const withComma = item?.symbol?.replace('/', ',')
 
-          const strategyMatch = item?.subpools?.some(sub =>
-            Object.values(STRATEGIES).some(
+          const strategyMatch = item?.subpools?.some(sub => {
+            // Match by manager name (Gamma, DefiEdge, ICHI)
+            if (sub.manager?.toLowerCase().includes(searchQuery)) return true
+            // Match by strategy name from STRATEGIES enum
+            return Object.values(STRATEGIES).some(
               strategyName =>
                 sub?.title?.toLowerCase().includes(strategyName.toLowerCase()) &&
                 strategyName.toLowerCase().includes(searchQuery),
-            ),
-          )
+            )
+          })
           const typeMatch = (() => {
             const poolType = item?.type?.toLowerCase()
 
@@ -240,31 +241,35 @@ export default function PoolsPage() {
         </div>
       ),
       apr: (
-        <div className='flex items-center gap-1 rounded-full bg-primary-800/30 px-2 py-1'>
-          <Paragraph className=' font-semibold text-primary-500'>{pair?.apr}</Paragraph>
-          {pair?.subpools?.length > 0 && (
-            <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`pair-${pair?.address}`} />
-          )}
-          <CustomTooltip className='min-w-[130px]' id={`pair-${pair?.address}`}>
-            <div className='flex flex-col gap-1'>
-              <TextHeading className='text-sm'>APR</TextHeading>
+        <>
+          <AprDisplay
+            apr={`${formatAmount(pair?.highApr ?? 0, true)}%`}
+            poolAddress={pair.address}
+            withTooltip={pair?.subpools?.length > 0}
+            tooltip={
               <div className='flex flex-col gap-1'>
                 {pair?.subpools?.map((sub, idx) => (
                   <div className='flex justify-between gap-2' key={`pair-${idx}`}>
                     <div className='flex gap-1'>
-                      <TextHeading className='text-xs'>
-                        {GAMMA_TYPES.includes(sub?.title) ? 'Gamma' : sub?.title}
-                      </TextHeading>
-                      {GAMMA_TYPES.includes(sub?.title) && <Paragraph className='text-xs'>{sub?.title}</Paragraph>}
-                      {sub?.title === 'Yield IQ' && <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>}
+                      <TextHeading className='text-xs'>{sub?.title}</TextHeading>
+                      {sub?.manager === Manager.ICHI && (
+                        <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>
+                      )}
                     </div>
                     <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>
                 ))}
               </div>
-            </div>
-          </CustomTooltip>
-        </div>
+            }
+          />
+          <Points
+            points={
+              Array.from(
+                new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
+              ) as PointData[]
+            }
+          />
+        </>
       ),
       tvl: (
         <div className='flex items-center gap-1'>
@@ -288,7 +293,7 @@ export default function PoolsPage() {
             setIsManageOpen(true)
           }}
         >
-          {t('Manage')}
+          {t('Add')}
         </EmphasisButton>
       ),
     }))

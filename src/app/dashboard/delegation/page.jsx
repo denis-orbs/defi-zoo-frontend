@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { Info } from '@/components/alert'
+import AprDisplay from '@/components/apr'
 import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import IconGroup from '@/components/icongroup'
@@ -197,7 +198,7 @@ export default function DelegationPage() {
         ),
         apr: (
           <div className='flex flex-col'>
-            <Paragraph>{formatAmount(manager.votedCurrentEpoch ? manager.voteApr : 0)}%</Paragraph>
+            <AprDisplay apr={`${formatAmount(manager.votedCurrentEpoch ? manager.voteApr : 0, true)}%`} />
             <a
               className={` ${!currentProject.socials.analyticsUrl && 'hidden'} hover:text-themeOrangeLight text-xs text-white hover:underline`}
               href={currentProject.socials.analyticsUrl + manager.analyticsId}
@@ -260,7 +261,7 @@ export default function DelegationPage() {
             </div>
           </div>
         ),
-        apr: <Paragraph>{formatAmount(autoVoter.voteApr ?? 0)}%</Paragraph>,
+        apr: <AprDisplay apr={`${formatAmount(autoVoter.voteApr ?? 0)}%`} />,
         rewards: <Paragraph>${formatAmount(autoVoter.pool?.gauge.bribeUsd ?? 0)}</Paragraph>,
         activeVotes: <Paragraph>{formatAmount(autoVoter.votingPower ?? 0)}</Paragraph>,
         totalVotes: <Paragraph>{formatAmount(autoVoter.nextEpochVotes ?? 0)}</Paragraph>,

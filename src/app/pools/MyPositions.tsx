@@ -5,8 +5,10 @@ import NextImage from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
 
+import AprDisplay from '@/components/apr'
 import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
+import Points from '@/components/points'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
 import CustomTooltip from '@/components/tooltip'
@@ -112,7 +114,12 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
                 </div>
               </div>
             ),
-            apr: <Paragraph>{formatAmount(pool?.gauge?.apr)}%</Paragraph>,
+            apr: (
+              <>
+                <AprDisplay apr={`${formatAmount(pool?.gauge?.apr)}%`} />
+                <Points points={pool?.points} />
+              </>
+            ),
             value: (
               <div className='flex items-center gap-1'>
                 <Paragraph>${formatAmount(pool?.account?.totalUsd || 0)}</Paragraph>
@@ -196,7 +203,7 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
                   onClick={() => onManage(pool)}
                   disabled={claimingPoolAddress === pool?.gauge?.address}
                 >
-                  {t('Manage')}
+                  {t('Add')}
                 </EmphasisButton>
                 <EmphasisButton
                   className='flex-1'
