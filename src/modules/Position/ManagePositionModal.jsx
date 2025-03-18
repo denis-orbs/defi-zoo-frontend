@@ -5,13 +5,17 @@ import React, { useMemo, useState } from 'react'
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
 import Selection from '@/components/selection'
+import { Manager } from '@/state/pools/types'
 
 import RemovePosition from './RemovePosition'
 import PoolTitle from '../PoolTitle'
 
 export default function ManagePositionModal({ popup, setPopup, strategy }) {
   const [isRemove, setIsRemove] = useState(false)
-  const currentStep = useMemo(() => (strategy.fusion || strategy.gamma ? 1 : 2), [strategy])
+  const currentStep = useMemo(
+    () => (strategy.fusion || strategy.gamma || strategy.manager === Manager.CLASSIC ? 1 : 2),
+    [strategy],
+  )
 
   const manageSelections = useMemo(
     () => [
