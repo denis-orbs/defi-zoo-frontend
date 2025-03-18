@@ -143,10 +143,10 @@ export default function V1Add({
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
       return 'Invalid Amount'
     }
-    if (firstAsset?.balance.lt(firstAmount)) {
+    if (firstAsset?.balance?.lt(firstAmount)) {
       return `Insufficient ${firstAsset.symbol} balance`
     }
-    if (secondAsset?.balance.lt(secondAmount)) {
+    if (secondAsset?.balance?.lt(secondAmount)) {
       return `Insufficient ${secondAsset.symbol} balance`
     }
     return null
