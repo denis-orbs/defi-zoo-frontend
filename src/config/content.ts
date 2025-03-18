@@ -75,38 +75,47 @@ const projectContentConfig: Record<
       {
         name: 'Linea Bridge',
         link: 'https://bridge.linea.build/',
+        logo: 'linea-bridge.png',
       },
       {
         name: 'Owlto',
         link: 'https://owlto.finance/bridge',
+        logo: 'owlto-bridge.jpeg',
       },
       {
         name: 'Symbiosis',
         link: 'https://app.symbiosis.finance/swap?chainOut=Linea&tokenOut=ETH',
+        logo: 'symbiosis-bridge.svg',
       },
       {
         name: 'Orbiter',
         link: 'https://www.orbiter.finance/?source=Ethereum&dest=Linea&token=ETH',
+        logo: 'orbiter-bridge.png',
       },
       {
         name: 'Rhino.fi',
         link: 'https://app.rhino.fi/bridge?token=ETH&chainOut=LINEA&chain=BASE',
+        logo: 'rhino-bridge.svg',
       },
       {
         name: 'XRGB',
         link: 'https://www.xrgb.xyz/',
+        logo: 'xrgb-bridge.jpg',
       },
       {
         name: 'Free.tech',
         link: 'https://free.tech/',
+        logo: 'freetech-bridge.png',
       },
       {
         name: 'Galaxy',
         link: 'https://galaxy.exchange/swap?affiliate=lynex',
+        logo: 'galaxy-bridge.png',
       },
       {
         name: 'Retro Bridge',
         link: 'https://app.retrobridge.io/?tokenFrom=ETH&source=Ethereum&destination=Linea&tokenTo=ETH',
+        logo: 'retro-bridge.png',
       },
     ],
     homeContent: {

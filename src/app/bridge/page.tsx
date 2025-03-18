@@ -232,8 +232,21 @@ function Bridge() {
                         rel='noopener noreferrer'
                         className='group flex items-center rounded-xl bg-neutral-800/50 p-3 transition-all hover:bg-neutral-800'
                       >
-                        {/* Logo placeholder */}
-                        <div className='mr-3 h-8 w-8 rounded-full bg-neutral-700/50' />
+                        {/* Logo with error handling */}
+                        <div className='relative mr-3 h-8 w-8 overflow-hidden rounded-full bg-neutral-700/50'>
+                          {partner.logo && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={`/images/bridgePartners/${currentProject.title.toLowerCase()}/${partner.logo}`}
+                              alt={`${partner.name} logo`}
+                              className='h-full w-full object-contain'
+                              onError={e => {
+                                // Hide the image on error and show the background
+                                e.currentTarget.style.display = 'none'
+                              }}
+                            />
+                          )}
+                        </div>
 
                         <span className='text-lg font-medium text-neutral-50'>{partner.name}</span>
 
