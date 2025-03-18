@@ -53,6 +53,17 @@ export async function buildPairs({
     const symbol0 = asset0?.symbol === 'WETH' ? 'ETH' : asset0?.symbol || 'UNKNOWN'
     const symbol1 = asset1?.symbol === 'WETH' ? 'ETH' : asset1?.symbol || 'UNKNOWN'
 
+    // Enrich tokens with reserve information from the pair
+    const token0 = {
+      ...asset0,
+      reserve: pair.reserve0,
+    }
+
+    const token1 = {
+      ...asset1,
+      reserve: pair.reserve1,
+    }
+
     // Find all matching pools for this pair
     const matchingPools = pools
       .filter(pool => {
@@ -99,8 +110,8 @@ export async function buildPairs({
       manager: pair.manager,
       variant: pair.variant,
       points: pair.points,
-      token0: asset0,
-      token1: asset1,
+      token0,
+      token1,
       apr,
       lowApr,
       highApr,
