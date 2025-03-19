@@ -171,6 +171,7 @@ const projectContentConfig: Record<
   [polygon.id]: {
     title: 'Catex',
     chain: polygon,
+    bridgePartners: [],
     branding: {
       tokenLogo: '/projects/catex/hero.png',
       appUrl: 'https://app.catex.fi',
