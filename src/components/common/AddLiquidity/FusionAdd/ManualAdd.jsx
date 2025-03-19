@@ -28,6 +28,8 @@ export default function ManualAdd({ baseCurrency, quoteCurrency, mintInfo }) {
 
     deposit({
       pool: mintInfo.pool,
+      currencyA: mintInfo.currencies.CURRENCY_A,
+      currencyB: mintInfo.currencies.CURRENCY_B,
       amount0: amountA.toExact(),
       amount1: amountB.toExact(),
       position: mintInfo.position,

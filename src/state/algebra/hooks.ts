@@ -5,7 +5,7 @@ import { useAccount, useChainId } from 'wagmi'
 import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { Pool, Position } from '@/lib/fusion-sdk'
 import { fetchPrice } from '@/lib/helper'
-import { Currency, Percent } from '@/lib/sdk'
+import { Currency, Percent, Token } from '@/lib/sdk'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -34,6 +34,10 @@ export function useAlgebraDeposit() {
   return useMutation({
     mutationFn: async ({
       pool,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      currencyA,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      currencyB,
       amount0,
       amount1,
       amountToWrap,
@@ -44,6 +48,8 @@ export function useAlgebraDeposit() {
       createPool,
     }: {
       pool: Pool
+      currencyA: Token
+      currencyB: Token
       amount0: string
       amount1: string
       amountToWrap?: string
@@ -110,8 +116,8 @@ export function useAlgebraDeposit() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
-      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const price0 = fetchPrice(variables.currencyA.address, baseAssets)
+      const price1 = fetchPrice(variables.currencyB.address, baseAssets)
       const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
       return { amountUSD }
     },
