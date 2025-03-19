@@ -1,6 +1,7 @@
 import { BigNumber } from 'bignumber.js'
 import { Address } from 'viem'
 
+import { Asset } from '@/state/assets'
 import { Pool, PoolAccount } from '@/state/pools/types'
 
 // Contract response type for poolInfo
@@ -25,6 +26,7 @@ export interface PreMiningPool
     Omit<PreMiningPoolInfo, 'totalStaked'> {
   pid: number // Index in the pre-mining contract
   rewardsPerSecond: BigNumber
+  rewardToken: Asset
   startTime: number
   endTime: number
   harvestEnabled: boolean

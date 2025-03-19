@@ -1,27 +1,43 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 
+import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
+import { useTableParams } from '@/components/serverTable/useTableParams'
 import { useUserPreMiningData } from '@/state/preMining/hooks'
 import { PreMiningPool } from '@/state/preMining/types'
 
-import MyMiningPositions from './MyMiningPositions'
-import ServerPoolsTable from './ServerPoolsTable'
+import MiningTable from './MiningTable'
 
-export default function ClientPoolsDataWrapper({ initialPools, currentSort, currentPage = 1, translations = {} }) {
-  const [view, setView] = useState('pools')
-  const [searchText, setSearchText] = useState('')
+export default function ClientPoolsDataWrapper({ initialPools }) {
+  // Use the hook to handle all table params
+  const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
+    defaultSort: 'multiplier',
+    defaultTab: 'pools',
+  })
+
+  // Local state - just for React's controlled inputs
+  const [searchText, setSearchText] = useState(search)
+
+  // Handle search input changes with debounce
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchText(value) // Update local state immediately for UI
+      setSearch(value) // Update URL params
+    },
+    [setSearch],
+  )
 
   // Fetch pre-mining data on the client
   const { data: preMiningPools } = useUserPreMiningData({ initialPools })
 
   // Merge server-side pools with client-side pre-mining data
   const enrichedPools = React.useMemo(() => {
-    if (!preMiningPools) return preMiningPools
+    if (!preMiningPools) return initialPools
 
-    return preMiningPools.map(pool => {
+    return initialPools.map(pool => {
       // Find matching pre-mining pool data
       const preMiningPool = preMiningPools?.find(p => p.address === pool.address)
 
@@ -38,23 +54,23 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
         },
       }
     })
-  }, [preMiningPools]) as PreMiningPool[]
+  }, [initialPools, preMiningPools]) as PreMiningPool[]
 
   // View selection options
   const viewSelections = React.useMemo(
     () => [
       {
         label: 'Pools',
-        active: view === 'pools',
-        onClickHandler: () => setView('pools'),
+        active: tab === 'pools',
+        onClickHandler: () => setTab('pools'),
       },
       {
         label: 'My Positions',
-        active: view === 'positions',
-        onClickHandler: () => setView('positions'),
+        active: tab === 'positions',
+        onClickHandler: () => setTab('positions'),
       },
     ],
-    [view],
+    [tab, setTab],
   )
 
   // Filter pools to only show those with staked positions
@@ -70,8 +86,8 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
           <SearchInput
             className='w-full lg:w-[220px]'
             val={searchText}
-            setVal={setSearchText}
-            onClear={() => setSearchText('')}
+            setVal={handleSearchChange}
+            onClear={() => handleSearchChange('')}
             placeholder='Search pools'
           />
         </div>
@@ -80,16 +96,23 @@ export default function ClientPoolsDataWrapper({ initialPools, currentSort, curr
         </div>
       </div>
 
-      {view === 'pools' ? (
-        <ServerPoolsTable
+      {tab === 'pools' ? (
+        <MiningTable
           pools={enrichedPools}
-          currentSort={currentSort}
-          currentPage={currentPage}
-          translations={translations}
-          searchText={searchText}
+          searchText={search}
+          currentPage={page}
+          currentSort={sort}
+          isDescSort={isDesc}
         />
       ) : (
-        <MyMiningPositions pools={stakedPools} isInactive={false} searchText={searchText} />
+        <MyMiningPositionsTable
+          pools={stakedPools}
+          searchText={search}
+          currentPage={page}
+          currentSort={sort}
+          isDescSort={isDesc}
+          isInactive={false}
+        />
       )}
     </div>
   )

@@ -94,6 +94,7 @@ export async function enrichPoolsWithPreMiningData({
           depositFeeBP,
           rewardsPerSecond: new BigNumber(accRewardPerShare.toString()),
           totalStaked: new BigNumber(totalStaked.toString()),
+          rewardToken: matchingPool.token1,
           startTime,
           endTime,
           harvestEnabled,

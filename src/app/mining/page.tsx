@@ -64,22 +64,10 @@ async function fetchData() {
   }
 }
 
-export default async function MiningPage({ searchParams }) {
+export default async function MiningPage() {
+  // Eventually we will pass in searchParams here and grab the corret data from the server
   const { dehydratedState, initialPools } = await fetchData()
 
-  // Get sort parameters from URL or use defaults
-  const sortValue = searchParams?.sort || 'multiplier'
-  const isDesc = searchParams?.isDesc !== 'false' // Default to true if not explicitly false
-
-  // Create current sort object
-  const currentSort = {
-    label: 'Sort',
-    value: sortValue,
-    isDesc,
-    width: '',
-  }
-
-  // Extract the critical content as plain HTML
   return (
     <>
       {/* Critical content rendered as static HTML - no JS dependencies */}
@@ -99,7 +87,7 @@ export default async function MiningPage({ searchParams }) {
       <HydrationBoundary state={dehydratedState}>
         <div className='mt-8 flex flex-col gap-4'>
           <Suspense fallback={<div className='animate-pulse'>Loading pools...</div>}>
-            <ClientPoolsDataWrapper initialPools={initialPools} currentSort={currentSort} />
+            <ClientPoolsDataWrapper initialPools={initialPools} />
           </Suspense>
         </div>
       </HydrationBoundary>
