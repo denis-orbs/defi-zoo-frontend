@@ -3,7 +3,7 @@ import React from 'react'
 
 import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
-import { Paragraph } from '@/components/typography'
+import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 import { Manager } from '@/state/pools'
 import { PreMiningPool } from '@/state/preMining/types'
@@ -80,7 +80,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
           )}
         </div>
         <div className='flex flex-col gap-1'>
-          <p>{pool?.symbol}</p>
+          <TextHeading>{pool?.symbol}</TextHeading>
           <Paragraph>{pool?.type}</Paragraph>
         </div>
       </div>

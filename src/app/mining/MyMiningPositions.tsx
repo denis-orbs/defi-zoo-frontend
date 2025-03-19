@@ -7,6 +7,7 @@ import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
+import { Manager } from '@/state/pools'
 import { PreMiningPool } from '@/state/preMining/types'
 import { InfoIcon } from '@/svgs'
 
@@ -68,7 +69,7 @@ function formatPositionData(pool: PreMiningPool, index: number) {
     position: (
       <div className='flex items-center gap-3'>
         <div className='min-w-[60px]'>
-          {pool.type?.toLowerCase() === 'yieldiq' ? (
+          {pool.manager === Manager.ICHI ? (
             <Image
               src={pool.depositToken === pool.token0?.symbol ? pool.token0?.logoURI : pool.token1?.logoURI}
               alt='token'
@@ -87,9 +88,9 @@ function formatPositionData(pool: PreMiningPool, index: number) {
             />
           )}
         </div>
-        <div className='flex flex-col'>
+        <div className='flex flex-col gap-1'>
           <TextHeading>{pool?.symbol}</TextHeading>
-          <Paragraph className='text-sm'>{pool.type || 'LP'}</Paragraph>
+          <Paragraph>{pool.type || 'LP'}</Paragraph>
         </div>
       </div>
     ),
