@@ -5,6 +5,7 @@ import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/table/ServerTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
+import { Manager } from '@/state/pools'
 
 import { AddStakeButton } from './ActionButtons'
 import { calculateApr } from './poolsUtils'
@@ -60,8 +61,8 @@ export default function ServerPoolsTable({
   const searchFilteredPools = filterPoolsBySearch(pools, searchText)
 
   // Separate pools into regular and single side (YieldIQ)
-  const singleSidePools = searchFilteredPools?.filter(pool => pool.type?.toLowerCase() === 'yieldiq') || []
-  const regularPools = searchFilteredPools?.filter(pool => pool.type?.toLowerCase() !== 'yieldiq') || []
+  const singleSidePools = searchFilteredPools?.filter(pool => pool.manager === Manager.ICHI) || []
+  const regularPools = searchFilteredPools?.filter(pool => pool.manager !== Manager.ICHI) || []
 
   // Function to format pools data with access to loading states
   function formatPoolsData(poolsData) {
@@ -81,7 +82,7 @@ export default function ServerPoolsTable({
       return {
         pool: (
           <div className='flex items-center gap-3'>
-            {pool.type?.toLowerCase() === 'yieldiq' ? (
+            {pool.manager === Manager.ICHI ? (
               <Image
                 src={pool.depositToken === pool.token0?.symbol ? pool.token0?.logoURI : pool.token1?.logoURI}
                 alt='token'
