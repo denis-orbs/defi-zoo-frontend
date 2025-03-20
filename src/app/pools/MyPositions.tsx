@@ -31,13 +31,13 @@ const sortOptions: SortOption[] = [
   {
     label: 'My APR',
     value: 'apr',
-    width: 'lg:w-[15%]',
+    width: 'lg:w-[20%]',
     isDesc: true,
   },
   {
     label: 'Value',
     value: 'value',
-    width: 'lg:w-[20%]',
+    width: 'lg:w-[15%]',
     isDesc: true,
   },
   {
@@ -61,14 +61,14 @@ interface MyPositionsProps {
 
 export default function MyPositions({ positionsWithBalance, onManage }: MyPositionsProps) {
   const t = useTranslations()
-  const { mutateAsync: claimRewards } = useClaimGaugeRewards()
+  const { isPending, mutate: onHarvest } = useClaimGaugeRewards()
   const [sort, setSort] = useState<SortOption>(sortOptions[2]) // Default to Value sorting
   const [currentPage, setCurrentPage] = useState(1)
   const [claimingPoolAddress, setClaimingPoolAddress] = useState<string | null>(null)
   const { data: optionsToken } = useOptionsToken()
 
   const handleClaim = useCallback(
-    async (pool: Pool) => {
+    async pool => {
       try {
         setClaimingPoolAddress(pool.gauge.address)
         // Get extra reward token addresses that have non-zero amounts
@@ -76,9 +76,11 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
           ?.filter(reward => reward.amount.gt(0))
           .map(reward => reward.address)
 
-        await claimRewards({
+        await onHarvest({
           gaugeAddress: pool.gauge.address,
           tokens: extraRewardTokens, // Pass extra reward tokens if they exist
+          amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
+          amount: formatAmount(pool.account?.gaugeEarned ?? 0),
         })
       } catch (error) {
         console.error('Failed to claim rewards:', error)
@@ -86,7 +88,7 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
         setClaimingPoolAddress(null)
       }
     },
-    [claimRewards],
+    [onHarvest],
   )
 
   const tableData = useMemo(() => {
@@ -94,131 +96,173 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
       positionsWithBalance?.flatMap(pair =>
         pair.subpools
           ?.filter(pool => pool?.account && pool?.account?.gaugeBalance?.gt(0))
-          .map(pool => ({
-            position: (
-              <div className='flex items-center gap-3'>
-                <IconGroup
-                  className='-space-x-2'
-                  classNames={{
-                    image: 'outline-2 w-7 h-7',
-                  }}
-                  logo1={pair?.token0?.logoURI}
-                  logo2={pair?.token1?.logoURI}
-                />
-                <div className='flex flex-col'>
-                  <TextHeading>{pair?.symbol}</TextHeading>
-                  <Paragraph className='text-sm'>
-                    {GAMMA_TYPES.includes(pool?.title) ? 'Gamma' : pool?.title}
-                    {GAMMA_TYPES.includes(pool?.title) && ` - ${pool?.title}`}
-                  </Paragraph>
+          .map(pool => {
+            // Calculate total APR including extra rewards
+            const extraRewardsApr = (pool?.extraRewards || [])
+              .filter(reward => !reward.isFinished)
+              .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+
+            const totalApr = (Number(pool?.gauge?.apr) || 0) + extraRewardsApr
+
+            return {
+              position: (
+                <div className='flex items-center gap-3'>
+                  <IconGroup
+                    className='-space-x-2'
+                    classNames={{
+                      image: 'outline-2 w-7 h-7',
+                    }}
+                    logo1={pair?.token0?.logoURI}
+                    logo2={pair?.token1?.logoURI}
+                  />
+                  <div className='flex flex-col'>
+                    <TextHeading>{pair?.symbol}</TextHeading>
+                    <Paragraph className='text-sm'>
+                      {GAMMA_TYPES.includes(pool?.title) ? 'Gamma' : pool?.title}
+                      {GAMMA_TYPES.includes(pool?.title) && ` - ${pool?.title}`}
+                    </Paragraph>
+                  </div>
                 </div>
-              </div>
-            ),
-            apr: (
-              <>
-                <AprDisplay apr={`${formatAmount(pool?.gauge?.apr)}%`} />
-                <Points points={pool?.points} />
-              </>
-            ),
-            value: (
-              <div className='flex items-center gap-1'>
-                <Paragraph>${formatAmount(pool?.account?.totalUsd || 0)}</Paragraph>
-                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`value-${pool?.gauge?.address}`} />
-                <CustomTooltip id={`value-${pool?.gauge?.address}`}>
-                  <div className='flex flex-col gap-1'>
-                    <div className='flex items-start justify-between gap-2'>
-                      <div className='flex items-start justify-start gap-2'>
-                        <NextImage
-                          className='size-4 rounded-full'
-                          src={pair?.token0?.logoURI}
-                          alt={pair?.token0?.symbol}
-                          width={16}
-                          height={16}
-                        />
-                        <span>{formatAmount(pool?.account?.total0 || 0)}</span>
-                      </div>
-                      <Paragraph>{pair?.token0?.symbol}</Paragraph>
-                    </div>
-                    <div className='flex items-start justify-between gap-2'>
-                      <div className='flex items-start justify-start gap-2'>
-                        <NextImage
-                          className='size-4 rounded-full'
-                          src={pair?.token1?.logoURI}
-                          alt={pair?.token1?.symbol}
-                          width={16}
-                          height={16}
-                        />
-                        <span>{formatAmount(pool?.account?.total1 || 0)}</span>
-                      </div>
-                      <Paragraph>{pair?.token1?.symbol}</Paragraph>
-                    </div>
-                  </div>
-                </CustomTooltip>
-              </div>
-            ),
-            rewards: (
-              <div className='flex items-center gap-1'>
-                <Paragraph>${formatAmount(pool?.account?.earnedUsd || 0)}</Paragraph>
-                <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`rewards-${pool?.gauge?.address}`} />
-                <CustomTooltip id={`rewards-${pool?.gauge?.address}`}>
-                  <div className='flex flex-col gap-1'>
-                    <div className='flex items-start justify-between gap-2'>
-                      <div className='flex items-start justify-start gap-2'>
-                        <NextImage
-                          className='size-4 rounded-full'
-                          src={optionsToken?.logoURI}
-                          alt={optionsToken?.symbol}
-                          width={16}
-                          height={16}
-                        />
-                        <span>{formatAmount(pool?.account?.gaugeEarned || 0)}</span>
-                      </div>
-                      <Paragraph>{optionsToken?.symbol}</Paragraph>
-                    </div>
-                    {pool?.account?.extraRewards?.map((reward, index) =>
-                      reward?.amount?.gt(0) ? (
-                        <div key={index} className='flex items-start justify-between gap-2'>
-                          <div className='flex items-start justify-start gap-2'>
-                            <NextImage
-                              className='size-4 rounded-full'
-                              src={reward?.logoURI}
-                              alt={reward?.symbol}
-                              width={16}
-                              height={16}
-                            />
-                            <span>{formatAmount(reward?.formattedAmount)}</span>
-                          </div>
-                          <Paragraph>{reward?.symbol}</Paragraph>
+              ),
+              apr: (
+                <>
+                  <AprDisplay
+                    apr={`${formatAmount(totalApr, true)}%`}
+                    poolAddress={pool?.address}
+                    withTooltip
+                    boosted={(pool?.extraRewards || []).some(reward => !reward.isFinished)}
+                    tooltip={
+                      <div className='flex flex-col gap-1'>
+                        <div className='flex justify-between gap-2'>
+                          <TextHeading className='text-xs'>Base APR</TextHeading>
+                          <Paragraph className='text-xs'>{formatAmount(pool?.gauge?.apr)}%</Paragraph>
                         </div>
-                      ) : null,
-                    )}
-                  </div>
-                </CustomTooltip>
-              </div>
-            ),
-            actions: (
-              <div className='flex w-full items-center gap-2'>
-                <EmphasisButton
-                  className='flex-1'
-                  onClick={() => onManage(pool)}
-                  disabled={claimingPoolAddress === pool?.gauge?.address}
-                >
-                  {t('Add')}
-                </EmphasisButton>
-                <EmphasisButton
-                  className='flex-1'
-                  onClick={() => handleClaim(pool)}
-                  isLoading={claimingPoolAddress === pool?.gauge?.address}
-                  disabled={!pool?.account?.gaugeEarned?.gt(0) || claimingPoolAddress === pool?.gauge?.address}
-                >
-                  {claimingPoolAddress === pool?.gauge?.address ? t('Claiming...') : t('Claim')}
-                </EmphasisButton>
-              </div>
-            ),
-            _value: pool?.account?.totalUsd || new BigNumber(0),
-            _apr: pool?.gauge?.apr || 0,
-            _rewards: pool?.account?.earnedUsd || new BigNumber(0),
-          })),
+
+                        {(pool?.extraRewards || [])
+                          .filter(reward => !reward.isFinished)
+                          .map((reward, i) => (
+                            <div key={i} className='flex justify-between gap-2'>
+                              <div className='flex items-center gap-1'>
+                                <NextImage
+                                  src={reward.logoURI}
+                                  alt={reward.symbol}
+                                  width={14}
+                                  height={14}
+                                  className='rounded-full'
+                                />
+                                <span className='text-xs'>{reward.symbol}</span>
+                              </div>
+                              <span className='text-xs'>{formatAmount(reward.apr, true)}%</span>
+                            </div>
+                          ))}
+                      </div>
+                    }
+                  />
+                  <Points points={pool?.points || []} />
+                </>
+              ),
+              value: (
+                <div className='flex items-center gap-1'>
+                  <Paragraph>${formatAmount(pool?.account?.totalUsd || 0)}</Paragraph>
+                  <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`value-${pool?.gauge?.address}`} />
+                  <CustomTooltip id={`value-${pool?.gauge?.address}`}>
+                    <div className='flex flex-col gap-1'>
+                      <div className='flex items-start justify-between gap-2'>
+                        <div className='flex items-start justify-start gap-2'>
+                          <NextImage
+                            className='size-4 rounded-full'
+                            src={pair?.token0?.logoURI}
+                            alt={pair?.token0?.symbol}
+                            width={16}
+                            height={16}
+                          />
+                          <span>{formatAmount(pool?.account?.total0 || 0)}</span>
+                        </div>
+                        <Paragraph>{pair?.token0?.symbol}</Paragraph>
+                      </div>
+                      <div className='flex items-start justify-between gap-2'>
+                        <div className='flex items-start justify-start gap-2'>
+                          <NextImage
+                            className='size-4 rounded-full'
+                            src={pair?.token1?.logoURI}
+                            alt={pair?.token1?.symbol}
+                            width={16}
+                            height={16}
+                          />
+                          <span>{formatAmount(pool?.account?.total1 || 0)}</span>
+                        </div>
+                        <Paragraph>{pair?.token1?.symbol}</Paragraph>
+                      </div>
+                    </div>
+                  </CustomTooltip>
+                </div>
+              ),
+              rewards: (
+                <div className='flex items-center gap-1'>
+                  <Paragraph>${formatAmount(pool?.account?.earnedUsd || 0)}</Paragraph>
+                  <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`rewards-${pool?.gauge?.address}`} />
+                  <CustomTooltip id={`rewards-${pool?.gauge?.address}`}>
+                    <div className='flex flex-col gap-1'>
+                      <div className='flex items-start justify-between gap-2'>
+                        <div className='flex items-start justify-start gap-2'>
+                          <NextImage
+                            className='size-4 rounded-full'
+                            src={optionsToken?.logoURI}
+                            alt={optionsToken?.symbol}
+                            width={16}
+                            height={16}
+                          />
+                          <span>{formatAmount(pool?.account?.gaugeEarned || 0)}</span>
+                        </div>
+                        <Paragraph>{optionsToken?.symbol}</Paragraph>
+                      </div>
+                      {pool?.account?.extraRewards?.map((reward, index) =>
+                        reward?.amount?.gt(0) ? (
+                          <div key={index} className='flex items-start justify-between gap-2'>
+                            <div className='flex items-start justify-start gap-2'>
+                              <NextImage
+                                className='size-4 rounded-full'
+                                src={reward?.logoURI}
+                                alt={reward?.symbol}
+                                width={16}
+                                height={16}
+                              />
+                              <span>{formatAmount(reward?.formattedAmount)}</span>
+                            </div>
+                            <Paragraph>{reward?.symbol}</Paragraph>
+                          </div>
+                        ) : null,
+                      )}
+                    </div>
+                  </CustomTooltip>
+                </div>
+              ),
+              actions: (
+                <div className='flex w-full items-center gap-2'>
+                  <EmphasisButton
+                    className='flex-1'
+                    onClick={() => onManage(pool)}
+                    disabled={
+                      (isPending && claimingPoolAddress === pool?.gauge?.address) || !pool?.account?.gaugeEarned?.gt(0)
+                    }
+                  >
+                    {t('Add')}
+                  </EmphasisButton>
+                  <EmphasisButton
+                    className='flex-1'
+                    onClick={() => handleClaim(pool)}
+                    isLoading={claimingPoolAddress === pool?.gauge?.address}
+                    disabled={!pool?.account?.gaugeEarned?.gt(0) || claimingPoolAddress === pool?.gauge?.address}
+                  >
+                    {claimingPoolAddress === pool?.gauge?.address ? t('Claiming...') : t('Claim')}
+                  </EmphasisButton>
+                </div>
+              ),
+              _value: pool?.account?.totalUsd || new BigNumber(0),
+              _apr: totalApr || 0,
+              _rewards: pool?.account?.earnedUsd || new BigNumber(0),
+            }
+          }),
       ) || []
 
     // Sort the data
@@ -253,6 +297,7 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
     claimingPoolAddress,
     optionsToken?.logoURI,
     optionsToken?.symbol,
+    isPending,
   ])
 
   if (!tableData.length) {
