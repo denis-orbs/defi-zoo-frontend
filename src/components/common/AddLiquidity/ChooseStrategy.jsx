@@ -190,32 +190,60 @@ export default function ChooseStrategy({
 
   const strategyData = useMemo(() => {
     if (!pair || !pair.subpools.length) return null
-    return pair.subpools.map(sub => ({
-      content: (
-        <div className='flex flex-1 items-center justify-between'>
-          <div>
-            <TextHeading>{sub.title}</TextHeading>
-            <div className='mt-1 flex gap-2'>
-              <div className='flex items-center gap-1'>
-                <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
-                <Paragraph className='text-sm'>{formatAmount(sub.gauge.apr)}%</Paragraph>
+
+    return pair.subpools.map(sub => {
+      // Calculate total APR including extra rewards
+      const extraRewardsApr = (sub?.extraRewards || [])
+        .filter(reward => !reward.isFinished)
+        .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+
+      const totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+
+      return {
+        content: (
+          <div className='flex flex-1 items-center justify-between'>
+            <div>
+              <TextHeading>{sub.title}</TextHeading>
+              <div className='mt-1 flex gap-2'>
+                <div className='flex items-center gap-1'>
+                  <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
+                  <Paragraph className='text-sm'>
+                    {formatAmount(totalApr)}%
+                    {extraRewardsApr > 0 && <span className='ml-1 text-xs text-green-400'>🚀</span>}
+                  </Paragraph>
+                </div>
+                <div className='flex items-center gap-1'>
+                  <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
+                  <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
+                </div>
+                <div onClick={e => e.stopPropagation()}>
+                  <Points points={sub.points} />
+                </div>
               </div>
-              <div className='flex items-center gap-1'>
-                <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
-                <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
-              </div>
-              <div onClick={e => e.stopPropagation()}>
-                <Points points={sub.points} />
-              </div>
+
+              {extraRewardsApr > 0 && (
+                <div className='mt-1 text-xs text-neutral-400'>
+                  <div className='flex flex-wrap gap-x-2'>
+                    <span>{formatAmount(sub.gauge.apr)}% base</span>
+                    {(sub?.extraRewards || [])
+                      .filter(reward => !reward.isFinished)
+                      .map((reward, i) => (
+                        <span key={i}>
+                          {formatAmount(reward.apr, true)}% {reward.symbol}
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      ),
-      active: strategy?.address === sub.address,
-      onClickHandler: () => {
-        setStrategy(sub)
-      },
-    }))
+        ),
+        active: strategy?.address === sub.address,
+        onClickHandler: () => {
+          setStrategy(sub)
+        },
+      }
+    })
   }, [pair, strategy, setStrategy, t])
 
   const autoSelections = useMemo(
