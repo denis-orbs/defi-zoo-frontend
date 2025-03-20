@@ -79,8 +79,6 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
         await onHarvest({
           gaugeAddress: pool.gauge.address,
           tokens: extraRewardTokens, // Pass extra reward tokens if they exist
-          amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
-          amount: formatAmount(pool.account?.gaugeEarned ?? 0),
         })
       } catch (error) {
         console.error('Failed to claim rewards:', error)
