@@ -61,7 +61,7 @@ interface MyPositionsProps {
 
 export default function MyPositions({ positionsWithBalance, onManage }: MyPositionsProps) {
   const t = useTranslations()
-  const { isPending, mutate: onHarvest } = useClaimGaugeRewards()
+  const { isPending, mutateAsync: onHarvest } = useClaimGaugeRewards()
   const [sort, setSort] = useState<SortOption>(sortOptions[2]) // Default to Value sorting
   const [currentPage, setCurrentPage] = useState(1)
   const [claimingPoolAddress, setClaimingPoolAddress] = useState<string | null>(null)
