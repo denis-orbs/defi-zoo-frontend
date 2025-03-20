@@ -243,9 +243,21 @@ export default function PoolsPage() {
       apr: (
         <>
           <AprDisplay
-            apr={`${formatAmount(pair?.highApr ?? 0, true)}%`}
+            apr={`${formatAmount(
+              (Number(pair?.highApr) || 0) +
+                (pair?.subpools?.reduce(
+                  (total, sub) =>
+                    total +
+                    (sub?.extraRewards || [])
+                      .filter(reward => !reward.isFinished)
+                      .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0),
+                  0,
+                ) || 0),
+              true,
+            )}%`}
             poolAddress={pair.address}
             withTooltip={pair?.subpools?.length > 0}
+            boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
             tooltip={
               <div className='flex flex-col gap-1'>
                 {pair?.subpools?.map((sub, idx) => (
@@ -259,6 +271,26 @@ export default function PoolsPage() {
                     <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
                   </div>
                 ))}
+
+                {pair?.subpools?.flatMap(sub =>
+                  (sub?.extraRewards || [])
+                    .filter(reward => !reward.isFinished)
+                    .map((reward, index) => (
+                      <div key={`extra-${index}`} className='flex justify-between gap-2'>
+                        <div className='flex items-center gap-1'>
+                          <NextImage
+                            src={reward.logoURI}
+                            alt={reward.symbol}
+                            width={14}
+                            height={14}
+                            className='rounded-full'
+                          />
+                          <span className='text-xs'>{reward.symbol}</span>
+                        </div>
+                        <span className='text-xs'>{formatAmount(reward.apr, true)}%</span>
+                      </div>
+                    )),
+                )}
               </div>
             }
           />
