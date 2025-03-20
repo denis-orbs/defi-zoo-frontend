@@ -13,6 +13,9 @@ export enum FeatureFlag {
   Dashboard = 'dashboard',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
+
+  // Homepage Flags
+  showHomepageBannerState = 'showHomepageBannerState',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -24,6 +27,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.showHomepageBannerState]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -33,6 +37,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.showHomepageBannerState]: true,
   },
   [polygon.id]: {
     [FeatureFlag.SquidBridge]: true,
@@ -42,6 +47,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: true,
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.V2ManageLiquidity]: true,
+    [FeatureFlag.showHomepageBannerState]: false,
   },
 }
 

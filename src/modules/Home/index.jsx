@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import Hero from '@/modules/Home/Hero'
 
 // import Build from './Build'
@@ -11,10 +12,11 @@ import { Features } from './Stats/Features'
 // import Updates from './Updates'
 
 function Home() {
+  const showStatsFlag = isFeatureEnabled(FeatureFlag.showHomepageBannerState)
   return (
     <>
       <Hero />
-      <Stats />
+      {showStatsFlag && <Stats />}
       <Ecosystem />
       <div className='relative z-40 mx-auto max-w-full overflow-hidden px-10 lg:max-w-[1152px] xl:px-0'>
         <Features />
