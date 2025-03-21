@@ -7,6 +7,7 @@ import dibsRewarderAbi from './dibsRewarder.json'
 import ERC20Abi from './erc20.json'
 import extraRewarderAbi from './extraRewarder.json'
 import factoryAbi from './factory.json'
+import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
 import arabicAbi from './mint/arabicNumeral.json'
 import characterSetAbi from './mint/characterSet.json'
@@ -28,6 +29,7 @@ import routerAbi from './router'
 import royaltyAbi from './royalty.json'
 import stakingAbi from './staking.json'
 import ThenianAbi from './thenian.json'
+import uniProxyV2Abi from './uniProxyV2'
 import veDistAbi from './veDist'
 import veNFTAPIAbi from './veNFTAPI'
 import veNFTAbi from './veTHE'
@@ -48,6 +50,7 @@ export {
   ERC20Abi,
   extraRewarderAbi,
   factoryAbi,
+  gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
   minterAbi,
@@ -65,6 +68,7 @@ export {
   royaltyAbi,
   stakingAbi,
   ThenianAbi,
+  uniProxyV2Abi,
   veDistAbi,
   veNFTAbi,
   veNFTAPIAbi,

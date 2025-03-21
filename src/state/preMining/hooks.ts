@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -11,15 +12,48 @@ import { emergencyWithdrawFromPreMining, stakeInPreMining, unstakeFromPreMining 
 import { enrichPoolsWithPreMiningData, fetchUserPreMiningData } from './queries'
 import { PreMiningPool } from './types'
 
+/**
+ * Creates a stable digest string to track changes in pool data
+ *
+ * This function solves two critical issues:
+ *
+ * 1. React Query dependency tracking - When using complex objects like pools
+ *    directly in queryKey, we encounter serialization errors with BigInt values
+ *    that can't be serialized as JSON (throws "Do not know how to serialize a BigInt").
+ *
+ * 2. Reactivity to content changes - Using just pools.length doesn't detect when
+ *    pool data changes but length remains the same. This digest creates a string
+ *    fingerprint that changes when:
+ *      - Number of pools changes
+ *      - Pool addresses change
+ *      - User LP balances change
+ *
+ * This approach ensures queries re-run appropriately when underlying pool data
+ * changes without serialization errors, while avoiding unnecessary re-fetches
+ * when the data hasn't actually changed.
+ *
+ * @param pools - Array of pool objects to create a digest from
+ * @returns A string digest that uniquely represents the current pool state
+ */
+function createPoolsDigest(pools: PreMiningPool[] | any[]): string {
+  if (!pools?.length) return 'empty'
+  // Create a digest string that changes when relevant pool data changes
+  // Add array length to the digest for additional reactivity
+  return `length:${pools.length}|${pools.map(pool => `${pool.address}:${pool.account?.lpBalance.toString()}`).join('|')}`
+}
+
 export function usePreMiningPools() {
   const chainId = useChainId()
   // Get base pools data from the pools hook
   const { data: pools, isLoading: isPoolsLoading } = usePools()
 
+  // Create a digest of the pools that will change when pool data changes
+  const poolsDigest = useMemo(() => createPoolsDigest(pools), [pools])
+
   // Fetch and manage pre-mining specific data
   const { data: preMiningPools, isLoading: isPreMiningLoading } = useQuery({
-    // Unique key for this query, changes when chainId changes
-    queryKey: ['preMiningPools', chainId, pools?.length],
+    // Use the digest in the query key
+    queryKey: ['basePreMiningPools', 'userBalances', chainId, poolsDigest],
 
     // Function to fetch pre-mining data and enrich it with pool information
     queryFn: () => enrichPoolsWithPreMiningData({ chainId, pools: pools || [] }),
@@ -53,8 +87,11 @@ export function useUserPreMiningData({ initialPools }: { initialPools?: PreMinin
   const { address } = useAccount()
   const { data: preMiningPools, isLoading: isPreMiningPoolsLoading } = usePreMiningPools()
 
+  // Create a digest for preMiningPools
+  const poolsDigest = useMemo(() => createPoolsDigest(preMiningPools), [preMiningPools])
+
   const { data: userPreMiningPools, isLoading: isUserDataLoading } = useQuery({
-    queryKey: ['userPreMiningData', chainId, address, preMiningPools?.length],
+    queryKey: ['preMiningPools', chainId, address, poolsDigest],
     queryFn: () =>
       fetchUserPreMiningData({
         chainId,
@@ -117,9 +154,10 @@ export function usePreMiningStake() {
       return receipt
     },
     onSuccess: (_data, _variables) => {
-      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
-      queryClient.invalidateQueries({ queryKey: ['userPreMiningData'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
       // trackLiquidity({
       //   walletAddress: account as string,
@@ -153,9 +191,10 @@ export function usePreMiningUnstake() {
       return receipt
     },
     onSuccess: (_data, _variables) => {
-      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
-      queryClient.invalidateQueries({ queryKey: ['userPreMiningData'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
       // trackLiquidity({
       //   unstake: true,
@@ -190,9 +229,10 @@ export function usePreMiningEmergencyWithdraw() {
       return receipt
     },
     onSuccess: (_data, _variables) => {
-      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
-      queryClient.invalidateQueries({ queryKey: ['userPreMiningData'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
     },
   })
 }

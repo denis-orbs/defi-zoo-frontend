@@ -112,6 +112,7 @@ export interface Pool {
   tvl?: BigNumber
   account?: PoolAccount
   manager: Manager
+  v4PoolId?: string
   points?: PointData[]
   // For ichi one sided pools (vault)
   depositToken?: string

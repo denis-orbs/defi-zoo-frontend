@@ -6,6 +6,8 @@ export enum FeatureFlag {
   // Misc Features
   SquidBridge = 'squidBridge',
   Twap = 'twap',
+  SwapChart = 'swapChart',
+  // Core Features
   PreMining = 'preMining',
   SingleDeposit = 'singleDeposit',
   Pools = 'pools',
@@ -13,7 +15,6 @@ export enum FeatureFlag {
   Dashboard = 'dashboard',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
-
   // Homepage Flags
   showHomepageBannerState = 'showHomepageBannerState',
 }
@@ -28,6 +29,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.showHomepageBannerState]: true,
+    [FeatureFlag.SwapChart]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -38,6 +40,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.showHomepageBannerState]: true,
+    [FeatureFlag.SwapChart]: true,
   },
   [polygon.id]: {
     [FeatureFlag.SquidBridge]: true,
@@ -48,6 +51,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.V2ManageLiquidity]: true,
     [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.SwapChart]: false,
   },
 }
 

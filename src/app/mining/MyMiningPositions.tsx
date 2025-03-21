@@ -58,7 +58,7 @@ function formatPositionData(pool: PreMiningPool, index: number) {
   return {
     id: `position-${pool.symbol}-${index}`,
     symbol: pool.symbol,
-    aprValue, // This will never be NaN
+    aprValue,
     valueUsd: totalStakedUsdNum,
     valueNum: totalStakedNum,
     rewardsUsd: earnedUsdNum,

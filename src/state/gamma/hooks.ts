@@ -15,7 +15,7 @@ import { Pool } from '@/state/pools/types'
 import { startTransactionGroup } from '@/state/transactions/groups'
 
 import { addLiquidityToGammaPool, removeLiquidityFromGammaPool } from './mutations'
-import { fetchGammaDepositAmount, fetchGammaPoolRange } from './queries'
+import { fetchGammaDepositAmount, fetchGammaPoolRange, fetchGammaV4PoolRange } from './queries'
 
 /**
  * Hook for depositing into a Gamma pool
@@ -46,6 +46,8 @@ export function useGammaDeposit() {
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)
       const amount1Wei = parseUnits(amount1, pool.token1.decimals)
+      const isToken0Native = pool.token0.isNative
+      const isToken1Native = pool.token1.isNative
       const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
 
       // Handle wrapping if needed
@@ -54,19 +56,23 @@ export function useGammaDeposit() {
       }
 
       // Check token allowances
-      const isToken0Approved = await checkTokenAllowance({
-        tokenAddress: pool.token0.address as Address,
-        spender: pool.address,
-        amount: amount0Wei.toString(),
-        owner: account,
-      })
+      const isToken0Approved = isToken0Native
+        ? true
+        : await checkTokenAllowance({
+            tokenAddress: pool.token0.address as Address,
+            spender: pool.address,
+            amount: amount0Wei.toString(),
+            owner: account,
+          })
 
-      const isToken1Approved = await checkTokenAllowance({
-        tokenAddress: pool.token1.address as Address,
-        spender: pool.address,
-        amount: amount1Wei.toString(),
-        owner: account,
-      })
+      const isToken1Approved = isToken1Native
+        ? true
+        : await checkTokenAllowance({
+            tokenAddress: pool.token1.address as Address,
+            spender: pool.address,
+            amount: amount1Wei.toString(),
+            owner: account,
+          })
 
       // Approve tokens if needed
       if (!isToken0Approved) {
@@ -104,6 +110,7 @@ export function useGammaDeposit() {
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
       trackLiquidity({
         add: true,
         walletAddress: account as string,
@@ -187,6 +194,7 @@ export function useGammaAddAndStake() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
     },
   })
 }
@@ -206,12 +214,14 @@ export function useGammaRemove() {
         pool,
         amountWei,
         account,
+        chainId,
       })
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['allRewards'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
       trackLiquidity({
         remove: true,
         walletAddress: account,
@@ -230,7 +240,7 @@ export function useGammaPoolRange(pool?: Pool) {
     queryKey: ['gamma', 'range', pool?.address],
     queryFn: () => {
       if (!pool) return null
-      return fetchGammaPoolRange({ pool })
+      return pool.v4PoolId ? fetchGammaV4PoolRange({ pool }) : fetchGammaPoolRange({ pool })
     },
     enabled: Boolean(pool),
     refetchInterval: 10000, // Refetch every 10 seconds

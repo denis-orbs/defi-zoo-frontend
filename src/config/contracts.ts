@@ -31,6 +31,7 @@ export enum ContractName {
   FusionQuoter = 'fusionQuoter',
   NonfungiblePositionManager = 'nonfungiblePositionManager',
   GammaUniProxy = 'gammaUniProxy',
+  GammaUniProxyV2 = 'gammaUniProxyV2',
   VaultDepositGuard = 'vaultDepositGuard',
   SteerPeriphery = 'steerPeriphery',
   VaultDeployer = 'vaultDeployer',
@@ -199,7 +200,11 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFfd1A0EE83C2cCE900C1a3A163c778F7fdF77570',
   },
-
+  [ContractName.GammaUniProxyV2]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: '0xa4D0bcDAE6f293AB5F765AcFFA5ea00a2D823447',
+  },
   // Init Hashes
   [ContractName.PoolInitCodeHash]: {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',

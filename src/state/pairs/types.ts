@@ -27,6 +27,7 @@ export interface BasePair {
   token0Derived: string
   token1: Asset
   token1Derived: string
+  v4PoolId?: string
   isStable: boolean
   isHotPool: boolean
   isNewListing: boolean

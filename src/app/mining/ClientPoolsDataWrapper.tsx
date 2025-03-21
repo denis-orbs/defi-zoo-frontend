@@ -7,7 +7,6 @@ import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import { useUserPreMiningData } from '@/state/preMining/hooks'
-import { PreMiningPool } from '@/state/preMining/types'
 
 import MiningTable from './MiningTable'
 
@@ -33,28 +32,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
   // Fetch pre-mining data on the client
   const { data: preMiningPools } = useUserPreMiningData({ initialPools })
 
-  // Merge server-side pools with client-side pre-mining data
-  const enrichedPools = React.useMemo(() => {
-    if (!preMiningPools) return initialPools
-
-    return initialPools.map(pool => {
-      // Find matching pre-mining pool data
-      const preMiningPool = preMiningPools?.find(p => p.address === pool.address)
-
-      return {
-        ...pool,
-        ...preMiningPool,
-        allocPoint: preMiningPool?.allocPoint ?? null,
-        totalStaked: preMiningPool?.totalStaked ?? null,
-        account: {
-          stakedBalance: preMiningPool?.account?.stakedBalance ?? null,
-          earnings: preMiningPool?.account?.earnings ?? null,
-          stakedUsd: preMiningPool?.account?.stakedUsd ?? null,
-          lpBalance: preMiningPool?.account?.lpBalance ?? null,
-        },
-      }
-    })
-  }, [initialPools, preMiningPools]) as PreMiningPool[]
+  console.log('CURRENT PREMINING POOLS', preMiningPools)
 
   // View selection options
   const viewSelections = React.useMemo(
@@ -75,8 +53,8 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
 
   // Filter pools to only show those with staked positions
   const stakedPools = React.useMemo(
-    () => enrichedPools?.filter(pool => pool.account?.stakedBalance?.gt(0)) || [],
-    [enrichedPools],
+    () => preMiningPools?.filter(pool => pool.account?.stakedBalance?.gt(0)) || [],
+    [preMiningPools],
   )
 
   return (
@@ -98,7 +76,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
 
       {tab === 'pools' ? (
         <MiningTable
-          pools={enrichedPools}
+          pools={preMiningPools}
           searchText={search}
           currentPage={page}
           currentSort={sort}

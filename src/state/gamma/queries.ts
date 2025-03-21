@@ -2,6 +2,7 @@ import { readContract, readContracts } from '@wagmi/core'
 import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
+import { gammaMultipositionManagerAbi, uniProxyV2Abi } from '@/constant/abi'
 import { gammaHypervisorAbi, gammaUniProxyAbi } from '@/constant/abi/fusion'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
@@ -61,9 +62,74 @@ export const fetchGammaPoolRange = async ({ pool }: { pool: Pool }) => {
       tickSpacing,
       currentTick,
       fee,
+      baseLower,
+      baseUpper,
     }
   } catch (error) {
     console.error('Error fetching Gamma pool range:', error)
+    return null
+  }
+}
+
+export const fetchGammaV4PoolRange = async ({ pool }: { pool: Pool }) => {
+  try {
+    const values = await readContracts(wagmiConfig, {
+      // @ts-ignore
+      contracts: [
+        {
+          address: pool.address,
+          abi: gammaMultipositionManagerAbi,
+          functionName: 'getPositions',
+        },
+        {
+          address: pool.address,
+          abi: gammaMultipositionManagerAbi,
+          functionName: 'currentTicks',
+        },
+      ],
+    })
+
+    if (!values?.length) return null
+
+    const [positionsData, ticksData] = values
+    if (!positionsData.result || !ticksData.result) return null
+
+    // Properly type the results from the contract calls
+    const positionsResult = positionsData.result as [any[], any[]]
+    const currentTicks = ticksData.result as number[]
+
+    const positions = positionsResult[0]
+
+    // Make sure we have valid data before proceeding
+    if (positions.length > 0 && currentTicks.length > 0) {
+      const basePosition = positions[0]
+      const currentTick = currentTicks[0] // Using first tick as reference
+
+      const baseLower = basePosition.lowerTick
+      const baseUpper = basePosition.upperTick
+      const { fee } = basePosition.poolKey
+      const { tickSpacing } = basePosition.poolKey
+
+      const lowerValue = 1.0001 ** Number(baseLower - currentTick)
+      const upperValue = 1.0001 ** Number(baseUpper - currentTick)
+
+      return {
+        type: pool.title,
+        title: pool.title,
+        address: pool.address,
+        min: lowerValue,
+        max: upperValue,
+        tickSpacing,
+        currentTick,
+        fee,
+        baseLower,
+        baseUpper,
+      }
+    }
+
+    return null
+  } catch (error) {
+    console.error('Error fetching Gamma V4 pool range:', error)
     return null
   }
 }
@@ -83,11 +149,16 @@ export const fetchGammaDepositAmount = async ({
   chainId: number
 }) => {
   try {
-    const proxyAddress = CONTRACTS.gammaUniProxy[chainId] as Address
+    // This will need to change in the future when its powered from the pair
+    const isV4Pool = pool.v4PoolId !== undefined
+    const gammaUniV1 = CONTRACTS.gammaUniProxy[chainId] as Address
+    const gammaUniV2 = CONTRACTS.gammaUniProxyV2[chainId] as Address
+    const proxyAddress = isV4Pool ? gammaUniV2 : gammaUniV1
+    const abi = isV4Pool ? uniProxyV2Abi : gammaUniProxyAbi
 
     const result = await readContract(wagmiConfig, {
       address: proxyAddress,
-      abi: gammaUniProxyAbi,
+      abi,
       functionName: 'getDepositAmount',
       args: [pool.address, tokenAddress, amount],
     })

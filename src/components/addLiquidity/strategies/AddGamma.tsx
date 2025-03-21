@@ -4,8 +4,8 @@ import { useAccount } from 'wagmi'
 import { PrimaryButton } from '@/components/buttons/Button'
 import BalanceInput from '@/components/input/BalanceInput'
 import { LoadingIndicator } from '@/components/loadingIndicator'
-import { Paragraph, TextHeading } from '@/components/typography'
-import { useGammaAddAndStake, useGammaDepositAmount, useGammaPoolRange } from '@/state/gamma/hooks'
+import { TextHeading } from '@/components/typography'
+import { useGammaAddAndStake, useGammaDepositAmount } from '@/state/gamma/hooks'
 import { Pool } from '@/state/pools/types'
 
 interface AddGammaProps {
@@ -24,7 +24,7 @@ export default function AddGamma({
   setToken1Amount,
 }: AddGammaProps) {
   const [inputToken, setInputToken] = useState<'token0' | 'token1'>('token0')
-  const { data: gammaPoolRange } = useGammaPoolRange(pool)
+  // const { data: gammaPoolRange } = useGammaPoolRange(pool)
   const { mutate: addAndStake, isPending } = useGammaAddAndStake()
   const { isConnected } = useAccount()
 
@@ -91,12 +91,11 @@ export default function AddGamma({
 
       {/* Strategy information */}
       <div className='mt-4 rounded-lg border border-neutral-800 bg-neutral-900 p-4'>
-        <TextHeading className='mb-2 text-lg'>Gamma Strategy</TextHeading>
-        <Paragraph className='mb-3 text-sm text-neutral-300'>
-          This pool uses an automated strategy that optimizes liquidity based on the current price range.
-        </Paragraph>
+        <TextHeading className='mb-2 text-lg'>
+          Gamma {pool?.v4PoolId ? 'V4' : 'V3'} {pool?.type} Strategy
+        </TextHeading>
 
-        {gammaPoolRange && (
+        {/* {gammaPoolRange && (
           <>
             <div className='mb-2 flex justify-between'>
               <span className='font-medium text-neutral-100'>Current Price:</span>
@@ -109,19 +108,7 @@ export default function AddGamma({
               </span>
             </div>
           </>
-        )}
-
-        <div className='mb-2 flex justify-between'>
-          <span className='font-medium text-neutral-100'>APR:</span>
-          <span className='text-neutral-100'>{pool.gauge?.apr ? `${pool.gauge.apr.toFixed(2)}%` : 'N/A'}</span>
-        </div>
-
-        <div className='mb-2 flex justify-between'>
-          <span className='font-medium text-neutral-100'>TVL:</span>
-          <span className='text-neutral-100'>
-            ${pool.tvl ? Number(pool.tvl.dividedBy(1e18).toString()).toLocaleString() : 'N/A'}
-          </span>
-        </div>
+        )} */}
       </div>
 
       {/* Add liquidity button */}

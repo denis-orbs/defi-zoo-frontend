@@ -87,7 +87,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
     ),
     multiplier: (
       <div className='flex items-center'>
-        {pool.allocPoint === null ? (
+        {pool?.allocPoint === undefined || pool?.allocPoint === null ? (
           <div className='h-6 w-12 animate-pulse rounded bg-neutral-800' />
         ) : (
           <Paragraph>{(allocPoint / 100).toFixed(2)}x</Paragraph>
@@ -96,7 +96,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
     ),
     apr: (
       <div className='flex items-center'>
-        {pool.allocPoint === null ? (
+        {pool?.allocPoint === undefined || pool?.allocPoint === null ? (
           <div className='h-6 w-16 animate-pulse rounded bg-neutral-800' />
         ) : (
           <Paragraph>{aprDisplayValue}%</Paragraph>
@@ -105,7 +105,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
     ),
     totalStaked: (
       <div className='flex flex-col items-start'>
-        {pool.totalStaked === null ? (
+        {pool?.totalStaked === undefined || pool?.totalStaked === null ? (
           <>
             <div className='mb-1 h-5 w-24 animate-pulse rounded bg-neutral-800' />
             <div className='h-4 w-20 animate-pulse rounded bg-neutral-800' />
