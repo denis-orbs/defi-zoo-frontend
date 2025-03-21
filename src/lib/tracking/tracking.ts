@@ -50,16 +50,17 @@ const trackEvent = (eventType, eventName, params) => {
   trackGoogle(eventType, eventName, params)
 }
 
-export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId }: SwapParams) => {
+export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId, userAddress, contract }: SwapParams) => {
   try {
-    const walletAddress = receipt.from.substring(2)
+    console.log('trackSwap', { receipt, trade, toAssetPrice, router, chainId })
+    const walletAddress = receipt.from.substring(2) ?? userAddress.substring(2)
     const fromAmount = fromWei(trade.inputAmount.numerator.toString(), trade.inputAmount.currency.decimals).toNumber()
     const fromAddress = trade.inputAmount.currency.address
     const fromCurrency = trade.inputAmount.currency.symbol
     const toAmount = fromWei(trade.outputAmount.numerator.toString(), trade.outputAmount.currency.decimals).toNumber()
     const toAddress = trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address
     const toCurrency = trade.outputAmount.currency.symbol
-    const contractAddress = receipt.to.substring(2)
+    const contractAddress = receipt.to.substring(2) ?? contract.substring(2)
     const amountUSD = Number(toAmount) * toAssetPrice
     // Check if the swap is to buy/sell project's token
     const projectTokenAddress = PROTOCOL_TOKEN[chainId].address

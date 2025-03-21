@@ -4,6 +4,8 @@ export type SwapParams = {
   toAssetPrice: number
   router: string
   chainId: number
+  userAddress?: string
+  contract?: string
 }
 
 export type RewardsParams = {
