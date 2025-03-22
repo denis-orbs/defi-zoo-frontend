@@ -1,8 +1,8 @@
 'use client'
 
 import { usePrivy } from '@privy-io/react-auth'
-import { useTranslations } from 'next-intl'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
@@ -47,11 +47,6 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
     }
 
     connect({ connector: connector.connector })
-  }
-
-  const handlePrivyLogin = () => {
-    login()
-    closeModal()
   }
 
   const handleDisconnect = () => {
@@ -111,18 +106,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
           <div className='flex flex-col items-center gap-4'>
             <div className='w-full rounded-lg bg-neutral-800 p-4'>
               <p className='text-sm text-neutral-400'>{t('Connected with')}</p>
-              <p className='font-medium text-neutral-100'>{connectionSource}</p>
-
-              {/* Show email info if available */}
-              {connectionDetails}
-
-              {/* Show wallet address if available */}
-              {walletAddress && (
-                <div className='mt-2'>
-                  <p className='text-sm text-neutral-400'>Wallet address:</p>
-                  <p className='font-medium text-neutral-100'>{walletAddress}</p>
-                </div>
-              )}
+              <p className='font-medium text-neutral-100'>{address}</p>
             </div>
             <PrimaryButton onClick={handleDisconnect} className='w-full'>
               {t('Disconnect')}
