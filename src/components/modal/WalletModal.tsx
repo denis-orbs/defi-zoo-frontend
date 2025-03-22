@@ -28,8 +28,6 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
   const [selectedConnectorId, setSelectedConnectorId] = useState<string | null>(null)
 
   // Determine if we're on the right chain
-  // For Privy users (authenticated), we don't show wrong network errors since the embedded wallet
-  // will adjust to the correct chain based on the dApp's configuration
   const isWrongNetwork = isConnected && !authenticated && !supportedChains.some(chain => chain.id === chainId)
 
   const handlePrivyLogin = () => {
