@@ -140,7 +140,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
             className='flex w-full items-center justify-between rounded-lg border border-neutral-700 p-4 transition-colors hover:bg-neutral-800'
           >
             <span className='flex items-center gap-3 font-medium text-neutral-100'>
-              <Image src='/images/wallets/google.svg' alt='Email/Social' width={24} height={24} />
+              <Image src='/images/wallets/social.svg' alt='Social' width={24} height={24} />
               Email/Social
             </span>
           </button>
