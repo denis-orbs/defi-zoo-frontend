@@ -32,7 +32,7 @@ export function WagmiClientProvider({ children, initialState }: Props) {
       requireUserPasswordOnCreate: false,
       showWalletUIs: true,
     },
-    loginMethods: ['email'] as const,
+    loginMethods: ['email'],
     appearance: {
       showWalletLoginFirst: false,
       theme: 'dark',
