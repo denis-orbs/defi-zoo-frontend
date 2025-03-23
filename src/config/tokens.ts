@@ -26,8 +26,8 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     isNative: true,
   },
   [polygon.id]: {
-    name: 'Matic',
-    symbol: 'MATIC',
+    name: 'Polygon',
+    symbol: 'POL',
     chainId: polygon.id,
     decimals: 18,
     logoURI: 'https://cdn.thena.fi/assets/MATIC.png',
