@@ -1,12 +1,9 @@
-import _ from 'lodash'
-
 import { CONTRACTS, serviceUrls } from '@/config'
 import { SupportedChainIds } from '@/constant'
-import { liquidityHub } from '@/modules/LiquidityHub'
 
 import { ZERO_VALUE } from './utils'
 
-export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean) => {
+export const fetchAssets = async (chainId: number) => {
   try {
     const getTokens = async () => {
       const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`, {
@@ -15,12 +12,7 @@ export const fetchAssets = async (chainId: number, liquidityHubEnabled: boolean)
       return response.json()
     }
 
-    const [assetsCall, liquidityHubTokens] = await Promise.all([
-      getTokens(),
-      liquidityHub.getTokens(liquidityHubEnabled),
-    ])
-
-    const assets = _.uniqBy([...assetsCall, ...liquidityHubTokens], it => it.address.toLowerCase())
+    const assets = await getTokens()
 
     const wbnbPrice = assets.find(
       asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId as SupportedChainIds].toLowerCase(),

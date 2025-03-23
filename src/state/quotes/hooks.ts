@@ -13,6 +13,7 @@ import { Currency, CurrencyAmount } from '@/lib/sdk'
 import { trackSwap } from '@/lib/tracking/tracking'
 import { Asset } from '@/state/assets'
 import { useApproveToken, useAssets } from '@/state/assets/hooks'
+import { wrapNativeToken } from '@/state/assets/mutations'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { QuoteReponse } from '@/state/quotes/types'
 import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
@@ -64,7 +65,6 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
     [QuoteSource.LIQUIDITY_HUB]: {
       queryFn: fetchLiquidityHubQuote,
       mutationFn: executeLiquidityHubSwap,
-      // Need the LH router
       router: CONTRACTS.liquidityHubRouter,
     },
   }
@@ -218,7 +218,7 @@ export const useBestQuote = (props: {
       currencyIn?.wrapped?.address ?? 'NATIVE',
       currencyOut?.wrapped?.address ?? 'NATIVE',
     ],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       // Helper function to create a promise with timeout
       const withTimeout = (promise: Promise<any>, timeout: number) =>
         Promise.race([
@@ -275,6 +275,7 @@ export const useBestQuote = (props: {
           currencyInUsdPrice: props?.assetIn?.price?.toString(),
           currencyOutUsdPrice: props?.assetOut?.price?.toString(),
           bestQuote,
+          signal,
         })
 
         // Return Liquidity Hub quote if it's better, otherwise return best quote
@@ -316,10 +317,19 @@ export const useSwap = () => {
       allowedSlippage: number
       deadline: number
     }) => {
+      if (source === QuoteSource.LIQUIDITY_HUB && trade.inputAmount.currency.isNative) {
+        // liquidity hub dont support native input
+        await wrapNativeToken({
+          amountWei: trade.inputAmount.quotient.toString(),
+          chainId,
+        })
+      }
+      const currency =
+        source === QuoteSource.LIQUIDITY_HUB ? trade.inputAmount.currency.wrapped : trade.inputAmount.currency
       // Check allowance only for non-native tokens
-      if (!trade.inputAmount.currency.isNative) {
+      if (!currency.isNative) {
         const hasAllowance = await checkTokenAllowance({
-          tokenAddress: trade.inputAmount.currency.address as Address,
+          tokenAddress: currency.address as Address,
           owner: account,
           spender: QUOTE_CONFIG[source].router[chainId],
           amount: trade.inputAmount.quotient.toString(),
@@ -327,10 +337,10 @@ export const useSwap = () => {
 
         if (!hasAllowance) {
           await approve({
-            tokenAddress: trade.inputAmount.currency.address as Address,
+            tokenAddress: currency.address as Address,
             spender: QUOTE_CONFIG[source].router[chainId],
             amount: maxUint256.toString(),
-            symbol: trade.inputAmount.currency.symbol,
+            symbol: currency.symbol,
           })
         }
       }

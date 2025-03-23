@@ -10,7 +10,6 @@ import { ERC20Abi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
 import { fetchAssets } from '@/lib/api'
 import { callMulti } from '@/lib/contractActions'
-import { liquidityHub } from '@/modules/LiquidityHub'
 import { EvmAddress } from '@/types'
 import { wagmiConfig } from '@/wallets/rainbowkit'
 
@@ -71,9 +70,8 @@ const AssetsContext = createContext(initialState)
 function AssetsContextProvider({ children }: { children?: React.ReactNode }) {
   const { account } = useWallet()
   const chainId = useChainId()
-  const { liquidityHubEnabled } = liquidityHub.useLiquidityHubSettings()
-  const { data: assets } = useSWRImmutable(['assets/total', chainId, liquidityHubEnabled], async () => {
-    const data = await fetchAssets(chainId, liquidityHubEnabled)
+  const { data: assets } = useSWRImmutable(['assets/total', chainId], async () => {
+    const data = await fetchAssets(chainId)
     return data
   })
 

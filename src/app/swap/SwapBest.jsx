@@ -20,8 +20,6 @@ import useDebounce from '@/hooks/useDebounce'
 import { useOdosQuoteSwap, useOdosSwap } from '@/hooks/useSwap'
 import { cn, formatAmount, fromWei, isInvalidAmount } from '@/lib/utils'
 import useWallet from '@/hooks/useWallet'
-import { liquidityHub } from '@/modules/LiquidityHub'
-import { LiquidityHubRouting } from '@/modules/LiquidityHub/components'
 import TxnSettings from '@/modules/SettingsModal'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
@@ -75,19 +73,9 @@ export default function SwapBest({
 
   const mutateAssets = useMutateAssets()
   const { onOdosSwap, swapPending } = useOdosSwap()
-  const { mutate: onLHSwap, isLoading: LHSwapPending } = liquidityHub.useSwap()
-  const {
-    data: lhQuote,
-    error: lhQuoteError,
-    isLoading: lhQuotePending,
-  } = liquidityHub.useQuoteQuery(fromAsset, toAsset, debouncedAmount, bestTrade?.outAmounts[0])
-  const isDexTrade = liquidityHub.useIsDexTrade(bestTrade?.outAmounts[0], lhQuote?.outAmount, lhQuoteError)
-  const quotePending = bestTradePending || lhQuotePending
-  const isLHToken = fromAsset?.extended || toAsset?.extended
-  const outAmount = useMemo(
-    () => (quotePending ? '' : isLHToken || !bestTrade ? lhQuote?.outAmount : bestTrade?.outAmounts[0] || ''),
-    [quotePending, isLHToken, lhQuote, bestTrade],
-  )
+
+  const quotePending = bestTradePending
+  const outAmount = quotePending ? '' : bestTrade?.outAmounts[0]
 
   const toAmount = useMemo(() => {
     if (outAmount && Number(outAmount) > 0 && toAsset) {
@@ -98,18 +86,15 @@ export default function SwapBest({
 
   const minimumReceived = useMemo(() => {
     if (!toAsset || !outAmount) return ''
-    if (isLHToken) {
-      return `${formatAmount(fromWei(outAmount, toAsset.decimals))} ${toAsset.symbol}`
-    }
     if (slippage && Boolean(Number(slippage))) {
       return `${formatAmount(fromWei(outAmount * (1 - slippage / 100), toAsset.decimals))} ${toAsset.symbol}`
     }
     return `${formatAmount(fromWei(outAmount, toAsset.decimals))} ${toAsset.symbol}`
-  }, [outAmount, toAsset, isLHToken, slippage])
+  }, [outAmount, toAsset, slippage])
 
   const priceImpact = useMemo(() => {
     if (quotePending) return 0
-    if (!isLHToken && bestTrade) {
+    if (bestTrade) {
       return Math.abs(bestTrade.priceImpact)
     }
     if (fromAsset && toAsset && fromAmount && toAmount) {
@@ -118,7 +103,7 @@ export default function SwapBest({
       return new BigNumber(((fromInUsd - toInUsd) / fromInUsd) * 100).toNumber()
     }
     return 0
-  }, [isLHToken, bestTrade, fromAsset, toAsset, fromAmount, toAmount, quotePending])
+  }, [bestTrade, fromAsset, toAsset, fromAmount, toAmount, quotePending])
 
   const percents = useMemo(
     () => [
@@ -143,51 +128,11 @@ export default function SwapBest({
   )
 
   const handleSwap = useCallback(() => {
-    const dexOutAmount = bestTrade?.outAmounts[0]
-    liquidityHub.analytics.initSwap({
-      fromAsset,
-      toAsset,
-      fromAmount,
-      toAmount,
-      slippage,
-      lhQuote,
-      dexOutAmount,
-      isDexTrade,
+    onOdosSwap(fromAsset, toAsset, fromAmount, toAmount, bestTrade, () => {
+      setFromAmount('')
+      mutateAssets()
     })
-    if (isDexTrade) {
-      onOdosSwap(fromAsset, toAsset, fromAmount, toAmount, bestTrade, () => {
-        setFromAmount('')
-        mutateAssets()
-      })
-    } else {
-      onLHSwap({
-        fromAsset,
-        toAsset,
-        fromAmount,
-        setFromAddress,
-        outAmount,
-        quote: lhQuote,
-        callback: () => {
-          setFromAmount('')
-          mutateAssets()
-        },
-      })
-    }
-  }, [
-    fromAsset,
-    toAsset,
-    fromAmount,
-    toAmount,
-    bestTrade,
-    onOdosSwap,
-    onLHSwap,
-    outAmount,
-    setFromAddress,
-    isDexTrade,
-    slippage,
-    mutateAssets,
-    lhQuote,
-  ])
+  }, [fromAsset, toAsset, fromAmount, toAmount, bestTrade, onOdosSwap, mutateAssets])
 
   const btnMsg = useMemo(() => {
     if (!fromAsset || !toAsset) {
@@ -287,7 +232,7 @@ export default function SwapBest({
               toAsset={toAsset}
               setFromAddress={setFromAddress}
               setToAddress={setToAddress}
-              outAmount={bestTrade?.outAmounts[0] || lhQuote?.outAmount}
+              outAmount={bestTrade?.outAmounts[0]}
               fromAmount={fromAmount}
               limit={swapType === SWAP_TYPES.LIMIT}
             />
@@ -353,9 +298,7 @@ export default function SwapBest({
               {account ? (
                 <PrimaryButton
                   className='mt-3 w-full'
-                  disabled={
-                    !fromAmount || quotePending || swapPending || LHSwapPending || wrapPending || btnMsg.isError
-                  }
+                  disabled={!fromAmount || quotePending || swapPending || wrapPending || btnMsg.isError}
                   onClick={() => {
                     if (priceImpact > 5) {
                       setIsWarning(true)
@@ -414,12 +357,9 @@ export default function SwapBest({
                     <NextImage src={toAsset?.logoURI} alt='' className='h-5 w-5' />
                   </div>
                 </div>
-                {isDexTrade && (
-                  <div className={cn('-mx-4 lg:-mx-6', bestTrade && '-mb-[100px]')}>
-                    {bestTrade && <NextImage className='w-full' src={bestTrade.pathVizImage} alt='best route' />}
-                  </div>
-                )}
-                {!!lhQuote?.outAmount && Number(lhQuote?.outAmount) > 0 && !isDexTrade && <LiquidityHubRouting />}
+                <div className={cn('-mx-4 lg:-mx-6', bestTrade && '-mb-[100px]')}>
+                  {bestTrade && <NextImage className='w-full' src={bestTrade.pathVizImage} alt='best route' />}
+                </div>
               </div>
             )}
           </Box>
