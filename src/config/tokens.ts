@@ -82,14 +82,15 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
-  // Tether for now
   [polygon.id]: {
     name: 'Catex',
     symbol: 'CTX',
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/tokenLogo.png',
-    address: WRAPPED_NATIVE[polygon.id].address, // '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
+    price: 0.15,
+    // This needs to be updated
+    address: '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
   },
 }
 

@@ -13,6 +13,7 @@ export enum FeatureFlag {
   Pools = 'pools',
   Ido = 'ido',
   Dashboard = 'dashboard',
+  ProtocolTokenIsLive = 'protocolTokenIsLive',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
   // Homepage Flags
@@ -30,6 +31,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -41,6 +43,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
   },
   [polygon.id]: {
     [FeatureFlag.SquidBridge]: true,
@@ -52,6 +55,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.V2ManageLiquidity]: true,
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
   },
 }
 
