@@ -117,6 +117,7 @@ export interface Pool {
   depositToken?: string
   allowed0?: boolean
   allowed1?: boolean
+  promoted?: boolean
 }
 
 // Response from pairAPI
