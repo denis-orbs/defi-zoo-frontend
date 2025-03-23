@@ -10,7 +10,7 @@ import { useChainId, useSwitchChain } from 'wagmi'
 import AnimatedBorderBox from '@/components/animatedBorderBox'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
-import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
+import { isDefiZoo, projectContent, PROTOCOL_TOKEN, SUPPORTED_CHAINS } from '@/config'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
@@ -553,12 +553,20 @@ function Header() {
                 alt={`${currentProject.title} token logo`}
                 className='h-4 w-4 lg:h-5 lg:w-5'
               />
-              {protocolToken?.price > 0 ? (
-                <Paragraph className='text-xs font-medium lg:text-base'>
-                  ${formatAmount(protocolToken?.price ?? 0)}
-                </Paragraph>
+              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
+                protocolToken?.price > 0 ? (
+                  <Paragraph className='text-xs font-medium lg:text-base'>
+                    ${formatAmount(protocolToken?.price ?? 0)}
+                  </Paragraph>
+                ) : (
+                  <Skeleton className='h-5 w-10' />
+                )
               ) : (
-                <Skeleton className='h-5 w-10' />
+                PROTOCOL_TOKEN[currentProject.chain.id]?.price && (
+                  <Paragraph className='text-xs font-medium lg:text-base'>
+                    ${formatAmount(PROTOCOL_TOKEN[currentProject.chain.id]?.price ?? 0)}
+                  </Paragraph>
+                )
               )}
             </div>
             {isDefiZoo && <ChainSelect t={t} />}

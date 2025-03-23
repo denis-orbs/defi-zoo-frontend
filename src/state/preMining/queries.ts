@@ -2,7 +2,7 @@ import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 
-import { CONTRACTS } from '@/config'
+import { CONTRACTS, PROTOCOL_TOKEN } from '@/config'
 import { preMiningAbi } from '@/constant/abi'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
@@ -94,7 +94,7 @@ export async function enrichPoolsWithPreMiningData({
           depositFeeBP,
           rewardsPerSecond: new BigNumber(accRewardPerShare.toString()),
           totalStaked: new BigNumber(totalStaked.toString()),
-          rewardToken: matchingPool.token1,
+          rewardToken: PROTOCOL_TOKEN[chainId],
           startTime,
           endTime,
           harvestEnabled,
