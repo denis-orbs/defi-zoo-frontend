@@ -2,6 +2,7 @@ import BigNumber from 'bignumber.js'
 import Image from 'next/image'
 import React from 'react'
 
+import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
@@ -99,7 +100,7 @@ function formatPositionData(pool: PreMiningPool, index: number) {
         {pool.allocPoint === null ? (
           <div className='h-6 w-16 animate-pulse rounded bg-neutral-800' />
         ) : (
-          <Paragraph className='font-semibold text-primary-500'>{aprValue}%</Paragraph>
+          <AprDisplay apr={`${aprValue}%`} />
         )}
       </div>
     ),

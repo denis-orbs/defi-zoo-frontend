@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import React from 'react'
 
+import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -99,7 +100,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
         {pool?.allocPoint === undefined || pool?.allocPoint === null ? (
           <div className='h-6 w-16 animate-pulse rounded bg-neutral-800' />
         ) : (
-          <Paragraph>{aprDisplayValue}%</Paragraph>
+          <AprDisplay apr={`${aprDisplayValue}%`} />
         )}
       </div>
     ),
