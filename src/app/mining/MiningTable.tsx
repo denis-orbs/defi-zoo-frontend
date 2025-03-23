@@ -42,7 +42,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
     : 0
 
   const allocPoint = pool.allocPoint !== null ? Number(pool.allocPoint || 0) : 0
-  const aprValue = pool.allocPoint !== null ? parseFloat(calculateApr(pool, 0.0000000000000000000000001) || '0') : 0
+  const aprValue = pool.allocPoint !== null ? parseFloat(calculateApr(pool, pool.rewardToken?.price) || '0') : 0
   const aprDisplayValue = isNaN(aprValue) ? '0' : aprValue.toString()
   const aprSortValue = isNaN(aprValue) ? 0 : aprValue // Use this for sorting
   const isSingleSide = pool.manager === Manager.ICHI

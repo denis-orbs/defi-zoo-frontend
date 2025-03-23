@@ -52,7 +52,7 @@ function formatPositionData(pool: PreMiningPool, index: number) {
   // Ensure we always get a number for APR
   let aprValue = 0
   if (pool.allocPoint !== null) {
-    const calculatedApr = calculateApr(pool, 0.0000000000000000000000001)
+    const calculatedApr = calculateApr(pool, pool.rewardToken.price)
     aprValue = parseFloat(calculatedApr || '0')
   }
 
