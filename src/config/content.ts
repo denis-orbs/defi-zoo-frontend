@@ -173,7 +173,7 @@ const projectContentConfig: Record<
     chain: polygon,
     bridgePartners: [],
     branding: {
-      tokenLogo: '/projects/catex/hero.png',
+      tokenLogo: '/projects/catex/tokenLogo.png',
       appUrl: 'https://app.catex.fi',
       logoUri: '/projects/catex/logo.png',
       favicon: '/favicon/catex/favicon.ico',

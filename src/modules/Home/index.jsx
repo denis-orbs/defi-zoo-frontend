@@ -1,4 +1,7 @@
+'use client'
+
 import React from 'react'
+import { useChainId } from 'wagmi'
 
 import { FeatureFlag, isFeatureEnabled } from '@/config'
 import Hero from '@/modules/Home/Hero'
@@ -12,7 +15,8 @@ import { Features } from './Stats/Features'
 // import Updates from './Updates'
 
 function Home() {
-  const showStatsFlag = isFeatureEnabled(FeatureFlag.showHomepageBannerState)
+  const chainId = useChainId()
+  const showStatsFlag = isFeatureEnabled(chainId, FeatureFlag.showHomepageBannerState)
   return (
     <>
       <Hero />

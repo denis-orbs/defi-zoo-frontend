@@ -54,8 +54,8 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     address: '0x4200000000000000000000000000000000000006',
   },
   [polygon.id]: {
-    name: 'Wrapped Matic',
-    symbol: 'WMATIC',
+    name: 'Wrapped Polygon',
+    symbol: 'wPOL',
     chainId: polygon.id,
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WMATIC.png',
@@ -88,7 +88,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'CTX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
+    logoURI: '/projects/catex/tokenLogo.png',
     address: WRAPPED_NATIVE[polygon.id].address, // '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
   },
 }
@@ -115,7 +115,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'bveCTX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/bveCTX.png',
+    logoURI: '/projects/catex/bribeToken.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
@@ -142,7 +142,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'oCTX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/oCTX.png',
+    logoURI: '/projects/catex/optionToken.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
@@ -169,7 +169,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     symbol: 'veCTX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/veCTX.png',
+    logoURI: '/projects/catex/veNFT.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
