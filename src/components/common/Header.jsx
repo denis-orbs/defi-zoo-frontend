@@ -362,21 +362,25 @@ function Header() {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
-          {
-            heading: t('Analytics'),
-            subheading: t('See platform data'),
-            onClickHandler: () => push('/analytics'),
-          },
+          isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+            ? {
+                heading: t('Analytics'),
+                subheading: t('See platform data'),
+                onClickHandler: () => push('/analytics'),
+              }
+            : null,
           {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
             onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
           },
-          {
-            heading: t('Incentives'),
-            subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
-            onClickHandler: () => push('/protocols'),
-          },
+          isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+            ? {
+                heading: t('Incentives'),
+                subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
+                onClickHandler: () => push('/protocols'),
+              }
+            : null,
           {
             heading: t('Docs'),
             subheading: `${t('Learn more about ')} ${currentProject.title}`,
@@ -384,7 +388,7 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
-        ],
+        ].filter(Boolean),
       },
     ].filter(Boolean)
   }, [t, pathname, currentProject, push, currentFeatures?.squidBridge, router])

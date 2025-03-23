@@ -98,7 +98,7 @@ export function useUserPreMiningData({ initialPools }: { initialPools?: PreMinin
         address: address as Address,
         pools: preMiningPools || initialPools || [],
       }),
-    enabled: Boolean(address) && Boolean(preMiningPools) && !isPreMiningPoolsLoading,
+    enabled: Boolean(preMiningPools) && !isPreMiningPoolsLoading,
     initialData: initialPools,
     placeholderData: prev => prev,
   })
