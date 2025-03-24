@@ -55,7 +55,6 @@ export default function GaugeManageModal({ popup, setPopup, pair, balance, title
           className='w-full'
           disabled={pending}
           onClick={() => {
-            console.log('onGaugeManage', pair, amount)
             if (errorMsg) {
               warnToast(errorMsg)
               return
