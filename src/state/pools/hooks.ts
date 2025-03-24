@@ -3,7 +3,6 @@ import { useMemo } from 'react'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
 import { getAlm } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
@@ -141,26 +140,19 @@ export function useConstantProducts() {
 }
 
 /**
- * Hook to fetch and manage project-specific pools.
- * Filters and sorts pools based on current project token and TVL.
+ * Hook to fetch and manage promoted pools.
  *
  * @returns {Object} Query object containing:
  * @returns {Pool[]} data - Top 5 project pools by TVL
  * @returns {boolean} isLoading - Loading state from base pools query
  */
-export function useProjectPools() {
+export function usePromotedPools() {
   const { data: pools, ...rest } = usePools()
-  const { currentProject } = useProject()
   return {
     ...rest,
     data:
       pools
-        ?.filter(
-          pool =>
-            pool.token0.address.toLowerCase() === currentProject.token.address.toLowerCase() ||
-            pool.token1.address.toLowerCase() === currentProject.token.address.toLowerCase(),
-        )
-        .filter(pool => (currentProject.chain.id === 59144 ? pool.gauge.tvl.gt(10000) : pool.gauge.tvl.gt(1000)))
+        ?.filter(pool => pool.promoted)
         .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
         .slice(0, 5) ?? [],
   }

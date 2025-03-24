@@ -7,10 +7,10 @@ import Box from '@/components/box'
 import IconGroup from '@/components/icongroup'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
-import { useProjectPools } from '@/state/pools'
+import { usePromotedPools } from '@/state/pools'
 
 export default function ProjectPools() {
-  const { data: pools } = useProjectPools()
+  const { data: pools } = usePromotedPools()
   const t = useTranslations()
   const { push } = useRouter()
 
