@@ -81,6 +81,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         closeModal={closeModal}
         title={t('Account')}
         zIndex={60}
+        width={400}
         isIntl={false}
         background={undefined}
       >
