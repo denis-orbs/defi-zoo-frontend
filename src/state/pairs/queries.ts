@@ -92,7 +92,7 @@ export async function buildPairs({
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
-      // .filter(pool => pool.gauge?.isAlive !== false && new BigNumber(pool.gauge?.apr || 0).gt(0))
+      .filter(pool => pool.gauge?.isAlive !== false && new BigNumber(pool.gauge?.apr || 0).gt(0))
       .sort((a, b) => new BigNumber(b.gauge?.apr || 0).minus(new BigNumber(a.gauge?.apr || 0)).toNumber())
 
     const validAprs = matchingPools.map(pool => new BigNumber(pool.gauge?.apr || 0)).filter(apr => apr.gt(0))
