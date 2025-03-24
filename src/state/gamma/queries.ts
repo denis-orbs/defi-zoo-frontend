@@ -11,7 +11,6 @@ import { Pool } from '@/state/pools/types'
  * Fetches Gamma pool range information including base lower/upper bounds and current tick
  */
 export const fetchGammaPoolRange = async ({ pool }: { pool: Pool }) => {
-  console.log('about to check pool range', pool)
   try {
     const values = await readContracts(wagmiConfig, {
       contracts:

@@ -33,8 +33,6 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
   // Fetch pre-mining data on the client
   const { data: preMiningPools } = useUserPreMiningData({ initialPools })
 
-  console.log('CURRENT PREMINING POOLS', preMiningPools)
-
   // View selection options
   const viewSelections = React.useMemo(
     () => [

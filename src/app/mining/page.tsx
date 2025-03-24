@@ -34,20 +34,15 @@ async function fetchData() {
 
     // Get the chain ID safely, using wagmi state when available
     const chainId = getSafeChainIdFromState(wagmiState)
-    console.log('Using chain ID for data fetching:', chainId)
 
     // First fetch assets for token images
-    console.log('Fetching assets server-side')
     const assets = await fetchAssets({ chainId })
-    console.log('Assets fetched server-side:', assets.length)
 
     // Directly set the assets in the query cache
     queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
 
     // Now fetch pools with the assets included
-    console.log('Fetching pools server-side')
     const basePools = await fetchPools({ chainId, assets })
-    console.log('Basic pools fetched server-side:', basePools.length)
 
     // Set full pools data in cache
     queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)

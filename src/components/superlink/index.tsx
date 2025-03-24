@@ -69,14 +69,12 @@ function SuperLink({
           connection.downlink >= 1.5
 
         if (!hasFastConnection) {
-          console.log('Skipping prefetch due to slow connection')
           return
         }
       }
 
       // Prefetch the route
       if (href) {
-        console.log('Prefetching:', href)
         router.prefetch(href)
         hasPrefetched.current = true
       }

@@ -135,7 +135,6 @@ export async function fetchUserPreMiningData({
   pools: PreMiningPool[]
 }): Promise<PreMiningPool[]> {
   try {
-    console.log('use rpre pools', pools)
     const contracts = pools
       .map(pool => [
         // Get user info (staked balance, etc)
@@ -158,8 +157,6 @@ export async function fetchUserPreMiningData({
     const results = await readContracts(wagmiConfig, {
       contracts,
     })
-
-    console.log('results', results)
 
     return pools.map((pool, i) => {
       const userInfo = results[i * 2]

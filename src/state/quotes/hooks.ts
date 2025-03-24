@@ -375,8 +375,6 @@ export const useSwap = () => {
         trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
         baseAssets,
       )
-      console.log(typeof chainId)
-
       trackSwap({
         receipt,
         trade,

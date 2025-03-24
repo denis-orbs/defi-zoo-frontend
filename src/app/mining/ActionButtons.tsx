@@ -33,7 +33,6 @@ export function UnstakeButton({ pool }) {
     try {
       // Get the staked balance from the pool account
       const stakedBalance = pool.account.stakedBalance.dividedBy(1e18).toString()
-      console.log('stakedBalance', stakedBalance)
       await unstake({
         pool,
         amount: stakedBalance,

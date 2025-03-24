@@ -26,8 +26,6 @@ export default function ManageLiquidityModalV2({ isOpen, onClose, pair, pool }: 
   const token0 = pool?.token0 || pair?.token0
   const token1 = pool?.token1 || pair?.token1
 
-  console.log('selected pool', pool)
-
   return (
     <Modal
       isOpen={isOpen}

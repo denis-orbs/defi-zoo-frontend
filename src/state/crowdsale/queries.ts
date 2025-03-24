@@ -19,11 +19,6 @@ export async function fetchCrowdsaleInfo({
   chainId: number
   assets?: Asset[]
 }): Promise<Omit<Crowdsale, 'account'>> {
-  console.log('WAGMI CONFIG', wagmiConfig)
-  console.log('wagmiConfig.chains', wagmiConfig.getClient())
-
-  console.log('assets', assets)
-  console.log(chainId)
   try {
     const results = await readContracts(wagmiConfig, {
       contracts:
@@ -77,8 +72,6 @@ export async function fetchCrowdsaleInfo({
         ],
     })
 
-    console.log('CONTRACTS.crowdsale[chainId]', CONTRACTS.crowdsale[chainId])
-
     // Extract results
     const baseInfo = results[0]?.result as [Address, bigint, bigint, boolean]
     const marketInfo = results[1]?.result as [bigint, bigint, bigint]
@@ -93,9 +86,6 @@ export async function fetchCrowdsaleInfo({
     // Find token objects by address
     const tokenAddress = baseInfo[0]
     const paymentTokenAddress = paymentCurrency
-    console.log('tokenAddress', tokenAddress)
-    console.log('ido', idoConfig[chainId]?.offeringToken?.address.toLowerCase())
-    console.log('results', results)
     // Get token objects - first try to match with protocol token
     const offeringToken =
       idoConfig[chainId]?.offeringToken?.address.toLowerCase() === tokenAddress.toLowerCase()
@@ -211,8 +201,6 @@ export async function fetchCrowdsaleUserInfo({
           },
         ],
     })
-
-    console.log('results', results)
     // Extract results with null/undefined checks
     const commitment = (results[0]?.result as bigint) || 0n
     const claimed = (results[1]?.result as bigint) || 0n

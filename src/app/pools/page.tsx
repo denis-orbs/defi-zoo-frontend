@@ -91,8 +91,6 @@ export default function PoolsPage() {
 
   const chainId = useChainId()
 
-  console.log('pairs', pairs)
-
   const viewSelections = useMemo(
     () => [
       {
