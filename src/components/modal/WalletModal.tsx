@@ -1,6 +1,5 @@
 'use client'
 
-import { usePrivy } from '@privy-io/react-auth'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
@@ -9,6 +8,7 @@ import { PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
 import WalletButtons from '@/components/wallet/WalletButtons'
 import { getOrderedChains } from '@/config'
+import { useSignWallet } from '@/hooks/useSignWallet'
 
 interface WalletModalProps {
   isOpen: boolean
@@ -22,36 +22,24 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
   const { isConnected, address } = useAccount()
   const chainId = useChainId()
   const { switchChain } = useSwitchChain()
-  const { login, authenticated, logout } = usePrivy()
+  const { deleteToken } = useSignWallet()
   const supportedChains = getOrderedChains()
   const [selectedConnectorId, setSelectedConnectorId] = useState<string | null>(null)
 
-  // Determine if we're on the right chain
-  const isWrongNetwork = isConnected && !authenticated && !supportedChains.some(chain => chain.id === chainId)
+  const isWrongNetwork = isConnected && !supportedChains.some(chain => chain.id === chainId)
 
-  const handlePrivyLogin = () => {
-    login()
-    closeModal()
-  }
+  const account = address
 
   const handleConnect = (connector: any) => {
     setSelectedConnectorId(connector.id)
 
-    // If this is the privy connector, use Privy login
-    if (connector.id === 'privy') {
-      handlePrivyLogin()
-      return
-    }
-
     connect({ connector: connector.connector })
+    closeModal()
   }
 
-  const handleDisconnect = () => {
-    if (authenticated) {
-      logout()
-    } else {
-      disconnect()
-    }
+  const handleDisconnect = async () => {
+    disconnect()
+    deleteToken()
     closeModal()
   }
 
@@ -85,8 +73,8 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
     )
   }
 
-  // Display account management if connected with Privy or regular wallet
-  if ((isConnected && address) || authenticated) {
+  // Display account management if connected
+  if (isConnected && account) {
     return (
       <Modal
         isOpen={isOpen}
@@ -96,15 +84,28 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         isIntl={false}
         background={undefined}
       >
-        <ModalBody className='p-6'>
-          <div className='flex flex-col gap-4'>
-            <div className='w-full overflow-hidden rounded-lg bg-neutral-800/50 p-4'>
-              <p className='text-xs text-neutral-400'>{t('Connected with')}</p>
-              <p className='mt-1 break-all font-medium text-neutral-100'>{address}</p>
+        <ModalBody className='p-2'>
+          <div className='flex flex-col gap-2'>
+            <div className='flex flex-col gap-1 rounded-lg border border-neutral-700/50 bg-neutral-900/30 p-2 backdrop-blur-sm'>
+              <p className='text-xs font-medium text-neutral-400'>{t('Connected with')}</p>
+              <div className='flex items-center justify-between'>
+                <p className='font-medium text-neutral-100'>{`${account?.slice(0, 6)}...${account?.slice(-4)}`}</p>
+                <button
+                  onClick={() => navigator.clipboard.writeText(account || '')}
+                  type='button'
+                  className='rounded-md bg-neutral-800/50 px-2 py-0.5 text-xs font-medium text-neutral-400 transition-all hover:bg-neutral-700/50 hover:text-neutral-200 active:scale-95'
+                >
+                  {t('Copy')}
+                </button>
+              </div>
             </div>
-            <PrimaryButton onClick={handleDisconnect} className='w-full'>
+            <button
+              onClick={handleDisconnect}
+              type='button'
+              className='group relative flex w-full items-center justify-center rounded-lg bg-primary-500 p-2 font-medium text-buttonText transition-all hover:bg-primary-400 active:scale-[0.98]'
+            >
               {t('Disconnect')}
-            </PrimaryButton>
+            </button>
           </div>
         </ModalBody>
       </Modal>
@@ -118,19 +119,18 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
       closeModal={closeModal}
       title={t('Connect Wallet')}
       zIndex={60}
+      width={400}
       isIntl={false}
       background={undefined}
     >
-      <ModalBody className='p-6'>
-        <div className='flex flex-col gap-4'>
+      <ModalBody className='px-0 lg:px-0'>
+        <div className='flex w-full flex-col gap-2'>
           {error && (
-            <div className='rounded-lg bg-error-500/10 p-4 text-sm text-error-500'>
+            <div className='rounded-lg bg-error-500/10 p-2 text-sm text-error-500'>
               {error.message || t('Error connecting wallet')}
             </div>
           )}
-
           <WalletButtons
-            onPrivyLogin={handlePrivyLogin}
             onConnectWallet={handleConnect}
             isPending={isPending}
             selectedConnectorId={selectedConnectorId}

@@ -1,15 +1,12 @@
 'use client'
 
-import { usePrivy } from '@privy-io/react-auth'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { useAccount, useChainId } from 'wagmi'
 
 import WalletModal from '@/components/modal/WalletModal'
 import { getOrderedChains } from '@/config'
-import { AuthToken } from '@/constant'
 import { useSignWallet } from '@/hooks/useSignWallet'
-import { getFromLocalStorage } from '@/lib/helper'
 import { formatAddress } from '@/lib/utils'
 
 import { EmphasisButton, PrimaryButton, SecondaryButton } from './Button'
@@ -18,19 +15,20 @@ export default function ConnectButton({ className }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { address, isConnected } = useAccount()
   const chainId = useChainId()
-  const { authenticated, user } = usePrivy()
-  const supportedChains = getOrderedChains()
-  const isWrongNetwork = isConnected && !authenticated && !supportedChains.some(chain => chain.id === chainId)
-
-  const t = useTranslations()
-
   const { deleteToken } = useSignWallet()
+  const supportedChains = getOrderedChains()
+
+  const isWrongNetwork = isConnected && !supportedChains.some(chain => chain.id === chainId)
 
   useEffect(() => {
-    if (!isConnected && !address && !authenticated && getFromLocalStorage(AuthToken)) {
+    if (!isConnected || !address) {
       deleteToken()
     }
-  }, [isConnected, address, authenticated, deleteToken])
+  }, [isConnected, address, deleteToken])
+
+  const isFullyConnected = isConnected && address
+
+  const t = useTranslations()
 
   const openModal = () => setIsModalOpen(true)
   const closeModal = () => setIsModalOpen(false)
@@ -46,25 +44,13 @@ export default function ConnectButton({ className }) {
     )
   }
 
-  if (address) {
+  if (isFullyConnected) {
+    const displayAddress = address
     return (
       <>
         <EmphasisButton className={className} onClick={openModal}>
-          {formatAddress(address)}
+          {formatAddress(displayAddress)}
         </EmphasisButton>
-        <WalletModal isOpen={isModalOpen} closeModal={closeModal} />
-      </>
-    )
-  }
-
-  if (authenticated) {
-    // Show wallet address for Privy users similar to MetaMask users
-    const privyWalletAddress = user?.wallet?.address
-    return (
-      <>
-        <PrimaryButton className={className} onClick={openModal}>
-          {privyWalletAddress ? formatAddress(privyWalletAddress) : 'Signed In'}
-        </PrimaryButton>
         <WalletModal isOpen={isModalOpen} closeModal={closeModal} />
       </>
     )

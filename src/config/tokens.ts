@@ -84,7 +84,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
   },
   [polygon.id]: {
     name: 'Catex',
-    symbol: 'CTX',
+    symbol: 'CATX',
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/tokenLogo.png',
@@ -113,7 +113,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
   },
   [polygon.id]: {
     name: 'Bribe Vote Escrow Catex',
-    symbol: 'bveCTX',
+    symbol: 'bveCATX',
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
@@ -140,7 +140,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
   },
   [polygon.id]: {
     name: 'Option Catex',
-    symbol: 'oCTX',
+    symbol: 'oCATX',
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/optionToken.png',
@@ -166,8 +166,8 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     address: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
   },
   [polygon.id]: {
-    name: 'veCTX',
-    symbol: 'veCTX',
+    name: 'veCATX',
+    symbol: 'veCATX',
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/veNFT.png',

@@ -158,15 +158,15 @@ export const ocelexTheme: ThemeColors = {
 export const catexTheme: ThemeColors = {
   ...sharedColors,
   primary: {
-    100: '#FCDAEA',
-    200: '#FABCDB',
-    300: '#F799CE',
-    400: '#F4664C',
-    500: '#F14D97',
-    600: '#DD4A8B',
+    100: '#FCD9EA',
+    200: '#FFAABB',
+    300: '#F796C6',
+    400: '#F466AC',
+    500: '#F14097',
+    600: '#D93A88',
     700: '#A92D6A',
-    800: '#7D204C',
-    900: '#4B152D',
+    800: '#79204C',
+    900: '#48132D',
     950: '#240A17',
   },
   neutral: {
@@ -184,19 +184,19 @@ export const catexTheme: ThemeColors = {
   },
   secondary: {
     200: '#FABCDB',
-    400: '#F4664C',
+    400: '#F466AC',
     600: '#DD4A8B',
     800: '#7D204C',
   },
   tertiary: {
     200: '#FABCDB',
-    400: '#F4664C',
+    400: '#FFAABB',
     600: '#DD4A8B',
     800: '#7D204C',
   },
   buttonText: '#ffffff',
   rose: '#FFE4E6',
-  focus: '#F4664C',
+  focus: '#F466AC',
 }
 
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {

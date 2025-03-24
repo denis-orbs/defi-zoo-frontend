@@ -1,6 +1,5 @@
-import { createConfig as privyCreateConfig } from '@privy-io/wagmi'
 import { linea } from 'viem/chains'
-import { cookieStorage, createStorage, fallback, http } from 'wagmi'
+import { cookieStorage, createConfig, createStorage, fallback, http } from 'wagmi'
 import { Chain } from 'wagmi/chains'
 
 import { getOrderedChains, projectContent, serviceUrls } from '@/config'
@@ -45,4 +44,4 @@ const wagmiConfigOptions = {
 
 // Create and export the wagmiConfig - this is safe for SSR because getDefaultConfig
 // checks for browser environment internally
-export const wagmiConfig = privyCreateConfig(wagmiConfigOptions)
+export const wagmiConfig = createConfig(wagmiConfigOptions)

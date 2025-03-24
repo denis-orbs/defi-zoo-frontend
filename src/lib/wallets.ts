@@ -1,6 +1,6 @@
 import { linea } from 'viem/chains'
 import { CreateConnectorFn } from 'wagmi'
-import { coinbaseWallet, injected, metaMask, safe, walletConnect } from 'wagmi/connectors'
+import { coinbaseWallet, injected, walletConnect } from 'wagmi/connectors'
 
 import { projectContent } from '@/config'
 
@@ -12,6 +12,7 @@ export interface WalletConnector {
   id: string
   name: string
   icon: string
+  description?: string
   connector: CreateConnectorFn
 }
 
@@ -23,16 +24,10 @@ const coinbaseWalletConnector = coinbaseWallet({
 // Generic injected connector (handles most browser wallets)
 const injectedConnector = injected()
 
-// MetaMask specific connector
-const metaMaskConnector = metaMask()
-
 // WalletConnect connector
 const walletConnectConnector = walletConnect({
   projectId: WALLET_CONNECT_PROJECT_ID,
 })
-
-// Safe (Gnosis Safe) connector
-const safeConnector = safe()
 
 // Export all connectors as an array with metadata
 export const connectors: WalletConnector[] = [
@@ -40,31 +35,36 @@ export const connectors: WalletConnector[] = [
     id: 'metaMask',
     name: 'MetaMask',
     icon: '/images/wallets/metamask.svg',
-    connector: metaMaskConnector,
+    description: 'Popular',
+    connector: injectedConnector,
   },
   {
-    id: 'walletConnect',
-    name: 'WalletConnect',
-    icon: '/images/wallets/walletconnect.svg',
-    connector: walletConnectConnector,
-  },
-  {
-    id: 'injected',
-    name: 'Browser Wallet',
-    icon: '/images/wallets/browser.svg',
+    id: 'rabby',
+    name: 'Rabby',
+    icon: '/images/wallets/rabby.svg',
+    description: 'Popular',
     connector: injectedConnector,
   },
   {
     id: 'coinbaseWallet',
     name: 'Coinbase Wallet',
     icon: '/images/wallets/coinbase.svg',
+    description: 'Connect with Coinbase',
     connector: coinbaseWalletConnector,
   },
   {
-    id: 'safe',
-    name: 'Safe',
-    icon: '/images/wallets/safe.svg',
-    connector: safeConnector,
+    id: 'walletConnect',
+    name: 'WalletConnect',
+    icon: '/images/wallets/walletconnect.svg',
+    description: 'Connect with other wallets',
+    connector: walletConnectConnector,
+  },
+  {
+    id: 'injected',
+    name: 'Browser Wallet',
+    icon: '/images/wallets/browser.svg',
+    description: 'Connect with browser wallet',
+    connector: injectedConnector,
   },
 ]
 
