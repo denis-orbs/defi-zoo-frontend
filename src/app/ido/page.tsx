@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { cookieToInitialState } from 'wagmi'
 
-import { getQueryClient } from '@/lib/query-client'
+import { getNewQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
@@ -21,7 +21,7 @@ const CROWDSALE_USER_INFO_QUERY_KEY = ['crowdsale', 'userInfo']
 
 async function fetchData() {
   try {
-    const queryClient = getQueryClient()
+    const queryClient = getNewQueryClient()
 
     // Get initial state from cookies to determine user's chain and account
     let wagmiState

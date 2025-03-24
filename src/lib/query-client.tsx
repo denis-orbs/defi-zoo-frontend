@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { cache } from 'react'
 
 // This ensures a stable reference during RSC (React Server Components) rendering
-export const getQueryClient = cache(
+export const getNewQueryClient = cache(
   () =>
     new QueryClient({
       defaultOptions: {
