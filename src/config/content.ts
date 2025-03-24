@@ -128,7 +128,7 @@ const projectContentConfig: Record<
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
-      discord: 'https://discord.com/invite/3BFkJjPmB3',
+      discord: 'https://discord.gg/Q46N9U7CQb',
       telegram: 'https://t.me/lynexfi',
       medium: 'https://medium.com/@lynexfi',
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
@@ -159,7 +159,7 @@ const projectContentConfig: Record<
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
-      discord: 'https://discord.com/invite/rTkZNbNggh',
+      discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/ocelex.eth',
       telegram: 'https://t.me/ocelexfi',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
