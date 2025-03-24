@@ -92,7 +92,7 @@ export function FutureOfTrading() {
         />
         <p className='mt-6 text-center leading-6 text-neutral-300 xl:text-start'>
           {t(
-            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, 
+            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model,
             serving ${currentProject.chain.name.split(' ')[0]} projects with their liquidity needs.`,
           )}
         </p>
