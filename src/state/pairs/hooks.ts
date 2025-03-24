@@ -14,8 +14,6 @@ export function usePairs() {
   const { data: assets = [] } = useAssets()
   const { data: pools = [] } = usePools()
 
-  console.log('pools', pools)
-
   // Base pairs: stays fresh for 10 minutes
   const { data: basePairs, isLoading: isBaseLoading } = useQuery<BasePair[], Error>({
     queryKey: ['pairs', chainId],
