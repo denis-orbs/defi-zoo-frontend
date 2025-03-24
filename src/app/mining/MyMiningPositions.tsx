@@ -91,7 +91,9 @@ function formatPositionData(pool: PreMiningPool, index: number) {
         </div>
         <div className='flex flex-col gap-1'>
           <TextHeading>{pool?.symbol}</TextHeading>
-          <Paragraph>{pool.type || 'LP'}</Paragraph>
+          <Paragraph className='text-sm'>
+            {pool?.manager} {pool?.type} - {pool?.variant}
+          </Paragraph>
         </div>
       </div>
     ),

@@ -18,6 +18,13 @@ export enum Manager {
   STEER = 'Steer',
 }
 
+export enum PoolVariant {
+  UNIV4 = 'uniV4',
+  UNIV3 = 'uniV3',
+  ALGEBRAV3 = 'algebraV3',
+  CLASSIC = 'classic',
+}
+
 export interface Token extends Asset {
   reserve: number
 }
@@ -113,6 +120,7 @@ export interface Pool {
   account?: PoolAccount
   manager: Manager
   v4PoolId?: string
+  variant?: PoolVariant
   points?: PointData[]
   // For ichi one sided pools (vault)
   depositToken?: string

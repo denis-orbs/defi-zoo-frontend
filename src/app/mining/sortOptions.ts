@@ -57,13 +57,13 @@ export const miningPositionsSortOptions: SortOption[] = [
   {
     label: 'Rewards',
     value: 'rewards',
-    width: 'lg:w-[20%]',
+    width: 'lg:w-[17%]',
     isDesc: true,
   },
   {
     label: '',
     value: 'actions',
-    width: 'lg:w-[20%]',
+    width: 'lg:w-[22%]',
     disabled: true,
   },
 ]
