@@ -30,8 +30,6 @@ async function fetchData() {
       const headersList = headers()
       const cookie = headersList.get('cookie')
       wagmiState = cookieToInitialState(wagmiConfig, cookie)
-      console.log('wagmiState', wagmiState)
-
       // Extract account from wagmiState connections
       if (wagmiState?.connections && wagmiState.current) {
         const connection = wagmiState.connections.get(wagmiState.current)
@@ -43,7 +41,6 @@ async function fetchData() {
 
     // Get the chain ID safely, using wagmi state when available
     const chainId = getSafeChainIdFromState(wagmiState)
-    console.log('Using chain ID for data fetching:', chainId)
 
     // Create a timeout promise that rejects after 2 seconds
     const timeoutPromise = new Promise((_, reject) => {
@@ -59,16 +56,12 @@ async function fetchData() {
     // Race the promises - whichever resolves/rejects first wins
     await Promise.race([fetchCrowdsaleInfoPromise, timeoutPromise])
 
-    console.log('Account from wagmiState:', account)
-
     // Get the crowdsale info from the query cache
     const crowdsaleInfo = queryClient.getQueryData([...CROWDSALE_INFO_QUERY_KEY, chainId]) as Omit<Crowdsale, 'account'>
 
     // If we have an account, also fetch user-specific data
     if (account && crowdsaleInfo) {
       try {
-        console.log('Fetching user data for account:', account)
-
         // Create the user info fetching promise
         const fetchUserInfoPromise = queryClient.prefetchQuery({
           queryKey: [...CROWDSALE_USER_INFO_QUERY_KEY, chainId, account],
