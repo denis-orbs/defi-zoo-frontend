@@ -73,10 +73,12 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         isIntl={false}
         background={undefined}
       >
-        <ModalBody className=''>
+        <ModalBody className='p-6'>
           <div className='flex flex-col items-center gap-4'>
-            <p className='text-neutral-100'>{t('Please switch to a supported network')}</p>
-            <PrimaryButton onClick={handleSwitchChain}>{t('Switch Network')}</PrimaryButton>
+            <p className='text-center text-sm text-neutral-100'>{t('Please switch to a supported network')}</p>
+            <PrimaryButton onClick={handleSwitchChain} className='w-full'>
+              {t('Switch Network')}
+            </PrimaryButton>
           </div>
         </ModalBody>
       </Modal>
@@ -94,11 +96,11 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         isIntl={false}
         background={undefined}
       >
-        <ModalBody className=''>
-          <div className='flex flex-col items-center gap-4'>
-            <div className='w-full rounded-lg bg-neutral-800 p-4'>
-              <p className='text-sm text-neutral-400'>{t('Connected with')}</p>
-              <p className='font-medium text-neutral-100'>{address}</p>
+        <ModalBody className='p-6'>
+          <div className='flex flex-col gap-4'>
+            <div className='w-full overflow-hidden rounded-lg bg-neutral-800/50 p-4'>
+              <p className='text-xs text-neutral-400'>{t('Connected with')}</p>
+              <p className='mt-1 break-all font-medium text-neutral-100'>{address}</p>
             </div>
             <PrimaryButton onClick={handleDisconnect} className='w-full'>
               {t('Disconnect')}
@@ -119,10 +121,10 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
       isIntl={false}
       background={undefined}
     >
-      <ModalBody className=''>
+      <ModalBody className='p-6'>
         <div className='flex flex-col gap-4'>
           {error && (
-            <div className='rounded-md bg-red-900/20 p-3 text-red-400'>
+            <div className='rounded-lg bg-error-500/10 p-4 text-sm text-error-500'>
               {error.message || t('Error connecting wallet')}
             </div>
           )}
