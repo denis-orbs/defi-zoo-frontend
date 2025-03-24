@@ -5,7 +5,9 @@ export function calculateApr(pool, protocolTokenPrice) {
   const SECONDS_PER_YEAR = 365 * 24 * 60 * 60
 
   // Calculate rewards per second in protocol tokens
+  console.log('pool.rewardsPerSecond', pool.rewardsPerSecond.toString())
   const rewardsPerSecond = pool.rewardsPerSecond?.dividedBy(1e18).toNumber() || 0
+  console.log('rewardsPerSecond', rewardsPerSecond)
   const rewardsPerYear = rewardsPerSecond * SECONDS_PER_YEAR
 
   // Calculate rewards per year in USD

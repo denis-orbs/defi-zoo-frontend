@@ -65,8 +65,7 @@ export function usePreMiningPools() {
     placeholderData: prev => prev,
 
     // Add proper caching configuration
-    staleTime: 60 * 1000, // 1 minute - consider data fresh for this long
-    gcTime: 5 * 60 * 1000, // 5 minutes - keep data in cache for this long
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 
   return {
