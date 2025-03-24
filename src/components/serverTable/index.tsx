@@ -1,0 +1,436 @@
+import Link from 'next/link'
+import React from 'react'
+
+import { SortOption } from '@/components/table/SortOption'
+import { cn } from '@/lib/utils'
+import { ArrowDownIcon, ArrowLeftIcon } from '@/svgs'
+
+import { TextHeading } from '../typography'
+
+/**
+ * ServerTable Component
+ *
+ * A hybrid server/client compatible table component that renders tabular data
+ * with sorting and pagination capabilities. This component works with URL parameters
+ * to manage table state, making it SEO-friendly and shareable.
+ *
+ * USAGE PATTERN:
+ *
+ * 1. Server Component:
+ *    - Fetches initial data
+ *    - Passes data to client wrapper
+ *
+ * 2. Client Wrapper:
+ *    - Uses useTableParams() hook to get URL parameters
+ *    - Processes and formats data for display
+ *    - Passes formatted data to ServerTable
+ *
+ * 3. ServerTable:
+ *    - Renders the table with headers, rows, and pagination
+ *    - Handles URL-based navigation
+ *
+ * KEY FEATURES:
+ * - Responsive design for mobile/desktop
+ * - URL-based sorting and pagination
+ * - Support for custom cell rendering
+ * - Loading state indicators
+ */
+
+// Cell components for pagination
+interface PaginateCellProps {
+  children: React.ReactNode
+  className?: string
+  active?: boolean
+  href?: string
+  disabled?: boolean
+}
+
+function PaginateCell({ children, className, active, href, disabled }: PaginateCellProps) {
+  const cellContent = (
+    <div
+      className={cn(
+        'flex h-8 w-fit min-w-6 items-center justify-center stroke-neutral-300 px-[2px] text-neutral-300',
+        'hover:bg-neutral-700 hover:stroke-neutral-200 hover:text-neutral-200',
+        'outline outline-2 outline-offset-4 outline-transparent',
+        'cursor-pointer rounded transition-all duration-150 ease-out',
+        'text-sm active:outline-focus',
+        active && 'bg-neutral-800',
+        disabled && 'cursor-not-allowed hover:bg-inherit active:outline-none active:outline-transparent',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+
+  if (href && !disabled) {
+    return (
+      <Link href={href} scroll={false}>
+        {cellContent}
+      </Link>
+    )
+  }
+
+  return <li role='presentation'>{cellContent}</li>
+}
+
+// Table cell component
+interface TableCellProps {
+  children: React.ReactNode
+  className?: string
+}
+
+function TableCell({ children, className, ...rest }: TableCellProps) {
+  return (
+    <div
+      className={cn('flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5', className)}
+      {...rest}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Main ServerTable component props
+ */
+interface TableProps {
+  // Core table data and configuration
+  className?: string
+  sortOptions: SortOption[] // Column definitions
+  data: Array<{
+    // Pre-formatted data with React components
+    [key: string]: string | number | React.ReactNode
+  }>
+  currentSort: string // Current sort column
+  isDescSort: boolean // Sort direction
+
+  // Pagination
+  currentPage?: number
+  totalPages?: number
+  pageSize?: number
+  totalItems?: number
+
+  // Display options
+  notAction?: boolean // Hide action column
+  hidePagination?: boolean // Hide pagination controls
+  tableBasic?: boolean // Use basic table styling
+  hightLightIndex?: number // Row to highlight
+  hightLightById?: string // Row ID to highlight
+  bgHightLight?: string // Highlight background color
+  defaultHead?: { [key: string]: string | number | React.ReactNode } // Default header row
+  translations?: Record<string, string> // Translations for labels
+}
+
+/**
+ * ServerTable Component
+ *
+ * This is the main table component that renders:
+ * - Table headers with sort controls
+ * - Table rows with formatted data
+ * - Pagination controls
+ *
+ * It works with URL parameters to manage state without full page reloads.
+ */
+function ServerTable({
+  className,
+  sortOptions,
+  data,
+  currentSort,
+  isDescSort,
+  currentPage = 1,
+  totalPages: externalTotalPages,
+  notAction = false,
+  hidePagination = false,
+  tableBasic = false,
+  pageSize = 10,
+  totalItems: externalTotalItems,
+  hightLightIndex = undefined,
+  hightLightById = undefined,
+  bgHightLight = 'bg-neutral-500',
+  defaultHead = undefined,
+  translations = {},
+}: TableProps) {
+  // Calculate total items and pages if not provided
+  const totalItems = externalTotalItems !== undefined ? externalTotalItems : data.length
+  const totalPages =
+    externalTotalPages !== undefined ? externalTotalPages : Math.max(1, Math.ceil(totalItems / pageSize))
+
+  // Ensure current page is within valid range
+  const validPage = Math.min(Math.max(1, Number(currentPage) || 1), totalPages)
+
+  // Apply pagination to data if not already paginated
+  const paginatedData = externalTotalPages ? data : data.slice((validPage - 1) * pageSize, validPage * pageSize)
+
+  /**
+   * URL Generation Helper
+   *
+   * Creates URLs with the right parameters for sorting and pagination.
+   * This preserves existing URL parameters while updating specific ones.
+   */
+  const generateUrl = (page: number, sort?: string, desc?: boolean) => {
+    // Start with the current URL parameters
+    const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
+
+    // Update parameters
+    if (page !== 1) {
+      searchParams.set('page', page.toString())
+    } else {
+      searchParams.delete('page')
+    }
+
+    if (sort) {
+      searchParams.set('sort', sort)
+      searchParams.set('isDesc', desc ? 'true' : 'false')
+    }
+
+    return `?${searchParams.toString()}`
+  }
+
+  // Translate function
+  const t = (key: string) => translations[key] || key
+
+  return (
+    <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
+      <div className='overflow-visible'>
+        {tableBasic ? (
+          // Basic table layout (traditional HTML table)
+          <table className='w-full'>
+            <thead>
+              <tr>
+                {sortOptions.map((option, idx) => (
+                  <th
+                    className={cn(
+                      'gap-1',
+                      !option.disabled && 'cursor-pointer',
+                      option.width,
+                      option.justify,
+                      option.minWidth,
+                    )}
+                    key={`header-${idx}`}
+                  >
+                    <TableCell className={cn('flex items-center text-nowrap', option.justify)}>
+                      {!option.disabled ? (
+                        <Link
+                          href={generateUrl(1, option.value, currentSort === option.value ? !isDescSort : true)}
+                          className='flex cursor-pointer items-center gap-1'
+                        >
+                          {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
+                          {currentSort === option.value && (
+                            <ArrowDownIcon
+                              className={cn(
+                                'h-4 w-4 stroke-neutral-400 transition-all duration-150 ease-out',
+                                isDescSort ? 'rotate-0' : 'rotate-180',
+                              )}
+                            />
+                          )}
+                        </Link>
+                      ) : (
+                        <span>{option.label && typeof option.label === 'string' ? t(option.label) : option.label}</span>
+                      )}
+                    </TableCell>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className='relative'>
+              {/* Default header row (optional) */}
+              {defaultHead && (
+                <tr className={bgHightLight}>
+                  {sortOptions.map((cell, cellIdx) => (
+                    <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                      <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                        {defaultHead[cell.value]}
+                      </TableCell>
+                    </td>
+                  ))}
+                </tr>
+              )}
+
+              {/* Data rows */}
+              {paginatedData.map((ele, eleIdx) => {
+                if (hightLightById) {
+                  return (
+                    <tr
+                      key={`table-row-${eleIdx}`}
+                      id={`table-row-${eleIdx}`}
+                      className={ele.id === hightLightById ? bgHightLight : ''}
+                    >
+                      {sortOptions.map((cell, cellIdx) => (
+                        <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                          <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                            {ele[cell.value]}
+                          </TableCell>
+                        </td>
+                      ))}
+                    </tr>
+                  )
+                }
+                return (
+                  <tr
+                    key={`table-row-${eleIdx}`}
+                    id={`table-row-${eleIdx}`}
+                    className={
+                      eleIdx === hightLightIndex
+                        ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
+                        : ''
+                    }
+                  >
+                    {sortOptions.map((cell, cellIdx) => (
+                      <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                        <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                          {ele[cell.value]}
+                        </TableCell>
+                      </td>
+                    ))}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        ) : (
+          // Responsive/custom layout for mobile support
+          <>
+            {/* Table Headers (desktop only) */}
+            <div className='hidden w-full min-w-max items-center border-b border-neutral-700 lg:flex'>
+              {sortOptions.map((option, idx) => (
+                <TableCell
+                  className={cn('gap-1', !option.disabled && 'cursor-pointer', option.width, option.justify)}
+                  key={`header-${idx}`}
+                >
+                  {!option.disabled ? (
+                    <Link
+                      href={generateUrl(1, option.value, currentSort === option.value ? !isDescSort : true)}
+                      className='flex cursor-pointer items-center gap-1'
+                    >
+                      {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
+                      {currentSort === option.value && (
+                        <ArrowDownIcon
+                          className={cn(
+                            'h-4 w-4 stroke-neutral-400 transition-all duration-150 ease-out',
+                            isDescSort ? 'rotate-0' : 'rotate-180',
+                          )}
+                        />
+                      )}
+                    </Link>
+                  ) : (
+                    <span>{option.label && typeof option.label === 'string' ? t(option.label) : option.label}</span>
+                  )}
+                </TableCell>
+              ))}
+            </div>
+
+            {/* Table Rows - responsive layout */}
+            {paginatedData.map((ele, eleIdx) => (
+              <div
+                className={cn(
+                  'flex w-full flex-wrap items-start rounded-lg border-b border-neutral-700 hover:bg-neutral-800 lg:flex-nowrap lg:items-center lg:border-0',
+                )}
+                key={`table-row-${eleIdx}`}
+              >
+                {/* First column (always visible) */}
+                <TableCell
+                  className={cn(
+                    'flex w-full',
+                    sortOptions[0].width,
+                    sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
+                  )}
+                >
+                  {ele[sortOptions[0].value]}
+                </TableCell>
+
+                {/* Middle columns (conditional visibility on mobile) */}
+                {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
+                  <TableCell
+                    className={cn(
+                      'flex w-1/2 flex-col lg:flex-row',
+                      cell.width,
+                      !cell.hiddenMobile ? 'lg:flex-row' : 'hidden',
+                    )}
+                    key={`${cell.value}-${cellIdx}`}
+                  >
+                    {/* Mobile column headers */}
+                    <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
+                    {ele[cell.value]}
+                  </TableCell>
+                ))}
+
+                {/* Action/last column (always visible) */}
+                {!notAction && (
+                  <TableCell className={cn('flex w-full flex-col', sortOptions[sortOptions.length - 1].width)}>
+                    {ele[sortOptions[sortOptions.length - 1].value]}
+                  </TableCell>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+
+      {/* Pagination controls */}
+      {!hidePagination && totalPages > 0 && (
+        <div className='flex justify-center sm:justify-end'>
+          <ul className='relative flex w-fit items-center justify-center gap-2 px-2 py-3 md:px-5 lg:justify-end'>
+            {/* Previous page button */}
+            <PaginateCell
+              disabled={validPage === 1}
+              href={validPage > 1 ? generateUrl(validPage - 1, currentSort, isDescSort) : undefined}
+            >
+              <ArrowLeftIcon className={`h-4 w-4${validPage === 1 ? ' stroke-gray-700' : ''}`} />
+            </PaginateCell>
+
+            {/* Page number buttons - simple case */}
+            {totalPages < 6 &&
+              Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                <PaginateCell
+                  key={`paginate-${pageNum}`}
+                  active={validPage === pageNum}
+                  href={generateUrl(pageNum, currentSort, isDescSort)}
+                >
+                  {pageNum}
+                </PaginateCell>
+              ))}
+
+            {/* Page number buttons - complex case with ellipsis */}
+            {totalPages >= 6 && (
+              <>
+                <PaginateCell active={validPage === 1} href={generateUrl(1, currentSort, isDescSort)}>
+                  1
+                </PaginateCell>
+                <PaginateCell active={validPage === 2} href={generateUrl(2, currentSort, isDescSort)}>
+                  2
+                </PaginateCell>
+                {validPage > 3 && <PaginateCell className='min-w-3 px-0'>...</PaginateCell>}
+                {validPage > 2 && validPage < totalPages - 1 && (
+                  <PaginateCell active href={generateUrl(validPage, currentSort, isDescSort)}>
+                    {validPage}
+                  </PaginateCell>
+                )}
+                {validPage < totalPages - 2 && <PaginateCell className='min-w-3 px-0'>...</PaginateCell>}
+                <PaginateCell
+                  active={validPage === totalPages - 1}
+                  href={generateUrl(totalPages - 1, currentSort, isDescSort)}
+                >
+                  {totalPages - 1}
+                </PaginateCell>
+                <PaginateCell active={validPage === totalPages} href={generateUrl(totalPages, currentSort, isDescSort)}>
+                  {totalPages}
+                </PaginateCell>
+              </>
+            )}
+
+            {/* Next page button */}
+            <PaginateCell
+              disabled={validPage === totalPages}
+              href={validPage < totalPages ? generateUrl(validPage + 1, currentSort, isDescSort) : undefined}
+            >
+              <ArrowLeftIcon className={`h-4 w-4 rotate-180${validPage === totalPages ? ' stroke-gray-700' : ''}`} />
+            </PaginateCell>
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default ServerTable

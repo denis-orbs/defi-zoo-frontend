@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
 
+import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
 export function LightDripAnimation({ className, transitions, ...props }) {
+  const { currentColors } = useProject()
   return (
     <svg
       className={cn('absolute right-0 top-0 h-[150px] md:h-[264px]', className)}
@@ -31,8 +33,8 @@ export function LightDripAnimation({ className, transitions, ...props }) {
       <defs>
         <linearGradient id='paint0_linear_1025_5134' x1='1.5' y1='0' x2='1.5' y2='48' gradientUnits='userSpaceOnUse'>
           <stop stopColor='#0D0918' stopOpacity='0' />
-          <stop offset='0.890625' stopColor='#DC00D4' />
-          <stop offset='1' stopColor='#EC11E4' />
+          <stop offset='0.890625' stopColor={currentColors.primary[500]} />
+          <stop offset='1' stopColor={currentColors.primary[900]} />
         </linearGradient>
       </defs>
     </svg>

@@ -1,4 +1,4 @@
-import { Chain, linea, zircuit } from 'viem/chains'
+import { Chain, linea, polygon, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -166,6 +166,36 @@ const projectContentConfig: Record<
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
       gtag: 'G-SYVY2Y0NJD',
+    },
+  },
+  [polygon.id]: {
+    title: 'Catex',
+    chain: polygon,
+    bridgePartners: [],
+    branding: {
+      tokenLogo: '/projects/catex/tokenLogo.png',
+      appUrl: 'https://app.catex.fi',
+      logoUri: '/projects/catex/logo.png',
+      favicon: '/favicon/catex/favicon.ico',
+      manifest: '/favicon/catex/site.webmanifest',
+    },
+    homeContent: {
+      heroTitle: 'The Native Liquidity Layer Of Polygon',
+      heroText: `Step into the heart of Polygon's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
+      infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Catex now!`,
+      heroDesktopBackground: '/projects/catex/hero.png',
+      heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
+      tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+    },
+    socials: {
+      twitter: 'https://x.com/Catex_Fi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
+      telegram: 'https://t.me/catexfi',
+      legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://catex.gitbook.io/catex',
+      gtag: '',
     },
   },
 }

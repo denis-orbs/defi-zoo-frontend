@@ -1,5 +1,5 @@
 import { zeroAddress } from 'viem'
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
@@ -25,6 +25,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
+  [polygon.id]: {
+    name: 'Polygon',
+    symbol: 'POL',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://cdn.thena.fi/assets/MATIC.png',
+    address: zeroAddress,
+    isNative: true,
+  },
 }
 
 export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
@@ -43,6 +52,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
+  },
+  [polygon.id]: {
+    name: 'Wrapped Polygon',
+    symbol: 'wPOL',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WMATIC.png',
+    address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
   },
 }
 
@@ -65,6 +82,16 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
+  [polygon.id]: {
+    name: 'Catex',
+    symbol: 'CATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/tokenLogo.png',
+    price: 0.15,
+    // This needs to be updated
+    address: zeroAddress,
+  },
 }
 
 export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
@@ -83,6 +110,14 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/bveOCX.png',
     address: '0x2af315fccbd9dca3a76b704a159a4a80124532df',
+  },
+  [polygon.id]: {
+    name: 'Bribe Vote Escrow Catex',
+    symbol: 'bveCATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/bribeToken.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
 
@@ -103,6 +138,14 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/oOCX.png',
     address: '0x5b77baa28e134444ca5cbb67e4e5691087ed28fa',
   },
+  [polygon.id]: {
+    name: 'Option Catex',
+    symbol: 'oCATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/optionToken.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
 }
 
 export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
@@ -121,6 +164,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/veOCX.png',
     address: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
+  },
+  [polygon.id]: {
+    name: 'veCATX',
+    symbol: 'veCATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/veNFT.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
 
@@ -180,6 +231,24 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/USDe.png',
     },
   },
+  [polygon.id]: {
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x2791bca1f2de4661ed88a30c99a7a9449aa84174',
+      chainId: polygon.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    DAI: {
+      name: 'DAI',
+      symbol: 'DAI',
+      address: '0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/DAI.png',
+    },
+  },
 }
 
 // Bluechips
@@ -218,6 +287,56 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       chainId: zircuit.id,
       decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/ZRC.png',
+    },
+  },
+  [polygon.id]: {
+    WMATIC: {
+      name: 'Wrapped Matic',
+      symbol: 'WMATIC',
+      address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/WMATIC.png',
+    },
+    WETH: {
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      address: '0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/WETH.png',
+    },
+    WBTC: {
+      name: 'Wrapped Bitcoin',
+      symbol: 'WBTC',
+      address: '0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6',
+      chainId: polygon.id,
+      decimals: 8,
+      logoURI: 'https://cdn.thena.fi/assets/WBTC.png',
+    },
+    AAVE: {
+      name: 'Aave',
+      symbol: 'AAVE',
+      address: '0xD6DF932A45C0f255f85145f286eA0b292B21C90B',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/AAVE.png',
+    },
+    UNI: {
+      name: 'Uniswap',
+      symbol: 'UNI',
+      address: '0xb33EaAd8d922B1083446DC23f610c2567fB5180f',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/UNI.png',
+    },
+    LINK: {
+      name: 'ChainLink Token',
+      symbol: 'LINK',
+      address: '0x53E0bca35eC356BD5ddDFebbD1Fc0fD03FaBad39',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/LINK.png',
     },
   },
 }

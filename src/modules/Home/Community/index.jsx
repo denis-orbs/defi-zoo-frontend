@@ -18,7 +18,7 @@ function Community() {
       <Image
         width={160}
         height={80}
-        className='h-[80px] w-[160px] cursor-pointer'
+        className='mb-4 h-auto w-[160px] cursor-pointer object-contain'
         src={currentProject.branding.logoUri}
         alt={`${currentProject.title} logo`}
       />

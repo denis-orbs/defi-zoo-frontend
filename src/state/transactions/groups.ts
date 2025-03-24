@@ -1,4 +1,4 @@
-import { queryClient } from '@/wallets/rainbowkit'
+import { getQueryClient } from '@/lib/queryClientInstance'
 
 import { TRANSACTIONS_KEY } from './constants'
 import { Transaction, TransactionGroup, TransactionStatus, TransactionStore } from './types'
@@ -42,7 +42,7 @@ export const startTransactionGroup = ({ title, description, steps }: StartGroupI
     })),
   }
 
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => ({
     ...old,
     // Replace all existing groups with just the new one
     groups: { [id]: newGroup },
@@ -61,7 +61,7 @@ export const updateGroupWithTransaction = (transactionId: string, transaction: T
     id: transactionId,
   }
 
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, oldData => {
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, oldData => {
     if (!oldData?.groups) return oldData
 
     const updatedGroups = { ...oldData.groups }
@@ -151,7 +151,7 @@ export const updateGroupWithTransaction = (transactionId: string, transaction: T
     })
 
     setTimeout(() => {
-      queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => ({
+      getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => ({
         ...currentData,
         groups: {},
       }))
@@ -159,7 +159,7 @@ export const updateGroupWithTransaction = (transactionId: string, transaction: T
   }
 
   // Check for completed groups
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => {
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => {
     if (!currentData?.groups) return currentData
 
     const updatedGroups = { ...currentData.groups }
@@ -169,7 +169,7 @@ export const updateGroupWithTransaction = (transactionId: string, transaction: T
       if (allStepsConfirmed) {
         debugLog('🎉 All steps confirmed, group will be removed shortly:', { groupId })
         setTimeout(() => {
-          queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, latestData => ({
+          getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, latestData => ({
             ...latestData,
             groups: Object.entries(latestData?.groups || {}).reduce(
               (acc, [key, value]) => {
@@ -204,7 +204,7 @@ export const findTransactionGroup = (transactionTitle: string) => {
 }
 
 export const clearAllTransactionGroups = () => {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => ({
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, currentData => ({
     ...currentData,
     groups: {},
   }))

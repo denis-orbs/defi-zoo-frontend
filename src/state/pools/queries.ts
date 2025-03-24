@@ -5,8 +5,8 @@ import { Address, formatUnits } from 'viem'
 import { CONTRACTS, serviceUrls } from '@/config'
 import { gaugeAbi, pairAPIAbi } from '@/constant/abi'
 import { poolSanityCheck } from '@/lib/sanityCheck'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { PairInfo, Pool } from './types'
 

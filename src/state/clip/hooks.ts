@@ -7,12 +7,12 @@ import { NATIVE_CURRENCY } from '@/config'
 import { clipHypervisorAbi } from '@/constant/abi/fusion'
 import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
+import { wagmiConfig } from '@/lib/wagmi'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
 import { startTransactionGroup } from '@/state/transactions/groups'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { addLiquidityToClipPool, removeLiquidityFromClipPool } from './mutations'
 

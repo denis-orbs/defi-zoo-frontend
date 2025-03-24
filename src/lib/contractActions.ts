@@ -11,8 +11,8 @@ import {
 import { ContractFunctionParameters, SignTypedDataParameters } from 'viem'
 
 import { SupportedChainIds } from '@/config'
+import { wagmiConfig } from '@/lib/wagmi'
 import { EvmAddress, HexData, TxHash } from '@/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const callMulti = async (contracts: ContractFunctionParameters[]) => {
   // TODO: figure out why typescript is throwing an excessively deep error

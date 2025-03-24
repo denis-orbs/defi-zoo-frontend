@@ -3,9 +3,9 @@ import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { bribeAbi, veDistAbi, voterAbi } from '@/constant/abi'
+import { wagmiConfig } from '@/lib/wagmi'
 import { writeAndWatchContract } from '@/state/transactions/index'
 import { VeNFT } from '@/state/veNFT'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { PoolWithRewards } from './types'
 

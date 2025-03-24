@@ -3,8 +3,8 @@ import { Address, formatUnits, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { gammaUniProxyAbi } from '@/constant/abi/fusion'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const fetchSteerPoolRange = async ({ strategy, chainId }: { strategy: Pool; chainId: number }) => {
   if (!strategy?.address) return null

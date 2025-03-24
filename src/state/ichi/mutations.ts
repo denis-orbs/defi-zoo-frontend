@@ -5,9 +5,9 @@ import { Address } from 'viem'
 import { CONTRACTS } from '@/config'
 import { ichiVaultAbi, vaultDepositGaurdAbi } from '@/constant/abi/fusion'
 import { isInvalidAmount } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
 import { writeAndWatchContract } from '@/state/transactions'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 // TODO: On max we need to estimate gas so we can subtract it from the wrapped amount otherwise
 // We dont have enouhg gas

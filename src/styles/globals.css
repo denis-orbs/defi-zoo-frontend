@@ -241,7 +241,8 @@ input[type='radio']:checked:after {
 
 .bg-landing-page-gradient {
   border: 1px solid theme('colors.error-900' / 8%);
-  background: linear-gradient(0deg, theme('colors.neutral-950' / 45%) 0%, theme('colors.neutral-950' / 45%) 100%),
+  background:
+    linear-gradient(0deg, theme('colors.neutral-950' / 45%) 0%, theme('colors.neutral-950' / 45%) 100%),
     theme('colors.neutral-950');
 }
 
@@ -535,6 +536,7 @@ input[type='radio']:checked:after {
 .animated-border-box {
   display: inline-block;
   position: relative;
+  animation-delay: 0s !important;
   overflow: hidden;
   z-index: 0;
   border-radius: 0.75rem;
@@ -737,4 +739,64 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
 .css-14nlb02-MuiTabs-root.twap-orders-header-tabs {
   background: theme('colors.neutral-900') !important;
   border: 1px solid theme('colors.neutral-800') !important;
+}
+
+/* Add these to your globals.css */
+@keyframes pulseVertical {
+  0% {
+    height: 0;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    height: 48px;
+    opacity: 0;
+  }
+}
+
+@keyframes pulseHorizontal {
+  0% {
+    width: 0;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    width: 48px;
+    opacity: 0;
+  }
+}
+
+.comet-down {
+  position: absolute;
+  animation: pulseVertical 3s infinite;
+  filter: blur(2px);
+  transform-origin: center top;
+}
+
+.comet-up {
+  position: absolute;
+  animation: pulseVertical 3s infinite;
+  filter: blur(2px);
+  transform: rotate(180deg);
+  transform-origin: center bottom;
+}
+
+.comet-right {
+  position: absolute;
+  animation: pulseHorizontal 3s infinite;
+  filter: blur(2px);
+  transform: rotate(90deg);
+  transform-origin: left center;
+}
+
+.comet-left {
+  position: absolute;
+  animation: pulseHorizontal 3s infinite;
+  filter: blur(2px);
+  transform: rotate(270deg);
+  transform-origin: right center;
 }
