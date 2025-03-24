@@ -47,6 +47,8 @@ function formatPoolData(pool: PreMiningPool, index: number) {
   const aprSortValue = isNaN(aprValue) ? 0 : aprValue // Use this for sorting
   const isSingleSide = pool.manager === Manager.ICHI
 
+  console.log('pool', pool)
+
   return {
     id: `pool-${pool.symbol}-${index}`,
     symbol: pool.symbol,
