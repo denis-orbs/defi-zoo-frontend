@@ -1,15 +1,14 @@
 'use client'
 
 import { usePrivy } from '@privy-io/react-auth'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
+import WalletButtons from '@/components/wallet/WalletButtons'
 import { getOrderedChains } from '@/config'
-import { connectors as walletConnectors } from '@/lib/wallets'
 
 interface WalletModalProps {
   isOpen: boolean
@@ -48,11 +47,6 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
   }
 
   const handleDisconnect = () => {
-    if (authenticated) {
-      logout()
-    } else {
-      disconnect()
-    }
     if (authenticated) {
       logout()
     } else {
@@ -133,36 +127,12 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
             </div>
           )}
 
-          {/* Privy Email/Social Login Button */}
-          <button
-            type='button'
-            onClick={handlePrivyLogin}
-            className='flex w-full items-center justify-between rounded-lg border border-neutral-700 p-4 transition-colors hover:bg-neutral-800'
-          >
-            <span className='flex items-center gap-3 font-medium text-neutral-100'>
-              <Image src='/images/wallets/social.svg' alt='Social' width={24} height={24} />
-              Email/Social
-            </span>
-          </button>
-
-          {walletConnectors.map(wallet => {
-            if (wallet.id === 'privy') return null
-            return (
-              <button
-                key={wallet.id}
-                type='button'
-                onClick={() => handleConnect(wallet)}
-                disabled={isPending && selectedConnectorId === wallet.id}
-                className='flex w-full items-center justify-between rounded-lg border border-neutral-700 p-4 transition-colors hover:bg-neutral-800'
-              >
-                <span className='flex items-center gap-3 font-medium text-neutral-100'>
-                  {wallet.icon && <Image src={wallet.icon} alt={wallet.name} width={24} height={24} />}
-                  {wallet.name}
-                  {isPending && selectedConnectorId === wallet.id && ' (connecting...)'}
-                </span>
-              </button>
-            )
-          })}
+          <WalletButtons
+            onPrivyLogin={handlePrivyLogin}
+            onConnectWallet={handleConnect}
+            isPending={isPending}
+            selectedConnectorId={selectedConnectorId}
+          />
         </div>
       </ModalBody>
     </Modal>

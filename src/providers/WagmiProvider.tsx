@@ -5,9 +5,9 @@ import { WagmiProvider } from '@privy-io/wagmi'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactNode, useEffect, useState } from 'react'
 
-import { getSupportedChainById, SupportedChainIds } from '@/config/chains'
 import { setQueryClient } from '@/lib/queryClientInstance'
 import { wagmiConfig } from '@/lib/wagmi'
+import { getPrivyConfig } from '@/lib/wallet/privy'
 
 type Props = {
   children: ReactNode
@@ -23,22 +23,8 @@ export function WagmiClientProvider({ children, initialState }: Props) {
     setQueryClient(queryClient)
   }, [queryClient])
 
-  // Get chain from environment variable
-  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID || 59144)
-
-  const privyConfig: PrivyClientConfig = {
-    embeddedWallets: {
-      createOnLogin: 'users-without-wallets',
-      requireUserPasswordOnCreate: false,
-      showWalletUIs: true,
-    },
-    loginMethods: ['email'],
-    appearance: {
-      showWalletLoginFirst: false,
-      theme: 'dark',
-    },
-    defaultChain: getSupportedChainById(defaultChainId as SupportedChainIds),
-  }
+  // Get Privy configuration from our wallet lib
+  const privyConfig: PrivyClientConfig = getPrivyConfig()
 
   return (
     <PrivyProvider appId={process.env.NEXT_PUBLIC_PRIVY_APP_ID || ''} config={privyConfig}>
