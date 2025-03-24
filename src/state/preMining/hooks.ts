@@ -98,8 +98,11 @@ export function useUserPreMiningData({ initialPools }: { initialPools?: PreMinin
         pools: preMiningPools || initialPools || [],
       }),
     enabled: Boolean(preMiningPools) && !isPreMiningPoolsLoading,
-    initialData: initialPools,
-    placeholderData: prev => prev,
+    placeholderData: prev => {
+      if (prev) return prev
+      return initialPools
+    },
+    refetchInterval: 60_000,
   })
 
   const displayData = userPreMiningPools?.length > 0 ? userPreMiningPools : initialPools

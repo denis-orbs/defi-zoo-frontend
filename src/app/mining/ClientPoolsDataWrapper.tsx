@@ -50,12 +50,6 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
     [tab, setTab],
   )
 
-  // Filter pools to only show those with staked positions
-  const stakedPools = React.useMemo(
-    () => preMiningPools?.filter(pool => pool.account?.stakedBalance?.gt(0)) || [],
-    [preMiningPools],
-  )
-
   return (
     <div className='flex flex-col gap-4'>
       <Countdown targetDate={Date.parse('2025-03-28T12:00:00Z')} title='Starts in' />
@@ -84,7 +78,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
         />
       ) : (
         <MyMiningPositionsTable
-          pools={stakedPools}
+          pools={preMiningPools}
           searchText={search}
           currentPage={page}
           currentSort={sort}

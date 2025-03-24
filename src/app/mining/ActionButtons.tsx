@@ -4,7 +4,8 @@ import React, { useState } from 'react'
 
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import { EmphasisButton } from '@/components/buttons/Button'
-import { usePreMiningUnstake } from '@/state/preMining/hooks'
+
+import UnstakeModal from './UnstakeModal'
 
 export function AddStakeButton({ pool }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -23,26 +24,7 @@ export function AddStakeButton({ pool }) {
 }
 
 export function UnstakeButton({ pool }) {
-  const [isUnstaking, setIsUnstaking] = useState(false)
-  const { mutateAsync: unstake, isPending: isUnstakePending } = usePreMiningUnstake()
-
-  const handleUnstake = async () => {
-    if (!pool.account?.stakedBalance) return
-
-    setIsUnstaking(true)
-    try {
-      // Get the staked balance from the pool account
-      const stakedBalance = pool.account.stakedBalance.dividedBy(1e18).toString()
-      await unstake({
-        pool,
-        amount: stakedBalance,
-      })
-    } catch (error) {
-      console.error('Unstake error:', error)
-    } finally {
-      setIsUnstaking(false)
-    }
-  }
+  const [isOpen, setIsOpen] = useState(false)
 
   // Only render if user has staked tokens
   if (!pool.account?.stakedBalance || !pool.account.stakedBalance.gt(0)) {
@@ -50,8 +32,12 @@ export function UnstakeButton({ pool }) {
   }
 
   return (
-    <EmphasisButton onClick={handleUnstake} disabled={isUnstaking || isUnstakePending} className='w-full lg:w-fit'>
-      {isUnstaking || isUnstakePending ? 'Unstaking...' : 'Unstake'}
-    </EmphasisButton>
+    <>
+      <EmphasisButton onClick={() => setIsOpen(true)} className='w-full lg:w-fit'>
+        Unstake
+      </EmphasisButton>
+
+      <UnstakeModal isOpen={isOpen} onClose={() => setIsOpen(false)} pool={pool} />
+    </>
   )
 }
