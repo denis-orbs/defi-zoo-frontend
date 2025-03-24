@@ -23,26 +23,6 @@ export default function WalletButtons({
 
   return (
     <div className='flex flex-col gap-3'>
-      {/* Privy Email/Social Login Button */}
-      <button
-        type='button'
-        onClick={onPrivyLogin}
-        className='group flex w-full items-center justify-between rounded-lg border border-neutral-700 bg-neutral-900/50 p-4 transition-all hover:border-primary-500/50 hover:bg-neutral-800'
-      >
-        <span className='flex items-center gap-3'>
-          <div className='flex h-10 w-10 items-center justify-center rounded-full bg-white/10 p-2'>
-            <Image
-              src='/images/wallets/privy.svg'
-              alt='Privy'
-              width={24}
-              height={24}
-              className='h-full w-full object-contain'
-            />
-          </div>
-          <span className='font-medium text-neutral-100'>Email</span>
-        </span>
-      </button>
-
       {/* Wallet Connectors */}
       {connectors.map(wallet => {
         if (wallet.id === 'privy') return null
@@ -74,6 +54,26 @@ export default function WalletButtons({
           </button>
         )
       })}
+
+      {/* Privy Email/Social Login Button */}
+      <button
+        type='button'
+        onClick={onPrivyLogin}
+        className='group flex w-full items-center justify-between rounded-lg border border-neutral-700 bg-neutral-900/50 p-4 transition-all hover:border-primary-500/50 hover:bg-neutral-800'
+      >
+        <span className='flex items-center gap-3'>
+          <div className='flex h-10 w-10 items-center justify-center rounded-full bg-white/10 p-2'>
+            <Image
+              src='/images/wallets/privy.svg'
+              alt='Privy'
+              width={24}
+              height={24}
+              className='h-full w-full object-contain'
+            />
+          </div>
+          <span className='font-medium text-neutral-100'>Email</span>
+        </span>
+      </button>
     </div>
   )
 }

@@ -43,12 +43,6 @@ export const connectors: WalletConnector[] = [
     connector: metaMaskConnector,
   },
   {
-    id: 'coinbaseWallet',
-    name: 'Coinbase Wallet',
-    icon: '/images/wallets/coinbase.svg',
-    connector: coinbaseWalletConnector,
-  },
-  {
     id: 'walletConnect',
     name: 'WalletConnect',
     icon: '/images/wallets/walletconnect.svg',
@@ -59,6 +53,12 @@ export const connectors: WalletConnector[] = [
     name: 'Browser Wallet',
     icon: '/images/wallets/browser.svg',
     connector: injectedConnector,
+  },
+  {
+    id: 'coinbaseWallet',
+    name: 'Coinbase Wallet',
+    icon: '/images/wallets/coinbase.svg',
+    connector: coinbaseWalletConnector,
   },
   {
     id: 'safe',
