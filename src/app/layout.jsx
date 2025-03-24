@@ -4,7 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import dynamic from 'next/dynamic'
 import { Montserrat } from 'next/font/google'
 import { headers } from 'next/headers'
-import React, { Suspense } from 'react'
+import React from 'react'
 import { cookieToInitialState } from 'wagmi'
 
 import '@/styles/globals.css'
@@ -17,7 +17,6 @@ import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
 import { wagmiConfig } from '@/lib/wagmi'
 
-import Loading from './loading'
 import { Providers } from '../providers'
 
 const montserrat = Montserrat({
@@ -82,7 +81,7 @@ export default function RootLayout({ children }) {
       <body suppressHydrationWarning className={montserrat.className}>
         <Providers initialState={initialState}>
           <Header />
-          <Suspense fallback={<Loading />}>{children}</Suspense>
+          {children}
           <TransactionWatcher />
           <SpeedInsights />
           <FeedbackButton />
