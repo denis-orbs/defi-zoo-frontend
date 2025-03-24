@@ -46,7 +46,7 @@ export const metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
     siteName: siteConfig.title,
-    images: [`${siteConfig.title}/cover.png`],
+    images: [`projects/${siteConfig.title?.toLowerCase()}/cover.png`],
     type: 'website',
     locale: 'en_US',
   },
@@ -54,7 +54,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [`${siteConfig.title}/cover.png`],
+    images: [`projects/${siteConfig.title?.toLowerCase()}/cover.png`],
   },
 }
 
