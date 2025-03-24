@@ -455,6 +455,7 @@ function SwapForm({
             setOtherAsset={asset => setFromAsset(asset)}
             amount={formattedAmounts[Field.CURRENCY_B]}
             useFormattedAmount
+            showCaret
             disabled
           />
           {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
