@@ -1,14 +1,14 @@
 'use client'
 
-import Image from 'next/image'
+import { usePrivy } from '@privy-io/react-auth'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
+import WalletButtons from '@/components/wallet/WalletButtons'
 import { getOrderedChains } from '@/config'
-import { connectors as walletConnectors } from '@/lib/wallets'
 
 interface WalletModalProps {
   isOpen: boolean
@@ -22,19 +22,36 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
   const { isConnected, address } = useAccount()
   const chainId = useChainId()
   const { switchChain } = useSwitchChain()
+  const { login, authenticated, logout } = usePrivy()
   const supportedChains = getOrderedChains()
   const [selectedConnectorId, setSelectedConnectorId] = useState<string | null>(null)
 
   // Determine if we're on the right chain
-  const isWrongNetwork = isConnected && !supportedChains.some(chain => chain.id === chainId)
+  const isWrongNetwork = isConnected && !authenticated && !supportedChains.some(chain => chain.id === chainId)
+
+  const handlePrivyLogin = () => {
+    login()
+    closeModal()
+  }
 
   const handleConnect = (connector: any) => {
     setSelectedConnectorId(connector.id)
+
+    // If this is the privy connector, use Privy login
+    if (connector.id === 'privy') {
+      handlePrivyLogin()
+      return
+    }
+
     connect({ connector: connector.connector })
   }
 
   const handleDisconnect = () => {
-    disconnect()
+    if (authenticated) {
+      logout()
+    } else {
+      disconnect()
+    }
     closeModal()
   }
 
@@ -56,18 +73,20 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         isIntl={false}
         background={undefined}
       >
-        <ModalBody className=''>
+        <ModalBody className='p-6'>
           <div className='flex flex-col items-center gap-4'>
-            <p className='text-neutral-100'>{t('Please switch to a supported network')}</p>
-            <PrimaryButton onClick={handleSwitchChain}>{t('Switch Network')}</PrimaryButton>
+            <p className='text-center text-sm text-neutral-100'>{t('Please switch to a supported network')}</p>
+            <PrimaryButton onClick={handleSwitchChain} className='w-full'>
+              {t('Switch Network')}
+            </PrimaryButton>
           </div>
         </ModalBody>
       </Modal>
     )
   }
 
-  // Display account management if connected
-  if (isConnected && address) {
+  // Display account management if connected with Privy or regular wallet
+  if ((isConnected && address) || authenticated) {
     return (
       <Modal
         isOpen={isOpen}
@@ -77,11 +96,11 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         isIntl={false}
         background={undefined}
       >
-        <ModalBody className=''>
-          <div className='flex flex-col items-center gap-4'>
-            <div className='w-full rounded-lg bg-neutral-800 p-4'>
-              <p className='text-sm text-neutral-400'>{t('Connected with')}</p>
-              <p className='font-medium text-neutral-100'>{address}</p>
+        <ModalBody className='p-6'>
+          <div className='flex flex-col gap-4'>
+            <div className='w-full overflow-hidden rounded-lg bg-neutral-800/50 p-4'>
+              <p className='text-xs text-neutral-400'>{t('Connected with')}</p>
+              <p className='mt-1 break-all font-medium text-neutral-100'>{address}</p>
             </div>
             <PrimaryButton onClick={handleDisconnect} className='w-full'>
               {t('Disconnect')}
@@ -102,29 +121,20 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
       isIntl={false}
       background={undefined}
     >
-      <ModalBody className=''>
+      <ModalBody className='p-6'>
         <div className='flex flex-col gap-4'>
           {error && (
-            <div className='rounded-md bg-red-900/20 p-3 text-red-400'>
+            <div className='rounded-lg bg-error-500/10 p-4 text-sm text-error-500'>
               {error.message || t('Error connecting wallet')}
             </div>
           )}
 
-          {walletConnectors.map(wallet => (
-            <button
-              key={wallet.id}
-              type='button'
-              onClick={() => handleConnect(wallet)}
-              disabled={isPending && selectedConnectorId === wallet.id}
-              className='flex w-full items-center justify-between rounded-lg border border-neutral-700 p-4 transition-colors hover:bg-neutral-800'
-            >
-              <span className='flex items-center gap-3 font-medium text-neutral-100'>
-                {wallet.icon && <Image src={wallet.icon} alt={wallet.name} width={24} height={24} />}
-                {wallet.name}
-                {isPending && selectedConnectorId === wallet.id && ' (connecting...)'}
-              </span>
-            </button>
-          ))}
+          <WalletButtons
+            onPrivyLogin={handlePrivyLogin}
+            onConnectWallet={handleConnect}
+            isPending={isPending}
+            selectedConnectorId={selectedConnectorId}
+          />
         </div>
       </ModalBody>
     </Modal>
