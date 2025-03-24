@@ -90,7 +90,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: '0x2aC6b269e00281FFc0C5F325f324716D888d4790',
+    address: zeroAddress,
   },
 }
 
