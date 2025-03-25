@@ -61,7 +61,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           <p className='max-w-3xl text-neutral-300'>
             Pair your tokens to provide liquidity. Stake the LP tokens to earn fees and participate in early mining.{' '}
             <a
-              href={`${currentProject.socials.docs}/pre-mining`}
+              href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
               className='text-primary-500 hover:text-primary-400'
               target='_blank'
               rel='noopener noreferrer'
