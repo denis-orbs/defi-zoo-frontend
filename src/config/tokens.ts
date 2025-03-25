@@ -170,7 +170,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     symbol: 'veCATX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: '/projects/catex/veNFT.png',
+    logoURI: '/projects/catex/veNft.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
