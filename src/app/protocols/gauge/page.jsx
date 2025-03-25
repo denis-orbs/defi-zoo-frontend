@@ -48,11 +48,15 @@ export default function GaugePage() {
                 <div className='flex items-center gap-3'>
                   <IconGroup
                     className='-space-x-1'
-                    classNames={{
-                      image: 'outline-2 h-5 w-5',
-                    }}
-                    logo1={selected.token0.logoURI}
-                    logo2={selected.token1.logoURI}
+                    classNames={{ image: 'outline-2 h-5 w-5' }}
+                    logo1={
+                      selected.token0.logoURI ||
+                      'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/question_mark_icon.png'
+                    }
+                    logo2={
+                      selected.token1.logoURI ||
+                      'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/question_mark_icon.png'
+                    }
                   />
                   <div className='flex items-end gap-2'>
                     <TextHeading>{selected.symbol}</TextHeading>
