@@ -139,7 +139,7 @@ function Footer({ isHomePage = false }) {
           <Image
             width={500}
             height={500}
-            className='invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] pt-6 opacity-[5%] sm:visible sm:block'
+            className='invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] object-contain pt-6 opacity-[5%] sm:visible sm:block'
             src={currentProject.branding.tokenLogo}
             alt='background logo'
           />
@@ -149,7 +149,7 @@ function Footer({ isHomePage = false }) {
                 <Image
                   width={106}
                   height={60}
-                  className='h-6 w-[106px] cursor-pointer'
+                  className='h-6 w-[106px] cursor-pointer object-contain'
                   src={currentProject.branding.logoUri}
                   alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
