@@ -20,7 +20,7 @@ interface BridgePartner {
 interface ProjectSocials {
   twitter: string
   discord: string
-  telegram: string
+  telegram?: string
   medium: string
   legalDisclaimer: string
   analyticsUrl: string
@@ -161,7 +161,6 @@ const projectContentConfig: Record<
       twitter: 'https://x.com/ocelexfi',
       discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/ocelex.eth',
-      telegram: 'https://t.me/ocelexfi',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
@@ -191,7 +190,6 @@ const projectContentConfig: Record<
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
-      telegram: 'https://t.me/catexfi',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
       docs: 'https://catex.gitbook.io/catex',

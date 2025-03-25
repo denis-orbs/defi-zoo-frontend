@@ -46,7 +46,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
     listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/feat/catex',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
-    rpcs: ['https://polygon.llamarpc.com', 'https://polygon.drpc.org', 'https://rpc-mainnet.matic.quiknode.pro'],
+    rpcs: ['https://polygon.drpc.org', 'https://rpc-mainnet.matic.quiknode.pro'],
   },
 }
 
