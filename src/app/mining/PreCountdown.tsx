@@ -96,10 +96,6 @@ export default function PreCountdown() {
           ))}
         </div>
       </div>
-
-      <div className='mt-2 rounded-full border border-primary-500/20 bg-neutral-800 px-4 py-2 text-center text-sm font-medium text-primary-300 sm:text-base'>
-        Stay tuned for our official launch date
-      </div>
     </div>
   )
 }
