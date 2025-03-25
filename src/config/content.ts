@@ -1,4 +1,4 @@
-import { Chain, linea, zircuit } from 'viem/chains'
+import { Chain, linea, polygon, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -20,7 +20,7 @@ interface BridgePartner {
 interface ProjectSocials {
   twitter: string
   discord: string
-  telegram: string
+  telegram?: string
   medium: string
   legalDisclaimer: string
   analyticsUrl: string
@@ -52,6 +52,21 @@ export interface ProjectConfig {
     heroMobileBackground?: string
     heroLogo: string
     tokenimicsUrl: string
+    tradeCard?: {
+      title: string
+      description: string
+    }
+    stakeCard?: {
+      title: string
+      description: string
+    }
+    liquidityCard?: {
+      title: string
+      description: string
+    }
+  }
+  footerContent?: {
+    description: string
   }
   socials: ProjectSocials
 }
@@ -161,11 +176,58 @@ const projectContentConfig: Record<
       twitter: 'https://x.com/ocelexfi',
       discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/ocelex.eth',
-      telegram: 'https://t.me/ocelexfi',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
       gtag: 'G-SYVY2Y0NJD',
+    },
+  },
+  [polygon.id]: {
+    title: 'Catex',
+    chain: polygon,
+    bridgePartners: [],
+    branding: {
+      tokenLogo: '/projects/catex/tokenLogo.png',
+      appUrl: 'https://app.catex.fi',
+      logoUri: '/projects/catex/logo.png',
+      favicon: '/favicon/catex/favicon.ico',
+      manifest: '/favicon/catex/site.webmanifest',
+    },
+    homeContent: {
+      heroTitle: 'The MetaDEX Built for Polygon',
+      heroText: `Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.`,
+      heroDesktopBackground: '/projects/catex/hero.png',
+      heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
+      tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Catex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder.`,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Catex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/Catex_Fi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
+      legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://catex.gitbook.io/catex',
+      gtag: '',
+    },
+    footerContent: {
+      description:
+        "Catex is Polygon's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
 }

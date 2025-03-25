@@ -7,6 +7,7 @@ import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { gammaHypervisorAbi } from '@/constant/abi/fusion'
 import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
+import { wagmiConfig } from '@/lib/wagmi'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools/hooks'
@@ -14,7 +15,6 @@ import { Pool } from '@/state/pools/types'
 import { addLiquidityToSteerPool, removeLiquidityFromSteerPool } from '@/state/steer/mutations'
 import { fetchSteerPoolRange } from '@/state/steer/queries'
 import { startTransactionGroup } from '@/state/transactions/groups'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 /**
  * Hook for depositing into a Steer pool

@@ -1,18 +1,18 @@
 import { Address, Hash } from 'viem'
 import { waitForTransactionReceipt } from 'wagmi/actions'
 
+import { getQueryClient } from '@/lib/queryClientInstance'
+import { wagmiConfig } from '@/lib/wagmi'
 import { debugLog } from '@/state/transactions/utils'
-import { queryClient, wagmiConfig } from '@/wallets/rainbowkit'
 
 import { FINAL_STALE_TIME, PENDING_STALE_TIME, TRANSACTIONS_KEY } from './constants'
 import { updateGroupWithTransaction } from './groups'
 import { isFinalStatus, isPendingStatus, Transaction, TransactionStore } from './types'
-
 /**
  * Updates transaction state in the store with group awareness
  */
 export function updateTransactionState(transactionId: string, update: Partial<Transaction>) {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
     // If there are active groups, only update the group, not the transactions
     if (old?.groups && Object.keys(old.groups).length > 0) {
       if (update.title) {
@@ -52,7 +52,7 @@ export function updateTransactionState(transactionId: string, update: Partial<Tr
  * ```
  */
 export function removeTransaction(transactionId: string) {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
     const { [transactionId]: _, ...rest } = old?.transactions || {}
     return {
       transactions: rest,
@@ -71,7 +71,7 @@ export function removeTransaction(transactionId: string) {
  * ```
  */
 export const removeTransactionFromWatcher = (transactionId: string) => {
-  queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+  getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
     const { [transactionId]: _, ...rest } = old?.transactions || {}
     return {
       transactions: rest,
@@ -343,7 +343,7 @@ export function setupTransactionCleanup() {
   setInterval(() => {
     const now = Date.now()
 
-    queryClient.setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
+    getQueryClient().setQueryData<TransactionStore>(TRANSACTIONS_KEY, old => {
       if (!old?.transactions) return { transactions: {}, groups: {} }
 
       const updatedTransactions: Record<string, Transaction> = {}

@@ -46,7 +46,7 @@ export function useAssets() {
 
   const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
 
-  // Sanity Check Verified assets query - runs in background
+  // // Sanity Check Verified assets query - runs in background
   const verifiedAssetsQuery = useQuery({
     queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
     queryFn: () =>

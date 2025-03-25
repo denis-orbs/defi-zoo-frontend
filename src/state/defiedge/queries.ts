@@ -3,8 +3,8 @@ import { Address } from 'viem'
 
 import { defiedgeStrategyAbi } from '@/constant/abi/fusion'
 import { fromWei } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Pool } from '@/state/pools/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 /**
  * Fetches Defiedge strategy information including prices and TWAP status

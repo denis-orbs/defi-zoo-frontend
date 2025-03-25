@@ -4,7 +4,7 @@ import { BigNumber } from 'bignumber.js'
 import { Address, zeroAddress } from 'viem'
 
 import { colorThemes, CONTRACTS, projectContent } from '@/config'
-import { QuoteSource } from '@/config/routing'
+import { AGGREGATOR_CONFIG, QuoteSource } from '@/config/routing'
 import { ZERO_ADDRESS } from '@/constant'
 import { routerAbi } from '@/constant/abi'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
@@ -12,6 +12,7 @@ import { computeRealizedLPFeePercent } from '@/lib/fusion/computeRealizedLPFeePe
 import { encodeRouteToPath, Trade } from '@/lib/fusion-sdk'
 import { CurrencyAmount, JSBI, NATIVE, TradeType } from '@/lib/sdk'
 import { fromWei } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import {
   AggregatorQuoteParams,
   BaseQuoteParams,
@@ -27,28 +28,6 @@ import {
   getOpenOceanRoutes,
   getV1Routes,
 } from '@/state/quotes/utils'
-import { wagmiConfig } from '@/wallets/rainbowkit'
-
-// API configuration for different aggregators
-// TODO: Make dynamic and move to config
-const AGGREGATOR_CONFIG = {
-  KYBER: {
-    API: 'https://aggregator-api.kyberswap.com/linea/api/v1',
-    ETH_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
-  },
-  ODOS: {
-    API: 'https://api.odos.xyz/sor/quote/v2',
-    SOURCES: ['Wrapped Ether', 'Lynex Fusion', 'Lynex V1 Volatile', 'Lynex V1 Stable', 'Overnight Exchange'],
-    REFERRAL_CODE: 1930311944,
-  },
-  OPENOCEAN: {
-    API: 'https://open-api.openocean.finance/v3/linea',
-    ENABLED_DEX_IDS: '19,18',
-    CONNECTORS:
-      '0x1a51b19CE03dbE0Cb44C1528E34a7EDD7771E9Af,0x63349BA5E1F71252eCD56E8F950D1A518B400b60,0xb79dd08ea68a908a97220c76d19a6aa9cbde4376,0x11d8680c7f8f82f623e840130eb06c33d9f90c89,0xB5beDd42000b71FddE22D3eE8a79Bd49A568fC8F',
-    REFERRER: '0xDb73ba19F072D0Fbc865781Ba468A9F8B77aD2C4',
-  },
-}
 
 // Kyber quote fetching
 export const fetchKyberQuote = async ({
@@ -58,16 +37,23 @@ export const fetchKyberQuote = async ({
   slippage,
   currencyInUsdPrice,
   currencyOutUsdPrice,
-}: BaseQuoteParams): Promise<QuoteReponse | null> => {
+  chainId,
+}: BaseQuoteParams & { chainId: number }): Promise<QuoteReponse | null> => {
   try {
+    const config = AGGREGATOR_CONFIG[chainId]?.KYBER
+    if (!config) {
+      console.debug('Kyber not configured for this chain')
+      return null
+    }
+
     const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
     if (amountInWei.eq(0)) return null
 
-    const inTokenAddress = currencyIn instanceof NATIVE ? AGGREGATOR_CONFIG.KYBER.ETH_ADDRESS : currencyIn.address
-    const outTokenAddress = currencyOut instanceof NATIVE ? AGGREGATOR_CONFIG.KYBER.ETH_ADDRESS : currencyOut.address
+    const inTokenAddress = currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address
+    const outTokenAddress = currencyOut instanceof NATIVE ? config.NATIVE_ADDRESS : currencyOut.address
 
     const response = await fetch(
-      `${AGGREGATOR_CONFIG.KYBER.API}/routes?tokenIn=${inTokenAddress}&tokenOut=${outTokenAddress}&amountIn=${amountInWei.toString()}&source=lynex`,
+      `${config.API}/routes?tokenIn=${inTokenAddress}&tokenOut=${outTokenAddress}&amountIn=${amountInWei.toString()}&source=lynex`,
     )
     const {
       data: { routeSummary },
@@ -113,6 +99,12 @@ export const fetchOdosQuote = async ({
   currencyOutUsdPrice,
 }: AggregatorQuoteParams & { chainId: number }): Promise<QuoteReponse | null> => {
   try {
+    const config = AGGREGATOR_CONFIG[chainId]?.ODOS
+    if (!config) {
+      console.debug('Odos not configured for this chain')
+      return null
+    }
+
     if (!currencyIn || !currencyOut) return null
 
     const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
@@ -137,8 +129,8 @@ export const fetchOdosQuote = async ({
       pathVizImage: true,
       disableRFQs: true,
       compact: false,
-      sourceWhitelist: AGGREGATOR_CONFIG.ODOS.SOURCES,
-      referralCode: AGGREGATOR_CONFIG.ODOS.REFERRAL_CODE,
+      sourceWhitelist: config.SOURCES,
+      referralCode: config.REFERRAL_CODE,
       pathVizImageConfig: {
         linkColors: [
           colorThemes[chainId].secondary[200],
@@ -153,7 +145,7 @@ export const fetchOdosQuote = async ({
       },
     }
 
-    const response = await fetch(AGGREGATOR_CONFIG.ODOS.API, {
+    const response = await fetch(config.API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(quoteRequestBody),
@@ -200,26 +192,35 @@ export const fetchOpenOceanQuote = async ({
   account,
   slippage,
   gasPrice,
+  chainId,
   currencyInUsdPrice,
   currencyOutUsdPrice,
-}: OpenOceanQuoteParams): Promise<QuoteReponse | null> => {
+}: OpenOceanQuoteParams & { chainId: number }): Promise<QuoteReponse | null> => {
   try {
+    const config = AGGREGATOR_CONFIG[chainId]?.OPENOCEAN
+    if (!config) {
+      console.debug('OpenOcean not configured for this chain')
+      return null
+    }
+
     const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
     if (amountInWei.eq(0)) return null
 
     const params = new URLSearchParams({
-      inTokenAddress: currencyIn instanceof NATIVE ? AGGREGATOR_CONFIG.KYBER.ETH_ADDRESS : currencyIn.address,
-      outTokenAddress: currencyOut instanceof NATIVE ? AGGREGATOR_CONFIG.KYBER.ETH_ADDRESS : currencyOut.address,
+      inTokenAddress:
+        currencyIn instanceof NATIVE ? AGGREGATOR_CONFIG[chainId].KYBER.NATIVE_ADDRESS : currencyIn.address,
+      outTokenAddress:
+        currencyOut instanceof NATIVE ? AGGREGATOR_CONFIG[chainId].KYBER.NATIVE_ADDRESS : currencyOut.address,
       amount: fromWei(amountInWei.toString(), currencyIn.decimals).toString(),
       gasPrice,
       slippage: slippage.toString(),
       account,
-      referrer: AGGREGATOR_CONFIG.OPENOCEAN.REFERRER,
-      enabledDexIds: AGGREGATOR_CONFIG.OPENOCEAN.ENABLED_DEX_IDS,
-      connectors: AGGREGATOR_CONFIG.OPENOCEAN.CONNECTORS,
+      referrer: config.REFERRER,
+      enabledDexIds: config.ENABLED_DEX_IDS,
+      connectors: config.CONNECTORS,
     })
 
-    const response = await fetch(`${AGGREGATOR_CONFIG.OPENOCEAN.API}/quote?${params.toString()}`)
+    const response = await fetch(`${config.API}/quote?${params.toString()}`)
     const { data } = await response.json()
     if (!data?.outAmount) return null
 

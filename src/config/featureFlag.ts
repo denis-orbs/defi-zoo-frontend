@@ -1,4 +1,4 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -6,16 +6,56 @@ export enum FeatureFlag {
   // Misc Features
   SquidBridge = 'squidBridge',
   Twap = 'twap',
+  SwapChart = 'swapChart',
+  // Core Features
+  PreMining = 'preMining',
+  SingleDeposit = 'singleDeposit',
+  Pools = 'pools',
+  Ido = 'ido',
+  Dashboard = 'dashboard',
+  ProtocolTokenIsLive = 'protocolTokenIsLive',
+  // Temp feature flag until we can move over everybody to v2
+  V2ManageLiquidity = 'v2ManageLiquidity',
+  // Homepage Flags
+  showHomepageBannerState = 'showHomepageBannerState',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
   [linea.id]: {
     [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.Twap]: true,
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: true,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.showHomepageBannerState]: true,
+    [FeatureFlag.SwapChart]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
     [FeatureFlag.Twap]: false,
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: true,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.showHomepageBannerState]: true,
+    [FeatureFlag.SwapChart]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
+  },
+  [polygon.id]: {
+    [FeatureFlag.SquidBridge]: true,
+    [FeatureFlag.PreMining]: true,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: false,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.V2ManageLiquidity]: true,
+    [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
   },
 }
 
