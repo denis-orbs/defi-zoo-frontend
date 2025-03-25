@@ -7,6 +7,7 @@ import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
+import { useProject } from '@/context/ProjectProvider'
 import { useUserPreMiningData } from '@/state/preMining/hooks'
 
 import MiningTable from './MiningTable'
@@ -50,8 +51,26 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
     [tab, setTab],
   )
 
+  const { currentProject } = useProject()
+
   return (
     <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-8'>
+        <div className='flex flex-col gap-2'>
+          <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
+          <p className='max-w-3xl text-neutral-300'>
+            Pair your tokens to provide liquidity. Stake the LP tokens to earn fees and participate in early mining.{' '}
+            <a
+              href={`${currentProject.socials.docs}/pre-mining`}
+              className='text-primary-500 hover:text-primary-400'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              Learn More
+            </a>
+          </p>
+        </div>
+      </div>
       <Countdown targetDate={Date.parse('2025-03-31T12:00:00Z')} title='Starts in' />
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
