@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
@@ -8,7 +8,7 @@ import Modal, { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
 import Toggle from '@/components/toggle'
 import { FeatureFlag, isFeatureEnabled } from '@/config'
-import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
+import { useChartSettings, useInfiniteApprovals, useSettings } from '@/stateV1/settings/hooks'
 import { SettingsIcon } from '@/svgs'
 
 import { RouteAggregators } from './RouteAggregators'
@@ -19,6 +19,7 @@ function TxnSettings() {
   const [popup, setPopup] = useState(false)
   const { slippage, deadline, updateSlippage, updateDeadline } = useSettings()
   const { showChart, toggleChartDisplay } = useChartSettings()
+  const { infiniteApprovals, toggleInfiniteApprovalsSettings } = useInfiniteApprovals()
   const chainId = useChainId()
   const showChartSettingFlag = isFeatureEnabled(chainId, FeatureFlag.SwapChart)
   const t = useTranslations()
@@ -89,6 +90,16 @@ function TxnSettings() {
                 </div>
               </div>
             )}
+
+            <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
+              <div className='flex w-full items-center justify-between'>
+                <p className='text-lg font-medium'>{t('Infinite Approvals')}</p>
+                <Toggle checked={infiniteApprovals} onChange={toggleInfiniteApprovalsSettings} />
+              </div>
+              <p className='text-sm text-neutral-300'>
+                {t('Allow infinite token approvals for all swaps. This saves gas and time but has lower security.')}
+              </p>
+            </div>
 
             {/* Divider */}
             <div className='h-px w-full bg-neutral-700' />

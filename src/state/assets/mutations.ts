@@ -1,8 +1,9 @@
-import { Address, erc20Abi } from 'viem'
+import { Address, erc20Abi, maxUint256 } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { NATIVE_CURRENCY } from '@/config/tokens'
 import { writeAndWatchContract } from '@/state/transactions'
+import store from '@/stateV1'
 
 export async function approveToken({
   tokenAddress,
@@ -15,12 +16,23 @@ export async function approveToken({
   amount: string
   symbol: string
 }) {
+  const state = store.getState()
+  const { infiniteApprovals } = state.settings
+  let approvalAmount: bigint
+  if (infiniteApprovals) {
+    approvalAmount = maxUint256
+  } else {
+    const baseAmount = BigInt(amount)
+    const bufferedAmount = (baseAmount * 105n) / 100n
+    approvalAmount = bufferedAmount > maxUint256 ? baseAmount : bufferedAmount
+  }
+
   // @ts-ignore
   const receipt = await writeAndWatchContract({
     address: tokenAddress,
     abi: erc20Abi,
     functionName: 'approve',
-    args: [spender, BigInt(amount)],
+    args: [spender, approvalAmount],
     title: 'Approve Token',
     description: `Approve ${symbol}`,
   })
