@@ -160,6 +160,7 @@ export default function MyMiningPositionsTable({
   currentPage = 1,
   currentSort = 'value',
   isDescSort = true,
+  currentTab,
 }) {
   // Filter pools to only show those with staked positions
   const stakedPools = pools.filter(pool => pool.account?.stakedBalance && pool.account.stakedBalance.gt(0))
@@ -243,6 +244,7 @@ export default function MyMiningPositionsTable({
         totalPages={totalPages}
         pageSize={pageSize}
         totalItems={totalItems}
+        currentTab={currentTab}
       />
     </div>
   )

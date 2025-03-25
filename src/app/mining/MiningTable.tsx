@@ -136,6 +136,7 @@ export default function ServerPoolsTable({
   currentPage = 1,
   currentSort = 'multiplier',
   isDescSort = true,
+  currentTab,
 }) {
   // Filter, format, and sort pools
   const searchFilteredPools = filterPoolsBySearch(pools, searchText)
@@ -185,6 +186,7 @@ export default function ServerPoolsTable({
         totalPages={totalPages}
         pageSize={pageSize}
         totalItems={totalItems}
+        currentTab={currentTab}
       />
     </div>
   )

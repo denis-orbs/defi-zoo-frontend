@@ -94,6 +94,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           currentPage={page}
           currentSort={sort}
           isDescSort={isDesc}
+          currentTab={tab}
         />
       ) : (
         <MyMiningPositionsTable
@@ -103,6 +104,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           currentSort={sort}
           isDescSort={isDesc}
           isInactive={false}
+          currentTab={tab}
         />
       )}
     </div>

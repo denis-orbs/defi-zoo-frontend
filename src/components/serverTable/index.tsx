@@ -120,6 +120,7 @@ interface TableProps {
   bgHightLight?: string // Highlight background color
   defaultHead?: { [key: string]: string | number | React.ReactNode } // Default header row
   translations?: Record<string, string> // Translations for labels
+  currentTab?: string // New prop to explicitly specify the active tab
 }
 
 /**
@@ -150,6 +151,7 @@ function ServerTable({
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
   translations = {},
+  currentTab, // Add this new prop
 }: TableProps) {
   // Calculate total items and pages if not provided
   const totalItems = externalTotalItems !== undefined ? externalTotalItems : data.length
@@ -169,19 +171,25 @@ function ServerTable({
    * This preserves existing URL parameters while updating specific ones.
    */
   const generateUrl = (page: number, sort?: string, desc?: boolean) => {
-    // Start with the current URL parameters
+    // Create a new URLSearchParams with the current query
     const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
 
-    // Update parameters
+    // Handle page parameter
     if (page !== 1) {
       searchParams.set('page', page.toString())
     } else {
       searchParams.delete('page')
     }
 
+    // Handle sort parameters
     if (sort) {
       searchParams.set('sort', sort)
       searchParams.set('isDesc', desc ? 'true' : 'false')
+    }
+
+    // Override tab if explicitly provided
+    if (currentTab) {
+      searchParams.set('tab', currentTab)
     }
 
     return `?${searchParams.toString()}`
