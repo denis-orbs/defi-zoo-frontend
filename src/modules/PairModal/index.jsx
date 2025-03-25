@@ -6,6 +6,9 @@ import SearchInput from '@/components/input/SearchInput'
 import Modal from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
 
+const DEFAULT_TOKEN_ICON =
+  'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/question_mark_icon.png'
+
 function PairModal({ popup, setPopup, setSelected, pools }) {
   const [searchText, setSearchText] = useState('')
   const t = useTranslations()
@@ -50,11 +53,9 @@ function PairModal({ popup, setPopup, setSelected, pools }) {
               <div className='flex items-center gap-3'>
                 <IconGroup
                   className='-space-x-2'
-                  classNames={{
-                    image: 'outline-2 w-8 h-8',
-                  }}
-                  logo1={pool.token0.logoURI}
-                  logo2={pool.token1.logoURI}
+                  classNames={{ image: 'outline-2 w-8 h-8' }}
+                  logo1={pool.token0.logoURI || DEFAULT_TOKEN_ICON}
+                  logo2={pool.token1.logoURI || DEFAULT_TOKEN_ICON}
                 />
                 <div className='flex flex-col'>
                   <TextHeading>{pool.symbol}</TextHeading>
