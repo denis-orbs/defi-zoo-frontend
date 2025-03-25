@@ -32,18 +32,11 @@ const walletConnectConnector = walletConnect({
 // Export all connectors as an array with metadata
 export const connectors: WalletConnector[] = [
   {
-    id: 'metaMask',
-    name: 'MetaMask',
-    icon: '/images/wallets/metamask.svg',
-    description: 'Popular',
-    connector: injectedConnector,
-  },
-  {
-    id: 'rabby',
-    name: 'Rabby',
-    icon: '/images/wallets/rabby.svg',
-    description: 'Popular',
-    connector: injectedConnector,
+    id: 'walletConnect',
+    name: 'WalletConnect',
+    icon: '/images/wallets/walletconnect.svg',
+    description: 'Connect with other wallets',
+    connector: walletConnectConnector,
   },
   {
     id: 'coinbaseWallet',
@@ -53,11 +46,18 @@ export const connectors: WalletConnector[] = [
     connector: coinbaseWalletConnector,
   },
   {
-    id: 'walletConnect',
-    name: 'WalletConnect',
-    icon: '/images/wallets/walletconnect.svg',
-    description: 'Connect with other wallets',
-    connector: walletConnectConnector,
+    id: 'rabby',
+    name: 'Rabby',
+    icon: '/images/wallets/rabby.svg',
+    description: 'Popular',
+    connector: injectedConnector,
+  },
+  {
+    id: 'metaMask',
+    name: 'MetaMask',
+    icon: '/images/wallets/metamask.svg',
+    description: 'Popular',
+    connector: injectedConnector,
   },
   {
     id: 'injected',

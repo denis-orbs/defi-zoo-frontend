@@ -6,6 +6,7 @@ import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } fro
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
+import DetectedWallets from '@/components/wallet/DetectedWallets'
 import WalletButtons from '@/components/wallet/WalletButtons'
 import { getOrderedChains } from '@/config'
 import { useSignWallet } from '@/hooks/useSignWallet'
@@ -125,12 +126,17 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
       background={undefined}
     >
       <ModalBody className='px-0 lg:px-0'>
-        <div className='flex w-full flex-col gap-2'>
+        <div className='flex max-h-[400px] w-full flex-col gap-2 overflow-y-auto'>
           {error && (
             <div className='mx-5 rounded-lg bg-error-500/10 p-2 text-sm text-error-500'>
               {error.message || t('Error connecting wallet')}
             </div>
           )}
+          <DetectedWallets
+            onConnectWallet={handleConnect}
+            isPending={isPending}
+            selectedConnectorId={selectedConnectorId}
+          />
           <WalletButtons
             onConnectWallet={handleConnect}
             isPending={isPending}

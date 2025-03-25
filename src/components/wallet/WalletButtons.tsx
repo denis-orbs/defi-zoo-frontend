@@ -14,6 +14,7 @@ interface WalletButtonsProps {
 export default function WalletButtons({ onConnectWallet, isPending, selectedConnectorId }: WalletButtonsProps) {
   return (
     <div className='flex flex-col gap-2'>
+      <p className='mx-5 mb-0 text-xs font-medium text-neutral-400'>Popular Wallets</p>
       {/* Wallet Connectors */}
       {connectors.map(wallet => {
         if (wallet.id === 'privy') return null
