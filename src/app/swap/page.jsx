@@ -47,14 +47,14 @@ export default function SwapPage() {
         setFromAddress(NATIVE_CURRENCY[chainId].symbol)
         setToAddress(CONTRACTS.protocolToken[chainId])
       } else {
-        // Default to native currency → stablecoin when protocol token is not live
+        // Default to stablecoin → native currency when protocol token is not live
         const availableStablecoins = STABLECOINS[chainId]
         const defaultStablecoin = availableStablecoins
           ? Object.values(availableStablecoins)[0]?.address
           : NATIVE_CURRENCY[chainId].symbol
 
-        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-        setToAddress(defaultStablecoin)
+        setFromAddress(defaultStablecoin)
+        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
       }
 
       push(`/swap?swapType=${swapType}`)
@@ -77,14 +77,14 @@ export default function SwapPage() {
         setFromAddress(NATIVE_CURRENCY[chainId].symbol)
         setToAddress(CONTRACTS.protocolToken[chainId])
       } else {
-        // When protocol token isn't live, default to native → stablecoin
+        // When protocol token isn't live, default to stablecoin → native
         const availableStablecoins = STABLECOINS[chainId]
         const defaultStablecoin = availableStablecoins
           ? Object.values(availableStablecoins)[0]?.address
           : NATIVE_CURRENCY[chainId].symbol
 
-        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-        setToAddress(defaultStablecoin)
+        setFromAddress(defaultStablecoin)
+        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
       }
       return
     }
@@ -123,12 +123,8 @@ export default function SwapPage() {
       if (protocolTokenIsLive) {
         setToAddress(CONTRACTS.protocolToken[chainId])
       } else {
-        const availableStablecoins = STABLECOINS[chainId]
-        const defaultStablecoin = availableStablecoins
-          ? Object.values(availableStablecoins)[0]?.address
-          : CONTRACTS.protocolToken[chainId]
-
-        setToAddress(defaultStablecoin)
+        // When protocol token isn't live, set "to" to native currency
+        setToAddress(NATIVE_CURRENCY[chainId].symbol)
       }
     } else {
       // Set default pair based on protocol token availability
@@ -142,8 +138,8 @@ export default function SwapPage() {
           ? Object.values(availableStablecoins)[0]?.address
           : CONTRACTS.protocolToken[chainId]
 
-        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-        setToAddress(defaultStablecoin)
+        setFromAddress(defaultStablecoin)
+        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
       }
     }
   }, [assets, searchParams, fromAddress, toAddress, chainId])
