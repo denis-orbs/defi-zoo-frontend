@@ -124,6 +124,7 @@ export interface Pool {
   points?: PointData[]
   // For ichi one sided pools (vault)
   depositToken?: string
+  variantName?: string
   allowed0?: boolean
   allowed1?: boolean
   promoted?: boolean

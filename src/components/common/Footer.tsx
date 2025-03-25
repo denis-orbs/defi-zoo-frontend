@@ -154,7 +154,9 @@ function Footer({ isHomePage = false }) {
                   alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-sm leading-4 text-neutral-400'>{currentProject.homeContent.heroText}</p>
+                <p className='mt-4 text-sm leading-4 text-neutral-400'>
+                  {currentProject?.footerContent?.description || currentProject.homeContent.heroText}
+                </p>
                 <div className='mt-10 text-sm hover:underline'>
                   <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
                     Legal Disclaimer

@@ -83,7 +83,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
         <div className='flex flex-col gap-1'>
           <TextHeading>{pool?.symbol}</TextHeading>
           <Paragraph className='text-sm'>
-            {pool?.manager} {pool?.type} - {pool?.variant}
+            {pool?.manager} {pool?.type} - {pool?.variantName}
           </Paragraph>
         </div>
       </div>

@@ -27,8 +27,8 @@ function Separator() {
   )
 }
 // Enhanced TimeUnit component
-function TimeUnit({ value, label }: { value: number; label: string }) {
-  const formattedValue = value.toString().padStart(2, '0')
+function TimeUnit({ value, label, isEmpty = false }: { value: number; label: string; isEmpty?: boolean }) {
+  const formattedValue = isEmpty ? '' : value.toString().padStart(2, '0')
 
   return (
     <div className='flex flex-col items-center'>
@@ -89,10 +89,15 @@ export default function Countdown({ targetDate, title = '', onComplete, classNam
     seconds: 0,
     completed: false,
   })
+  const isEmpty = !targetDate
 
   useEffect(() => {
     // Function to parse the target date correctly
     const getTargetTimestamp = () => {
+      if (!targetDate) {
+        return 0
+      }
+
       if (typeof targetDate === 'string') {
         // If it's a date string
         return new Date(targetDate).getTime()
@@ -145,13 +150,13 @@ export default function Countdown({ targetDate, title = '', onComplete, classNam
       {title && <h3 className='text-gradient-tertiary mb-6 text-2xl font-medium'>{title}</h3>}
 
       <div className='xs:gap-3 flex flex-wrap justify-center gap-2 sm:gap-4 md:gap-5'>
-        <TimeUnit value={timeLeft.days} label='Days' />
+        <TimeUnit value={timeLeft.days} label='Days' isEmpty={isEmpty} />
         <Separator />
-        <TimeUnit value={timeLeft.hours} label='Hours' />
+        <TimeUnit value={timeLeft.hours} label='Hours' isEmpty={isEmpty} />
         <Separator />
-        <TimeUnit value={timeLeft.minutes} label='Minutes' />
+        <TimeUnit value={timeLeft.minutes} label='Minutes' isEmpty={isEmpty} />
         <Separator />
-        <TimeUnit value={timeLeft.seconds} label='Seconds' />
+        <TimeUnit value={timeLeft.seconds} label='Seconds' isEmpty={isEmpty} />
       </div>
     </div>
   )
