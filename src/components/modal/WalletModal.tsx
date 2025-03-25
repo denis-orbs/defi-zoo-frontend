@@ -127,7 +127,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
       <ModalBody className='px-0 lg:px-0'>
         <div className='flex w-full flex-col gap-2'>
           {error && (
-            <div className='rounded-lg bg-error-500/10 p-2 text-sm text-error-500'>
+            <div className='mx-5 rounded-lg bg-error-500/10 p-2 text-sm text-error-500'>
               {error.message || t('Error connecting wallet')}
             </div>
           )}

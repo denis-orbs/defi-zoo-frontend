@@ -65,19 +65,6 @@ export default async function MiningPage() {
 
   return (
     <>
-      {/* Critical content rendered as static HTML - no JS dependencies */}
-      <div className='flex flex-col gap-8'>
-        <div className='flex flex-col gap-2'>
-          <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
-          <p className='max-w-3xl text-neutral-300'>
-            Pair your tokens to provide liquidity. Stake the LP tokens to earn fees and participate in early mining.{' '}
-            <a href='/docs' className='text-primary-500 hover:text-primary-400'>
-              Learn More
-            </a>
-          </p>
-        </div>
-      </div>
-
       {/* Hydration boundary only for interactive elements */}
       <HydrationBoundary state={dehydratedState}>
         <div className='mt-8 flex flex-col gap-4'>
