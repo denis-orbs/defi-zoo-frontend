@@ -11,7 +11,7 @@ export function CommunityStars({ className }) {
       xmlns='http://www.w3.org/2000/svg'
     >
       {/* Shooting stars */}
-      <motion.path
+      {/* <motion.path
         initial={{ opacity: 0, transform: 'translate(0px, -0px)' }}
         className='!origin-center [transform-box:fill-box]'
         animate={{
@@ -84,7 +84,7 @@ export function CommunityStars({ className }) {
         stroke='url(#paint3_linear_1163_17569)'
         strokeWidth='1.39828'
         strokeLinecap='round'
-      />
+      /> */}
 
       {/* Stars */}
       <motion.ellipse

@@ -141,7 +141,7 @@ function Bridge() {
             {/* Main content container */}
             <div className='flex w-full flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center'>
               {/* Left column - Squid Widget */}
-              <div className='w-full max-w-[480px]'>
+              <div className={`w-full ${!currentProject.bridgePartners?.length ? 'max-w-[480px]' : 'max-w-[480px]'}`}>
                 {isSquidBridgeEnabled && (
                   <div className='flex w-full flex-col items-center'>
                     <div className='mb-4 h-[72px] text-center'>
@@ -213,63 +213,65 @@ function Bridge() {
                 )}
               </div>
 
-              {/* Right column - Bridge Partners */}
-              <div className='mt-8 w-full max-w-[480px] lg:mt-0'>
-                <div className='h-[72px] text-center lg:mb-4'>
-                  <h2 className='mb-2 text-xl font-semibold'>Trusted Partners</h2>
-                  <p className='text-neutral-400'>Alternative bridging solutions from our trusted partners</p>
-                </div>
-                <div
-                  className='flex h-[720px] w-full flex-col rounded-[1.875rem] border-2 bg-neutral-900/50 p-8 backdrop-blur-sm'
-                  style={{ borderColor: currentColors.neutral[800] }}
-                >
-                  <div className='flex flex-col gap-2 overflow-y-auto'>
-                    {currentProject.bridgePartners.map((partner, index) => (
-                      <a
-                        key={index}
-                        href={partner.link}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className='group flex items-center rounded-xl bg-neutral-800/50 p-3 transition-all hover:bg-neutral-800'
-                      >
-                        {/* Logo with error handling */}
-                        <div className='relative mr-3 h-8 w-8 overflow-hidden rounded-full bg-neutral-700/50'>
-                          {partner.logo && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={`/images/bridgePartners/${currentProject.title.toLowerCase()}/${partner.logo}`}
-                              alt={`${partner.name} logo`}
-                              className='h-full w-full object-contain'
-                              onError={e => {
-                                // Hide the image on error and show the background
-                                e.currentTarget.style.display = 'none'
-                              }}
-                            />
-                          )}
-                        </div>
-
-                        <span className='text-lg font-medium text-neutral-50'>{partner.name}</span>
-
-                        <svg
-                          width='16'
-                          height='16'
-                          viewBox='0 0 24 24'
-                          fill='none'
-                          stroke='currentColor'
-                          strokeWidth='2'
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          className='ml-auto text-neutral-400 transition-colors group-hover:text-primary-500'
+              {/* Right column - Bridge Partners - Only show if there are partners */}
+              {currentProject.bridgePartners?.length > 0 && (
+                <div className='mt-8 w-full max-w-[480px] lg:mt-0'>
+                  <div className='h-[72px] text-center lg:mb-4'>
+                    <h2 className='mb-2 text-xl font-semibold'>Trusted Partners</h2>
+                    <p className='text-neutral-400'>Alternative bridging solutions from our trusted partners</p>
+                  </div>
+                  <div
+                    className='flex h-[720px] w-full flex-col rounded-[1.875rem] border-2 bg-neutral-900/50 p-8 backdrop-blur-sm'
+                    style={{ borderColor: currentColors.neutral[800] }}
+                  >
+                    <div className='flex flex-col gap-2 overflow-y-auto'>
+                      {currentProject.bridgePartners.map((partner, index) => (
+                        <a
+                          key={index}
+                          href={partner.link}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='group flex items-center rounded-xl bg-neutral-800/50 p-3 transition-all hover:bg-neutral-800'
                         >
-                          <path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' />
-                          <polyline points='15 3 21 3 21 9' />
-                          <line x1='10' y1='14' x2='21' y2='3' />
-                        </svg>
-                      </a>
-                    ))}
+                          {/* Logo with error handling */}
+                          <div className='relative mr-3 h-8 w-8 overflow-hidden rounded-full bg-neutral-700/50'>
+                            {partner.logo && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={`/images/bridgePartners/${currentProject.title.toLowerCase()}/${partner.logo}`}
+                                alt={`${partner.name} logo`}
+                                className='h-full w-full object-contain'
+                                onError={e => {
+                                  // Hide the image on error and show the background
+                                  e.currentTarget.style.display = 'none'
+                                }}
+                              />
+                            )}
+                          </div>
+
+                          <span className='text-lg font-medium text-neutral-50'>{partner.name}</span>
+
+                          <svg
+                            width='16'
+                            height='16'
+                            viewBox='0 0 24 24'
+                            fill='none'
+                            stroke='currentColor'
+                            strokeWidth='2'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                            className='ml-auto text-neutral-400 transition-colors group-hover:text-primary-500'
+                          >
+                            <path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' />
+                            <polyline points='15 3 21 3 21 9' />
+                            <line x1='10' y1='14' x2='21' y2='3' />
+                          </svg>
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

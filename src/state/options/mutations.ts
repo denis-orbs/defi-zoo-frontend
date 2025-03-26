@@ -3,10 +3,10 @@ import { Address, parseUnits } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { bribeTokenAbi, optionsAbi, veNFTAbi } from '@/constant/abi'
+import { wagmiConfig } from '@/lib/wagmi'
 // import { trackOptions } from '@/utils/analytics'
 import { Asset } from '@/state/assets'
 import { writeAndWatchContract } from '@/state/transactions/index'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 const DEFAULT_SLIPPAGE = 2
 

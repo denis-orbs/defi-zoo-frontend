@@ -10,9 +10,9 @@ import { ERC20Abi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
 import { fetchAssets } from '@/lib/api'
 import { callMulti } from '@/lib/contractActions'
+import { wagmiConfig } from '@/lib/wagmi'
 import { liquidityHub } from '@/modules/LiquidityHub'
 import { EvmAddress } from '@/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 interface Asset {
   address: string

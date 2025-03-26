@@ -6,7 +6,7 @@ import { Address } from 'viem'
 import { CONTRACTS, serviceUrls } from '@/config'
 import { veNFTAbi, veNFTAPIAbi } from '@/constant/abi'
 import { fromWei } from '@/lib/utils'
-import { wagmiConfig } from '@/wallets/rainbowkit'
+import { wagmiConfig } from '@/lib/wagmi'
 
 import { VeNFT, VotingAccountInfo } from './types'
 

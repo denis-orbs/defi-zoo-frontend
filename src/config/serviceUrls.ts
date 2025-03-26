@@ -1,4 +1,4 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 import { isProduction } from './utils'
@@ -38,6 +38,15 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       'https://zircuit1-mainnet.liquify.com',
       'https://zircuit1-mainnet.p2pify.com',
     ],
+  },
+  [polygon.id]: {
+    backend: isProduction ? 'https://api.catex.fi' : 'https://staging-api.catex.fi',
+    docs: 'https://catex.gitbook.io/catex',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/feat/catex',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+    rpcs: ['https://polygon.drpc.org', 'https://rpc-mainnet.matic.quiknode.pro'],
   },
 }
 

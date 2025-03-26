@@ -1,7 +1,7 @@
 import { Address } from 'viem'
 import { getAccount, sendTransaction, writeContract } from 'wagmi/actions'
 
-import { wagmiConfig } from '@/wallets/rainbowkit'
+import { wagmiConfig } from '@/lib/wagmi'
 
 import { ClaimItem, estimateGasWithBuffer, findOptimalClaimChunks } from './utils'
 import { initializeTransaction, watchTransaction } from './watcher'

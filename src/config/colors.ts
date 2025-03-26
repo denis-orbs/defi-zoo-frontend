@@ -1,5 +1,5 @@
 import { createThemes } from 'tw-colors'
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -155,9 +155,54 @@ export const ocelexTheme: ThemeColors = {
   focus: '#E3EF79',
 }
 
+export const catexTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#FCD9EA',
+    200: '#FFAABB',
+    300: '#F796C6',
+    400: '#F466AC',
+    500: '#F14097',
+    600: '#D93A88',
+    700: '#A92D6A',
+    800: '#79204C',
+    900: '#48132D',
+    950: '#240A17',
+  },
+  neutral: {
+    50: '#EDE7EA',
+    100: '#DAD0D5',
+    200: '#BFACB5',
+    300: '#9C9296',
+    400: '#6F6067',
+    500: '#4B3841',
+    600: '#4A323B',
+    700: '#35272E',
+    800: '#261C21',
+    900: '#171114',
+    950: '#0B080A',
+  },
+  secondary: {
+    200: '#FABCDB',
+    400: '#F466AC',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  tertiary: {
+    200: '#FABCDB',
+    400: '#FFAABB',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  buttonText: '#ffffff',
+  rose: '#FFE4E6',
+  focus: '#F466AC',
+}
+
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
   [zircuit.id]: ocelexTheme,
+  [polygon.id]: catexTheme,
 }
 
 export type ThemeIds = {

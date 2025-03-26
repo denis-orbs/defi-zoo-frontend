@@ -6,21 +6,34 @@ import SearchInput from '@/components/input/SearchInput'
 import Modal from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
 
+const DEFAULT_TOKEN_ICON =
+  'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/question_mark_icon.png'
+
 function PairModal({ popup, setPopup, setSelected, pools }) {
   const [searchText, setSearchText] = useState('')
   const t = useTranslations()
 
-  const filteredPools = useMemo(
-    () =>
-      searchText
-        ? pools.filter(
-            pool =>
-              pool.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
-              pool.address.toLowerCase().includes(searchText.toLowerCase()),
-          )
-        : pools,
-    [pools, searchText],
-  )
+  const filteredPools = useMemo(() => {
+    const filtered = searchText
+      ? pools.filter(
+          pool =>
+            pool.symbol.toLowerCase().includes(searchText.toLowerCase()) ||
+            pool.address.toLowerCase().includes(searchText.toLowerCase()),
+        )
+      : pools
+
+    // Sort: pairs with logos first, then alphabetically by symbol
+    return filtered.sort((a, b) => {
+      const aHasLogos = a.token0.logoURI && a.token1.logoURI
+      const bHasLogos = b.token0.logoURI && b.token1.logoURI
+
+      if (aHasLogos && !bHasLogos) return -1
+      if (!aHasLogos && bHasLogos) return 1
+
+      // If both have logos or both don't, sort by symbol
+      return a.symbol.localeCompare(b.symbol)
+    })
+  }, [pools, searchText])
 
   return (
     <Modal
@@ -50,11 +63,9 @@ function PairModal({ popup, setPopup, setSelected, pools }) {
               <div className='flex items-center gap-3'>
                 <IconGroup
                   className='-space-x-2'
-                  classNames={{
-                    image: 'outline-2 w-8 h-8',
-                  }}
-                  logo1={pool.token0.logoURI}
-                  logo2={pool.token1.logoURI}
+                  classNames={{ image: 'outline-2 w-8 h-8' }}
+                  logo1={pool.token0.logoURI || DEFAULT_TOKEN_ICON}
+                  logo2={pool.token1.logoURI || DEFAULT_TOKEN_ICON}
                 />
                 <div className='flex flex-col'>
                   <TextHeading>{pool.symbol}</TextHeading>

@@ -7,10 +7,10 @@ import Box from '@/components/box'
 import IconGroup from '@/components/icongroup'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
-import { useProjectPools } from '@/state/pools'
+import { usePromotedPools } from '@/state/pools'
 
 export default function ProjectPools() {
-  const { data: pools } = useProjectPools()
+  const { data: pools } = usePromotedPools()
   const t = useTranslations()
   const { push } = useRouter()
 
@@ -48,7 +48,17 @@ export default function ProjectPools() {
                 <div className='flex items-center justify-between'>
                   <Paragraph className='text-sm'>{t('APR')}</Paragraph>
                   <div className='flex items-center gap-1'>
-                    <AprDisplay apr={`${formatAmount(pool.gauge.apr ?? 0, true)}%`} small />
+                    <AprDisplay
+                      apr={`${formatAmount(
+                        (Number(pool.gauge.apr) || 0) +
+                          (pool.extraRewards || [])
+                            .filter(reward => !reward.isFinished)
+                            .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0),
+                        true,
+                      )}%`}
+                      small
+                      boosted={(pool.extraRewards || []).some(reward => !reward.isFinished)}
+                    />
                   </div>
                 </div>
                 <div className='flex items-center justify-between'>

@@ -19,6 +19,7 @@ import Selection from '@/components/selection'
 import Skeleton from '@/components/skeleton'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { QuoteSource } from '@/config/routing'
 import { SWAP_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
@@ -273,184 +274,322 @@ export default function Swap({
   )
   const isTwap = swapType === SWAP_TYPES.TWAP || swapType === SWAP_TYPES.LIMIT
 
+  const chartActiveFlag = isFeatureEnabled(chainId, FeatureFlag.SwapChart) && showChart
+
+  // Define renderSwapContent inside the component to access component variables
+  const renderSwapContent = () => {
+    if (isTwap) {
+      return (
+        <Twap
+          fromAsset={fromAsset}
+          toAsset={toAsset}
+          setFromAsset={setFromAsset}
+          setToAsset={setToAsset}
+          limit={swapType === SWAP_TYPES.LIMIT}
+        />
+      )
+    }
+
+    return (
+      <SwapForm
+        fromAsset={fromAsset}
+        toAsset={toAsset}
+        setFromAsset={setFromAsset}
+        setToAsset={setToAsset}
+        formattedAmounts={formattedAmounts}
+        onInputFieldChange={onInputFieldChange}
+        inputPercents={inputPercents}
+        bestQuote={bestQuote}
+        showWrap={showWrap}
+        btnMsg={btnMsg}
+        account={account}
+        onSwapClick={onSwapClick}
+        wrapPending={wrapPending}
+        isSwapPending={isSwapPending}
+        loadingQuote={loadingQuote}
+        t={t}
+      />
+    )
+  }
+
   return (
-    <>
-      <div className='w-full min-w-0 md:w-[448px] lg:w-[680px]'>
-        {SWAP_TYPES_ITEMS.length > 1 && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
-        <Box className='w-full max-w-[480px]'>
-          <div className='mb-3 flex items-center justify-between'>
-            <h2 className='z-10'>{t(title)}</h2>
-            <div className='flex items-center gap-2'>
-              <TxnSettings />
-            </div>
+    <div className='w-full'>
+      {chartActiveFlag ? (
+        <div className='flex w-full flex-col lg:flex-row lg:items-start lg:gap-6'>
+          {/* Left side - Swap Controls */}
+          <div className='mb-4 w-full lg:mb-0 lg:w-[508px] lg:flex-shrink-0'>
+            <SwapControls
+              title={title}
+              swapTypeSelections={swapTypeSelections}
+              showTypeSelection={SWAP_TYPES_ITEMS.length > 1}
+              t={t}
+            >
+              {renderSwapContent()}
+            </SwapControls>
           </div>
-          {isTwap ? (
-            <Twap
+
+          {/* Right side - Chart and Route */}
+          <div className='w-full lg:min-w-[500px] lg:flex-1'>
+            <SwapChart assetIn={fromAsset} assetOut={toAsset} />
+            <Box className='mt-4 w-full'>
+              <RouteDetails
+                isWrap={isWrap}
+                isUnwrap={isUnwrap}
+                bestQuote={bestQuote}
+                loadingQuote={loadingQuote}
+                formattedAmounts={formattedAmounts}
+                fromAsset={fromAsset}
+                toAsset={toAsset}
+                refetch={refetch}
+              />
+            </Box>
+          </div>
+        </div>
+      ) : (
+        /* Centered Layout */
+        <div className='flex w-full flex-col items-center'>
+          {/* Swap Controls */}
+          <div className='w-full max-w-[600px]'>
+            <SwapControls
+              title={title}
+              swapTypeSelections={swapTypeSelections}
+              showTypeSelection={SWAP_TYPES_ITEMS.length > 1}
+              t={t}
+            >
+              {renderSwapContent()}
+            </SwapControls>
+          </div>
+
+          {/* Route Visualization - aligned with swap width */}
+          <Box className='mt-4 w-full max-w-[600px]'>
+            <RouteDetails
+              isWrap={isWrap}
+              isUnwrap={isUnwrap}
+              bestQuote={bestQuote}
+              loadingQuote={loadingQuote}
+              formattedAmounts={formattedAmounts}
               fromAsset={fromAsset}
               toAsset={toAsset}
-              setFromAsset={setFromAsset}
-              setToAsset={setToAsset}
-              limit={swapType === SWAP_TYPES.LIMIT}
+              refetch={refetch}
             />
-          ) : (
-            <>
-              <div className='my-3 flex flex-col items-end gap-2'>
-                <Tabs data={inputPercents} />
-                <div className='relative flex w-full flex-col items-end gap-2'>
-                  <TokenInput
-                    asset={fromAsset}
-                    setAsset={asset => setFromAsset(asset)}
-                    otherAsset={toAsset}
-                    setOtherAsset={asset => setToAsset(asset)}
-                    amount={formattedAmounts[Field.CURRENCY_A]}
-                    useFormattedAmount
-                    setAmount={val => {
-                      onInputFieldChange(val)
-                    }}
-                    autoFocus
-                  />
-                  <EmphasisIconButton
-                    className='absolute left-0 right-0 top-[84px] z-10 m-auto'
-                    Icon={SwitchVerticalIcon}
-                    onClick={() => {
-                      setFromAsset(toAsset)
-                      setToAsset(fromAsset)
-                    }}
-                  />
-                  <TokenInput
-                    asset={toAsset}
-                    setAsset={asset => setToAsset(asset)}
-                    otherAsset={fromAsset}
-                    setOtherAsset={asset => setFromAsset(asset)}
-                    amount={formattedAmounts[Field.CURRENCY_B]}
-                    useFormattedAmount
-                    disabled
-                  />
-                  {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
-                </div>
-              </div>
-              {bestQuote && !showWrap && (
-                <div className='flex flex-col gap-2 py-3'>
-                  <div className='flex items-center justify-between'>
-                    <TextHeading>{t('Rate')}</TextHeading>
-                    <Paragraph>
-                      {`${bestQuote?.invertedRate} ${t('[symbolA] per [symbolB]', {
-                        symbolA: fromAsset.symbol,
-                        symbolB: toAsset.symbol,
-                      })}`}
-                    </Paragraph>
-                  </div>
-                  <div className='flex items-center justify-between'>
-                    <TextHeading>Minimum Received</TextHeading>
-                    <Paragraph>{new BigNumber(bestQuote?.minimumAmountOut ?? 0).toFixed(6)}</Paragraph>
-                  </div>
-                  {bestQuote?.priceImpact && (
-                    <>
-                      <div className='flex items-center justify-between'>
-                        <TextHeading>{t('Price Impact')}</TextHeading>
-                        <Paragraph>{bestQuote?.priceImpact}%</Paragraph>
-                      </div>
-                      {parseFloat(bestQuote?.priceImpact) > 5 && (
-                        <Alert>
-                          <InfoIcon className='h-4 w-4 stroke-error-600' />
-                          <p>{t('Price impact too high')}</p>
-                        </Alert>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-              {account ? (
-                <PrimaryButton
-                  className='mt-3 w-full'
-                  isLoading={isSwapPending || loadingQuote}
-                  disabled={btnMsg.isError || wrapPending || isSwapPending || loadingQuote}
-                  onClick={onSwapClick}
-                >
-                  {btnMsg.label}
-                </PrimaryButton>
-              ) : (
-                <ConnectButton className='mt-3 w-full' />
-              )}
-            </>
-          )}
-        </Box>
-      </div>
+          </Box>
+        </div>
+      )}
 
-      <div className='flex w-full max-w-[920px] flex-col gap-4'>
-        {showChart && <SwapChart assetIn={fromAsset} assetOut={toAsset} />}
-        <Box className='flex flex-col gap-4'>
-          <div className='flex justify-between' onClick={() => refetch()}>
-            <div className='flex items-center gap-2'>
-              {loadingQuote && <Skeleton className='h-6 w-16' />}
-              <TextHeading className='text-xl'>
-                {isWrap ? 'Wrap Native' : isUnwrap ? 'Unwrap Native' : `${bestQuote?.quoteSource ?? ''} Routing`}
-              </TextHeading>
-            </div>
-
-            <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
-              Refresh Quote
-            </TextButton>
-          </div>
-          <>
-            {!isWrap && !isUnwrap && (
-              <>
-                {loadingQuote ? (
-                  <Skeleton className='h-[200px] w-full' />
-                ) : (
-                  <div>
-                    <div className='flex items-center justify-between'>
-                      <div className='flex items-center gap-2'>
-                        <NextImage src={fromAsset?.logoURI} alt='' className='h-5 w-5' />
-                        <Paragraph>
-                          {formatAmount(formattedAmounts[Field.CURRENCY_A])} {fromAsset?.symbol}
-                        </Paragraph>
-                      </div>
-                      <div className='flex items-center gap-2'>
-                        <Paragraph>
-                          {formatAmount(formattedAmounts[Field.CURRENCY_B])} {toAsset?.symbol}
-                        </Paragraph>
-                        <NextImage src={toAsset?.logoURI} alt='' className='h-5 w-5' />
-                      </div>
-                    </div>
-                    <div className='-mx-4 lg:-mx-6'>
-                      {bestQuote?.quoteSource === QuoteSource.ODOS ? (
-                        <div className='relative h-[200px] w-full'>
-                          <Image
-                            className='h-[300px] w-full'
-                            src={bestQuote?.routeImage}
-                            alt='best route'
-                            width={920}
-                            height={300}
-                            priority
-                          />
-                        </div>
-                      ) : (
-                        <>
-                          <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
-                          {!loadingQuote && bestQuote?.quoteSource === QuoteSource.FUSION && (
-                            <div className='relative'>
-                              <div className='absolute bottom-2 right-2'>
-                                <NextImage src='/images/algebra.svg' alt='Algebra' className='h-5' />
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </>
-        </Box>
-      </div>
       <WarningModal
         popup={isWarning}
         setPopup={setIsWarning}
         priceImpact={bestQuote?.priceImpact}
         handleSwap={handleSwap}
       />
+    </div>
+  )
+}
+
+// Component definitions
+
+function SwapControls({ children, title, swapTypeSelections, showTypeSelection, t }) {
+  return (
+    <>
+      {showTypeSelection && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
+      <Box className='w-full'>
+        <div className='mb-3 flex items-center justify-between'>
+          <h2 className='z-10'>{t(title)}</h2>
+          <div className='flex items-center gap-2'>
+            <TxnSettings />
+          </div>
+        </div>
+        {children}
+      </Box>
     </>
+  )
+}
+
+function SwapForm({
+  fromAsset,
+  toAsset,
+  setFromAsset,
+  setToAsset,
+  formattedAmounts,
+  onInputFieldChange,
+  inputPercents,
+  bestQuote,
+  showWrap,
+  btnMsg,
+  account,
+  onSwapClick,
+  wrapPending,
+  isSwapPending,
+  loadingQuote,
+  t,
+}) {
+  return (
+    <>
+      <div className='my-3 flex flex-col items-end gap-2'>
+        <Tabs data={inputPercents} />
+        <div className='relative flex w-full flex-col items-end gap-2'>
+          <TokenInput
+            asset={fromAsset}
+            setAsset={asset => setFromAsset(asset)}
+            otherAsset={toAsset}
+            setOtherAsset={asset => setToAsset(asset)}
+            amount={formattedAmounts[Field.CURRENCY_A]}
+            useFormattedAmount
+            setAmount={val => {
+              onInputFieldChange(val)
+            }}
+            autoFocus
+          />
+          <EmphasisIconButton
+            className='absolute left-0 right-0 top-[84px] z-10 m-auto'
+            Icon={SwitchVerticalIcon}
+            onClick={() => {
+              setFromAsset(toAsset)
+              setToAsset(fromAsset)
+            }}
+          />
+          <TokenInput
+            asset={toAsset}
+            setAsset={asset => setToAsset(asset)}
+            otherAsset={fromAsset}
+            setOtherAsset={asset => setFromAsset(asset)}
+            amount={formattedAmounts[Field.CURRENCY_B]}
+            useFormattedAmount
+            showCaret
+            disabled
+          />
+          {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
+        </div>
+      </div>
+
+      {bestQuote && !showWrap && <QuoteDetails bestQuote={bestQuote} fromAsset={fromAsset} toAsset={toAsset} t={t} />}
+
+      {account ? (
+        <PrimaryButton
+          className='mt-3 w-full'
+          isLoading={isSwapPending || loadingQuote}
+          disabled={btnMsg.isError || wrapPending || isSwapPending || loadingQuote}
+          onClick={onSwapClick}
+        >
+          {btnMsg.label}
+        </PrimaryButton>
+      ) : (
+        <ConnectButton className='mt-3 w-full' />
+      )}
+    </>
+  )
+}
+
+function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
+  return (
+    <div className='flex flex-col gap-2 py-3'>
+      <div className='flex items-center justify-between'>
+        <TextHeading>{t('Rate')}</TextHeading>
+        <Paragraph>
+          {`${bestQuote?.invertedRate} ${t('[symbolA] per [symbolB]', {
+            symbolA: fromAsset.symbol,
+            symbolB: toAsset.symbol,
+          })}`}
+        </Paragraph>
+      </div>
+      <div className='flex items-center justify-between'>
+        <TextHeading>Minimum Received</TextHeading>
+        <Paragraph>{new BigNumber(bestQuote?.minimumAmountOut ?? 0).toFixed(6)}</Paragraph>
+      </div>
+      {bestQuote?.priceImpact && (
+        <>
+          <div className='flex items-center justify-between'>
+            <TextHeading>{t('Price Impact')}</TextHeading>
+            <Paragraph>{bestQuote?.priceImpact}%</Paragraph>
+          </div>
+          {parseFloat(bestQuote?.priceImpact) > 5 && (
+            <Alert>
+              <InfoIcon className='h-4 w-4 stroke-error-600' />
+              <p>{t('Price impact too high')}</p>
+            </Alert>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function RouteDetails({ isWrap, isUnwrap, bestQuote, loadingQuote, formattedAmounts, fromAsset, toAsset, refetch }) {
+  return (
+    <>
+      <div className='flex justify-between' onClick={() => refetch()}>
+        <div className='flex items-center gap-2'>
+          {loadingQuote && <Skeleton className='h-6 w-16' />}
+          <TextHeading className='text-xl'>
+            {isWrap ? 'Wrap Native' : isUnwrap ? 'Unwrap Native' : `${bestQuote?.quoteSource ?? ''} Routing`}
+          </TextHeading>
+        </div>
+
+        <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
+          Refresh Quote
+        </TextButton>
+      </div>
+      {!isWrap && !isUnwrap && (
+        <>
+          {loadingQuote ? (
+            <Skeleton className='h-[200px] w-full' />
+          ) : (
+            <RouteVisualization
+              fromAsset={fromAsset}
+              toAsset={toAsset}
+              formattedAmounts={formattedAmounts}
+              bestQuote={bestQuote}
+              loadingQuote={loadingQuote}
+            />
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
+function RouteVisualization({ fromAsset, toAsset, formattedAmounts, bestQuote, loadingQuote }) {
+  return (
+    <div>
+      <div className='flex items-center justify-between'>
+        <div className='flex items-center gap-2'>
+          <NextImage src={fromAsset?.logoURI} alt='' className='h-5 w-5' />
+          <Paragraph>
+            {formatAmount(formattedAmounts[Field.CURRENCY_A])} {fromAsset?.symbol}
+          </Paragraph>
+        </div>
+        <div className='flex items-center gap-2'>
+          <Paragraph>
+            {formatAmount(formattedAmounts[Field.CURRENCY_B])} {toAsset?.symbol}
+          </Paragraph>
+          <NextImage src={toAsset?.logoURI} alt='' className='h-5 w-5' />
+        </div>
+      </div>
+      <div className='-mx-4 lg:-mx-6'>
+        {bestQuote?.quoteSource === QuoteSource.ODOS ? (
+          <div className='relative h-[200px] w-full'>
+            <Image
+              className='h-[300px] w-full'
+              src={bestQuote?.routeImage}
+              alt='best route'
+              width={920}
+              height={300}
+              priority
+            />
+          </div>
+        ) : (
+          <>
+            <RouteVisualizer routes={bestQuote?.routes} inputToken={fromAsset} outputToken={toAsset} />
+            {!loadingQuote && bestQuote?.quoteSource === QuoteSource.FUSION && (
+              <div className='relative'>
+                <div className='absolute bottom-2 right-2'>
+                  <NextImage src='/images/algebra.svg' alt='Algebra' className='h-5' />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   )
 }
