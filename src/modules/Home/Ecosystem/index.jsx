@@ -5,7 +5,6 @@ import React from 'react'
 
 import { FutureOfTrading } from './FutureOfTrading'
 import { Grid } from './Grid'
-import { GridLinesAnimation } from './GridLinesAnimation'
 
 // const data = ['Partners', 'Grants', 'Audits']
 // const partnerLogos = [
@@ -53,7 +52,7 @@ function Ecosystem() {
     <div className='relative w-full pb-20 lg:pb-36'>
       <div className='relative'>
         <Grid />
-        <GridLinesAnimation />
+        {/* <GridLinesAnimation /> */}
       </div>
       <div className='relative z-10 flex flex-col items-center justify-center px-11 py-16 lg:pb-[204px] lg:pt-[217px] xl:px-0'>
         {/* <div className='mx-auto w-full  max-w-[700px]'>

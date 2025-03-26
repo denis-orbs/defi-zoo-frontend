@@ -29,10 +29,9 @@ export function GridLinesAnimation() {
             ease: 'linear',
           }}
           animate={{
-            transform: ['translateY(0px)', 'translateY(10%)', 'translateY(25%)', 'translateY(30%)'],
+            y: [175.137, 175.137 + 175.137 * 0.1, 175.137 + 175.137 * 0.25, 175.137 + 175.137 * 0.3],
             fillOpacity: [0, 1, 0.8, 0],
             x: 1171.98,
-            y: 175.137,
           }}
         />
       </g>
@@ -47,15 +46,10 @@ export function GridLinesAnimation() {
             ease: 'linear',
           }}
           animate={{
-            transform: [
-              'rotate(-15.2966deg) translate(0px, 0px)',
-              'rotate(-15.2966deg) translate(0px, 10%)',
-              'rotate(-15.2966deg) translate(0px, 25%)',
-              'rotate(-15.2966deg) translate(0px, 30%)',
-            ],
+            y: [280.496, 280.496 + 280.496 * 0.1, 280.496 + 280.496 * 0.25, 280.496 + 280.496 * 0.3],
             fillOpacity: [0, 1, 0.8, 0],
-            attrX: 825.856,
-            attrY: 280.496,
+            x: 825.856,
+            rotate: -15.2966,
           }}
           fill='url(#paint1_linear_1025_4837)'
           fillOpacity='0.8'

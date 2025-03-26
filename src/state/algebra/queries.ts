@@ -3,8 +3,8 @@ import { Address, maxUint128 } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { algebraAbi } from '@/constant/abi/fusion'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets/types'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 interface ManualPosition {
   tokenId: number

@@ -5,8 +5,8 @@ import { PAIR_TYPES } from '@/constant'
 import { gaugeSimpleAbi, ichiVaultAbi } from '@/constant/abi/fusion'
 import { ICHI_VAULTS } from '@/constant/ichiVaults'
 import { fromWei, ZERO_VALUE } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { BaseVault, UserVaultData, Vault } from './types'
 

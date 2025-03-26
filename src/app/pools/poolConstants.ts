@@ -12,4 +12,5 @@ export const STRATEGIES = {
   ICHI: 'ICHI',
   Gamma: 'Gamma',
   DefiEdge: 'DefiEdge',
+  Steer: 'Steer',
 }

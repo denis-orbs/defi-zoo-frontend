@@ -31,7 +31,7 @@ import {
   steerPeripheryAbi,
   vaultDepositGaurdAbi,
 } from '@/constant/abi/fusion'
-import { wagmiConfig } from '@/wallets/rainbowkit'
+import { wagmiConfig } from '@/lib/wagmi'
 
 export const getContract = (abi, addressOrAddressMap) => {
   const chainId = getChainId(wagmiConfig)

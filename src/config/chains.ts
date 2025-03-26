@@ -1,7 +1,7 @@
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit] as const
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon] as const
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
@@ -41,5 +41,6 @@ export function getOrderedChains() {
 
 export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [linea.id]: '4500000',
-  [zircuit.id]: '3000000',
+  [zircuit.id]: '8000000',
+  [polygon.id]: '12000000',
 }

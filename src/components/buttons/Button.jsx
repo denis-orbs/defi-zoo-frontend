@@ -129,9 +129,14 @@ function Button({
             width='16'
             height='17'
             viewBox='0 0 16 17'
-            className='stroke-buttonText'
+            className='fill-buttonText stroke-buttonText'
           >
-            <path d='M6 12.5L10 8.5L6 4.5' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
+            <path
+              d='M6 12.5L10 8.5L6 4.5 stroke-buttonText'
+              strokeWidth='2'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            />
           </svg>
           <div className='icon-button absolute -bottom-4 left-[19px] h-[46px] w-[100px] rounded-full blur-md' />
         </>

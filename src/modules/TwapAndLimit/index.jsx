@@ -3,7 +3,6 @@
 /* eslint-disable simple-import-sort/imports */
 import React, { useCallback, useMemo, useState } from 'react'
 import { useAccount, useWalletClient } from 'wagmi'
-import { useConnectModal } from '@rainbow-me/rainbowkit'
 import TokenModal from '@/modules/TokenModal'
 import { useAssets, useUserBalances } from '@/state/assets'
 import './index.css'
@@ -18,6 +17,8 @@ import { InfoIcon } from '@/svgs'
 import { EmphasisButton } from '@/components/buttons/Button'
 import Toggle from '@/components/toggle'
 import { zeroAddress } from 'viem'
+import { useWalletModal } from '@/hooks/useWalletModal'
+import WalletModal from '@/components/modal/WalletModal'
 
 const configs = [Configs.Lynex]
 
@@ -93,7 +94,7 @@ const uiPreferences = {
 function Twap({ fromAsset, toAsset, setFromAsset, setToAsset, limit }) {
   const { address: account, chainId } = useAccount()
   const { slippage } = useSettings()
-  const { openConnectModal } = useConnectModal()
+  const { openModal: openConnectModal, isOpen: isWalletModalOpen, closeModal } = useWalletModal()
   const { data } = useWalletClient()
   const { refetch: refetchBalances } = useUserBalances()
 
@@ -159,6 +160,7 @@ function Twap({ fromAsset, toAsset, setFromAsset, setToAsset, limit }) {
       <Widget.PoweredByOrbs />
       <Widget.Orders />
       <Widget.LimitPriceWarning />
+      {isWalletModalOpen && <WalletModal isOpen={isWalletModalOpen} closeModal={closeModal} />}
     </WidgetProvider>
   )
 }

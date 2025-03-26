@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import React from 'react'
 import { linea, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from '@/constant'
+import { SupportedChainIds } from '@/config'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
 
 import { EmphasisButton } from '../buttons/Button'

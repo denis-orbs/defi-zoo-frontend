@@ -3,8 +3,10 @@
 import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import ProjectPools from '@/app/pools/projectPools'
+import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
@@ -18,6 +20,7 @@ import { SortOption } from '@/components/table/SortOption'
 import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
@@ -86,6 +89,8 @@ export default function PoolsPage() {
   const [selectedPool, setSelectedPool] = useState(null)
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
 
+  const chainId = useChainId()
+
   const viewSelections = useMemo(
     () => [
       {
@@ -115,14 +120,14 @@ export default function PoolsPage() {
         ? final
         : final.filter(
             item =>
-              !!item?.subpools?.find(ele => {
+              !!item?.subpools?.find(sub => {
                 switch (strategy) {
                   case STRATEGIES.Gamma:
-                    return ele.manager === Manager.GAMMA
+                    return sub.manager === Manager.GAMMA
                   case STRATEGIES.DefiEdge:
-                    return ele.manager === Manager.DEFIEDGE
+                    return sub.manager === Manager.DEFIEDGE
                   case STRATEGIES.ICHI:
-                    return ele.manager === Manager.ICHI
+                    return sub.manager === Manager.ICHI
                   default:
                     return false
                 }
@@ -132,12 +137,35 @@ export default function PoolsPage() {
     return !searchText
       ? res
       : res?.filter(item => {
+          const searchQuery = searchText.toLowerCase()
           const withSpace = item?.symbol?.replace('/', ' ')
           const withComma = item?.symbol?.replace('/', ',')
+
+          const strategyMatch = item?.subpools?.some(sub => {
+            // Match by manager name (Gamma, DefiEdge, ICHI)
+            if (sub.manager?.toLowerCase().includes(searchQuery)) return true
+            // Match by strategy name from STRATEGIES enum
+            return Object.values(STRATEGIES).some(
+              strategyName =>
+                sub?.title?.toLowerCase().includes(strategyName.toLowerCase()) &&
+                strategyName.toLowerCase().includes(searchQuery),
+            )
+          })
+          const typeMatch = (() => {
+            const poolType = item?.type?.toLowerCase()
+
+            // Convert "classic" search to match "volatile" type
+            if (searchQuery === 'classic' && poolType === 'volatile') return true
+
+            return poolType.includes(searchQuery)
+          })()
+
           return (
-            item?.symbol?.toLowerCase().includes(searchText.toLowerCase()) ||
-            withSpace?.toLowerCase().includes(searchText.toLowerCase()) ||
-            withComma?.toLowerCase().includes(searchText.toLowerCase())
+            item?.symbol?.toLowerCase().includes(searchQuery) ||
+            withSpace?.toLowerCase().includes(searchQuery) ||
+            withComma?.toLowerCase().includes(searchQuery) ||
+            strategyMatch ||
+            typeMatch
           )
         })
   }, [filter, strategy, searchText, pairs, isInactive])
@@ -185,95 +213,139 @@ export default function PoolsPage() {
       }
     }
 
-    return data.map(pair => ({
-      pair: (
-        <div className='flex items-center gap-3'>
-          <IconGroup
-            className='-space-x-2'
-            classNames={{
-              image: 'outline-2 w-7 h-7',
-            }}
-            logo1={pair?.token0?.logoURI}
-            logo2={pair?.token1?.logoURI}
-          />
-          <div className='flex flex-col'>
-            <TextHeading>{pair?.symbol}</TextHeading>
-            <Paragraph className='text-sm'>{t(pair?.type === 'Volatile' ? 'Classic' : pair?.type)}</Paragraph>
-          </div>
+    return data.map(pair => {
+      // Calculate total APR by finding max APR including extra rewards for each subpool
+      const subpoolAprs =
+        pair?.subpools?.map(sub => {
+          const baseApr = Number(sub?.gauge?.apr) || 0
+          const extraRewardsApr = (sub?.extraRewards || [])
+            .filter(reward => !reward.isFinished)
+            .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+          return baseApr + extraRewardsApr
+        }) || []
 
-          {listPoolAddressSpecial.includes(pair?.address) && (
-            <div className='flex items-center gap-2'>
-              <div className='size-6' data-tooltip-id={`pool-special-${pair?.address}`}>
-                <NextImage
-                  className='h-full w-full rounded-full object-cover'
-                  alt='EtherFi'
-                  src='/images/GQhgnIEbUAA4gjewe.jpeg'
-                />
-              </div>
-              <CustomTooltip id={`pool-special-${pair?.address}`} className='rounded-md !py-2' place='top'>
-                <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
-              </CustomTooltip>
+      // Find the maximum total APR across all subpools
+      const maxTotalApr = subpoolAprs.length > 0 ? Math.max(...subpoolAprs) : Number(pair?.highApr) || 0
+
+      return {
+        pair: (
+          <div className='flex items-center gap-3'>
+            <IconGroup
+              className='-space-x-2'
+              classNames={{
+                image: 'outline-2 w-7 h-7',
+              }}
+              logo1={pair?.token0?.logoURI}
+              logo2={pair?.token1?.logoURI}
+            />
+            <div className='flex flex-col'>
+              <TextHeading>{pair?.symbol}</TextHeading>
+              <Paragraph className='text-sm'>{t(pair?.type === 'Volatile' ? 'Classic' : pair?.type)}</Paragraph>
             </div>
-          )}
-        </div>
-      ),
-      apr: (
-        <>
-          <AprDisplay
-            apr={`${formatAmount(pair?.highApr ?? 0, true)}%`}
-            poolAddress={pair.address}
-            withTooltip={pair?.subpools?.length > 0}
-            tooltip={
+
+            {listPoolAddressSpecial.includes(pair?.address) && (
+              <div className='flex items-center gap-2'>
+                <div className='size-6' data-tooltip-id={`pool-special-${pair?.address}`}>
+                  <NextImage
+                    className='h-full w-full rounded-full object-cover'
+                    alt='EtherFi'
+                    src='/images/GQhgnIEbUAA4gjewe.jpeg'
+                  />
+                </div>
+                <CustomTooltip id={`pool-special-${pair?.address}`} className='rounded-md !py-2' place='top'>
+                  <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
+                </CustomTooltip>
+              </div>
+            )}
+          </div>
+        ),
+        apr: (
+          <>
+            <AprDisplay
+              apr={`${formatAmount(maxTotalApr, true)}%`}
+              poolAddress={pair.address}
+              withTooltip={pair?.subpools?.length > 0}
+              boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
+              tooltip={
+                <div className='flex flex-col gap-1'>
+                  {pair?.subpools?.map((sub, idx) => {
+                    const subExtraRewardsApr = (sub?.extraRewards || [])
+                      .filter(reward => !reward.isFinished)
+                      .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+
+                    const subTotalApr = (Number(sub?.gauge?.apr) || 0) + subExtraRewardsApr
+
+                    return (
+                      <div className='flex justify-between gap-2' key={`pair-${idx}`}>
+                        <div className='flex gap-1'>
+                          <TextHeading className='text-xs'>{sub?.title}</TextHeading>
+                          {sub?.manager === Manager.ICHI && (
+                            <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>
+                          )}
+                        </div>
+                        <Paragraph className='text-xs'>{formatAmount(subTotalApr)}%</Paragraph>
+                      </div>
+                    )
+                  })}
+
+                  {pair?.subpools?.flatMap(sub =>
+                    (sub?.extraRewards || [])
+                      .filter(reward => !reward.isFinished)
+                      .map((reward, index) => (
+                        <div key={`extra-${index}`} className='flex justify-between gap-2'>
+                          <div className='flex items-center gap-1'>
+                            <NextImage
+                              src={reward.logoURI}
+                              alt={reward.symbol}
+                              width={14}
+                              height={14}
+                              className='rounded-full'
+                            />
+                            <span className='text-xs'>{reward.symbol}</span>
+                          </div>
+                          <span className='text-xs'>{formatAmount(reward.apr, true)}%</span>
+                        </div>
+                      )),
+                  )}
+                </div>
+              }
+            />
+            <Points
+              points={
+                Array.from(
+                  new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
+                ) as PointData[]
+              }
+            />
+          </>
+        ),
+        tvl: (
+          <div className='flex items-center gap-1'>
+            <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair?.tvlUSD)}</Paragraph>
+            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair?.address}`} />
+            <CustomTooltip id={`tvl-${pair?.address}`}>
               <div className='flex flex-col gap-1'>
-                {pair?.subpools?.map((sub, idx) => (
-                  <div className='flex justify-between gap-2' key={`pair-${idx}`}>
-                    <div className='flex gap-1'>
-                      <TextHeading className='text-xs'>{sub?.title}</TextHeading>
-                      {sub?.manager === Manager.ICHI && (
-                        <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>
-                      )}
-                    </div>
-                    <Paragraph className='text-xs'>{formatAmount(sub?.gauge?.apr)}%</Paragraph>
-                  </div>
-                ))}
+                <p>{`${formatAmount(pair?.reserve0)} ${pair?.token0?.symbol}`}</p>
+                <p>{`${formatAmount(pair?.reserve1)} ${pair?.token1?.symbol}`}</p>
               </div>
-            }
-          />
-          <Points
-            points={
-              Array.from(
-                new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
-              ) as PointData[]
-            }
-          />
-        </>
-      ),
-      tvl: (
-        <div className='flex items-center gap-1'>
-          <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair?.tvlUSD)}</Paragraph>
-          <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair?.address}`} />
-          <CustomTooltip id={`tvl-${pair?.address}`}>
-            <div className='flex flex-col gap-1'>
-              <p>{`${formatAmount(pair?.reserve0)} ${pair?.token0?.symbol}`}</p>
-              <p>{`${formatAmount(pair?.reserve1)} ${pair?.token1?.symbol}`}</p>
-            </div>
-          </CustomTooltip>
-        </div>
-      ),
-      volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
-      fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
-      action: (
-        <EmphasisButton
-          className='w-full lg:w-fit'
-          onClick={() => {
-            setSelectedPool(pair)
-            setIsManageOpen(true)
-          }}
-        >
-          {t('Add')}
-        </EmphasisButton>
-      ),
-    }))
+            </CustomTooltip>
+          </div>
+        ),
+        volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
+        fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
+        action: (
+          <EmphasisButton
+            className='w-full lg:w-fit'
+            onClick={() => {
+              setSelectedPool(pair)
+              setIsManageOpen(true)
+            }}
+          >
+            {t('Add')}
+          </EmphasisButton>
+        ),
+      }
+    })
   }, [sortedData, t])
 
   const strategySelections = useMemo(
@@ -433,15 +505,18 @@ export default function PoolsPage() {
       </div>
 
       <AddLiquidityModal popup={isAddLiquidityOpen} setPopup={setIsAddLiquidityOpen} />
-      {selectedPool && (
-        <ManageLiquidityModal
-          popup={isManageOpen}
-          setPopup={setIsManageOpen}
-          setSelectedPool={setSelectedPool}
-          pool={selectedPool}
-          isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
-        />
-      )}
+      {selectedPool &&
+        (isFeatureEnabled(chainId, FeatureFlag.V2ManageLiquidity) ? (
+          <ManageLiquidityModalV2 isOpen={isManageOpen} onClose={() => setIsManageOpen(false)} pair={selectedPool} />
+        ) : (
+          <ManageLiquidityModal
+            popup={isManageOpen}
+            setPopup={setIsManageOpen}
+            setSelectedPool={setSelectedPool}
+            pool={selectedPool}
+            isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
+          />
+        ))}
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { Address, erc20Abi, formatUnits } from 'viem'
 import { serviceUrls } from '@/config'
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
 import { sanityCheck } from '@/lib/sanityCheck'
-import { wagmiConfig } from '@/wallets/rainbowkit'
+import { wagmiConfig } from '@/lib/wagmi'
 
 import { Asset } from './types'
 
@@ -23,8 +23,7 @@ export async function fetchAssets({ chainId }: { chainId: number }): Promise<Ass
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
-  const apiAssets = await response.json()
-  return apiAssets
+  return await response.json()
 }
 
 /**

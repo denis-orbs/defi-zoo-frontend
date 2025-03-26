@@ -7,7 +7,8 @@ import { SWAP_TYPES } from '@/constant'
 import { useWrapNativeToken, useUnwrapNativeToken, useUserBalances } from '@/state/assets'
 import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
-import { NATIVE_CURRENCY } from '@/config/tokens'
+import { NATIVE_CURRENCY, STABLECOINS } from '@/config/tokens'
+import { isFeatureEnabled, FeatureFlag } from '@/config/featureFlag'
 import Swap from './Swap'
 
 export default function SwapPage() {
@@ -39,8 +40,23 @@ export default function SwapPage() {
 
     // Only set defaults if both parameters are missing
     if (!inputCurrency && !outputCurrency) {
-      setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-      setToAddress(CONTRACTS.protocolToken[chainId])
+      const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+
+      if (protocolTokenIsLive) {
+        // Default to native currency → protocol token when protocol token is live
+        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
+        setToAddress(CONTRACTS.protocolToken[chainId])
+      } else {
+        // Default to stablecoin → native currency when protocol token is not live
+        const availableStablecoins = STABLECOINS[chainId]
+        const defaultStablecoin = availableStablecoins
+          ? Object.values(availableStablecoins)[0]?.address
+          : NATIVE_CURRENCY[chainId].symbol
+
+        setFromAddress(defaultStablecoin)
+        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
+      }
+
       push(`/swap?swapType=${swapType}`)
     }
   }, [chainId, push, swapType, searchParams])
@@ -56,11 +72,24 @@ export default function SwapPage() {
 
     // Prevent same token selection
     if (isInputNative && isOutputNative) {
-      setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-      setToAddress(CONTRACTS.protocolToken[chainId])
+      const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+      if (protocolTokenIsLive) {
+        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
+        setToAddress(CONTRACTS.protocolToken[chainId])
+      } else {
+        // When protocol token isn't live, default to stablecoin → native
+        const availableStablecoins = STABLECOINS[chainId]
+        const defaultStablecoin = availableStablecoins
+          ? Object.values(availableStablecoins)[0]?.address
+          : NATIVE_CURRENCY[chainId].symbol
+
+        setFromAddress(defaultStablecoin)
+        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
+      }
       return
     }
 
+    // Handle token selection based on URL parameters
     const from = isInputNative
       ? { ...nativeAsset, address: NATIVE_CURRENCY[chainId].symbol }
       : inputCurrency
@@ -72,25 +101,46 @@ export default function SwapPage() {
         ? assets.find(asset => asset.address.toLowerCase() === outputCurrency.toLowerCase())
         : null
 
-    // If both tokens are the same (could happen with non-native tokens too)
+    // If both tokens are the same, adjust one of them
     if (from && to && from.address.toLowerCase() === to.address.toLowerCase()) {
       setFromAddress(from.address)
       setToAddress(CONTRACTS.protocolToken[chainId])
       return
     }
 
+    // Handle various token selection scenarios
     if (from && to) {
       setFromAsset(from)
       setToAsset(to)
       if (!fromAddress) setFromAddress(from.address)
       if (!toAddress) setToAddress(to.address)
     } else if (!from && to) {
+      // Use native token as default "from" regardless of protocol token status
       setFromAddress(NATIVE_CURRENCY[chainId].symbol)
     } else if (from && !to) {
-      setToAddress(NATIVE_CURRENCY[chainId].symbol)
+      // Set default "to" token based on protocol token availability
+      const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+      if (protocolTokenIsLive) {
+        setToAddress(CONTRACTS.protocolToken[chainId])
+      } else {
+        // When protocol token isn't live, set "to" to native currency
+        setToAddress(NATIVE_CURRENCY[chainId].symbol)
+      }
     } else {
-      setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-      setToAddress(CONTRACTS.protocolToken[chainId])
+      // Set default pair based on protocol token availability
+      const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+      if (protocolTokenIsLive) {
+        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
+        setToAddress(CONTRACTS.protocolToken[chainId])
+      } else {
+        const availableStablecoins = STABLECOINS[chainId]
+        const defaultStablecoin = availableStablecoins
+          ? Object.values(availableStablecoins)[0]?.address
+          : CONTRACTS.protocolToken[chainId]
+
+        setFromAddress(defaultStablecoin)
+        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
+      }
     }
   }, [assets, searchParams, fromAddress, toAddress, chainId])
 

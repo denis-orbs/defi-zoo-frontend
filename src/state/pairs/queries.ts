@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
 
-import { serviceUrls } from '@/config'
+import { NATIVE_CURRENCY, serviceUrls, WRAPPED_NATIVE } from '@/config'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { Asset } from '@/state/assets'
@@ -38,10 +38,12 @@ export async function buildPairs({
   basePairs,
   assets,
   pools,
+  chainId,
 }: {
   basePairs: BasePair[]
   assets: Asset[]
   pools: Pool[]
+  chainId: number
 }): Promise<Pair[]> {
   if (!assets?.length || !pools?.length || !basePairs?.length) {
     return []
@@ -50,8 +52,21 @@ export async function buildPairs({
   return basePairs.map(pair => {
     const asset0 = assets.find(asset => asset.address.toLowerCase() === pair.token0.address.toLowerCase())
     const asset1 = assets.find(asset => asset.address.toLowerCase() === pair.token1.address.toLowerCase())
-    const symbol0 = asset0?.symbol === 'WETH' ? 'ETH' : asset0?.symbol || 'UNKNOWN'
-    const symbol1 = asset1?.symbol === 'WETH' ? 'ETH' : asset1?.symbol || 'UNKNOWN'
+    const symbol0 =
+      asset0?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset0?.symbol || 'UNKNOWN'
+    const symbol1 =
+      asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || 'UNKNOWN'
+
+    // Enrich tokens with reserve information from the pair
+    const token0 = {
+      ...asset0,
+      reserve: pair.reserve0,
+    }
+
+    const token1 = {
+      ...asset1,
+      reserve: pair.reserve1,
+    }
 
     // Find all matching pools for this pair
     const matchingPools = pools
@@ -99,8 +114,8 @@ export async function buildPairs({
       manager: pair.manager,
       variant: pair.variant,
       points: pair.points,
-      token0: asset0,
-      token1: asset1,
+      token0,
+      token1,
       apr,
       lowApr,
       highApr,
