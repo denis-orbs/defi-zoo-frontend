@@ -4,7 +4,6 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import dynamic from 'next/dynamic'
 import { Montserrat } from 'next/font/google'
 import { headers } from 'next/headers'
-import React from 'react'
 import { cookieToInitialState } from 'wagmi'
 
 import '@/styles/globals.css'
@@ -26,6 +25,7 @@ const montserrat = Montserrat({
 })
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
+const ChatbotWidget = dynamic(() => import('@/components/ChatbotWidget'), { ssr: false })
 
 export const metadata = {
   // metadataBase: new URL(siteConfig.url),
@@ -85,6 +85,7 @@ export default function RootLayout({ children }) {
           <TransactionWatcher />
           <SpeedInsights />
           <FeedbackButton />
+          <ChatbotWidget />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />
