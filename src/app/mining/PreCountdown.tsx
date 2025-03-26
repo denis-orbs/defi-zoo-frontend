@@ -48,11 +48,11 @@ export default function PreCountdown() {
       {/* Announcement - centered text with responsive font sizes */}
       <div className='flex w-full flex-col items-center gap-3'>
         <TextHeading className='text-gradient-tertiary mb-4 px-2 text-center text-2xl font-bold sm:text-3xl'>
-          {t('Pre-Mining Countdown Coming soon!')}
+          {t('Premining Countdown!')}
         </TextHeading>
-        <Countdown targetDate='' />
+        <Countdown targetDate={Date.parse('2025-03-31T18:00:00Z')} />
         <p className='w-full max-w-2xl px-2 text-center text-base leading-relaxed text-neutral-200 sm:text-xl'>
-          Be among the first to participate in our pre-mining pools and earn e{currentProject.token.symbol}!
+          Be among the first to participate in our premining pools and earn e{currentProject.token.symbol}!
         </p>
       </div>
 
@@ -64,7 +64,7 @@ export default function PreCountdown() {
           target='_blank'
           rel='noopener noreferrer'
         >
-          Pre-Mining Docs
+          Premining Docs
         </Link>
 
         <Link

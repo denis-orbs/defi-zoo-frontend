@@ -73,7 +73,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           </p>
         </div>
       </div>
-      <Countdown targetDate={Date.parse('2025-03-31T12:00:00Z')} title='Starts in' />
+      <Countdown targetDate={Date.parse('2025-03-31T18:00:00Z')} title='Starts in' />
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           <SearchInput
