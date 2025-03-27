@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { Address, maxUint256, parseUnits } from 'viem'
+import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import useWallet from '@/hooks/useWallet'
@@ -276,7 +276,7 @@ export function useGaugeStake() {
         await approve({
           tokenAddress: pool.address,
           spender: pool.gauge.address,
-          amount: maxUint256.toString(),
+          amount: amountWei,
           symbol: pool.symbol,
         })
       }

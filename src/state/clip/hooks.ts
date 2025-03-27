@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
+import { Address, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 
@@ -72,7 +72,7 @@ export function useClipDeposit() {
         await approve({
           tokenAddress: pool.token0.address as Address,
           spender: pool.address,
-          amount: maxUint256.toString(),
+          amount: amount0Wei.toString(),
           symbol: pool.token0.symbol,
         })
       }
@@ -81,7 +81,7 @@ export function useClipDeposit() {
         await approve({
           tokenAddress: pool.token1.address as Address,
           spender: pool.address,
-          amount: maxUint256.toString(),
+          amount: amount1Wei.toString(),
           symbol: pool.token1.symbol,
         })
       }
