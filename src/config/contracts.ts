@@ -203,7 +203,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.GammaUniProxyV2]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
-    [polygon.id]: '0xa4D0bcDAE6f293AB5F765AcFFA5ea00a2D823447',
+    [polygon.id]: '0xFB5E0550ee7eE9a50e8318Be1442C1B6380bbC8b',
   },
   // Init Hashes
   [ContractName.PoolInitCodeHash]: {
