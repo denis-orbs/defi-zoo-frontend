@@ -183,7 +183,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.PreMining]: {
     [linea.id]: '0xbf05db69176E47Bf89A6b19F7492d50751D20452',
     [zircuit.id]: '0x87063e4C7121f30658C82bc75f8bab5dF75760F9',
-    [polygon.id]: '0x634013788de2BB6F6a45F10B7cF307fa91c771Fa',
+    [polygon.id]: '0xdEFEa90479b164E80F75a8c70C8f4cf87BAa067e',
   },
   [ContractName.LiquidityHubRouter]: {
     [linea.id]: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
