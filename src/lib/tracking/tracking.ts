@@ -1,7 +1,15 @@
 /* global gtag */
 
 import { PROTOCOL_TOKEN } from '@/config'
-import { LiquidityParams, LockParams, OptionParams, RewardsParams, SwapParams, VoteParams } from '@/lib/tracking/types'
+import {
+  LiquidityParams,
+  LockParams,
+  OptionParams,
+  RewardsParams,
+  SwapParams,
+  TrackErrorParams,
+  VoteParams,
+} from '@/lib/tracking/types'
 
 import { fromWei } from '../utils'
 
@@ -16,6 +24,19 @@ const analyticsMapper = {
   walletAddress: 'userAppWalletId',
   delegatee: 'item_list_id',
   veNFTid: 'level',
+}
+
+const trackError = ({ walletAddress, eventName, eventType }: TrackErrorParams) => {
+  try {
+    const data = {
+      eventType,
+      walletAddress,
+    }
+    console.log({ eventName, data })
+    gtag('event', eventName, data)
+  } catch (error) {
+    console.error('GA tracking failed:', error)
+  }
 }
 
 function trackGoogle(eventType, eventName, params) {
@@ -51,6 +72,7 @@ const trackEvent = (eventType, eventName, params) => {
 }
 
 export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId, userAddress, contract }: SwapParams) => {
+  const eventType = 'swap'
   try {
     console.log('trackSwap', { receipt, trade, toAssetPrice, router, chainId })
     const walletAddress = receipt.from.substring(2) ?? userAddress.substring(2)
@@ -73,7 +95,6 @@ export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId, userA
             ? 'token-buy'
             : null
     }
-    const eventType = 'swap'
     const parameters = {
       walletAddress,
       fromAmount,
@@ -88,6 +109,7 @@ export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId, userA
     }
     trackEvent(eventType, 'swap', parameters)
   } catch (error) {
+    trackError({ walletAddress: userAddress.substring(2), eventName: 'swap', eventType })
     console.error('Failed to track swap:', error)
   }
 }
@@ -102,20 +124,21 @@ export const trackRewards = ({
   harvest,
   harvestAll,
 }: RewardsParams) => {
+  const eventType = 'claim'
+  const eventName = harvestAll
+    ? 'harvest-all'
+    : harvest
+      ? 'harvest-pool'
+      : rebase
+        ? 'claim-rebase'
+        : feesAndBribes
+          ? 'claim-fees-and-bribes'
+          : 'claim-all-rewards'
   try {
-    const eventType = 'claim'
-    const eventName = harvestAll
-      ? 'harvest-all'
-      : harvest
-        ? 'harvest-pool'
-        : rebase
-          ? 'claim-rebase'
-          : feesAndBribes
-            ? 'claim-fees-and-bribes'
-            : 'claim-all-rewards'
     const parameters = { walletAddress: walletAddress.substring(2), amountUSD, optionAmount, pool: pool?.substring(2) }
     trackEvent(eventType, eventName, parameters)
   } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track reward claim:', error)
   }
 }
@@ -132,17 +155,18 @@ export const trackLiquidity = ({
   add,
   remove,
   unstake,
+  preMining,
 }: LiquidityParams) => {
+  const eventType = 'deposit'
+  const eventName = remove
+    ? 'remove-liquidity'
+    : unstake
+      ? 'unstake-liquidity'
+      : add
+        ? 'add-liquidity'
+        : 'stake-liquidity'
   try {
-    const eventType = 'deposit'
-    const eventName = remove
-      ? 'remove-liquidity'
-      : unstake
-        ? 'unstake-liquidity'
-        : add
-          ? 'add-liquidity'
-          : 'stake-liquidity'
-    let parameters
+    let parameters: any
     if (add) {
       parameters = {
         walletAddress: walletAddress.substring(2),
@@ -153,6 +177,7 @@ export const trackLiquidity = ({
         contractAddress: contractAddress.substring(2),
         amountUSD,
         alm,
+        preMining,
       }
     } else {
       parameters = {
@@ -162,10 +187,12 @@ export const trackLiquidity = ({
         contractAddress: contractAddress.substring(2),
         amountUSD,
         alm,
+        preMining,
       }
     }
     trackEvent(eventType, eventName, parameters)
   } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track liquidity:', error)
   }
 }
@@ -180,19 +207,24 @@ export const trackLocks = ({
   maxLocked = null,
   delegate = false,
 }: LockParams) => {
-  try {
-    if (delegate) {
-      const eventType = 'delegate'
-      const eventName = 'delegate-veNFT'
+  if (delegate) {
+    const eventType = 'delegate'
+    const eventName = 'delegate-veNFT'
+    try {
       const parameters = {
         walletAddress: walletAddress.substring(2),
         veNFTid,
         delegatee: delegateToManager ? delegatee : delegatee.substring(2),
       }
       trackEvent(eventType, eventName, parameters)
-    } else {
-      const eventType = 'lock'
-      const eventName = 'lock-token'
+    } catch (error) {
+      trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+      console.error('Failed to track lock/delegate:', error)
+    }
+  } else {
+    const eventType = 'lock'
+    const eventName = 'lock-token'
+    try {
       const parameters = {
         walletAddress: walletAddress.substring(2),
         amount,
@@ -200,9 +232,10 @@ export const trackLocks = ({
         maxLocked,
       }
       trackEvent(eventType, eventName, parameters)
+    } catch (error) {
+      trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+      console.error('Failed to track lock/delegate:', error)
     }
-  } catch (error) {
-    console.error('Failed to track lock/delegate:', error)
   }
 }
 
@@ -214,13 +247,13 @@ export const trackOptions = ({
   optionToProjectToken = false,
   optionToVeNFT = false,
 }: OptionParams) => {
+  const eventType = 'swap'
+  const eventName = optionToProjectToken
+    ? 'option-to-token'
+    : optionToVeNFT
+      ? 'option-to-veNFT'
+      : 'bribeOption-to-veNFT'
   try {
-    const eventType = 'swap'
-    const eventName = optionToProjectToken
-      ? 'option-to-token'
-      : optionToVeNFT
-        ? 'option-to-veNFT'
-        : 'bribeOption-to-veNFT'
     const parameters = {
       walletAddress: walletAddress.substring(2),
       fromAmount,
@@ -232,14 +265,15 @@ export const trackOptions = ({
     }
     trackEvent(eventType, eventName, parameters)
   } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track options:', error)
   }
 }
 
 export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }: VoteParams) => {
+  const eventType = 'vote'
+  const eventName = 'vote'
   try {
-    const eventType = 'vote'
-    const eventName = 'vote'
     if (gauges?.length > 0) {
       for (let i = 0; i < gauges.length; i++) {
         const parameters = {
@@ -252,6 +286,7 @@ export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }: 
       }
     }
   } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track voting:', error)
   }
 }
