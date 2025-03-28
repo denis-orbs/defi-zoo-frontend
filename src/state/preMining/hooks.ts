@@ -4,6 +4,7 @@ import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { usePools } from '@/state/pools/hooks'
@@ -155,19 +156,20 @@ export function usePreMiningStake() {
 
       return receipt
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
       queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
-      // trackLiquidity({
-      //   walletAddress: account as string,
-      //   amount: variables.amount,
-      //   currency: variables.pool.symbol,
-      //   contractAddress: CONTRACTS.preMining[chainId],
-      //   amountUSD: variables.pool.lpPrice * Number(variables.amount),
-      // })
+      trackLiquidity({
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: CONTRACTS.preMining[chainId],
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: 'premining',
+      })
     },
   })
 }
@@ -192,20 +194,21 @@ export function usePreMiningUnstake() {
 
       return receipt
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
       queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
-      // trackLiquidity({
-      //   unstake: true,
-      //   walletAddress: account as string,
-      //   amount: variables.amount,
-      //   currency: variables.pool.symbol,
-      //   contractAddress: CONTRACTS.preMining[chainId],
-      //   amountUSD: variables.pool.lpPrice * Number(variables.amount),
-      // })
+      trackLiquidity({
+        unstake: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        contractAddress: CONTRACTS.preMining[chainId],
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: 'premining',
+      })
     },
   })
 }

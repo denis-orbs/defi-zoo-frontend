@@ -31,6 +31,7 @@ export type LiquidityParams = {
   add?: boolean
   remove?: boolean
   unstake?: boolean
+  preMining?: boolean
 }
 
 export type LockParams = {
@@ -58,4 +59,10 @@ export type VoteParams = {
   gauges: string[]
   epoch: number
   totalVotingPower: string
+}
+
+export type TrackErrorParams = {
+  walletAddress: string
+  eventName: string
+  eventType: string
 }
