@@ -6,10 +6,12 @@ import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } fro
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
+import Toggle from '@/components/toggle'
 import DetectedWallets from '@/components/wallet/DetectedWallets'
 import WalletButtons from '@/components/wallet/WalletButtons'
 import { getOrderedChains } from '@/config'
 import { useSignWallet } from '@/hooks/useSignWallet'
+import { useInfiniteApprovals } from '@/stateV1/settings/hooks'
 
 interface WalletModalProps {
   isOpen: boolean
@@ -24,6 +26,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
   const chainId = useChainId()
   const { switchChain } = useSwitchChain()
   const { deleteToken } = useSignWallet()
+  const { infiniteApprovals, toggleInfiniteApprovalsSettings } = useInfiniteApprovals()
   const supportedChains = getOrderedChains()
   const [selectedConnectorId, setSelectedConnectorId] = useState<string | null>(null)
 
@@ -87,7 +90,8 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         background={undefined}
       >
         <ModalBody className='p-2'>
-          <div className='flex flex-col gap-2'>
+          <div className='flex flex-col gap-4'>
+            {/* Account Section */}
             <div className='flex flex-col gap-1 rounded-lg border border-neutral-700/50 bg-neutral-900/30 p-2 backdrop-blur-sm'>
               <p className='text-xs font-medium text-neutral-400'>{t('Connected with')}</p>
               <div className='flex items-center justify-between'>
@@ -101,6 +105,29 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
                 </button>
               </div>
             </div>
+
+            {/* Settings Section */}
+            <div className='flex flex-col gap-3 rounded-lg border border-neutral-700/50 bg-neutral-900/30 p-2 backdrop-blur-sm'>
+              <p className='text-sm font-medium text-neutral-100'>{t('Settings')}</p>
+
+              {/* Infinite Approvals Toggle */}
+              <div className='flex flex-col gap-1'>
+                <div className='flex w-full items-center justify-between'>
+                  <p className='text-sm font-medium text-neutral-100'>{t('Infinite Approvals')}</p>
+                  <Toggle
+                    checked={infiniteApprovals}
+                    onChange={toggleInfiniteApprovalsSettings}
+                    className=''
+                    toggleId='infinite-approvals-toggle'
+                    label=''
+                  />
+                </div>
+                <p className='text-xs text-neutral-400'>
+                  {t('Allow infinite token approvals to save gas and time. Lower security but more convenient.')}
+                </p>
+              </div>
+            </div>
+
             <button
               onClick={handleDisconnect}
               type='button'
