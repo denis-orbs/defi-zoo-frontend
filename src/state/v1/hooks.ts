@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { readContract } from '@wagmi/core'
-import { Address, erc20Abi, formatUnits, maxUint256, parseUnits } from 'viem'
+import { Address, erc20Abi, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
@@ -69,7 +69,7 @@ export function useV1Add() {
           await approve({
             tokenAddress: firstAsset.address as Address,
             spender: CONTRACTS.solidlyRouter[chainId],
-            amount: maxUint256.toString(),
+            amount: amount0Wei.toString(),
             symbol: firstAsset.symbol,
           })
         }
@@ -88,7 +88,7 @@ export function useV1Add() {
           await approve({
             tokenAddress: secondAsset.address as Address,
             spender: CONTRACTS.solidlyRouter[chainId],
-            amount: maxUint256.toString(),
+            amount: amount1Wei.toString(),
             symbol: secondAsset.symbol,
           })
         }
@@ -247,10 +247,11 @@ export function useV1Remove() {
       if (!account || !chainId) throw new Error('Missing account or chainId')
 
       // Check LP token allowance
+      const withdrawAmountWei = parseUnits(withdrawAmount, 18).toString()
       const isApproved = await checkTokenAllowance({
         tokenAddress: pair.address as Address,
         spender: CONTRACTS.solidlyRouter[chainId],
-        amount: parseUnits(withdrawAmount, 18).toString(),
+        amount: withdrawAmountWei,
         owner: account,
       })
 
@@ -258,7 +259,7 @@ export function useV1Remove() {
         await approve({
           tokenAddress: pair.address as Address,
           spender: CONTRACTS.solidlyRouter[chainId],
-          amount: maxUint256.toString(),
+          amount: withdrawAmountWei,
           symbol: pair.symbol,
         })
       }

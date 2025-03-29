@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
+import { Address, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 
@@ -66,7 +66,7 @@ export function useIchiDeposit() {
         await approve({
           tokenAddress: depositToken.address as Address,
           spender: CONTRACTS.vaultDepositGuard[chainId],
-          amount: maxUint256.toString(),
+          amount: amountWei.toString(),
           symbol: depositToken.symbol,
         })
       }

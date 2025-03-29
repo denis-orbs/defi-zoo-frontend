@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
