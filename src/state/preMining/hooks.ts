@@ -4,6 +4,7 @@ import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { getAlm } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -163,12 +164,13 @@ export function usePreMiningStake() {
       queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
       trackLiquidity({
+        preMining: true,
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
         contractAddress: CONTRACTS.preMining[chainId],
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
-        alm: 'premining',
+        alm: getAlm(variables.pool),
       })
     },
   })
@@ -202,12 +204,13 @@ export function usePreMiningUnstake() {
 
       trackLiquidity({
         unstake: true,
+        preMining: true,
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
         contractAddress: CONTRACTS.preMining[chainId],
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
-        alm: 'premining',
+        alm: getAlm(variables.pool),
       })
     },
   })

@@ -102,8 +102,8 @@ export function useGammaDeposit() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
-      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const price0 = fetchPrice(variables.pool.token0.address, baseAssets, chainId)
+      const price1 = fetchPrice(variables.pool.token1.address, baseAssets, chainId)
       const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
       return { amountUSD }
     },
