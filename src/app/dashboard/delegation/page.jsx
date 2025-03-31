@@ -4,8 +4,6 @@ import BigNumber from 'bignumber.js'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 
-import { Info } from '@/components/alert'
-import { TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import InfoBox from '@/components/infobox'
 import Selection from '@/components/selection'
@@ -17,7 +15,6 @@ import { useProtocolToken } from '@/state/assets'
 import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
-import { InfoCircleWhite } from '@/svgs'
 
 import DelegationTable, { autoVoterSortOptions, managerSortOptions } from './DelegationTable'
 
@@ -114,95 +111,91 @@ export default function DelegationPage() {
 
   return (
     <div className='flex flex-col gap-4'>
-      <h2>{t('Delegate')}</h2>
-      <div className='flex flex-col space-y-4'>
-        <Info className='justify-between border-transparent bg-transparent lg:p-6'>
-          <div className='flex w-full flex-col items-start gap-4 lg:flex-row lg:items-center'>
-            <InfoCircleWhite className='hidden h-4 w-4 min-w-4 lg:block lg:h-8 lg:w-8 lg:min-w-8' />
-            <p className='flex-1 text-xs md:text-base'>
-              {t('Delegation description', { symbol: currentProject?.veNft?.symbol || 'veNFT' })}
-            </p>
-            <TertiaryButton
-              className='mt-2 w-full min-w-fit text-xs md:text-base lg:mt-0 lg:w-auto'
-              onClick={() => goToDoc(currentProject?.socials?.docs)}
-            >
-              {t('Learn More')}
-            </TertiaryButton>
-          </div>
-        </Info>
+      <div className='flex flex-col gap-2'>
+        <h2>{t('Delegate')}</h2>
+        <p className='flex-1 text-neutral-400'>
+          {t('Delegation description', { symbol: currentProject?.veNft?.symbol || 'veNFT' })}{' '}
+          <button
+            type='button'
+            className='text-primary-600 hover:underline'
+            onClick={() => goToDoc(currentProject?.socials?.docs)}
+          >
+            {t('Learn more')}
+          </button>
+        </p>
+      </div>
 
-        {/* Dashboard Header */}
-        <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
-          <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
-            <VeTheDropdown
-              className='w-full lg:w-[220px]'
-              data={
-                filteredVeNFTs.length > 0
-                  ? filteredVeNFTs.map(item => ({
-                      ...item,
-                      label: `${currentProject.veNft.symbol} #${item.id}`,
-                    }))
-                  : []
+      {/* Dashboard Header */}
+      <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
+        <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
+          <VeTheDropdown
+            className='w-full lg:w-[220px]'
+            data={
+              filteredVeNFTs.length > 0
+                ? filteredVeNFTs.map(item => ({
+                    ...item,
+                    label: `${currentProject.veNft.symbol} #${item.id}`,
+                  }))
+                : []
+            }
+            selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
+            setSelected={ele => {
+              if (ele?.id) {
+                setVeNftId(ele.id)
               }
-              selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
-              setSelected={ele => {
-                if (ele?.id) {
-                  setVeNftId(ele.id)
-                }
-              }}
-              placeHolder={`Select ${currentProject.veNft.symbol}`}
-              isLocale={false}
-            />
-            {autoVoters?.length > 0 && (
-              <div className='hidden lg:flex lg:items-center'>
-                <Selection className='h-[52px] w-[280px]' data={viewSelections} isFull isTall />
-              </div>
-            )}
-          </div>
-          <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[85%] xl:w-[90%]' />
+            }}
+            placeHolder={`Select ${currentProject.veNft.symbol}`}
+            isLocale={false}
+          />
+          {autoVoters?.length > 0 && (
+            <div className='hidden lg:flex lg:items-center'>
+              <Selection className='h-[52px] w-[280px]' data={viewSelections} isFull isTall />
+            </div>
+          )}
         </div>
+        <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[85%] xl:w-[90%]' />
+      </div>
 
-        {/* View Selection - Mobile Only */}
-        {autoVoters?.length > 0 && (
-          <div className='w-full lg:hidden'>
-            <Selection className='h-[52px] w-full' data={viewSelections} isFull isTall />
-          </div>
-        )}
+      {/* View Selection - Mobile Only */}
+      {autoVoters?.length > 0 && (
+        <div className='w-full lg:hidden'>
+          <Selection className='h-[52px] w-full' data={viewSelections} isFull isTall />
+        </div>
+      )}
 
-        {/* Tables */}
-        <div className='w-full overflow-hidden'>
-          {view === 'managers' ? (
+      {/* Tables */}
+      <div className='w-full overflow-hidden'>
+        {view === 'managers' ? (
+          <DelegationTable
+            type='managers'
+            data={managers || []}
+            sort={managerSort}
+            setSort={setManagerSort}
+            currentPage={managerCurrentPage}
+            setCurrentPage={setManagerCurrentPage}
+            veNft={veNft}
+            account={account}
+            delegationPending={delegationPending}
+            onDelegate={onDelegate}
+            currentProject={currentProject}
+          />
+        ) : (
+          autoVoters?.length > 0 && (
             <DelegationTable
-              type='managers'
-              data={managers || []}
-              sort={managerSort}
-              setSort={setManagerSort}
-              currentPage={managerCurrentPage}
-              setCurrentPage={setManagerCurrentPage}
+              type='autovoters'
+              data={autoVoters}
+              sort={autoVoterSort}
+              setSort={setAutoVoterSort}
+              currentPage={autoVoterCurrentPage}
+              setCurrentPage={setAutoVoterCurrentPage}
               veNft={veNft}
               account={account}
               delegationPending={delegationPending}
               onDelegate={onDelegate}
               currentProject={currentProject}
             />
-          ) : (
-            autoVoters?.length > 0 && (
-              <DelegationTable
-                type='autovoters'
-                data={autoVoters}
-                sort={autoVoterSort}
-                setSort={setAutoVoterSort}
-                currentPage={autoVoterCurrentPage}
-                setCurrentPage={setAutoVoterCurrentPage}
-                veNft={veNft}
-                account={account}
-                delegationPending={delegationPending}
-                onDelegate={onDelegate}
-                currentProject={currentProject}
-              />
-            )
-          )}
-        </div>
+          )
+        )}
       </div>
     </div>
   )
