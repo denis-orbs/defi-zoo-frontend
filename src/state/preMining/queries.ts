@@ -45,6 +45,16 @@ export async function enrichPoolsWithPreMiningData({
             abi: preMiningAbi,
             functionName: 'harvestEnable',
           },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'rewardPerSecond',
+          },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'totalAllocPoint',
+          },
         ],
     })
 
@@ -57,7 +67,8 @@ export async function enrichPoolsWithPreMiningData({
     const startTime = Number(poolLengthResult[1].result)
     const endTime = Number(poolLengthResult[2].result)
     const harvestEnabled = Boolean(poolLengthResult[3].result)
-
+    const rewardsPerSecond = Number(poolLengthResult[4].result)
+    const totalAllocPoint = Number(poolLengthResult[5].result)
     // Then fetch all pool info
     const poolInfoContracts = Array.from({ length: poolLength }, (_, i) => ({
       address: CONTRACTS.preMining[chainId],
@@ -92,7 +103,8 @@ export async function enrichPoolsWithPreMiningData({
           lastRewardTime,
           accRewardPerShare,
           depositFeeBP,
-          rewardsPerSecond: new BigNumber(accRewardPerShare.toString()),
+          totalAllocPoint: new BigNumber(totalAllocPoint),
+          rewardsPerSecond: new BigNumber(rewardsPerSecond),
           totalStaked: new BigNumber(totalStaked.toString()),
           rewardToken: PROTOCOL_TOKEN[chainId],
           startTime,
