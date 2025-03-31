@@ -272,7 +272,7 @@ export default function PoolsPage() {
             setPopup={setIsManageOpen}
             setSelectedPool={setSelectedPool}
             pool={selectedPool}
-            isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
+            isSingleDeposit={selectedPool?.manager === Manager.ICHI}
           />
         ))}
     </div>
