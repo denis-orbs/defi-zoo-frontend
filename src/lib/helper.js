@@ -1,7 +1,3 @@
-import { zeroAddress } from 'viem'
-
-import { NATIVE } from '@/lib/sdk'
-
 export function getFromLocalStorage(key) {
   if (typeof window !== 'undefined') {
     return window.localStorage.getItem(key)
@@ -30,14 +26,9 @@ export const truncateEthAddress = address => {
   return `${match[1]}…${match[2]}`
 }
 
-export function fetchPrice(address, baseAssets, chainId = null) {
-  const isNative = address?.toLowerCase() === zeroAddress
+export function fetchPrice(address, baseAssets) {
   if (baseAssets.length > 0 && address) {
-    const asset = baseAssets.find(ele =>
-      isNative
-        ? ele.address.toLowerCase() === NATIVE.onChain(chainId)?.wrapped?.address?.toLowerCase()
-        : ele.address.toLowerCase() === address.toLowerCase(),
-    )
+    const asset = baseAssets.find(ele => ele.address.toLowerCase() === address.toLowerCase())
     return asset ? asset.price : 0
   }
   return 0
