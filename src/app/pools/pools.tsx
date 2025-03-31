@@ -22,6 +22,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
+import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
 import { Manager, PointData, Pool } from '@/state/pools/types'
@@ -31,6 +32,7 @@ import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
 import MyPositions from './MyPositions'
 import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
+import ProjectPools from './projectPools'
 
 const sortOptions: SortOption[] = [
   {
@@ -81,15 +83,12 @@ export default function Pools({ initialPairs, initialPools }) {
   const [strategy, setStrategy] = useState(STRATEGIES.All)
   const [currentPage, setCurrentPage] = useState(1)
   const [view, setView] = useState('pools')
-  console.log(initialPairs, 'initialPairs')
-  console.log(initialPools, 'initialPools')
-  // const { data: pairs } = usePairs({ initialPairs, initialPools })
+  const { data: pairs } = usePairs({ initialPairs, initialPools })
   const t = useTranslations()
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedPool, setSelectedPool] = useState(null)
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
 
-  const pairs = initialPairs
   const chainId = useChainId()
 
   const viewSelections = useMemo(
@@ -109,7 +108,7 @@ export default function Pools({ initialPairs, initialPools }) {
   )
 
   const filteredPools = useMemo(() => {
-    let final = pairs // pairs?.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0)) || []
+    let final = pairs?.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0)) || []
 
     final =
       filter === PAIR_TYPES.All
@@ -169,8 +168,7 @@ export default function Pools({ initialPairs, initialPools }) {
             typeMatch
           )
         })
-    // isInactive
-  }, [filter, strategy, searchText, pairs])
+  }, [filter, strategy, searchText, pairs, isInactive])
 
   const sortedData = useMemo(
     () =>
@@ -418,7 +416,7 @@ export default function Pools({ initialPairs, initialPools }) {
 
   return (
     <div>
-      {/* <ProjectPools initialPools={initialPools} /> */}
+      <ProjectPools initialPools={initialPools} />
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <TextHeading className='text-xl'>

@@ -9,15 +9,16 @@ import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
 import { fetchPairs } from '@/state/pairs/queries'
+import { fetchPools } from '@/state/pools/queries'
 
-import Pools from './pools'
+import ClientPoolsDataWrapper from './ClientPoolsDataWrapper'
 
 // Set the revalidation time for ISR - cache will be invalidated after this time
 export const revalidate = 30 // revalidate every 30 seconds
 export const dynamic = 'force-dynamic'
 
 // Define consistent query keys - make sure these match what's used in hooks
-// const POOLS_QUERY_KEY = 'basePools'
+const POOLS_QUERY_KEY = 'basePools'
 const ASSETS_QUERY_KEY = 'baseAssets'
 const PAIRS_QUERY_KEY = 'pairs'
 
@@ -37,30 +38,23 @@ async function fetchData() {
     // Get the chain ID safely, using wagmi state when available
     const chainId = getSafeChainIdFromState(wagmiState)
 
-    // First fetch assets for token images
+    // Fetch assets first as it's needed for other calls
     const assets = await fetchAssets({ chainId })
-
-    // Directly set the assets in the query cache
     queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
 
-    // Fetch pairs data which is needed by the Pools component
-    const pairs = await fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' })
+    // Fetch pairs and pools in parallel since they both depend on assets but not on each other
+    const [pairs, basePools] = await Promise.all([
+      fetchPairs({ chainId, assets, query: 'limit=10&sortBy=tvlUSD' }),
+      fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
+    ])
 
-    console.log(pairs.length)
-
-    // Set pairs data in cache
+    // Set cache data
     queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
-
-    // // Now fetch pools with the assets included
-    // const basePools = await fetchPools({ chainId, assets, query: 'onlyIsAlive=true' })
-    // // console.log(basePools)
-
-    // // Set full pools data in cache
-    // queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
+    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      // initialPools: basePools,
+      initialPools: basePools,
       initialPairs: pairs,
     }
   } catch (error) {
@@ -77,7 +71,7 @@ export default async function PoolsPage() {
   return (
     <HydrationBoundary state={dehydratedState}>
       <Suspense fallback={<div className='flex h-[50vh] w-full items-center justify-center'>Loading pools...</div>}>
-        <Pools initialPairs={initialPairs} initialPools={initialPools} />
+        <ClientPoolsDataWrapper initialPairs={initialPairs} initialPools={initialPools} />
       </Suspense>
     </HydrationBoundary>
   )
