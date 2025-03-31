@@ -454,10 +454,13 @@ function Table({
                 (ele, eleIdx) => (
                   <div
                     className={cn(
-                      'mb-1 flex w-full flex-wrap items-start p-2 transition-colors duration-150',
-                      eleIdx % 2 === 0 ? 'bg-neutral-800/40' : 'bg-neutral-900',
-                      'hover:bg-neutral-700/50',
-                      'lg:mb-0 lg:flex-nowrap lg:items-center lg:bg-transparent lg:p-0 lg:hover:bg-neutral-800/90',
+                      'flex w-full flex-wrap items-start transition-colors duration-150',
+                      'border-b-2 border-neutral-700/70 last:border-b-0 lg:border-b-0',
+                      'p-4 lg:p-0',
+                      'bg-neutral-800/10 lg:bg-transparent',
+                      'hover:bg-neutral-700/50 lg:hover:bg-neutral-800/90',
+                      'lg:flex-nowrap lg:items-center',
+                      'rounded-sm lg:rounded-none',
                       ele.onRowClick && 'cursor-pointer',
                     )}
                     onClick={() => ele.onRowClick && ele.onRowClick()}
