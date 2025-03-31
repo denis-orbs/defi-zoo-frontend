@@ -16,6 +16,9 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
     defaultTab: 'pools',
   })
 
+  console.log('LENGTH initialPairs')
+  console.log(initialPairs?.length)
+
   const { data: pairs } = usePairs({ initialPairs, initialPools })
 
   // Local state - just for React's controlled inputs

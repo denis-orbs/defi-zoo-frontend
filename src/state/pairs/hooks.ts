@@ -9,7 +9,7 @@ import { claimFeeRewards } from './mutations'
 import { buildPairs, fetchPairs } from './queries'
 import { BasePair, Pair } from './types'
 
-export function usePairs({ initialPairs, initialPools }: { initialPairs?: BasePair[]; initialPools?: Pool[] } = {}) {
+export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]; initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { data: assets = [] } = useAssets()
   const { data: pools } = usePools({ initialPools })
@@ -19,8 +19,10 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: BasePa
     queryKey: ['pairs', chainId],
     queryFn: () => fetchPairs({ chainId, assets }),
     enabled: Boolean(chainId && assets.length > 0),
-    placeholderData: prev => prev || initialPairs,
-    staleTime: 600_000,
+    placeholderData: prev => {
+      if (prev) return prev
+      return initialPairs
+    },
   })
 
   // Enriched pairs with additional data
@@ -35,11 +37,20 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: BasePa
       }),
     enabled: Boolean((basePairs?.length > 0 || initialPairs?.length > 0) && assets.length > 0 && pools.length > 0),
     staleTime: 60_000,
-    placeholderData: prev => prev,
+    placeholderData: prev => {
+      if (prev) return prev
+      return initialPairs
+    },
   })
 
+  console.log('LENGTH ENIRICHED')
+  console.log(enrichedPairs?.length)
+
+  console.log('LENGTH initialPairs')
+  console.log(initialPairs?.length)
+
   return {
-    data: enrichedPairs ?? [],
+    data: enrichedPairs ?? initialPairs ?? [],
     isLoading: isBaseLoading || isEnrichLoading,
   }
 }

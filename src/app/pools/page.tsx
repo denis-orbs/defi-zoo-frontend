@@ -44,9 +44,11 @@ async function fetchData() {
 
     // Fetch pairs and pools in parallel since they both depend on assets but not on each other
     const [pairs, basePools] = await Promise.all([
-      fetchPairs({ chainId, assets, query: 'limit=10&sortBy=tvlUSD' }),
+      fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
       fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
     ])
+
+    console.log(pairs.length)
 
     // Set cache data
     queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
@@ -66,7 +68,7 @@ async function fetchData() {
 export default async function PoolsPage() {
   const { dehydratedState, initialPairs, initialPools } = await fetchData()
 
-  console.log(initialPairs)
+  console.log(initialPairs.length)
 
   return (
     <HydrationBoundary state={dehydratedState}>
