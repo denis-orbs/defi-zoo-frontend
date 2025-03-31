@@ -2,7 +2,7 @@ import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
 import { Address, formatUnits } from 'viem'
 
-import { CONTRACTS, serviceUrls } from '@/config'
+import { CONTRACTS, FeatureFlag, isFeatureEnabled, serviceUrls } from '@/config'
 import { gaugeAbi, pairAPIAbi } from '@/constant/abi'
 import { poolSanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/lib/wagmi'
@@ -64,13 +64,17 @@ export async function fetchVerifiedPools({
       return basePools
     }
 
+    const gaugesAreActive = isFeatureEnabled(chainId, FeatureFlag.Pools)
+
     // Fetch both trusted sources
     const [strategiesResponse, gaugesResponse] = await Promise.all([
       fetch(`${serviceUrls[chainId].listRepo}/strategies/${chainId}.json`),
-      fetch(`${serviceUrls[chainId].listRepo}/gauges/${chainId}.json`),
+      gaugesAreActive
+        ? fetch(`${serviceUrls[chainId].listRepo}/gauges/${chainId}.json`)
+        : Promise.resolve({ ok: true, json: () => Promise.resolve([]) }),
     ])
 
-    if (!strategiesResponse.ok) {
+    if (!strategiesResponse.ok || !gaugesResponse.ok) {
       console.warn('Failed to fetch trusted pools lists for verification.')
       return basePools
     }
