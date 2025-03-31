@@ -74,7 +74,7 @@ const sortOptions: SortOption[] = [
   },
 ]
 
-export default function Pools({ initialPairs }) {
+export default function Pools({ initialPairs, initialPools }) {
   const [searchText, setSearchText] = useState('')
   const [isInactive, setIsInactive] = useState(false)
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
@@ -83,7 +83,9 @@ export default function Pools({ initialPairs }) {
   const [strategy, setStrategy] = useState(STRATEGIES.All)
   const [currentPage, setCurrentPage] = useState(1)
   const [view, setView] = useState('pools')
-  const { data: pairs = initialPairs } = usePairs()
+  console.log(initialPairs, 'initialPairs')
+  console.log(initialPools, 'initialPools')
+  const { data: pairs } = usePairs({ initialPairs, initialPools })
   const t = useTranslations()
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedPool, setSelectedPool] = useState(null)

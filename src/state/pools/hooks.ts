@@ -30,7 +30,7 @@ import { Pool } from './types'
  * return <PoolList pools={pools} />
  * ```
  */
-export function usePools() {
+export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
@@ -43,7 +43,7 @@ export function usePools() {
       return enrichPoolsWithGaugeData(pools, assets)
     },
     enabled: Boolean(chainId && assets?.length > 0),
-    placeholderData: old => old,
+    placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
   })
 
@@ -57,12 +57,12 @@ export function usePools() {
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
-    placeholderData: old => old,
+    placeholderData: prev => prev || initialPools,
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
   // Use verified pools if available, otherwise use base pools
-  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? []
+  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? initialPools ?? []
 
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
@@ -75,7 +75,7 @@ export function usePools() {
         assets: assets ?? [],
       }),
     enabled: !!address && currentPools.length > 0 && !!assets,
-    placeholderData: old => old,
+    placeholderData: prev => prev || initialPools,
     staleTime: 60_000, // Cache user data for 1 minute
   })
 

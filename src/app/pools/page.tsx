@@ -44,17 +44,20 @@ async function fetchData() {
     // Directly set the assets in the query cache
     queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
 
-    // Now fetch pools with the assets included
-    const basePools = await fetchPools({ chainId, assets, query: '?limit=100' })
-
-    // Set full pools data in cache
-    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
-
     // Fetch pairs data which is needed by the Pools component
-    const pairs = await fetchPairs({ chainId, assets })
+    const pairs = await fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' })
+
+    console.log(pairs.length)
 
     // Set pairs data in cache
     queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
+
+    // Now fetch pools with the assets included
+    const basePools = await fetchPools({ chainId, assets, query: 'onlyIsAlive=true' })
+    // console.log(basePools)
+
+    // Set full pools data in cache
+    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
@@ -68,12 +71,14 @@ async function fetchData() {
 }
 
 export default async function PoolsPage() {
-  const { dehydratedState, initialPairs } = await fetchData()
+  const { dehydratedState, initialPairs, initialPools } = await fetchData()
+
+  console.log(initialPairs)
 
   return (
     <HydrationBoundary state={dehydratedState}>
       <Suspense fallback={<div className='flex h-[50vh] w-full items-center justify-center'>Loading pools...</div>}>
-        <Pools initialPairs={initialPairs} />
+        <Pools initialPairs={initialPairs} initialPools={initialPools} />
       </Suspense>
     </HydrationBoundary>
   )
