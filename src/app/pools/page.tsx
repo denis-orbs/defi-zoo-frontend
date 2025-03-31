@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
-import PoolsTable from '@/app/pools/poolsTable'
+import PoolsTable from '@/app/pools/PoolsTable'
 import ProjectPools from '@/app/pools/projectPools'
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import { PrimaryButton } from '@/components/buttons/Button'
