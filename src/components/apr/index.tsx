@@ -1,8 +1,18 @@
-import React, { JSX } from 'react'
+import { JSX } from 'react'
 
+import BoostedRewardTokens from '@/components/boostedRewards'
 import CustomTooltip from '@/components/tooltip'
 import { TextHeading } from '@/components/typography'
 import { InfoIcon, RocketIcon } from '@/svgs'
+
+// RewardToken interface for consistency
+interface RewardToken {
+  logoURI: string
+  symbol: string
+  apr?: number | string
+  address?: string
+  isFinished?: boolean
+}
 
 interface AprDisplayProps {
   apr: number | string
@@ -11,15 +21,27 @@ interface AprDisplayProps {
   boosted?: boolean
   poolAddress?: string
   small?: boolean
+  rewardTokens?: RewardToken[]
 }
 
-function AprDisplay({ apr, withTooltip, tooltip, boosted, poolAddress, small }: AprDisplayProps): JSX.Element {
+function AprDisplay({
+  apr,
+  withTooltip,
+  tooltip,
+  boosted,
+  poolAddress,
+  small,
+  rewardTokens = [],
+}: AprDisplayProps): JSX.Element {
+  const hasRewardTokens = rewardTokens?.length > 0
+
   return (
     <div className='flex items-center justify-start gap-2'>
       <div className='flex items-center gap-1 text-nowrap rounded-full bg-primary-800/30 px-2 py-1 text-primary-500'>
         <div className='flex items-center gap-2'>
           {boosted && <RocketIcon className='h-4 w-4 fill-primary-400' />}
-          <span className={`${small && 'text-sm'} font-bold`}>{apr}</span>
+          <span className={`${small ? 'text-sm' : 'text-base'} font-bold`}>{apr}</span>
+          {hasRewardTokens && <BoostedRewardTokens rewards={rewardTokens} className='ml-1.5' showMax={3} />}
         </div>
       </div>
       {withTooltip && tooltip && (

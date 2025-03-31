@@ -231,6 +231,22 @@ export default function SingleDepositsPage() {
                 poolAddress={pool.address}
                 withTooltip
                 boosted={extraRewards?.length > 0}
+                rewardTokens={(() => {
+                  const allRewards = []
+                  if (extraRewards) {
+                    for (const reward of extraRewards) {
+                      if (!reward.isFinished && reward.logoURI) {
+                        allRewards.push({
+                          logoURI: reward.logoURI,
+                          symbol: reward.symbol,
+                          apr: formatAmount(reward.apr, true),
+                          isFinished: false,
+                        })
+                      }
+                    }
+                  }
+                  return allRewards
+                })()}
                 tooltip={
                   <div className='flex flex-col gap-1'>
                     <div className='flex justify-between gap-3 text-xs'>
