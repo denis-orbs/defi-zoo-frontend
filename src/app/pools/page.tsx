@@ -9,7 +9,6 @@ import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
 import { wagmiConfig } from '@/lib/wagmi'
 import { fetchAssets } from '@/state/assets/queries'
 import { fetchPairs } from '@/state/pairs/queries'
-import { fetchPools } from '@/state/pools/queries'
 
 import Pools from './pools'
 
@@ -18,7 +17,7 @@ export const revalidate = 30 // revalidate every 30 seconds
 export const dynamic = 'force-dynamic'
 
 // Define consistent query keys - make sure these match what's used in hooks
-const POOLS_QUERY_KEY = 'basePools'
+// const POOLS_QUERY_KEY = 'basePools'
 const ASSETS_QUERY_KEY = 'baseAssets'
 const PAIRS_QUERY_KEY = 'pairs'
 
@@ -52,16 +51,16 @@ async function fetchData() {
     // Set pairs data in cache
     queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
 
-    // Now fetch pools with the assets included
-    const basePools = await fetchPools({ chainId, assets, query: 'onlyIsAlive=true' })
-    // console.log(basePools)
+    // // Now fetch pools with the assets included
+    // const basePools = await fetchPools({ chainId, assets, query: 'onlyIsAlive=true' })
+    // // console.log(basePools)
 
-    // Set full pools data in cache
-    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
+    // // Set full pools data in cache
+    // queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: basePools,
+      // initialPools: basePools,
       initialPairs: pairs,
     }
   } catch (error) {
