@@ -5,10 +5,9 @@ import { readContract } from 'wagmi/actions'
 
 import { CONTRACTS } from '@/config'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
-import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { wagmiConfig } from '@/lib/wagmi'
-import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -26,7 +25,6 @@ export function useIchiDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
-  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -95,7 +93,7 @@ export function useIchiDeposit() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: 'Ichi',
-        amountUSD: fetchPrice(context.depositToken.address, baseAssets) * Number(variables.amount),
+        amountUSD: context.depositToken.price * Number(variables.amount),
       })
     },
   })
