@@ -17,11 +17,21 @@ import { PairInfo, Pool } from './types'
  * @param {Object} params - The parameters for fetching pools
  * @param {number} params.chainId - The blockchain network ID
  * @param {Asset[]} params.assets - The assets to enrich pool data with
+ * @param {string} [params.query] - Optional query parameters to append to the URL
  * @returns {Promise<Pool[]>} A promise that resolves to an array of pools
  * @throws {Error} If the network request fails
  */
-export async function fetchPools({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<Pool[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
+export async function fetchPools({
+  chainId,
+  assets,
+  query,
+}: {
+  chainId: number
+  assets: Asset[]
+  query?: string
+}): Promise<Pool[]> {
+  const url = `${serviceUrls[chainId].backend}/tracking/pools${query ? `?${query}` : ''}`
+  const response = await fetch(url)
   if (!response.ok) {
     throw new Error('Failed to fetch pools, Network response was not ok')
   }
