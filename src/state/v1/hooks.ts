@@ -4,10 +4,9 @@ import { Address, erc20Abi, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { wagmiConfig } from '@/lib/wagmi'
-import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { Pair } from '@/state/pairs'
 import { useGaugeStake } from '@/state/pools'
@@ -226,7 +225,6 @@ export function useV1Remove() {
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
-  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -276,8 +274,8 @@ export function useV1Remove() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.pair.token0.address, baseAssets)
-      const price1 = fetchPrice(variables.pair.token1.address, baseAssets)
+      const price0 = variables.pair.token0.price
+      const price1 = variables.pair.token1.price
       const amountUSD = price0 * Number(variables.firstAmount) + price1 * Number(variables.secondAmount)
       return { amountUSD }
     },
