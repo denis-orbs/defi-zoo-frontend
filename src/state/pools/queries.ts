@@ -70,7 +70,7 @@ export async function fetchVerifiedPools({
       fetch(`${serviceUrls[chainId].listRepo}/gauges/${chainId}.json`),
     ])
 
-    if (!strategiesResponse.ok || !gaugesResponse.ok) {
+    if (!strategiesResponse.ok) {
       console.warn('Failed to fetch trusted pools lists for verification.')
       return basePools
     }
