@@ -102,15 +102,21 @@ export const fetchGammaV4PoolRange = async ({ pool }: { pool: Pool }) => {
     // Make sure we have valid data before proceeding
     if (positions.length > 0 && currentTicks.length > 0) {
       const basePosition = positions[0]
-      const currentTick = currentTicks[0] // Using first tick as reference
+      const currentTick = currentTicks[0]
 
       const baseLower = basePosition.lowerTick
       const baseUpper = basePosition.upperTick
       const { fee } = basePosition.poolKey
       const { tickSpacing } = basePosition.poolKey
 
-      const lowerValue = 1.0001 ** Number(baseLower - currentTick)
-      const upperValue = 1.0001 ** Number(baseUpper - currentTick)
+      // Calculate the actual price ratios
+      const lowerPrice = 1.0001 ** baseLower
+      const upperPrice = 1.0001 ** baseUpper
+      const currentPrice = 1.0001 ** currentTick
+
+      // Calculate relative ratios to current price
+      const lowerValue = lowerPrice / currentPrice
+      const upperValue = upperPrice / currentPrice
 
       return {
         type: pool.title,
