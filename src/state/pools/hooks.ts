@@ -146,15 +146,11 @@ export function useConstantProducts() {
  * @returns {Pool[]} data - Top 5 project pools by TVL
  * @returns {boolean} isLoading - Loading state from base pools query
  */
-export function usePromotedPools() {
-  const { data: pools, ...rest } = usePools()
+export function usePromotedPools({ initialPools }: { initialPools?: Pool[] } = {}) {
+  const { data: pools, ...rest } = usePools({ initialPools })
   return {
     ...rest,
-    data:
-      pools
-        ?.filter(pool => pool.promoted)
-        .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
-        .slice(0, 5) ?? [],
+    data: pools?.filter(pool => pool?.promoted)?.slice(0, 5) ?? [],
   }
 }
 
