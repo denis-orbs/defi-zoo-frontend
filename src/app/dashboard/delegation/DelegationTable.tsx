@@ -168,7 +168,7 @@ export default function DelegationTable({
           </PrimaryButton>
         ) : veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
           <PrimaryButton
-            className='w-full bg-error-400 hover:bg-error-400 lg:w-auto'
+            className='w-full bg-error-700 hover:bg-error-800 lg:w-auto'
             disabled={delegationPending}
             onClick={() => {
               onDelegate({ id: veNft.id, to: account })
