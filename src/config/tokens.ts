@@ -30,7 +30,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     symbol: 'POL',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://cdn.thena.fi/assets/MATIC.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/POL.png',
     address: zeroAddress,
     isNative: true,
   },
@@ -58,7 +58,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     symbol: 'wPOL',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WMATIC.png',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WPOL.png',
     address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
   },
 }
