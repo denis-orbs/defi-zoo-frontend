@@ -184,7 +184,9 @@ export default function PoolsTable({
                         <div className='flex gap-1'>
                           <TextHeading className='text-xs'>{sub?.title}</TextHeading>
                           {sub?.manager === Manager.ICHI && (
-                            <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>
+                            <Paragraph className='text-xs'>
+                              {sub?.allowed0 ? sub?.token0?.symbol : sub?.allowed1 ? sub?.token1?.symbol : ''}
+                            </Paragraph>
                           )}
                         </div>
                         <Paragraph className='text-xs'>{formatAmount(subTotalApr)}%</Paragraph>
