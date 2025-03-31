@@ -31,5 +31,6 @@ export interface PreMiningPool
   endTime: number
   harvestEnabled: boolean
   totalStaked: BigNumber
+  totalAllocPoint: BigNumber
   account?: PreMiningPoolAccount
 }
