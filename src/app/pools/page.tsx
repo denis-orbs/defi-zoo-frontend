@@ -65,17 +65,9 @@ async function fetchData() {
   }
 }
 
-async function PoolsContent() {
+export default async function PoolsPage() {
   const { dehydratedState, initialPairs, initialPools } = await fetchData()
 
-  return (
-    <HydrationBoundary state={dehydratedState}>
-      <ClientPoolsDataWrapper initialPairs={initialPairs} initialPools={initialPools} />
-    </HydrationBoundary>
-  )
-}
-
-export default function PoolsPage() {
   return (
     <div>
       <Suspense
@@ -85,7 +77,9 @@ export default function PoolsPage() {
           </div>
         }
       >
-        <PoolsContent />
+        <HydrationBoundary state={dehydratedState}>
+          <ClientPoolsDataWrapper initialPairs={initialPairs} initialPools={initialPools} />
+        </HydrationBoundary>
       </Suspense>
     </div>
   )
