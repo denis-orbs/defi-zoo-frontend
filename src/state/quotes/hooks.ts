@@ -288,23 +288,23 @@ export const useBestQuote = (props: {
       })
 
       // Try Liquidity Hub with the best quote
-      // if (quoteSources?.includes(QuoteSource.LIQUIDITY_HUB)) {
-      const liquidityHubQuote = await fetchLiquidityHubQuote({
-        ...props,
-        account,
-        chainId,
-        currencyIn,
-        currencyOut,
-        currencyInUsdPrice: props?.assetIn?.price?.toString(),
-        currencyOutUsdPrice: props?.assetOut?.price?.toString(),
-        bestQuote,
-      })
+      if (quoteSources?.includes(QuoteSource.LIQUIDITY_HUB)) {
+        const liquidityHubQuote = await fetchLiquidityHubQuote({
+          ...props,
+          account,
+          chainId,
+          currencyIn,
+          currencyOut,
+          currencyInUsdPrice: props?.assetIn?.price?.toString(),
+          currencyOutUsdPrice: props?.assetOut?.price?.toString(),
+          bestQuote,
+        })
 
-      // Return Liquidity Hub quote if it's better, otherwise return best quote
-      return liquidityHubQuote
-      // }
+        // Return Liquidity Hub quote if it's better, otherwise return best quote
+        return liquidityHubQuote || bestQuote
+      }
 
-      // return bestQuote
+      return bestQuote
     },
     enabled: !!(
       !props.skip &&
@@ -375,15 +375,12 @@ export const useSwap = () => {
         trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address,
         baseAssets,
       )
-
       trackSwap({
         receipt,
         trade,
         toAssetPrice,
         router: source,
         chainId,
-        userAddress: account,
-        contract: config.router[chainId],
       })
 
       return receipt
