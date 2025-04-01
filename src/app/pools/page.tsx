@@ -3,7 +3,6 @@ import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { cookieToInitialState } from 'wagmi'
 
-import SkeletonPoolsDataWrapper from '@/app/pools/SkeletonPoolsDataWrapper'
 import { getNewQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
@@ -45,7 +44,7 @@ async function fetchPoolsData() {
   // Fetch pairs and pools in parallel since they both depend on assets but not on each other
   const [pairs, basePools] = await Promise.all([
     fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
-    fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
+    fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=30000' }),
   ])
 
   // Set cache data
@@ -56,33 +55,14 @@ async function fetchPoolsData() {
 
   return { dehydratedState, pairs, basePools }
 }
-
-// Non-async component that uses the fetched data
-function PoolsContent({ dehydratedState, pairs, basePools }: Awaited<ReturnType<typeof fetchPoolsData>>) {
-  return (
-    <HydrationBoundary state={dehydratedState}>
-      {/* <SkeletonPoolsDataWrapper /> */}
-      <ClientPoolsDataWrapper initialPairs={pairs} initialPools={basePools} />
-    </HydrationBoundary>
-  )
-}
-
-// Non-async parent component
 export default async function PoolsPage() {
   const { dehydratedState, pairs, basePools } = await fetchPoolsData()
 
   return (
-    <div>
-      <Suspense
-        fallback={
-          <div className='flex flex-col gap-4'>
-            <SkeletonPoolsDataWrapper />
-            {/* <ClientPoolsDataWrapper initialPairs={[]} initialPools={[]} isLoading /> */}
-          </div>
-        }
-      >
-        <PoolsContent dehydratedState={dehydratedState} pairs={pairs} basePools={basePools} />
+    <HydrationBoundary state={dehydratedState}>
+      <Suspense>
+        <ClientPoolsDataWrapper initialPairs={pairs} initialPools={basePools} />
       </Suspense>
-    </div>
+    </HydrationBoundary>
   )
 }
