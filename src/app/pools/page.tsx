@@ -22,52 +22,47 @@ const POOLS_QUERY_KEY = 'basePools'
 const ASSETS_QUERY_KEY = 'baseAssets'
 const PAIRS_QUERY_KEY = 'pairs'
 
-async function fetchData() {
+// Create a separate component for the data fetching part
+async function PoolsContent() {
+  const queryClient = getNewQueryClient()
+
+  // Get initial state from cookies to determine user's chain
+  let wagmiState
   try {
-    const queryClient = getNewQueryClient()
-
-    // Get initial state from cookies to determine user's chain
-    let wagmiState
-    try {
-      const headersList = headers()
-      wagmiState = cookieToInitialState(wagmiConfig, headersList.get('cookie'))
-    } catch (error) {
-      console.warn('Could not parse wagmi state from cookies:', error)
-    }
-
-    // Get the chain ID safely, using wagmi state when available
-    const chainId = getSafeChainIdFromState(wagmiState)
-
-    // Fetch assets first as it's needed for other calls
-    const assets = await fetchAssets({ chainId })
-    queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
-
-    // Fetch pairs and pools in parallel since they both depend on assets but not on each other
-    const [pairs, basePools] = await Promise.all([
-      fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
-      fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
-    ])
-
-    console.log(pairs.length)
-
-    // Set cache data
-    queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
-    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
-
-    return {
-      dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: basePools,
-      initialPairs: pairs,
-    }
+    const headersList = headers()
+    wagmiState = cookieToInitialState(wagmiConfig, headersList.get('cookie'))
   } catch (error) {
-    console.error('Error fetching data server-side:', error)
-    return { dehydratedState: null, initialPools: [], initialPairs: [] }
+    console.warn('Could not parse wagmi state from cookies:', error)
   }
+
+  // Get the chain ID safely, using wagmi state when available
+  const chainId = getSafeChainIdFromState(wagmiState)
+
+  // Fetch assets first as it's needed for other calls
+  const assets = await fetchAssets({ chainId })
+  queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
+
+  // Fetch pairs and pools in parallel since they both depend on assets but not on each other
+  const [pairs, basePools] = await Promise.all([
+    fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
+    fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
+  ])
+
+  // Set cache data
+  queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
+  queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
+
+  const dehydratedState = serializeData(dehydrate(queryClient))
+
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <ClientPoolsDataWrapper initialPairs={pairs} initialPools={basePools} />
+    </HydrationBoundary>
+  )
 }
 
-export default async function PoolsPage() {
-  const { dehydratedState, initialPairs, initialPools } = await fetchData()
-
+// Non-async parent component
+export default function PoolsPage() {
   return (
     <div>
       <Suspense
@@ -77,9 +72,7 @@ export default async function PoolsPage() {
           </div>
         }
       >
-        <HydrationBoundary state={dehydratedState}>
-          <ClientPoolsDataWrapper initialPairs={initialPairs} initialPools={initialPools} />
-        </HydrationBoundary>
+        <PoolsContent />
       </Suspense>
     </div>
   )
