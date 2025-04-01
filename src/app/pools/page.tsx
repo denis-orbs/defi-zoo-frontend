@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { cookieToInitialState } from 'wagmi'
 
+import SkeletonPoolsDataWrapper from '@/app/pools/SkeletonPoolsDataWrapper'
 import { getNewQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
@@ -75,7 +76,8 @@ export default async function PoolsPage() {
       <Suspense
         fallback={
           <div className='flex flex-col gap-4'>
-            <ClientPoolsDataWrapper initialPairs={[]} initialPools={[]} isLoading />
+            <SkeletonPoolsDataWrapper />
+            {/* <ClientPoolsDataWrapper initialPairs={[]} initialPools={[]} isLoading /> */}
           </div>
         }
       >
