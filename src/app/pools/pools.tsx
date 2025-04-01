@@ -7,7 +7,7 @@ import { useChainId } from 'wagmi'
 
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import AprDisplay from '@/components/apr'
-import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
@@ -28,6 +28,7 @@ import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
 import { Manager, PointData, Pool } from '@/state/pools/types'
 import { InfoIcon } from '@/svgs'
 
+import { AddLiquidityButton } from './ActionButtons'
 import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
 import MyPositions from './MyPositions'
@@ -333,17 +334,7 @@ export default function Pools({ initialPairs, initialPools }) {
         ),
         volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
         fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
-        action: (
-          <EmphasisButton
-            className='w-full lg:w-fit'
-            onClick={() => {
-              setSelectedPool(pair)
-              setIsManageOpen(true)
-            }}
-          >
-            {t('Add')}
-          </EmphasisButton>
-        ),
+        action: <AddLiquidityButton pair={pair} />,
       }
     })
   }, [sortedData, t])
