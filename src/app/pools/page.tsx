@@ -16,7 +16,6 @@ import ClientPoolsDataWrapper from './ClientPoolsDataWrapper'
 
 // Set the revalidation time for ISR - cache will be invalidated after this time
 export const revalidate = 30 // revalidate every 30 seconds
-export const dynamic = 'force-dynamic'
 
 // Define consistent query keys - make sure these match what's used in hooks
 const POOLS_QUERY_KEY = 'basePools'
