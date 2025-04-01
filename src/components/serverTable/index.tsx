@@ -217,11 +217,11 @@ function ServerTable({
                     )}
                     key={`header-${idx}`}
                   >
-                    <TableCell className={cn('flex items-center text-nowrap', option.justify)}>
+                    <TableCell className={cn('flex items-center text-nowrap font-medium', option.justify)}>
                       {!option.disabled ? (
                         <Link
                           href={generateUrl(1, option.value, currentSort === option.value ? !isDescSort : true)}
-                          className='flex cursor-pointer items-center gap-1'
+                          className='flex cursor-pointer items-center gap-1 font-medium'
                         >
                           {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
                           {currentSort === option.value && (
@@ -309,7 +309,7 @@ function ServerTable({
                   {!option.disabled ? (
                     <Link
                       href={generateUrl(1, option.value, currentSort === option.value ? !isDescSort : true)}
-                      className='flex cursor-pointer items-center gap-1'
+                      className='flex cursor-pointer items-center gap-1 font-medium'
                     >
                       {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
                       {currentSort === option.value && (

@@ -61,6 +61,7 @@ async function fetchPoolsData() {
 function PoolsContent({ dehydratedState, pairs, basePools }: Awaited<ReturnType<typeof fetchPoolsData>>) {
   return (
     <HydrationBoundary state={dehydratedState}>
+      {/* <SkeletonPoolsDataWrapper /> */}
       <ClientPoolsDataWrapper initialPairs={pairs} initialPools={basePools} />
     </HydrationBoundary>
   )

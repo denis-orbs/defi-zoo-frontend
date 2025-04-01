@@ -48,7 +48,7 @@ export default function SkeletonServerTable({
       )}
     >
       {typeof option.label === 'string' ? (
-        <span className='text-sm font-medium text-neutral-300'>{option.label}</span>
+        <span className='text-md text-neutral font-medium'>{option.label}</span>
       ) : (
         option.label
       )}
@@ -57,8 +57,8 @@ export default function SkeletonServerTable({
 
   // Render placeholder cell for table rows
   const renderRowCell = (option: SortOption, rowIdx: number, cellIdx: number) => {
-    // First column usually has icon + text
-    if (cellIdx === 0) {
+    // Pool column (first column)
+    if (option.value === 'pool') {
       return (
         <div
           key={`skeleton-cell-${rowIdx}-${cellIdx}`}
@@ -71,18 +71,86 @@ export default function SkeletonServerTable({
           )}
         >
           <div className='flex items-center gap-3'>
-            <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800' />
+            <div className='h-8 w-8 animate-pulse rounded-full bg-neutral-800' />
             <div className='flex flex-col gap-1'>
               <div className='h-5 w-24 animate-pulse rounded bg-neutral-800' />
-              <div className='h-4 w-16 animate-pulse rounded bg-neutral-800' />
+              <div className='h-4 w-28 animate-pulse rounded bg-neutral-800' />
             </div>
           </div>
         </div>
       )
     }
 
-    // Last column usually has action buttons
-    if (cellIdx === sortOptions.length - 1) {
+    // APR column
+    if (option.value === 'apr') {
+      return (
+        <div
+          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
+          className={cn(
+            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
+            option.width,
+            option.justify,
+            option.minWidth,
+          )}
+        >
+          <div className='h-5 w-16 animate-pulse rounded bg-neutral-800' />
+        </div>
+      )
+    }
+
+    // TVL column
+    if (option.value === 'liquidity') {
+      return (
+        <div
+          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
+          className={cn(
+            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
+            option.width,
+            option.justify,
+            option.minWidth,
+          )}
+        >
+          <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
+        </div>
+      )
+    }
+
+    // Volume column
+    if (option.value === 'volume') {
+      return (
+        <div
+          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
+          className={cn(
+            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
+            option.width,
+            option.justify,
+            option.minWidth,
+          )}
+        >
+          <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
+        </div>
+      )
+    }
+
+    // Fees column
+    if (option.value === 'fees') {
+      return (
+        <div
+          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
+          className={cn(
+            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
+            option.width,
+            option.justify,
+            option.minWidth,
+          )}
+        >
+          <div className='h-5 w-16 animate-pulse rounded bg-neutral-800' />
+        </div>
+      )
+    }
+
+    // Actions column (Add button)
+    if (option.value === 'actions') {
       return (
         <div
           key={`skeleton-cell-${rowIdx}-${cellIdx}`}
@@ -93,12 +161,12 @@ export default function SkeletonServerTable({
             option.minWidth,
           )}
         >
-          <div className='h-8 w-24 animate-pulse rounded bg-neutral-800' />
+          <div className='h-9 w-20 animate-pulse rounded bg-neutral-800' />
         </div>
       )
     }
 
-    // Middle columns
+    // Fallback for any other columns
     return (
       <div
         key={`skeleton-cell-${rowIdx}-${cellIdx}`}
@@ -107,11 +175,8 @@ export default function SkeletonServerTable({
           option.width,
           option.justify,
           option.minWidth,
-          option.hiddenMobile ? 'hidden lg:flex' : 'flex w-1/2 flex-col lg:flex-row',
         )}
       >
-        {/* Mobile label shown only on small screens */}
-        <div className='mb-1 h-4 w-16 animate-pulse rounded bg-neutral-800 lg:hidden' />
         <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
       </div>
     )
@@ -129,7 +194,7 @@ export default function SkeletonServerTable({
                   <th key={`skeleton-header-${idx}`} className={cn(option.width, option.justify, option.minWidth)}>
                     <div className={cn('flex items-center p-3 py-2 lg:p-5', option.justify)}>
                       {typeof option.label === 'string' ? (
-                        <span className='text-sm font-medium text-neutral-300'>{option.label}</span>
+                        <span className='text-md text-neutral font-medium'>{option.label}</span>
                       ) : (
                         option.label
                       )}
