@@ -23,7 +23,7 @@ const ASSETS_QUERY_KEY = 'baseAssets'
 const PAIRS_QUERY_KEY = 'pairs'
 
 // Create a separate component for the data fetching part
-async function PoolsContent() {
+async function fetchPoolsData() {
   const queryClient = getNewQueryClient()
 
   // Get initial state from cookies to determine user's chain
@@ -54,6 +54,11 @@ async function PoolsContent() {
 
   const dehydratedState = serializeData(dehydrate(queryClient))
 
+  return { dehydratedState, pairs, basePools }
+}
+
+// Non-async component that uses the fetched data
+function PoolsContent({ dehydratedState, pairs, basePools }: Awaited<ReturnType<typeof fetchPoolsData>>) {
   return (
     <HydrationBoundary state={dehydratedState}>
       <ClientPoolsDataWrapper initialPairs={pairs} initialPools={basePools} />
@@ -62,7 +67,9 @@ async function PoolsContent() {
 }
 
 // Non-async parent component
-export default function PoolsPage() {
+export default async function PoolsPage() {
+  const { dehydratedState, pairs, basePools } = await fetchPoolsData()
+
   return (
     <div>
       <Suspense
@@ -72,7 +79,7 @@ export default function PoolsPage() {
           </div>
         }
       >
-        <PoolsContent />
+        <PoolsContent dehydratedState={dehydratedState} pairs={pairs} basePools={basePools} />
       </Suspense>
     </div>
   )
