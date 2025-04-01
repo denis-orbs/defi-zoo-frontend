@@ -47,7 +47,11 @@ export default function SkeletonServerTable({
         option.minWidth,
       )}
     >
-      <div className='h-5 w-3/4 animate-pulse rounded bg-neutral-800' />
+      {typeof option.label === 'string' ? (
+        <span className='text-sm font-medium text-neutral-300'>{option.label}</span>
+      ) : (
+        option.label
+      )}
     </div>
   )
 
@@ -122,13 +126,13 @@ export default function SkeletonServerTable({
             <thead>
               <tr>
                 {sortOptions.map((option, idx) => (
-                  <th
-                    key={`skeleton-header-${idx}`}
-                    className={cn(option.width, option.justify, option.minWidth)}
-                    aria-labelledby={`header-label-${idx}`}
-                  >
+                  <th key={`skeleton-header-${idx}`} className={cn(option.width, option.justify, option.minWidth)}>
                     <div className={cn('flex items-center p-3 py-2 lg:p-5', option.justify)}>
-                      <div className='h-5 w-3/4 animate-pulse rounded bg-neutral-800' />
+                      {typeof option.label === 'string' ? (
+                        <span className='text-sm font-medium text-neutral-300'>{option.label}</span>
+                      ) : (
+                        option.label
+                      )}
                     </div>
                   </th>
                 ))}
