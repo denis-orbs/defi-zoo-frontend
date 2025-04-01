@@ -2,7 +2,6 @@
 
 import React, { useCallback, useState } from 'react'
 
-import Countdown from '@/app/mining/Countdown'
 import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
@@ -57,11 +56,13 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-8'>
         <div className='flex flex-col gap-2'>
-          <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre Mining</h1>
+          <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre-Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
-            Pair your tokens to provide liquidity. Stake the LP tokens to earn fees and participate in early mining.{' '}
+            Stake LP tokens to earn Early{currentProject.token.symbol}—your share of {currentProject.title} before
+            launch. Rewards are distributed at TGE and can be redeemed for {currentProject.token.symbol} or{' '}
+            {currentProject.veNft.symbol}.{' '}
             <a
-              href={`${currentProject.socials.docs}/pre-mining`}
+              href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
               className='text-primary-500 hover:text-primary-400'
               target='_blank'
               rel='noopener noreferrer'
@@ -71,7 +72,6 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           </p>
         </div>
       </div>
-      <Countdown targetDate={Date.parse('2025-03-31T12:00:00Z')} title='Starts in' />
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           <SearchInput

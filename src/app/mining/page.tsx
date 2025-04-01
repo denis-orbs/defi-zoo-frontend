@@ -60,12 +60,10 @@ async function fetchData() {
 }
 
 export default async function MiningPage() {
-  // Eventually we will pass in searchParams here and grab the corret data from the server
   const { dehydratedState, initialPools } = await fetchData()
 
   return (
     <>
-      {/* Hydration boundary only for interactive elements */}
       <HydrationBoundary state={dehydratedState}>
         <div className='mt-8 flex flex-col gap-4'>
           <Suspense fallback={<div className='animate-pulse'>Loading pools...</div>}>

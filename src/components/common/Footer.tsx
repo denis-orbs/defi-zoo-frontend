@@ -139,7 +139,7 @@ function Footer({ isHomePage = false }) {
           <Image
             width={500}
             height={500}
-            className='invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] pt-6 opacity-[5%] sm:visible sm:block'
+            className='invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] object-contain pt-6 opacity-[5%] sm:visible sm:block'
             src={currentProject.branding.tokenLogo}
             alt='background logo'
           />
@@ -149,12 +149,14 @@ function Footer({ isHomePage = false }) {
                 <Image
                   width={106}
                   height={60}
-                  className='h-6 w-[106px] cursor-pointer'
+                  className='h-6 w-[106px] cursor-pointer object-contain'
                   src={currentProject.branding.logoUri}
                   alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-sm leading-4 text-neutral-400'>{currentProject.homeContent.heroText}</p>
+                <p className='mt-4 text-sm leading-4 text-neutral-400'>
+                  {currentProject?.footerContent?.description || currentProject.homeContent.heroText}
+                </p>
                 <div className='mt-10 text-sm hover:underline'>
                   <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
                     Legal Disclaimer

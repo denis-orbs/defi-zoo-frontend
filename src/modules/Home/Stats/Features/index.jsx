@@ -58,9 +58,11 @@ export function Features() {
 
   const featuresInfo = {
     introduction: {
-      heading: 'Spot Trading',
+      heading: currentProject.homeContent.tradeCard?.title || 'Spot Trading',
       title: `INTRODUCING ${currentProject.title}`,
-      description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.`,
+      description:
+        currentProject.homeContent.tradeCard?.description ||
+        `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.`,
       buttonAction: '',
       background: '',
       label: 'Trade Now',
@@ -69,9 +71,9 @@ export function Features() {
       },
     },
     stake_and_earn: {
-      heading: 'Stake and Earn',
+      heading: currentProject.homeContent.stakeCard?.title || 'Stake and Earn',
       title: 'PASSIVE INCOME',
-      description: 'Stake Description',
+      description: currentProject.homeContent.stakeCard?.description || 'Stake Description',
       buttonAction: '',
       label: 'Learn More',
       action: () => {
@@ -79,9 +81,11 @@ export function Features() {
       },
     },
     project_core: {
-      heading: 'Liquidity Layer',
+      heading: currentProject.homeContent.liquidityCard?.title || 'Liquidity Layer',
       title: `INTRODUCING ${currentProject.title}`,
-      description: `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
+      description:
+        currentProject.homeContent.liquidityCard?.description ||
+        `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
       buttonAction: '',
       label: 'SWAP NOW',
       action: () => {

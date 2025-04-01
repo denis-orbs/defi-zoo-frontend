@@ -23,7 +23,8 @@ export async function fetchAssets({ chainId }: { chainId: number }): Promise<Ass
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
-  return await response.json()
+  const assets = await response.json()
+  return [NATIVE_CURRENCY[chainId], ...assets]
 }
 
 /**
