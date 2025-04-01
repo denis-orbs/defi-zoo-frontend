@@ -26,7 +26,7 @@ function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
 }
 
 // Format pair data for display
-function formatPairData(pair: Pair, idx: number) {
+function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
   const totalLiquidity = pair.tvlUSD || 0
   const volume24h = pair.dayVolume || 0
   const feesGenerated = pair.dayFees || 0
@@ -49,22 +49,34 @@ function formatPairData(pair: Pair, idx: number) {
     // Pre-formatted display components
     pool: (
       <div className='flex items-center gap-3'>
-        <div className='min-w-[60px]'>
-          <IconGroup
-            className='-space-x-2'
-            classNames={{
-              image: 'outline-2 w-7 h-7',
-            }}
-            logo1={pair?.token0?.logoURI}
-            logo2={pair?.token1?.logoURI}
-          />
-        </div>
-        <div className='flex flex-col gap-1'>
-          <TextHeading>{pair?.symbol}</TextHeading>
-          <Paragraph className='text-sm'>
-            {pair?.manager} {pair?.type}
-          </Paragraph>
-        </div>
+        {isLoading ? (
+          <>
+            <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800' />
+            <div className='flex flex-col gap-1'>
+              <div className='h-5 w-24 animate-pulse rounded bg-neutral-800' />
+              <div className='h-4 w-16 animate-pulse rounded bg-neutral-800' />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className='min-w-[60px]'>
+              <IconGroup
+                className='-space-x-2'
+                classNames={{
+                  image: 'outline-2 w-7 h-7',
+                }}
+                logo1={pair?.token0?.logoURI}
+                logo2={pair?.token1?.logoURI}
+              />
+            </div>
+            <div className='flex flex-col gap-1'>
+              <TextHeading>{pair?.symbol}</TextHeading>
+              <Paragraph className='text-sm'>
+                {pair?.manager} {pair?.type}
+              </Paragraph>
+            </div>
+          </>
+        )}
       </div>
     ),
     apr: (
@@ -176,6 +188,7 @@ interface PoolsTableProps {
   currentSort?: string
   isDescSort?: boolean
   currentTab?: string
+  isLoading?: boolean
 }
 
 export default function PoolsTable({
@@ -186,10 +199,11 @@ export default function PoolsTable({
   currentSort = 'liquidity',
   isDescSort = true,
   currentTab,
+  isLoading = false,
 }: PoolsTableProps) {
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
-  const formattedPairs = searchFilteredPairs.map(formatPairData)
+  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, isLoading))
 
   // Sort the pairs
   const sortedPairs = [...formattedPairs].sort((a, b) => {

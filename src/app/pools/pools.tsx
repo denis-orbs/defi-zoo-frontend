@@ -33,7 +33,7 @@ import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
 import MyPositions from './MyPositions'
 import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
-import ProjectPools from './projectPools'
+import ProjectPools from './ProjectPools'
 
 const sortOptions: SortOption[] = [
   {

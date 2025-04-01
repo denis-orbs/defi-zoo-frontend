@@ -65,16 +65,28 @@ async function fetchData() {
   }
 }
 
-export default async function PoolsPage() {
+async function PoolsContent() {
   const { dehydratedState, initialPairs, initialPools } = await fetchData()
-
-  console.log(initialPairs.length)
 
   return (
     <HydrationBoundary state={dehydratedState}>
-      <Suspense fallback={<div className='flex h-[50vh] w-full items-center justify-center'>Loading pools...</div>}>
-        <ClientPoolsDataWrapper initialPairs={initialPairs} initialPools={initialPools} />
-      </Suspense>
+      <ClientPoolsDataWrapper initialPairs={initialPairs} initialPools={initialPools} />
     </HydrationBoundary>
+  )
+}
+
+export default function PoolsPage() {
+  return (
+    <div>
+      <Suspense
+        fallback={
+          <div className='flex flex-col gap-4'>
+            <ClientPoolsDataWrapper initialPairs={[]} initialPools={[]} isLoading />
+          </div>
+        }
+      >
+        <PoolsContent />
+      </Suspense>
+    </div>
   )
 }

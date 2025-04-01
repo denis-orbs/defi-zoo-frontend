@@ -8,11 +8,12 @@ import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
-import { useProject } from '@/context/ProjectProvider'
 import { usePairs } from '@/state/pairs'
+import { usePromotedPools } from '@/state/pools'
 import { Manager } from '@/state/pools/types' // Import Manager enum
 
 import MyPoolsPositionsTable from './MyPoolsPositionsTable'
+import ProjectPools from './ProjectPools'
 
 // Define pool types enum
 enum PoolType {
@@ -30,7 +31,13 @@ enum Strategy {
   ICHI = 'Ichi',
 }
 
-export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
+interface Props {
+  initialPairs: any[]
+  initialPools: any[]
+  isLoading?: boolean
+}
+
+export default function ClientPoolsDataWrapper({ initialPairs, initialPools, isLoading = false }: Props) {
   // Use the hook to handle table params (without poolType and strategy)
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'liquidity',
@@ -45,6 +52,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
   console.log(initialPairs?.length)
 
   const { data: pairs } = usePairs({ initialPairs, initialPools })
+  const { data: pools } = usePromotedPools({ initialPools })
 
   console.log('LENGTH pairs')
   console.log(pairs)
@@ -176,28 +184,10 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
     [tab, setTab],
   )
 
-  const { currentProject } = useProject()
-
   return (
     <div className='flex flex-col gap-4'>
-      <div className='flex flex-col gap-8'>
-        <div className='flex flex-col gap-2'>
-          <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre-Mining</h1>
-          <p className='max-w-3xl text-neutral-300'>
-            Stake LP tokens to earn Early{currentProject.token.symbol}—your share of {currentProject.title} before
-            launch. Rewards are distributed at TGE and can be redeemed for {currentProject.token.symbol} or{' '}
-            {currentProject.veNft.symbol}.{' '}
-            <a
-              href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
-              className='text-primary-500 hover:text-primary-400'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              Learn More
-            </a>
-          </p>
-        </div>
-      </div>
+      <ProjectPools pools={pools} isLoading={isLoading} />
+
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           <SearchInput
@@ -206,6 +196,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
             setVal={handleSearchChange}
             onClear={() => handleSearchChange('')}
             placeholder='Search pools'
+            disabled={isLoading}
           />
 
           <Dropdown
@@ -218,6 +209,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
             selected={poolType}
             setSelected={handlePoolTypeChange}
             placeHolder='Choose Category'
+            // disabled={isLoading}
           />
 
           {/* Show strategy selection only for LSD pools */}
@@ -245,6 +237,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          isLoading={isLoading}
         />
       ) : (
         <MyPoolsPositionsTable
@@ -254,6 +247,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }) {
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          // isLoading={isLoading}
         />
       )}
     </div>
