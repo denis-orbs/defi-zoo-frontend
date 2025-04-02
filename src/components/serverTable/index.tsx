@@ -121,6 +121,8 @@ interface TableProps {
   defaultHead?: { [key: string]: string | number | React.ReactNode } // Default header row
   translations?: Record<string, string> // Translations for labels
   currentTab?: string // New prop to explicitly specify the active tab
+  initialLoadingRows?: number // Number of rows to reserve space for during initial load
+  rowHeight?: number // Height of each row in pixels
 }
 
 /**
@@ -151,8 +153,28 @@ function ServerTable({
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
   translations = {},
-  currentTab, // Add this new prop
+  currentTab,
+  initialLoadingRows, // Renamed for clarity
+  rowHeight = 52, // Default row height of 52px
 }: TableProps) {
+  // Track if this is initial load
+  const [initialLoad, setInitialLoad] = React.useState(true)
+
+  // Use initialLoadingRows if provided, otherwise fall back to pageSize
+  const rowsToReserveSpaceFor = initialLoadingRows !== undefined ? initialLoadingRows : pageSize
+
+  // Calculate initial table height based on row count and height
+  const initialTableHeight = rowsToReserveSpaceFor * rowHeight
+
+  React.useEffect(() => {
+    // Mark initial load as complete after first render
+    if (initialLoad) {
+      // Small delay to ensure transition happens after hydration
+      const timer = setTimeout(() => setInitialLoad(false), 100)
+      return () => clearTimeout(timer)
+    }
+  }, [initialLoad])
+
   // Calculate total items and pages if not provided
   const totalItems = externalTotalItems !== undefined ? externalTotalItems : data.length
   const totalPages =
@@ -198,9 +220,30 @@ function ServerTable({
   // Translate function
   const t = (key: string) => translations[key] || key
 
+  // Calculate placeholder rows only if needed
+  const needsPlaceholders = initialLoad || paginatedData.length < rowsToReserveSpaceFor
+  const placeholderCount = needsPlaceholders ? Math.max(0, rowsToReserveSpaceFor - paginatedData.length) : 0
+  const placeholderRows = Array(placeholderCount)
+    .fill(null)
+    .map(_ =>
+      // Create an empty row object with the same structure as data rows
+      sortOptions.reduce(
+        (row, option) => {
+          row[option.value] = <div style={{ height: `${rowHeight}px` }} />
+          return row
+        },
+        {} as Record<string, React.ReactNode>,
+      ),
+    )
+
   return (
     <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
-      <div className='overflow-visible'>
+      <div
+        className={cn('overflow-visible transition-all duration-300 ease-in-out')}
+        style={initialLoad ? { minHeight: `${initialTableHeight}px` } : undefined}
+      >
+        {' '}
+        {/* Set min-height to accommodate 10 rows */}
         {tableBasic ? (
           // Basic table layout (traditional HTML table)
           <table className='w-full'>
@@ -294,6 +337,25 @@ function ServerTable({
                   </tr>
                 )
               })}
+
+              {/* Add placeholder rows with proper heights */}
+              {placeholderRows.map((row, idx) => (
+                <tr
+                  key={`placeholder-row-${idx}`}
+                  className={cn(
+                    'transition-opacity duration-300',
+                    initialLoad ? 'opacity-0' : 'h-0 overflow-hidden opacity-0',
+                  )}
+                >
+                  {sortOptions.map((cell, cellIdx) => (
+                    <td key={`placeholder-${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                      <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                        {row[cell.value]}
+                      </TableCell>
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         ) : (
@@ -369,6 +431,27 @@ function ServerTable({
                     {ele[sortOptions[sortOptions.length - 1].value]}
                   </TableCell>
                 )}
+              </div>
+            ))}
+
+            {/* Placeholder rows with custom height */}
+            {placeholderRows.map((row, idx) => (
+              <div
+                className={cn(
+                  'flex w-full flex-wrap items-start rounded-lg border-transparent lg:flex-nowrap lg:items-center',
+                  'transition-all duration-300',
+                  initialLoad ? 'opacity-0' : 'h-0 overflow-hidden opacity-0',
+                )}
+                key={`placeholder-row-${idx}`}
+              >
+                {sortOptions.map((cell, cellIdx) => (
+                  <TableCell
+                    className={cn('flex', cell.width, cellIdx === 0 ? 'w-full' : 'w-1/2')}
+                    key={`placeholder-${cell.value}-${cellIdx}`}
+                  >
+                    {row[cell.value]}
+                  </TableCell>
+                ))}
               </div>
             ))}
           </>

@@ -71,10 +71,15 @@ export default function SkeletonServerTable({
           )}
         >
           <div className='flex items-center gap-3'>
-            <div className='h-8 w-8 animate-pulse rounded-full bg-neutral-800' />
+            <div className='min-w-[60px]'>
+              <div className='flex items-center -space-x-2'>
+                <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800 outline outline-2 outline-primary-950' />
+                <div className='z-1 h-7 w-7 animate-pulse rounded-full bg-neutral-800 outline outline-2 outline-primary-950' />
+              </div>
+            </div>
             <div className='flex flex-col gap-1'>
               <div className='h-5 w-24 animate-pulse rounded bg-neutral-800' />
-              <div className='h-4 w-28 animate-pulse rounded bg-neutral-800' />
+              <div className='h-4 w-16 animate-pulse rounded bg-neutral-800' />
             </div>
           </div>
         </div>

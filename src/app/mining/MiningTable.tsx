@@ -187,6 +187,7 @@ export default function ServerPoolsTable({
         pageSize={pageSize}
         totalItems={totalItems}
         currentTab={currentTab}
+        initialLoadingRows={4}
       />
     </div>
   )
