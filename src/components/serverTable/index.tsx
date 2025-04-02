@@ -154,8 +154,8 @@ function ServerTable({
   defaultHead = undefined,
   translations = {},
   currentTab,
-  initialLoadingRows, // Renamed for clarity
-  rowHeight = 52, // Default row height of 52px
+  initialLoadingRows = 10,
+  rowHeight = 44,
 }: TableProps) {
   // Track if this is initial load
   const [initialLoad, setInitialLoad] = React.useState(true)

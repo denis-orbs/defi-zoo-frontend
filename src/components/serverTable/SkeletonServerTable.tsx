@@ -20,6 +20,8 @@ interface SkeletonServerTableProps {
   rowCount?: number
   showPagination?: boolean
   tableBasic?: boolean
+  rowHeight?: number // Row height prop
+  paginationHeight?: number // Add pagination height prop
 }
 
 /**
@@ -35,7 +37,12 @@ export default function SkeletonServerTable({
   rowCount = 5,
   showPagination = true,
   tableBasic = false,
+  rowHeight = 84, // Default row height
+  paginationHeight = 56, // Default height for pagination controls
 }: SkeletonServerTableProps) {
+  // Calculate total height based on rows + pagination
+  const totalHeight = rowCount * rowHeight + (showPagination ? paginationHeight : 0)
+
   // Render placeholder cell for table headers
   const renderHeaderCell = (option: SortOption, idx: number) => (
     <div
@@ -57,6 +64,9 @@ export default function SkeletonServerTable({
 
   // Render placeholder cell for table rows
   const renderRowCell = (option: SortOption, rowIdx: number, cellIdx: number) => {
+    // Common styles for the cell container
+    const cellStyles = { minHeight: `${rowHeight}px` }
+
     // Pool column (first column)
     if (option.value === 'pool') {
       return (
@@ -69,6 +79,7 @@ export default function SkeletonServerTable({
             option.minWidth,
             option.hiddenMobile ? 'max-lg:hidden' : 'flex',
           )}
+          style={cellStyles}
         >
           <div className='flex items-center gap-3'>
             <div className='min-w-[60px]'>
@@ -97,8 +108,9 @@ export default function SkeletonServerTable({
             option.justify,
             option.minWidth,
           )}
+          style={cellStyles}
         >
-          <div className='h-5 w-16 animate-pulse rounded bg-neutral-800' />
+          <div className='h-7 w-20 animate-pulse rounded-xl bg-primary-800/30' />
         </div>
       )
     }
@@ -114,6 +126,7 @@ export default function SkeletonServerTable({
             option.justify,
             option.minWidth,
           )}
+          style={cellStyles}
         >
           <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
         </div>
@@ -131,6 +144,7 @@ export default function SkeletonServerTable({
             option.justify,
             option.minWidth,
           )}
+          style={cellStyles}
         >
           <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
         </div>
@@ -148,6 +162,7 @@ export default function SkeletonServerTable({
             option.justify,
             option.minWidth,
           )}
+          style={cellStyles}
         >
           <div className='h-5 w-16 animate-pulse rounded bg-neutral-800' />
         </div>
@@ -160,11 +175,12 @@ export default function SkeletonServerTable({
         <div
           key={`skeleton-cell-${rowIdx}-${cellIdx}`}
           className={cn(
-            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
+            'flex items-center gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
             option.width,
-            option.justify || 'justify-end',
+            option.justify === 'justify-end' ? 'justify-center' : option.justify || 'justify-center',
             option.minWidth,
           )}
+          style={cellStyles}
         >
           <div className='h-9 w-20 animate-pulse rounded bg-neutral-800' />
         </div>
@@ -181,6 +197,7 @@ export default function SkeletonServerTable({
           option.justify,
           option.minWidth,
         )}
+        style={cellStyles}
       >
         <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
       </div>
@@ -188,7 +205,10 @@ export default function SkeletonServerTable({
   }
 
   return (
-    <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
+    <div
+      className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}
+      style={{ minHeight: `${totalHeight}px` }}
+    >
       <div className='overflow-visible'>
         {tableBasic ? (
           // Basic table layout (traditional HTML table)
@@ -215,7 +235,10 @@ export default function SkeletonServerTable({
                   <tr key={`skeleton-row-${rowIdx}`}>
                     {sortOptions.map((option, cellIdx) => (
                       <td key={`skeleton-cell-${rowIdx}-${cellIdx}`} className={cn(option.minWidth)}>
-                        <div className={cn('flex flex-col p-3 py-2 lg:flex-row lg:p-5', option.justify)}>
+                        <div
+                          className={cn('flex flex-col p-3 py-2 lg:flex-row lg:p-5', option.justify)}
+                          style={{ minHeight: `${rowHeight}px` }}
+                        >
                           {cellIdx === 0 ? (
                             <div className='flex items-center gap-3'>
                               <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800' />
@@ -261,7 +284,7 @@ export default function SkeletonServerTable({
 
       {/* Pagination controls */}
       {showPagination && (
-        <div className='flex justify-center sm:justify-end'>
+        <div className='flex justify-center sm:justify-end' style={{ height: `${paginationHeight}px` }}>
           <nav
             aria-label='Pagination'
             className='relative flex w-fit items-center justify-center gap-2 px-2 py-3 md:px-5 lg:justify-end'
