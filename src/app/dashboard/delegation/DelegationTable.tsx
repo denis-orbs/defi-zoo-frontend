@@ -214,15 +214,15 @@ export default function DelegationTable({
       activeVotes: <Paragraph>{formatAmount(autoVoter?.votingPower)}</Paragraph>,
       action:
         veNft && veNft.delegatee?.toLowerCase() === autoVoter?.address?.toLowerCase() ? (
-          <PrimaryButton
-            className='w-full bg-error-400 hover:bg-error-400 lg:w-auto'
+          <TertiaryButton
+            className='w-full lg:w-auto'
             disabled={delegationPending}
             onClick={() => {
               onDelegate({ id: veNft.id, to: account })
             }}
           >
             Undelegate
-          </PrimaryButton>
+          </TertiaryButton>
         ) : (
           <PrimaryButton
             className='w-full lg:w-auto'
