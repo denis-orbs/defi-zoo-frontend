@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
 import AprDisplay from '@/components/apr'
-import { PrimaryButton } from '@/components/buttons/Button'
+import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import Table from '@/components/table'
@@ -133,7 +133,7 @@ export default function DelegationTable({
         ),
         voted: (
           <div className='flex flex-col'>
-            <Paragraph className={manager?.voted ? 'text-success-500' : 'text-error-500'}>
+            <Paragraph className={manager?.voted ? 'text-primary-400' : ''}>
               {manager?.votedCurrentEpoch ? t('Voted') : t('Vote Pending')}
             </Paragraph>
           </div>
@@ -167,15 +167,15 @@ export default function DelegationTable({
             Delegate
           </PrimaryButton>
         ) : veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
-          <PrimaryButton
-            className='w-full bg-error-700 hover:bg-error-800 lg:w-auto'
+          <TertiaryButton
+            className='w-full lg:w-auto'
             disabled={delegationPending}
             onClick={() => {
               onDelegate({ id: veNft.id, to: account })
             }}
           >
             Undelegate
-          </PrimaryButton>
+          </TertiaryButton>
         ) : (
           <PrimaryButton
             className='w-full lg:w-auto'

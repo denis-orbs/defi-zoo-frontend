@@ -14,7 +14,7 @@ import { getBlockExplorerUrl } from '@/config/chains'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useManagers } from '@/state/managers/hooks'
+import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import useUserVeNFTs, { useWithdrawVeNFTLock } from '@/state/veNFT/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
@@ -28,6 +28,7 @@ export default function LockPage() {
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { data: managers } = useManagers()
+  const { data: autoVoters } = useAutoVoters()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -163,8 +164,16 @@ export default function LockPage() {
             <Paragraph
               className={
                 veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
-                  ? 'text-success-600'
-                  : 'text-error-600'
+                  ? (() => {
+                      const manager = managers?.find(
+                        m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                      )?.title
+                      const isAutoVoter = autoVoters?.some(
+                        av => av.address?.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                      )
+                      return manager || isAutoVoter ? 'text-primary-600' : 'text-neutral-400'
+                    })()
+                  : 'text-neutral-400'
               }
             >
               {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
@@ -172,8 +181,14 @@ export default function LockPage() {
                     const manager = managers?.find(
                       m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase(),
                     )?.title
-                    return manager ? manager.charAt(0).toUpperCase() + manager.slice(1) : t('Auto-voter')
-                  })() || t('Auto-voter')
+                    if (manager) {
+                      return manager.charAt(0).toUpperCase() + manager.slice(1)
+                    }
+                    const isAutoVoter = autoVoters?.some(
+                      av => av.address?.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                    )
+                    return isAutoVoter ? t('Auto-voter') : t('Manual')
+                  })() || t('Manual')
                 : t('Not Delegated')}
             </Paragraph>
             {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase() && (
@@ -209,7 +224,7 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, chainId],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, chainId, autoVoters],
   )
 
   return (
