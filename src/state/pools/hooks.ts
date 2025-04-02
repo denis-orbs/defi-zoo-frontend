@@ -10,7 +10,7 @@ import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/asset
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
-import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData } from './queries'
+import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData, fetchVerifiedPools } from './queries'
 import { Pool } from './types'
 
 /**
@@ -47,22 +47,22 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     refetchInterval: 60_000, // refetch every 1 minute
   })
 
-  // const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
+  const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
 
   // Step 2: Verify pools against trusted source in background
-  // const verifiedPoolsQuery = useQuery({
-  //   queryKey: ['verifiedPools', chainId, basePoolsQuery?.data?.length],
-  //   queryFn: () =>
-  //     fetchVerifiedPools({
-  //       chainId,
-  //       basePools: basePoolsQuery.data ?? [],
-  //     }),
-  //   placeholderData: prev => prev || initialPools,
-  //   enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
-  // })
+  const verifiedPoolsQuery = useQuery({
+    queryKey: ['verifiedPools', chainId, basePoolsQuery?.data?.length],
+    queryFn: () =>
+      fetchVerifiedPools({
+        chainId,
+        basePools: basePoolsQuery.data ?? [],
+      }),
+    placeholderData: prev => prev || initialPools,
+    enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
+  })
 
   // Use verified pools if available, otherwise use base pools
-  const currentPools = basePoolsQuery.data ?? initialPools ?? []
+  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? initialPools ?? []
 
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
