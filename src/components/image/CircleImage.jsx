@@ -13,7 +13,7 @@ export default function CircleImage({ src, alt, className, ...rest }) {
         <Image
           className={cn(
             'rounded-full',
-            'opacity-0 transition-opacity duration-500 ease-in-out data-[loaded=true]:opacity-100',
+            'opacity-0 transition-opacity ease-in-out data-[loaded=true]:opacity-100',
             className,
           )}
           src={src}
