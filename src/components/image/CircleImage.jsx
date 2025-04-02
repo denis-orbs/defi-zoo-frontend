@@ -8,30 +8,26 @@ import { cn } from '@/lib/utils'
  */
 export default function CircleImage({ src, alt, className, ...rest }) {
   return (
-    <div className='relative'>
-      {src ? (
-        <Image
-          className={cn(
-            'rounded-full',
-            'opacity-0 transition-opacity ease-in-out data-[loaded=true]:opacity-100',
-            className,
-          )}
-          src={src}
-          alt={alt || 'Image'}
-          width={100}
-          height={100}
-          sizes='100vw'
-          priority
-          data-loaded='false'
-          onLoad={e => {
-            e.currentTarget.dataset.loaded = 'true'
-          }}
-          {...rest}
-        />
-      ) : (
-        // Empty placeholder with the same dimensions to prevent layout shifts
-        <div className={cn('rounded-full', className)} style={{ width: '100%', height: '100%' }} />
+    <Image
+      className={cn(
+        'rounded-full',
+        'animate-pulse bg-neutral-600 data-[loaded=true]:animate-none data-[loaded=true]:bg-transparent',
+        className,
       )}
-    </div>
+      src={src}
+      alt={alt || 'Image'}
+      width={100}
+      height={100}
+      sizes='100vw'
+      data-loaded='false'
+      onLoad={e => {
+        e.currentTarget.dataset.loaded = 'true'
+      }}
+      onError={e => {
+        e.currentTarget.dataset.loaded = 'false'
+        e.currentTarget.style.visibility = 'hidden'
+      }}
+      {...rest}
+    />
   )
 }
