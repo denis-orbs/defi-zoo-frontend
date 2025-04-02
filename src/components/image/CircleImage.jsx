@@ -8,26 +8,33 @@ import { cn } from '@/lib/utils'
  */
 export default function CircleImage({ src, alt, className, ...rest }) {
   return (
-    <Image
+    <div
       className={cn(
-        'rounded-full',
-        'animate-pulse bg-neutral-600 data-[loaded=true]:animate-none data-[loaded=true]:bg-transparent',
+        'relative animate-pulse overflow-hidden rounded-full bg-neutral-800',
+        'data-[loaded=true]:animate-none data-[loaded=true]:bg-transparent',
         className,
       )}
-      src={src}
-      alt={alt || 'Image'}
-      width={100}
-      height={100}
-      sizes='100vw'
       data-loaded='false'
-      onLoad={e => {
-        e.currentTarget.dataset.loaded = 'true'
-      }}
-      onError={e => {
-        e.currentTarget.dataset.loaded = 'false'
-        e.currentTarget.style.visibility = 'hidden'
-      }}
-      {...rest}
-    />
+    >
+      <Image
+        className='h-full w-full rounded-full'
+        src={src}
+        alt={alt || 'Image'}
+        width={100}
+        height={100}
+        sizes='100vw'
+        onLoad={e => {
+          // Set loaded state on the parent div
+          e.currentTarget.parentElement.dataset.loaded = 'true'
+        }}
+        onError={e => {
+          // Keep parent in loading state
+          e.currentTarget.parentElement.dataset.loaded = 'false'
+          // Hide only the image, not the container
+          e.currentTarget.style.display = 'none'
+        }}
+        {...rest}
+      />
+    </div>
   )
 }
