@@ -421,6 +421,7 @@ export const fetchLiquidityHubQuote = async ({
     const bestQuoteMinimumAmountOut = bestQuote
       ? parseUnits(bestQuote.minimumAmountOut.toString(), currencyOut.decimals).toString()
       : '-1'
+
     if (amountInWei.eq(0)) return null
 
     const quote = await sdk.getQuote({
@@ -430,7 +431,7 @@ export const fetchLiquidityHubQuote = async ({
       dexMinAmountOut: bestQuoteMinimumAmountOut,
       account,
       slippage,
-      timeout: 4_000,
+      timeout: 4_000, // 4 seconds timeout
       signal,
     })
 
@@ -458,8 +459,7 @@ export const fetchLiquidityHubQuote = async ({
         executionData: quote,
       },
     }
-  } catch (error) {
-    console.error('Liquidity Hub quote error:', error)
+  } catch {
     return null
   }
 }

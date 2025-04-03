@@ -243,16 +243,19 @@ const getLiquidityHubQuote = async ({
         currencyInUsdPrice: props?.assetIn?.price?.toString(),
         currencyOutUsdPrice: props?.assetOut?.price?.toString(),
       }).catch(() => null),
-      3000, // 3 seconds timeout
+      2000,
     ).catch(() => null)
-  } catch (error) {
-    console.error('V3 quote error:', error)
+  } catch {
     v3Quote = null
+    return null
   }
 
   // Now get the Liquidity Hub quote with the V3 quote
   try {
-    return await withTimeout(
+    if (!v3Quote) {
+      return null
+    }
+    const liquidityHubQuote = await withTimeout(
       fetchLiquidityHubQuote({
         ...props,
         account,
@@ -264,10 +267,10 @@ const getLiquidityHubQuote = async ({
         bestQuote: v3Quote,
         signal,
       }).catch(() => null),
-      3000, // 3 seconds timeout
+      4000,
     ).catch(() => null)
-  } catch (error) {
-    console.error('Liquidity Hub quote error:', error)
+    return liquidityHubQuote
+  } catch {
     return null
   }
 }
@@ -287,9 +290,12 @@ export const useBestQuote = (props: {
   const currencyIn = useCurrency(props.assetIn ? props.assetIn.address : undefined)
   const currencyOut = useCurrency(props.assetOut ? props.assetOut.address : undefined)
 
-  // Check if this chain needs v3 routes
   const needsV3Routes = useMemo(
-    () => CHAIN_QUOTE_SOURCES[chainId]?.some(source => source.source === QuoteSource.FUSION && source.enabled),
+    () =>
+      CHAIN_QUOTE_SOURCES[chainId]?.some(
+        source =>
+          (source.source === QuoteSource.FUSION || source.source === QuoteSource.LIQUIDITY_HUB) && source.enabled,
+      ),
     [chainId],
   )
 
