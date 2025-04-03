@@ -38,14 +38,18 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
     setSelectedConnectorId(connector.id)
 
     connect({ connector: connector.connector })
-    window.gtag('event', 'wallet_connected', {
-      userAppWalletId: `acc-${account}`,
-      onChainId: account.substring(2),
-    })
-    window.gtag('set', 'user_id', account.substring(2))
-    window.gtag('set', 'user_properties', {
-      onChainId: account.substring(2),
-    })
+    try {
+      window.gtag('event', 'wallet_connected', {
+        userAppWalletId: `acc-${account}`,
+        onChainId: account.substring(2),
+      })
+      window.gtag('set', 'user_id', account.substring(2))
+      window.gtag('set', 'user_properties', {
+        onChainId: account.substring(2),
+      })
+    } catch (e) {
+      console.error('Error tracking wallet connection:', e)
+    }
     closeModal()
   }
 
