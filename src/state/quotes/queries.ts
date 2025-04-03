@@ -1,9 +1,10 @@
 import { parseUnits } from '@ethersproject/units'
+import { constructSDK } from '@orbs-network/liquidity-hub-sdk'
 import { readContracts } from '@wagmi/core'
 import { BigNumber } from 'bignumber.js'
 import { Address, zeroAddress } from 'viem'
 
-import { colorThemes, CONTRACTS, projectContent } from '@/config'
+import { colorThemes, CONTRACTS } from '@/config'
 import { AGGREGATOR_CONFIG, QuoteSource } from '@/config/routing'
 import { ZERO_ADDRESS } from '@/constant'
 import { routerAbi } from '@/constant/abi'
@@ -409,37 +410,35 @@ export const fetchLiquidityHubQuote = async ({
   currencyInUsdPrice,
   currencyOutUsdPrice,
   bestQuote,
+  signal,
 }: AggregatorQuoteParams & {
-  bestQuote: QuoteReponse
+  bestQuote?: QuoteReponse
+  signal: AbortSignal
 }): Promise<QuoteReponse | null> => {
   try {
+    const sdk = constructSDK({ partner: 'lynex', chainId })
     const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
-    const amountOutWei = parseUnits(bestQuote.outputAmount.toString(), currencyOut.decimals) ?? -1
+    const bestQuoteMinimumAmountOut = bestQuote
+      ? parseUnits(bestQuote.minimumAmountOut.toString(), currencyOut.decimals).toString()
+      : '-1'
     if (amountInWei.eq(0)) return null
 
-    const response = await fetch(`https://hub.orbs.network/quote?chainId=${chainId}`, {
-      method: 'POST',
-      body: JSON.stringify({
-        inToken: currencyIn.isNative ? zeroAddress : currencyIn?.wrapped.address,
-        outToken: currencyOut.isNative ? zeroAddress : currencyOut?.wrapped.address,
-        inAmount: amountInWei.toString(),
-        outAmount: amountOutWei.toString(),
-        user: account,
-        slippage,
-        partner: projectContent[chainId].title.toLowerCase(),
-      }),
+    const quote = await sdk.getQuote({
+      fromToken: currencyIn?.wrapped.address,
+      toToken: currencyOut.isNative ? zeroAddress : currencyOut?.wrapped.address,
+      inAmount: amountInWei.toString(),
+      dexMinAmountOut: bestQuoteMinimumAmountOut,
+      account,
+      slippage,
+      timeout: 4_000,
+      signal,
     })
 
-    const result = await response.json()
-    if (!result?.outAmount || new BigNumber(result.outAmount).eq(0)) {
+    if (new BigNumber(quote.userMinOutAmountWithGas).lte(bestQuoteMinimumAmountOut)) {
       return null
     }
 
-    if (new BigNumber(result.outAmount).lte(bestQuote.outputAmount)) {
-      return null
-    }
-
-    const outputAmountFormatted = fromWei(result.outAmount, currencyOut.decimals).toString()
+    const outputAmountFormatted = fromWei(quote.outAmount, currencyOut.decimals).toString()
     const quoteDetails = calculateQuoteDetails(
       outputAmountFormatted,
       fromAmount,
@@ -454,9 +453,9 @@ export const fetchLiquidityHubQuote = async ({
       ...quoteDetails,
       trade: {
         inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
-        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(result.outAmount)),
+        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(quote.outAmount)),
         minimumAmountOut: quoteDetails.minimumAmountOut,
-        executionData: result,
+        executionData: quote,
       },
     }
   } catch (error) {

@@ -14,6 +14,7 @@ import { Currency, CurrencyAmount } from '@/lib/sdk'
 import { trackSwap } from '@/lib/tracking/tracking'
 import { Asset } from '@/state/assets'
 import { useApproveToken, useAssets } from '@/state/assets/hooks'
+import { wrapNativeToken } from '@/state/assets/mutations'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { QuoteReponse } from '@/state/quotes/types'
 import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
@@ -65,7 +66,6 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
     [QuoteSource.LIQUIDITY_HUB]: {
       queryFn: fetchLiquidityHubQuote,
       mutationFn: executeLiquidityHubSwap,
-      // Need the LH router
       router: CONTRACTS.liquidityHubRouter,
     },
   }
@@ -191,6 +191,87 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
  * - src/state/settings/hooks.ts - Quote source settings
  */
 
+/**
+ * Helper function to handle Liquidity Hub quote with V3 routes
+ * This keeps the code cleaner and separates the LH-specific logic
+ */
+const getLiquidityHubQuote = async ({
+  props,
+  account,
+  chainId,
+  gasPrice,
+  v3Routes,
+  v1Routes,
+  currencyIn,
+  currencyOut,
+  signal,
+}: {
+  props: any
+  account: string | undefined
+  chainId: SupportedChainIds
+  gasPrice: string | undefined
+  v3Routes: any[]
+  v1Routes: any[]
+  currencyIn: Currency | undefined
+  currencyOut: Currency | undefined
+  signal: AbortSignal
+}) => {
+  // Helper function to create a promise with timeout
+  const withTimeout = (promise: Promise<any>, timeout: number) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Quote request timeout'))
+        }, timeout)
+      }),
+    ])
+
+  // Get the V3 quote first (fastest quote source)
+  let v3Quote = null
+  try {
+    v3Quote = await withTimeout(
+      fetchV3Quote({
+        ...props,
+        account,
+        chainId,
+        gasPrice: gasPrice?.toString(),
+        v3Routes,
+        v1Routes,
+        currencyIn,
+        currencyOut,
+        currencyInUsdPrice: props?.assetIn?.price?.toString(),
+        currencyOutUsdPrice: props?.assetOut?.price?.toString(),
+      }).catch(() => null),
+      3000, // 3 seconds timeout
+    ).catch(() => null)
+  } catch (error) {
+    console.error('V3 quote error:', error)
+    v3Quote = null
+  }
+
+  // Now get the Liquidity Hub quote with the V3 quote
+  try {
+    return await withTimeout(
+      fetchLiquidityHubQuote({
+        ...props,
+        account,
+        chainId,
+        currencyIn,
+        currencyOut,
+        currencyInUsdPrice: props?.assetIn?.price?.toString(),
+        currencyOutUsdPrice: props?.assetOut?.price?.toString(),
+        bestQuote: v3Quote,
+        signal,
+      }).catch(() => null),
+      3000, // 3 seconds timeout
+    ).catch(() => null)
+  } catch (error) {
+    console.error('Liquidity Hub quote error:', error)
+    return null
+  }
+}
+
 export const useBestQuote = (props: {
   amountIn: CurrencyAmount<Currency> | undefined
   assetIn: Asset | undefined
@@ -241,7 +322,7 @@ export const useBestQuote = (props: {
       currencyIn?.wrapped?.address ?? 'NATIVE',
       currencyOut?.wrapped?.address ?? 'NATIVE',
     ],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       // Helper function to create a promise with timeout
       const withTimeout = (promise: Promise<any>, timeout: number) =>
         Promise.race([
@@ -253,7 +334,16 @@ export const useBestQuote = (props: {
           }),
         ])
 
-      const queryPromises = quoteSources?.map(source => {
+      const sourcesToQuery = [...(quoteSources || [])]
+      const needsLiquidityHub = sourcesToQuery.includes(QuoteSource.LIQUIDITY_HUB)
+
+      // Remove LH from the standard query process if it's enabled
+      const filteredSources = needsLiquidityHub
+        ? sourcesToQuery.filter(source => source !== QuoteSource.LIQUIDITY_HUB)
+        : sourcesToQuery
+
+      // Standard query promises for all sources except LH
+      const queryPromises = filteredSources.map(source => {
         const config = QUOTE_CONFIG[source]
         if (!config) return Promise.resolve(null)
 
@@ -276,35 +366,33 @@ export const useBestQuote = (props: {
         ).catch(() => null)
       })
 
+      // Add the LH promise if needed
+      if (needsLiquidityHub) {
+        queryPromises.push(
+          getLiquidityHubQuote({
+            props,
+            account,
+            chainId,
+            gasPrice: gasPrice?.toString(),
+            v3Routes,
+            v1Routes,
+            currencyIn,
+            currencyOut,
+            signal,
+          }),
+        )
+      }
+
       const quotes = await Promise.all(queryPromises)
       const validQuotes = quotes.filter(quote => quote !== null)
 
       if (validQuotes.length === 0) return null
 
-      // Find the best quote from other sources
-      const bestQuote = validQuotes.reduce((best, current) => {
+      // Find the best quote from all sources
+      return validQuotes.reduce((best, current) => {
         if (!best) return current
         return new BigNumber(current.outputAmount).gt(best.outputAmount) ? current : best
       })
-
-      // Try Liquidity Hub with the best quote
-      if (quoteSources?.includes(QuoteSource.LIQUIDITY_HUB)) {
-        const liquidityHubQuote = await fetchLiquidityHubQuote({
-          ...props,
-          account,
-          chainId,
-          currencyIn,
-          currencyOut,
-          currencyInUsdPrice: props?.assetIn?.price?.toString(),
-          currencyOutUsdPrice: props?.assetOut?.price?.toString(),
-          bestQuote,
-        })
-
-        // Return Liquidity Hub quote if it's better, otherwise return best quote
-        return liquidityHubQuote || bestQuote
-      }
-
-      return bestQuote
     },
     enabled: !!(
       !props.skip &&
@@ -339,10 +427,19 @@ export const useSwap = () => {
       allowedSlippage: number
       deadline: number
     }) => {
+      if (source === QuoteSource.LIQUIDITY_HUB && trade.inputAmount.currency.isNative) {
+        // liquidity hub dont support native input
+        await wrapNativeToken({
+          amountWei: trade.inputAmount.quotient.toString(),
+          chainId,
+        })
+      }
+      const currency =
+        source === QuoteSource.LIQUIDITY_HUB ? trade.inputAmount.currency.wrapped : trade.inputAmount.currency
       // Check allowance only for non-native tokens
-      if (!trade.inputAmount.currency.isNative) {
+      if (!currency.isNative) {
         const hasAllowance = await checkTokenAllowance({
-          tokenAddress: trade.inputAmount.currency.address as Address,
+          tokenAddress: currency.address as Address,
           owner: account,
           spender: QUOTE_CONFIG[source].router[chainId],
           amount: trade.inputAmount.quotient.toString(),
@@ -350,7 +447,7 @@ export const useSwap = () => {
 
         if (!hasAllowance) {
           await approve({
-            tokenAddress: trade.inputAmount.currency.address as Address,
+            tokenAddress: currency.address as Address,
             spender: QUOTE_CONFIG[source].router[chainId],
             amount: trade.inputAmount.quotient.toString(),
             symbol: trade.inputAmount.currency.symbol,
