@@ -29,11 +29,12 @@ const analyticsMapper = {
 const trackError = ({ walletAddress, eventName, eventType }: TrackErrorParams) => {
   try {
     const data = {
+      eventName,
       eventType,
       walletAddress,
     }
     console.log({ eventName, data })
-    gtag('event', eventName, data)
+    gtag('event', 'error', data)
   } catch (error) {
     console.error('GA tracking failed:', error)
   }
@@ -74,10 +75,9 @@ const trackEvent = (eventType, eventName, params) => {
 export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId, userAddress, contract }: SwapParams) => {
   const eventType = 'swap'
   try {
-    console.log('trackSwap', { receipt, trade, toAssetPrice, router, chainId })
     const walletAddress = receipt.from.substring(2) ?? userAddress.substring(2)
     const fromAmount = fromWei(trade.inputAmount.numerator.toString(), trade.inputAmount.currency.decimals).toNumber()
-    const fromAddress = trade.inputAmount.currency.address
+    const fromAddress = trade.inputAmount.currency.address ?? trade.inputAmount.currency.wrapped.address
     const fromCurrency = trade.inputAmount.currency.symbol
     const toAmount = fromWei(trade.outputAmount.numerator.toString(), trade.outputAmount.currency.decimals).toNumber()
     const toAddress = trade.outputAmount.currency.address ?? trade.outputAmount.currency.wrapped.address

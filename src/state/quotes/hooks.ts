@@ -478,6 +478,8 @@ export const useSwap = () => {
         toAssetPrice,
         router: source,
         chainId,
+        userAddress: account,
+        contract: config.router[chainId],
       })
 
       return receipt
