@@ -476,7 +476,6 @@ function Header() {
                   <div
                     className='flex items-center justify-center py-3'
                     onMouseEnter={() => {
-                      console.log('onMouseEnter', item.label)
                       setOpenMenu(item.label)
                       if (item.onMouseEnter) {
                         item.onMouseEnter()
