@@ -32,7 +32,7 @@ export default function TokenBadge({ className, asset, variant = CompTypes.Empha
     >
       {asset ? (
         <>
-          <CircleImage src={asset.logoURI} alt='token logo' width={24} height={24} />
+          <CircleImage src={asset.logoURI} alt={asset?.symbol} width={32} height={32} />
           {asset.symbol}
         </>
       ) : (

@@ -58,31 +58,31 @@ function formatPoolData(pool: PreMiningPool, index: number) {
 
     // Pre-formatted display components
     pool: (
-      <div className='flex items-center gap-3'>
-        <div className='min-w-[60px]'>
+      <div className='flex items-center gap-2 md:gap-3'>
+        <div className='min-w-[40px] md:min-w-[60px]'>
           {isSingleSide ? (
             <Image
               src={pool.depositToken === pool.token0?.symbol ? pool.token0?.logoURI : pool.token1?.logoURI}
               alt='token'
               width={28}
               height={28}
-              className='self-end rounded-full'
+              className='h-6 w-6 self-end rounded-full md:h-7 md:w-7'
               priority={index < 3}
             />
           ) : (
             <IconGroup
               className='-space-x-2'
               classNames={{
-                image: 'outline-2 w-7 h-7',
+                image: 'outline-2 w-6 h-6 md:w-7 md:h-7',
               }}
               logo1={pool?.token0?.logoURI}
               logo2={pool?.token1?.logoURI}
             />
           )}
         </div>
-        <div className='flex flex-col gap-1'>
-          <TextHeading>{pool?.symbol}</TextHeading>
-          <Paragraph className='text-sm'>
+        <div className='flex flex-col gap-0.5 md:gap-1'>
+          <TextHeading className='text-sm md:text-base'>{pool?.symbol}</TextHeading>
+          <Paragraph className='text-xs md:text-sm'>
             {pool?.manager} {pool?.type} - {pool?.variantName}
           </Paragraph>
         </div>
@@ -93,7 +93,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
         {pool?.allocPoint === undefined || pool?.allocPoint === null ? (
           <div className='h-6 w-12 animate-pulse rounded bg-neutral-800' />
         ) : (
-          <Paragraph>{(allocPoint / 100).toFixed(2)}x</Paragraph>
+          <Paragraph className='text-sm md:text-base'>{(allocPoint / 100).toFixed(2)}x</Paragraph>
         )}
       </div>
     ),
@@ -115,14 +115,14 @@ function formatPoolData(pool: PreMiningPool, index: number) {
           </>
         ) : (
           <>
-            <Paragraph>{formatAmount(totalStakedNum)} LPs</Paragraph>
-            <Paragraph className='text-sm text-gray-500'>${formatAmount(totalStakedUsdNum)}</Paragraph>
+            <Paragraph className='text-xs md:text-base'>{formatAmount(totalStakedNum)} LPs</Paragraph>
+            <Paragraph className='text-xs text-gray-500 md:text-sm'>${formatAmount(totalStakedUsdNum)}</Paragraph>
           </>
         )}
       </div>
     ),
     myStake: (
-      <div className='flex items-center'>
+      <div className='flex w-full items-center justify-start'>
         <AddStakeButton pool={pool} />
       </div>
     ),
@@ -167,9 +167,7 @@ export default function ServerPoolsTable({
 
   // Prepare sort options
   const tableSortOptions = sortOptions.map(option => ({
-    value: option.value,
-    label: option.label,
-    width: option.width,
+    ...option,
     disabled: option.value === 'myStake',
     justify: option.value === 'myStake' ? 'justify-end' : 'justify-start',
     minWidth: option.value === 'pool' ? 'min-w-[200px]' : '',
