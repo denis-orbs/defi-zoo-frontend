@@ -254,7 +254,7 @@ function ServerTable({
     )
 
   return (
-    <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
+    <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-2 shadow-md lg:p-4', className)}>
       <div
         className={cn('overflow-visible transition-all duration-300 ease-in-out')}
         style={initialLoad ? { minHeight: `${initialTableHeight}px` } : undefined}
@@ -415,7 +415,8 @@ function ServerTable({
               return (
                 <div
                   className={cn(
-                    'flex w-full flex-wrap items-start rounded-lg border-b border-neutral-700 hover:bg-neutral-800 lg:flex-nowrap lg:items-center lg:border-0',
+                    'flex w-full flex-wrap items-start rounded border-b border-neutral-800/70 lg:flex-nowrap lg:items-center lg:border-0',
+                    'mb-1 bg-neutral-900 lg:mb-0 lg:pb-0',
                   )}
                   key={`table-row-${eleIdx}`}
                 >
@@ -426,24 +427,35 @@ function ServerTable({
                       sortOptions[0].mobileWidth || 'w-full',
                       `lg:${sortOptions[0].width || 'w-auto'}`,
                       sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
+                      'py-2 font-medium',
                     )}
                   >
                     {ele[sortOptions[0].value]}
                   </TableCell>
 
-                  {/* Middle columns (conditional visibility on mobile) */}
+                  {/* Mobile columns (2-column layout) */}
+                  <div className='flex w-full flex-wrap px-3 lg:hidden'>
+                    {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => {
+                      if (cell.mobileDropdown) return null
+                      if (cell.hiddenMobile) return null
+                      return (
+                        <TableCell
+                          className={cn('flex flex-col', cell.mobileWidth ? cell.mobileWidth : 'w-1/2', 'px-0 py-1')}
+                          key={`${cell.value}-${cellIdx}`}
+                        >
+                          <TextHeading className='text-xs uppercase text-neutral-500'>{t(cell.label)}</TextHeading>
+                          {ele[cell.value]}
+                        </TableCell>
+                      )
+                    })}
+                  </div>
+
+                  {/* Desktop middle columns */}
                   {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
                     <TableCell
-                      className={cn(
-                        'flex flex-col lg:flex-row',
-                        cell.mobileWidth ? cell.mobileWidth : 'w-1/2',
-                        cell.width ? `lg:${cell.width}` : '',
-                        cell.mobileDropdown ? 'hidden lg:flex' : cell.hiddenMobile ? 'hidden lg:flex' : '',
-                      )}
-                      key={`${cell.value}-${cellIdx}`}
+                      className={cn('hidden flex-row lg:flex', cell.width ? cell.width : '', 'gap-1 py-1.5')}
+                      key={`desktop-${cell.value}-${cellIdx}`}
                     >
-                      {/* Mobile column headers */}
-                      <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
                       {ele[cell.value]}
                     </TableCell>
                   ))}
@@ -455,24 +467,25 @@ function ServerTable({
                         'flex flex-col',
                         sortOptions[sortOptions.length - 1].mobileWidth || 'w-full',
                         `lg:${sortOptions[sortOptions.length - 1].width || 'w-auto'}`,
+                        'px-3 py-2 lg:mt-0 lg:justify-start',
                       )}
                     >
                       {ele[sortOptions[sortOptions.length - 1].value]}
                     </TableCell>
                   )}
 
-                  {/* Mobile dropdown toggle if needed */}
+                  {/* Mobile dropdown toggle if needed - integrated with card */}
                   {showMobileDropdowns && hasMobileDropdownColumns && (
-                    <div className='mt-1 flex w-full justify-center border-t border-neutral-700 py-1 lg:hidden'>
+                    <div className='flex w-full border-t border-neutral-800/50 lg:hidden'>
                       <button
                         type='button'
                         onClick={() => toggleRowExpansion(eleIdx)}
-                        className='flex items-center gap-1 rounded px-3 py-1 text-xs text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200'
+                        className='flex w-full items-center justify-center gap-1 py-1.5 text-xs text-neutral-500 transition-colors hover:text-neutral-400'
                       >
-                        {expandedRows[eleIdx] ? 'Hide details' : 'Show details'}
+                        {expandedRows[eleIdx] ? 'Less info' : 'More info'}
                         <ArrowDownIcon
                           className={cn(
-                            'h-3 w-3 stroke-current transition-transform',
+                            'h-3 w-3 stroke-current transition-transform duration-200',
                             expandedRows[eleIdx] ? 'rotate-180' : '',
                           )}
                         />
@@ -481,16 +494,24 @@ function ServerTable({
                   )}
 
                   {/* Mobile dropdown content */}
-                  {showMobileDropdowns && expandedRows[eleIdx] && (
-                    <div className='w-full rounded-b-lg bg-neutral-800 px-3 py-2 lg:hidden'>
+                  {showMobileDropdowns && (
+                    <div
+                      className={cn(
+                        'w-full overflow-hidden border-t border-neutral-800/40 bg-neutral-900 lg:hidden',
+                        'transition-all duration-200 ease-in-out',
+                        expandedRows[eleIdx]
+                          ? 'max-h-96 opacity-100'
+                          : 'pointer-events-none max-h-0 border-t-0 opacity-0',
+                      )}
+                    >
                       {sortOptions
                         .filter(option => option.mobileDropdown === true)
                         .map((cell, cellIdx) => (
                           <div
                             key={`dropdown-${cell.value}-${cellIdx}`}
-                            className='flex flex-col border-b border-neutral-700 py-2 last:border-b-0'
+                            className='flex items-center justify-between px-4 py-2'
                           >
-                            <TextHeading className='mb-1 text-sm text-neutral-300'>{t(cell.label)}</TextHeading>
+                            <TextHeading className='text-xs uppercase text-neutral-500'>{t(cell.label)}</TextHeading>
                             <div>{ele[cell.value]}</div>
                           </div>
                         ))}
@@ -526,8 +547,8 @@ function ServerTable({
 
       {/* Pagination controls */}
       {!hidePagination && totalPages > 0 && (
-        <div className='flex justify-center sm:justify-end'>
-          <ul className='relative flex w-fit items-center justify-center gap-2 px-2 py-3 md:px-5 lg:justify-end'>
+        <div className='mt-2 flex justify-center sm:justify-end'>
+          <ul className='relative flex w-fit items-center justify-center gap-1.5 px-2 py-3 md:px-5 lg:justify-end lg:gap-2'>
             {/* Previous page button */}
             <PaginateCell
               disabled={validPage === 1}
