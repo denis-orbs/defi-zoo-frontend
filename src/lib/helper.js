@@ -1,3 +1,5 @@
+import { DEXSCREENER_ENDPOINT } from '@/config'
+
 export function getFromLocalStorage(key) {
   if (typeof window !== 'undefined') {
     return window.localStorage.getItem(key)
@@ -26,9 +28,33 @@ export const truncateEthAddress = address => {
   return `${match[1]}…${match[2]}`
 }
 
-export function fetchPrice(address, baseAssets) {
+export async function getDexScreenerPrice(address) {
+  try {
+    const queryUrl = DEXSCREENER_ENDPOINT + address
+    const response = await fetch(`${queryUrl}`, {
+      method: 'get',
+    })
+    const res = await response.json()
+    if (res.pairs && res.pairs.length > 0) {
+      const found = res.pairs.find(pair => pair.baseToken.address.toLowerCase() === address)
+      if (found) {
+        return Number(found.priceUsd)
+      }
+    }
+    return 0
+  } catch (error) {
+    console.error(`[asset] dexscreener api error: ${error}`)
+    return 0
+  }
+}
+
+export async function fetchPrice(address, baseAssets) {
   if (baseAssets.length > 0 && address) {
     const asset = baseAssets.find(ele => ele.address.toLowerCase() === address.toLowerCase())
+    if (!asset || !asset.price) {
+      const price = await getDexScreenerPrice(address)
+      return price
+    }
     return asset ? asset.price : 0
   }
   return 0

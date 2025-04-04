@@ -2,7 +2,9 @@ import { useTranslations } from 'next-intl'
 import React, { useState } from 'react'
 
 import AssetDropdown from '@/components/dropdown/AssetDropdown'
+import { fetchPrice } from '@/lib/helper'
 import { formatAmount } from '@/lib/utils'
+import { useAssets } from '@/state/assets/hooks'
 
 import TokenBadge from '../badges/TokenBadge'
 import Skeleton from '../skeleton'
@@ -26,6 +28,8 @@ function TokenInput({
   assetsToShow = null,
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
+  const { data: assets } = useAssets()
+  const assetPrice = asset ? asset.price || fetchPrice(asset.address, assets) : 0
   const t = useTranslations()
 
   return (
@@ -68,7 +72,7 @@ function TokenInput({
       <div className='flex items-center justify-between gap-2'>
         {showUsdValue ? (
           <>
-            <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
+            <TextSubHeading>${formatAmount(amount * assetPrice)}</TextSubHeading>
             {showBalance && (
               <TextSubHeading>
                 {t('Balance')}:{' '}
