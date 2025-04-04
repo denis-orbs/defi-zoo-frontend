@@ -163,7 +163,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
       </div>
     ),
     actions: (
-      <div className='flex items-center justify-end'>
+      <div className='flex w-full items-center justify-end'>
         <AddLiquidityButton pair={pair} />
       </div>
     ),
@@ -172,12 +172,12 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
 
 // Define sort options for the table
 const sortOptions = [
-  { value: 'pool', label: 'Pool', width: 'w-[25%]' },
-  { value: 'apr', label: 'APR', width: 'w-[15%]' },
-  { value: 'liquidity', label: 'TVL', width: 'w-[15%]' },
-  { value: 'volume', label: 'Volume (24h)', width: 'w-[15%]' },
-  { value: 'fees', label: 'Fees', width: 'w-[15%]' },
-  { value: 'actions', label: '', width: 'w-[15%]' },
+  { value: 'pool', label: 'Pool', width: 'w-[25%]', mobileWidth: 'w-full' },
+  { value: 'apr', label: 'APR', width: 'w-[15%]', mobileWidth: 'w-1/2' },
+  { value: 'liquidity', label: 'TVL', width: 'w-[15%]', mobileWidth: 'w-1/2' },
+  { value: 'volume', label: 'Volume (24h)', width: 'w-[15%]', mobileDropdown: true },
+  { value: 'fees', label: 'Fees', width: 'w-[15%]', mobileDropdown: true },
+  { value: 'actions', label: '', width: 'w-[15%]', mobileWidth: 'w-full' },
 ]
 
 interface PoolsTableProps {
@@ -236,9 +236,11 @@ export default function PoolsTable({
     value: option.value,
     label: option.label,
     width: option.width,
+    mobileWidth: option.mobileWidth,
     disabled: option.value === 'actions',
     justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
     minWidth: option.value === 'pool' ? 'min-w-[200px]' : '',
+    mobileDropdown: option.mobileDropdown,
   }))
 
   return (

@@ -123,6 +123,7 @@ interface TableProps {
   currentTab?: string // New prop to explicitly specify the active tab
   initialLoadingRows?: number // Number of rows to reserve space for during initial load
   rowHeight?: number // Height of each row in pixels
+  showMobileDropdowns?: boolean // Whether to show dropdowns for hidden columns on mobile
 }
 
 /**
@@ -156,9 +157,25 @@ function ServerTable({
   currentTab,
   initialLoadingRows = 10,
   rowHeight = 44,
+  showMobileDropdowns = true,
 }: TableProps) {
   // Track if this is initial load
   const [initialLoad, setInitialLoad] = React.useState(true)
+  // Track expanded rows in mobile view
+  const [expandedRows, setExpandedRows] = React.useState<Record<number, boolean>>({})
+
+  // Toggle row expansion for mobile dropdowns
+  const toggleRowExpansion = (index: number) => {
+    setExpandedRows(prev => ({
+      ...prev,
+      [index]: !prev[index],
+    }))
+  }
+
+  // Reset expanded rows when pagination changes
+  React.useEffect(() => {
+    setExpandedRows({})
+  }, [currentPage, currentSort, isDescSort])
 
   // Use initialLoadingRows if provided, otherwise fall back to pageSize
   const rowsToReserveSpaceFor = initialLoadingRows !== undefined ? initialLoadingRows : pageSize
@@ -391,48 +408,97 @@ function ServerTable({
             </div>
 
             {/* Table Rows - responsive layout */}
-            {paginatedData.map((ele, eleIdx) => (
-              <div
-                className={cn(
-                  'flex w-full flex-wrap items-start rounded-lg border-b border-neutral-700 hover:bg-neutral-800 lg:flex-nowrap lg:items-center lg:border-0',
-                )}
-                key={`table-row-${eleIdx}`}
-              >
-                {/* First column (always visible) */}
-                <TableCell
-                  className={cn(
-                    'flex w-full',
-                    sortOptions[0].width,
-                    sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
-                  )}
-                >
-                  {ele[sortOptions[0].value]}
-                </TableCell>
+            {paginatedData.map((ele, eleIdx) => {
+              // Check if there are any columns that should be in the mobile dropdown
+              const hasMobileDropdownColumns = sortOptions.some(option => option.mobileDropdown === true)
 
-                {/* Middle columns (conditional visibility on mobile) */}
-                {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
+              return (
+                <div
+                  className={cn(
+                    'flex w-full flex-wrap items-start rounded-lg border-b border-neutral-700 hover:bg-neutral-800 lg:flex-nowrap lg:items-center lg:border-0',
+                  )}
+                  key={`table-row-${eleIdx}`}
+                >
+                  {/* First column (always visible) */}
                   <TableCell
                     className={cn(
-                      'flex w-1/2 flex-col lg:flex-row',
-                      cell.width,
-                      !cell.hiddenMobile ? 'lg:flex-row' : 'hidden',
+                      'flex',
+                      sortOptions[0].mobileWidth || 'w-full',
+                      `lg:${sortOptions[0].width || 'w-auto'}`,
+                      sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
                     )}
-                    key={`${cell.value}-${cellIdx}`}
                   >
-                    {/* Mobile column headers */}
-                    <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
-                    {ele[cell.value]}
+                    {ele[sortOptions[0].value]}
                   </TableCell>
-                ))}
 
-                {/* Action/last column (always visible) */}
-                {!notAction && (
-                  <TableCell className={cn('flex w-full flex-col', sortOptions[sortOptions.length - 1].width)}>
-                    {ele[sortOptions[sortOptions.length - 1].value]}
-                  </TableCell>
-                )}
-              </div>
-            ))}
+                  {/* Middle columns (conditional visibility on mobile) */}
+                  {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
+                    <TableCell
+                      className={cn(
+                        'flex flex-col lg:flex-row',
+                        cell.mobileWidth ? cell.mobileWidth : 'w-1/2',
+                        cell.width ? `lg:${cell.width}` : '',
+                        cell.mobileDropdown ? 'hidden lg:flex' : cell.hiddenMobile ? 'hidden lg:flex' : '',
+                      )}
+                      key={`${cell.value}-${cellIdx}`}
+                    >
+                      {/* Mobile column headers */}
+                      <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
+                      {ele[cell.value]}
+                    </TableCell>
+                  ))}
+
+                  {/* Action/last column (always visible) */}
+                  {!notAction && (
+                    <TableCell
+                      className={cn(
+                        'flex flex-col',
+                        sortOptions[sortOptions.length - 1].mobileWidth || 'w-full',
+                        `lg:${sortOptions[sortOptions.length - 1].width || 'w-auto'}`,
+                      )}
+                    >
+                      {ele[sortOptions[sortOptions.length - 1].value]}
+                    </TableCell>
+                  )}
+
+                  {/* Mobile dropdown toggle if needed */}
+                  {showMobileDropdowns && hasMobileDropdownColumns && (
+                    <div className='mt-1 flex w-full justify-center border-t border-neutral-700 py-1 lg:hidden'>
+                      <button
+                        type='button'
+                        onClick={() => toggleRowExpansion(eleIdx)}
+                        className='flex items-center gap-1 rounded px-3 py-1 text-xs text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200'
+                      >
+                        {expandedRows[eleIdx] ? 'Hide details' : 'Show details'}
+                        <ArrowDownIcon
+                          className={cn(
+                            'h-3 w-3 stroke-current transition-transform',
+                            expandedRows[eleIdx] ? 'rotate-180' : '',
+                          )}
+                        />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Mobile dropdown content */}
+                  {showMobileDropdowns && expandedRows[eleIdx] && (
+                    <div className='w-full rounded-b-lg bg-neutral-800 px-3 py-2 lg:hidden'>
+                      {sortOptions
+                        .filter(option => option.mobileDropdown === true)
+                        .map((cell, cellIdx) => (
+                          <div
+                            key={`dropdown-${cell.value}-${cellIdx}`}
+                            className='flex flex-col border-b border-neutral-700 py-2 last:border-b-0'
+                          >
+                            <TextHeading className='mb-1 text-sm text-neutral-300'>{t(cell.label)}</TextHeading>
+                            <div>{ele[cell.value]}</div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
 
             {/* Placeholder rows with custom height */}
             {placeholderRows.map((row, idx) => (

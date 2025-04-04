@@ -175,9 +175,9 @@ export default function SkeletonServerTable({
         <div
           key={`skeleton-cell-${rowIdx}-${cellIdx}`}
           className={cn(
-            'flex items-center gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
+            'flex gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
             option.width,
-            option.justify === 'justify-end' ? 'justify-center' : option.justify || 'justify-center',
+            option.justify === 'justify-end' ? 'justify-end' : option.justify || 'justify-end',
             option.minWidth,
           )}
           style={cellStyles}

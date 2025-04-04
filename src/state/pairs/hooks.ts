@@ -19,6 +19,7 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
     queryKey: ['pairs', chainId],
     queryFn: () => fetchPairs({ chainId, assets }),
     enabled: Boolean(chainId && assets.length > 0),
+    refetchInterval: 60_000, // 1 minute
     placeholderData: prev => {
       if (prev) return prev
       return initialPairs
@@ -36,7 +37,6 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
         chainId,
       }),
     enabled: Boolean((basePairs?.length > 0 || initialPairs?.length > 0) && assets.length > 0 && pools.length > 0),
-    staleTime: 60_000,
     placeholderData: prev => {
       if (prev) return prev
       return initialPairs
