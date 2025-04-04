@@ -464,8 +464,9 @@ function Header() {
             <Image
               width={106}
               height={60}
-              className='h-6 w-[106px] cursor-pointer object-contain'
+              className='h-auto w-[106px] cursor-pointer object-contain'
               src={currentProject.branding.logoUri}
+              priority
               alt={`${currentProject.title} logo`}
               onClick={() => onLogoClick()}
             />
@@ -582,9 +583,10 @@ function Header() {
               selected.label
             ) : (
               <Image
+                priority
                 width={106}
                 height={60}
-                className='h-6 w-[106px] cursor-pointer object-contain'
+                className='h-auto w-[106px] cursor-pointer object-contain'
                 src={currentProject.branding.logoUri}
                 alt={currentProject.title}
               />

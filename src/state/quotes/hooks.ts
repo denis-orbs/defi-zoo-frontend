@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
-import { Address, maxUint256 } from 'viem'
+import { Address } from 'viem'
 import { useAccount, useChainId, useGasPrice } from 'wagmi'
 
 import { CONTRACTS, SupportedChainIds } from '@/config'
@@ -352,7 +352,7 @@ export const useSwap = () => {
           await approve({
             tokenAddress: trade.inputAmount.currency.address as Address,
             spender: QUOTE_CONFIG[source].router[chainId],
-            amount: maxUint256.toString(),
+            amount: trade.inputAmount.quotient.toString(),
             symbol: trade.inputAmount.currency.symbol,
           })
         }
@@ -381,6 +381,8 @@ export const useSwap = () => {
         toAssetPrice,
         router: source,
         chainId,
+        userAddress: account,
+        contract: config.router[chainId],
       })
 
       return receipt

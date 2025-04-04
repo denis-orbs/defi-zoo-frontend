@@ -223,7 +223,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
       docs: 'https://catex.gitbook.io/catex',
-      gtag: '',
+      gtag: 'G-2106ZPYF5H',
     },
     footerContent: {
       description:

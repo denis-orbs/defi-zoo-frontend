@@ -85,6 +85,7 @@ export function useUserNativeBalance() {
     queryKey: ['userBalances', chainId, address, assets?.length],
     queryFn: () => fetchUserNativeBalance({ chainId, assets, account: address }),
     enabled: !!assets,
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 }
 
@@ -110,6 +111,7 @@ export function useUserBalances() {
       return nativeBalance ? [nativeBalance, ...tokenBalances] : tokenBalances
     },
     enabled: !!assets && (address ? !!nativeBalance : true),
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 }
 
