@@ -2,11 +2,11 @@ import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
 import { Address, formatUnits } from 'viem'
 
-import { CONTRACTS, serviceUrls } from '@/config'
+import { CONTRACTS, FeatureFlag, isFeatureEnabled, serviceUrls } from '@/config'
 import { gaugeAbi, pairAPIAbi } from '@/constant/abi'
 import { poolSanityCheck } from '@/lib/sanityCheck'
+import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { PairInfo, Pool } from './types'
 
@@ -64,10 +64,14 @@ export async function fetchVerifiedPools({
       return basePools
     }
 
+    const gaugesAreActive = isFeatureEnabled(chainId, FeatureFlag.Pools)
+
     // Fetch both trusted sources
     const [strategiesResponse, gaugesResponse] = await Promise.all([
       fetch(`${serviceUrls[chainId].listRepo}/strategies/${chainId}.json`),
-      fetch(`${serviceUrls[chainId].listRepo}/gauges/${chainId}.json`),
+      gaugesAreActive
+        ? fetch(`${serviceUrls[chainId].listRepo}/gauges/${chainId}.json`)
+        : Promise.resolve({ ok: true, json: () => Promise.resolve([]) }),
     ])
 
     if (!strategiesResponse.ok || !gaugesResponse.ok) {

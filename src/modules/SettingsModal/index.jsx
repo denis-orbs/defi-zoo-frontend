@@ -1,11 +1,13 @@
 import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Input from '@/components/input'
 import Modal, { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
 import Toggle from '@/components/toggle'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
 import { SettingsIcon } from '@/svgs'
 
@@ -17,6 +19,8 @@ function TxnSettings() {
   const [popup, setPopup] = useState(false)
   const { slippage, deadline, updateSlippage, updateDeadline } = useSettings()
   const { showChart, toggleChartDisplay } = useChartSettings()
+  const chainId = useChainId()
+  const showChartSettingFlag = isFeatureEnabled(chainId, FeatureFlag.SwapChart)
   const t = useTranslations()
 
   const selections = useMemo(
@@ -77,12 +81,14 @@ function TxnSettings() {
               />
             </div>
 
-            <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
-              <div className='flex w-full items-center justify-between'>
-                <p className='text-lg font-medium'>{t('Show Chart')}</p>
-                <Toggle checked={showChart} onChange={toggleChartDisplay} />
+            {showChartSettingFlag && (
+              <div className='flex flex-col items-start justify-start gap-3 self-stretch'>
+                <div className='flex w-full items-center justify-between'>
+                  <p className='text-lg font-medium'>{t('Show Chart')}</p>
+                  <Toggle checked={showChart} onChange={toggleChartDisplay} />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Divider */}
             <div className='h-px w-full bg-neutral-700' />

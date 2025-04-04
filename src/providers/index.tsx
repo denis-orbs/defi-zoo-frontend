@@ -1,12 +1,13 @@
 'use client'
 
 import { NextIntlClientProvider } from 'next-intl'
-import { useMemo } from 'react'
+import { ReactNode, useMemo } from 'react'
 import { Provider } from 'react-redux'
 import { ToastContainer, Zoom } from 'react-toastify'
 import { persistStore } from 'redux-persist'
 import { PersistGate } from 'redux-persist/integration/react'
 import { SWRConfig } from 'swr'
+import { State } from 'wagmi'
 
 import { LOCALES } from '@/constant'
 import { AssetsContextProvider } from '@/context/assetsContext'
@@ -19,9 +20,9 @@ import { VaultsContextProvider } from '@/context/vaultsContext'
 import enMessage from '@/lang/en.json'
 import zhMessage from '@/lang/zh.json'
 import { swrGCMiddleware } from '@/lib/swrMiddlewares'
+import { WagmiClientProvider } from '@/providers/WagmiProvider'
 import store from '@/stateV1'
 import { useLocaleSettings } from '@/stateV1/settings/hooks'
-import { Web3Provider } from '@/wallets/rainbowkit'
 
 function ContextProviders({ children }) {
   return (
@@ -64,12 +65,18 @@ function IntlProvider({ children }) {
 
 const persistor = persistStore(store)
 
-export function Providers({ children }) {
+type Props = {
+  children: ReactNode
+  initialState: State | undefined
+}
+
+export function Providers({ children, initialState }: Props) {
   return (
-    <Web3Provider>
+    <WagmiClientProvider initialState={initialState}>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <IntlProvider>
+            {/* TODO: remove this SWR After getting rid of swr */}
             <SWRConfig
               value={{
                 refreshInterval: 30000,
@@ -93,6 +100,6 @@ export function Providers({ children }) {
           </IntlProvider>
         </PersistGate>
       </Provider>
-    </Web3Provider>
+    </WagmiClientProvider>
   )
 }

@@ -28,10 +28,11 @@ export function sanityCheck<T extends AddressItem>(items: T[], trustedList: Addr
 
   // Log warning if any discrepancies found
   if (invalidItems.length > 0) {
-    console.warn(
-      'Security Warning: Found items not in trusted list:',
-      invalidItems.map(item => item.address),
-    )
+    // dont log the native asset being removed and re-added. Hot fix for load for now TODO: fix
+    const invalidAddresses = invalidItems.filter(item => !item.isNative).map(item => item.address)
+    if (invalidAddresses.length > 0) {
+      console.warn('Security Warning: Found items not in trusted list:', invalidAddresses)
+    }
   }
 
   // Return only verified items

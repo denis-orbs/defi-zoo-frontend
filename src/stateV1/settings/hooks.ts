@@ -13,6 +13,7 @@ import {
   openWallet,
   resetQuoteSources,
   toggleChart,
+  toggleInfiniteApprovals,
   toggleQuoteSource,
   updateClaimGas,
   updateDeadline,
@@ -150,4 +151,15 @@ export const useClaimGasSettings = () => {
   )
 
   return { claimGas, updateClaimGas: _updateClaimGas }
+}
+
+export const useInfiniteApprovals = () => {
+  const { infiniteApprovals } = useSelector((state: RootState) => state.settings)
+  const dispatch = useDispatch()
+
+  const toggleInfiniteApprovalsSettings = useCallback(() => {
+    dispatch(toggleInfiniteApprovals())
+  }, [dispatch])
+
+  return { infiniteApprovals, toggleInfiniteApprovalsSettings }
 }

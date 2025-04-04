@@ -16,6 +16,7 @@ function TokenInput({
   setOtherAsset = () => {},
   amount,
   setAmount,
+  showCaret = false,
   autoFocus = false,
   disabled = false,
   disableSelect = false,
@@ -55,7 +56,7 @@ function TokenInput({
           ) : (
             <TokenBadge
               asset={asset}
-              disabled={disabled}
+              disabled={disabled && !showCaret}
               onClick={() => !disableSelect && setTokenPopup(true)}
               className={disableSelect ? 'cursor-default' : 'cursor-pointer'}
             />

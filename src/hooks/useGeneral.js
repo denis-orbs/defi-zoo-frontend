@@ -11,8 +11,8 @@ import { extraRewarderAbi, minterAbi, voterAbi } from '@/constant/abi'
 import useWallet from '@/hooks/useWallet'
 import { callMulti } from '@/lib/contractActions'
 import { fromWei } from '@/lib/utils'
+import { wagmiConfig } from '@/lib/wagmi'
 import { useProtocolToken } from '@/state/assets'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 export const useExtraRewardsInfo = () => {
   const [extraRewardsInfo, setExtraRewardsInfo] = useState([])

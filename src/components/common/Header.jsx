@@ -7,9 +7,11 @@ import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useChainId, useSwitchChain } from 'wagmi'
 
+import AnimatedBorderBox from '@/components/animatedBorderBox'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
@@ -270,83 +272,115 @@ function Header() {
     }
   }, [account, signWallet])
 
-  const menus = useMemo(
-    () => [
+  const menus = useMemo(() => {
+    const chainId = currentProject.chain.id
+    return [
       {
         label: t('Swap'),
         active: pathname.includes('/swap'),
         onClickHandler: () => push('/swap'),
       },
-      {
-        label: t('Single Deposits'),
-        active: pathname.includes('/single-deposits'),
-        onClickHandler: () => {
-          push('/single-deposits')
-        },
-        isHighlight: true,
-      },
-      {
-        label: t('Pools'),
-        active: pathname.includes('/pools'),
-        onClickHandler: () => {
-          push('/pools')
-        },
-      },
-      {
-        label: t('Dashboard'),
-        active: pathname.includes('/dashboard'),
-        sub: [
-          {
-            heading: t('My Assets'),
-            subheading: t('View your assets'),
-            onClickHandler: () => push('/dashboard'),
-          },
-          {
-            heading: t('Lock'),
-            subheading: t('Lock your tokens'),
-            onClickHandler: () => push('/dashboard/lock'),
-          },
-          {
-            heading: t('Delegate'),
-            subheading: t('Delegate your tokens'),
-            onClickHandler: () => push('/dashboard/delegation'),
-          },
-          {
-            heading: t('Vote'),
-            subheading: t('Participate in governance'),
-            onClickHandler: () => push('/dashboard/vote'),
-          },
-          {
-            heading: t('Rewards'),
-            subheading: t('View your rewards'),
-            onClickHandler: () => push('/dashboard/rewards'),
-          },
-          {
-            heading: t('Options'),
-            subheading: t('Manage your options'),
-            onClickHandler: () => push('/dashboard/options'),
-          },
-        ],
-      },
+      isFeatureEnabled(chainId, FeatureFlag.PreMining)
+        ? {
+            label: t('Pre Mining'),
+            active: pathname.includes('/mining'),
+            onClickHandler: () => {
+              push('/mining')
+            },
+            onMouseEnter: () => router.prefetch('/mining'),
+            isHighlight: true,
+          }
+        : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
+          ? {
+              label: t('Single Deposits'),
+              active: pathname.includes('/single-deposits'),
+              onClickHandler: () => {
+                push('/single-deposits')
+              },
+              isHighlight: true,
+            }
+          : null,
+      isFeatureEnabled(chainId, FeatureFlag.Pools)
+        ? {
+            label: t('Pools'),
+            active: pathname.includes('/pools'),
+            onClickHandler: () => {
+              push('/pools')
+            },
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Ido)
+        ? {
+            label: t('IDO'),
+            active: pathname.includes('/ido'),
+            onClickHandler: () => {
+              push('/ido')
+            },
+            onMouseEnter: () => router.prefetch('/ido'),
+            isHighlight: true,
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+        ? {
+            label: t('Dashboard'),
+            active: pathname.includes('/dashboard'),
+            sub: [
+              {
+                heading: t('My Assets'),
+                subheading: t('View your assets'),
+                onClickHandler: () => push('/dashboard'),
+              },
+              {
+                heading: t('Lock'),
+                subheading: t('Lock your tokens'),
+                onClickHandler: () => push('/dashboard/lock'),
+              },
+              {
+                heading: t('Delegate'),
+                subheading: t('Delegate your tokens'),
+                onClickHandler: () => push('/dashboard/delegation'),
+              },
+              {
+                heading: t('Vote'),
+                subheading: t('Participate in governance'),
+                onClickHandler: () => push('/dashboard/vote'),
+              },
+              {
+                heading: t('Rewards'),
+                subheading: t('View your rewards'),
+                onClickHandler: () => push('/dashboard/rewards'),
+              },
+              {
+                heading: t('Options'),
+                subheading: t('Manage your options'),
+                onClickHandler: () => push('/dashboard/options'),
+              },
+            ],
+          }
+        : null,
       {
         label: 'More',
         active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
-          {
-            heading: t('Analytics'),
-            subheading: t('See platform data'),
-            onClickHandler: () => push('/analytics'),
-          },
+          isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+            ? {
+                heading: t('Analytics'),
+                subheading: t('See platform data'),
+                onClickHandler: () => push('/analytics'),
+              }
+            : null,
           {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
             onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
           },
-          {
-            heading: t('Incentives'),
-            subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
-            onClickHandler: () => push('/protocols'),
-          },
+          isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+            ? {
+                heading: t('Incentives'),
+                subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
+                onClickHandler: () => push('/protocols'),
+              }
+            : null,
           {
             heading: t('Docs'),
             subheading: `${t('Learn more about ')} ${currentProject.title}`,
@@ -354,11 +388,10 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
-        ],
+        ].filter(Boolean),
       },
-    ],
-    [t, pathname, currentProject, push, currentFeatures?.squidBridge],
-  )
+    ].filter(Boolean)
+  }, [t, pathname, currentProject, push, currentFeatures?.squidBridge, router])
 
   const submenus = useMemo(() => {
     const subs = [
@@ -431,8 +464,9 @@ function Header() {
             <Image
               width={106}
               height={60}
-              className='h-6 w-[106px] cursor-pointer'
+              className='h-auto w-[106px] cursor-pointer object-contain'
               src={currentProject.branding.logoUri}
+              priority
               alt={`${currentProject.title} logo`}
               onClick={() => onLogoClick()}
             />
@@ -442,38 +476,33 @@ function Header() {
                   <div
                     className='flex items-center justify-center py-3'
                     onMouseEnter={() => {
+                      console.log('onMouseEnter', item.label)
                       setOpenMenu(item.label)
+                      if (item.onMouseEnter) {
+                        item.onMouseEnter()
+                      }
                     }}
                     onMouseLeave={() => {
                       setOpenMenu(null)
                     }}
                   >
-                    <div
-                      className={cn(
-                        item.isHighlight ? 'animated-border-box after:bg-neutral-900 hover:after:bg-primary-600 ' : '',
-                        item.active && 'after:bg-neutral-800',
-                        item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
-                        openMenu === item.label && 'after:bg-neutral-800',
-                      )}
-                    >
+                    <AnimatedBorderBox highlighted={item.isHighlight}>
                       <span
                         className={cn(
                           'flex h-11 cursor-pointer items-center justify-center',
                           'rounded-lg px-4 py-2.5 font-medium text-neutral-200 lg:px-2 xl:px-4',
                           'outline outline-2 outline-offset-4 outline-transparent',
                           'transition-all duration-150 ease-out',
-                          !item.isHighlight && 'hover:bg-neutral-800',
-                          !item.isHighlight && item.active && 'bg-neutral-800',
-                          !item.isHighlight &&
-                            item.disabled &&
-                            'disabled:cursor-not-allowed disabled:outline-transparent',
-                          !item.isHighlight && openMenu === item.label && 'bg-neutral-800',
+                          'hover:bg-neutral-800',
+                          item.active && 'bg-neutral-800',
+                          item.disabled && 'disabled:cursor-not-allowed disabled:outline-transparent',
+                          openMenu === item.label && 'bg-neutral-800',
                         )}
                         onClick={() => item.onClickHandler && item.onClickHandler()}
                       >
                         {item.label}
                       </span>
-                    </div>
+                    </AnimatedBorderBox>
                   </div>
                   {item.sub && (
                     <div
@@ -525,12 +554,16 @@ function Header() {
                 alt={`${currentProject.title} token logo`}
                 className='h-4 w-4 lg:h-5 lg:w-5'
               />
-              {protocolToken?.price > 0 ? (
-                <Paragraph className='text-xs font-medium lg:text-base'>
-                  ${formatAmount(protocolToken?.price ?? 0)}
-                </Paragraph>
+              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
+                protocolToken?.price > 0 ? (
+                  <Paragraph className='text-xs font-medium lg:text-base'>
+                    ${formatAmount(protocolToken?.price ?? 0)}
+                  </Paragraph>
+                ) : (
+                  <Skeleton className='h-5 w-10' />
+                )
               ) : (
-                <Skeleton className='h-5 w-10' />
+                <></>
               )}
             </div>
             {isDefiZoo && <ChainSelect t={t} />}
@@ -550,9 +583,10 @@ function Header() {
               selected.label
             ) : (
               <Image
+                priority
                 width={106}
                 height={60}
-                className='h-6 w-[106px] cursor-pointer'
+                className='h-auto w-[106px] cursor-pointer object-contain'
                 src={currentProject.branding.logoUri}
                 alt={currentProject.title}
               />

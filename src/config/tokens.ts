@@ -1,5 +1,5 @@
 import { zeroAddress } from 'viem'
-import { linea, zircuit } from 'viem/chains'
+import { linea, polygon, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
@@ -25,6 +25,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
+  [polygon.id]: {
+    name: 'Polygon',
+    symbol: 'POL',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/POL.png',
+    address: zeroAddress,
+    isNative: true,
+  },
 }
 
 export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
@@ -43,6 +52,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
+  },
+  [polygon.id]: {
+    name: 'Wrapped Polygon',
+    symbol: 'wPOL',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WPOL.png',
+    address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
   },
 }
 
@@ -65,6 +82,16 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/OCX.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
+  [polygon.id]: {
+    name: 'Catex',
+    symbol: 'CATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/tokenLogo.png',
+    price: 0.15,
+    // This needs to be updated
+    address: zeroAddress,
+  },
 }
 
 export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
@@ -83,6 +110,14 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/bveOCX.png',
     address: '0x2af315fccbd9dca3a76b704a159a4a80124532df',
+  },
+  [polygon.id]: {
+    name: 'Bribe Vote Escrow Catex',
+    symbol: 'bveCATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/bribeToken.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
 
@@ -103,6 +138,14 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/oOCX.png',
     address: '0x5b77baa28e134444ca5cbb67e4e5691087ed28fa',
   },
+  [polygon.id]: {
+    name: 'Option Catex',
+    symbol: 'oCATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/optionToken.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
 }
 
 export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
@@ -121,6 +164,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/ocelex-lists/tokens/assets/veOCX.png',
     address: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
+  },
+  [polygon.id]: {
+    name: 'veCATX',
+    symbol: 'veCATX',
+    chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/veNft.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
 }
 
@@ -180,6 +231,24 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/USDe.png',
     },
   },
+  [polygon.id]: {
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359',
+      chainId: polygon.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    DAI: {
+      name: 'DAI',
+      symbol: 'DAI',
+      address: '0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063',
+      chainId: polygon.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/DAI.png',
+    },
+  },
 }
 
 // Bluechips
@@ -220,6 +289,7 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       logoURI: 'https://cdn.thena.fi/assets/ZRC.png',
     },
   },
+  [polygon.id]: {},
 }
 // End routing tokens
 
@@ -249,5 +319,10 @@ export const TRENDING_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
     '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
     '0x4200000000000000000000000000000000000006',
     '0xa219439258ca9da29e9cc4ce5596924745e12b93',
+  ],
+  [polygon.id]: [
+    '0x7ceb23fd6bc0add59e62ac25578270cff1b9f619',
+    '0xb33eaad8d922b1083446dc23f610c2567fb5180f',
+    '0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590',
   ],
 }

@@ -1,18 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { readContract } from '@wagmi/core'
-import { Address, erc20Abi, formatUnits, maxUint256, parseUnits } from 'viem'
+import { Address, erc20Abi, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
-import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
+import { wagmiConfig } from '@/lib/wagmi'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { Pair } from '@/state/pairs'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
 import { startTransactionGroup } from '@/state/transactions/groups'
-import { wagmiConfig } from '@/wallets/rainbowkit'
 
 import { addLiquidityToV1Pool, claimV1Fees, removeLiquidityFromV1Pool } from './mutations'
 
@@ -69,7 +68,7 @@ export function useV1Add() {
           await approve({
             tokenAddress: firstAsset.address as Address,
             spender: CONTRACTS.solidlyRouter[chainId],
-            amount: maxUint256.toString(),
+            amount: amount0Wei.toString(),
             symbol: firstAsset.symbol,
           })
         }
@@ -88,7 +87,7 @@ export function useV1Add() {
           await approve({
             tokenAddress: secondAsset.address as Address,
             spender: CONTRACTS.solidlyRouter[chainId],
-            amount: maxUint256.toString(),
+            amount: amount1Wei.toString(),
             symbol: secondAsset.symbol,
           })
         }
@@ -226,7 +225,6 @@ export function useV1Remove() {
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
-  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -247,10 +245,11 @@ export function useV1Remove() {
       if (!account || !chainId) throw new Error('Missing account or chainId')
 
       // Check LP token allowance
+      const withdrawAmountWei = parseUnits(withdrawAmount, 18).toString()
       const isApproved = await checkTokenAllowance({
         tokenAddress: pair.address as Address,
         spender: CONTRACTS.solidlyRouter[chainId],
-        amount: parseUnits(withdrawAmount, 18).toString(),
+        amount: withdrawAmountWei,
         owner: account,
       })
 
@@ -258,7 +257,7 @@ export function useV1Remove() {
         await approve({
           tokenAddress: pair.address as Address,
           spender: CONTRACTS.solidlyRouter[chainId],
-          amount: maxUint256.toString(),
+          amount: withdrawAmountWei,
           symbol: pair.symbol,
         })
       }
@@ -275,8 +274,8 @@ export function useV1Remove() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.pair.token0.address, baseAssets)
-      const price1 = fetchPrice(variables.pair.token1.address, baseAssets)
+      const price0 = variables.pair.token0.price
+      const price1 = variables.pair.token1.price
       const amountUSD = price0 * Number(variables.firstAmount) + price1 * Number(variables.secondAmount)
       return { amountUSD }
     },

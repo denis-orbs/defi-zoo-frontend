@@ -4,7 +4,7 @@ import { Address, erc20Abi } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { optionsAbi } from '@/constant/abi'
-import { wagmiConfig } from '@/wallets/rainbowkit'
+import { wagmiConfig } from '@/lib/wagmi'
 
 import { OptionsData, OptionsUserData } from './types'
 

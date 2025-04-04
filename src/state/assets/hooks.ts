@@ -46,7 +46,7 @@ export function useAssets() {
 
   const baseAssetsIsLoading = baseAssetsQuery.isLoading || baseAssetsQuery.isFetching || baseAssetsQuery.isRefetching
 
-  // Sanity Check Verified assets query - runs in background
+  // // Sanity Check Verified assets query - runs in background
   const verifiedAssetsQuery = useQuery({
     queryKey: ['verifiedAssets', chainId, baseAssetsQuery?.data?.length],
     queryFn: () =>
@@ -80,6 +80,7 @@ export function useUserNativeBalance() {
     queryKey: ['userBalances', chainId, address, assets?.length],
     queryFn: () => fetchUserNativeBalance({ chainId, assets, account: address }),
     enabled: !!assets,
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 }
 
@@ -105,6 +106,7 @@ export function useUserBalances() {
       return nativeBalance ? [nativeBalance, ...tokenBalances] : tokenBalances
     },
     enabled: !!assets && (address ? !!nativeBalance : true),
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 }
 
