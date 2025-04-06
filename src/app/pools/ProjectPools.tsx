@@ -10,7 +10,7 @@ import { Pool } from '@/state/pools'
 
 function PoolSkeleton() {
   return (
-    <Box className='flex h-[160px] w-[225px] flex-col gap-4'>
+    <Box className='flex h-[160px] min-w-[225px] flex-col gap-4'>
       <div className='flex items-start justify-between gap-4'>
         <div className='flex items-center gap-3'>
           <div className='flex -space-x-3'>
