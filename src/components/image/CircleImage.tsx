@@ -6,7 +6,21 @@ import { cn } from '@/lib/utils'
  * @description Must set width using `w-` className
  * Server component that handles loading state with CSS
  */
-export default function CircleImage({ src, alt, className, width, height, ...rest }) {
+export default function CircleImage({
+  src,
+  alt,
+  className,
+  width,
+  height,
+  ...rest
+}: {
+  src: string
+  alt?: string
+  className?: string
+  width?: number | string
+  height?: number | string
+  [key: string]: any
+}) {
   return (
     <div
       className={cn(
@@ -21,8 +35,8 @@ export default function CircleImage({ src, alt, className, width, height, ...res
         className='h-full w-full rounded-full'
         src={src}
         alt={alt || 'Image'}
-        width={width ?? 100}
-        height={height ?? 100}
+        width={typeof width === 'string' ? parseInt(width, 10) : (width ?? 100)}
+        height={typeof height === 'string' ? parseInt(height, 10) : (height ?? 100)}
         sizes='100vw'
         onLoad={e => {
           // Set loaded state on the parent div
