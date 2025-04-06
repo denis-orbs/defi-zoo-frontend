@@ -26,10 +26,13 @@ async function fetchPoolsData() {
   const queryClient = getNewQueryClient()
 
   // Get initial state from cookies to determine user's chain
-  let wagmiState
+  let wagmiState = null
   try {
     const headersList = headers()
-    wagmiState = cookieToInitialState(wagmiConfig, headersList.get('cookie'))
+    const cookieString = headersList.get('cookie')
+    if (cookieString) {
+      wagmiState = cookieToInitialState(wagmiConfig, cookieString)
+    }
   } catch (error) {
     console.warn('Could not parse wagmi state from cookies:', error)
   }
@@ -37,26 +40,44 @@ async function fetchPoolsData() {
   // Get the chain ID safely, using wagmi state when available
   const chainId = getSafeChainIdFromState(wagmiState)
 
-  // Fetch assets first as it's needed for other calls
-  const assets = await fetchAssets({ chainId })
-  queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
+  try {
+    // Fetch assets first as it's needed for other calls
+    const assets = await fetchAssets({ chainId })
+    if (!assets) {
+      throw new Error('Failed to fetch assets')
+    }
+    queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
 
-  // Fetch pairs and pools in parallel since they both depend on assets but not on each other
-  const [pairs, basePools] = await Promise.all([
-    fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
-    fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
-  ])
+    // Fetch pairs and pools in parallel since they both depend on assets but not on each other
+    const [pairs, basePools] = await Promise.all([
+      fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
+      fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=20000' }),
+    ])
 
-  // Set cache data
-  queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
-  queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
+    // Set cache data
+    queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
+    queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
-  const dehydratedState = serializeData(dehydrate(queryClient))
+    const dehydratedState = serializeData(dehydrate(queryClient))
 
-  return { dehydratedState, pairs, basePools }
+    return { dehydratedState, pairs, basePools }
+  } catch (error) {
+    console.error('Error fetching pool data:', error)
+    // Return empty data to avoid breaking the page
+    return {
+      dehydratedState: serializeData(dehydrate(queryClient)),
+      pairs: [],
+      basePools: [],
+    }
+  }
 }
 export default async function PoolsPage() {
   const { dehydratedState, pairs, basePools } = await fetchPoolsData()
+
+  // If we couldn't get data on the server, just render the client component directly
+  if (!dehydratedState) {
+    return <ClientPoolsDataWrapper />
+  }
 
   return (
     <HydrationBoundary state={dehydratedState}>

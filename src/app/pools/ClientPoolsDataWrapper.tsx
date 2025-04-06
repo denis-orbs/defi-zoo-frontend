@@ -32,12 +32,11 @@ enum Strategy {
 }
 
 interface Props {
-  initialPairs: any[]
-  initialPools: any[]
-  isLoading?: boolean
+  initialPairs?: any[]
+  initialPools?: any[]
 }
 
-export default function ClientPoolsDataWrapper({ initialPairs, initialPools, isLoading = false }: Props) {
+export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: Props) {
   // Use the hook to handle table params (without poolType and strategy)
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'liquidity',
@@ -186,7 +185,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools, isL
 
   return (
     <div className='flex flex-col gap-4'>
-      <ProjectPools pools={pools} isLoading={isLoading} />
+      <ProjectPools pools={pools} />
 
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
@@ -196,7 +195,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools, isL
             setVal={handleSearchChange}
             onClear={() => handleSearchChange('')}
             placeholder='Search pools'
-            disabled={isLoading}
           />
 
           <Dropdown
@@ -237,7 +235,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools, isL
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
-          isLoading={isLoading}
         />
       ) : (
         <MyPoolsPositionsTable
@@ -247,7 +244,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools, isL
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
-          // isLoading={isLoading}
         />
       )}
     </div>

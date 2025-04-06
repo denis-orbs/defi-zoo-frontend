@@ -12,7 +12,7 @@ import { SUPPORTED_CHAIN_IDS } from '@/config/chains'
 export function getSafeChainIdFromState(serializedState?: any): number {
   try {
     // Try to extract chain ID from serialized state
-    if (serializedState?.chainId) {
+    if (serializedState && serializedState.chainId !== undefined && serializedState.chainId !== null) {
       const stateChainId = serializedState.chainId
 
       // Check if the chain ID is supported

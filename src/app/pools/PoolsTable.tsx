@@ -188,7 +188,6 @@ interface PoolsTableProps {
   currentSort?: string
   isDescSort?: boolean
   currentTab?: string
-  isLoading?: boolean
 }
 
 export default function PoolsTable({
@@ -199,11 +198,10 @@ export default function PoolsTable({
   currentSort = 'liquidity',
   isDescSort = true,
   currentTab,
-  isLoading = false,
 }: PoolsTableProps) {
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
-  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, isLoading))
+  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false))
 
   // Sort the pairs
   const sortedPairs = [...formattedPairs].sort((a, b) => {

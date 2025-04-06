@@ -12,6 +12,8 @@ interface SortOption {
   justify?: string
   minWidth?: string
   hiddenMobile?: boolean
+  mobileWidth?: string
+  mobileDropdown?: boolean
 }
 
 interface SkeletonServerTableProps {
@@ -62,13 +64,13 @@ export default function SkeletonServerTable({
     </div>
   )
 
-  // Render placeholder cell for table rows
+  // Render placeholder cell for table rows (desktop version)
   const renderRowCell = (option: SortOption, rowIdx: number, cellIdx: number) => {
     // Common styles for the cell container
     const cellStyles = { minHeight: `${rowHeight}px` }
 
-    // Pool column (first column)
-    if (option.value === 'pool') {
+    // First column (pool)
+    if (cellIdx === 0) {
       return (
         <div
           key={`skeleton-cell-${rowIdx}-${cellIdx}`}
@@ -97,80 +99,8 @@ export default function SkeletonServerTable({
       )
     }
 
-    // APR column
-    if (option.value === 'apr') {
-      return (
-        <div
-          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
-          className={cn(
-            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
-            option.width,
-            option.justify,
-            option.minWidth,
-          )}
-          style={cellStyles}
-        >
-          <div className='h-7 w-20 animate-pulse rounded-xl bg-primary-800/30' />
-        </div>
-      )
-    }
-
-    // TVL column
-    if (option.value === 'liquidity') {
-      return (
-        <div
-          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
-          className={cn(
-            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
-            option.width,
-            option.justify,
-            option.minWidth,
-          )}
-          style={cellStyles}
-        >
-          <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
-        </div>
-      )
-    }
-
-    // Volume column
-    if (option.value === 'volume') {
-      return (
-        <div
-          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
-          className={cn(
-            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
-            option.width,
-            option.justify,
-            option.minWidth,
-          )}
-          style={cellStyles}
-        >
-          <div className='h-5 w-20 animate-pulse rounded bg-neutral-800' />
-        </div>
-      )
-    }
-
-    // Fees column
-    if (option.value === 'fees') {
-      return (
-        <div
-          key={`skeleton-cell-${rowIdx}-${cellIdx}`}
-          className={cn(
-            'flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5',
-            option.width,
-            option.justify,
-            option.minWidth,
-          )}
-          style={cellStyles}
-        >
-          <div className='h-5 w-16 animate-pulse rounded bg-neutral-800' />
-        </div>
-      )
-    }
-
-    // Actions column (Add button)
-    if (option.value === 'actions') {
+    // Last column (actions)
+    if (cellIdx === sortOptions.length - 1) {
       return (
         <div
           key={`skeleton-cell-${rowIdx}-${cellIdx}`}
@@ -187,7 +117,7 @@ export default function SkeletonServerTable({
       )
     }
 
-    // Fallback for any other columns
+    // Middle columns
     return (
       <div
         key={`skeleton-cell-${rowIdx}-${cellIdx}`}
@@ -203,6 +133,79 @@ export default function SkeletonServerTable({
       </div>
     )
   }
+
+  // Mobile-responsive row rendering
+  const renderMobileRow = (rowIdx: number) => (
+    <div
+      className={cn(
+        'flex w-full flex-wrap items-start rounded border-b border-neutral-800/70 lg:flex-nowrap lg:items-center lg:border-0',
+        'mb-1 bg-neutral-900 lg:mb-0 lg:pb-0',
+      )}
+      key={`skeleton-row-${rowIdx}`}
+    >
+      {/* First column (always visible) */}
+      <div
+        className={cn(
+          'flex',
+          sortOptions[0].mobileWidth || 'w-full',
+          `lg:${sortOptions[0].width || 'w-auto'}`,
+          sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
+          'px-3 py-2 font-medium',
+        )}
+        style={{ minHeight: `${rowHeight}px` }}
+      >
+        <div className='flex items-center gap-3'>
+          <div className='min-w-[60px]'>
+            <div className='flex items-center -space-x-2'>
+              <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800 outline outline-2 outline-primary-950' />
+              <div className='z-1 h-7 w-7 animate-pulse rounded-full bg-neutral-800 outline outline-2 outline-primary-950' />
+            </div>
+          </div>
+          <div className='flex flex-col gap-1'>
+            <div className='h-5 w-24 animate-pulse rounded bg-neutral-800' />
+            <div className='h-4 w-16 animate-pulse rounded bg-neutral-800' />
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile columns (2-column layout) */}
+      <div className='flex w-full flex-wrap px-3 lg:hidden'>
+        {sortOptions.slice(1, sortOptions.length - 1).map((cell, cellIdx) => {
+          if (cell.hiddenMobile || cell.mobileDropdown) return null
+          return (
+            <div
+              className={cn('flex flex-col', cell.mobileWidth ? cell.mobileWidth : 'w-1/2', 'px-0 py-1')}
+              key={`mobile-${cell.value}-${cellIdx}`}
+            >
+              <div className='h-4 w-16 animate-pulse rounded bg-neutral-800 text-xs uppercase text-neutral-500' />
+              <div className='mt-1 h-5 w-20 animate-pulse rounded bg-neutral-800' />
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Action/last column (always visible) */}
+      <div
+        className={cn('flex w-full', `lg:${sortOptions[sortOptions.length - 1].width || 'w-auto'}`, 'px-3 py-2')}
+        style={{ minHeight: `${rowHeight}px` }}
+      >
+        <div className='h-9 w-full animate-pulse rounded bg-neutral-800' />
+      </div>
+
+      {/* Mobile dropdown toggle - only if we have mobileDropdown columns */}
+      {sortOptions.some(option => option.mobileDropdown) && (
+        <div className='flex w-full border-t border-neutral-800/50 lg:hidden'>
+          <div className='flex w-full items-center justify-center gap-1 py-1.5'>
+            <div className='h-4 w-16 animate-pulse rounded bg-neutral-800' />
+            <div className='h-3 w-3 animate-pulse rounded-full bg-neutral-800' />
+          </div>
+        </div>
+      )}
+
+      {/* Hidden dropdown area (collapsed) */}
+      <div className='h-0 w-full overflow-hidden border-t-0 opacity-0 lg:hidden' />
+    </div>
+  )
 
   return (
     <div
@@ -267,16 +270,19 @@ export default function SkeletonServerTable({
               {sortOptions.map(renderHeaderCell)}
             </div>
 
-            {/* Table Rows - responsive layout */}
+            {/* Table Rows */}
             {Array(rowCount)
               .fill(0)
               .map((_, rowIdx) => (
-                <div
-                  className='flex w-full flex-wrap items-start rounded-lg border-b border-neutral-700 lg:flex-nowrap lg:items-center lg:border-0'
-                  key={`skeleton-row-${rowIdx}`}
-                >
-                  {sortOptions.map((option, cellIdx) => renderRowCell(option, rowIdx, cellIdx))}
-                </div>
+                <React.Fragment key={`row-${rowIdx}`}>
+                  {/* Mobile layout */}
+                  <div className='lg:hidden'>{renderMobileRow(rowIdx)}</div>
+
+                  {/* Desktop layout */}
+                  <div className='hidden w-full items-center lg:flex'>
+                    {sortOptions.map((option, cellIdx) => renderRowCell(option, rowIdx, cellIdx))}
+                  </div>
+                </React.Fragment>
               ))}
           </>
         )}
