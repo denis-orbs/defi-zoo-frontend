@@ -12,6 +12,7 @@ import { usePairs } from '@/state/pairs'
 import { usePromotedPools } from '@/state/pools'
 import { Manager } from '@/state/pools/types' // Import Manager enum
 
+import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
 import MyPoolsPositionsTable from './MyPoolsPositionsTable'
 import ProjectPools from './ProjectPools'
 
@@ -47,14 +48,8 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   const [poolType, setPoolType] = useState(PoolType.ALL)
   const [strategy, setStrategy] = useState(Strategy.ALL)
 
-  console.log('LENGTH initialPairs')
-  console.log(initialPairs?.length)
-
   const { data: pairs } = usePairs({ initialPairs, initialPools })
   const { data: pools } = usePromotedPools({ initialPools })
-
-  console.log('LENGTH pairs')
-  console.log(pairs)
 
   // Local state - just for React's controlled inputs
   const [searchText, setSearchText] = useState(search)
@@ -183,6 +178,12 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     [tab, setTab],
   )
 
+  // Calculate positions with rewards for the ClaimAllButton
+  const positionsWithRewards = useMemo(() => {
+    if (!filteredPairs) return []
+    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.gaugeEarned?.gt(0)))
+  }, [filteredPairs])
+
   return (
     <div className='flex flex-col gap-4'>
       <ProjectPools pools={pools} />
@@ -207,23 +208,44 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
             selected={poolType}
             setSelected={handlePoolTypeChange}
             placeHolder='Choose Category'
-            // disabled={isLoading}
           />
 
           {/* Show strategy selection only for LSD pools */}
           {poolType === PoolType.CONCENTRATED && <Selection data={strategySelections} isFull />}
 
+          {/* Toggle and view selection on same row for mobile */}
+          <div className='flex w-full justify-between gap-2 lg:hidden'>
+            <Toggle
+              className='flex items-center'
+              checked={isInactive}
+              onChange={() => setIsInactive(!isInactive)}
+              toggleId='active-mobile'
+              label={isInactive ? 'Inactive Pools' : 'Active Pools'}
+            />
+
+            <Selection className='w-[180px]' data={viewSelections} isFull />
+          </div>
+
+          {/* Toggle for desktop only */}
           <Toggle
-            className='flex items-center'
+            className='hidden items-center lg:flex'
             checked={isInactive}
             onChange={() => setIsInactive(!isInactive)}
-            toggleId='active'
+            toggleId='active-desktop'
             label={isInactive ? 'Inactive Pools' : 'Active Pools'}
           />
         </div>
 
-        <div className='flex items-center justify-end'>
-          <Selection className='w-[250px]' data={viewSelections} isFull />
+        <div className='flex w-full flex-col gap-2 lg:w-auto lg:flex-row'>
+          {/* View selection for desktop only */}
+          <Selection className='hidden w-[250px] lg:flex' data={viewSelections} isFull />
+
+          {/* Action button by itself */}
+          {tab === 'pools' ? (
+            <AddLiquidityGlobalButton />
+          ) : (
+            <ClaimAllButton positionsWithRewards={positionsWithRewards} />
+          )}
         </div>
       </div>
 

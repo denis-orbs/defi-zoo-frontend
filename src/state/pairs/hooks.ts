@@ -14,11 +14,6 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
   const { data: assets = [] } = useAssets()
   const { data: pools } = usePools({ initialPools })
 
-  console.log('initialPairs', initialPairs)
-  console.log('initialPools', initialPools)
-  console.log('BASE POOLS', pools)
-  console.log('assets', assets)
-
   // Base pairs: stays fresh for 10 minutes
   const { data: basePairs, isLoading: isBaseLoading } = useQuery<BasePair[], Error>({
     queryKey: ['basePairs', chainId],
@@ -32,8 +27,6 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
       return initialPairs
     },
   })
-
-  console.log('BASE PAIRS', basePairs)
 
   // Enriched pairs with additional data
   const { data: enrichedPairs, isLoading: isEnrichLoading } = useQuery<Pair[], Error>({
@@ -52,11 +45,6 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
     },
     refetchInterval: 60_000, // 1 minute
   })
-
-  console.log('ENIRCHED PAIRS', enrichedPairs)
-
-  console.log('LENGTH initialPairs')
-  console.log(initialPairs?.length)
 
   return {
     data: enrichedPairs ?? initialPairs ?? [],

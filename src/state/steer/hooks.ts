@@ -163,8 +163,6 @@ export function useSteerAddAndStake() {
         args: [account],
       })
 
-      console.log('lpBalance', lpBalance)
-
       // Stake LP tokens
       const stakeReceipt = await stake({ pool, amount: formatUnits(lpBalance, 18) })
 

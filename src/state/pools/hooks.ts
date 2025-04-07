@@ -62,7 +62,6 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   })
 
   const hasChanges = verifiedPoolsQuery.data?.hasChanges
-  console.log('hasChanges', hasChanges)
   const poolData = hasChanges ? verifiedPoolsQuery.data?.pools : basePoolsQuery.data
 
   // Use verified pools if available, otherwise use base pools

@@ -16,19 +16,37 @@ export default function SkeletonPoolsDataWrapper() {
           {/* Static skeleton for dropdown */}
           <div className='h-[51px] w-full animate-pulse rounded-md bg-neutral-800 lg:w-[220px]' />
 
-          {/* Static skeleton for toggle */}
-          <div className='flex h-[30px] items-center gap-2 sm:h-[51px]'>
+          {/* Toggle and view selection on same row for mobile */}
+          <div className='flex w-full justify-between gap-2 lg:hidden'>
+            {/* Mobile toggle skeleton */}
+            <div className='flex h-[30px] items-center gap-2 sm:h-[51px]'>
+              <div className='h-6 w-10 animate-pulse rounded-full bg-neutral-800' />
+              <div className='h-5 w-24 animate-pulse rounded-md bg-neutral-800' />
+            </div>
+
+            {/* Mobile view selection skeleton */}
+            <div className='flex h-[30px] w-[180px] animate-pulse rounded-md bg-neutral-800 sm:h-[51px]'>
+              <div className='h-full w-1/2 border-r border-neutral-700' />
+              <div className='h-full w-1/2' />
+            </div>
+          </div>
+
+          {/* Desktop-only toggle skeleton */}
+          <div className='hidden h-[30px] items-center gap-2 sm:h-[51px] lg:flex'>
             <div className='h-6 w-10 animate-pulse rounded-full bg-neutral-800' />
             <div className='h-5 w-24 animate-pulse rounded-md bg-neutral-800' />
           </div>
         </div>
 
-        {/* Static skeleton for view selection */}
-        <div className='flex items-center justify-end'>
-          <div className='flex h-[30px] w-[250px] animate-pulse rounded-md bg-neutral-800 sm:h-[51px]'>
+        <div className='flex w-full flex-col gap-2 lg:w-auto lg:flex-row lg:items-center lg:justify-end'>
+          {/* Desktop-only view selection skeleton */}
+          <div className='hidden h-[30px] w-[250px] animate-pulse rounded-md bg-neutral-800 sm:h-[51px] lg:flex'>
             <div className='h-full w-1/2 border-r border-neutral-700' />
             <div className='h-full w-1/2' />
           </div>
+
+          {/* Action button skeleton - full width on mobile */}
+          <div className='h-[30px] w-full animate-pulse rounded-md bg-neutral-800 sm:h-[51px] lg:w-[185px]' />
         </div>
       </div>
 

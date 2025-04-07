@@ -102,7 +102,6 @@ export function useUserBalances() {
   const chainId = useChainId()
   const { data: nativeBalance } = useUserNativeBalance()
   const { data: assets } = useAssets()
-  console.log('I dont know whi  ', !!assets && (address ? !!nativeBalance : true))
   return useQuery<Asset[], Error>({
     queryKey: ['userBalances', chainId, address, nativeBalance, assets?.length],
     queryFn: async () => {

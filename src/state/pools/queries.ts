@@ -31,7 +31,6 @@ export async function fetchPools({
   query?: string
 }): Promise<Pool[]> {
   const url = `${serviceUrls[chainId].backend}/tracking/pools${query ? `?${query}` : ''}`
-  console.log(url)
   const response = await fetch(url)
   if (!response.ok) {
     throw new Error('Failed to fetch pools, Network response was not ok')

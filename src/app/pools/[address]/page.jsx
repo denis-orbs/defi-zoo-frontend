@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import React, { Suspense, useEffect, useMemo, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { useChainId } from 'wagmi'
 
 import { NeutralBadge } from '@/components/badges/Badge'
@@ -25,17 +25,11 @@ export default function SpecificPoolPage({ params }) {
   const t = useTranslations()
   const { address } = params
   const { push } = useRouter()
-  const { data: pairs, isLoading, isError } = usePairs()
-  console.log('pairs')
-  console.log(pairs)
-  console.log(isLoading)
-  console.log(isError)
+  const { data: pairs } = usePairs()
   const { data: assets } = useAssets()
   const chainId = useChainId()
-  const pool = useMemo(
-    () => pairs?.find(ele => ele?.address?.toLowerCase() === address?.toLowerCase()),
-    [pairs, address],
-  )
+  const pool = pairs?.find(ele => ele?.address?.toLowerCase() === address?.toLowerCase())
+
   const userPools =
     pool?.subpools?.filter(ele => ele?.account?.lpBalance?.gt(0) || ele?.account?.stakedUsd?.gt(0)) || []
   const [tvlUSD, setTvlUSD] = useState(0)
