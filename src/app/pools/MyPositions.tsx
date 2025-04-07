@@ -129,22 +129,6 @@ export default function MyPositions({ positionsWithBalance, onManage }: MyPositi
                     poolAddress={pool?.address}
                     withTooltip
                     boosted={(pool?.extraRewards || []).some(reward => !reward.isFinished)}
-                    rewardTokens={(() => {
-                      const allRewards = []
-                      if (pool?.extraRewards) {
-                        for (const reward of pool.extraRewards) {
-                          if (!reward.isFinished && reward.logoURI) {
-                            allRewards.push({
-                              logoURI: reward.logoURI,
-                              symbol: reward.symbol,
-                              apr: formatAmount(reward.apr, true),
-                              isFinished: false,
-                            })
-                          }
-                        }
-                      }
-                      return allRewards
-                    })()}
                     tooltip={
                       <div className='flex flex-col gap-1'>
                         <div className='flex justify-between gap-2'>

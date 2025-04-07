@@ -170,27 +170,6 @@ export default function PoolsTable({
               poolAddress={pair.address}
               withTooltip={pair?.subpools?.length > 0}
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
-              rewardTokens={(() => {
-                const allRewards = []
-                if (pair?.subpools) {
-                  for (const subpool of pair.subpools) {
-                    if (subpool?.extraRewards) {
-                      for (const reward of subpool.extraRewards) {
-                        if (!reward.isFinished && reward.logoURI) {
-                          allRewards.push({
-                            logoURI: reward.logoURI,
-                            symbol: reward.symbol,
-                            apr: formatAmount(reward.apr, true),
-                            address: reward.tokenAddress,
-                            isFinished: false,
-                          })
-                        }
-                      }
-                    }
-                  }
-                }
-                return allRewards
-              })()}
               tooltip={
                 <div className='flex flex-col gap-1'>
                   {pair?.subpools?.map((sub, idx) => {
