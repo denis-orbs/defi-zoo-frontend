@@ -424,8 +424,7 @@ function ServerTable({
                   <TableCell
                     className={cn(
                       'flex',
-                      sortOptions[0].mobileWidth || 'w-full',
-                      `lg:${sortOptions[0].width || 'w-auto'}`,
+                      sortOptions[0].width || 'w-full',
                       sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
                       'py-2 font-medium',
                     )}
@@ -440,7 +439,7 @@ function ServerTable({
                       if (cell.hiddenMobile) return null
                       return (
                         <TableCell
-                          className={cn('flex flex-col', cell.mobileWidth ? cell.mobileWidth : 'w-1/2', 'px-0 py-1')}
+                          className={cn('flex flex-col', cell.width || 'w-1/2', 'px-0 py-1')}
                           key={`${cell.value}-${cellIdx}`}
                         >
                           <TextHeading className='text-xs uppercase text-neutral-500'>{t(cell.label)}</TextHeading>
@@ -465,8 +464,7 @@ function ServerTable({
                     <TableCell
                       className={cn(
                         'flex flex-col',
-                        sortOptions[sortOptions.length - 1].mobileWidth || 'w-full',
-                        `lg:${sortOptions[sortOptions.length - 1].width || 'w-auto'}`,
+                        sortOptions[sortOptions.length - 1].width || 'w-full',
                         'px-3 py-2 lg:mt-0 lg:justify-start',
                       )}
                     >

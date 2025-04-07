@@ -225,7 +225,6 @@ export default function PoolsTable({
     value: option.value,
     label: option.label,
     width: option.width,
-    mobileWidth: option.mobileWidth,
     disabled: option.value === 'actions',
     justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
     mobileDropdown: option.mobileDropdown,

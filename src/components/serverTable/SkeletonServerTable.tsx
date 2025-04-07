@@ -147,8 +147,7 @@ export default function SkeletonServerTable({
       <div
         className={cn(
           'flex',
-          sortOptions[0].mobileWidth || 'w-full',
-          `lg:${sortOptions[0].width || 'w-auto'}`,
+          sortOptions[0].width || 'w-full', // Use responsive classes from width
           sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
           'px-3 py-2 font-medium',
         )}
@@ -172,11 +171,18 @@ export default function SkeletonServerTable({
       <div className='flex w-full flex-wrap px-3 lg:hidden'>
         {sortOptions.slice(1, sortOptions.length - 1).map((cell, cellIdx) => {
           if (cell.hiddenMobile || cell.mobileDropdown) return null
+
+          // Extract non-lg: classes from width for mobile
+          const mobileWidthClass =
+            cell.width && cell.width.includes('lg:')
+              ? cell.width
+                  .split(' ')
+                  .filter(cls => !cls.startsWith('lg:'))
+                  .join(' ')
+              : cell.mobileWidth || 'w-1/2'
+
           return (
-            <div
-              className={cn('flex flex-col', cell.mobileWidth ? cell.mobileWidth : 'w-1/2', 'px-0 py-1')}
-              key={`mobile-${cell.value}-${cellIdx}`}
-            >
+            <div className={cn('flex flex-col', mobileWidthClass, 'px-0 py-1')} key={`mobile-${cell.value}-${cellIdx}`}>
               <div className='h-4 w-16 animate-pulse rounded bg-neutral-800 text-xs uppercase text-neutral-500' />
               <div className='mt-1 h-5 w-20 animate-pulse rounded bg-neutral-800' />
             </div>
@@ -186,7 +192,7 @@ export default function SkeletonServerTable({
 
       {/* Action/last column (always visible) */}
       <div
-        className={cn('flex w-full', `lg:${sortOptions[sortOptions.length - 1].width || 'w-auto'}`, 'px-3 py-2')}
+        className={cn('flex w-full', sortOptions[sortOptions.length - 1].width || 'w-auto', 'px-3 py-2')}
         style={{ minHeight: `${rowHeight}px` }}
       >
         <div className='h-9 w-full animate-pulse rounded bg-neutral-800' />
