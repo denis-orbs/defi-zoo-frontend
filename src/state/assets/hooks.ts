@@ -110,7 +110,7 @@ export function useUserBalances() {
       const tokenBalances = await fetchUserAssets({ assets, account: address, chainId })
       return nativeBalance ? [nativeBalance, ...tokenBalances] : tokenBalances
     },
-    placeholderData: prev => prev ?? assets,
+    placeholderData: prev => prev || assets,
     enabled: !!assets && (address ? !!nativeBalance : true),
     refetchInterval: 60_000, // refetch every 1 minute
   })

@@ -49,7 +49,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
     highApr: pair.highApr,
     // Pre-formatted display components
     pool: (
-      <div className='flex w-full items-center gap-3 border'>
+      <div className='flex w-full items-center gap-3 '>
         {isLoading ? (
           <>
             <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800' />
@@ -60,7 +60,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
           </>
         ) : (
           <>
-            <div className='min-w-[60px] border'>
+            <div className='min-w-[60px]'>
               <IconGroup
                 className='-space-x-2'
                 classNames={{
@@ -70,7 +70,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
                 logo2={pair?.token1?.logoURI}
               />
             </div>
-            <div className='flex flex-col gap-1 border'>
+            <div className='flex flex-col gap-1 '>
               <TextHeading>{pair?.symbol}</TextHeading>
               <Paragraph className='text-sm'>
                 {pair?.manager} {pair?.type}

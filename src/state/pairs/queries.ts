@@ -62,9 +62,9 @@ export async function buildPairs({
     const asset0 = assets.find(asset => asset.address.toLowerCase() === pair.token0.address.toLowerCase())
     const asset1 = assets.find(asset => asset.address.toLowerCase() === pair.token1.address.toLowerCase())
     const symbol0 =
-      asset0?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset0?.symbol || 'UNKNOWN'
+      asset0?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset0?.symbol || ''
     const symbol1 =
-      asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || 'UNKNOWN'
+      asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || ''
 
     // Enrich tokens with reserve information from the pair
     const token0 = {
