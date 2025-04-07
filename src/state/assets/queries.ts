@@ -156,10 +156,10 @@ export async function fetchUserAssets({
   // @ts-ignore - Ignore type checking for the contract calls
   const response = await readContracts(wagmiConfig, { contracts: calls })
   const results = response.map((result, index) => ({
-    ...assets[index],
+    ...nonNativeAssets[index],
     balance: new BigNumber(result.result.toString()),
     formattedBalance: result.result?.toString()
-      ? formatUnits(BigInt(result.result.toString()), assets[index].decimals)
+      ? formatUnits(BigInt(result.result.toString()), nonNativeAssets[index].decimals)
       : undefined,
   }))
   return results
