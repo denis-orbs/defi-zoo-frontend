@@ -65,7 +65,7 @@ async function fetchPoolsData() {
     console.error('Error fetching pool data:', error)
     // Return empty data to avoid breaking the page
     return {
-      dehydratedState: serializeData(dehydrate(queryClient)),
+      dehydratedState: null,
       pairs: [],
       basePools: [],
     }

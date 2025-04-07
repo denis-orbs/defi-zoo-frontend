@@ -228,7 +228,6 @@ export default function PoolsTable({
     mobileWidth: option.mobileWidth,
     disabled: option.value === 'actions',
     justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
-    minWidth: option.value === 'pool' ? 'min-w-[200px] max-w-[200px]' : '',
     mobileDropdown: option.mobileDropdown,
   }))
 
