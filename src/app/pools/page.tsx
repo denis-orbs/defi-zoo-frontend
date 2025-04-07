@@ -13,7 +13,8 @@ import { fetchPools } from '@/state/pools/queries'
 
 import ClientPoolsDataWrapper from './ClientPoolsDataWrapper'
 
-export const dynamic = 'force-static'
+// Need force dynamic due to cookies
+export const dynamic = 'force-dynamic'
 
 // Define consistent query keys - make sure these match what's used in hooks
 const POOLS_QUERY_KEY = 'basePools'
@@ -25,13 +26,10 @@ async function fetchPoolsData() {
   const queryClient = getNewQueryClient()
 
   // Get initial state from cookies to determine user's chain
-  let wagmiState = null
+  let wagmiState
   try {
     const headersList = headers()
-    const cookieString = headersList.get('cookie')
-    if (cookieString) {
-      wagmiState = cookieToInitialState(wagmiConfig, cookieString)
-    }
+    wagmiState = cookieToInitialState(wagmiConfig, headersList.get('cookie'))
   } catch (error) {
     console.warn('Could not parse wagmi state from cookies:', error)
   }
