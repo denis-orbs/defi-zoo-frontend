@@ -13,13 +13,12 @@ import { fetchPools } from '@/state/pools/queries'
 
 import ClientPoolsDataWrapper from './ClientPoolsDataWrapper'
 
-// Set the revalidation time for ISR - cache will be invalidated after this time
-export const revalidate = 30 // revalidate every 30 seconds
+export const dynamic = 'force-static'
 
 // Define consistent query keys - make sure these match what's used in hooks
 const POOLS_QUERY_KEY = 'basePools'
 const ASSETS_QUERY_KEY = 'baseAssets'
-const PAIRS_QUERY_KEY = 'pairs'
+const PAIRS_QUERY_KEY = 'basePairs'
 
 // Create a separate component for the data fetching part
 async function fetchPoolsData() {
