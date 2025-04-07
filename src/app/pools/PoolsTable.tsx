@@ -49,7 +49,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
     highApr: pair.highApr,
     // Pre-formatted display components
     pool: (
-      <div className='flex items-center gap-3'>
+      <div className='flex w-full items-center gap-3 border'>
         {isLoading ? (
           <>
             <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800' />
@@ -228,7 +228,7 @@ export default function PoolsTable({
     mobileWidth: option.mobileWidth,
     disabled: option.value === 'actions',
     justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
-    minWidth: option.value === 'pool' ? 'min-w-[200px]' : '',
+    minWidth: option.value === 'pool' ? 'min-w-[200px] max-w-[200px]' : '',
     mobileDropdown: option.mobileDropdown,
   }))
 
