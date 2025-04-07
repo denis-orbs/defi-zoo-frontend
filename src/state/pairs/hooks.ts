@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccount, useChainId } from 'wagmi'
 
-import { useUserBalances } from '@/state/assets'
+import { useAssets } from '@/state/assets'
 import { usePools } from '@/state/pools'
 import { Manager, Pool } from '@/state/pools/types'
 
@@ -11,7 +11,7 @@ import { BasePair, Pair } from './types'
 
 export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]; initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
-  const { data: assets = [] } = useUserBalances()
+  const { data: assets = [] } = useAssets()
   const { data: pools } = usePools({ initialPools })
 
   console.log('initialPairs', initialPairs)

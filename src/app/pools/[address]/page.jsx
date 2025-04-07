@@ -12,7 +12,6 @@ import { TextIconButton } from '@/components/buttons/IconButton'
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Highlight from '@/components/highlight'
 import IconGroup from '@/components/icongroup'
-import NextImage from '@/components/image/NextImage'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount, goScan } from '@/lib/utils'
@@ -75,17 +74,17 @@ export default function SpecificPoolPage({ params }) {
                     classNames={{
                       image: 'w-[36px] lg:w-[56px]',
                     }}
-                    logo1={pool.token0.logoURI}
-                    logo2={pool.token1.logoURI}
+                    logo1={pool?.token0?.logoURI}
+                    logo2={pool?.token1?.logoURI}
                   />
                   <div className='flex flex-col gap-2'>
                     <div className='flex items-center gap-3'>
-                      <TextHeading className='text-xl lg:text-4xl'>{pool.symbol}</TextHeading>
-                      <NeutralBadge className='relative'>{t(pool.type)}</NeutralBadge>
+                      <TextHeading className='text-xl lg:text-4xl'>{pool?.symbol}</TextHeading>
+                      <NeutralBadge className='relative'>{t(pool?.type)}</NeutralBadge>
                     </div>
                     <div className='flex items-center gap-0.5'>
                       <Paragraph>{t('Fee')}:</Paragraph>
-                      <TextHeading className='text-sm'>{pool.fee}%</TextHeading>
+                      <TextHeading className='text-sm'>{pool?.fee}%</TextHeading>
                     </div>
                   </div>
                 </div>
@@ -108,35 +107,10 @@ export default function SpecificPoolPage({ params }) {
                   </CustomTooltip>
                 </div>
               </div>
-              {pool.address === '0xc0e1c9fec0d8888039095da014382d027f27069d' && (
-                <div className='ml-4 mt-5 flex items-center gap-2'>
-                  <div className='size-6' data-tooltip-id='etherBadgeIconDetail'>
-                    <NextImage
-                      className='h-full w-full rounded-full object-cover'
-                      alt='EtherFi'
-                      src='/images/Etherfi.png'
-                    />
-                  </div>
-
-                  <div className='size-6' data-tooltip-id='eigenBadgeIconDetail'>
-                    <NextImage
-                      className='h-full w-full rounded-full object-cover'
-                      alt='EigenLayer'
-                      src='/images/Eigenlayer.png'
-                    />
-                  </div>
-                  <CustomTooltip id='etherBadgeIconDetail' className='rounded-md !py-2' place='top'>
-                    <TextHeading className='text-xs'>{t('EtherFi tooltip')}</TextHeading>
-                  </CustomTooltip>
-                  <CustomTooltip id='eigenBadgeIconDetail' className='rounded-md !py-2' place='top'>
-                    <TextHeading className='text-xs'>{t('Eigen tooltip')}</TextHeading>
-                  </CustomTooltip>
-                </div>
-              )}
             </div>
             <Box className='mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4'>
               <div className='flex w-full flex-col gap-2'>
-                <TextHeading>{pool.apr}</TextHeading>
+                <TextHeading>{pool?.apr}</TextHeading>
                 <Paragraph>{t('APR')}</Paragraph>
               </div>
               <div className='flex w-full flex-col gap-2'>
@@ -144,11 +118,11 @@ export default function SpecificPoolPage({ params }) {
                 <Paragraph>{t('TVL')}</Paragraph>
               </div>
               <div className='flex w-full flex-col gap-2'>
-                <TextHeading className='w-full min-w-0 truncate'>${formatAmount(pool.dayVolume)}</TextHeading>
+                <TextHeading className='w-full min-w-0 truncate'>${formatAmount(pool?.dayVolume)}</TextHeading>
                 <Paragraph>{t('Volume (24h)')}</Paragraph>
               </div>
               <div className='flex w-full flex-col gap-2'>
-                <TextHeading className='w-full min-w-0 truncate'>${formatAmount(pool.dayFees)}</TextHeading>
+                <TextHeading className='w-full min-w-0 truncate'>${formatAmount(pool?.dayFees)}</TextHeading>
                 <Paragraph>{t('Fees (24h)')}</Paragraph>
               </div>
             </Box>
