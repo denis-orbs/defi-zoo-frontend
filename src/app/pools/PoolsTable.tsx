@@ -60,7 +60,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
           </>
         ) : (
           <>
-            <div className='min-w-[60px]'>
+            <div className='min-w-[60px] border'>
               <IconGroup
                 className='-space-x-2'
                 classNames={{
@@ -70,7 +70,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
                 logo2={pair?.token1?.logoURI}
               />
             </div>
-            <div className='flex flex-col gap-1'>
+            <div className='flex flex-col gap-1 border'>
               <TextHeading>{pair?.symbol}</TextHeading>
               <Paragraph className='text-sm'>
                 {pair?.manager} {pair?.type}
