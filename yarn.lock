@@ -2183,6 +2183,11 @@
   resolved "https://registry.yarnpkg.com/@nolyfill/is-core-module/-/is-core-module-1.0.39.tgz#3dc35ba0f1e66b403c00b39344f870298ebb1c8e"
   integrity sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==
 
+"@orbs-network/liquidity-hub-sdk@^1.0.54":
+  version "1.0.54"
+  resolved "https://registry.yarnpkg.com/@orbs-network/liquidity-hub-sdk/-/liquidity-hub-sdk-1.0.54.tgz#c3c6f248ad3b2c304130eb9a3c75fd065d4bbbf2"
+  integrity sha512-g22DcCF3GS8cATpBbZamzLGJyt0GuYaiajnC0nUJOtgrVLmaYD8VRjX8+mS47itLma+v5A+fCNlNZER9+I5ZIQ==
+
 "@orbs-network/swap-ui@^0.0.19":
   version "0.0.19"
   resolved "https://registry.yarnpkg.com/@orbs-network/swap-ui/-/swap-ui-0.0.19.tgz#1987f8c355d941d27ae5e55a64928a4fc86d7e8e"
