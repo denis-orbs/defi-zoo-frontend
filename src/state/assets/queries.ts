@@ -46,24 +46,26 @@ export async function fetchVerifiedAssets({
 }: {
   chainId: number
   baseAssets: Asset[]
-}): Promise<Asset[]> {
+}): Promise<{ assets: Asset[]; hasChanges: boolean }> {
   try {
     // Early return if no assets or chainId mismatch
     if (!baseAssets.length || baseAssets?.some(asset => asset.chainId !== chainId)) {
       console.warn('Chain ID mismatch or no assets, skipping verification')
-      return baseAssets
+      return { assets: baseAssets, hasChanges: false }
     }
 
     const trustedListResponse = await fetch(`${serviceUrls[chainId].listRepo}/tokens/${chainId}.json`)
     if (!trustedListResponse.ok) {
       console.warn('Failed to fetch trusted assets list for verification.')
-      return baseAssets
+      return { assets: baseAssets, hasChanges: false }
     }
     const trustedAssets = await trustedListResponse.json()
-    return sanityCheck(baseAssets, trustedAssets)
+    const verifiedAssets = sanityCheck(baseAssets, trustedAssets)
+    // If the length of the verified assets is not equal to the length of the trusted assets, then there are changes
+    return { assets: verifiedAssets, hasChanges: verifiedAssets.length !== trustedAssets.length }
   } catch (error) {
     console.error('Error during asset verification:', error)
-    return baseAssets
+    return { assets: baseAssets, hasChanges: false }
   }
 }
 

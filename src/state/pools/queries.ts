@@ -67,12 +67,12 @@ export async function fetchVerifiedPools({
 }: {
   chainId: number
   basePools: Pool[]
-}): Promise<Pool[]> {
+}): Promise<{ pools: Pool[]; hasChanges: boolean }> {
   try {
     // Early return if no pools or chainId mismatch
     if (!basePools.length || basePools?.some(pool => pool.chainId !== chainId)) {
       console.warn('Chain ID mismatch or no pools, skipping verification')
-      return basePools
+      return { pools: basePools, hasChanges: false }
     }
 
     const gaugesAreActive = isFeatureEnabled(chainId, FeatureFlag.Pools)
@@ -87,17 +87,19 @@ export async function fetchVerifiedPools({
 
     if (!strategiesResponse.ok || !gaugesResponse.ok) {
       console.warn('Failed to fetch trusted pools lists for verification.')
-      return basePools
+      return { pools: basePools, hasChanges: false }
     }
 
     // Parse both responses
     const [strategies, gauges] = await Promise.all([strategiesResponse.json(), gaugesResponse.json()])
 
     // Verify pools against both trusted sources
-    return poolSanityCheck(basePools, strategies, gauges)
+    const verifiedPools = poolSanityCheck(basePools, strategies, gauges)
+
+    return { pools: verifiedPools, hasChanges: verifiedPools.length !== basePools.length }
   } catch (error) {
     console.error('Error during pool verification:', error)
-    return basePools
+    return { pools: basePools, hasChanges: false }
   }
 }
 

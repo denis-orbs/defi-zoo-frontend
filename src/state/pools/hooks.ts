@@ -57,12 +57,15 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
-    placeholderData: prev => prev || initialPools,
+    placeholderData: prev => prev || { pools: initialPools, hasChanges: false },
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
+  const hasChanges = verifiedPoolsQuery.data?.hasChanges
+  const poolData = hasChanges ? verifiedPoolsQuery.data?.pools : basePoolsQuery.data
+
   // Use verified pools if available, otherwise use base pools
-  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? initialPools ?? []
+  const currentPools = poolData ?? initialPools ?? []
 
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({

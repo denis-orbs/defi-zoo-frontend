@@ -58,10 +58,13 @@ export function useAssets() {
     enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
   })
 
+  const hasChanges = verifiedAssetsQuery.data?.hasChanges
+  const assetData = hasChanges ? verifiedAssetsQuery.data?.assets : baseAssetsQuery.data
+
   // Return combined query result with verified data taking precedence
   return {
     ...baseAssetsQuery,
-    data: verifiedAssetsQuery.data ?? baseAssetsQuery.data ?? [],
+    data: assetData ?? [],
   }
 }
 
