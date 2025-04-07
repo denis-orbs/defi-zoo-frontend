@@ -48,6 +48,7 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
       if (prev) return prev
       return initialPairs
     },
+    refetchInterval: 60_000, // 1 minute
   })
 
   console.log('LENGTH ENIRICHED')
