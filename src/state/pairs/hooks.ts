@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccount, useChainId } from 'wagmi'
 
-import { useAssets } from '@/state/assets'
+import { useUserBalances } from '@/state/assets'
 import { usePools } from '@/state/pools'
 import { Manager, Pool } from '@/state/pools/types'
 
@@ -11,8 +11,13 @@ import { BasePair, Pair } from './types'
 
 export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]; initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
-  const { data: assets = [] } = useAssets()
+  const { data: assets = [] } = useUserBalances()
   const { data: pools } = usePools({ initialPools })
+
+  console.log('initialPairs', initialPairs)
+  console.log('initialPools', initialPools)
+  console.log('pools', pools)
+  console.log('assets', assets)
 
   // Base pairs: stays fresh for 10 minutes
   const { data: basePairs, isLoading: isBaseLoading } = useQuery<BasePair[], Error>({
@@ -20,6 +25,8 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
     queryFn: () => fetchPairs({ chainId, assets }),
     enabled: Boolean(chainId && assets.length > 0),
     refetchInterval: 60_000, // 1 minute
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     placeholderData: prev => {
       if (prev) return prev
       return initialPairs

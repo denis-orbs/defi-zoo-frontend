@@ -135,8 +135,18 @@ export async function fetchUserBalances({ account }: { account?: Address }): Pro
  * @param {Address} [params.account] - The account address to check balances for
  * @returns {Promise<Asset[]>} A promise that resolves to the assets with updated balances
  */
-export async function fetchUserAssets({ assets, account }: { assets: Asset[]; account?: Address }): Promise<Asset[]> {
-  const calls = assets.map(asset => ({
+export async function fetchUserAssets({
+  assets,
+  account,
+  chainId,
+}: {
+  assets: Asset[]
+  account?: Address
+  chainId: number
+}): Promise<Asset[]> {
+  // Filter out the native currency
+  const nonNativeAssets = assets.filter(asset => asset.address !== NATIVE_CURRENCY[chainId].address)
+  const calls = nonNativeAssets.map(asset => ({
     address: asset.address,
     abi: erc20Abi,
     functionName: 'balanceOf',

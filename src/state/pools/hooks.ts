@@ -62,6 +62,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   })
 
   const hasChanges = verifiedPoolsQuery.data?.hasChanges
+  console.log('hasChanges', hasChanges)
   const poolData = hasChanges ? verifiedPoolsQuery.data?.pools : basePoolsQuery.data
 
   // Use verified pools if available, otherwise use base pools
@@ -79,7 +80,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
       }),
     enabled: !!address && currentPools.length > 0 && !!assets,
     placeholderData: prev => prev || initialPools,
-    staleTime: 60_000, // Cache user data for 1 minute
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 
   // Return full query object with the appropriate data

@@ -1,18 +1,9 @@
+import { sortOptions } from '@/app/pools/poolConstants'
 import SkeletonServerTable from '@/components/serverTable/SkeletonServerTable'
 
 import ProjectPools from './ProjectPools'
 
 export default function SkeletonPoolsDataWrapper() {
-  // Define sort options for the table
-  const sortOptions = [
-    { value: 'pool', label: 'Pool', width: 'w-[25%]', mobileWidth: 'w-full' },
-    { value: 'apr', label: 'APR', width: 'w-[15%]', mobileWidth: 'w-1/2' },
-    { value: 'liquidity', label: 'TVL', width: 'w-[15%]', mobileWidth: 'w-1/2' },
-    { value: 'volume', label: 'Volume (24h)', width: 'w-[15%]', mobileDropdown: true },
-    { value: 'fees', label: 'Fees', width: 'w-[15%]', mobileDropdown: true },
-    { value: 'actions', label: '', width: 'w-[15%]', mobileWidth: 'w-full' },
-  ]
-
   return (
     <div className='flex flex-col gap-4'>
       <ProjectPools pools={[]} isLoading />

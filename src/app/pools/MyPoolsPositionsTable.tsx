@@ -2,6 +2,7 @@ import BigNumber from 'bignumber.js'
 import React, { useMemo } from 'react'
 
 import { PositionActionButtons } from '@/app/pools/ActionButtons'
+import { manageSortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
@@ -29,15 +30,6 @@ function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
     )
   })
 }
-
-// Define sort options for the table
-const sortOptions = [
-  { value: 'position', label: 'Pool', width: 'w-[25%]' },
-  { value: 'apr', label: 'APR', width: 'w-[20%]' },
-  { value: 'value', label: 'Value', width: 'w-[20%]' },
-  { value: 'rewards', label: 'Rewards', width: 'w-[20%]' },
-  { value: 'actions', label: '', width: 'w-[15%]', disabled: true },
-]
 
 interface MyPoolsPositionsTableProps {
   pairs: Pair[] // Accept pairs from parent
@@ -277,7 +269,7 @@ export default function MyPoolsPositionsTable({
   const paginatedPositions = sortedPositions.slice((validPage - 1) * pageSize, validPage * pageSize)
 
   // Prepare sort options for the table
-  const tableSortOptions = sortOptions.map(option => ({
+  const tableSortOptions = manageSortOptions.map(option => ({
     value: option.value,
     label: option.label,
     width: option.width,

@@ -1,55 +1,49 @@
-import Image from 'next/image'
-
 import { cn } from '@/lib/utils'
 
 /**
  * @description Must set width using `w-` className
- * Server component that handles loading state with CSS
+ * Component that handles loading state with CSS
  */
 export default function CircleImage({
   src,
   alt,
   className,
-  width,
-  height,
   ...rest
 }: {
   src: string
   alt?: string
   className?: string
-  width?: number | string
-  height?: number | string
   [key: string]: any
 }) {
+  // Validate src without hooks
+  const isValidSrc = src && src.trim() !== ''
+
   return (
-    <div
-      className={cn(
-        'relative animate-pulse overflow-hidden rounded-full bg-neutral-800',
-        'data-[loaded=true]:animate-none data-[loaded=true]:bg-transparent',
-        className,
-      )}
-      style={{ width, height }}
-      data-loaded='false'
-    >
-      <Image
-        className='h-full w-full rounded-full'
-        src={src}
-        alt={alt || 'Image'}
-        width={typeof width === 'string' ? parseInt(width, 10) : (width ?? 100)}
-        height={typeof height === 'string' ? parseInt(height, 10) : (height ?? 100)}
-        sizes='100vw'
-        onLoad={e => {
-          // Set loaded state on the parent div
-          e.currentTarget.parentElement.dataset.loaded = 'true'
-        }}
-        onError={e => {
-          // Keep parent in loading state
-          e.currentTarget.parentElement.dataset.loaded = 'false'
-          // Hide only the image, not the container
-          e.currentTarget.style.display = 'none'
-        }}
-        {...rest}
-      />
+    <div className={cn('relative overflow-hidden rounded-full bg-neutral-800', className)}>
+      {/* Always show the loading placeholder */}
+      <div className='absolute inset-0 animate-pulse rounded-full bg-neutral-700' />
+
+      {/* Only render img if src is valid */}
+      {isValidSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          className='relative h-full w-full rounded-full object-cover'
+          src={src}
+          alt={alt || 'Token logo'}
+          onLoad={e => {
+            const parent = e.currentTarget.parentElement
+            if (parent) {
+              const loader = parent.querySelector('.animate-pulse')
+              if (loader) loader.classList.add('hidden')
+            }
+          }}
+          onError={e => {
+            // On error, hide the img but keep the loader visible
+            e.currentTarget.classList.add('hidden')
+          }}
+          {...rest}
+        />
+      ) : null}
     </div>
   )
 }
