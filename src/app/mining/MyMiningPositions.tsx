@@ -245,6 +245,7 @@ export default function MyMiningPositionsTable({
         pageSize={pageSize}
         totalItems={totalItems}
         currentTab={currentTab}
+        initialLoadingRows={0}
       />
     </div>
   )
