@@ -2,86 +2,37 @@
 
 import { BigNumber } from 'bignumber.js'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
+import PoolsTable from '@/app/pools/PoolsTable'
 import ProjectPools from '@/app/pools/projectPools'
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
-import AprDisplay from '@/components/apr'
-import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import Dropdown from '@/components/dropdown'
-import IconGroup from '@/components/icongroup'
-import NextImage from '@/components/image/NextImage'
 import SearchInput from '@/components/input/SearchInput'
-import Points from '@/components/points'
 import Selection from '@/components/selection'
-import Table from '@/components/table'
-import { SortOption } from '@/components/table/SortOption'
 import Toggle from '@/components/toggle'
-import CustomTooltip from '@/components/tooltip'
-import { Paragraph, TextHeading } from '@/components/typography'
+import { TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { usePairs } from '@/state/pairs/hooks'
 import { Pair } from '@/state/pairs/types'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
-import { Manager, PointData, Pool } from '@/state/pools/types'
-import { InfoIcon } from '@/svgs'
+import { Manager, Pool } from '@/state/pools/types'
 
 import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
 import MyPositions from './MyPositions'
-import { listPoolAddressSpecial, STRATEGIES } from './poolConstants'
-
-const sortOptions: SortOption[] = [
-  {
-    label: 'Pair',
-    value: 'pair',
-    width: 'lg:w-[25%]',
-    isDesc: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[20%]',
-    isDesc: true,
-  },
-  {
-    label: 'TVL',
-    value: 'tvl',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Volume (24h)',
-    value: 'volume',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Fees (24h)',
-    value: 'fee',
-    width: 'lg:w-[calc(25%-135px)]',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:w-[135px]',
-    isDesc: false,
-    disabled: true,
-  },
-]
+import { STRATEGIES } from './poolConstants'
 
 export default function PoolsPage() {
   const [searchText, setSearchText] = useState('')
   const [isInactive, setIsInactive] = useState(false)
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
-  const [sort, setSort] = useState(sortOptions[2])
   const [filter, setFilter] = useState(PAIR_TYPES.All)
   const [strategy, setStrategy] = useState(STRATEGIES.All)
-  const [currentPage, setCurrentPage] = useState(1)
   const [view, setView] = useState('pools')
   const { data: pairs } = usePairs()
   const t = useTranslations()
@@ -170,184 +121,6 @@ export default function PoolsPage() {
         })
   }, [filter, strategy, searchText, pairs, isInactive])
 
-  const sortedData = useMemo(
-    () =>
-      [...filteredPools].sort((a: Pair, b: Pair) => {
-        switch (sort.value) {
-          case 'pair':
-            return sort.isDesc ? b.symbol.localeCompare(a.symbol) : a.symbol.localeCompare(b.symbol)
-          case 'apr':
-            return sort.isDesc
-              ? (Number(b.highApr) || 0) - (Number(a.highApr) || 0)
-              : (Number(a.highApr) || 0) - (Number(b.highApr) || 0)
-          case 'tvl':
-            return sort.isDesc
-              ? (Number(b.tvlUSD) || 0) - (Number(a.tvlUSD) || 0)
-              : (Number(a.tvlUSD) || 0) - (Number(b.tvlUSD) || 0)
-          case 'volume':
-            return sort.isDesc
-              ? (Number(b.dayVolume) || 0) - (Number(a.dayVolume) || 0)
-              : (Number(a.dayVolume) || 0) - (Number(b.dayVolume) || 0)
-          case 'fee':
-            return sort.isDesc
-              ? (Number(b.dayFees) || 0) - (Number(a.dayFees) || 0)
-              : (Number(a.dayFees) || 0) - (Number(b.dayFees) || 0)
-          default:
-            return 0
-        }
-      }),
-    [filteredPools, sort.value, sort.isDesc],
-  )
-
-  const finalPools = useMemo(() => {
-    let data = []
-
-    const pinnedPools = []
-    if (Array.isArray(sortedData) && sortedData?.length) {
-      if (pinnedPools.length) {
-        data = sortedData
-          .filter(item => pinnedPools.includes(item?.address))
-          .concat(sortedData.filter(item => !pinnedPools.includes(item?.address)))
-      } else {
-        data = [...sortedData]
-      }
-    }
-
-    return data.map(pair => {
-      // Calculate total APR by finding max APR including extra rewards for each subpool
-      const subpoolAprs =
-        pair?.subpools?.map(sub => {
-          const baseApr = Number(sub?.gauge?.apr) || 0
-          const extraRewardsApr = (sub?.extraRewards || [])
-            .filter(reward => !reward.isFinished)
-            .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-          return baseApr + extraRewardsApr
-        }) || []
-
-      // Find the maximum total APR across all subpools
-      const maxTotalApr = subpoolAprs.length > 0 ? Math.max(...subpoolAprs) : Number(pair?.highApr) || 0
-
-      return {
-        pair: (
-          <div className='flex items-center gap-3'>
-            <IconGroup
-              className='-space-x-2'
-              classNames={{
-                image: 'outline-2 w-7 h-7',
-              }}
-              logo1={pair?.token0?.logoURI}
-              logo2={pair?.token1?.logoURI}
-            />
-            <div className='flex flex-col'>
-              <TextHeading>{pair?.symbol}</TextHeading>
-              <Paragraph className='text-sm'>{t(pair?.type === 'Volatile' ? 'Classic' : pair?.type)}</Paragraph>
-            </div>
-
-            {listPoolAddressSpecial.includes(pair?.address) && (
-              <div className='flex items-center gap-2'>
-                <div className='size-6' data-tooltip-id={`pool-special-${pair?.address}`}>
-                  <NextImage
-                    className='h-full w-full rounded-full object-cover'
-                    alt='EtherFi'
-                    src='/images/GQhgnIEbUAA4gjewe.jpeg'
-                  />
-                </div>
-                <CustomTooltip id={`pool-special-${pair?.address}`} className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
-                </CustomTooltip>
-              </div>
-            )}
-          </div>
-        ),
-        apr: (
-          <>
-            <AprDisplay
-              apr={`${formatAmount(maxTotalApr, true)}%`}
-              poolAddress={pair.address}
-              withTooltip={pair?.subpools?.length > 0}
-              boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
-              tooltip={
-                <div className='flex flex-col gap-1'>
-                  {pair?.subpools?.map((sub, idx) => {
-                    const subExtraRewardsApr = (sub?.extraRewards || [])
-                      .filter(reward => !reward.isFinished)
-                      .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-
-                    const subTotalApr = (Number(sub?.gauge?.apr) || 0) + subExtraRewardsApr
-
-                    return (
-                      <div className='flex justify-between gap-2' key={`pair-${idx}`}>
-                        <div className='flex gap-1'>
-                          <TextHeading className='text-xs'>{sub?.title}</TextHeading>
-                          {sub?.manager === Manager.ICHI && (
-                            <Paragraph className='text-xs'>{sub?.allowed?.symbol}</Paragraph>
-                          )}
-                        </div>
-                        <Paragraph className='text-xs'>{formatAmount(subTotalApr)}%</Paragraph>
-                      </div>
-                    )
-                  })}
-
-                  {pair?.subpools?.flatMap(sub =>
-                    (sub?.extraRewards || [])
-                      .filter(reward => !reward.isFinished)
-                      .map((reward, index) => (
-                        <div key={`extra-${index}`} className='flex justify-between gap-2'>
-                          <div className='flex items-center gap-1'>
-                            <NextImage
-                              src={reward.logoURI}
-                              alt={reward.symbol}
-                              width={14}
-                              height={14}
-                              className='rounded-full'
-                            />
-                            <span className='text-xs'>{reward.symbol}</span>
-                          </div>
-                          <span className='text-xs'>{formatAmount(reward.apr, true)}%</span>
-                        </div>
-                      )),
-                  )}
-                </div>
-              }
-            />
-            <Points
-              points={
-                Array.from(
-                  new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
-                ) as PointData[]
-              }
-            />
-          </>
-        ),
-        tvl: (
-          <div className='flex items-center gap-1'>
-            <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair?.tvlUSD)}</Paragraph>
-            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair?.address}`} />
-            <CustomTooltip id={`tvl-${pair?.address}`}>
-              <div className='flex flex-col gap-1'>
-                <p>{`${formatAmount(pair?.reserve0)} ${pair?.token0?.symbol}`}</p>
-                <p>{`${formatAmount(pair?.reserve1)} ${pair?.token1?.symbol}`}</p>
-              </div>
-            </CustomTooltip>
-          </div>
-        ),
-        volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
-        fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
-        action: (
-          <EmphasisButton
-            className='w-full lg:w-fit'
-            onClick={() => {
-              setSelectedPool(pair)
-              setIsManageOpen(true)
-            }}
-          >
-            {t('Add')}
-          </EmphasisButton>
-        ),
-      }
-    })
-  }, [sortedData, t])
-
   const strategySelections = useMemo(
     () =>
       Object.values(STRATEGIES).map(ele => ({
@@ -360,25 +133,26 @@ export default function PoolsPage() {
     [strategy],
   )
 
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [filter, strategy, searchText, isInactive])
-
   const handleManagePosition = useCallback((pool: Pool) => {
     setSelectedPool(pool)
     setIsManageOpen(true)
   }, [])
 
+  const handleManagePool = useCallback((pair: Pair) => {
+    setSelectedPool(pair)
+    setIsManageOpen(true)
+  }, [])
+
   const positionsWithBalance = useMemo(
     () =>
-      sortedData?.filter(pair =>
+      filteredPools?.filter(pair =>
         pair.subpools?.some(pool => {
           const hasBalance = pool.account && pool.account.gaugeBalance?.gt(0)
           // Filter based on inactive state
           return isInactive ? !pool.gauge.isAlive && hasBalance : pool.gauge.isAlive && hasBalance
         }),
       ) || [],
-    [sortedData, isInactive],
+    [filteredPools, isInactive],
   )
 
   const totalRewards = useMemo(
@@ -462,15 +236,6 @@ export default function PoolsPage() {
               toggleId='active'
               label={`Inactive ${view === 'pools' ? 'Pools' : 'Positions'}`}
             />
-            <div className='flex items-center justify-between gap-2 lg:hidden'>
-              <Paragraph>{t('Sort By')}</Paragraph>
-              <Dropdown
-                data={sortOptions.slice(0, sortOptions.length - 1)}
-                selected={sort ? `${sort.label}` : ''}
-                setSelected={ele => setSort({ ...ele, isDesc: ele.isDesc ?? false, disabled: ele.disabled ?? false })}
-                placeHolder='Choose Sort'
-              />
-            </div>
           </div>
           <div className='flex w-full items-center gap-2 lg:w-auto'>
             <Selection className='flex-1 lg:w-[250px]' data={viewSelections} isFull />
@@ -491,14 +256,7 @@ export default function PoolsPage() {
         </div>
 
         {view === 'pools' ? (
-          <Table
-            sortOptions={sortOptions}
-            data={finalPools}
-            sort={sort}
-            setSort={setSort}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
+          <PoolsTable data={filteredPools} onManagePool={handleManagePool} />
         ) : (
           <MyPositions positionsWithBalance={positionsWithBalance} onManage={handleManagePosition} />
         )}
@@ -514,7 +272,7 @@ export default function PoolsPage() {
             setPopup={setIsManageOpen}
             setSelectedPool={setSelectedPool}
             pool={selectedPool}
-            isSingleDeposit={selectedPool?.type?.includes('YieldIQ')}
+            isSingleDeposit={selectedPool?.manager === Manager.ICHI}
           />
         ))}
     </div>
