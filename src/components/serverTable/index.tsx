@@ -43,9 +43,10 @@ interface PaginateCellProps {
   active?: boolean
   href?: string
   disabled?: boolean
+  onClick?: () => void // Client-side navigation handler that uses History API instead of full page navigation
 }
 
-function PaginateCell({ children, className, active, href, disabled }: PaginateCellProps) {
+function PaginateCell({ children, className, active, href, disabled, onClick }: PaginateCellProps) {
   const cellContent = (
     <div
       className={cn(
@@ -58,12 +59,13 @@ function PaginateCell({ children, className, active, href, disabled }: PaginateC
         disabled && 'cursor-not-allowed hover:bg-inherit active:outline-none active:outline-transparent',
         className,
       )}
+      onClick={!disabled ? onClick : undefined}
     >
       {children}
     </div>
   )
 
-  if (href && !disabled) {
+  if (href && !disabled && !onClick) {
     return (
       <Link href={href} scroll={false}>
         {cellContent}
@@ -234,6 +236,18 @@ function ServerTable({
     return `?${searchParams.toString()}`
   }
 
+  /**
+   * History API Navigation
+   *
+   * Uses pushState to update URL without full page refresh
+   */
+  const navigateTo = (page: number, sort?: string, desc?: boolean) => {
+    if (typeof window === 'undefined') return
+
+    const url = generateUrl(page, sort, desc)
+    window.history.pushState(null, '', url)
+  }
+
   // Translate function
   const t = (key: string) => translations[key] || key
 
@@ -279,8 +293,9 @@ function ServerTable({
                   >
                     <TableCell className={cn('flex items-center text-nowrap font-medium', option.justify)}>
                       {!option.disabled ? (
-                        <Link
-                          href={generateUrl(1, option.value, currentSort === option.value ? !isDescSort : true)}
+                        <button
+                          type='button'
+                          onClick={() => navigateTo(1, option.value, currentSort === option.value ? !isDescSort : true)}
                           className='flex cursor-pointer items-center gap-1 font-medium'
                         >
                           {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
@@ -292,7 +307,7 @@ function ServerTable({
                               )}
                             />
                           )}
-                        </Link>
+                        </button>
                       ) : (
                         <span>{option.label && typeof option.label === 'string' ? t(option.label) : option.label}</span>
                       )}
@@ -386,8 +401,9 @@ function ServerTable({
                   key={`header-${idx}`}
                 >
                   {!option.disabled ? (
-                    <Link
-                      href={generateUrl(1, option.value, currentSort === option.value ? !isDescSort : true)}
+                    <button
+                      type='button'
+                      onClick={() => navigateTo(1, option.value, currentSort === option.value ? !isDescSort : true)}
                       className='flex cursor-pointer items-center gap-1 font-medium'
                     >
                       {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
@@ -399,7 +415,7 @@ function ServerTable({
                           )}
                         />
                       )}
-                    </Link>
+                    </button>
                   ) : (
                     <span>{option.label && typeof option.label === 'string' ? t(option.label) : option.label}</span>
                   )}
@@ -550,7 +566,7 @@ function ServerTable({
             {/* Previous page button */}
             <PaginateCell
               disabled={validPage === 1}
-              href={validPage > 1 ? generateUrl(validPage - 1, currentSort, isDescSort) : undefined}
+              onClick={validPage > 1 ? () => navigateTo(validPage - 1, currentSort, isDescSort) : undefined}
             >
               <ArrowLeftIcon className={`h-4 w-4${validPage === 1 ? ' stroke-gray-700' : ''}`} />
             </PaginateCell>
@@ -561,7 +577,7 @@ function ServerTable({
                 <PaginateCell
                   key={`paginate-${pageNum}`}
                   active={validPage === pageNum}
-                  href={generateUrl(pageNum, currentSort, isDescSort)}
+                  onClick={() => navigateTo(pageNum, currentSort, isDescSort)}
                 >
                   {pageNum}
                 </PaginateCell>
@@ -570,26 +586,29 @@ function ServerTable({
             {/* Page number buttons - complex case with ellipsis */}
             {totalPages >= 6 && (
               <>
-                <PaginateCell active={validPage === 1} href={generateUrl(1, currentSort, isDescSort)}>
+                <PaginateCell active={validPage === 1} onClick={() => navigateTo(1, currentSort, isDescSort)}>
                   1
                 </PaginateCell>
-                <PaginateCell active={validPage === 2} href={generateUrl(2, currentSort, isDescSort)}>
+                <PaginateCell active={validPage === 2} onClick={() => navigateTo(2, currentSort, isDescSort)}>
                   2
                 </PaginateCell>
                 {validPage > 3 && <PaginateCell className='min-w-3 px-0'>...</PaginateCell>}
                 {validPage > 2 && validPage < totalPages - 1 && (
-                  <PaginateCell active href={generateUrl(validPage, currentSort, isDescSort)}>
+                  <PaginateCell active onClick={() => navigateTo(validPage, currentSort, isDescSort)}>
                     {validPage}
                   </PaginateCell>
                 )}
                 {validPage < totalPages - 2 && <PaginateCell className='min-w-3 px-0'>...</PaginateCell>}
                 <PaginateCell
                   active={validPage === totalPages - 1}
-                  href={generateUrl(totalPages - 1, currentSort, isDescSort)}
+                  onClick={() => navigateTo(totalPages - 1, currentSort, isDescSort)}
                 >
                   {totalPages - 1}
                 </PaginateCell>
-                <PaginateCell active={validPage === totalPages} href={generateUrl(totalPages, currentSort, isDescSort)}>
+                <PaginateCell
+                  active={validPage === totalPages}
+                  onClick={() => navigateTo(totalPages, currentSort, isDescSort)}
+                >
                   {totalPages}
                 </PaginateCell>
               </>
@@ -598,7 +617,7 @@ function ServerTable({
             {/* Next page button */}
             <PaginateCell
               disabled={validPage === totalPages}
-              href={validPage < totalPages ? generateUrl(validPage + 1, currentSort, isDescSort) : undefined}
+              onClick={validPage < totalPages ? () => navigateTo(validPage + 1, currentSort, isDescSort) : undefined}
             >
               <ArrowLeftIcon className={`h-4 w-4 rotate-180${validPage === totalPages ? ' stroke-gray-700' : ''}`} />
             </PaginateCell>
