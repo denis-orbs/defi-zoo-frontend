@@ -4,10 +4,12 @@ import { sortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
+import Points from '@/components/points'
 import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
+import { PointData } from '@/state/pools'
 
 import { AddLiquidityButton } from './ActionButtons'
 
@@ -130,6 +132,13 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
                       )),
                   )}
                 </div>
+              }
+            />
+            <Points
+              points={
+                Array.from(
+                  new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
+                ) as PointData[]
               }
             />
           </>

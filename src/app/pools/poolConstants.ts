@@ -1,6 +1,6 @@
 export const sortOptions = [
-  { value: 'pool', label: 'Pool', width: 'lg:w-[25%] w-full' },
-  { value: 'apr', label: 'APR', width: 'lg:w-[15%] w-1/2' },
+  { value: 'pool', label: 'Pool', width: 'lg:w-[22.5%] w-full' },
+  { value: 'apr', label: 'APR', width: 'lg:w-[17.5%] w-1/2' },
   { value: 'liquidity', label: 'TVL', width: 'lg:w-[15%] w-1/2' },
   { value: 'volume', label: 'Volume (24h)', width: 'lg:w-[17.5%]', mobileDropdown: true },
   { value: 'fees', label: 'Fees', width: 'lg:w-[12.5%]', mobileDropdown: true },
