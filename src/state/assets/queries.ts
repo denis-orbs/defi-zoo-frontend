@@ -27,8 +27,6 @@ export async function fetchAssets({ chainId }: { chainId: number }): Promise<Ass
   // todo: figure out a better way to handle native assets
   const nativeAsset = {
     ...NATIVE_CURRENCY[chainId],
-    balance: new BigNumber(0),
-    formattedBalance: '0',
     price: assets.find(asset => asset.address === NATIVE_CURRENCY[chainId].address)?.price,
   }
   return [nativeAsset, ...assets]

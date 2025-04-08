@@ -5,6 +5,7 @@ import { useUserBalances } from '@/state/assets'
 
 export function useCurrencyBalances(currencies) {
   const { data: assets } = useUserBalances()
+  console.log('assets', assets)
 
   return useMemo(
     () =>
