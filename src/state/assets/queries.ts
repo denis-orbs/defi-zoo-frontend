@@ -1,6 +1,6 @@
 import { getBalance, GetBalanceReturnType, readContract, readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
-import { Address, erc20Abi, formatUnits } from 'viem'
+import { Address, erc20Abi, formatUnits, parseUnits } from 'viem'
 
 import { serviceUrls } from '@/config'
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
@@ -199,7 +199,16 @@ export const checkTokenAllowance = async ({
       args: [owner, spender],
     })
 
-    return allowance >= BigInt(amount)
+    // Get token decimals
+    const decimals = await readContract(wagmiConfig, {
+      address: tokenAddress,
+      abi: erc20Abi,
+      functionName: 'decimals',
+    })
+
+    const amountInWei = parseUnits(amount, decimals)
+
+    return allowance >= amountInWei
   } catch (error) {
     console.error('Error checking token allowance:', error)
     return false
