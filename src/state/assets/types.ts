@@ -15,4 +15,5 @@ export interface Asset {
   balance?: BigNumber
   formattedBalance?: string
   isNative?: boolean
+  eSymbol?: string
 }
