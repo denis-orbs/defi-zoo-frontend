@@ -85,6 +85,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
   [polygon.id]: {
     name: 'Catex',
     symbol: 'CATX',
+    eSymbol: 'eCATX',
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/tokenLogo.png',
