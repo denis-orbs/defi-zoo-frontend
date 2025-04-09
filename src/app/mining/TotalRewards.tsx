@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useEffect } from 'react'
-import { useChainId } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { SupportedChainIds } from '@/config/chains'
 import { PROTOCOL_TOKEN } from '@/config/tokens'
@@ -28,11 +28,17 @@ function AnimatedNumber({ value }: { value: string }) {
 
 export default function TotalRewards() {
   const chainId = useChainId() as SupportedChainIds
+  const { isConnected } = useAccount()
   const { data: totalPendingRewards } = useUserTotalPendingRewards()
   const token = PROTOCOL_TOKEN[chainId]
 
   const formattedRewards = formatAmount(totalPendingRewards, false, 2)
   const usdValue = token ? formatAmount(Number(totalPendingRewards) * token.price, true, 2) : '0'
+
+  // Hide if user is not connected or has no rewards
+  if (!isConnected || !totalPendingRewards || Number(totalPendingRewards) === 0) {
+    return null
+  }
 
   return (
     <motion.div
