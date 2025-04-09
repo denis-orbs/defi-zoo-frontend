@@ -1,3 +1,5 @@
+import { _TypedDataEncoder } from '@ethersproject/hash'
+import { constructSDK, Quote } from '@orbs-network/liquidity-hub-sdk'
 import { getPublicClient, waitForTransactionReceipt } from '@wagmi/core'
 import { Address, encodeFunctionData, parseUnits } from 'viem'
 
@@ -5,12 +7,18 @@ import { CONTRACTS } from '@/config'
 import { AGGREGATOR_CONFIG } from '@/config/routing'
 import { TAX_ASSETS } from '@/config/tokens'
 import { routerAbi } from '@/constant/abi'
+import { signCall } from '@/lib/contractActions'
 import { isZero } from '@/lib/fusion'
 import { SwapRouter } from '@/lib/fusion/entities/swapRouter'
 import swapErrorToUserReadableMessage from '@/lib/fusion/swapErrorToUserReadableMessage'
 import { JSBI, Percent, TradeType } from '@/lib/sdk'
 import { wagmiConfig } from '@/lib/wagmi'
-import { sendAndWatchTransaction } from '@/state/transactions'
+import {
+  initializeTransaction,
+  sendAndWatchTransaction,
+  Transaction,
+  updateTransactionState,
+} from '@/state/transactions'
 
 /**
  * Executes a swap using the Fusion router
@@ -318,29 +326,53 @@ export const executeOdosSwap = async ({
   return receipt
 }
 
-export const executeLiquidityHubSwap = async ({ trade, account, chainId }) => {
+export const executeLiquidityHubSwap = async ({ trade, chainId }) => {
+  const sdk = constructSDK({ partner: 'lynex', chainId })
+  const quote = trade.executionData as Quote
+  const transactionId = `sign-${Date.now()}`
+  const title = 'Liquidity Hub Swap'
+  const description = `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`
+  const { handleError } = initializeTransaction({
+    id: transactionId,
+    method: 'sign',
+    args: [],
+    title,
+    description,
+  })
+  const { eip712 } = quote
   try {
-    const response = await fetch(`https://hub.orbs.network/swapx?chainId=${chainId}`, {
-      method: 'POST',
-      body: JSON.stringify({
-        inToken: trade.executionData.inToken,
-        outToken: trade.executionData.outToken,
-        inAmount: trade.inputAmount.quotient.toString(),
-        user: account,
-        signature: trade.executionData.signature,
-        ...trade.executionData,
-      }),
-    })
+    const typedDataMessage = _TypedDataEncoder.getPayload(eip712.domain, eip712.types, eip712.message)
 
-    const swap = await response.json()
-    if (!swap?.txHash) {
+    const signature = await signCall(typedDataMessage)
+
+    const txHash = await sdk.swap(quote, signature)
+
+    if (!txHash) {
       throw new Error('Missing txHash')
     }
 
-    const receipt = await waitForTransactionReceipt(wagmiConfig, swap.txHash)
+    const receipt = await waitForTransactionReceipt(wagmiConfig, {
+      hash: txHash as `0x${string}`,
+      chainId,
+    })
+
+    const pendingUpdate: Transaction = {
+      hash: txHash as `0x${string}`,
+      id: transactionId,
+      status: 'confirmed',
+      method: 'sign',
+      args: [],
+      title,
+      description,
+      timestamp: Date.now(),
+    }
+
+    updateTransactionState(transactionId, pendingUpdate)
+
     return receipt
   } catch (error) {
     console.error('Liquidity Hub swap error:', error)
+    handleError(error)
     throw error
   }
 }

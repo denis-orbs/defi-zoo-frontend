@@ -10,9 +10,7 @@ import { SWRConfig } from 'swr'
 import { State } from 'wagmi'
 
 import { LOCALES } from '@/constant'
-import { AssetsContextProvider } from '@/context/assetsContext'
 import { FusionsContextProvider } from '@/context/fusionsContext'
-import { ManualsContextProvider } from '@/context/manualsContext'
 import { ProjectProvider } from '@/context/ProjectProvider'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
@@ -27,17 +25,13 @@ import { useLocaleSettings } from '@/stateV1/settings/hooks'
 function ContextProviders({ children }) {
   return (
     <ProjectProvider>
-      <AssetsContextProvider>
-        <VaultsContextProvider>
-          <FusionsContextProvider>
-            <ManualsContextProvider>
-              <TokensContextProvider>
-                <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
-              </TokensContextProvider>
-            </ManualsContextProvider>
-          </FusionsContextProvider>
-        </VaultsContextProvider>
-      </AssetsContextProvider>
+      <VaultsContextProvider>
+        <FusionsContextProvider>
+          <TokensContextProvider>
+            <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
+          </TokensContextProvider>
+        </FusionsContextProvider>
+      </VaultsContextProvider>
     </ProjectProvider>
   )
 }

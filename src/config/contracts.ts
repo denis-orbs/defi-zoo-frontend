@@ -1,4 +1,5 @@
 /* eslint-disable unused-imports/no-unused-vars, no-shadow */
+import { permit2Address } from '@orbs-network/liquidity-hub-sdk'
 import { Address, zeroAddress } from 'viem'
 import { linea, polygon, zircuit } from 'viem/chains'
 
@@ -186,9 +187,9 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: '0xdEFEa90479b164E80F75a8c70C8f4cf87BAa067e',
   },
   [ContractName.LiquidityHubRouter]: {
-    [linea.id]: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
-    [zircuit.id]: zeroAddress,
-    [polygon.id]: zeroAddress,
+    [linea.id]: permit2Address,
+    [zircuit.id]: permit2Address,
+    [polygon.id]: permit2Address,
   },
   [ContractName.Crowdsale]: {
     [linea.id]: zeroAddress,
