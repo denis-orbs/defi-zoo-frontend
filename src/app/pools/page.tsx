@@ -48,7 +48,7 @@ async function fetchPoolsData() {
 
     // Fetch pairs and pools in parallel since they both depend on assets but not on each other
     const [pairs, basePools] = await Promise.all([
-      fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
+      fetchPairs({ chainId, assets, query: 'limit=12&sortBy=tvlUSD' }),
       fetchPools({ chainId, assets, query: CHAIN_POOL_LIMIT_THRESHOLD[chainId] }),
     ])
 
