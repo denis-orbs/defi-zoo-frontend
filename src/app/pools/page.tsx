@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { Suspense } from 'react'
 import { cookieToInitialState } from 'wagmi'
 
+import { CHAIN_POOL_LIMIT_THRESHOLD } from '@/config/chains'
 import { getNewQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
 import { getSafeChainIdFromState } from '@/lib/serverSafeChain'
@@ -48,7 +49,7 @@ async function fetchPoolsData() {
     // Fetch pairs and pools in parallel since they both depend on assets but not on each other
     const [pairs, basePools] = await Promise.all([
       fetchPairs({ chainId, assets, query: 'limit=11&sortBy=tvlUSD' }),
-      fetchPools({ chainId, assets, query: 'onlyIsAlive=true&tvlGt=50000' }),
+      fetchPools({ chainId, assets, query: CHAIN_POOL_LIMIT_THRESHOLD[chainId] }),
     ])
 
     // Set cache data
