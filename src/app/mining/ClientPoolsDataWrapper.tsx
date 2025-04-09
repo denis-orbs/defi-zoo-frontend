@@ -59,7 +59,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre-Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
             Stake LP tokens to earn Early{currentProject.token.symbol}—your share of {currentProject.title} before
-            launch. Rewards are distributed at TGE and can be redeemed for {currentProject.token.symbol} or{' '}
+            launch. Rewards are distributed at TGE and can be redeemed for a mix of {currentProject.oToken.symbol} and{' '}
             {currentProject.veNft.symbol}.{' '}
             <a
               href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
