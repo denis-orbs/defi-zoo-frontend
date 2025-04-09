@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { useAssets } from '@/context/assetsContext'
+import { useAssets } from '@/state/assets'
 
 const usePrices = () => {
   const [prices, setPrices] = useState({
@@ -10,7 +10,7 @@ const usePrices = () => {
     OPTIONS_TOKEN: 0,
     NATIVE: 0,
   })
-  const assets = useAssets()
+  const { data: assets } = useAssets()
   const chainId = useChainId()
 
   useEffect(() => {
@@ -38,7 +38,7 @@ const usePrices = () => {
 
 export const useTokenPrice = address => {
   const [price, setPrice] = useState(0)
-  const assets = useAssets()
+  const { data: assets } = useAssets()
 
   useEffect(() => {
     if (assets.length > 0) {

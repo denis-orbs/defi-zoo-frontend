@@ -11,7 +11,7 @@ import { checkTokenAllowance } from '@/state/assets/queries'
 import { usePools } from '@/state/pools/hooks'
 
 import { emergencyWithdrawFromPreMining, stakeInPreMining, unstakeFromPreMining } from './mutations'
-import { enrichPoolsWithPreMiningData, fetchUserPreMiningData } from './queries'
+import { enrichPoolsWithPreMiningData, fetchUserPreMiningData, fetchUserTotalPendingRewards } from './queries'
 import { PreMiningPool } from './types'
 
 /**
@@ -242,5 +242,17 @@ export function usePreMiningEmergencyWithdraw() {
       queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
       queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
     },
+  })
+}
+
+export function useUserTotalPendingRewards() {
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+  const { data: preMiningPools, isLoading: isPreMiningPoolsLoading } = usePreMiningPools()
+  return useQuery({
+    queryKey: ['preMiningPools', chainId, account],
+    queryFn: () => fetchUserTotalPendingRewards({ chainId, address: account as Address, pools: preMiningPools || [] }),
+    enabled: Boolean(preMiningPools) && !isPreMiningPoolsLoading,
+    refetchInterval: 5_000, // refetch every 5 seconds
   })
 }

@@ -226,8 +226,6 @@ export const removeLiquidityFromGammaV4Pool = async ({
     // Use the values returned by the contract directly
     const outMin = outMinResult
 
-    console.log('outMin', outMin)
-
     const receipt = await writeAndWatchContract({
       address: pool.address as Address,
       abi: gammaMultipositionManagerAbi,

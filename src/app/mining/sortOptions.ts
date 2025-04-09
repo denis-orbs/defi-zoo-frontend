@@ -5,31 +5,31 @@ export const sortOptions: SortOption[] = [
   {
     label: 'Pool',
     value: 'pool',
-    width: 'lg:w-[30%]',
+    width: 'lg:w-[30%] w-full',
     isDesc: true,
   },
   {
     label: 'Multiplier',
     value: 'multiplier',
-    width: 'lg:w-[15%]',
+    width: 'lg:w-[15%] w-full',
     isDesc: true,
   },
   {
     label: 'APR',
     value: 'apr',
-    width: 'lg:w-[15%]',
+    width: 'lg:w-[15%] w-1/2',
     isDesc: true,
   },
   {
     label: 'Total Staked',
     value: 'totalStaked',
-    width: 'lg:w-[25%]',
+    width: 'lg:w-[25%] w-1/2',
     isDesc: true,
   },
   {
     label: '',
     value: 'myStake',
-    width: 'lg:w-[15%]',
+    width: 'lg:w-[15%] w-full',
     isDesc: true,
   },
 ]
@@ -39,31 +39,31 @@ export const miningPositionsSortOptions: SortOption[] = [
   {
     label: 'Position',
     value: 'position',
-    width: 'lg:w-[30%]',
+    width: 'lg:w-[30%] w-full',
     isDesc: false,
   },
   {
     label: 'My APR',
     value: 'apr',
-    width: 'lg:w-[15%]',
+    width: 'lg:w-[15%] w-1/2',
     isDesc: true,
   },
   {
     label: 'Value',
     value: 'value',
-    width: 'lg:w-[15%]',
+    width: 'lg:w-[15%] w-1/2',
     isDesc: true,
   },
   {
     label: 'Rewards',
     value: 'rewards',
-    width: 'lg:w-[17%]',
+    width: 'lg:w-[17%] w-full',
     isDesc: true,
   },
   {
     label: '',
     value: 'actions',
-    width: 'lg:w-[22%]',
+    width: 'lg:w-[22%] w-full',
     disabled: true,
   },
 ]

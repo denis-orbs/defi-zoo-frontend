@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from 'react'
 
 import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
+import TotalRewards from '@/app/mining/TotalRewards'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
@@ -59,7 +60,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre-Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
             Stake LP tokens to earn Early{currentProject.token.symbol}—your share of {currentProject.title} before
-            launch. Rewards are distributed at TGE and can be redeemed for {currentProject.token.symbol} or{' '}
+            launch. Rewards are distributed at TGE and can be redeemed for a mix of {currentProject.oToken.symbol} and{' '}
             {currentProject.veNft.symbol}.{' '}
             <a
               href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
@@ -82,8 +83,9 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
             placeholder='Search pools'
           />
         </div>
-        <div className='flex items-center justify-end'>
-          <Selection className='w-[250px]' data={viewSelections} isFull />
+        <div className='flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-end'>
+          <TotalRewards />
+          <Selection className='w-full max-w-[350px] sm:max-w-[250px]' data={viewSelections} isFull />
         </div>
       </div>
 

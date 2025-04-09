@@ -131,13 +131,13 @@ function formatPositionData(pool: PreMiningPool, index: number) {
                 <Image
                   className='size-4 rounded-full'
                   src={pool.rewardToken?.logoURI}
-                  alt={pool.rewardToken?.symbol}
+                  alt={pool.rewardToken?.eSymbol}
                   width={16}
                   height={16}
                 />
                 <span>{formatAmount(earnedNum)}</span>
               </div>
-              <Paragraph>{pool.rewardToken?.symbol}</Paragraph>
+              <Paragraph>{pool.rewardToken?.eSymbol || pool.rewardToken?.symbol}</Paragraph>
             </div>
           </div>
         </CustomTooltip>
@@ -245,6 +245,7 @@ export default function MyMiningPositionsTable({
         pageSize={pageSize}
         totalItems={totalItems}
         currentTab={currentTab}
+        initialLoadingRows={0}
       />
     </div>
   )

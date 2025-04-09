@@ -25,7 +25,6 @@ export default function AddGamma({
 }: AddGammaProps) {
   const [inputToken, setInputToken] = useState<'token0' | 'token1'>('token0')
   // const { data: gammaPoolRange } = useGammaPoolRange(pool)
-  // console.log(gammaPoolRange)
   const { mutate: addAndStake, isPending } = useGammaAddAndStake()
   const { isConnected } = useAccount()
 

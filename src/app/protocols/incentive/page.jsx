@@ -14,7 +14,6 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useMutateAssets } from '@/context/assetsContext'
 import { useBribeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
@@ -32,7 +31,6 @@ export default function IncentivePage() {
   const { account } = useWallet()
   const [pair, setPair] = useState(null)
   const [asset, setAsset] = useState(null)
-  const mutateAssets = useMutateAssets()
   const { data: pools } = usePools()
   const poolsWithGauge = useMemo(() => pools.filter(pool => pool && pool.gauge.address !== zeroAddress), [pools])
   const { onBribeAdd, pending } = useBribeAdd()
@@ -166,7 +164,6 @@ export default function IncentivePage() {
                     setAmount('')
                     setPair(null)
                     setAsset(null)
-                    mutateAssets()
                   })
                 }}
               >

@@ -307,6 +307,7 @@ function Header() {
             onClickHandler: () => {
               push('/pools')
             },
+            onMouseEnter: () => router.prefetch('/pools'),
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Ido)

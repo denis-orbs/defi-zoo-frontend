@@ -10,6 +10,7 @@ export interface PointData {
 }
 
 export enum Manager {
+  ALL = 'All',
   ICHI = 'Ichi',
   CLIP = 'Clip Finance',
   CLASSIC = 'Classic',

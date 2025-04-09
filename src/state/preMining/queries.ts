@@ -1,6 +1,6 @@
 import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
-import { Address } from 'viem'
+import { Address, formatUnits } from 'viem'
 
 import { CONTRACTS, PROTOCOL_TOKEN } from '@/config'
 import { preMiningAbi } from '@/constant/abi'
@@ -194,5 +194,43 @@ export async function fetchUserPreMiningData({
   } catch (error) {
     console.error('Error fetching user pre-mining data:', error)
     return pools
+  }
+}
+
+export async function fetchUserTotalPendingRewards({
+  chainId,
+  address,
+  pools,
+}: {
+  chainId: number
+  address: Address
+  pools: PreMiningPool[]
+}): Promise<string> {
+  try {
+    const contracts = pools.map(pool => ({
+      address: CONTRACTS.preMining[chainId],
+      abi: preMiningAbi,
+      functionName: 'pendingRewards',
+      args: [pool.pid, address],
+    }))
+
+    // @ts-ignore
+    const results = await readContracts(wagmiConfig, {
+      contracts,
+    })
+
+    const totalPendingRewards = results.reduce((acc, result) => {
+      if (result.status !== 'success' || typeof result.result !== 'bigint') return acc
+      return acc + result.result
+    }, 0n)
+
+    const protocolToken = PROTOCOL_TOKEN[chainId]
+
+    const formattedTotalPendingRewards = formatUnits(totalPendingRewards, protocolToken?.decimals)
+
+    return formattedTotalPendingRewards
+  } catch (error) {
+    console.error('Error fetching user total pending rewards:', error)
+    return '0'
   }
 }
