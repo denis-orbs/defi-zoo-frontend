@@ -30,7 +30,7 @@ import { Pool } from './types'
  * return <PoolList pools={pools} />
  * ```
  */
-export function usePools() {
+export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
@@ -43,7 +43,7 @@ export function usePools() {
       return enrichPoolsWithGaugeData(pools, assets)
     },
     enabled: Boolean(chainId && assets?.length > 0),
-    placeholderData: old => old,
+    placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
   })
 
@@ -57,12 +57,15 @@ export function usePools() {
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
-    placeholderData: old => old,
+    placeholderData: prev => prev || { pools: initialPools, hasChanges: false },
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
+  const hasChanges = verifiedPoolsQuery.data?.hasChanges
+  const poolData = hasChanges ? verifiedPoolsQuery.data?.pools : basePoolsQuery.data
+
   // Use verified pools if available, otherwise use base pools
-  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? []
+  const currentPools = poolData ?? initialPools ?? []
 
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
@@ -75,8 +78,8 @@ export function usePools() {
         assets: assets ?? [],
       }),
     enabled: !!address && currentPools.length > 0 && !!assets,
-    placeholderData: old => old,
-    staleTime: 60_000, // Cache user data for 1 minute
+    placeholderData: prev => prev || initialPools,
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 
   // Return full query object with the appropriate data
@@ -146,15 +149,11 @@ export function useConstantProducts() {
  * @returns {Pool[]} data - Top 5 project pools by TVL
  * @returns {boolean} isLoading - Loading state from base pools query
  */
-export function usePromotedPools() {
-  const { data: pools, ...rest } = usePools()
+export function usePromotedPools({ initialPools }: { initialPools?: Pool[] } = {}) {
+  const { data: pools, ...rest } = usePools({ initialPools })
   return {
     ...rest,
-    data:
-      pools
-        ?.filter(pool => pool.promoted)
-        .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
-        .slice(0, 5) ?? [],
+    data: pools?.filter(pool => pool?.promoted)?.slice(0, 5) ?? [],
   }
 }
 

@@ -3,24 +3,29 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { useAssets } from '@/state/assets'
 import { usePools } from '@/state/pools'
-import { Manager } from '@/state/pools/types'
+import { Manager, Pool } from '@/state/pools/types'
 
 import { claimFeeRewards } from './mutations'
 import { buildPairs, fetchPairs } from './queries'
 import { BasePair, Pair } from './types'
 
-export function usePairs() {
+export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]; initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { data: assets = [] } = useAssets()
-  const { data: pools = [] } = usePools()
+  const { data: pools } = usePools({ initialPools })
 
   // Base pairs: stays fresh for 10 minutes
   const { data: basePairs, isLoading: isBaseLoading } = useQuery<BasePair[], Error>({
-    queryKey: ['pairs', chainId],
+    queryKey: ['basePairs', chainId],
     queryFn: () => fetchPairs({ chainId, assets }),
     enabled: Boolean(chainId && assets.length > 0),
-    placeholderData: old => old,
-    staleTime: 600_000,
+    refetchInterval: 60_000, // 1 minute
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    placeholderData: prev => {
+      if (prev) return prev
+      return initialPairs
+    },
   })
 
   // Enriched pairs with additional data
@@ -28,18 +33,21 @@ export function usePairs() {
     queryKey: ['pairs', chainId, 'enriched', pools],
     queryFn: () =>
       buildPairs({
-        basePairs: basePairs || [],
+        basePairs: basePairs || initialPairs || [],
         assets,
         pools,
         chainId,
       }),
-    enabled: Boolean(basePairs?.length > 0 && assets.length > 0 && pools.length > 0),
-    staleTime: 60_000,
-    placeholderData: old => old,
+    enabled: Boolean((basePairs?.length > 0 || initialPairs?.length > 0) && assets.length > 0 && pools.length > 0),
+    placeholderData: prev => {
+      if (prev) return prev
+      return initialPairs
+    },
+    refetchInterval: 60_000, // 1 minute
   })
 
   return {
-    data: enrichedPairs ?? [],
+    data: enrichedPairs ?? initialPairs ?? [],
     isLoading: isBaseLoading || isEnrichLoading,
   }
 }

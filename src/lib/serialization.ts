@@ -37,13 +37,13 @@ export function serializeData(obj: any): SerializedValue {
   }
 
   if (Array.isArray(obj)) {
-    return obj.map(serializeData)
+    return obj.map(item => (item !== null ? serializeData(item) : null))
   }
 
   if (typeof obj === 'object') {
     const result: Record<string, SerializedValue> = {}
     for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined) {
         result[key] = serializeData(obj[key])
       }
     }
@@ -69,13 +69,13 @@ export function deserializeData(obj: any): any {
   }
 
   if (Array.isArray(obj)) {
-    return obj.map(deserializeData)
+    return obj.map(item => (item !== null ? deserializeData(item) : null))
   }
 
   if (typeof obj === 'object') {
     const result: Record<string, any> = {}
     for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined) {
         result[key] = deserializeData(obj[key])
       }
     }

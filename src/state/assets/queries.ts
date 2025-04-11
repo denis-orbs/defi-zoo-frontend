@@ -24,7 +24,12 @@ export async function fetchAssets({ chainId }: { chainId: number }): Promise<Ass
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
   const assets = await response.json()
-  return [NATIVE_CURRENCY[chainId], ...assets]
+  // todo: figure out a better way to handle native assets
+  const nativeAsset = {
+    ...NATIVE_CURRENCY[chainId],
+    price: assets.find(asset => asset.address === NATIVE_CURRENCY[chainId].address)?.price,
+  }
+  return [nativeAsset, ...assets]
 }
 
 /**
@@ -46,24 +51,26 @@ export async function fetchVerifiedAssets({
 }: {
   chainId: number
   baseAssets: Asset[]
-}): Promise<Asset[]> {
+}): Promise<{ assets: Asset[]; hasChanges: boolean }> {
   try {
     // Early return if no assets or chainId mismatch
     if (!baseAssets.length || baseAssets?.some(asset => asset.chainId !== chainId)) {
       console.warn('Chain ID mismatch or no assets, skipping verification')
-      return baseAssets
+      return { assets: baseAssets, hasChanges: false }
     }
 
     const trustedListResponse = await fetch(`${serviceUrls[chainId].listRepo}/tokens/${chainId}.json`)
     if (!trustedListResponse.ok) {
       console.warn('Failed to fetch trusted assets list for verification.')
-      return baseAssets
+      return { assets: baseAssets, hasChanges: false }
     }
     const trustedAssets = await trustedListResponse.json()
-    return sanityCheck(baseAssets, trustedAssets)
+    const verifiedAssets = sanityCheck(baseAssets, trustedAssets)
+    // If the length of the verified assets is not equal to the length of the trusted assets, then there are changes
+    return { assets: verifiedAssets, hasChanges: verifiedAssets.length !== trustedAssets.length }
   } catch (error) {
     console.error('Error during asset verification:', error)
-    return baseAssets
+    return { assets: baseAssets, hasChanges: false }
   }
 }
 
@@ -133,8 +140,18 @@ export async function fetchUserBalances({ account }: { account?: Address }): Pro
  * @param {Address} [params.account] - The account address to check balances for
  * @returns {Promise<Asset[]>} A promise that resolves to the assets with updated balances
  */
-export async function fetchUserAssets({ assets, account }: { assets: Asset[]; account?: Address }): Promise<Asset[]> {
-  const calls = assets.map(asset => ({
+export async function fetchUserAssets({
+  assets,
+  account,
+  chainId,
+}: {
+  assets: Asset[]
+  account?: Address
+  chainId: number
+}): Promise<Asset[]> {
+  // Filter out the native currency
+  const nonNativeAssets = assets.filter(asset => asset.address !== NATIVE_CURRENCY[chainId].address)
+  const calls = nonNativeAssets.map(asset => ({
     address: asset.address,
     abi: erc20Abi,
     functionName: 'balanceOf',
@@ -144,10 +161,10 @@ export async function fetchUserAssets({ assets, account }: { assets: Asset[]; ac
   // @ts-ignore - Ignore type checking for the contract calls
   const response = await readContracts(wagmiConfig, { contracts: calls })
   const results = response.map((result, index) => ({
-    ...assets[index],
+    ...nonNativeAssets[index],
     balance: new BigNumber(result.result.toString()),
     formattedBalance: result.result?.toString()
-      ? formatUnits(BigInt(result.result.toString()), assets[index].decimals)
+      ? formatUnits(BigInt(result.result.toString()), nonNativeAssets[index].decimals)
       : undefined,
   }))
   return results

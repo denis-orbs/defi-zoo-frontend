@@ -1,169 +1,92 @@
-'use client'
+import React from 'react'
 
-import { useTranslations } from 'next-intl'
-import { useMemo, useState } from 'react'
-
+import { sortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
-import { EmphasisButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
 import Points from '@/components/points'
-import Table from '@/components/table'
-import { SortOption } from '@/components/table/SortOption'
-import CustomTooltip from '@/components/tooltip'
+import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
-import { Manager, PointData } from '@/state/pools/types'
-import { InfoIcon } from '@/svgs'
+import { PointData } from '@/state/pools'
 
-// Import the constants
-import { listPoolAddressSpecial } from './poolConstants'
+import { AddLiquidityButton } from './ActionButtons'
 
-const sortOptions: SortOption[] = [
-  {
-    label: 'Pair',
-    value: 'pair',
-    width: 'lg:w-[25%]',
-    isDesc: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[20%]',
-    isDesc: true,
-  },
-  {
-    label: 'TVL',
-    value: 'tvl',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Volume (24h)',
-    value: 'volume',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Fees (24h)',
-    value: 'fee',
-    width: 'lg:w-[calc(25%-135px)]',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:w-[135px]',
-    isDesc: false,
-    disabled: true,
-  },
-]
+// Function to filter pairs by search text
+function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
+  if (!searchText) return pairs
+  const lowerSearchText = searchText.toLowerCase()
+  return pairs.filter(pair => {
+    const symbol = pair.symbol?.toLowerCase() || ''
+    const withSpace = symbol.replace('/', ' ')
+    const withComma = symbol.replace('/', ',')
 
-interface PoolsTableProps {
-  data: Pair[]
-  initialSort?: SortOption
-  onManagePool: (pair: Pair) => void
-  hidePagination?: boolean
+    return (
+      symbol.includes(lowerSearchText) || withSpace.includes(lowerSearchText) || withComma.includes(lowerSearchText)
+    )
+  })
 }
 
-export default function PoolsTable({
-  data,
-  initialSort = sortOptions[2],
-  onManagePool,
-  hidePagination = false,
-}: PoolsTableProps) {
-  const [sort, setSort] = useState<SortOption>(initialSort)
-  const [currentPage, setCurrentPage] = useState(1)
-  const t = useTranslations()
+// Format pair data for display
+function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
+  const totalLiquidity = pair.tvlUSD || 0
+  const volume24h = pair.dayVolume || 0
+  const feesGenerated = pair.dayFees || 0
+  const apr = pair.apr || 0
 
-  const sortedData = useMemo(
-    () =>
-      [...data].sort((a: Pair, b: Pair) => {
-        switch (sort.value) {
-          case 'pair':
-            return sort.isDesc ? b.symbol.localeCompare(a.symbol) : a.symbol.localeCompare(b.symbol)
-          case 'apr':
-            return sort.isDesc
-              ? (Number(b.highApr) || 0) - (Number(a.highApr) || 0)
-              : (Number(a.highApr) || 0) - (Number(b.highApr) || 0)
-          case 'tvl':
-            return sort.isDesc
-              ? (Number(b.tvlUSD) || 0) - (Number(a.tvlUSD) || 0)
-              : (Number(a.tvlUSD) || 0) - (Number(b.tvlUSD) || 0)
-          case 'volume':
-            return sort.isDesc
-              ? (Number(b.dayVolume) || 0) - (Number(a.dayVolume) || 0)
-              : (Number(a.dayVolume) || 0) - (Number(b.dayVolume) || 0)
-          case 'fee':
-            return sort.isDesc
-              ? (Number(b.dayFees) || 0) - (Number(a.dayFees) || 0)
-              : (Number(a.dayFees) || 0) - (Number(b.dayFees) || 0)
-          default:
-            return 0
-        }
-      }),
-    [data, sort.value, sort.isDesc],
-  )
+  // Fixed unsafe optional chaining - added null check for subpools array
+  const maxTotalApr =
+    pair?.subpools && pair.subpools.length > 0
+      ? Math.max(...pair.subpools.map(sub => Number(sub?.gauge?.apr) || 0))
+      : Number(pair?.highApr) || 0
 
-  const finalPools = useMemo(() => {
-    let pinnedData = [...sortedData]
-
-    // Handle pinned pools if needed
-    const pinnedPools: string[] = []
-    if (pinnedPools.length > 0) {
-      pinnedData = sortedData
-        .filter(item => pinnedPools.includes(item?.address))
-        .concat(sortedData.filter(item => !pinnedPools.includes(item?.address)))
-    }
-
-    return pinnedData.map(pair => {
-      // Calculate total APR by finding max APR including extra rewards for each subpool
-      const subpoolAprs =
-        pair?.subpools?.map(sub => {
-          const baseApr = Number(sub?.gauge?.apr) || 0
-          const extraRewardsApr = (sub?.extraRewards || [])
-            .filter(reward => !reward.isFinished)
-            .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-          return baseApr + extraRewardsApr
-        }) || []
-
-      // Find the maximum total APR across all subpools
-      const maxTotalApr = subpoolAprs.length > 0 ? Math.max(...subpoolAprs) : Number(pair?.highApr) || 0
-
-      return {
-        pair: (
-          <div className='flex items-center gap-3'>
-            <IconGroup
-              className='-space-x-2'
-              classNames={{
-                image: 'outline-2 w-7 h-7',
-              }}
-              logo1={pair?.token0?.logoURI}
-              logo2={pair?.token1?.logoURI}
-            />
-            <div className='flex flex-col'>
-              <TextHeading>{pair?.symbol}</TextHeading>
-              <Paragraph className='text-sm'>{t(pair?.type === 'Volatile' ? 'Classic' : pair?.type)}</Paragraph>
+  return {
+    id: `pair-${pair.symbol}-${idx}`,
+    symbol: pair.symbol,
+    totalLiquidity,
+    volume24h,
+    feesGenerated,
+    aprValue: apr,
+    highApr: pair.highApr,
+    // Pre-formatted display components
+    pool: (
+      <div className='flex w-full items-center gap-3 '>
+        {isLoading ? (
+          <>
+            <div className='h-7 w-7 animate-pulse rounded-full bg-neutral-800' />
+            <div className='flex flex-col gap-1'>
+              <div className='h-5 w-24 animate-pulse rounded bg-neutral-800' />
+              <div className='h-4 w-16 animate-pulse rounded bg-neutral-800' />
             </div>
-
-            {listPoolAddressSpecial.includes(pair?.address) && (
-              <div className='flex items-center gap-2'>
-                <div className='size-6' data-tooltip-id={`pool-special-${pair?.address}`}>
-                  <NextImage
-                    className='h-full w-full rounded-full object-cover'
-                    alt='EtherFi'
-                    src='/images/GQhgnIEbUAA4gjewe.jpeg'
-                  />
-                </div>
-                <CustomTooltip id={`pool-special-${pair?.address}`} className='rounded-md !py-2' place='top'>
-                  <TextHeading className='text-xs'>{t('Pool Special tooltip')}</TextHeading>
-                </CustomTooltip>
-              </div>
-            )}
-          </div>
-        ),
-        apr: (
+          </>
+        ) : (
+          <>
+            <div className='min-w-[60px]'>
+              <IconGroup
+                className='-space-x-2'
+                classNames={{
+                  image: 'outline-2 w-7 h-7',
+                }}
+                logo1={pair?.token0?.logoURI}
+                logo2={pair?.token1?.logoURI}
+              />
+            </div>
+            <div className='flex flex-col gap-1 '>
+              <TextHeading>{pair?.symbol}</TextHeading>
+              <Paragraph className='text-sm'>
+                {pair?.manager} {pair?.type}
+              </Paragraph>
+            </div>
+          </>
+        )}
+      </div>
+    ),
+    apr: (
+      <div className='flex items-center'>
+        {pair?.apr === undefined ? (
+          <div className='h-6 w-16 animate-pulse rounded bg-neutral-800' />
+        ) : (
           <>
             <AprDisplay
               apr={`${formatAmount(maxTotalApr, true)}%`}
@@ -172,7 +95,7 @@ export default function PoolsTable({
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
               tooltip={
                 <div className='flex flex-col gap-1'>
-                  {pair?.subpools?.map((sub, idx) => {
+                  {pair?.subpools?.map((sub, subIdx) => {
                     const subExtraRewardsApr = (sub?.extraRewards || [])
                       .filter(reward => !reward.isFinished)
                       .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
@@ -180,14 +103,9 @@ export default function PoolsTable({
                     const subTotalApr = (Number(sub?.gauge?.apr) || 0) + subExtraRewardsApr
 
                     return (
-                      <div className='flex justify-between gap-2' key={`pair-${idx}`}>
+                      <div className='flex justify-between gap-2' key={`pair-${subIdx}`}>
                         <div className='flex gap-1'>
                           <TextHeading className='text-xs'>{sub?.title}</TextHeading>
-                          {sub?.manager === Manager.ICHI && (
-                            <Paragraph className='text-xs'>
-                              {sub?.allowed0 ? sub?.token0?.symbol : sub?.allowed1 ? sub?.token1?.symbol : ''}
-                            </Paragraph>
-                          )}
                         </div>
                         <Paragraph className='text-xs'>{formatAmount(subTotalApr)}%</Paragraph>
                       </div>
@@ -197,8 +115,8 @@ export default function PoolsTable({
                   {pair?.subpools?.flatMap(sub =>
                     (sub?.extraRewards || [])
                       .filter(reward => !reward.isFinished)
-                      .map((reward, index) => (
-                        <div key={`extra-${index}`} className='flex justify-between gap-2'>
+                      .map((reward, rewardIdx) => (
+                        <div key={`extra-${rewardIdx}`} className='flex justify-between gap-2'>
                           <div className='flex items-center gap-1'>
                             <NextImage
                               src={reward.logoURI}
@@ -224,39 +142,116 @@ export default function PoolsTable({
               }
             />
           </>
-        ),
-        tvl: (
-          <div className='flex items-center gap-1'>
-            <Paragraph className='min-w-0 flex-1 truncate'>${formatAmount(pair?.tvlUSD)}</Paragraph>
-            <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`tvl-${pair?.address}`} />
-            <CustomTooltip id={`tvl-${pair?.address}`}>
-              <div className='flex flex-col gap-1'>
-                <p>{`${formatAmount(pair?.reserve0)} ${pair?.token0?.symbol}`}</p>
-                <p>{`${formatAmount(pair?.reserve1)} ${pair?.token1?.symbol}`}</p>
-              </div>
-            </CustomTooltip>
-          </div>
-        ),
-        volume: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayVolume)}</Paragraph>,
-        fee: <Paragraph className='w-full min-w-0 truncate'>${formatAmount(pair?.dayFees)}</Paragraph>,
-        action: (
-          <EmphasisButton className='w-full lg:w-fit' onClick={() => onManagePool(pair)}>
-            {t('Add')}
-          </EmphasisButton>
-        ),
-      }
-    })
-  }, [sortedData, t, onManagePool])
+        )}
+      </div>
+    ),
+    liquidity: (
+      <div className='flex items-center'>
+        {pair?.tvlUSD === undefined ? (
+          <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
+        ) : (
+          <Paragraph>${formatAmount(totalLiquidity)}</Paragraph>
+        )}
+      </div>
+    ),
+    volume: (
+      <div className='flex items-center'>
+        {pair?.dayVolume === undefined ? (
+          <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
+        ) : (
+          <Paragraph>${formatAmount(volume24h)}</Paragraph>
+        )}
+      </div>
+    ),
+    fees: (
+      <div className='flex items-center'>
+        {pair?.dayFees === undefined ? (
+          <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
+        ) : (
+          <Paragraph>${formatAmount(feesGenerated)}</Paragraph>
+        )}
+      </div>
+    ),
+    actions: (
+      <div className='flex w-full items-center justify-end'>
+        <AddLiquidityButton pair={pair} />
+      </div>
+    ),
+  }
+}
+
+interface PoolsTableProps {
+  pairs: Pair[]
+  searchText?: string
+  pageSize?: number
+  currentPage?: number
+  currentSort?: string
+  isDescSort?: boolean
+  currentTab?: string
+}
+
+export default function PoolsTable({
+  pairs = [],
+  searchText = '',
+  pageSize = 10,
+  currentPage = 1,
+  currentSort = 'liquidity',
+  isDescSort = true,
+  currentTab,
+}: PoolsTableProps) {
+  // Filter, format, and sort pairs
+  const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
+  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false))
+
+  // Sort the pairs
+  const sortedPairs = [...formattedPairs].sort((a, b) => {
+    if (currentSort === 'liquidity') {
+      return isDescSort ? b.totalLiquidity - a.totalLiquidity : a.totalLiquidity - b.totalLiquidity
+    }
+    if (currentSort === 'volume') {
+      return isDescSort ? b.volume24h - a.volume24h : a.volume24h - b.volume24h
+    }
+    if (currentSort === 'fees') {
+      return isDescSort ? b.feesGenerated - a.feesGenerated : a.feesGenerated - b.feesGenerated
+    }
+    if (currentSort === 'apr') {
+      return isDescSort ? Number(b.highApr) - Number(a.highApr) : Number(a.highApr) - Number(b.highApr)
+    }
+    if (currentSort === 'pool') {
+      return isDescSort ? b.symbol?.localeCompare(a.symbol || '') : a.symbol?.localeCompare(b.symbol || '')
+    }
+    return 0
+  })
+
+  // Pagination
+  const totalItems = sortedPairs.length
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
+  const validPage = Math.min(Math.max(1, currentPage), totalPages)
+  const paginatedPairs = sortedPairs.slice((validPage - 1) * pageSize, validPage * pageSize)
+
+  // Prepare sort options for table
+  const tableSortOptions = sortOptions.map(option => ({
+    value: option.value,
+    label: option.label,
+    width: option.width,
+    disabled: option.value === 'actions',
+    justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
+    mobileDropdown: option.mobileDropdown,
+  }))
 
   return (
-    <Table
-      sortOptions={sortOptions}
-      data={finalPools}
-      sort={sort}
-      setSort={setSort}
-      currentPage={currentPage}
-      setCurrentPage={setCurrentPage}
-      hidePagination={hidePagination}
-    />
+    <div className='pools-table-container'>
+      <ServerTable
+        sortOptions={tableSortOptions}
+        data={paginatedPairs}
+        currentSort={currentSort}
+        isDescSort={isDescSort}
+        currentPage={validPage}
+        totalPages={totalPages}
+        pageSize={pageSize}
+        totalItems={totalItems}
+        currentTab={currentTab}
+      />
+    </div>
   )
 }

@@ -307,6 +307,7 @@ function Header() {
             onClickHandler: () => {
               push('/pools')
             },
+            onMouseEnter: () => router.prefetch('/pools'),
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Ido)
@@ -476,7 +477,6 @@ function Header() {
                   <div
                     className='flex items-center justify-center py-3'
                     onMouseEnter={() => {
-                      console.log('onMouseEnter', item.label)
                       setOpenMenu(item.label)
                       if (item.onMouseEnter) {
                         item.onMouseEnter()

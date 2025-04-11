@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 
 import { cn } from '@/lib/utils'
@@ -12,13 +10,13 @@ function IconGroup({ logo1, logo2, className, classNames }) {
       <CircleImage
         className={cn('outline outline-2 outline-primary-950', classNames?.image)}
         src={logo1}
-        alt='Project First Logo'
+        alt='Token One Logo'
       />
       {logo2 && (
         <CircleImage
           className={cn('z-1 rounded-full outline outline-2 outline-primary-950', classNames?.image)}
           src={logo2}
-          alt='Project Second Logo'
+          alt='Token Two Logo'
         />
       )}
     </div>

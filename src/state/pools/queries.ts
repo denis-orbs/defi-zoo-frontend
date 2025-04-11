@@ -17,11 +17,21 @@ import { PairInfo, Pool } from './types'
  * @param {Object} params - The parameters for fetching pools
  * @param {number} params.chainId - The blockchain network ID
  * @param {Asset[]} params.assets - The assets to enrich pool data with
+ * @param {string} [params.query] - Optional query parameters to append to the URL
  * @returns {Promise<Pool[]>} A promise that resolves to an array of pools
  * @throws {Error} If the network request fails
  */
-export async function fetchPools({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<Pool[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/pools`)
+export async function fetchPools({
+  chainId,
+  assets,
+  query,
+}: {
+  chainId: number
+  assets: Asset[]
+  query?: string
+}): Promise<Pool[]> {
+  const url = `${serviceUrls[chainId].backend}/tracking/pools${query ? `?${query}` : ''}`
+  const response = await fetch(url)
   if (!response.ok) {
     throw new Error('Failed to fetch pools, Network response was not ok')
   }
@@ -56,12 +66,12 @@ export async function fetchVerifiedPools({
 }: {
   chainId: number
   basePools: Pool[]
-}): Promise<Pool[]> {
+}): Promise<{ pools: Pool[]; hasChanges: boolean }> {
   try {
     // Early return if no pools or chainId mismatch
     if (!basePools.length || basePools?.some(pool => pool.chainId !== chainId)) {
       console.warn('Chain ID mismatch or no pools, skipping verification')
-      return basePools
+      return { pools: basePools, hasChanges: false }
     }
 
     const gaugesAreActive = isFeatureEnabled(chainId, FeatureFlag.Pools)
@@ -76,17 +86,19 @@ export async function fetchVerifiedPools({
 
     if (!strategiesResponse.ok || !gaugesResponse.ok) {
       console.warn('Failed to fetch trusted pools lists for verification.')
-      return basePools
+      return { pools: basePools, hasChanges: false }
     }
 
     // Parse both responses
     const [strategies, gauges] = await Promise.all([strategiesResponse.json(), gaugesResponse.json()])
 
     // Verify pools against both trusted sources
-    return poolSanityCheck(basePools, strategies, gauges)
+    const verifiedPools = poolSanityCheck(basePools, strategies, gauges)
+
+    return { pools: verifiedPools, hasChanges: verifiedPools.length !== basePools.length }
   } catch (error) {
     console.error('Error during pool verification:', error)
-    return basePools
+    return { pools: basePools, hasChanges: false }
   }
 }
 
