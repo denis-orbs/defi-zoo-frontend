@@ -232,7 +232,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
             checked={isInactive}
             onChange={() => setIsInactive(!isInactive)}
             toggleId='active-desktop'
-            label={isInactive ? 'Inactive Pools' : 'Active Pools'}
+            label={isInactive ? 'Inactive Pools' : 'Inactive Pools'}
           />
         </div>
 
