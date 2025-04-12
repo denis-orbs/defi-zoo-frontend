@@ -11,7 +11,6 @@ import NextImage from '@/components/image/NextImage'
 import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { useOptionsToken } from '@/state/assets'
 import { Pair } from '@/state/pairs/types'
@@ -104,10 +103,7 @@ export default function MyPoolsPositionsTable({
                     />
                     <div className='flex flex-col'>
                       <TextHeading>{pair?.symbol}</TextHeading>
-                      <Paragraph className='text-sm'>
-                        {GAMMA_TYPES.includes(pool?.title) ? 'Gamma' : pool?.title}
-                        {GAMMA_TYPES.includes(pool?.title) && ` - ${pool?.title}`}
-                      </Paragraph>
+                      <Paragraph className='text-sm'>{pool?.title}</Paragraph>
                     </div>
                   </div>
                 ),
