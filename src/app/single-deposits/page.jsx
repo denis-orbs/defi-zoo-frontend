@@ -28,7 +28,7 @@ const sortOptions = [
   {
     label: 'Pair',
     value: 'pair',
-    width: 'lg:w-[35%]',
+    width: 'lg:w-[30%]',
     isDesc: true,
   },
   {
@@ -52,7 +52,7 @@ const sortOptions = [
   {
     label: 'Earnings',
     value: 'earnings',
-    width: 'lg:w-[calc(20%-135px)]',
+    width: 'lg:w-[calc(25%-135px)]',
     isDesc: true,
   },
   {
