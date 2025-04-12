@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 
 import AprDisplay from '@/components/apr'
@@ -70,7 +72,7 @@ function PoolDetails({ pool }: { pool: Pool }) {
       <div className='flex items-center justify-between'>
         <Paragraph className='text-sm'>APR</Paragraph>
         <div className='flex items-center gap-1'>
-          <AprDisplay apr={`${formatAmount(calculatedApr, true)}%`} small boosted={isBoosted} />
+          <AprDisplay apr={calculatedApr} boosted={isBoosted} small minimal noClick />
         </div>
       </div>
       <div className='flex items-center justify-between'>

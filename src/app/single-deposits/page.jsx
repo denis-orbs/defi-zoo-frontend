@@ -1,7 +1,6 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -11,7 +10,6 @@ import Dropdown from '@/components/dropdown'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import ProgressBar from '@/components/loadingBar'
-import Points from '@/components/points'
 import Table from '@/components/table'
 import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -172,7 +170,8 @@ export default function SingleDepositsPage() {
 
         const formattedSymbol = `${depositToken.symbol}/${otherToken.symbol}`
         const extraRewards = pool?.extraRewards?.filter(reward => !reward.isFinished)
-        const extraReardsApr = extraRewards?.reduce((acc, reward) => acc + Number(reward.apr), 0)
+        const _extraRewardsApr = extraRewards?.reduce((acc, reward) => acc + Number(reward.apr), 0)
+        const hasBoost = extraRewards?.some(reward => !reward.isFinished)
 
         return {
           pair: (
@@ -225,42 +224,14 @@ export default function SingleDepositsPage() {
             </div>
           ),
           apr: (
-            <>
+            <div className='flex items-center'>
               <AprDisplay
-                apr={`${formatAmount(pool.gauge.apr + extraReardsApr)}%`}
-                poolAddress={pool.address}
-                withTooltip
-                boosted={extraRewards?.length > 0}
-                tooltip={
-                  <div className='flex flex-col gap-1'>
-                    <div className='flex justify-between gap-3 text-xs'>
-                      <span>{`${currentProject.oToken.symbol} → ${currentProject.veNft.name}`}</span>
-                      <span>{formatAmount(pool.gauge.apr, true)}%</span>
-                    </div>
-                    <div className='flex justify-between gap-3 text-xs'>
-                      <span>{`${currentProject.oToken.symbol} → ${currentProject.token.symbol}`}</span>
-                      <span>{formatAmount(pool.gauge.minApr, true)}%</span>
-                    </div>
-                    {extraRewards.map((reward, index) => (
-                      <div key={index} className='flex justify-between gap-3 text-xs'>
-                        <div className='flex items-center gap-1'>
-                          <Image
-                            src={reward.logoURI}
-                            alt={reward.symbol}
-                            width={14}
-                            height={14}
-                            className='rounded-full'
-                          />
-                          <span>{`${reward.symbol}`}</span>
-                        </div>
-                        <span>{formatAmount(reward.apr, true)}%</span>
-                      </div>
-                    ))}
-                  </div>
-                }
+                apr={pool.gauge.apr}
+                extraRewards={pool.extraRewards}
+                points={pool.points}
+                boosted={hasBoost}
               />
-              <Points points={pool.points} />
-            </>
+            </div>
           ),
           tvl: (
             <div className='flex min-h-[80px] w-full flex-col items-start justify-start pt-3'>
@@ -344,16 +315,7 @@ export default function SingleDepositsPage() {
           ),
         }
       }),
-    [
-      sortedData,
-      t,
-      currentProject.oToken.symbol,
-      currentProject.token.symbol,
-      currentProject.veNft.name,
-      handleClaim,
-      claimingPoolAddress,
-      pending,
-    ],
+    [sortedData, t, currentProject.oToken.symbol, handleClaim, claimingPoolAddress, pending],
   )
 
   useEffect(() => {
