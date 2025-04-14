@@ -411,10 +411,7 @@ export const fetchLiquidityHubQuote = async ({
   currencyOutUsdPrice,
   bestQuote,
   signal,
-}: AggregatorQuoteParams & {
-  bestQuote?: QuoteReponse
-  signal: AbortSignal
-}): Promise<QuoteReponse | null> => {
+}: AggregatorQuoteParams & { bestQuote?: QuoteReponse; signal: AbortSignal }): Promise<QuoteReponse | null> => {
   try {
     const sdk = constructSDK({ partner: 'lynex', chainId })
     const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
@@ -439,22 +436,25 @@ export const fetchLiquidityHubQuote = async ({
       return null
     }
 
-    const outputAmountFormatted = fromWei(quote.outAmount, currencyOut.decimals).toString()
-    const quoteDetails = calculateQuoteDetails(
-      outputAmountFormatted,
-      fromAmount,
-      currencyOut,
-      slippage,
-      currencyInUsdPrice,
-      currencyOutUsdPrice,
-    )
+    const outputAmountFormatted = fromWei(quote.outAmountWS, currencyOut.decimals).toString()
+    const quoteDetails = {
+      ...calculateQuoteDetails(
+        outputAmountFormatted,
+        fromAmount,
+        currencyOut,
+        slippage,
+        currencyInUsdPrice,
+        currencyOutUsdPrice,
+      ),
+      minimumAmountOut: fromWei(quote.userMinOutAmountWithGas, currencyOut.decimals).toString(),
+    }
 
     return {
       quoteSource: QuoteSource.LIQUIDITY_HUB,
       ...quoteDetails,
       trade: {
         inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
-        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(quote.outAmount)),
+        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(quote.outAmountWS)),
         minimumAmountOut: quoteDetails.minimumAmountOut,
         executionData: quote,
       },
