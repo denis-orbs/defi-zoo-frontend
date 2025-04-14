@@ -132,7 +132,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
 export default function ServerPoolsTable({
   pools = [],
   searchText = '',
-  pageSize = 10,
+  pageSize = 20,
   currentPage = 1,
   currentSort = 'multiplier',
   isDescSort = true,
