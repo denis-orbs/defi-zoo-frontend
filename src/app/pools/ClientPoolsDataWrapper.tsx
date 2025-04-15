@@ -1,20 +1,20 @@
-'use client';
+'use client'
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react'
 
-import PoolsTable from '@/app/pools/PoolsTable';
-import Dropdown from '@/components/dropdown';
-import SearchInput from '@/components/input/SearchInput';
-import Selection from '@/components/selection';
-import { useTableParams } from '@/components/serverTable/useTableParams';
-import Toggle from '@/components/toggle';
-import { usePairs } from '@/state/pairs';
-import { usePromotedPools } from '@/state/pools';
-import { Manager } from '@/state/pools/types';
+import PoolsTable from '@/app/pools/PoolsTable'
+import Dropdown from '@/components/dropdown'
+import SearchInput from '@/components/input/SearchInput'
+import Selection from '@/components/selection'
+import { useTableParams } from '@/components/serverTable/useTableParams'
+import Toggle from '@/components/toggle'
+import { usePairs } from '@/state/pairs'
+import { usePromotedPools } from '@/state/pools'
+import { Manager } from '@/state/pools/types'
 
-import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons';
-import MyPoolsPositionsTable from './MyPoolsPositionsTable';
-import ProjectPools from './ProjectPools';
+import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
+import MyPoolsPositionsTable from './MyPoolsPositionsTable'
+import ProjectPools from './ProjectPools'
 
 // Define pool types enum
 enum PoolType {
@@ -33,8 +33,8 @@ enum Strategy {
 }
 
 interface Props {
-  initialPairs?: any[];
-  initialPools?: any[];
+  initialPairs?: any[]
+  initialPools?: any[]
 }
 
 export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: Props) {
@@ -42,20 +42,20 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'liquidity',
     defaultTab: 'pools',
-  });
+  })
 
   // Move poolType and strategy to local state
-  const [poolType, setPoolType] = useState(PoolType.ALL);
-  const [strategy, setStrategy] = useState(Strategy.ALL);
+  const [poolType, setPoolType] = useState(PoolType.ALL)
+  const [strategy, setStrategy] = useState(Strategy.ALL)
 
-  const { data: pairs } = usePairs({ initialPairs, initialPools });
-  const { data: pools } = usePromotedPools({ initialPools });
+  const { data: pairs } = usePairs({ initialPairs, initialPools })
+  const { data: pools } = usePromotedPools({ initialPools })
 
   // Local state - just for React's controlled inputs
-  const [searchText, setSearchText] = useState(search);
+  const [searchText, setSearchText] = useState(search)
 
   // Add state for inactive pools toggle
-  const [isInactive, setIsInactive] = useState(false);
+  const [isInactive, setIsInactive] = useState(false)
 
   // Generate strategy selections for dropdown
   const strategySelections = useMemo(
@@ -66,24 +66,24 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         onClickHandler: () => setStrategy(item),
       })),
     [strategy, setStrategy],
-  );
+  )
 
   // Filter pairs by active/inactive status, type, strategy and search
   const filteredPairs = useMemo(() => {
-    if (!pairs) return [];
+    if (!pairs) return []
 
     // First filter by active/inactive status
-    let filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0));
+    let filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0))
 
     if (poolType !== PoolType.ALL) {
       filtered = filtered.filter(item => {
         // Handle "CLASSIC" mapping to "Volatile" type
         if (poolType === PoolType.CLASSIC) {
-          return item?.type === 'Volatile';
+          return item?.type === 'Volatile'
         }
         // For other pool types, directly compare with the item's type
-        return item?.type === poolType;
-      });
+        return item?.type === poolType
+      })
     }
 
     // Filter by strategy regardless of pool type selection
@@ -92,42 +92,42 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         item?.subpools?.some(sub => {
           switch (strategy) {
             case Strategy.GAMMA:
-              return sub.manager === Manager.GAMMA;
+              return sub.manager === Manager.GAMMA
             case Strategy.DEFIEDGE:
-              return sub.manager === Manager.DEFIEDGE;
+              return sub.manager === Manager.DEFIEDGE
             case Strategy.ICHI:
-              return sub.manager === Manager.ICHI;
+              return sub.manager === Manager.ICHI
             default:
-              return false;
+              return false
           }
         }),
-      );
+      )
     }
 
     // Finally filter by search text
-    if (!search) return filtered;
+    if (!search) return filtered
 
-    const lowerSearch = search.toLowerCase();
+    const lowerSearch = search.toLowerCase()
     return filtered.filter(pair => {
-      const symbol = pair.symbol?.toLowerCase() || '';
-      const withSpace = symbol.replace('/', ' ');
-      const withComma = symbol.replace('/', ',');
+      const symbol = pair.symbol?.toLowerCase() || ''
+      const withSpace = symbol.replace('/', ' ')
+      const withComma = symbol.replace('/', ',')
 
       // Match by pool type
-      const typeMatch = pair?.type?.toLowerCase().includes(lowerSearch);
+      const typeMatch = pair?.type?.toLowerCase().includes(lowerSearch)
 
       // Match by strategy/manager
       const strategyMatch = pair?.subpools?.some(sub => {
         // Match by manager name (Gamma, DefiEdge, ICHI)
-        if (sub.manager?.toLowerCase().includes(lowerSearch)) return true;
+        if (sub.manager?.toLowerCase().includes(lowerSearch)) return true
 
         // Match by strategy name
         return Object.values(Strategy).some(
           strategyName =>
             sub?.title?.toLowerCase().includes(strategyName.toLowerCase()) &&
             strategyName.toLowerCase().includes(lowerSearch),
-        );
-      });
+        )
+      })
 
       return (
         symbol.includes(lowerSearch) ||
@@ -135,31 +135,31 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         withComma.includes(lowerSearch) ||
         typeMatch ||
         strategyMatch
-      );
-    });
-  }, [pairs, isInactive, poolType, strategy, search]);
+      )
+    })
+  }, [pairs, isInactive, poolType, strategy, search])
 
   // Handle search input changes with debounce
   const handleSearchChange = useCallback(
     (value: string) => {
-      setSearchText(value); // Update local state immediately for UI
-      setSearch(value); // Update URL params
+      setSearchText(value) // Update local state immediately for UI
+      setSearch(value) // Update URL params
     },
     [setSearch],
-  );
+  )
 
   // Handle pool type filter changes
   const handlePoolTypeChange = useCallback(
     value => {
-      setPoolType(value.label); // Update local state instead of URL params
+      setPoolType(value.label) // Update local state instead of URL params
 
       // Reset strategy if changing away from LSD pools
       if (value.label !== PoolType.CONCENTRATED) {
-        setStrategy(Strategy.ALL);
+        setStrategy(Strategy.ALL)
       }
     },
     [setStrategy],
-  );
+  )
 
   // View selection options
   const viewSelections = React.useMemo(
@@ -176,13 +176,13 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       },
     ],
     [tab, setTab],
-  );
+  )
 
   // Calculate positions with rewards for the ClaimAllButton
   const positionsWithRewards = useMemo(() => {
-    if (!filteredPairs) return [];
-    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.gaugeEarned?.gt(0)));
-  }, [filteredPairs]);
+    if (!filteredPairs) return []
+    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.gaugeEarned?.gt(0)))
+  }, [filteredPairs])
 
   return (
     <div className='flex flex-col gap-4'>
@@ -274,5 +274,5 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         />
       )}
     </div>
-  );
+  )
 }
