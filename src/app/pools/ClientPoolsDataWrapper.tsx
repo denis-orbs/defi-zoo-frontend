@@ -10,7 +10,7 @@ import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
 import { usePairs } from '@/state/pairs'
 import { usePromotedPools } from '@/state/pools'
-import { Manager } from '@/state/pools/types' // Import Manager enum
+import { Manager } from '@/state/pools/types'
 
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
 import MyPoolsPositionsTable from './MyPoolsPositionsTable'
@@ -214,26 +214,31 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           {poolType === PoolType.CONCENTRATED && <Selection data={strategySelections} isFull />}
 
           {/* Toggle and view selection on same row for mobile */}
-          <div className='flex w-full justify-between gap-2 lg:hidden'>
-            <Toggle
-              className='flex items-center'
-              checked={isInactive}
-              onChange={() => setIsInactive(!isInactive)}
-              toggleId='active-mobile'
-              label={isInactive ? 'Inactive Pools' : 'Inactive Pools'}
-            />
-
+          <div className='flex w-full items-center justify-end gap-2 lg:hidden'>
+            <div className='flex flex-1 items-center'>
+              {tab === 'pools' && (
+                <Toggle
+                  className='flex items-center'
+                  checked={isInactive}
+                  onChange={() => setIsInactive(!isInactive)}
+                  toggleId='active-mobile'
+                  label='Inactive Pools'
+                />
+              )}
+            </div>
             <Selection className='w-[180px]' data={viewSelections} isFull />
           </div>
 
           {/* Toggle for desktop only */}
-          <Toggle
-            className='hidden items-center lg:flex'
-            checked={isInactive}
-            onChange={() => setIsInactive(!isInactive)}
-            toggleId='active-desktop'
-            label={isInactive ? 'Inactive Pools' : 'Inactive Pools'}
-          />
+          {tab === 'pools' && (
+            <Toggle
+              className='hidden items-center lg:flex'
+              checked={isInactive}
+              onChange={() => setIsInactive(!isInactive)}
+              toggleId='active-desktop'
+              label='Inactive Pools'
+            />
+          )}
         </div>
 
         <div className='flex w-full flex-col gap-2 lg:w-auto lg:flex-row'>
