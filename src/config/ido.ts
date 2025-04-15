@@ -30,7 +30,7 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     title: 'Catex Token Sale',
     description: 'Join the Catex token sale to get early access to the native liquidity layer of Polygon.',
     saleType: IdoSaleType.PUBLIC,
-    // bannerImage: '/projects/catex/ido-banner.png',
+    bannerImage: '/projects/catex/idoBanner.png',
     offeringToken: PROTOCOL_TOKEN[polygon.id],
     fundraisingToken: STABLECOINS[polygon.id]?.DAI,
   },

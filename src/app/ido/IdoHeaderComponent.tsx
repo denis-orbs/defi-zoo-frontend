@@ -1,6 +1,5 @@
 import Image from 'next/image'
 
-import Box from '@/components/box'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { getIdoConfig } from '@/config/ido'
 import { getActiveChainId } from '@/config/utils'
@@ -28,22 +27,27 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
   const saleStarted = currentTime >= (crowdsale?.startTime || 0)
 
   return (
-    <Box className='relative mb-4 overflow-hidden rounded-b-none rounded-t-xl bg-gradient-to-br from-neutral-800 to-neutral-900 p-0'>
-      {/* Background image with overlay */}
+    <div className='relative mb-4 overflow-hidden rounded-b-none rounded-t-xl bg-gradient-to-br from-neutral-800 to-neutral-900 p-0'>
+      {/* Banner image section - full width */}
       {idoConfig?.bannerImage && (
-        <div className='absolute inset-0 opacity-20'>
+        <div className='w-full'>
           <Image
             src={idoConfig.bannerImage}
             alt={idoConfig.title || `${offeringSymbol} IDO`}
-            className='h-full w-full object-cover'
-            width={1000}
-            height={1000}
+            width={1920}
+            height={300}
+            priority
+            className='h-auto w-full'
+            style={{
+              display: 'block',
+              maxWidth: '100%',
+            }}
           />
         </div>
       )}
 
       {/* Content */}
-      <div className='relative z-10 px-3 pb-2 pt-2 md:px-6'>
+      <div className='px-3 pb-2 pt-2 md:px-6'>
         <div className='mb-6 flex flex-col gap-3'>
           <div className='flex items-center justify-between'>
             <div>
@@ -145,6 +149,6 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
         {/* Progress bar (only shown when sale has started) */}
         {saleStarted && <IdoProgressComponent crowdsale={crowdsale} className='mt-4' />}
       </div>
-    </Box>
+    </div>
   )
 }
