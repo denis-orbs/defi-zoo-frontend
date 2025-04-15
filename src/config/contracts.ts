@@ -194,7 +194,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   [ContractName.Crowdsale]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
-    [polygon.id]: '0x7e4FE4D163C78B9948DFA0976e131556FFDb16D8',
+    [polygon.id]: '0xbEa6Af2d27321576E669Fd0DB513aceD86f782e9',
   },
   [ContractName.PointsList]: {
     [linea.id]: zeroAddress,
