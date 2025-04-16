@@ -66,3 +66,13 @@ export type TrackErrorParams = {
   eventName: string
   eventType: string
 }
+
+export type IdoParams = {
+  walletAddress: string
+  amountUSD?: string | number
+  amount?: string | number
+  currency?: string
+  contractAddress?: string
+  commit?: boolean
+  withdraw?: boolean
+}
