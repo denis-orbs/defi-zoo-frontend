@@ -44,3 +44,9 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [zircuit.id]: '8000000',
   [polygon.id]: '12000000',
 }
+
+export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
+  [linea.id]: 'onlyIsAlive=true&tvlGt=35000',
+  [zircuit.id]: 'onlyIsAlive=true',
+  [polygon.id]: '',
+}

@@ -24,7 +24,7 @@ async function fetchData() {
     const queryClient = getNewQueryClient()
 
     // Get initial state from cookies to determine user's chain
-    let wagmiState
+    let wagmiState = null
     try {
       const headersList = headers()
       wagmiState = cookieToInitialState(wagmiConfig, headersList.get('cookie'))
@@ -37,6 +37,10 @@ async function fetchData() {
 
     // First fetch assets for token images
     const assets = await fetchAssets({ chainId })
+    if (!assets || assets.length === 0) {
+      console.warn('No assets returned from fetchAssets')
+      return { dehydratedState: null, initialPools: [] }
+    }
 
     // Directly set the assets in the query cache
     queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
@@ -47,11 +51,9 @@ async function fetchData() {
     // Set full pools data in cache
     queryClient.setQueryData([POOLS_QUERY_KEY, chainId, assets], basePools)
 
-    // Return only first 10 pools for initial render to improve performance
-    // Client will have access to full data via query cache
     return {
       dehydratedState: serializeData(dehydrate(queryClient)),
-      initialPools: basePools,
+      initialPools: basePools || [],
     }
   } catch (error) {
     console.error('Error fetching data server-side:', error)
