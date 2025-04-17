@@ -45,6 +45,7 @@ export interface ProjectConfig {
     favicon: string
     manifest: string
   }
+  cookie3SiteId: string
   homeContent: {
     heroTitle: string
     heroText: string
@@ -79,6 +80,7 @@ const projectContentConfig: Record<
   [linea.id]: {
     title: 'Lynex',
     chain: linea,
+    cookie3SiteId: '84beae03-dee1-4ea7-b9e3-721561244463',
     branding: {
       tokenLogo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
       appUrl: 'https://app.lynex.fi/',
@@ -155,6 +157,7 @@ const projectContentConfig: Record<
   [zircuit.id]: {
     title: 'Ocelex',
     chain: zircuit,
+    cookie3SiteId: '00b883e6-8595-492d-a5b6-f114b5abcc90',
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://app.ocelex.fi',
@@ -185,6 +188,7 @@ const projectContentConfig: Record<
   [polygon.id]: {
     title: 'Catex',
     chain: polygon,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/catex/tokenLogo.png',

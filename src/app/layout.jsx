@@ -26,6 +26,7 @@ const montserrat = Montserrat({
 })
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
+const Cookie3Analytics = dynamic(() => import('@/components/analytics/Cookie3Analytics'), { ssr: false })
 
 export const metadata = {
   // metadataBase: new URL(siteConfig.url),
@@ -85,6 +86,7 @@ export default function RootLayout({ children }) {
           <TransactionWatcher />
           <SpeedInsights />
           <FeedbackButton />
+          <Cookie3Analytics />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />
