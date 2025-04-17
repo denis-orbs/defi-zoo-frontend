@@ -116,8 +116,8 @@ export function useAlgebraDeposit() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.currencyA.address, baseAssets)
-      const price1 = fetchPrice(variables.currencyB.address, baseAssets)
+      const price0 = Number(fetchPrice(variables.currencyA.address, baseAssets) ?? 0)
+      const price1 = Number(fetchPrice(variables.currencyB.address, baseAssets) ?? 0)
       const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
       return { amountUSD }
     },
