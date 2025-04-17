@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { STABLECOINS } from '@/config/tokens'
 import { trackIdo } from '@/lib/tracking/tracking'
 import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -93,6 +94,7 @@ export function useCrowdsale({ initialData }: { initialData?: Crowdsale } = {}) 
 export function useCommit() {
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
+  const chainId = useChainId()
 
   return useMutation({
     mutationFn: async ({
@@ -124,7 +126,7 @@ export function useCommit() {
         commit: true,
         walletAddress: account as string,
         amount: variables.amount,
-        currency: 'ETH',
+        currency: variables.crowdsale.paymentToken || STABLECOINS[chainId]?.USDC,
         contractAddress: variables.crowdsale.address,
         amountUSD: variables.crowdsale.paymentToken?.price
           ? Number(variables.amount) * variables.crowdsale.paymentToken.price
@@ -141,6 +143,7 @@ export function useCommitTokens() {
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const chainId = useChainId()
 
   return useMutation({
     mutationFn: async ({
@@ -188,7 +191,7 @@ export function useCommitTokens() {
         commit: true,
         walletAddress: account as string,
         amount: variables.amount,
-        currency: variables.crowdsale.paymentToken?.symbol || 'Token',
+        currency: variables.crowdsale.paymentToken || STABLECOINS[chainId]?.USDC,
         contractAddress: variables.crowdsale.address,
         amountUSD: variables.crowdsale.paymentToken?.price
           ? Number(variables.amount) * variables.crowdsale.paymentToken.price
