@@ -116,8 +116,9 @@ function TokenModal({
         <div className='max-h-[340px] overflow-auto'>
           {filteredAssets.map((item, idx) => (
             <div
-              className='flex cursor-pointer items-center justify-between rounded-lg px-6 py-3 hover:bg-neutral-800'
+              className={`flex items-center justify-between rounded-lg px-6 py-3 ${!isImportableToken ? 'cursor-pointer hover:bg-neutral-800' : ''}`}
               onClick={() => {
+                if (isImportableToken) return // Prevent selection if it's an importable token
                 if (otherAsset && otherAsset.address === item.address) {
                   const temp = selectedAsset
                   setSelectedAsset(otherAsset)
@@ -186,16 +187,8 @@ function TokenModal({
                       onClick={e => {
                         e.stopPropagation()
                         e.preventDefault()
-                        if (otherAsset && otherAsset.address === item.address) {
-                          const temp = selectedAsset
-                          setSelectedAsset(otherAsset)
-                          setOtherAsset(temp)
-                        } else {
-                          setSelectedAsset(item)
-                        }
                         saveImportedToken(item)
-                        onAssetSelect()
-                        setPopup(false)
+                        setSearchText(item.symbol)
                       }}
                     >
                       {t('Import')}

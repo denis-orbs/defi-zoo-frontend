@@ -68,7 +68,8 @@ export function useAssets() {
   // Return combined query result with verified data taking precedence
   return {
     ...baseAssetsQuery,
-    data: [...assetData, ...importedTokens],
+    data: [...(assetData ?? []), ...importedTokens],
+    queryKey: ['assets', chainId, importedTokens.length],
   }
 }
 

@@ -24,9 +24,30 @@ export default function SwapPage() {
   const { mutate: onWrap, isPending: wrapPending } = useWrapNativeToken()
   const { mutate: onUnwrap, isPending: unwrapPending } = useUnwrapNativeToken()
 
-  // // Move all browser API usage into useEffect
+  // Utility function for getting default tokens
+  const getDefaultTokens = useCallback(() => {
+    const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+
+    if (protocolTokenIsLive) {
+      return {
+        from: NATIVE_CURRENCY[chainId].symbol,
+        to: CONTRACTS.protocolToken[chainId],
+      }
+    }
+
+    const availableStablecoins = STABLECOINS[chainId]
+    const defaultStablecoin = availableStablecoins
+      ? Object.values(availableStablecoins)[0]?.address
+      : NATIVE_CURRENCY[chainId].symbol
+
+    return {
+      from: defaultStablecoin,
+      to: NATIVE_CURRENCY[chainId].symbol,
+    }
+  }, [chainId])
+
+  // Handle URL params after mount
   useEffect(() => {
-    // Handle URL params after mount
     const swapTypeParam = searchParams?.get('swapType')
     if (swapTypeParam) {
       setSwapType(swapTypeParam)
@@ -40,26 +61,12 @@ export default function SwapPage() {
 
     // Only set defaults if both parameters are missing
     if (!inputCurrency && !outputCurrency) {
-      const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
-
-      if (protocolTokenIsLive) {
-        // Default to native currency → protocol token when protocol token is live
-        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-        setToAddress(CONTRACTS.protocolToken[chainId])
-      } else {
-        // Default to stablecoin → native currency when protocol token is not live
-        const availableStablecoins = STABLECOINS[chainId]
-        const defaultStablecoin = availableStablecoins
-          ? Object.values(availableStablecoins)[0]?.address
-          : NATIVE_CURRENCY[chainId].symbol
-
-        setFromAddress(defaultStablecoin)
-        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
-      }
-
+      const { from, to } = getDefaultTokens()
+      setFromAddress(from)
+      setToAddress(to)
       push(`/swap?swapType=${swapType}`)
     }
-  }, [chainId, push, swapType, searchParams])
+  }, [chainId, push, swapType, searchParams, getDefaultTokens])
 
   useEffect(() => {
     if (!assets || !assets.length) return
@@ -72,20 +79,9 @@ export default function SwapPage() {
 
     // Prevent same token selection
     if (isInputNative && isOutputNative) {
-      const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
-      if (protocolTokenIsLive) {
-        setFromAddress(NATIVE_CURRENCY[chainId].symbol)
-        setToAddress(CONTRACTS.protocolToken[chainId])
-      } else {
-        // When protocol token isn't live, default to stablecoin → native
-        const availableStablecoins = STABLECOINS[chainId]
-        const defaultStablecoin = availableStablecoins
-          ? Object.values(availableStablecoins)[0]?.address
-          : NATIVE_CURRENCY[chainId].symbol
-
-        setFromAddress(defaultStablecoin)
-        setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
-      }
+      const { from, to } = getDefaultTokens()
+      setFromAddress(from)
+      setToAddress(to)
       return
     }
 
@@ -142,7 +138,7 @@ export default function SwapPage() {
         setToAddress(NATIVE_CURRENCY[chainId].symbol) // Native as output
       }
     }
-  }, [assets, searchParams, fromAddress, toAddress, chainId])
+  }, [assets, searchParams, fromAddress, toAddress, chainId, getDefaultTokens])
 
   useEffect(() => {
     if (!fromAddress || !toAddress) {
@@ -159,7 +155,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       fromAsset.address === NATIVE_CURRENCY[chainId].symbol &&
-      toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
+      toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId].toLowerCase()
     ) {
       return true
     }
@@ -171,7 +167,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       toAsset.address === NATIVE_CURRENCY[chainId].symbol &&
-      fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
+      fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId].toLowerCase()
     ) {
       return true
     }
