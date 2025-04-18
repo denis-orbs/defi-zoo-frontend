@@ -28,20 +28,25 @@ export const truncateEthAddress = address => {
   return `${match[1]}…${match[2]}`
 }
 
-export async function getDexScreenerPrice(address) {
+export const getDexScreenerPrice = async address => {
   try {
     const queryUrl = DEXSCREENER_ENDPOINT + address
-    const response = await fetch(`${queryUrl}`, {
+    const response = await fetch(queryUrl, {
       method: 'get',
     })
     const res = await response.json()
-    if (res.pairs && res.pairs.length > 0) {
-      const found = res.pairs.find(pair => pair.baseToken.address.toLowerCase() === address)
-      if (found) {
-        return Number(found.priceUsd)
-      }
+    if (!res.pairs || !Array.isArray(res.pairs)) {
+      return 0
     }
-    return 0
+    const found = res.pairs.find(pair => pair.baseToken?.address?.toLowerCase() === address.toLowerCase())
+    if (!found) {
+      return 0
+    }
+    const price = Number(found.priceUsd)
+    if (isNaN(price) || price <= 0) {
+      return 0
+    }
+    return price
   } catch (error) {
     console.error(`[asset] dexscreener api error: ${error}`)
     return 0

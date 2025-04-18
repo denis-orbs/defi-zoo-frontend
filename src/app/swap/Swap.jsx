@@ -471,7 +471,7 @@ function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
         <>
           <div className='flex items-center justify-between'>
             <TextHeading>{t('Price Impact')}</TextHeading>
-            <Paragraph>{bestQuote?.priceImpact}%</Paragraph>
+            <Paragraph>{isNaN(bestQuote?.priceImpact) ? '0' : bestQuote?.priceImpact}%</Paragraph>
           </div>
           {parseFloat(bestQuote?.priceImpact) > 5 && (
             <Alert>
