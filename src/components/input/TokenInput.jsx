@@ -2,7 +2,8 @@ import { useTranslations } from 'next-intl'
 import React, { useEffect, useState } from 'react'
 
 import AssetDropdown from '@/components/dropdown/AssetDropdown'
-import { formatAmount, getDexScreenerPrice } from '@/lib/utils'
+import { getDexScreenerPrice } from '@/lib/helper'
+import { formatAmount } from '@/lib/utils'
 
 import TokenBadge from '../badges/TokenBadge'
 import Skeleton from '../skeleton'
