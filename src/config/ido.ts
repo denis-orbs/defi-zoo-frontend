@@ -32,7 +32,7 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     saleType: IdoSaleType.PUBLIC,
     bannerImage: '/projects/catex/idoBanner.png',
     offeringToken: PROTOCOL_TOKEN[polygon.id],
-    fundraisingToken: STABLECOINS[polygon.id]?.DAI,
+    fundraisingToken: STABLECOINS[polygon.id]?.USDT,
   },
 }
 

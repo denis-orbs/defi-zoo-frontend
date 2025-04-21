@@ -4,15 +4,16 @@ import { Crowdsale } from '@/state/crowdsale/types'
 
 interface IdoFinanceComponentProps {
   crowdsale: Crowdsale
+  className?: string
 }
 
-export function IdoFinanceComponent({ crowdsale }: IdoFinanceComponentProps) {
+export function UserFinanceComponent({ crowdsale, className }: IdoFinanceComponentProps) {
   // Get token symbols for display
   const offeringSymbol = crowdsale?.offeringToken?.symbol || 'Token'
   const paymentSymbol = crowdsale?.paymentToken?.symbol || 'ETH'
 
-  // Define the rows to display
-  const getTableRows = () => {
+  // Define the rows to display in user finance section
+  const getUserRows = () => {
     const rows = [
       {
         label: 'TOTAL COMMITTED',
@@ -21,10 +22,7 @@ export function IdoFinanceComponent({ crowdsale }: IdoFinanceComponentProps) {
       },
       {
         label: 'YOUR COMMITMENT',
-        value:
-          crowdsale?.account && parseFloat(crowdsale?.account?.commitment || '0') > 0
-            ? `${formatAmount(crowdsale?.account?.commitment)} ${paymentSymbol}`
-            : 'N/A',
+        value: `${crowdsale?.account?.commitment} ${paymentSymbol}`,
         show: !!crowdsale?.account,
       },
       {
@@ -43,37 +41,22 @@ export function IdoFinanceComponent({ crowdsale }: IdoFinanceComponentProps) {
             : null,
         show: !!crowdsale?.account && parseFloat(crowdsale?.account?.claimed || '0') > 0,
       },
-      {
-        label: `PRICE PER ${offeringSymbol}`,
-        value: crowdsale ? `${formatAmount(crowdsale?.rate)} ${paymentSymbol}` : null,
-        show: true,
-      },
-      {
-        label: 'FUNDING GOAL',
-        value: crowdsale ? `${formatAmount(crowdsale?.goal)} ${paymentSymbol}` : null,
-        show: true,
-      },
-      {
-        label: 'MAXIMUM DISTRIBUTION',
-        value: crowdsale ? `${formatAmount(crowdsale?.totalTokens || '0')} ${offeringSymbol}` : null,
-        show: true,
-      },
     ]
 
     return rows.filter(row => row.show)
   }
 
-  const tableRows = getTableRows()
+  const userRows = getUserRows()
 
   return (
-    <div className='my-2 space-y-3'>
+    <div className={`my-2 space-y-3 ${className}`}>
       {/* Financial details table */}
       <div className='overflow-hidden rounded-lg bg-neutral-800'>
         <div className='overflow-x-auto'>
           <table className='w-full min-w-[300px]'>
             <tbody>
-              {tableRows.map((row, index) => (
-                <tr key={row.label} className={index < tableRows.length - 1 ? 'border-b border-neutral-700' : ''}>
+              {userRows.map((row, index) => (
+                <tr key={row.label} className={index < userRows.length - 1 ? 'border-b border-neutral-700' : ''}>
                   <td className='p-1.5 text-[10px] text-neutral-400 sm:p-3 sm:text-xs'>{row.label}</td>
                   <td className='p-1.5 text-right text-[11px] font-bold sm:p-3 sm:text-sm'>
                     {row.value !== null ? (
@@ -134,6 +117,79 @@ export function IdoFinanceComponent({ crowdsale }: IdoFinanceComponentProps) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+// Component for general IDO information (displayed below action box)
+export function IdoDetailsComponent({ crowdsale, className = '' }: IdoFinanceComponentProps) {
+  // Get token symbols for display
+  const offeringSymbol = crowdsale?.offeringToken?.symbol || 'Token'
+  const paymentSymbol = crowdsale?.paymentToken?.symbol || 'ETH'
+
+  // Define the rows to display in IDO details section
+  const getDetailsRows = () => {
+    const rows = [
+      {
+        label: `PRICE PER ${offeringSymbol}`,
+        value: crowdsale ? `${formatAmount(crowdsale?.rate)} ${paymentSymbol}` : null,
+        show: true,
+      },
+      {
+        label: 'FUNDING GOAL',
+        value: crowdsale
+          ? `${formatAmount(String(parseFloat(crowdsale?.totalTokens || '0') * parseFloat(crowdsale?.rate || '0')))} ${paymentSymbol}`
+          : null,
+        show: true,
+      },
+      {
+        label: 'MAXIMUM DISTRIBUTION',
+        value: crowdsale ? `${formatAmount(crowdsale?.totalTokens || '0')} ${offeringSymbol}` : null,
+        show: true,
+      },
+    ]
+
+    return rows.filter(row => row.show)
+  }
+
+  const detailRows = getDetailsRows()
+
+  return (
+    <div className={`my-2 space-y-3 ${className}`}>
+      {/* IDO details table */}
+      <div className='overflow-hidden rounded-lg bg-neutral-800'>
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-[300px]'>
+            <tbody>
+              {detailRows.map((row, index) => (
+                <tr key={row.label} className={index < detailRows.length - 1 ? 'border-b border-neutral-700' : ''}>
+                  <td className='p-1.5 text-[10px] text-neutral-400 sm:p-3 sm:text-xs'>{row.label}</td>
+                  <td className='p-1.5 text-right text-[11px] font-bold sm:p-3 sm:text-sm'>
+                    {row.value !== null ? (
+                      row.value
+                    ) : (
+                      <div className='flex w-full justify-end'>
+                        <Skeleton className='h-5 w-20 bg-neutral-700' />
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Keep the original component for backward compatibility
+// but make it render both new components
+export function IdoFinanceComponent({ crowdsale, className }: IdoFinanceComponentProps) {
+  return (
+    <div className={`my-2 space-y-3 ${className || ''}`}>
+      <UserFinanceComponent crowdsale={crowdsale} />
+      <IdoDetailsComponent crowdsale={crowdsale} />
     </div>
   )
 }

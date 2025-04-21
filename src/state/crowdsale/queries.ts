@@ -76,7 +76,7 @@ export async function fetchCrowdsaleInfo({
     const baseInfo = results[0]?.result as [Address, bigint, bigint, boolean]
     const marketInfo = results[1]?.result as [bigint, bigint, bigint]
     const marketPrice = results[2]?.result as [bigint, bigint]
-    const marketStatus = results[3]?.result as [bigint, boolean, boolean, boolean]
+    const marketStatus = results[3]?.result as [bigint, boolean, boolean]
     const paymentCurrency = results[4]?.result as Address
     const pointList = results[5]?.result as Address
     const isOpen = results[6]?.result as boolean
@@ -132,7 +132,7 @@ export async function fetchCrowdsaleInfo({
       // Market status with proper decimals as strings
       commitmentsTotal,
       finalized: marketStatus[1],
-      withdrawalsEnabled: marketStatus[3],
+      withdrawalsEnabled: marketStatus[2],
 
       // Other info
       paymentCurrency,
@@ -199,6 +199,12 @@ export async function fetchCrowdsaleUserInfo({
             functionName: 'totalPoints',
             args: [],
           },
+          {
+            address: CONTRACTS.crowdsale[chainId],
+            abi: crowdsaleAbi,
+            functionName: 'tokensClaimable',
+            args: [account],
+          },
         ],
     })
     // Extract results with null/undefined checks
@@ -207,9 +213,9 @@ export async function fetchCrowdsaleUserInfo({
     const isWhitelisted = (results[2]?.result as boolean) || false
     const points = (results[3]?.result as bigint) || 0n
     const totalPoints = (results[4]?.result as bigint) || 0n
-
+    const tokensClaimable = (results[5]?.result as bigint) || 0n
     // Get decimals from token objects
-    const paymentDecimals = crowdsale.paymentToken?.decimals || 18
+    const paymentDecimals = crowdsale.paymentToken?.decimals || 6
     const offeringDecimals = crowdsale.offeringToken?.decimals || 18
 
     // Format the points with proper decimals - points are the total amount user can commit
@@ -233,7 +239,7 @@ export async function fetchCrowdsaleUserInfo({
     }
 
     // Calculate token amount based on commitment and rate
-    const tokenAmount = (parseFloat(committedAmount) / parseFloat(crowdsale.rate)).toString()
+    const tokenAmount = formatUnits(tokensClaimable, offeringDecimals)
 
     return {
       commitment: committedAmount,
