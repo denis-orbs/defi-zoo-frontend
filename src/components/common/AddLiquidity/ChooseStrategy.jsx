@@ -6,9 +6,9 @@ import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
+import AprDisplay from '@/components/apr'
 import { EmphasisButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
-import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
@@ -197,7 +197,8 @@ export default function ChooseStrategy({
         .filter(reward => !reward.isFinished)
         .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
 
-      const totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+      const _totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+      const hasBoost = sub.extraRewards?.some(reward => !reward.isFinished)
 
       return {
         content: (
@@ -207,34 +208,19 @@ export default function ChooseStrategy({
               <div className='mt-1 flex gap-2'>
                 <div className='flex items-center gap-1'>
                   <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
-                  <Paragraph className='text-sm'>
-                    {formatAmount(totalApr)}%
-                    {extraRewardsApr > 0 && <span className='ml-1 text-xs text-green-400'>🚀</span>}
-                  </Paragraph>
+                  <AprDisplay
+                    apr={sub.gauge.apr}
+                    extraRewards={sub.extraRewards}
+                    points={sub.points}
+                    boosted={hasBoost}
+                    noClick
+                  />
                 </div>
                 <div className='flex items-center gap-1'>
                   <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
                   <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
                 </div>
-                <div onClick={e => e.stopPropagation()}>
-                  <Points points={sub.points} />
-                </div>
               </div>
-
-              {extraRewardsApr > 0 && (
-                <div className='mt-1 text-xs text-neutral-400'>
-                  <div className='flex flex-wrap gap-x-2'>
-                    <span>{formatAmount(sub.gauge.apr)}% base</span>
-                    {(sub?.extraRewards || [])
-                      .filter(reward => !reward.isFinished)
-                      .map((reward, i) => (
-                        <span key={i}>
-                          {formatAmount(reward.apr, true)}% {reward.symbol}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         ),

@@ -2,6 +2,7 @@
 
 import { PROTOCOL_TOKEN } from '@/config'
 import {
+  IdoParams,
   LiquidityParams,
   LockParams,
   OptionParams,
@@ -288,5 +289,31 @@ export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }: 
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track voting:', error)
+  }
+}
+
+export const trackIdo = ({
+  walletAddress,
+  amountUSD,
+  amount,
+  currency,
+  contractAddress,
+  commit,
+  withdraw,
+}: IdoParams) => {
+  const eventType = 'ido'
+  const eventName = commit ? 'commit' : withdraw ? 'withdraw' : 'claim'
+  try {
+    const parameters = {
+      walletAddress: walletAddress.substring(2),
+      amountUSD,
+      amount,
+      currency,
+      contractAddress: contractAddress?.substring(2),
+    }
+    trackEvent(eventType, eventName, parameters)
+  } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to track IDO:', error)
   }
 }
