@@ -1,0 +1,41 @@
+import { JSX } from 'react'
+
+import { PointData } from '@/state/pools/types'
+
+export interface ExtraReward {
+  isFinished: boolean
+  tokenAddress: string
+  rewardPrice: number
+  rewardPerSecondUsd: string
+  rewardPerSecond: string
+  apr: number
+  symbol: string
+  logoURI: string
+}
+
+export interface SubPool {
+  address: string
+  title: string
+  type: string
+  gauge: {
+    apr: number
+  }
+  extraRewards?: ExtraReward[]
+  points?: PointData[]
+}
+
+export interface AprDisplayProps {
+  apr: number | string
+  withTooltip?: boolean
+  tooltip?: JSX.Element
+  boosted?: boolean
+  poolAddress?: string
+  small?: boolean
+  minimal?: boolean
+  isPool?: boolean
+  subPools?: SubPool[]
+  extraRewards?: ExtraReward[]
+  points?: PointData[]
+  noClick?: boolean
+  className?: string
+}
