@@ -132,7 +132,7 @@ export async function fetchCrowdsaleInfo({
       // Market status with proper decimals as strings
       commitmentsTotal,
       finalized: marketStatus[1],
-      withdrawalsEnabled: marketStatus[2],
+      withdrawalsEnabled: false,
 
       // Other info
       paymentCurrency,
