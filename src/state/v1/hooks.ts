@@ -124,6 +124,7 @@ export function useV1Add() {
         currency: context.symbol,
         contractAddress: CONTRACTS.solidlyRouter[chainId],
         alm: 'V1',
+        strategy: variables.isStable ? 'Stable' : 'Volatile',
         amountUSD: context.amountUSD,
       })
     },
@@ -291,6 +292,7 @@ export function useV1Remove() {
         contractAddress: variables.pair.address,
         amountUSD: context.amountUSD,
         alm: 'V1',
+        strategy: variables.pair.isStable ? 'Stable' : 'Volatile',
       })
     },
   })

@@ -108,6 +108,7 @@ export function useClipDeposit() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.address,
         alm: 'Clipfinance',
+        strategy: variables.pool.type,
         amountUSD: context.amountUSD,
       })
     },
@@ -219,6 +220,7 @@ export function useClipRemove() {
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Clipfinance',
+        strategy: variables.pool.type,
       })
     },
   })

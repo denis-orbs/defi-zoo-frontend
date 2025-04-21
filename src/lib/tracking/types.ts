@@ -28,6 +28,7 @@ export type LiquidityParams = {
   contractAddress: string
   amountUSD: string | number
   alm: string
+  strategy?: string
   add?: boolean
   remove?: boolean
   unstake?: boolean

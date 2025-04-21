@@ -123,6 +123,7 @@ export function useDefiedgeDeposit() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.address,
         alm: 'Defiedge',
+        strategy: variables.pool.type,
         amountUSD: context.amountUSD,
       })
     },
@@ -217,6 +218,7 @@ export function useDefiedgeRemove() {
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Defiedge',
+        strategy: variables.pool.type,
       })
     },
   })

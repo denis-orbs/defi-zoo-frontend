@@ -302,6 +302,7 @@ export function useGaugeStake() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
       })
     },
@@ -345,6 +346,7 @@ export function useGaugeUnstake() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
       })
     },

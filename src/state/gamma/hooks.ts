@@ -117,6 +117,7 @@ export function useGammaDeposit() {
         currency: variables.pool.symbol,
         contractAddress: variables.pool.address,
         alm: 'Gamma',
+        strategy: variables.pool.type,
         amountUSD: context.amountUSD,
       })
     },
@@ -228,6 +229,7 @@ export function useGammaRemove() {
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Gamma',
+        strategy: variables.pool.type,
       })
     },
   })
