@@ -30,7 +30,7 @@ import {
   getV1Routes,
 } from '@/state/quotes/utils'
 
-// Kyber quote fetching 
+// Kyber quote fetching
 export const fetchKyberQuote = async ({
   currencyIn,
   currencyOut,
