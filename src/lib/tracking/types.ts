@@ -76,3 +76,7 @@ export type IdoParams = {
   commit?: boolean
   withdraw?: boolean
 }
+
+export type WalletConnectionParams = {
+  walletAddress: string
+}

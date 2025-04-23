@@ -10,6 +10,7 @@ import {
   SwapParams,
   TrackErrorParams,
   VoteParams,
+  WalletConnectionParams,
 } from '@/lib/tracking/types'
 
 import { fromWei } from '../utils'
@@ -315,5 +316,25 @@ export const trackIdo = ({
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track IDO:', error)
+  }
+}
+
+export const trackWalletConnection = ({ walletAddress }: WalletConnectionParams) => {
+  const eventType = 'wallet'
+  const eventName = 'wallet_connected'
+  try {
+    const parameters = {
+      walletAddress: walletAddress.substring(2),
+      userAppWalletId: `acc-${walletAddress}`,
+      onChainId: walletAddress.substring(2),
+    }
+    trackEvent(eventType, eventName, parameters)
+    window.gtag('set', 'user_id', walletAddress.substring(2))
+    window.gtag('set', 'user_properties', {
+      onChainId: walletAddress.substring(2),
+    })
+  } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to track wallet connection:', error)
   }
 }
