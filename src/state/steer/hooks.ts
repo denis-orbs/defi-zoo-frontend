@@ -106,8 +106,10 @@ export function useSteerDeposit() {
         amount0: variables.amount0,
         amount1: variables.amount1,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.address,
         alm: 'Steer',
+        strategy: variables.pool.type,
         amountUSD: context.amountUSD,
       })
     },
@@ -202,9 +204,11 @@ export function useSteerRemove() {
         walletAddress: account,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Steer',
+        strategy: variables.pool.type,
       })
     },
   })
