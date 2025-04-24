@@ -154,6 +154,8 @@ export const trackLiquidity = ({
   contractAddress,
   amountUSD,
   alm,
+  pool,
+  strategy,
   add,
   remove,
   unstake,
@@ -176,9 +178,11 @@ export const trackLiquidity = ({
         amount0,
         amount1,
         currency,
+        pool,
         contractAddress: contractAddress.substring(2),
         amountUSD,
         alm,
+        strategy,
         preMining,
       }
     } else {
@@ -186,9 +190,11 @@ export const trackLiquidity = ({
         walletAddress: walletAddress.substring(2),
         amount,
         currency,
+        pool,
         contractAddress: contractAddress.substring(2),
         amountUSD,
         alm,
+        strategy,
         preMining,
       }
     }

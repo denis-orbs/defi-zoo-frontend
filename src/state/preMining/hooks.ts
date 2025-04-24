@@ -168,9 +168,11 @@ export function usePreMiningStake() {
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: CONTRACTS.preMining[chainId],
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
       })
     },
   })
@@ -208,9 +210,11 @@ export function usePreMiningUnstake() {
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: CONTRACTS.preMining[chainId],
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
       })
     },
   })

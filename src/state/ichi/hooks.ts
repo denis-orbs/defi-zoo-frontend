@@ -91,8 +91,10 @@ export function useIchiDeposit() {
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: 'Ichi',
+        strategy: variables.pool.type,
         amountUSD: context.depositToken.price * Number(variables.amount),
       })
     },
@@ -197,9 +199,11 @@ export function useIchiRemove() {
         walletAddress: account,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Ichi',
+        strategy: variables.pool.type,
       })
     },
   })
