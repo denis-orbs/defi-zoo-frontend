@@ -25,6 +25,7 @@ export type LiquidityParams = {
   amount0?: string | number
   amount1?: string | number
   currency: string
+  pool: string
   contractAddress: string
   amountUSD: string | number
   alm: string

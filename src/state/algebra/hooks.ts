@@ -133,6 +133,7 @@ export function useAlgebraDeposit() {
         amount1: variables.amount1,
         currency: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
         contractAddress: CONTRACTS.nonfungiblePositionManager[chainId],
+        pool: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
         alm: 'Algebra',
         strategy: 'Manual',
         amountUSD: context.amountUSD,
