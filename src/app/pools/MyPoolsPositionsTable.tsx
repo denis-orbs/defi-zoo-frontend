@@ -1,16 +1,14 @@
 import BigNumber from 'bignumber.js'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 
 import { PositionActionButtons } from '@/app/pools/ActionButtons'
 import { manageSortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import NextImage from '@/components/image/NextImage'
-import Points from '@/components/points'
 import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { useOptionsToken } from '@/state/assets'
 import { Pair } from '@/state/pairs/types'
@@ -87,6 +85,7 @@ export default function MyPoolsPositionsTable({
                 .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
 
               const totalApr = (Number(pool?.gauge?.apr) || 0) + extraRewardsApr
+              const hasBoost = pool?.extraRewards?.some(reward => !reward.isFinished)
 
               return {
                 id: `position-${pair.symbol}-${pairIndex}-${subIndex}`,
@@ -102,49 +101,19 @@ export default function MyPoolsPositionsTable({
                     />
                     <div className='flex flex-col'>
                       <TextHeading>{pair?.symbol}</TextHeading>
-                      <Paragraph className='text-sm'>
-                        {GAMMA_TYPES.includes(pool?.title) ? 'Gamma' : pool?.title}
-                        {GAMMA_TYPES.includes(pool?.title) && ` - ${pool?.title}`}
-                      </Paragraph>
+                      <Paragraph className='text-sm'>{pool?.title}</Paragraph>
                     </div>
                   </div>
                 ),
                 apr: (
-                  <>
+                  <div className='flex items-center'>
                     <AprDisplay
-                      apr={`${formatAmount(totalApr, true)}%`}
-                      poolAddress={pool?.address}
-                      withTooltip
-                      boosted={(pool?.extraRewards || []).some(reward => !reward.isFinished)}
-                      tooltip={
-                        <div className='flex flex-col gap-1'>
-                          <div className='flex justify-between gap-2'>
-                            <TextHeading className='text-xs'>Base APR</TextHeading>
-                            <Paragraph className='text-xs'>{formatAmount(pool?.gauge?.apr)}%</Paragraph>
-                          </div>
-
-                          {(pool?.extraRewards || [])
-                            .filter(reward => !reward.isFinished)
-                            .map((reward, i) => (
-                              <div key={i} className='flex justify-between gap-2'>
-                                <div className='flex items-center gap-1'>
-                                  <NextImage
-                                    src={reward.logoURI}
-                                    alt={reward.symbol}
-                                    width={14}
-                                    height={14}
-                                    className='rounded-full'
-                                  />
-                                  <span className='text-xs'>{reward.symbol}</span>
-                                </div>
-                                <span className='text-xs'>{formatAmount(reward.apr, true)}%</span>
-                              </div>
-                            ))}
-                        </div>
-                      }
+                      apr={pool?.gauge?.apr}
+                      extraRewards={pool?.extraRewards}
+                      points={pool?.points}
+                      boosted={hasBoost}
                     />
-                    <Points points={pool?.points || []} />
-                  </>
+                  </div>
                 ),
                 value: (
                   <div className='flex items-center gap-1'>

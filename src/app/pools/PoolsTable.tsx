@@ -1,15 +1,10 @@
-import React from 'react'
-
 import { sortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
-import NextImage from '@/components/image/NextImage'
-import Points from '@/components/points'
 import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
-import { PointData } from '@/state/pools'
 
 import { AddLiquidityButton } from './ActionButtons'
 
@@ -89,57 +84,10 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
         ) : (
           <>
             <AprDisplay
-              apr={`${formatAmount(maxTotalApr, true)}%`}
-              poolAddress={pair.address}
-              withTooltip={pair?.subpools?.length > 0}
+              isPool
+              apr={maxTotalApr}
+              subPools={pair.subpools}
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
-              tooltip={
-                <div className='flex flex-col gap-1'>
-                  {pair?.subpools?.map((sub, subIdx) => {
-                    const subExtraRewardsApr = (sub?.extraRewards || [])
-                      .filter(reward => !reward.isFinished)
-                      .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-
-                    const subTotalApr = (Number(sub?.gauge?.apr) || 0) + subExtraRewardsApr
-
-                    return (
-                      <div className='flex justify-between gap-2' key={`pair-${subIdx}`}>
-                        <div className='flex gap-1'>
-                          <TextHeading className='text-xs'>{sub?.title}</TextHeading>
-                        </div>
-                        <Paragraph className='text-xs'>{formatAmount(subTotalApr)}%</Paragraph>
-                      </div>
-                    )
-                  })}
-
-                  {pair?.subpools?.flatMap(sub =>
-                    (sub?.extraRewards || [])
-                      .filter(reward => !reward.isFinished)
-                      .map((reward, rewardIdx) => (
-                        <div key={`extra-${rewardIdx}`} className='flex justify-between gap-2'>
-                          <div className='flex items-center gap-1'>
-                            <NextImage
-                              src={reward.logoURI}
-                              alt={reward.symbol}
-                              width={14}
-                              height={14}
-                              className='rounded-full'
-                            />
-                            <span className='text-xs'>{reward.symbol}</span>
-                          </div>
-                          <span className='text-xs'>{formatAmount(reward.apr, true)}%</span>
-                        </div>
-                      )),
-                  )}
-                </div>
-              }
-            />
-            <Points
-              points={
-                Array.from(
-                  new Map(pair?.subpools?.flatMap(sub => sub.points || []).map(point => [point.name, point])).values(),
-                ) as PointData[]
-              }
             />
           </>
         )}
