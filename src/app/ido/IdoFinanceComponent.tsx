@@ -48,6 +48,8 @@ export function UserFinanceComponent({ crowdsale, className }: IdoFinanceCompone
 
   const userRows = getUserRows()
 
+  console.log('userRows', userRows)
+
   return (
     <div className={`my-2 space-y-3 ${className}`}>
       {/* Financial details table */}
