@@ -265,7 +265,7 @@ export default function VotePage() {
             </div>
           </div>
         ),
-        apr: <AprDisplay apr={`${formatAmount(pool.gauge?.voteApr, true)}%`} />,
+        apr: <AprDisplay apr={pool.gauge?.voteApr} />,
         votes: (
           <div className='flex flex-col'>
             <Paragraph>{formatAmount(pool.gauge?.weight)}</Paragraph>
