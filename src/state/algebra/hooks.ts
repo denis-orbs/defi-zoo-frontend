@@ -61,9 +61,11 @@ export function useAlgebraDeposit() {
     }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
 
+      const token0 = pool?.token0 ?? currencyA
+      const token1 = pool?.token1 ?? currencyB
       // Convert amounts to wei
-      const amount0Wei = parseUnits(amount0, pool.token0.decimals)
-      const amount1Wei = parseUnits(amount1, pool.token1.decimals)
+      const amount0Wei = parseUnits(amount0, token0.decimals)
+      const amount1Wei = parseUnits(amount1, token1.decimals)
       const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
 
       // Handle wrapping if needed
@@ -73,14 +75,14 @@ export function useAlgebraDeposit() {
 
       // Check token allowances
       const isToken0Approved = await checkTokenAllowance({
-        tokenAddress: pool.token0.address as Address,
+        tokenAddress: token0.address as Address,
         spender: CONTRACTS.nonfungiblePositionManager[chainId],
         amount: amount0Wei.toString(),
         owner: account,
       })
 
       const isToken1Approved = await checkTokenAllowance({
-        tokenAddress: pool.token1.address as Address,
+        tokenAddress: token1.address as Address,
         spender: CONTRACTS.nonfungiblePositionManager[chainId],
         amount: amount1Wei.toString(),
         owner: account,
@@ -89,19 +91,19 @@ export function useAlgebraDeposit() {
       // Approve tokens if needed
       if (!isToken0Approved) {
         await approve({
-          tokenAddress: pool.token0.address as Address,
+          tokenAddress: token0.address as Address,
           spender: CONTRACTS.nonfungiblePositionManager[chainId],
           amount: maxUint256.toString(),
-          symbol: pool.token0.symbol,
+          symbol: token0.symbol,
         })
       }
 
       if (!isToken1Approved) {
         await approve({
-          tokenAddress: pool.token1.address as Address,
+          tokenAddress: token1.address as Address,
           spender: CONTRACTS.nonfungiblePositionManager[chainId],
           amount: maxUint256.toString(),
-          symbol: pool.token1.symbol,
+          symbol: token1.symbol,
         })
       }
 
