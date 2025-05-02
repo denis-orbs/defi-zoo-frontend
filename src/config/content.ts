@@ -137,8 +137,8 @@ const projectContentConfig: Record<
       },
     ],
     homeContent: {
-      heroTitle: 'home.heroTitle',
-      heroText: 'home.heroText',
+      heroTitle: 'home.heroTitle.linea',
+      heroText: 'home.heroText.linea',
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       tokenimicsUrl: 'https://lynex.gitbook.io/lynex-docs/tokenomics/initial-token-distribution',
@@ -169,8 +169,8 @@ const projectContentConfig: Record<
     bridge: 'https://bridge.zircuit.com/',
     bridgePartners: [],
     homeContent: {
-      heroTitle: 'home.heroTitle',
-      heroText: 'home.heroText',
+      heroTitle: 'home.heroTitle.ocelex',
+      heroText: 'home.heroText.ocelex',
       heroDesktopBackground: '/projects/ocelex/hero.png',
       heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
       tokenimicsUrl: 'https://ocelex.gitbook.io/ocelex/tokenomics/initial-supply-and-emissions-schedule',
@@ -199,8 +199,8 @@ const projectContentConfig: Record<
       manifest: '/favicon/catex/site.webmanifest',
     },
     homeContent: {
-      heroTitle: 'home.heroTitle',
-      heroText: 'home.heroText',
+      heroTitle: 'home.heroTitle.catex',
+      heroText: 'home.heroText.catex',
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
       tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',

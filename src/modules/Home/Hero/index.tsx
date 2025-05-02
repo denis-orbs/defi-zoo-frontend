@@ -14,7 +14,7 @@ function Hero() {
   const { push } = useRouter()
   const { t } = useTranslation()
   const { currentProject } = useProject()
-
+  console.log(currentProject.homeContent.heroTitle)
   return (
     <>
       <div className='absolute w-full lg:-mt-[92px]'>
