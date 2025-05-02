@@ -1,11 +1,10 @@
-import { useTranslations } from 'next-intl'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Toggle from '@/components/toggle'
 import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
 
 export function RouteAggregators() {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { availableSources, enabledSources, toggleSource, resetToDefault } = useQuoteSourceSettings()
 
   return (

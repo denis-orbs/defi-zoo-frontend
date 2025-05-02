@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Input from '@/components/input'
@@ -21,7 +21,7 @@ export default function SplitManage({ selected, setPopup }) {
   const [isCustom, setIsCustom] = useState(false)
   const [percentArr, setPercentArr] = useState([])
   const { mutate: split, isPending } = useSplitVeNFT()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const lockSelections = useMemo(

@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import CircleImage from '@/components/image/CircleImage'
@@ -30,7 +30,7 @@ function TokenModal({
   const { data: defaultBaseAssets = [] } = useUserBalances()
   const baseAssets = providedBaseAssets || defaultBaseAssets
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredAssets = useMemo(() => {
     const filtered = searchText

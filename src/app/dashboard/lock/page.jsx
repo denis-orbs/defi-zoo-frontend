@@ -1,8 +1,8 @@
 'use client'
 
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId } from 'wagmi'
 
 import { EmphasisButton, PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
@@ -37,7 +37,7 @@ export default function LockPage() {
   const selected = useMemo(() => veNFTs.find(veNFT => veNFT.id === selectedId), [veNFTs, selectedId])
   const { mutate: withdrawLock, isPending: isWithdrawPending } = useWithdrawVeNFTLock()
   const { currentProject } = useProject()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const sortOptions = [
     {

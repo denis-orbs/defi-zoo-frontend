@@ -1,5 +1,5 @@
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { Info } from '@/components/alert'
@@ -41,7 +41,7 @@ const CLAIM_SETTINGS = {
 } as const
 
 export default function ClaimSettingsModal({ isOpen, onClose }: ClaimSettingsModalProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const chainId = useChainId()
   const { claimGas, updateClaimGas } = useClaimGasSettings()
 

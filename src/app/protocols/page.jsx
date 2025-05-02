@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Neutral } from '@/components/alert'
 import Box from '@/components/box'
@@ -13,7 +13,7 @@ import { InfoIcon } from '@/svgs'
 
 export default function ProtocolsPage() {
   const { push } = useRouter()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   return (

@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import InfoBox from '@/components/infobox'
@@ -35,7 +35,7 @@ export default function DelegationPage() {
   const { days, hours, mins, epoch } = useEpochTimer()
   const { voteEmissions } = useVoteEmissions()
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredVeNFTs = useMemo(
     () =>

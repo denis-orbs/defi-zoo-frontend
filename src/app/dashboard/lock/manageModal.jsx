@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Highlight from '@/components/highlight'
 import Modal, { ModalBody } from '@/components/modal'
@@ -27,7 +27,7 @@ const ManageTypes = {
 
 export default function ManageModal({ veNFT, popup, setPopup }) {
   const [type, setType] = useState(null)
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
   const { data: protocolToken } = useProtocolToken()
 

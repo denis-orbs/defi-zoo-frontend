@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
@@ -72,7 +72,7 @@ export default function SingleDepositsPage() {
   const [selectedPool, setSelectedPool] = useState(null)
   const [sort, setSort] = useState(sortOptions[1])
   const [currentPage, setCurrentPage] = useState(1)
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { data: ichiPools } = useIchiPairs()
   const { mutateAsync: claimRewards, isPending: pending } = useClaimGaugeRewards()
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()

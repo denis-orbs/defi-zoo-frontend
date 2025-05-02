@@ -1,8 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
@@ -15,7 +15,7 @@ import HomeImage from '../../Common/HomeImage'
 
 export function FutureOfTrading() {
   const [tradingData, setTradingData] = useState('Tokenomics')
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentColors, currentProject } = useProject()
 
   const tradingDataObject = {

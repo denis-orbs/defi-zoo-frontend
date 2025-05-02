@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import ClaimDropdown from '@/components/dropdown/ClaimDropdown'
@@ -27,7 +27,7 @@ export default function CurrentRewards({ rewards, veNft }) {
   const toggleButtonRefs = useRef({})
   const { data: protocolToken } = useProtocolToken()
   const { mutateAsync: claimRebase, isPending: rebasePending } = useClaimRebase()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
   const { mutateAsync: claimBribesAndFees, isPending: isBribesAndFeesPending } = useClaimBribesAndFees()
   const hasRewards = useMemo(

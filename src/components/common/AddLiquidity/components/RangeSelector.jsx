@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 
 import { OutlineIconButton } from '@/components/buttons/IconButton'
@@ -27,7 +27,7 @@ function RangePart({
   title,
 }) {
   const [localTokenValue, setLocalTokenValue] = useState('')
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const dispatch = useDispatch()
 

@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Box from '@/components/box'
 import Modal from '@/components/modal'
@@ -8,7 +8,7 @@ import { TextHeading } from '@/components/typography'
 import AchievementItem from './AchievementItem'
 
 export function AchievementSection({ data, group }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [itemChoose, setItemChoose] = useState(null)
 

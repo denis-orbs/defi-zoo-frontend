@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
@@ -39,7 +39,7 @@ export default function AnalyticsPage() {
   const { data: pairs } = usePairs()
   const { push } = useRouter()
   const { tokens } = useTokens()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const totalStats = useMemo(
     () => (!stats ? undefined : stats.find(ele => ele.type === `${chainId}-total`)),

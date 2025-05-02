@@ -2,8 +2,8 @@
 
 import dayjs from 'dayjs'
 import { gql } from 'graphql-request'
-import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
@@ -412,7 +412,7 @@ export default function TransactionTable({ pairs, isFusion }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [filter, setFilter] = useState(TXN_TYPE.All)
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { data: txnData } = useSWR(
     pairs && pairs.length > 0 && ['analytics/pair/transaction', pairs[0]],

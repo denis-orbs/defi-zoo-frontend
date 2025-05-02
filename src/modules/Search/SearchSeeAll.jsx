@@ -1,10 +1,10 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TextHeading } from '@/components/typography'
 
 export function SearchSeeAll({ onClick, count }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <TextHeading

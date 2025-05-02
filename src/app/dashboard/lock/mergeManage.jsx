@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
@@ -19,7 +19,7 @@ export default function MergeManage({ selected }) {
   const [mergeTo, setMergeTo] = useState(null)
   const { data: veNfts } = useUserVeNFTs()
   const { currentProject } = useProject()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutate: merge, isPending } = useMergeVeNFT()
   const veNFTsymbol = currentProject.veNft.symbol
 

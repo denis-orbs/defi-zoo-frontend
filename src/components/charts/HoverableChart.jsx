@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
 import { memo, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { formatAmount } from '@/lib/utils'
 
@@ -13,7 +13,7 @@ function HoverableChart({ chartData, protocolData, valueProperty, title, ChartCo
   const [period, setPeriod] = useState(1)
   const [hover, setHover] = useState()
   const [dateHover, setDateHover] = useState()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   // Getting latest data to display on top of chart when not hovered
   useEffect(() => {

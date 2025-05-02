@@ -2,8 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { gql } from 'graphql-request'
-import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import Skeleton from '@/components/skeleton'
@@ -60,8 +60,7 @@ function Stats() {
     queryKey: ['protocol total stats', chainId],
     queryFn: () => fetchStats(chainId),
   })
-  const t = useTranslations()
-
+  const { t } = useTranslation()
   const statsData = useMemo(
     () => [
       {

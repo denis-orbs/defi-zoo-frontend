@@ -1,8 +1,8 @@
 'use client'
 
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Loading from '@/app/loading'
 import { SortOption } from '@/components/table/SortOption'
@@ -195,7 +195,7 @@ function Table({
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
 }: TableProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()

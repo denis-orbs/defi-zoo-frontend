@@ -3,7 +3,7 @@
 import Spline from '@splinetool/react-spline'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
@@ -12,7 +12,7 @@ import { useProject } from '@/context/ProjectProvider'
 
 function Hero() {
   const { push } = useRouter()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   return (
@@ -35,13 +35,13 @@ function Hero() {
       <div className='align-center flex w-full flex-col-reverse justify-start px-8 py-0 pt-[20px] lg:mx-auto lg:max-w-[1000px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1200px]'>
         <div className='flex flex-col justify-center'>
           <h1 className='z-30 mb-[24px] text-left text-4xl font-bold lg:w-[550px] lg:text-5xl'>
-            {currentProject.homeContent.heroTitle}
+            {t(currentProject.homeContent.heroTitle)}
           </h1>
           <p className='color-neutral-200 heading-[30px]  text-left text-[16px] md:text-[18px] '>
-            {currentProject.homeContent.heroText}
+            {t(currentProject.homeContent.heroText)}
           </p>
           <TrailingButton className='z-30 mt-8 max-w-[180px] lg:mt-10' onClick={() => push('/swap')}>
-            {t('Trade Now')}
+            {t(currentProject.homeContent.tradeButton)}
           </TrailingButton>
           {/* <MainHero /> */}
         </div>

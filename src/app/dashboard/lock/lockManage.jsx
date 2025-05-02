@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Info } from '@/components/alert'
 import { OutlinedButton, PrimaryButton } from '@/components/buttons/Button'
@@ -37,7 +37,7 @@ export default function LockManage({ selected, protocolToken }) {
   const { mutateAsync: extendLock, isPending: extendPending } = useExtendVeNFTLock()
   const { mutateAsync: increaseLock, isPending: increasePending } = useIncreaseVeNFTAmount()
   const { mutateAsync: unlockPermanent, isPending: unlockPending } = useUnlockPermanentVeNFT()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const minDate = useMemo(() => {
     try {

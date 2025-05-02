@@ -1,12 +1,11 @@
-import { useTranslations } from 'next-intl'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
 import { Paragraph } from '../typography'
 
 function Toggle({ className, onChange, toggleId, label, checked, disabled = false }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className={cn('flex items-center gap-2.5', className)}>

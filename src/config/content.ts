@@ -65,6 +65,7 @@ export interface ProjectConfig {
       title: string
       description: string
     }
+    tradeButton: string
   }
   footerContent?: {
     description: string
@@ -136,12 +137,12 @@ const projectContentConfig: Record<
       },
     ],
     homeContent: {
-      heroTitle: 'The Native Liquidity Layer Of Linea',
-      heroText: `Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure,
-        we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!`,
+      heroTitle: 'home.heroTitle',
+      heroText: 'home.heroText',
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       tokenimicsUrl: 'https://lynex.gitbook.io/lynex-docs/tokenomics/initial-token-distribution',
+      tradeButton: 'home.tradeNow',
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
@@ -168,12 +169,12 @@ const projectContentConfig: Record<
     bridge: 'https://bridge.zircuit.com/',
     bridgePartners: [],
     homeContent: {
-      heroTitle: 'The Native Liquidity Layer Of Zircuit',
-      heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
-      infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!`,
+      heroTitle: 'home.heroTitle',
+      heroText: 'home.heroText',
       heroDesktopBackground: '/projects/ocelex/hero.png',
       heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
       tokenimicsUrl: 'https://ocelex.gitbook.io/ocelex/tokenomics/initial-supply-and-emissions-schedule',
+      tradeButton: 'home.tradeNow',
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
@@ -198,9 +199,8 @@ const projectContentConfig: Record<
       manifest: '/favicon/catex/site.webmanifest',
     },
     homeContent: {
-      heroTitle: 'The MetaDEX Built for Polygon',
-      heroText: `Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
-       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.`,
+      heroTitle: 'home.heroTitle',
+      heroText: 'home.heroText',
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
       tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
@@ -219,6 +219,7 @@ const projectContentConfig: Record<
         description: `Catex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
           hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution.`,
       },
+      tradeButton: 'home.tradeNow',
     },
     socials: {
       twitter: 'https://x.com/Catex_Fi',

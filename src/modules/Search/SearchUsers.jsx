@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
 import Avatar from 'public/images/home/stats/socials/social-1.png'
 import { useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import useSWRInfinite from 'swr/infinite'
 
@@ -18,7 +18,7 @@ import { SearchSeeAll } from './SearchSeeAll'
 import { VerifyPopover } from '../Profile/VerifyPopover'
 
 function SearchUserItem({ user, setIsPopoverOpen }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { avatar, username, id, nameColor, checkMarkIcon, isAdmin, isSuperAdmin, verifiedAt, isVerified } = user
 
@@ -72,7 +72,7 @@ const fetchUser = async (search, limit, offset) => {
 }
 
 export function SearchUsers({ users, showSeeAll, setSeeType, seeType, searchText, userCount, setIsPopoverOpen }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const rootRef = useRef(null)
 
   const { data, size, setSize } = useSWRInfinite(

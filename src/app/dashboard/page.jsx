@@ -2,8 +2,8 @@
 
 import BigNumber from 'bignumber.js'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -59,7 +59,7 @@ export default function HoldingsPage() {
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0)) ?? []
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const veNFTholdings = useMemo(

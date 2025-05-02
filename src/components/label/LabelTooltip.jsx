@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import CustomTooltip from '@/components/tooltip'
 import { cn } from '@/lib/utils'
@@ -14,7 +14,7 @@ export default function LabelTooltip({
   translate = true,
   required = false,
 }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className={cn('mb-2 flex flex-row items-center', className)}>

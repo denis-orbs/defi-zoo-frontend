@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Selection from '@/components/selection'
 import { TextHeading } from '@/components/typography'
@@ -16,7 +16,7 @@ const PresetProfits = {
 export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handlePresetRangeSelection }) {
   // const [init, setInit] = useState(false)
   const { onChangePresetRange } = useV3MintActionHandlers(mintInfo.noLiquidity)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const ranges = useMemo(() => {
     if (isStablecoinPair) {

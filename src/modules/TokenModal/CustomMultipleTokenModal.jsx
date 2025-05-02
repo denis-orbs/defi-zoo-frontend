@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -14,7 +14,7 @@ import { CheckIcon, ExternalIcon } from '@/svgs'
 function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelectedAssets, assets, maxAssets }) {
   const [searchText, setSearchText] = useState('')
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredAssets = useMemo(
     () =>

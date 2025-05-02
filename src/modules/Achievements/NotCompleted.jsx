@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Box from '@/components/box'
 import { TextHeading } from '@/components/typography'
@@ -7,7 +7,7 @@ import { TextHeading } from '@/components/typography'
 import NotAchievementItem from './NotAchievementItem'
 
 export function NotCompleted({ achievements }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='space-y-3'>

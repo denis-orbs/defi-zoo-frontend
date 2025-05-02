@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import { memo, useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TextButton } from '@/components/buttons/Button'
 import Spinner from '@/components/spinner'
@@ -20,7 +20,7 @@ function SearchContent({
   setIsPopoverOpen,
   width = 360,
 }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const [seeType, setSeeType] = useState(TYPE_SEE.ALL)
 

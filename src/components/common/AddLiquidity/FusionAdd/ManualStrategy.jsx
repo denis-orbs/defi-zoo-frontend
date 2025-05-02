@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 
 import { Info, Warning } from '@/components/alert'
@@ -45,7 +45,7 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
     undefined,
   )
   const { ticksAtLimit, invertPrice } = mintInfo
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const dispatch = useDispatch()
   const activePreset = useActivePreset()

@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { GreenBadge, PrimaryBadge, YellowBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -29,7 +29,7 @@ export default function ManualPosition({ pool }) {
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
   const { asset0, asset1, liquidity, tickLower, tickUpper, tokenId, fees } = pool
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutateAsync: onAlgebraBurn, isPending: pendingBurn } = useAlgebraBurn()
   const currency0 = useCurrency(asset0?.address)
   const currency1 = useCurrency(asset1?.address)

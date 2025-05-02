@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import Box from '@/components/box'
@@ -21,7 +21,7 @@ export default function OptionsPage() {
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentType, currentTokens, updateSwapType } = useOptionsSwapState()
 
   const totalFarmed = useMemo(

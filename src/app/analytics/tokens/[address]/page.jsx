@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import Box from '@/components/box'
@@ -24,7 +24,7 @@ export default function TokenDetailPage({ params }) {
   const { push } = useRouter()
   const chainId = useChainId()
   const { tokens, isLoading } = useTokens()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const token = useMemo(
     () => (tokens ? tokens.find(ele => ele.address.includes(address.toLowerCase())) : undefined),

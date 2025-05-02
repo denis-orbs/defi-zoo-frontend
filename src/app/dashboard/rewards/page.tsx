@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { linea } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
@@ -29,7 +29,7 @@ export default function RewardsPage() {
   const { address: account, chainId } = useAccount()
   const { currentProject } = useProject()
   const { mutate: claimAll, isPending: isClaimAllPending } = useClaimAllVeNFTRewards()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { data: protocolToken } = useProtocolToken()
   const { data: userVeNFTs, isLoading: veNFTsLoading } = useUserVeNFTs()
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })

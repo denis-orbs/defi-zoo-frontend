@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
@@ -101,7 +101,7 @@ export default function ChooseStrategy({
 }) {
   const { data: pairs } = usePairs()
   const fusionPairs = useFusionPairs()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const pair = useMemo(() => {
     const found = (pairs ?? []).find(

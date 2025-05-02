@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AssetDropdown from '@/components/dropdown/AssetDropdown'
 import { formatAmount } from '@/lib/utils'
@@ -26,7 +26,7 @@ function TokenInput({
   assetsToShow = null,
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>

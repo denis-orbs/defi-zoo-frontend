@@ -1,8 +1,8 @@
 'use client'
 
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import BalanceInput from '@/components/input/BalanceInput'
@@ -28,7 +28,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
   const [periodLevel, setPeriodLevel] = useState(3)
   const [isPermanent, setIsPermanent] = useState(false)
   const { mutate: createLock, isPending: pending } = useCreateVeNFTLock()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const unlockTime = useMemo(() => dayjs(selectedDate).diff(dayjs(), 'second'), [selectedDate])
 

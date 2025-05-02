@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import './style.css'
 
@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { TextButton } from '../buttons/Button'
 
 function TruncateContent({ content, className }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const [isTruncated, setIsTruncated] = useState(false)
   const [isDisplayBtnTruncate, setDisplayBtnTruncate] = useState(false)
   const contentRef = useRef(null)

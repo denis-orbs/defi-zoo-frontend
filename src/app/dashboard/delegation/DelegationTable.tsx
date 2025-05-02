@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AprDisplay from '@/components/apr'
 import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
@@ -117,7 +117,7 @@ export default function DelegationTable({
   onDelegate,
   currentProject,
 }: DelegationTableProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const tableData = useMemo(() => {
     if (type === 'managers') {

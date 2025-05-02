@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 
@@ -18,7 +18,7 @@ export const useV1Add = () => {
   const [pending, setPending] = useState(false)
   const { account, chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onV1Add = useCallback(
     async (firstAsset, secondAsset, firstAmount, secondAmount, isStable, slippage, deadline, callback) => {
@@ -136,7 +136,7 @@ export const useV1AddAndStake = () => {
   const [pending, setPending] = useState(false)
   const { account, chainId } = useWallet()
   const { startTxn, endTxn, writeTxn, updateTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onV1AddAndStake = useCallback(
     async (pair, firstAsset, secondAsset, firstAmount, secondAmount, isStable, slippage, deadline, callback) => {
@@ -288,7 +288,7 @@ export const useClaimFees = () => {
   const [pending, setPending] = useState(false)
   const { chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onClaimFees = useCallback(
     async pair => {
@@ -330,7 +330,7 @@ export const useV1Remove = () => {
   const [pending, setPending] = useState(false)
   const { account, chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onV1Remove = useCallback(
     async (pair, withdrawAmount, slippage, deadline, firstAmount, secondAmount, callback) => {

@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { LoadingIndicator } from '@/components/loadingIndicator'
 
@@ -85,7 +85,7 @@ const futureBeyond = [
 ]
 
 function Build() {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='mx-auto w-full max-w-[1152px] px-6 xl:px-0'>

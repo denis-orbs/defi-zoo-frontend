@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isAddress } from 'viem'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -16,7 +16,7 @@ import { CheckCircleIcon } from '@/svgs'
 export default function TransferManage({ selected, setPopup }) {
   const [address, setAddress] = useState('')
   const { mutate: transfer, isPending } = useTransferVeNFT()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const errorMsg = useMemo(() => {

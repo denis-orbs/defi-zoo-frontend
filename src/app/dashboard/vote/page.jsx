@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
 
@@ -99,7 +99,7 @@ export default function VotePage() {
   const { mutateAsync: onVote, isPending: votePending } = useVoteForGauges()
   const { mutateAsync: onReset, isPending: resetPending } = useResetVotes()
   const { mutateAsync: onPoke, isPending: pokePending } = usePokeVotes()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const totalVotingPower = useMemo(() => {
     if (votingAccountInformation) {

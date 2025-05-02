@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useClaimBribes, useClaimFees } from '@/state/rewards'
 import { PoolWithRewards } from '@/state/rewards/types'
@@ -14,7 +14,7 @@ interface ClaimDropdownProps {
 }
 
 export default function ClaimDropdown({ pool, veNft, isOpen, setIsOpen, toggleButtonRef }: ClaimDropdownProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutateAsync: claimBribes, isPending: isBribesPending } = useClaimBribes()
   const { mutateAsync: claimFees, isPending: isFeesPending } = useClaimFees()
   const dropdownRef = useRef<HTMLDivElement>(null)

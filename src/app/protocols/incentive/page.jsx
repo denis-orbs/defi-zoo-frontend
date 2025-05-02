@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 
 import { Neutral } from '@/components/alert'
@@ -34,7 +34,7 @@ export default function IncentivePage() {
   const { data: pools } = usePools()
   const poolsWithGauge = useMemo(() => pools.filter(pool => pool && pool.gauge.address !== zeroAddress), [pools])
   const { onBribeAdd, pending } = useBribeAdd()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const topPools = useMemo(
     () => pools.sort((a, b) => a.gauge.bribeUsd.minus(b.gauge.bribeUsd).times(-1).toNumber()).slice(0, 4),

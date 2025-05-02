@@ -1,5 +1,4 @@
-import { useTranslations } from 'next-intl'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { maxAmountSpend } from '@/lib/fusion'
 import { Field } from '@/stateV1/fusion/actions'
@@ -10,7 +9,7 @@ import { TokenAmountCard } from './TokenAmountCard'
 export function EnterAmounts({ currencyA, currencyB, mintInfo }) {
   const { independentField, typedValue, liquidityRangeType } = useV3MintState()
   const { onFieldAInput, onFieldBInput } = useV3MintActionHandlers(mintInfo.noLiquidity)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   // get formatted amounts
   const formattedAmounts = {

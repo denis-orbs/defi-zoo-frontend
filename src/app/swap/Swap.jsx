@@ -3,8 +3,8 @@
 import BigNumber from 'bignumber.js'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
@@ -62,7 +62,7 @@ export default function Swap({
   const currencyIn = useCurrency(fromAsset ? fromAsset.address : undefined)
   const currencyOut = useCurrency(toAsset ? toAsset.address : undefined)
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { showChart } = useChartSettings()
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])

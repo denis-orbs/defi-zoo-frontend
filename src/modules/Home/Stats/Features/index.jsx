@@ -2,8 +2,8 @@
 
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
@@ -53,7 +53,7 @@ function FeatureScroller({ setFeature, currentFeatureIndex }) {
 export function Features() {
   const [feature, setFeature] = useState(features[0])
   const { push } = useRouter()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const featuresInfo = {
