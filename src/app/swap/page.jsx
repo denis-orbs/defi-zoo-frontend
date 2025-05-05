@@ -58,6 +58,9 @@ export default function SwapPage() {
       }
 
       push(`/swap?swapType=${swapType}`)
+    } else {
+      setFromAddress(inputCurrency)
+      setToAddress(outputCurrency)
     }
   }, [chainId, push, swapType, searchParams])
 
