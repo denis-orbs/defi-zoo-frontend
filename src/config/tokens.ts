@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
 import { linea, polygon, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from '@/config/chains'
+import { injectiveEvmTestnet, SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
 
 // TODO: Remove redundant chainIds, but needs code refactor from previous strategies
@@ -34,6 +34,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
+  [injectiveEvmTestnet.id]: {
+    name: 'Injective',
+    symbol: 'INJ',
+    chainId: injectiveEvmTestnet.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/INJ.png',
+    address: zeroAddress,
+    isNative: true,
+  },
 }
 
 export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
@@ -60,6 +69,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WPOL.png',
     address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
+  },
+  [injectiveEvmTestnet.id]: {
+    name: 'Wrapped Injective',
+    symbol: 'wINJ',
+    chainId: injectiveEvmTestnet.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
+    address: '0x4200000000000000000000000000000000000006',
   },
 }
 
@@ -93,6 +110,17 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     // This needs to be updated
     address: zeroAddress,
   },
+  [injectiveEvmTestnet.id]: {
+    name: 'Catex',
+    symbol: 'CATX',
+    eSymbol: 'eCATX',
+    chainId: injectiveEvmTestnet.id,
+    decimals: 18,
+    logoURI: '/projects/catex/tokenLogo.png',
+    price: 0.15,
+    // This needs to be updated
+    address: zeroAddress,
+  },
 }
 
 export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
@@ -116,6 +144,14 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     name: 'Bribe Vote Escrow Catex',
     symbol: 'bveCATX',
     chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/bribeToken.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
+  [injectiveEvmTestnet.id]: {
+    name: 'Bribe Vote Escrow Catex',
+    symbol: 'bveCATX',
+    chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
@@ -147,6 +183,14 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/optionToken.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
+  [injectiveEvmTestnet.id]: {
+    name: 'Option Catex',
+    symbol: 'oCATX',
+    chainId: injectiveEvmTestnet.id,
+    decimals: 18,
+    logoURI: '/projects/catex/optionToken.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
 }
 
 export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
@@ -170,6 +214,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     name: 'veCATX',
     symbol: 'veCATX',
     chainId: polygon.id,
+    decimals: 18,
+    logoURI: '/projects/catex/veNft.png',
+    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+  },
+  [injectiveEvmTestnet.id]: {
+    name: 'veCATX',
+    symbol: 'veCATX',
+    chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/catex/veNft.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',

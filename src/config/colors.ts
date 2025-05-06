@@ -1,7 +1,7 @@
 import { createThemes } from 'tw-colors'
 import { linea, polygon, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { injectiveEvmTestnet, SupportedChainIds } from './chains'
 
 type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
@@ -199,10 +199,55 @@ export const catexTheme: ThemeColors = {
   focus: '#F466AC',
 }
 
+export const injectiveTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#DEEBFE',
+    200: '#C5DDFD',
+    300: '#A3C9FB',
+    400: '#79B1F9',
+    500: '#589DF8',
+    600: '#4F8DDF',
+    700: '#3E6EAE',
+    800: '#2C4F7C',
+    900: '#1A2F4A',
+    950: '#0D1825',
+  },
+  neutral: {
+    50: '#F5F7FA',
+    100: '#E9EEF4',
+    200: '#D2DCE8',
+    300: '#B1C1D5',
+    400: '#8EA2BC',
+    500: '#6B83A3',
+    600: '#526882',
+    700: '#3E4F64',
+    800: '#293545',
+    900: '#171E28',
+    950: '#0D1219',
+  },
+  secondary: {
+    200: '#C5DDFD',
+    400: '#79B1F9',
+    600: '#4F8DDF',
+    800: '#2C4F7C',
+  },
+  tertiary: {
+    200: '#DEEBFE',
+    400: '#A3C9FB',
+    600: '#589DF8',
+    800: '#3E6EAE',
+  },
+  buttonText: '#ffffff',
+  rose: '#FFE4E6',
+  focus: '#79B1F9',
+}
+
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
+  [injectiveEvmTestnet.id]: injectiveTheme,
 }
 
 export type ThemeIds = {

@@ -1,7 +1,63 @@
+import { defineChain } from 'viem'
 import { linea, polygon, zircuit } from 'viem/chains'
 
+// Define Injective EVM Chains
+export const injectiveEvmTestnet = defineChain({
+  id: 1738,
+  name: 'Injective EVM Testnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Injective',
+    symbol: 'INJ',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://k8s.testnet.evmix.json-rpc.injective.network'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Blockscout',
+      url: 'https://k8s.testnet.evm.blockscout.injective.network',
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 7336830,
+    },
+  },
+})
+
+// export const injectiveEvm = defineChain({
+//   id: 2525,
+//   name: 'Injective EVM',
+//   nativeCurrency: {
+//     decimals: 18,
+//     name: 'Injective',
+//     symbol: 'INJ',
+//   },
+//   rpcUrls: {
+//     default: {
+//       http: ['https://mainnet.rpc.inevm.com/http'],
+//     },
+//   },
+//   blockExplorers: {
+//     default: {
+//       name: 'Blockscout',
+//       url: 'https://explorer.inevm.com',
+//     },
+//   },
+//   contracts: {
+//     multicall3: {
+//       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+//       blockCreated: 7336830, // Using same value as testnet for now
+//     },
+//   },
+// })
+
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon] as const
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injectiveEvmTestnet] as const
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
@@ -43,10 +99,12 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [linea.id]: '4500000',
   [zircuit.id]: '8000000',
   [polygon.id]: '12000000',
+  [injectiveEvmTestnet.id]: '8000000',
 }
 
 export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [linea.id]: 'onlyIsAlive=true&tvlGt=35000',
   [zircuit.id]: 'onlyIsAlive=true',
   [polygon.id]: '',
+  [injectiveEvmTestnet.id]: 'onlyIsAlive=true',
 }
