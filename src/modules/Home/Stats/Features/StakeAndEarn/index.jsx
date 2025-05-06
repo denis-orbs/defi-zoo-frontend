@@ -38,7 +38,7 @@ function StakeAndEarnCard({ className, coinPair, arr, netReturn, tvl, netReturn3
           {coinPair.icons?.firstToken && (
             <Image
               src={coinPair.icons.firstToken}
-              className='h-4 w-4 md:h-5 md:w-5 md:translate-y-0.5'
+              className='h-4 w-4 rounded-full md:h-5 md:w-5 md:translate-y-0.5'
               alt={coinPair.name.split('/')[0]}
               width={20}
               height={20}
@@ -47,7 +47,7 @@ function StakeAndEarnCard({ className, coinPair, arr, netReturn, tvl, netReturn3
           {coinPair.icons?.secondToken && (
             <Image
               src={coinPair.icons.secondToken}
-              className='absolute -right-3 top-0 h-4 w-4 md:-right-4 md:h-6 md:w-6'
+              className='absolute -right-3 top-0 h-4 w-4 rounded-full md:-right-4 md:h-6 md:w-6'
               alt={coinPair.name.split('/')[1]}
               width={24}
               height={24}

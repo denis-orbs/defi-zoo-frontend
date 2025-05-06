@@ -357,7 +357,14 @@ export function TokenomicsIllustration() {
         <g filter='url(#filter0_b_162_5344)'>
           <rect x='174' width='139' height='103.363' rx='8' fill={currentColors.neutral[950]} />
           {/* Project Logo */}
-          <image href={currentProject.veNft.logoURI} x='227.818' y='20' width='31.3632' height='31.3631' />
+          <image
+            href={currentProject.veNft.logoURI}
+            x='227.818'
+            y='20'
+            width='31.3632'
+            height='31.3631'
+            className='rounded-full'
+          />
           {/* Project Name + Holders text */}
           <BoxText x={243.5} y={77.363} text={`${currentProject.veNft.symbol} Holders`} />
         </g>
@@ -414,7 +421,19 @@ export function TokenomicsIllustration() {
         <g filter='url(#filter4_b_162_5344)'>
           <rect x='189' y='347' width='110' height='48' rx='8' fill={currentColors.neutral[950]} />
           {/* Chain Token Image */}
-          <image href={NATIVE_CURRENCY[currentProject.chain.id].logoURI} x='224.5' y='361' width='24' height='24' />
+          <image
+            href={NATIVE_CURRENCY[currentProject.chain.id].logoURI}
+            x='224.5'
+            y='361'
+            width='24'
+            height='24'
+            clipPath='url(#imageClip)'
+          />
+          <defs>
+            <clipPath id='imageClip'>
+              <circle cx='236.5' cy='373' r='12' />
+            </clipPath>
+          </defs>
           <text
             x='259.988'
             y='374'
