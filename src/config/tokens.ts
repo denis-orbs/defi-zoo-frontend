@@ -76,7 +76,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: 'https://coin-images.coingecko.com/coins/images/12882/large/Other_200x200.png?1738782212',
-    address: '0x4200000000000000000000000000000000000006',
+    address: '0xedAc7B9ae8A4b5e23cAC5DF88e9F4F8E7A454AF5',
   },
 }
 
