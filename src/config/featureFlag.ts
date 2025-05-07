@@ -1,6 +1,6 @@
 import { linea, polygon, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { injectiveEvmTestnet, SupportedChainIds } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
@@ -56,6 +56,18 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
+  },
+  [injectiveEvmTestnet.id]: {
+    [FeatureFlag.SquidBridge]: false,
+    [FeatureFlag.Twap]: false,
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.showHomepageBannerState]: true,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
   },
 }
 

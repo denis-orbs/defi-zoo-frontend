@@ -4,7 +4,8 @@ import { fromPairs } from 'lodash'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
-import { FUSION_MULTI_CHAIN_START_TIME, ONE_DAY_UNIX, V1_MULTI_CHAIN_START_TIME } from '@/constant'
+import { V1_MULTI_CHAIN_START_TIME } from '@/config/chains'
+import { FUSION_MULTI_CHAIN_START_TIME, ONE_DAY_UNIX } from '@/constant'
 import { fusionClient, v1Client } from '@/lib/graphql'
 
 export const fetchChartData = async (getEntityDayDatas, params = [], isFusion = false) => {

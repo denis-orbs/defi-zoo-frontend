@@ -3,7 +3,7 @@ import { linea, polygon, zircuit } from 'viem/chains'
 
 // Define Injective EVM Chains
 export const injectiveEvmTestnet = defineChain({
-  id: 1738,
+  id: 999,
   name: 'Injective EVM Testnet',
   nativeCurrency: {
     decimals: 18,
@@ -107,4 +107,12 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [zircuit.id]: 'onlyIsAlive=true',
   [polygon.id]: '',
   [injectiveEvmTestnet.id]: 'onlyIsAlive=true',
+}
+
+// Start time for the protocol. Used for the epoch timer.
+export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
+  [linea.id]: 1707955200,
+  [zircuit.id]: 1733961600,
+  [polygon.id]: 0,
+  [injectiveEvmTestnet.id]: 0,
 }

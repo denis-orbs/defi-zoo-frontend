@@ -2,6 +2,8 @@ import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
 import { bsc, linea, opBNB, zircuit } from 'viem/chains'
 
+// TODO: CLEAN UP THIS ENTIRE FILE
+
 /**
  * @dev Add support for more chains by adding a new chains to SUPPORTED_CHAIN_IDS array.
  *
@@ -175,13 +177,6 @@ export const UNKNOWN_LOGO = 'https://cdn.thena.fi/assets/UKNOWN.png'
 export const NEXT_EPOCH_TIMESTAMP = 1696464000
 
 export const ONE_DAY_UNIX = 86400
-
-export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
-  [bsc.id]: 1672790400,
-  [opBNB.id]: 1701993600,
-  [linea.id]: 1707955200,
-  [zircuit.id]: 1733961600,
-}
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [bsc.id]: 1681862400,

@@ -119,7 +119,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/pumex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: zeroAddress,
+    address: '0xCfF4768aC9a66405dcE0D9D63773D93f9A40F6bD',
   },
 }
 
@@ -154,7 +154,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/pumex/bribeToken.png',
-    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    address: '0xBe488F462449b272710Dd6cA977AF0BeE4Fa7e5d',
   },
 }
 
@@ -180,7 +180,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'oCATX',
     chainId: polygon.id,
     decimals: 18,
-    logoURI: '/projects/catex/optionToken.png',
+    logoURI: '/projects/catex/optionsToken.png',
     address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
   },
   [injectiveEvmTestnet.id]: {
@@ -188,8 +188,8 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'oPUMX',
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
-    logoURI: '/projects/pumex/optionToken.png',
-    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    logoURI: '/projects/pumex/optionsToken.png',
+    address: '0xedac021B034fcB5b7a71525C602663DD87772CD9',
   },
 }
 
@@ -224,7 +224,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/pumex/veNft.png',
-    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    address: '0xf83748a48d5B70EACe407383592073D1AaC5E5EC',
   },
 }
 
