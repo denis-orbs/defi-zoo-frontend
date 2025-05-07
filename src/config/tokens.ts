@@ -342,6 +342,16 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       logoURI: 'https://cdn.thena.fi/assets/ZRC.png',
     },
   },
+  [injectiveEvmTestnet.id]: {
+    WBTC: {
+      name: 'WBTC',
+      symbol: 'WBTC',
+      address: '0x8b778FDaaf21Ae0dA1ceb809f39eF8E70d671B0c',
+      chainId: injectiveEvmTestnet.id,
+      decimals: 8,
+      logoURI: 'https://cdn.thena.fi/assets/WBTC.png',
+    },
+  },
 }
 // End routing tokens
 

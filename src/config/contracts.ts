@@ -249,7 +249,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0xf40e8808230a29863f9f7f99beb90d28bca2c60094e78d93cca67f746dbfd142',
     [zircuit.id]: '0xf206c05263bc9c6e871952d25765d40c8f80f8b8b8e0336e5ea33068092eedc8',
     [polygon.id]: zeroAddress,
-    [injectiveEvmTestnet.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: '0x4ab476877684030784ca4979f0565ada4f739d078067b21eb41944d23bcce5f3',
   },
 
   // Administrative Contracts
