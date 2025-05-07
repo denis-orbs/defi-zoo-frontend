@@ -49,11 +49,13 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     rpcs: ['https://rpc-mainnet.matic.quiknode.pro', 'https://polygon-bor-rpc.publicnode.com'],
   },
   [injectiveEvmTestnet.id]: {
-    backend: isProduction ? 'https://api.catex.fi' : 'https://staging-api.catex.fi',
+    backend: isProduction
+      ? 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com'
+      : 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com',
     docs: 'https://catex.gitbook.io/catex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
-    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/pumex-testnet',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
     rpcs: ['https://k8s.testnet.evmix.json-rpc.injective.network'],
   },

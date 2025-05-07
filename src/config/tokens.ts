@@ -342,7 +342,6 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       logoURI: 'https://cdn.thena.fi/assets/ZRC.png',
     },
   },
-  [polygon.id]: {},
 }
 // End routing tokens
 

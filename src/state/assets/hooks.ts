@@ -61,6 +61,8 @@ export function useAssets() {
   const hasChanges = verifiedAssetsQuery.data?.hasChanges
   const assetData = hasChanges ? verifiedAssetsQuery.data?.assets : baseAssetsQuery.data
 
+  console.log('assetData', assetData)
+
   // Return combined query result with verified data taking precedence
   return {
     ...baseAssetsQuery,
@@ -103,6 +105,8 @@ export function useUserBalances() {
   const { data: nativeBalance } = useUserNativeBalance()
   const { data: assets } = useAssets()
 
+  console.log('assets', assets)
+
   return useQuery<Asset[], Error>({
     queryKey: ['userBalances', chainId, address, nativeBalance, assets?.length],
     queryFn: async () => {
@@ -110,6 +114,7 @@ export function useUserBalances() {
         return assets
       }
       const tokenBalances = await fetchUserAssets({ assets, account: address, chainId })
+      console.log('tokenBalances', tokenBalances)
       return nativeBalance ? [nativeBalance, ...tokenBalances] : tokenBalances
     },
     placeholderData: prev => prev || assets,
