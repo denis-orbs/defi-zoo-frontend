@@ -302,6 +302,16 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/DAI.png',
     },
   },
+  [injectiveEvmTestnet.id]: {
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0xb46bd8df6e54a771b4f575433a359f85f270147b',
+      chainId: injectiveEvmTestnet.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+  },
 }
 
 // Bluechips
