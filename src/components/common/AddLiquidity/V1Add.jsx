@@ -40,20 +40,19 @@ export default function V1Add({
   const { data: pairs } = usePairs()
   const t = useTranslations()
 
-  const pair = useMemo(
-    () =>
-      (pairs ?? []).find(
-        ele =>
-          [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
-            wrappedAddress(firstAsset)?.toLowerCase(),
-          ) &&
-          [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
-            wrappedAddress(secondAsset)?.toLowerCase(),
-          ) &&
-          pairType === ele.type,
-      ),
-    [pairs, firstAsset, secondAsset, pairType],
-  )
+  const pair = useMemo(() => {
+    const foundPair = (pairs ?? []).find(
+      ele =>
+        [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
+          wrappedAddress(firstAsset)?.toLowerCase(),
+        ) &&
+        [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
+          wrappedAddress(secondAsset)?.toLowerCase(),
+        ) &&
+        pairType === ele.type,
+    )
+    return foundPair
+  }, [pairs, firstAsset, secondAsset, pairType])
 
   const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
   const isToNative = secondAsset?.isNative || secondAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
@@ -61,27 +60,34 @@ export default function V1Add({
   const strategy = useMemo(() => {
     if (!pair) return undefined
 
-    if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
-      return pair
-    }
+    // TODO: THIS IS A HACK FOR TESTNET V2 PAIR
+    const result = pair
+    // if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
+    //   result = pair
+    // } else {
+    //   // For subpools, find the first non-Fusion, non-Gamma pool
+    //   result = pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
+    // }
 
-    // For subpools, find the first non-Fusion, non-Gamma pool
-    return pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
+    return result
   }, [pair])
 
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
   /* eslint-disable */
   const amountToWrap = useMemo(() => {
-    if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
+    if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) {
+      return
+    }
 
+    let result
     if (isFromNative) {
       const amount = new BigNumber(firstAmount).times(10 ** firstAsset.decimals).toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
         const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
-        return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
+        result = formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
       }
     }
 
@@ -91,9 +97,11 @@ export default function V1Add({
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
         const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
-        return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
+        result = formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
       }
     }
+
+    return result
   }, [firstAmount, secondAmount, firstAsset, secondAsset, wrappedNativeBalance, isFromNative, isToNative, chainId])
   /* eslint-enable */
 
@@ -104,15 +112,16 @@ export default function V1Add({
         const isReverse = wrappedAddress(secondAsset) === strategy.token0.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
-        setSecondAmount(
-          val
-            ? token1Reserve
-                .times(val)
-                .div(token0Reserve)
-                .dp(secondAsset?.decimals || 0)
-                .toString(10)
-            : '',
-        )
+
+        const newSecondAmount = val
+          ? token1Reserve
+              .times(val)
+              .div(token0Reserve)
+              .dp(secondAsset?.decimals || 0)
+              .toString(10)
+          : ''
+
+        setSecondAmount(newSecondAmount)
       }
     },
     [strategy, secondAsset],
@@ -125,31 +134,33 @@ export default function V1Add({
         const isReverse = wrappedAddress(firstAsset) === strategy.token1.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
-        setFirstAmount(
-          val
-            ? token0Reserve
-                .times(val)
-                .div(token1Reserve)
-                .dp(firstAsset?.decimals || 0)
-                .toString(10)
-            : '',
-        )
+
+        const newFirstAmount = val
+          ? token0Reserve
+              .times(val)
+              .div(token1Reserve)
+              .dp(firstAsset?.decimals || 0)
+              .toString(10)
+          : ''
+
+        setFirstAmount(newFirstAmount)
       }
     },
     [strategy, firstAsset],
   )
 
   const errorMsg = useMemo(() => {
+    let error = null
+
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
-      return 'Invalid Amount'
+      error = 'Invalid Amount'
+    } else if (firstAsset?.balance?.lt(firstAmount)) {
+      error = `Insufficient ${firstAsset.symbol} balance`
+    } else if (secondAsset?.balance?.lt(secondAmount)) {
+      error = `Insufficient ${secondAsset.symbol} balance`
     }
-    if (firstAsset?.balance?.lt(firstAmount)) {
-      return `Insufficient ${firstAsset.symbol} balance`
-    }
-    if (secondAsset?.balance?.lt(secondAmount)) {
-      return `Insufficient ${secondAsset.symbol} balance`
-    }
-    return null
+
+    return error
   }, [firstAmount, secondAmount, firstAsset, secondAsset])
 
   const onAddLiquidity = useCallback(() => {
@@ -283,10 +294,10 @@ export default function V1Add({
                         recipient: account,
                         chainId,
                         amountToWrap: amountToWrap?.toString(),
+                      }).then(() => {
+                        setFirstAmount('')
+                        setSecondAmount('')
                       })
-
-                      setFirstAmount('')
-                      setSecondAmount('')
                     }}
                   >
                     {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
