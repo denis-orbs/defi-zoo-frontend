@@ -4,7 +4,6 @@ import { gql } from 'graphql-request'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
-
 import BarChart from '@/components/charts/BarChart'
 import HoverableChart from '@/components/charts/HoverableChart'
 import LineChart from '@/components/charts/LineChart'
