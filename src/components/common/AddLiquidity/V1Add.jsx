@@ -60,14 +60,13 @@ export default function V1Add({
   const strategy = useMemo(() => {
     if (!pair) return undefined
 
-    // TODO: THIS IS A HACK FOR TESTNET V2 PAIR
-    const result = pair
-    // if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
-    //   result = pair
-    // } else {
-    //   // For subpools, find the first non-Fusion, non-Gamma pool
-    //   result = pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
-    // }
+    let result
+    if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
+      result = pair
+    } else {
+      // For subpools, find the first non-Fusion, non-Gamma pool
+      result = pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
+    }
 
     return result
   }, [pair])
