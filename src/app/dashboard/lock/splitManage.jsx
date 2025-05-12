@@ -27,7 +27,7 @@ export default function SplitManage({ selected, setPopup }) {
   const lockSelections = useMemo(
     () => [
       {
-        label: '2 tokens',
+        label: '2 splits',
         active: numberOfInputs === 2 && !isCustom,
         onClickHandler: () => {
           setCustomInput('')
@@ -36,7 +36,7 @@ export default function SplitManage({ selected, setPopup }) {
         },
       },
       {
-        label: '3 tokens',
+        label: '3 splits',
         active: numberOfInputs === 3 && !isCustom,
         onClickHandler: () => {
           setCustomInput('')
@@ -45,7 +45,7 @@ export default function SplitManage({ selected, setPopup }) {
         },
       },
       {
-        label: '4 tokens',
+        label: '4 splits',
         active: numberOfInputs === 4 && !isCustom,
         onClickHandler: () => {
           setCustomInput('')
@@ -101,7 +101,7 @@ export default function SplitManage({ selected, setPopup }) {
         </div>
         {isCustom && (
           <div className='flex flex-col gap-2 border-b border-neutral-700 pb-5'>
-            <TextHeading>{t('Received Tokens')}</TextHeading>
+            <TextHeading>{t('Total Splits (Max 10)')}</TextHeading>
             <Input
               val={customInput}
               onChange={e => {
@@ -112,7 +112,7 @@ export default function SplitManage({ selected, setPopup }) {
                   setCustomInput('')
                 }
               }}
-              placeholder='Enter token amount'
+              placeholder='Enter splits amount'
             />
           </div>
         )}
@@ -120,7 +120,7 @@ export default function SplitManage({ selected, setPopup }) {
           {percentArr.map((item, idx) => (
             <div className='flex flex-col gap-2' key={`split${idx}`}>
               <div className='flex items-center justify-between'>
-                <TextHeading>{t('Token [x]', { x: idx + 1 })}</TextHeading>
+                <TextHeading>{t('Split [x]', { x: idx + 1 })}</TextHeading>
                 <Paragraph>
                   {currentProject.veNft.symbol} {t('Amount')}:{' '}
                   {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}

@@ -1,7 +1,8 @@
 import { useTranslations } from 'next-intl'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import AssetDropdown from '@/components/dropdown/AssetDropdown'
+import { getDexScreenerPrice } from '@/lib/helper'
 import { formatAmount } from '@/lib/utils'
 
 import TokenBadge from '../badges/TokenBadge'
@@ -26,7 +27,26 @@ function TokenInput({
   assetsToShow = null,
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
+  const [tokenPrice, setTokenPrice] = useState(0)
   const t = useTranslations()
+
+  useEffect(() => {
+    const fetchTokenPrice = async () => {
+      if (asset && !asset.price) {
+        try {
+          const price = await getDexScreenerPrice(asset.address)
+          setTokenPrice(price)
+        } catch (error) {
+          console.error('Failed to fetch token price:', error)
+          setTokenPrice(0)
+        }
+      } else if (asset?.price) {
+        setTokenPrice(asset.price)
+      }
+    }
+
+    fetchTokenPrice()
+  }, [asset])
 
   return (
     <div className='flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>
@@ -68,7 +88,7 @@ function TokenInput({
       <div className='flex items-center justify-between gap-2'>
         {showUsdValue ? (
           <>
-            <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
+            <TextSubHeading>${formatAmount(amount * tokenPrice)}</TextSubHeading>
             {showBalance && (
               <TextSubHeading>
                 {t('Balance')}:{' '}

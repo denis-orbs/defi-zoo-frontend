@@ -214,3 +214,51 @@ export const checkTokenAllowance = async ({
     return false
   }
 }
+
+/**
+ * Fetches token data by address.
+ *
+ * @param {Object} params - The parameters for fetching token data
+ * @param {Address} params.address - The token contract address
+ * @param {number} params.chainId - The blockchain network ID
+ * @returns {Promise<Asset>} A promise that resolves to the token data
+ */
+// @ts-ignore - Ignore deep type instantiation error for contract calls
+export async function fetchTokenByAddress({ address, chainId }: { address: Address; chainId: number }): Promise<Asset> {
+  try {
+    const [name, symbol, decimals] = await readContracts(wagmiConfig, {
+      contracts: [
+        {
+          address,
+          abi: erc20Abi,
+          functionName: 'name',
+        },
+        {
+          address,
+          abi: erc20Abi,
+          functionName: 'symbol',
+        },
+        {
+          address,
+          abi: erc20Abi,
+          functionName: 'decimals',
+        },
+      ],
+    })
+
+    return {
+      address,
+      chainId,
+      name: name.result as string,
+      symbol: symbol.result as string,
+      decimals: decimals.result as number,
+      logoURI: '/images/unknown-token.png',
+      balance: new BigNumber(0),
+      formattedBalance: '0',
+      isNative: false,
+    }
+  } catch (error) {
+    console.error('Error fetching token data:', error)
+    throw new Error('Failed to fetch token data')
+  }
+}
