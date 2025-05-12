@@ -162,6 +162,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       fromAsset.address === NATIVE_CURRENCY[chainId].symbol &&
+      CONTRACTS.wrappedNative[fromAsset.chainId] &&
       toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
@@ -174,6 +175,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       toAsset.address === NATIVE_CURRENCY[chainId].symbol &&
+      CONTRACTS.wrappedNative[fromAsset.chainId] &&
       fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
