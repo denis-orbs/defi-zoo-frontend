@@ -118,8 +118,8 @@ export function useAlgebraDeposit() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.currencyA.address, baseAssets)
-      const price1 = fetchPrice(variables.currencyB.address, baseAssets)
+      const price0 = Number(fetchPrice(variables.currencyA.address, baseAssets) ?? 0)
+      const price1 = Number(fetchPrice(variables.currencyB.address, baseAssets) ?? 0)
       const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
       return { amountUSD }
     },
@@ -133,7 +133,7 @@ export function useAlgebraDeposit() {
         walletAddress: account as string,
         amount0: variables.amount0,
         amount1: variables.amount1,
-        currency: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
+        currency: `${variables.position.pool.token0.symbol}/${variables.position.pool.token1.symbol}`,
         contractAddress: CONTRACTS.nonfungiblePositionManager[chainId],
         pool: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
         alm: 'Algebra',
