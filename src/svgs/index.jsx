@@ -109,6 +109,7 @@ import User from '~/svgs/user.svg'
 import UserIcon from '~/svgs/user-icon.svg'
 import Verified from '~/svgs/verified-tick.svg'
 import WalletIcon from '~/svgs/wallet.svg'
+import WarningIcon from '~/svgs/warning.svg'
 import XIcon from '~/svgs/x-close.svg'
 import ZoomInIcon from '~/svgs/zoom-in.svg'
 import ZoomOutIcon from '~/svgs/zoom-out.svg'
@@ -225,6 +226,7 @@ export {
   UserIcon,
   Verified,
   WalletIcon,
+  WarningIcon,
   XIcon,
   ZoomInIcon,
   ZoomOutIcon,
