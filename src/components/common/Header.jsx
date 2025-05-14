@@ -1,5 +1,6 @@
 'use client'
 
+import i18n from 'i18next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -36,10 +37,10 @@ const chains = SUPPORTED_CHAINS.map(chain => ({
   label: chain.name,
 }))
 
-/* const langs = [
-  { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
-  { img: '/images/zh.png', lang: LOCALES.zh, label: '中文' },
-] */
+const languages = [
+  { code: 'en', label: 'EN', img: '/images/en.png' },
+  { code: 'zh', label: '中文', img: '/images/zh.png' },
+]
 
 function ChainSelect({ t }) {
   const [open, setOpen] = useState(false)
@@ -191,10 +192,11 @@ function ChainMobileSelect({ t }) {
   )
 }
 
-/* function LanguageSelect() {
+function LanguageSelect() {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
-  const { locale, updateLanguage } = useLocaleSettings()
+  const currentLang = i18n.language || 'en'
+  const selected = languages.find(l => l.code === currentLang) || languages[0]
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -208,16 +210,17 @@ function ChainMobileSelect({ t }) {
     }
   }, [wrapperRef])
 
-  const selected = useMemo(() => langs.find(ele => ele.lang === locale), [locale])
-
   return (
-    <div className={cn('relative')} ref={wrapperRef}>
-      <CircleImage
-        alt='lang'
-        className='mx-2 h-5 w-5 cursor-pointer'
-        src={selected.img}
+    <div className={cn('relative hidden lg:block')} ref={wrapperRef}>
+      <div
+        className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4 lg:pl-1.5 lg:pr-2.5 xl:pl-3 xl:pr-4'
         onClick={() => setOpen(!open)}
-      />
+      >
+        <span className='font-semibold'>{selected.label}</span>
+        <ChevronDownIcon
+          className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
+        />
+      </div>
       <div
         className={cn(
           'visible absolute right-0 z-10 mt-2 flex-col items-start justify-start gap-1',
@@ -226,31 +229,28 @@ function ChainMobileSelect({ t }) {
           !open && 'invisible opacity-0',
         )}
       >
-        {langs.map((item, idx) => (
+        {languages.map((item, idx) => (
           <div
             className={cn(
               'inline-flex w-full cursor-pointer flex-col items-start justify-center gap-1',
               'rounded-md p-3 text-neutral-300 transition-all duration-150 ease-out hover:bg-neutral-700 hover:text-neutral-50',
             )}
-            key={`dropdown-${idx}`}
-            onClick={async () => {
-              if (locale !== item.lang) {
-                updateLanguage(item.lang)
-              }
+            key={`lang-${idx}`}
+            onClick={() => {
+              i18n.changeLanguage(item.code)
               setOpen(false)
             }}
           >
             <div className='flex items-center gap-2'>
-              <CircleImage src={item.img} alt={item.lang} className='h-5 w-5' />
-              <TextHeading className='text-nowrap'>{item.label}</TextHeading>
-              {locale === item.lang && <div className='h-2 w-2 rounded-full bg-primary-600' />}
+              <span className='font-semibold'>{item.label}</span>
+              {currentLang === item.code && <div className='h-2 w-2 rounded-full bg-primary-600' />}
             </div>
           </div>
         ))}
       </div>
     </div>
   )
-} */
+}
 
 function Header() {
   const [selected, setSelected] = useState(null)
@@ -566,8 +566,8 @@ function Header() {
                 <></>
               )}
             </div>
-            {isDefiZoo && <ChainSelect t={t} />}
-            {/* <LanguageSelect /> */}
+            <ChainSelect t={t} />
+            <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
             {/* <Notification /> */}
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
