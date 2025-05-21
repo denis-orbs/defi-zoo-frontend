@@ -5,13 +5,18 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useTranslation } from 'react-i18next'
 
 import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
 import NextImage from '../image/NextImage'
 
+// i18next-parser: dynamic translation keys for Footer:
 // t('footer.description')
+// t('home.heroText.linea')
+// t('home.heroText.zircuit')
+// t('home.heroText.catex')
 
 function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
   return (
@@ -77,6 +82,7 @@ const footerLinks = [[], []]
 function Footer({ isHomePage = false }) {
   const { push } = useRouter()
   const { currentProject, currentColors } = useProject()
+  const { t } = useTranslation()
 
   const footerSocialLinks = [
     {
@@ -156,7 +162,7 @@ function Footer({ isHomePage = false }) {
                   onClick={() => onLogoClick()}
                 />
                 <p className='mt-4 text-sm leading-4 text-neutral-400'>
-                  {currentProject?.footerContent?.description || currentProject.homeContent.heroText}
+                  {t(currentProject?.footerContent?.description || currentProject.homeContent.heroText)}
                 </p>
                 <div className='mt-10 text-sm hover:underline'>
                   <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>

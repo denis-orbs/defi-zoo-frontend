@@ -65,17 +65,17 @@ function Stats() {
     () => [
       {
         value: chartData ? `$${formatAmount(chartData.totalVolume, true)}` : null,
-        description: 'Total Volume',
+        description: t('Total Volume'),
         svg: '/images/home/stats/stat1.svg',
       },
       {
         value: chartData ? `$${formatAmount(chartData.tvl, true)}` : null,
-        description: 'Total Value Locked',
+        description: t('Total Value Locked'),
         svg: '/images/home/stats/dollar.svg',
       },
       {
         value: chartData ? `${formatAmount(chartData.txCount, true)}` : null,
-        description: 'Total Swaps Made',
+        description: t('Total Swaps Made'),
         svg: '/images/home/stats/repeat.svg',
       },
       // {
@@ -84,7 +84,7 @@ function Stats() {
       //   svg: '/images/home/stats/dollar.svg',
       // },
     ],
-    [chartData],
+    [chartData, t],
   )
   return (
     <>

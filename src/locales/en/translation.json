@@ -248,6 +248,32 @@
   "footer": {
     "description": "!!footer.description"
   },
+  "home": {
+    "heroText": {
+      "linea": "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
+      "zircuit": "!!home.heroText.zircuit",
+      "catex": "Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.",
+      "ocelex": "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!"
+    },
+    "heroTitle": {
+      "linea": "The Native Liquidity Layer Of Linea",
+      "ocelex": "The Native Liquidity Layer Of Zircuit",
+      "catex": "The MetaDEX Built for Polygon"
+    },
+    "tradeNow": "Trade Now",
+    "tradeCard": {
+      "title": "Trade Smarter",
+      "description": "Powered by Uniswap V4 tech, Catex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance."
+    },
+    "stakeCard": {
+      "title": "Flexible Yield Strategies",
+      "description": "Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder."
+    },
+    "liquidityCard": {
+      "title": "Connected Liquidity",
+      "description": "Catex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4 hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution."
+    }
+  },
   "Pre Mining": "!!Pre Mining",
   "Single Deposits": "!!Single Deposits",
   "IDO": "!!IDO",
@@ -313,6 +339,8 @@
   "Error following": "!!Error following",
   "Stake": "!!Stake",
   "Claim Fees": "!!Claim Fees",
+  "Completed Achievements_one": "!!Completed Achievements",
+  "Completed Achievements_other": "!!Completed Achievements",
   "Day": "!!Day",
   "Days": "!!Days",
   "Hour": "!!Hour",
@@ -327,33 +355,11 @@
   "Join Discord": "!!Join Discord",
   "Collaborative Liquidity Layer": "!!Collaborative Liquidity Layer",
   "HOW IT WORKS": "!!HOW IT WORKS",
-  "home": {
-    "heroTitle": {
-      "linea": "The Native Liquidity Layer Of Linea",
-      "ocelex": "The Native Liquidity Layer Of Zircuit",
-      "catex": "The MetaDEX Built for Polygon"
-    },
-    "heroText": {
-      "linea": "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
-      "ocelex": "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!",
-      "catex": "Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon."
-    },
-    "tradeNow": "Trade Now",
-    "tradeCard": {
-      "title": "Trade Smarter",
-      "description": "Powered by Uniswap V4 tech, Catex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance."
-    },
-    "stakeCard": {
-      "title": "Flexible Yield Strategies",
-      "description": "Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder."
-    },
-    "liquidityCard": {
-      "title": "Connected Liquidity",
-      "description": "Catex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4 hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution."
-    }
-  },
   "Behind THE Scenes": "!!Behind THE Scenes",
   "FOUNDERS": "!!FOUNDERS",
+  "Total Volume": "!!Total Volume",
+  "Total Value Locked": "!!Total Value Locked",
+  "Total Swaps Made": "!!Total Swaps Made",
   "UPDATES": "!!UPDATES",
   "Insights from the project": "!!Insights from the project",
   "Out of Range": "!!Out of Range",

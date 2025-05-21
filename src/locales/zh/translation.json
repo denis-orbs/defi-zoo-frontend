@@ -248,6 +248,32 @@
   "footer": {
     "description": "!!footer.description"
   },
+  "home": {
+    "heroText": {
+      "linea": "进入 Linea 内在链上流动性市场的核心。由最先进的 DEX 基础设施驱动，我们呈现出极高效的 DeFi 解决方案。立即体验 Lynex 的强大功能！",
+      "zircuit": "!!home.heroText.zircuit",
+      "catex": "Catex 是 Polygon 上的下一代 MetaDEX，利用 Uniswap V4 和自动化流动性管理，实现更智能的交易、更深的流动性和高效的费用动态。Catex 是您在 Polygon 上的 DeFi 新家。",
+      "ocelex": "进入 Zircuit 内在链上流动性市场的核心。由最先进的 DEX 基础设施驱动，我们呈现出极高效的 DeFi 解决方案。立即体验 Ocelex 的强大功能！"
+    },
+    "heroTitle": {
+      "linea": "Linea 的原生流动性层",
+      "ocelex": "Zircuit 的原生流动性层",
+      "catex": "Polygon 上的 MetaDEX"
+    },
+    "tradeNow": "立即交易",
+    "tradeCard": {
+      "title": "!!home.tradeCard.title",
+      "description": "!!home.tradeCard.description"
+    },
+    "stakeCard": {
+      "title": "!!home.stakeCard.title",
+      "description": "!!home.stakeCard.description"
+    },
+    "liquidityCard": {
+      "title": "!!home.liquidityCard.title",
+      "description": "!!home.liquidityCard.description"
+    }
+  },
   "Pre Mining": "!!Pre Mining",
   "Single Deposits": "!!Single Deposits",
   "IDO": "!!IDO",
@@ -313,6 +339,7 @@
   "Error following": "!!Error following",
   "Stake": "!!Stake",
   "Claim Fees": "!!Claim Fees",
+  "Completed Achievements_other": "!!Completed Achievements",
   "Day": "!!Day",
   "Days": "!!Days",
   "Hour": "!!Hour",
@@ -327,33 +354,11 @@
   "Join Discord": "!!Join Discord",
   "Collaborative Liquidity Layer": "!!Collaborative Liquidity Layer",
   "HOW IT WORKS": "!!HOW IT WORKS",
-  "home": {
-    "heroTitle": {
-      "linea": "Linea 的原生流动性层",
-      "ocelex": "Zircuit 的原生流动性层",
-      "catex": "Polygon 上的 MetaDEX"
-    },
-    "heroText": {
-      "linea": "进入 Linea 内在链上流动性市场的核心。由最先进的 DEX 基础设施驱动，我们呈现出极高效的 DeFi 解决方案。立即体验 Lynex 的强大功能！",
-      "ocelex": "进入 Zircuit 内在链上流动性市场的核心。由最先进的 DEX 基础设施驱动，我们呈现出极高效的 DeFi 解决方案。立即体验 Ocelex 的强大功能！",
-      "catex": "Catex 是 Polygon 上的下一代 MetaDEX，利用 Uniswap V4 和自动化流动性管理，实现更智能的交易、更深的流动性和高效的费用动态。Catex 是您在 Polygon 上的 DeFi 新家。"
-    },
-    "tradeNow": "立即交易",
-    "tradeCard": {
-      "title": "!!home.tradeCard.title",
-      "description": "!!home.tradeCard.description"
-    },
-    "stakeCard": {
-      "title": "!!home.stakeCard.title",
-      "description": "!!home.stakeCard.description"
-    },
-    "liquidityCard": {
-      "title": "!!home.liquidityCard.title",
-      "description": "!!home.liquidityCard.description"
-    }
-  },
   "Behind THE Scenes": "!!Behind THE Scenes",
   "FOUNDERS": "!!FOUNDERS",
+  "Total Volume": "!!Total Volume",
+  "Total Value Locked": "!!Total Value Locked",
+  "Total Swaps Made": "!!Total Swaps Made",
   "UPDATES": "!!UPDATES",
   "Insights from the project": "!!Insights from the project",
   "Out of Range": "!!Out of Range",
