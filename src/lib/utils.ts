@@ -279,3 +279,6 @@ export const deserializeBigInts = <T extends object | any[]>(obj: T): any => {
     return { ...acc, [key]: deserializedValue }
   }, {} as T)
 }
+
+export const isValidAddress = (address: string): boolean =>
+  typeof address === 'string' && address.startsWith('0x') && address.length === 42

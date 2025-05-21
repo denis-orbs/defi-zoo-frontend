@@ -29,10 +29,11 @@ import { tryParseAmount } from '@/lib/fusion'
 import { formatAmount } from '@/lib/utils'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'
+import { isImportedToken } from '@/state/assets/storage'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
 import { Field } from '@/stateV1/fusion/actions'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
-import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
+import { InfoIcon, RefreshIcon, SwitchVerticalIcon, WarningIcon } from '@/svgs'
 
 import WarningModal from './WarningModal'
 
@@ -67,6 +68,11 @@ export default function Swap({
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])
 
+  const hasImportedToken = useMemo(() => {
+    if (!fromAsset || !toAsset) return false
+    return isImportedToken(fromAsset) || isImportedToken(toAsset)
+  }, [fromAsset, toAsset])
+
   const parsedAmount = tryParseAmount(typedValue, currencyIn ?? undefined)
 
   const {
@@ -87,10 +93,7 @@ export default function Swap({
   const parsedAmounts = useMemo(
     () =>
       showWrap
-        ? {
-            [Field.CURRENCY_A]: parsedAmount,
-            [Field.CURRENCY_B]: parsedAmount,
-          }
+        ? { [Field.CURRENCY_A]: parsedAmount, [Field.CURRENCY_B]: parsedAmount }
         : {
             [Field.CURRENCY_A]: parsedAmount,
             [Field.CURRENCY_B]: bestQuote?.outputAmount
@@ -112,68 +115,41 @@ export default function Swap({
 
   const btnMsg = useMemo(() => {
     if (!fromAsset || !toAsset) {
-      return {
-        isError: true,
-        label: 'Select a token',
-      }
+      return { isError: true, label: 'Select a token' }
     }
 
     if (!parsedAmount) {
-      return {
-        isError: true,
-        label: 'Enter an amount',
-      }
+      return { isError: true, label: 'Enter an amount' }
     }
 
     if (
       fromAsset.balance &&
       new BigNumber(parsedAmounts[Field.CURRENCY_A]?.toExact()).times(10 ** fromAsset.decimals).gt(fromAsset.balance)
     ) {
-      return {
-        isError: true,
-        label: `Insufficient ${fromAsset.symbol} balance`,
-      }
+      return { isError: true, label: `Insufficient ${fromAsset.symbol} balance` }
     }
 
     if (isWrap) {
-      return {
-        isError: false,
-        label: 'Wrap',
-      }
+      return { isError: false, label: 'Wrap' }
     }
 
     if (isUnwrap) {
-      return {
-        isError: false,
-        label: 'Unwrap',
-      }
+      return { isError: false, label: 'Unwrap' }
     }
 
     if (loadingQuote) {
-      return {
-        isError: false,
-        label: 'Fetching Quote...',
-      }
+      return { isError: false, label: 'Fetching Quote...' }
     }
 
     if (!bestQuote) {
-      return {
-        isError: true,
-        label: 'Insufficient liquidity for this trade',
-      }
+      return { isError: true, label: 'Insufficient liquidity for this trade' }
     }
 
     if (isSwapPending) {
-      return {
-        isError: false,
-        label: 'Swapping...',
-      }
+      return { isError: false, label: 'Swapping...' }
     }
 
-    return {
-      isError: false,
-      label: 'Swap',
-    }
+    return { isError: false, label: 'Swap' }
   }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isSwapPending, loadingQuote, isWrap, isUnwrap])
 
   const onInputFieldChange = useCallback(val => {
@@ -191,22 +167,10 @@ export default function Swap({
 
   const inputPercents = useMemo(
     () => [
-      {
-        label: '10%',
-        onClickHandler: () => handlePercentageClick(0.1),
-      },
-      {
-        label: '25%',
-        onClickHandler: () => handlePercentageClick(0.25),
-      },
-      {
-        label: '50%',
-        onClickHandler: () => handlePercentageClick(0.5),
-      },
-      {
-        label: 'Max',
-        onClickHandler: () => handlePercentageClick(1),
-      },
+      { label: '10%', onClickHandler: () => handlePercentageClick(0.1) },
+      { label: '25%', onClickHandler: () => handlePercentageClick(0.25) },
+      { label: '50%', onClickHandler: () => handlePercentageClick(0.5) },
+      { label: 'Max', onClickHandler: () => handlePercentageClick(1) },
     ],
     [handlePercentageClick],
   )
@@ -307,6 +271,7 @@ export default function Swap({
         wrapPending={wrapPending}
         isSwapPending={isSwapPending}
         loadingQuote={loadingQuote}
+        hasImportedToken={hasImportedToken}
         t={t}
       />
     )
@@ -421,6 +386,7 @@ function SwapForm({
   wrapPending,
   isSwapPending,
   loadingQuote,
+  hasImportedToken,
   t,
 }) {
   return (
@@ -461,7 +427,12 @@ function SwapForm({
           {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
         </div>
       </div>
-
+      {hasImportedToken && (
+        <Alert className='mb-3'>
+          <WarningIcon className='h-6 w-6' />
+          <p className='text-sm'>{t('WARNING! Token imported; trade at your own risk.')}</p>
+        </Alert>
+      )}
       {bestQuote && !showWrap && <QuoteDetails bestQuote={bestQuote} fromAsset={fromAsset} toAsset={toAsset} t={t} />}
 
       {account ? (
@@ -500,7 +471,7 @@ function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
         <>
           <div className='flex items-center justify-between'>
             <TextHeading>{t('Price Impact')}</TextHeading>
-            <Paragraph>{bestQuote?.priceImpact}%</Paragraph>
+            <Paragraph>{isNaN(bestQuote?.priceImpact) ? '0' : bestQuote?.priceImpact}%</Paragraph>
           </div>
           {parseFloat(bestQuote?.priceImpact) > 5 && (
             <Alert>
