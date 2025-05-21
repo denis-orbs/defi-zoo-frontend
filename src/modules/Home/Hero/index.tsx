@@ -10,6 +10,20 @@ import { useProject } from '@/context/ProjectProvider'
 
 // import { MainHero } from './MainHero'
 
+// t('home.heroTitle.linea')
+// t('home.heroTitle.ocelex')
+// t('home.heroTitle.catex')
+// t('home.heroText.linea')
+// t('home.heroText.ocelex')
+// t('home.heroText.catex')
+// t('home.tradeNow')
+// t('home.tradeCard.title')
+// t('home.tradeCard.description')
+// t('home.stakeCard.title')
+// t('home.stakeCard.description')
+// t('home.liquidityCard.title')
+// t('home.liquidityCard.description')
+
 function Hero() {
   const { push } = useRouter()
   const { t } = useTranslation()

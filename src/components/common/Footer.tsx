@@ -5,12 +5,13 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React from 'react'
 
 import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
 import NextImage from '../image/NextImage'
+
+// t('footer.description')
 
 function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
   return (
