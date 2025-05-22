@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 
 import AprDisplay from '@/components/apr'
 import Box from '@/components/box'
@@ -57,6 +60,7 @@ function PoolHeader({ pool }: { pool: Pool }) {
 }
 
 function PoolDetails({ pool }: { pool: Pool }) {
+  const { t } = useTranslation()
   const calculatedApr =
     (Number(pool.gauge.apr) || 0) +
     (pool.extraRewards || [])
@@ -68,13 +72,13 @@ function PoolDetails({ pool }: { pool: Pool }) {
   return (
     <div className='flex flex-col gap-2'>
       <div className='flex items-center justify-between'>
-        <Paragraph className='text-sm'>APR</Paragraph>
+        <Paragraph className='text-sm'>{t('APR')}</Paragraph>
         <div className='flex items-center gap-1'>
           <AprDisplay apr={calculatedApr} boosted={isBoosted} small minimal noClick />
         </div>
       </div>
       <div className='flex items-center justify-between'>
-        <Paragraph className='text-sm'>TVL</Paragraph>
+        <Paragraph className='text-sm'>{t('TVL')}</Paragraph>
         <TextHeading className='text-sm'>${formatAmount(pool.gauge.tvl)}</TextHeading>
       </div>
     </div>
@@ -93,6 +97,7 @@ function PoolCard({ pool }: { pool: Pool }) {
 }
 
 export default function ProjectPools({ pools, isLoading }: { pools?: Pool[]; isLoading?: boolean } = {}) {
+  const { t } = useTranslation()
   const shouldRender = isLoading || (pools && pools.length > 0)
 
   if (!shouldRender) return null
@@ -100,7 +105,7 @@ export default function ProjectPools({ pools, isLoading }: { pools?: Pool[]; isL
   return (
     <>
       <div className='flex items-center justify-between'>
-        <h2>Our Top Pools</h2>
+        <h2>{t('Our Top Pools')}</h2>
       </div>
       <div className='mt-4 flex items-center gap-8 overflow-auto pb-4'>
         {isLoading

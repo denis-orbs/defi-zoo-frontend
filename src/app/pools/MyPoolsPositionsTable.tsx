@@ -1,5 +1,6 @@
 import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PositionActionButtons } from '@/app/pools/ActionButtons'
 import { manageSortOptions } from '@/app/pools/poolConstants'
@@ -13,6 +14,12 @@ import { formatAmount } from '@/lib/utils'
 import { useOptionsToken } from '@/state/assets'
 import { Pair } from '@/state/pairs/types'
 import { InfoIcon } from '@/svgs'
+
+// i18n translation keys
+// t('Pool')
+// t('APR')
+// t('Value')
+// t('Rewards')
 
 // Function to filter pairs by search text
 function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
@@ -51,6 +58,7 @@ export default function MyPoolsPositionsTable({
   currentTab,
 }: MyPoolsPositionsTableProps) {
   const { data: optionsToken } = useOptionsToken()
+  const { t } = useTranslation()
 
   // Filter pairs to only show those with staked positions
   const positionsWithBalance = useMemo(
@@ -240,7 +248,7 @@ export default function MyPoolsPositionsTable({
   // Prepare sort options for the table
   const tableSortOptions = manageSortOptions.map(option => ({
     value: option.value,
-    label: option.label,
+    label: option.label ? t(option.label) : '',
     width: option.width,
     disabled: option.disabled || false,
     justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
