@@ -31,7 +31,6 @@ export default function SingleDepositsPage() {
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedPool, setSelectedPool] = useState(null)
-  const [sort, setSort] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
   const { t } = useTranslation()
   const { data: ichiPools } = useIchiPairs()
@@ -79,7 +78,7 @@ export default function SingleDepositsPage() {
     },
   ]
 
-  if (!sort) setSort(sortOptions[1])
+  const [sort, setSort] = useState(sortOptions[1])
 
   const filteredPools = useMemo(() => {
     let result = ichiPools
