@@ -58,36 +58,37 @@ export function Features() {
 
   const featuresInfo = {
     introduction: {
-      heading: currentProject.homeContent.tradeCard?.title || 'Spot Trading',
-      title: `INTRODUCING ${currentProject.title}`,
+      heading: t('features.introducing', { project: currentProject.title }),
+      title: t('features.introducing', { project: currentProject.title }),
       description:
         currentProject.homeContent.tradeCard?.description ||
         `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.`,
       buttonAction: '',
       background: '',
-      label: 'Trade Now',
+      label: t('features.tradeNow'),
       action: () => {
         push('/swap')
       },
     },
     stake_and_earn: {
-      heading: currentProject.homeContent.stakeCard?.title || 'Stake and Earn',
-      title: 'PASSIVE INCOME',
+      heading: t('features.passiveIncome'),
+      title: t('features.passiveIncome'),
       description: currentProject.homeContent.stakeCard?.description || 'Stake Description',
       buttonAction: '',
-      label: 'Learn More',
+      background: '',
+      label: t('features.learnMore'),
       action: () => {
         goToDoc(currentProject.socials.docs)
       },
     },
     project_core: {
-      heading: currentProject.homeContent.liquidityCard?.title || 'Liquidity Layer',
-      title: `INTRODUCING ${currentProject.title}`,
+      heading: t('features.introducing', { project: currentProject.title }),
+      title: t('features.introducing', { project: currentProject.title }),
       description:
         currentProject.homeContent.liquidityCard?.description ||
         `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
       buttonAction: '',
-      label: 'SWAP NOW',
+      label: t('features.swapNow'),
       action: () => {
         push('/swap')
       },

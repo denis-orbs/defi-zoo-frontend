@@ -13,8 +13,6 @@ import { TokenomicsIllustration } from './TokenomicsIllustration'
 import { Heading } from '../../Common/Heading'
 import HomeImage from '../../Common/HomeImage'
 
-// t('ecosystem.futureOfTrading')
-
 export function FutureOfTrading() {
   const [tradingData, setTradingData] = useState('Tokenomics')
   const { t } = useTranslation()
@@ -62,6 +60,7 @@ export function FutureOfTrading() {
   } <br><br>variable "AWS_ACCESS_KEY_ID" {}</p>`
 
   // i18next-parser: dynamic translation keys
+  // t('ecosystem.futureOfTrading')
   // t('protocols.receiveEmissionsDescription')
   // t('protocols.protocolWhitelistingDescription')
   // t('protocols.gaugeVotingDescription')

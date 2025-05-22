@@ -370,6 +370,13 @@
   "HOW IT WORKS": "!!HOW IT WORKS",
   "Behind THE Scenes": "!!Behind THE Scenes",
   "FOUNDERS": "!!FOUNDERS",
+  "features": {
+    "introducing": "INTRODUCING {{project}}",
+    "tradeNow": "Trade Now",
+    "passiveIncome": "PASSIVE INCOME",
+    "learnMore": "Learn More",
+    "swapNow": "SWAP NOW"
+  },
   "Total Volume": "!!Total Volume",
   "Total Value Locked": "!!Total Value Locked",
   "Total Swaps Made": "!!Total Swaps Made",
