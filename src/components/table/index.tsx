@@ -502,7 +502,7 @@ function Table({
       {!loading && !hidePagination && (
         <div className='flex justify-center sm:justify-end'>
           <div className='flex flex-col items-start justify-center md:flex-row md:items-center md:space-x-2'>
-            <p className='text-xs md:text-base'>Show: </p>{' '}
+            <p className='text-xs md:text-base'>{t('Show: ')}</p>{' '}
             <div className='relative z-20'>
               <div
                 onClick={() => {
@@ -510,7 +510,9 @@ function Table({
                 }}
                 className='flex cursor-pointer items-start space-x-1 md:items-center'
               >
-                <p className='text-xs md:text-base'>{sizeOfPage} Rows</p>
+                <p className='text-xs md:text-base'>
+                  {sizeOfPage} {t('Rows')}
+                </p>
                 <ArrowDownIcon
                   className={cn(
                     'transfrom h-4 w-4 cursor-pointer stroke-neutral-400 transition-all duration-150 ease-out',
