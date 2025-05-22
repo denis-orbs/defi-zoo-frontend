@@ -99,11 +99,7 @@ export default function ClaimSettingsModal({ isOpen, onClose }: ClaimSettingsMod
     >
       <div className='flex flex-col gap-2 p-4 px-4 py-2'>
         <Info className=' flex flex-col gap-2 rounded-lg p-3'>
-          <Paragraph className='text-sm'>
-            {t(
-              'If your claim transaction fails, try using a more aggressive strategy. This will split your claims into smaller batches, requiring more transactions but increasing the likelihood of success.',
-            )}
-          </Paragraph>
+          <Paragraph className='text-sm'>{t('Claim Settings Description')}</Paragraph>
         </Info>
 
         <div className='flex flex-col gap-2'>

@@ -62,12 +62,7 @@ export default function ManageModal({ veNFT, popup, setPopup }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Merge')}</TextHeading>
-              <Paragraph className='text-sm'>
-                {t(
-                  `Use this option if you would like to merge two locked positions into one.
-                  Since voting rewards are tied to your wallet, you will not lose them after the merge.`,
-                )}
-              </Paragraph>
+              <Paragraph className='text-sm'>{t('Merge Description')}</Paragraph>
             </div>
           </div>
         ),
