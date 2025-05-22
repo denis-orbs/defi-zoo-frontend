@@ -360,7 +360,7 @@ function Header() {
           }
         : null,
       {
-        label: 'More',
+        label: t('More'),
         active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)

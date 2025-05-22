@@ -285,6 +285,7 @@
   "Participate in governance": "!!Participate in governance",
   "View your rewards": "!!View your rewards",
   "Manage your options": "!!Manage your options",
+  "More": "!!More",
   "See platform data": "!!See platform data",
   "Bridge": "!!Bridge",
   "Bridge to": "!!Bridge to",
@@ -294,7 +295,6 @@
   "Notifications": "!!Notifications",
   "User Follow Notify": "!!User Follow Notify",
   "User UnFollow Notify": "!!User UnFollow Notify",
-  "More": "!!More",
   "Less": "!!Less",
   "Claim all incentives": "!!Claim all incentives",
   "incentives": "!!incentives",
@@ -353,6 +353,10 @@
   "ROADMAP": "!!ROADMAP",
   "Connect on Discord": "!!Connect on Discord",
   "Join Discord": "!!Join Discord",
+  "ecosystem": {
+    "futureOfTrading": "{{title}} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving {{chain}} projects with their liquidity needs.",
+    "tokenomicsButton": "{{token}} Tokenomics"
+  },
   "Collaborative Liquidity Layer": "!!Collaborative Liquidity Layer",
   "HOW IT WORKS": "!!HOW IT WORKS",
   "Behind THE Scenes": "!!Behind THE Scenes",

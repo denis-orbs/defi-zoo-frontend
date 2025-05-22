@@ -13,6 +13,8 @@ import { TokenomicsIllustration } from './TokenomicsIllustration'
 import { Heading } from '../../Common/Heading'
 import HomeImage from '../../Common/HomeImage'
 
+// t('ecosystem.futureOfTrading')
+
 export function FutureOfTrading() {
   const [tradingData, setTradingData] = useState('Tokenomics')
   const { t } = useTranslation()
@@ -91,10 +93,10 @@ export function FutureOfTrading() {
           headingExtraSytles='text-center xl:text-start'
         />
         <p className='mt-6 text-center leading-6 text-neutral-300 xl:text-start'>
-          {t(
-            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model,
-            serving ${currentProject.chain.name.split(' ')[0]} projects with their liquidity needs.`,
-          )}
+          {t('ecosystem.futureOfTrading', {
+            title: currentProject.title,
+            chain: currentProject.chain.name.split(' ')[0],
+          })}
         </p>
         <TrailingButton
           className='mt-7 lg:mt-12'
@@ -102,7 +104,7 @@ export function FutureOfTrading() {
             window.open(currentProject.homeContent.tokenimicsUrl, '_blank')
           }}
         >
-          {t(`${currentProject.token.name} Tokenomics`)}
+          {t('ecosystem.tokenomicsButton', { token: currentProject.token.name })}
         </TrailingButton>
       </div>
 
