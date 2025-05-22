@@ -355,6 +355,17 @@
     "futureOfTrading": "{{title}} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving {{chain}} projects with their liquidity needs.",
     "tokenomicsButton": "{{token}} Tokenomics"
   },
+  "protocols": {
+    "receiveEmissionsDescription": "The emissions are distributed to the gauges for the new epoch based on votes from {{symbol}} holders.",
+    "protocolWhitelistingDescription": "Protocols that seek to open a gauge to be voted on have to request a whitelisting by presenting a proposal.",
+    "gaugeVotingDescription": "{{symbol}} holders can vote on gauges to direct emissions to their preferred protocols.",
+    "receiveEmissionsTitle": "Receive Emissions",
+    "protocolWhitelistingTitle": "Protocol Whitelisting",
+    "gaugeVotingTitle": "Gauge Voting",
+    "step1": "Step 1",
+    "step2": "Step 2",
+    "step3": "Step 3"
+  },
   "Collaborative Liquidity Layer": "!!Collaborative Liquidity Layer",
   "HOW IT WORKS": "!!HOW IT WORKS",
   "Behind THE Scenes": "!!Behind THE Scenes",

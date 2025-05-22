@@ -61,25 +61,35 @@ export function FutureOfTrading() {
           &nbsp; &nbsp} <br>
   } <br><br>variable "AWS_ACCESS_KEY_ID" {}</p>`
 
+  // i18next-parser: dynamic translation keys
+  // t('protocols.receiveEmissionsDescription')
+  // t('protocols.protocolWhitelistingDescription')
+  // t('protocols.gaugeVotingDescription')
+  // t('protocols.receiveEmissionsTitle')
+  // t('protocols.protocolWhitelistingTitle')
+  // t('protocols.gaugeVotingTitle')
+  // t('protocols.step1')
+  // t('protocols.step2')
+  // t('protocols.step3')
+
   const protocolsData = [
     {
       icon: 'check',
-      title: 'Receive Emissions',
-      description: `The emissions are distributed to the gauges for the new epoch based on votes from ${currentProject.veNft.symbol} holders.`,
-      heading: 'Step 1',
+      title: t('protocols.receiveEmissionsTitle'),
+      description: t('protocols.receiveEmissionsDescription', { symbol: currentProject.veNft.symbol }),
+      heading: t('protocols.step1'),
     },
     {
       icon: 'dollar',
-      title: 'Protocol Whitelisting',
-      description:
-        'Protocols that seek to open a gauge to be voted on have to request a whitelisting by presenting a proposal.',
-      heading: 'Step 2',
+      title: t('protocols.protocolWhitelistingTitle'),
+      description: t('protocols.protocolWhitelistingDescription'),
+      heading: t('protocols.step2'),
     },
     {
       icon: 'present',
-      title: 'Gauge Voting',
-      description: `${currentProject.veNft.symbol} holders can vote on gauges to direct emissions to their preferred protocols.`,
-      heading: 'Step 3',
+      title: t('protocols.gaugeVotingTitle'),
+      description: t('protocols.gaugeVotingDescription', { symbol: currentProject.veNft.symbol }),
+      heading: t('protocols.step3'),
     },
   ]
 
