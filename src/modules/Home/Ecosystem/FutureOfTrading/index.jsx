@@ -64,12 +64,6 @@ export function FutureOfTrading() {
   // t('protocols.receiveEmissionsDescription')
   // t('protocols.protocolWhitelistingDescription')
   // t('protocols.gaugeVotingDescription')
-  // t('protocols.receiveEmissionsTitle')
-  // t('protocols.protocolWhitelistingTitle')
-  // t('protocols.gaugeVotingTitle')
-  // t('protocols.step1')
-  // t('protocols.step2')
-  // t('protocols.step3')
 
   const protocolsData = [
     {

@@ -54,9 +54,7 @@
   "Unlock Permanent": "!!Unlock Permanent",
   "Lock": "!!Lock",
   "Merge": "!!Merge",
-  "Use this option if you would like to merge two locked positions into one": {
-    "\n                  Since voting rewards are tied to your wallet, you will not lose them after the merge": "!!Use this option if you would like to merge two locked positions into one.\n                  Since voting rewards are tied to your wallet, you will not lose them after the merge."
-  },
+  "Merge Description": "!!Merge Description",
   "Split": "!!Split",
   "Transfer": "!!Transfer",
   "Delegate voting power to another wallet while retaining ownership and rewards": "!!Delegate voting power to another wallet while retaining ownership and rewards.",
@@ -126,9 +124,7 @@
   "Select how to batch your claims": {
     " Smaller batches are more reliable but require more transactions": "!!Select how to batch your claims. Smaller batches are more reliable but require more transactions."
   },
-  "If your claim transaction fails, try using a more aggressive strategy": {
-    " This will split your claims into smaller batches, requiring more transactions but increasing the likelihood of success": "!!If your claim transaction fails, try using a more aggressive strategy. This will split your claims into smaller batches, requiring more transactions but increasing the likelihood of success."
-  },
+  "Claim Settings Description": "!!Claim Settings Description",
   "Current Setting: ": "!!Current Setting: ",
   "Enhanced Claiming": "!!Enhanced Claiming",
   "Toggle enhanced claiming": "!!Toggle enhanced claiming",
@@ -186,7 +182,7 @@
   "Select Pair": "!!Select Pair",
   "Confirm Gauge": "!!Confirm Gauge",
   "What are Gauges": "!!What are Gauges",
-  "Gauges Description": "!!Gauges Description",
+  "GaugesDescription": "!!GaugesDescription",
   "Voting Incentive": "!!Voting Incentive",
   "Top Incentives": "!!Top Incentives",
   "Add Incentive": "!!Add Incentive",
@@ -200,15 +196,15 @@
   "Add a Gauge": "!!Add a Gauge",
   "Gauge": "!!Gauge",
   "Create New Gauge": "!!Create New Gauge",
-  "Add a bribe reward for an existing gauge to incentivize votes on it": "!!Add a bribe reward for an existing gauge to incentivize votes on it",
+  "AddBribeDescription": "!!AddBribeDescription",
   "My Stake": "!!My Stake",
   "Earnings": "!!Earnings",
   "Stable Input": "!!Stable Input",
   "Bluechip": "!!Bluechip",
   "Single token deposits": "!!Single token deposits",
   "singleDeposits": {
-    "intro": "!!Deposit one token and let ICHI handle the rest!",
-    "strategyInfo": "!!Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated liquidity positions, reducing impermanent loss risk."
+    "intro": "!!singleDeposits.intro",
+    "strategyInfo": "!!singleDeposits.strategyInfo"
   },
   "My Staked": "!!My Staked",
   "My Unstaked": "!!My Unstaked",
@@ -271,17 +267,16 @@
   },
   "home": {
     "heroText": {
-      "linea": "进入 Linea 内在链上流动性市场的核心。由最先进的 DEX 基础设施驱动，我们呈现出极高效的 DeFi 解决方案。立即体验 Lynex 的强大功能！",
-      "zircuit": "!!home.heroText.zircuit",
-      "catex": "Catex 是 Polygon 上的下一代 MetaDEX，利用 Uniswap V4 和自动化流动性管理，实现更智能的交易、更深的流动性和高效的费用动态。Catex 是您在 Polygon 上的 DeFi 新家。",
-      "ocelex": "进入 Zircuit 内在链上流动性市场的核心。由最先进的 DEX 基础设施驱动，我们呈现出极高效的 DeFi 解决方案。立即体验 Ocelex 的强大功能！"
+      "lynex": "!!home.heroText.lynex",
+      "ocelex": "!!home.heroText.ocelex",
+      "catex": "!!home.heroText.catex"
     },
     "heroTitle": {
-      "linea": "Linea 的原生流动性层",
-      "ocelex": "Zircuit 的原生流动性层",
-      "catex": "Polygon 上的 MetaDEX"
+      "lynex": "!!home.heroTitle.lynex",
+      "ocelex": "!!home.heroTitle.ocelex",
+      "catex": "!!home.heroTitle.catex"
     },
-    "tradeNow": "立即交易",
+    "tradeNow": "!!home.tradeNow",
     "tradeCard": {
       "title": "!!home.tradeCard.title",
       "description": "!!home.tradeCard.description"
@@ -336,9 +331,7 @@
   "Connected with": "!!Connected with",
   "Settings": "!!Settings",
   "Infinite Approvals": "!!Infinite Approvals",
-  "Allow infinite token approvals to save gas and time": {
-    " Lower security but more convenient": "!!Allow infinite token approvals to save gas and time. Lower security but more convenient."
-  },
+  "infiniteApprovalsDescription": "!!infiniteApprovalsDescription",
   "Disconnect": "!!Disconnect",
   "Error connecting wallet": "!!Error connecting wallet",
   "Show: ": "!!Show: ",
@@ -375,30 +368,30 @@
   "Connect on Discord": "!!Connect on Discord",
   "Join Discord": "!!Join Discord",
   "ecosystem": {
-    "futureOfTrading": "{{title}} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving {{chain}} projects with their liquidity needs.",
-    "tokenomicsButton": "{{token}} Tokenomics"
+    "futureOfTrading": "!!ecosystem.futureOfTrading",
+    "tokenomicsButton": "!!ecosystem.tokenomicsButton"
   },
   "protocols": {
-    "receiveEmissionsDescription": "The emissions are distributed to the gauges for the new epoch based on votes from {{symbol}} holders.",
-    "protocolWhitelistingDescription": "Protocols that seek to open a gauge to be voted on have to request a whitelisting by presenting a proposal.",
-    "gaugeVotingDescription": "{{symbol}} holders can vote on gauges to direct emissions to their preferred protocols.",
-    "receiveEmissionsTitle": "Receive Emissions",
-    "protocolWhitelistingTitle": "Protocol Whitelisting",
-    "gaugeVotingTitle": "Gauge Voting",
-    "step1": "Step 1",
-    "step2": "Step 2",
-    "step3": "Step 3"
+    "receiveEmissionsDescription": "!!protocols.receiveEmissionsDescription",
+    "protocolWhitelistingDescription": "!!protocols.protocolWhitelistingDescription",
+    "gaugeVotingDescription": "!!protocols.gaugeVotingDescription",
+    "receiveEmissionsTitle": "!!protocols.receiveEmissionsTitle",
+    "step1": "!!protocols.step1",
+    "protocolWhitelistingTitle": "!!protocols.protocolWhitelistingTitle",
+    "step2": "!!protocols.step2",
+    "gaugeVotingTitle": "!!protocols.gaugeVotingTitle",
+    "step3": "!!protocols.step3"
   },
   "Collaborative Liquidity Layer": "!!Collaborative Liquidity Layer",
   "HOW IT WORKS": "!!HOW IT WORKS",
   "Behind THE Scenes": "!!Behind THE Scenes",
   "FOUNDERS": "!!FOUNDERS",
   "features": {
-    "introducing": "INTRODUCING {{project}}",
-    "tradeNow": "Trade Now",
-    "passiveIncome": "PASSIVE INCOME",
-    "learnMore": "Learn More",
-    "swapNow": "SWAP NOW"
+    "introducing": "!!features.introducing",
+    "tradeNow": "!!features.tradeNow",
+    "passiveIncome": "!!features.passiveIncome",
+    "learnMore": "!!features.learnMore",
+    "swapNow": "!!features.swapNow"
   },
   "Total Volume": "!!Total Volume",
   "Total Value Locked": "!!Total Value Locked",

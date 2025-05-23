@@ -14,8 +14,8 @@ import NextImage from '../image/NextImage'
 
 // i18next-parser: dynamic translation keys for Footer:
 // t('footer.description')
-// t('home.heroText.linea')
-// t('home.heroText.zircuit')
+// t('home.heroText.lynex')
+// t('home.heroText.ocelex')
 // t('home.heroText.catex')
 
 function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {

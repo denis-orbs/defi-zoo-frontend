@@ -1,7 +1,6 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import React from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Neutral } from '@/components/alert'
@@ -28,7 +27,7 @@ export default function ProtocolsPage() {
             <InfoIcon className='h-4 w-4 min-w-4 stroke-neutral-600 lg:h-8 lg:w-8 lg:min-w-8' />
             <div className='flex flex-col gap-2'>
               <TextHeading className='text-xl'>{t('What are Gauges')}</TextHeading>
-              <Paragraph>{t('Gauges Description')}</Paragraph>
+              <Paragraph>{t('GaugesDescription')}</Paragraph>
             </div>
           </div>
           {/* TODO: Update to dynamic docs */}
@@ -53,7 +52,7 @@ export default function ProtocolsPage() {
           <Box className='flex items-center justify-between gap-2'>
             <div className='flex flex-col gap-2'>
               <TextHeading className='text-lg'>{t('Voting Incentive')}</TextHeading>
-              <Paragraph>{t('Add a bribe reward for an existing gauge to incentivize votes on it')}</Paragraph>
+              <Paragraph>{t('AddBribeDescription')}</Paragraph>
             </div>
             <SecondaryButton onClick={() => push('/protocols/incentive')}>{t('Add')}</SecondaryButton>
           </Box>

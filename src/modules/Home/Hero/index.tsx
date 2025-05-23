@@ -10,10 +10,10 @@ import { useProject } from '@/context/ProjectProvider'
 
 // import { MainHero } from './MainHero'
 
-// t('home.heroTitle.linea')
+// t('home.heroTitle.lynex')
 // t('home.heroTitle.ocelex')
 // t('home.heroTitle.catex')
-// t('home.heroText.linea')
+// t('home.heroText.lynex')
 // t('home.heroText.ocelex')
 // t('home.heroText.catex')
 // t('home.tradeNow')

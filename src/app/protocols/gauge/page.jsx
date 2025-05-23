@@ -91,7 +91,7 @@ export default function GaugePage() {
         </div>
         <Neutral className='flex flex-col items-start gap-2'>
           <TextHeading className='text-xl'>{t('What are Gauges')}</TextHeading>
-          <Paragraph>{t('Gauges Description')}</Paragraph>
+          <Paragraph>{t('GaugesDescription')}</Paragraph>
         </Neutral>
       </div>
       <PairModal popup={isOpen} setPopup={setIsOpen} setSelected={setSelected} pools={poolsWithoutGauge} />

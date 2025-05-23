@@ -137,8 +137,8 @@ const projectContentConfig: Record<
       },
     ],
     homeContent: {
-      heroTitle: 'home.heroTitle.linea',
-      heroText: 'home.heroText.linea',
+      heroTitle: 'home.heroTitle.lynex',
+      heroText: 'home.heroText.lynex',
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       tokenimicsUrl: 'https://lynex.gitbook.io/lynex-docs/tokenomics/initial-token-distribution',

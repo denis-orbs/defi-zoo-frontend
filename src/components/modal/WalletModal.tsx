@@ -129,9 +129,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
                     label=''
                   />
                 </div>
-                <p className='text-xs text-neutral-400'>
-                  {t('Allow infinite token approvals to save gas and time. Lower security but more convenient.')}
-                </p>
+                <p className='text-xs text-neutral-400'>{t('infiniteApprovalsDescription')}</p>
               </div>
             </div>
 
