@@ -261,7 +261,7 @@ const projectContentConfig: Record<
       stakeCard: {
         title: 'Flexible Yield Strategies',
         description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
-        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder.`,
+        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder. `,
       },
       liquidityCard: {
         title: 'Connected Liquidity',
