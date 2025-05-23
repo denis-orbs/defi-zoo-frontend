@@ -1,4 +1,4 @@
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 import { isProduction } from './utils'
@@ -40,13 +40,22 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     ],
   },
   [polygon.id]: {
-    backend: isProduction ? 'https://api.catex.fi' : 'https://staging-api.catex.fi',
+    backend: isProduction ? 'https://api-polygon.catex.fi' : 'https://staging-api-polygon.catex.fi',
     docs: 'https://catex.gitbook.io/catex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
     listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
     rpcs: ['https://rpc-mainnet.matic.quiknode.pro', 'https://polygon-bor-rpc.publicnode.com'],
+  },
+  [unichain.id]: {
+    backend: isProduction ? 'https://api.catex.fi' : 'https://staging-api.catex.fi',
+    docs: 'https://catex.gitbook.io/catex',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+    // rpcs: ['https://rpc-mainnet.matic.quiknode.pro', 'https://polygon-bor-rpc.publicnode.com'],
   },
 }
 

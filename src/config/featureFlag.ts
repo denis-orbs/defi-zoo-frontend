@@ -1,4 +1,4 @@
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -46,6 +46,18 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: true,
   },
   [polygon.id]: {
+    [FeatureFlag.SquidBridge]: true,
+    [FeatureFlag.PreMining]: true,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: false,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.V2ManageLiquidity]: true,
+    [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
+  },
+  [unichain.id]: {
     [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
