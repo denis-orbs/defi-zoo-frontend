@@ -103,7 +103,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x6c84329CC8c37376eb32db50a17F3bFc917c3665',
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
     [polygon.id]: '0x857b8D61b7216E906E55bb5dca2A0b04F0485334',
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0xeAe3a56F1A69a898051AF3aFc469EC0B381E05D1',
   },
   // TODO: Add pairApiSimple for linea & zircuit
   // PairAPISimple is the same as PairApi we can remove
@@ -209,7 +209,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0xbf05db69176E47Bf89A6b19F7492d50751D20452',
     [zircuit.id]: '0x87063e4C7121f30658C82bc75f8bab5dF75760F9',
     [polygon.id]: '0xdEFEa90479b164E80F75a8c70C8f4cf87BAa067e',
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0xB781213403F157B50f5806118b4a271e1DB3E050',
   },
   [ContractName.LiquidityHubRouter]: {
     [linea.id]: permit2Address,
