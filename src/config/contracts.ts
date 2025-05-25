@@ -233,7 +233,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFB5E0550ee7eE9a50e8318Be1442C1B6380bbC8b',
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x74584D4b32cf96eB524d55553273394884609Be5',
   },
   // Init Hashes
   [ContractName.PoolInitCodeHash]: {
