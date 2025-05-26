@@ -398,9 +398,7 @@
   "Error connecting wallet": "!!Error connecting wallet",
   "Show: ": "!!Show: ",
   "Rows": "!!Rows",
-  "This transaction has been automatically split into smaller batches for optimal processing": {
-    " Each batch will be processed sequentially to ensure reliable completion": "!!This transaction has been automatically split into smaller batches for optimal processing. Each batch will be processed sequentially to ensure reliable completion."
-  },
+  "Transaction Batching Description": "!!This transaction has been automatically split into smaller batches for optimal processing. Each batch will be processed sequentially to ensure reliable completion.",
   "Transactions successful - closing in {{countdown}}s": "!!Transactions successful - closing in {{countdown}}s",
   "Transactions failed - closing in {{countdown}}s": "!!Transactions failed - closing in {{countdown}}s",
   "Signature rejected": "!!Signature rejected",

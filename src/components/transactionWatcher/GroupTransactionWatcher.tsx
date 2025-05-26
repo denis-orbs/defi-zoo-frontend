@@ -158,9 +158,7 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
               </svg>
             </div>
             <Paragraph className='text-xs leading-normal text-primary-500'>
-              {t(
-                'This transaction has been automatically split into smaller batches for optimal processing. Each batch will be processed sequentially to ensure reliable completion.',
-              )}
+              {t('Transaction Batching Description')}
             </Paragraph>
           </div>
         </div>
