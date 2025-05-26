@@ -388,7 +388,12 @@ export default function SingleDepositsPage() {
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
           <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
-            <SearchInput className='w-full lg:w-[220px]' val={searchText} setVal={setSearchText} />
+            <SearchInput
+              className='w-full lg:w-[220px]'
+              val={searchText}
+              setVal={setSearchText}
+              placeholder={t('Search pools')}
+            />
             <div className='flex items-center justify-between gap-2 lg:hidden'>
               <Paragraph>{t('Sort By')}</Paragraph>
               <Dropdown
