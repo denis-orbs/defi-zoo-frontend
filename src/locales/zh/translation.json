@@ -281,32 +281,8 @@
   },
   "Add & Stake": "!!Add & Stake",
   "footer": {
-    "description": "!!footer.description"
-  },
-  "home": {
-    "heroText": {
-      "lynex": "!!home.heroText.lynex",
-      "ocelex": "!!home.heroText.ocelex",
-      "catex": "!!home.heroText.catex"
-    },
-    "heroTitle": {
-      "lynex": "!!home.heroTitle.lynex",
-      "ocelex": "!!home.heroTitle.ocelex",
-      "catex": "!!home.heroTitle.catex"
-    },
-    "tradeNow": "!!home.tradeNow",
-    "tradeCard": {
-      "title": "!!home.tradeCard.title",
-      "description": "!!home.tradeCard.description"
-    },
-    "stakeCard": {
-      "title": "!!home.stakeCard.title",
-      "description": "!!home.stakeCard.description"
-    },
-    "liquidityCard": {
-      "title": "!!home.liquidityCard.title",
-      "description": "!!home.liquidityCard.description"
-    }
+    "legal_disclaimer": "!!footer.legal_disclaimer",
+    "copyright": "!!footer.copyright"
   },
   "Pre Mining": "!!Pre Mining",
   "Single Deposits": "!!Single Deposits",
@@ -402,6 +378,31 @@
   },
   "Collaborative Liquidity Layer": "!!Collaborative Liquidity Layer",
   "HOW IT WORKS": "!!HOW IT WORKS",
+  "home": {
+    "heroTitle": {
+      "lynex": "!!home.heroTitle.lynex",
+      "ocelex": "!!home.heroTitle.ocelex",
+      "catex": "!!home.heroTitle.catex"
+    },
+    "heroText": {
+      "lynex": "!!home.heroText.lynex",
+      "ocelex": "!!home.heroText.ocelex",
+      "catex": "!!home.heroText.catex"
+    },
+    "tradeNow": "!!home.tradeNow",
+    "tradeCard": {
+      "title": "!!home.tradeCard.title",
+      "description": "!!home.tradeCard.description"
+    },
+    "stakeCard": {
+      "title": "!!home.stakeCard.title",
+      "description": "!!home.stakeCard.description"
+    },
+    "liquidityCard": {
+      "title": "!!home.liquidityCard.title",
+      "description": "!!home.liquidityCard.description"
+    }
+  },
   "Behind THE Scenes": "!!Behind THE Scenes",
   "FOUNDERS": "!!FOUNDERS",
   "features": {
