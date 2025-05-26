@@ -73,14 +73,14 @@ function TokenModal({
         setPopup(false)
       }}
       width={480}
-      title='Select Asset'
+      title={t('Select Asset')}
     >
       <div className='mb-3 inline-flex w-full flex-col gap-4 px-6 py-3'>
         <SearchInput
           className='w-full'
           val={searchText}
           setVal={setSearchText}
-          placeholder='Search by Name, Symbol or Address'
+          placeholder={t('Search by Name, Symbol or Address')}
           autoFocus
         />
         <Paragraph>{t('Trending Assets')}</Paragraph>

@@ -42,7 +42,7 @@ function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
           className='w-full'
           val={searchText}
           setVal={setSearchText}
-          placeholder='Search by Name, Symbol or Address'
+          placeholder={t('Search by Name, Symbol or Address')}
           autoFocus
         />
       </div>
