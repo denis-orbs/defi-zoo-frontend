@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { FeatureFlag } from '@/config/featureFlag'
 import { useProject } from '@/context/ProjectProvider'
 
 function Bridge() {
+  const { t } = useTranslation()
   const { currentColors, currentProject, currentFeatures } = useProject()
   const [isLoading, setIsLoading] = useState(true)
 
@@ -137,7 +139,7 @@ function Bridge() {
         <div className='swap-bg fixed left-0 right-0 mx-auto' />
         <div className='layout'>
           <div className='flex w-full flex-col'>
-            <h1 className='mb-6 text-center text-3xl font-semibold'>Bridge</h1>
+            <h1 className='mb-6 text-center text-3xl font-semibold'>{t('Bridge')}</h1>
             {/* Main content container */}
             <div className='flex w-full flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center'>
               {/* Left column - Squid Widget */}
@@ -145,8 +147,8 @@ function Bridge() {
                 {isSquidBridgeEnabled && (
                   <div className='flex w-full flex-col items-center'>
                     <div className='mb-4 h-[72px] text-center'>
-                      <h2 className='mb-2 text-xl font-semibold'>Cross-Chain Swap</h2>
-                      <p className='text-neutral-400'>Seamlessly bridge your assets with our cross-chain swap</p>
+                      <h2 className='mb-2 text-xl font-semibold'>{t('Cross-Chain Swap')}</h2>
+                      <p className='text-neutral-400'>{t('Seamlessly bridge your assets with our cross-chain swap')}</p>
                     </div>
                     {isLoading && (
                       <div
@@ -217,8 +219,8 @@ function Bridge() {
               {currentProject.bridgePartners?.length > 0 && (
                 <div className='mt-8 w-full max-w-[480px] lg:mt-0'>
                   <div className='h-[72px] text-center lg:mb-4'>
-                    <h2 className='mb-2 text-xl font-semibold'>Trusted Partners</h2>
-                    <p className='text-neutral-400'>Alternative bridging solutions from our trusted partners</p>
+                    <h2 className='mb-2 text-xl font-semibold'>{t('Trusted Partners')}</h2>
+                    <p className='text-neutral-400'>{t('Alternative bridging solutions from our trusted partners')}</p>
                   </div>
                   <div
                     className='flex h-[720px] w-full flex-col rounded-[1.875rem] border-2 bg-neutral-900/50 p-8 backdrop-blur-sm'
