@@ -1,3 +1,17 @@
+/**
+ * @i18n
+ * delegationTable.voted
+ * delegationTable.vote_pending
+ * delegationTable.single_voter
+ * delegationTable.delegate
+ * delegationTable.undelegate
+ * delegationTable.status
+ * delegationTable.apr
+ * delegationTable.rewards
+ * delegationTable.active_votes
+ * delegationTable.total_votes
+ */
+
 'use client'
 
 import { useMemo } from 'react'
@@ -11,84 +25,6 @@ import Table from '@/components/table'
 import { Paragraph } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 import { InfoIcon } from '@/svgs'
-
-export const managerSortOptions = [
-  {
-    label: '',
-    value: 'alm',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Status',
-    value: 'voted',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Rewards',
-    value: 'rewards',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Active Votes',
-    value: 'activeVotes',
-    width: 'lg:w-[14%]',
-    disabled: false,
-  },
-  {
-    label: 'Total Votes',
-    value: 'totalVotes',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:flex-1',
-    disabled: true,
-  },
-]
-
-export const autoVoterSortOptions = [
-  {
-    label: '',
-    value: 'title',
-    width: 'lg:w-[28%]',
-    disabled: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Rewards',
-    value: 'rewards',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Active Votes',
-    value: 'activeVotes',
-    width: 'lg:w-[28%]',
-    disabled: false,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:flex-1',
-    disabled: true,
-  },
-]
 
 interface DelegationTableProps {
   type: 'managers' | 'autovoters'
@@ -119,6 +55,84 @@ export default function DelegationTable({
 }: DelegationTableProps) {
   const { t } = useTranslation()
 
+  const managerSortOptions = [
+    {
+      label: '',
+      value: 'alm',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: t('Status'),
+      value: 'voted',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: t('APR'),
+      value: 'apr',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: t('Rewards'),
+      value: 'rewards',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: t('Active Votes'),
+      value: 'activeVotes',
+      width: 'lg:w-[14%]',
+      disabled: false,
+    },
+    {
+      label: t('Total Votes'),
+      value: 'totalVotes',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: '',
+      value: 'action',
+      width: 'lg:flex-1',
+      disabled: true,
+    },
+  ]
+
+  const autoVoterSortOptions = [
+    {
+      label: '',
+      value: 'title',
+      width: 'lg:w-[28%]',
+      disabled: true,
+    },
+    {
+      label: t('APR'),
+      value: 'apr',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: t('Rewards'),
+      value: 'rewards',
+      width: 'lg:w-[14%]',
+      disabled: true,
+    },
+    {
+      label: t('Active Votes'),
+      value: 'activeVotes',
+      width: 'lg:w-[28%]',
+      disabled: false,
+    },
+    {
+      label: '',
+      value: 'action',
+      width: 'lg:flex-1',
+      disabled: true,
+    },
+  ]
+
   const tableData = useMemo(() => {
     if (type === 'managers') {
       return data.map(manager => ({
@@ -134,7 +148,7 @@ export default function DelegationTable({
         voted: (
           <div className='flex flex-col'>
             <Paragraph className={manager?.voted ? 'text-primary-400' : ''}>
-              {manager?.votedCurrentEpoch ? t('Voted') : t('Vote Pending')}
+              {manager?.votedCurrentEpoch ? t('delegationTable.voted') : t('delegationTable.vote_pending')}
             </Paragraph>
           </div>
         ),
@@ -164,7 +178,7 @@ export default function DelegationTable({
         totalVotes: <Paragraph>{formatAmount(manager?.votingPower || 0)}</Paragraph>,
         action: ['defiedge', 'clipfinance'].includes(manager?.title) ? (
           <PrimaryButton disabled className='w-full lg:w-auto'>
-            Delegate
+            {t('delegationTable.delegate')}
           </PrimaryButton>
         ) : veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
           <TertiaryButton
@@ -174,7 +188,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: account })
             }}
           >
-            Undelegate
+            {t('delegationTable.undelegate')}
           </TertiaryButton>
         ) : (
           <PrimaryButton
@@ -184,7 +198,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: manager?.address })
             }}
           >
-            Delegate
+            {t('delegationTable.delegate')}
           </PrimaryButton>
         ),
         manager,
@@ -205,7 +219,7 @@ export default function DelegationTable({
           />
           <div className='flex flex-col'>
             <Paragraph className='text-xl font-semibold'>{autoVoter?.title?.split(' ')[0] || ''}</Paragraph>
-            <Paragraph className='text-sm text-neutral-400'>{t('Single Voter')}</Paragraph>
+            <Paragraph className='text-sm text-neutral-400'>{t('delegationTable.single_voter')}</Paragraph>
           </div>
         </div>
       ),
@@ -221,7 +235,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: account })
             }}
           >
-            Undelegate
+            {t('delegationTable.undelegate')}
           </TertiaryButton>
         ) : (
           <PrimaryButton
@@ -231,7 +245,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: autoVoter?.address })
             }}
           >
-            Delegate
+            {t('delegationTable.delegate')}
           </PrimaryButton>
         ),
       autoVoter,

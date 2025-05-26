@@ -16,13 +16,13 @@ import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
 
-import DelegationTable, { autoVoterSortOptions, managerSortOptions } from './DelegationTable'
+import DelegationTable from './DelegationTable'
 
 export default function DelegationPage() {
   const [veNftId, setVeNftId] = useState(null)
   const { account, chainId } = useWallet()
-  const [managerSort, setManagerSort] = useState(managerSortOptions[4])
-  const [autoVoterSort, setAutoVoterSort] = useState(autoVoterSortOptions[4])
+  const [managerSort, setManagerSort] = useState({ value: 'activeVotes' })
+  const [autoVoterSort, setAutoVoterSort] = useState({ value: 'activeVotes' })
   const [managerCurrentPage, setManagerCurrentPage] = useState(1)
   const [autoVoterCurrentPage, setAutoVoterCurrentPage] = useState(1)
   const [view, setView] = useState('managers')
@@ -90,23 +90,23 @@ export default function DelegationPage() {
         data: `${days}d ${hours}h ${mins}m`,
       },
     ],
-    [t, currentProject?.veNft?.name, veNft, voteEmissions, avgApr, epoch, days, hours, mins],
+    [currentProject?.veNft?.name, veNft, voteEmissions, avgApr, epoch, days, hours, mins, t],
   )
 
   const viewSelections = useMemo(
     () => [
       {
-        label: 'Managers',
+        label: t('Managers'),
         active: view === 'managers',
         onClickHandler: () => setView('managers'),
       },
       {
-        label: 'Auto-voters',
+        label: t('Auto-voters'),
         active: view === 'autovoters',
         onClickHandler: () => setView('autovoters'),
       },
     ],
-    [view],
+    [view, t],
   )
 
   return (

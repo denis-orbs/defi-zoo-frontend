@@ -22,6 +22,11 @@ import CreateLockModal from './createLockModal'
 import ManageModal from './manageModal'
 import NotConnected from '../NotConnected'
 
+/**
+ * @i18n
+ * lock.description
+ */
+
 export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
@@ -154,7 +159,7 @@ export default function LockPage() {
                 : veNFT.isPermanent
                   ? ''
                   : veNFT.expire > 0
-                    ? t('Expires in [x] days', { x: veNFT.expire })
+                    ? t('lock.expires_in_days', { days: veNFT.expire })
                     : veNFT.diffDates}
             </TextSubHeading>
           </div>
@@ -232,9 +237,10 @@ export default function LockPage() {
       <div className='flex flex-col gap-2'>
         <h2>{t('Lock')}</h2>
         <p className='flex-1 text-neutral-400'>
-          Lock {currentProject.token.symbol} into {currentProject.veNft.symbol} to earn and govern. Vote with{' '}
-          {currentProject.veNft.symbol} to earn voting incentives and trading fees. {currentProject.veNft.symbol} can be
-          transferred, merged and split. You can hold multiple positions.{' '}
+          {t('lock.description', {
+            token: currentProject.token.symbol,
+            veToken: currentProject.veNft.symbol,
+          })}
           <button
             type='button'
             className='text-primary-600 hover:underline'
