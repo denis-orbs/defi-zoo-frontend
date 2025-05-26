@@ -84,6 +84,11 @@
     "": "!!Merging..."
   },
   "NOT ALLOWED": "!!NOT ALLOWED",
+  "{{symbol}} ID": "!!{{symbol}} ID",
+  "Lock Value": "!!Lock Value",
+  "Locked Amount": "!!Locked Amount",
+  "Lock Expire": "!!Lock Expire",
+  "Delegated": "!!Delegated",
   "Unlocked": "!!Unlocked",
   "Permanent Lock": "!!Permanent Lock",
   "Available for withdrawal": "!!Available for withdrawal",

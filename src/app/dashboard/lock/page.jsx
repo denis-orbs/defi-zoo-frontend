@@ -24,7 +24,7 @@ import NotConnected from '../NotConnected'
 
 /**
  * @i18n
- * lock.description
+ * {{symbol}} ID - Interpolates veNft symbol
  */
 
 export default function LockPage() {
@@ -46,31 +46,31 @@ export default function LockPage() {
 
   const sortOptions = [
     {
-      label: `${currentProject?.veNft?.symbol} ID`,
+      label: t('{{symbol}} ID', { symbol: currentProject?.veNft?.symbol }),
       value: 'id',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Lock Value',
+      label: t('Lock Value'),
       value: 'value',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Locked Amount',
+      label: t('Locked Amount'),
       value: 'amount',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Lock Expire',
+      label: t('Lock Expire'),
       value: 'expire',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Delegated',
+      label: t('Delegated'),
       value: 'delegated',
       width: 'lg:flex-1',
       isDesc: true,
