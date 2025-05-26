@@ -235,7 +235,7 @@ export default function ChooseStrategy({
   const autoSelections = useMemo(
     () => [
       {
-        label: 'Automatic',
+        label: t('Automatic'),
         active: isAutomatic,
         onClickHandler: () => {
           setIsAutomatic(true)
@@ -248,7 +248,7 @@ export default function ChooseStrategy({
         },
       },
       {
-        label: 'Manual',
+        label: t('Manual'),
         active: !isAutomatic,
         onClickHandler: () => {
           setIsAutomatic(false)
@@ -270,6 +270,7 @@ export default function ChooseStrategy({
       onStartPriceInput,
       onChangeLiquidityRangeType,
       setStrategy,
+      t,
     ],
   )
 

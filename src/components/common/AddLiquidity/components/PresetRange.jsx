@@ -6,24 +6,24 @@ import { TextHeading } from '@/components/typography'
 import { useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { Presets } from '@/stateV1/fusion/reducer'
 
-const PresetProfits = {
-  VERY_LOW: 'VERY_LOW',
-  LOW: 'LOW',
-  MEDIUM: 'MEDIUM',
-  HIGH: 'HIGH',
-}
-
 export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handlePresetRangeSelection }) {
   // const [init, setInit] = useState(false)
   const { onChangePresetRange } = useV3MintActionHandlers(mintInfo.noLiquidity)
   const { t } = useTranslation()
+
+  const PresetProfits = {
+    VERY_LOW: 'VERY_LOW',
+    LOW: 'LOW',
+    MEDIUM: 'MEDIUM',
+    HIGH: 'HIGH',
+  }
 
   const ranges = useMemo(() => {
     if (isStablecoinPair) {
       return [
         {
           type: Presets.STABLE,
-          title: 'Stable',
+          title: t('Stable'),
           min: 0.984,
           max: 1.016,
           risk: PresetProfits.VERY_LOW,
@@ -35,7 +35,7 @@ export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handleP
     return [
       {
         type: Presets.FULL,
-        title: 'Full Range',
+        title: t('Full Range'),
         min: 0,
         max: Infinity,
         risk: PresetProfits.VERY_LOW,
@@ -43,7 +43,7 @@ export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handleP
       },
       {
         type: Presets.SAFE,
-        title: 'Safe',
+        title: t('Safe'),
         min: 0.8,
         max: 1.2,
         risk: PresetProfits.LOW,
@@ -51,7 +51,7 @@ export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handleP
       },
       {
         type: Presets.NORMAL,
-        title: 'Common',
+        title: t('Common'),
         min: 0.9,
         max: 1.1,
         risk: PresetProfits.MEDIUM,
@@ -59,14 +59,14 @@ export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handleP
       },
       {
         type: Presets.RISK,
-        title: 'Expert',
+        title: t('Expert'),
         min: 0.95,
         max: 1.05,
         risk: PresetProfits.HIGH,
         profit: PresetProfits.HIGH,
       },
     ]
-  }, [isStablecoinPair])
+  }, [isStablecoinPair, PresetProfits.HIGH, PresetProfits.LOW, PresetProfits.MEDIUM, PresetProfits.VERY_LOW, t])
 
   const rangeSelections = useMemo(
     () =>
