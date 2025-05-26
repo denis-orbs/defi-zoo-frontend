@@ -340,17 +340,17 @@ const getTransactionType = (event, symbol0, symbol1, t) => {
   const formattedS1 = symbol1?.length > 8 ? `${symbol1.slice(0, 7)}...` : symbol1
   switch (event) {
     case TXN_TYPE.ADD:
-      return t('Add [symbolA] and [symbolB]', {
+      return t('Add {{symbolA}} and {{symbolB}}', {
         symbolA: formattedS0,
         symbolB: formattedS1,
       })
     case TXN_TYPE.REMOVE:
-      return t('Remove [symbolA] and [symbolB]', {
+      return t('Remove {{symbolA}} and {{symbolB}}', {
         symbolA: formattedS0,
         symbolB: formattedS1,
       })
     case TXN_TYPE.SWAP:
-      return t('Swap [symbolA] for [symbolB]', {
+      return t('Swap {{symbolA}} for {{symbolB}}', {
         symbolA: formattedS0,
         symbolB: formattedS1,
       })
