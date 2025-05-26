@@ -1,12 +1,8 @@
-import { useTranslation } from 'react-i18next'
-
 import { cn } from '@/lib/utils'
 
 import { Paragraph } from '../typography'
 
 function Toggle({ className, onChange, toggleId, label, checked, disabled = false }) {
-  const { t } = useTranslation()
-
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
       <label htmlFor={toggleId} className='relative inline-flex cursor-pointer items-center'>
@@ -30,7 +26,7 @@ function Toggle({ className, onChange, toggleId, label, checked, disabled = fals
           )}
         />
       </label>
-      <Paragraph>{label && t(label)}</Paragraph>
+      <Paragraph>{label}</Paragraph>
     </div>
   )
 }

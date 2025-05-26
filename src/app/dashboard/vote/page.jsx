@@ -1,7 +1,12 @@
 'use client'
 
+/**
+ * @i18n
+ * Epoch Ends in
+ */
+
 import BigNumber from 'bignumber.js'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 import { useAccount } from 'wagmi'
@@ -32,62 +37,23 @@ import {
 } from '@/state/veNFT/hooks'
 import { InfoIcon, XIcon } from '@/svgs'
 
-const sortOptions = [
-  {
-    label: 'Pair',
-    value: 'pair',
-    width: 'lg:w-[20%]',
-    isDesc: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[14%]',
-    isDesc: true,
-  },
-  {
-    label: 'Total Votes',
-    value: 'votes',
-    width: 'lg:w-[14%]',
-    isDesc: true,
-  },
-  {
-    label: 'Rewards',
-    value: 'rewards',
-    width: 'lg:w-[14%]',
-    isDesc: true,
-  },
-  {
-    label: 'Reward Estimate',
-    value: 'estimate',
-    width: 'lg:w-[14%]',
-    isDesc: true,
-  },
-  {
-    label: 'My Vote',
-    value: 'your',
-    width: 'lg:w-[14%]',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:w-[200px]',
-    disabled: true,
-  },
-]
-
 const HIDDEN_POOLS = [
   '0x5f28dccd24d1fcb6805e6d71ec15fa93cb0cf360', // SolvBTC/BTCB - DefiEdge
   '0x7ddb9392376359a36847b351db5c3562499fa373', // SolvBTC/BNB - DefiEdge
 ]
+
+const INITIAL_SORT = {
+  value: 'rewards',
+  width: 'lg:w-[14%]',
+  isDesc: true,
+}
 
 export default function VotePage() {
   const [searchText, setSearchText] = useState('')
   const { address: account } = useAccount()
   const [isVoted, setIsVoted] = useState(false)
   const [isStaked, setIsStaked] = useState(false)
-  const [sort, setSort] = useState(sortOptions[3])
+  const [sort, setSort] = useState(INITIAL_SORT)
   const [currentPage, setCurrentPage] = useState(1)
   const [percent, setPercent] = useState({})
   const { data: pools } = usePools()
@@ -100,6 +66,51 @@ export default function VotePage() {
   const { mutateAsync: onReset, isPending: resetPending } = useResetVotes()
   const { mutateAsync: onPoke, isPending: pokePending } = usePokeVotes()
   const { t } = useTranslation()
+
+  const sortOptions = [
+    {
+      label: t('Pair'),
+      value: 'pair',
+      width: 'lg:w-[20%]',
+      isDesc: true,
+    },
+    {
+      label: t('APR'),
+      value: 'apr',
+      width: 'lg:w-[14%]',
+      isDesc: true,
+    },
+    {
+      label: t('Total Votes'),
+      value: 'votes',
+      width: 'lg:w-[14%]',
+      isDesc: true,
+    },
+    {
+      label: t('Rewards'),
+      value: 'rewards',
+      width: 'lg:w-[14%]',
+      isDesc: true,
+    },
+    {
+      label: t('Reward Estimate'),
+      value: 'estimate',
+      width: 'lg:w-[14%]',
+      isDesc: true,
+    },
+    {
+      label: t('My Vote'),
+      value: 'your',
+      width: 'lg:w-[14%]',
+      isDesc: true,
+    },
+    {
+      label: '',
+      value: 'action',
+      width: 'lg:w-[200px]',
+      disabled: true,
+    },
+  ]
 
   const totalVotingPower = useMemo(() => {
     if (votingAccountInformation) {
@@ -342,7 +353,7 @@ export default function VotePage() {
                 [pool.address]: !inputValue ? '' : final,
               })
             }}
-            placeholder='Enter vote'
+            placeholder={t('Enter vote')}
             TrailingButton={
               // eslint-disable-next-line react/jsx-wrap-multilines
               <EmphasisButton
@@ -466,7 +477,7 @@ export default function VotePage() {
             <TextHeading className='text-xl'>
               {days}d {hours}h {mins}m
             </TextHeading>
-            <Paragraph className='text-xs'>{t('Epoch [epoch] Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{t('Epoch Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
 
@@ -474,7 +485,7 @@ export default function VotePage() {
         <ProgressBar
           progress={votesCastedPercentage}
           glow
-          label={`${formatAmount(votesCastedPercentage)}% Votes Casted`}
+          label={`${formatAmount(votesCastedPercentage)}% ${t('Votes Casted')}`}
         />
 
         <div className='flex flex-col gap-4'>
@@ -486,14 +497,14 @@ export default function VotePage() {
                 checked={isStaked}
                 onChange={() => setIsStaked(!isStaked)}
                 toggleId='staked'
-                label='Staked Only'
+                label={t('Staked Only')}
               />
               <Toggle
                 className='lg:hidden'
                 checked={isVoted}
                 onChange={() => setIsVoted(!isVoted)}
                 toggleId='voted'
-                label='Voted Only'
+                label={t('Voted Only')}
               />
             </div>
             <div className='flex w-full flex-col-reverse gap-4 lg:w-auto lg:flex-row lg:gap-2'>
@@ -510,14 +521,14 @@ export default function VotePage() {
                 checked={isStaked}
                 onChange={() => setIsStaked(!isStaked)}
                 toggleId='staked'
-                label='Staked Only'
+                label={t('Staked Only')}
               />
               <Toggle
                 className='hidden lg:flex'
                 checked={isVoted}
                 onChange={() => setIsVoted(!isVoted)}
                 toggleId='active'
-                label='Voted Only'
+                label={t('Voted Only')}
               />
               <SearchInput className='w-full lg:w-auto' val={searchText} setVal={setSearchText} />
             </div>

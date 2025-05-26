@@ -39,19 +39,19 @@ export default function CurrentRewards({ rewards, veNft }) {
 
   const sortOptions = [
     {
-      label: 'ID',
+      label: t('ID'),
       value: 'id',
       width: 'lg:w-[30%]',
       isDesc: true,
     },
     {
-      label: 'Type of Reward',
+      label: t('Type of Reward'),
       value: 'type',
       width: 'lg:w-[30%]',
       isDesc: true,
     },
     {
-      label: 'Tokens',
+      label: t('Tokens'),
       value: 'tokens',
       width: 'lg:flex-1',
       isDesc: true,
