@@ -17,6 +17,10 @@
   "Transactions": "Transactions",
   "Back": "Back",
   "Pairs": "Pairs",
+  "Name": "Name",
+  "Liquidity": "Liquidity",
+  "Volume (7d)": "Volume (7d)",
+  "Fees (7d)": "Fees (7d)",
   "Price": "Price",
   "Top Movers": "Top Movers",
   "Assets": "Assets",
@@ -224,7 +228,7 @@
   "Cast Votes": "Cast Votes",
   "Reset": "Reset",
   "Revote": "Revote",
-  "Premining Countdown!": "Premining Countdown!",
+  "Premining Countdown": "Premining Countdown",
   "Contract Address": "Contract Address",
   "Add": "Add",
   "All": "All",
@@ -263,7 +267,7 @@
   "Bluechip": "Bluechip",
   "Single token deposits": "Single token deposits",
   "singleDeposits": {
-    "intro": "Deposit one token and let ICHI handle the rest!",
+    "intro": "Deposit one token and let ICHI handle the rest",
     "strategyInfo": "Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated liquidity positions, reducing impermanent loss risk."
   },
   "My Staked": "My Staked",
@@ -273,7 +277,7 @@
   "Sort By": "Sort By",
   "TWAP": "TWAP",
   "Limit": "Limit",
-  "WARNING! Token imported; trade at your own risk": "WARNING! Token imported; trade at your own risk.",
+  "WARNING Token imported; trade at your own risk": "WARNING Token imported; trade at your own risk.",
   "Rate": "Rate",
   "[symbolA] per [symbolB]": "[symbolA] per [symbolB]",
   "Price Impact": "Price Impact",
@@ -426,8 +430,8 @@
       "catex": "The MetaDEX Built for Polygon"
     },
     "heroText": {
-      "lynex": "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!",
-      "ocelex": "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!",
+      "lynex": "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now",
+      "ocelex": "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now",
       "catex": "Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon."
     },
     "tradeNow": "Trade Now",
