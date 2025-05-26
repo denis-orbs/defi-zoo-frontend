@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 
@@ -43,22 +43,22 @@ export default function IncentivePage() {
 
   const errorMsg = useMemo(() => {
     if (!pair) {
-      return 'Select Pair'
+      return t('Select Pair')
     }
     if (!asset) {
-      return 'Select Asset'
+      return t('Select Asset')
     }
     if (asset.address === 'ETH') {
-      return 'BNB not available'
+      return t('ETH not available')
     }
     if (isInvalidAmount(amount)) {
-      return 'Invalid Amount'
+      return t('Invalid Amount')
     }
     if (asset.balance.lt(amount)) {
-      return 'Insufficient Balance'
+      return t('Insufficient Balance')
     }
     return null
-  }, [pair, asset, amount])
+  }, [pair, asset, amount, t])
 
   return (
     <div className='flex flex-col gap-10'>
