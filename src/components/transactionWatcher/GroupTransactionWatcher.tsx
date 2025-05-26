@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Spinner from '@/components/spinner'
 import { clearAllTransactionGroups } from '@/state/transactions/groups'
@@ -11,6 +12,12 @@ import { AlertTriangleIcon, CheckGradientIcon } from '@/svgs'
 
 import Highlight from '../highlight'
 import { Paragraph, TextHeading } from '../typography'
+
+/**
+ * @i18n
+ * Transactions successful - closing in {{countdown}}s
+ * Transactions failed - closing in {{countdown}}s
+ */
 
 interface CachedGroup extends TransactionGroup {
   removeAt: number
@@ -62,6 +69,7 @@ function StepStatus({ status }: { status: TransactionStatus }) {
 function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose: () => void }) {
   const [isExpanded, setIsExpanded] = useState(true)
   const [countdown, setCountdown] = useState<number | null>(null)
+  const { t } = useTranslation()
 
   const isComplete = group.steps.every(step => step.status === 'confirmed')
   const hasFailed = group.steps.some(step => ['error', 'failed', 'signature_rejected'].includes(step.status))
@@ -150,8 +158,9 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
               </svg>
             </div>
             <Paragraph className='text-xs leading-normal text-primary-500'>
-              This transaction has been automatically split into smaller batches for optimal processing. Each batch will
-              be processed sequentially to ensure reliable completion.
+              {t(
+                'This transaction has been automatically split into smaller batches for optimal processing. Each batch will be processed sequentially to ensure reliable completion.',
+              )}
             </Paragraph>
           </div>
         </div>
@@ -192,7 +201,9 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
                 <AlertTriangleIcon className='h-4 w-4 fill-error-500' />
               )}
               <span>
-                {isComplete ? 'Transactions successful' : 'Transactions failed'} - closing in {countdown}s
+                {isComplete
+                  ? t('Transactions successful - closing in {{countdown}}s', { countdown })
+                  : t('Transactions failed - closing in {{countdown}}s', { countdown })}
               </span>
             </div>
           </motion.div>
@@ -218,9 +229,9 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
                   </Paragraph>
                   {(status === 'error' || status === 'failed' || status === 'signature_rejected') && (
                     <Paragraph className='mt-1 text-xs leading-none text-error-500'>
-                      {status === 'signature_rejected' && 'Signature rejected'}
-                      {status === 'failed' && 'Transaction failed'}
-                      {status === 'error' && 'Transaction error'}
+                      {status === 'signature_rejected' && t('Signature rejected')}
+                      {status === 'failed' && t('Transaction failed')}
+                      {status === 'error' && t('Transaction error')}
                     </Paragraph>
                   )}
                   {step.transactions.length > 1 && (
@@ -248,7 +259,7 @@ function GroupTransaction({ group, onClose }: { group: TransactionGroup; onClose
             type='button'
             className='w-full rounded-md bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-700'
           >
-            Close Transaction Guide
+            {t('Close Transaction Guide')}
           </button>
         </div>
       </motion.div>

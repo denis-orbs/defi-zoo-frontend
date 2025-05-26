@@ -398,6 +398,15 @@
   "Error connecting wallet": "!!Error connecting wallet",
   "Show: ": "!!Show: ",
   "Rows": "!!Rows",
+  "This transaction has been automatically split into smaller batches for optimal processing": {
+    " Each batch will be processed sequentially to ensure reliable completion": "!!This transaction has been automatically split into smaller batches for optimal processing. Each batch will be processed sequentially to ensure reliable completion."
+  },
+  "Transactions successful - closing in {{countdown}}s": "!!Transactions successful - closing in {{countdown}}s",
+  "Transactions failed - closing in {{countdown}}s": "!!Transactions failed - closing in {{countdown}}s",
+  "Signature rejected": "!!Signature rejected",
+  "Transaction failed": "!!Transaction failed",
+  "Transaction error": "!!Transaction error",
+  "Close Transaction Guide": "!!Close Transaction Guide",
   "Approve": "!!Approve",
   "Remove Liquidity": "!!Remove Liquidity",
   "Add and Stake Liquidity": "!!Add and Stake Liquidity",
@@ -524,5 +533,11 @@
   "Imported Token": "!!Imported Token",
   "Import": "!!Import",
   "All done": "!!All done",
-  "Retry": "!!Retry"
+  "Retry": "!!Retry",
+  "Missing account or chainId": "!!Missing account or chainId",
+  "Deposit and Stake LP": "!!Deposit and Stake LP",
+  "Deposit {{symbol}} and stake in gauge": "!!Deposit {{symbol}} and stake in gauge",
+  "Adding liquidity to {{symbol}}": "!!Adding liquidity to {{symbol}}",
+  "Stake LP": "!!Stake LP",
+  "Staking LP tokens in gauge": "!!Staking LP tokens in gauge"
 }
