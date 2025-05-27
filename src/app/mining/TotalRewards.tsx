@@ -98,7 +98,7 @@ export default function TotalRewards() {
 
           {ecatexData?.locked && (
             <CustomTooltip id='polygon-locked-tooltip' place='top' className='max-w-[200px]'>
-              Stake in the Unichain premining to unlock these rewards
+              Stake in the Unichain pre-mining to unlock these rewards
             </CustomTooltip>
           )}
         </>

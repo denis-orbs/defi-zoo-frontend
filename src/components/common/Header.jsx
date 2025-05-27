@@ -282,7 +282,7 @@ function Header() {
       },
       isFeatureEnabled(chainId, FeatureFlag.PreMining)
         ? {
-            label: t('Pre Mining'),
+            label: t('pre-mining'),
             active: pathname.includes('/mining'),
             onClickHandler: () => {
               push('/mining')
