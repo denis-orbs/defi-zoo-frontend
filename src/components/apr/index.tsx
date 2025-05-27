@@ -1,6 +1,7 @@
 'use client'
 
 import { JSX, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import NextImage from '@/components/image/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -86,11 +87,12 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
  * Component to display a list of subpools in the dropdown
  */
 function MultiPoolDisplay({ subPools }: { subPools: SubPool[] }) {
+  const { t } = useTranslation()
   return (
     <div className='flex flex-col gap-2'>
       <div className='mb-2 flex justify-between border-b border-neutral-600 pb-1'>
-        <TextHeading className='text-xs'>Strategy</TextHeading>
-        <TextHeading className='text-xs'>APR</TextHeading>
+        <TextHeading className='text-xs'>{t('Strategy')}</TextHeading>
+        <TextHeading className='text-xs'>{t('APR')}</TextHeading>
       </div>
       {subPools.map((pool, idx) => (
         <PoolAprBreakdown key={idx} pool={pool} />
@@ -111,6 +113,7 @@ function StandardAprDisplay({
   extraRewards?: ExtraReward[]
   points?: PointData[]
 }) {
+  const { t } = useTranslation()
   // Parse APR value to handle both numeric and string formats
   const parseApr = (aprValue: string | number): number => {
     if (typeof aprValue === 'number') return aprValue
@@ -123,7 +126,7 @@ function StandardAprDisplay({
   return (
     <div className='flex flex-col gap-2'>
       <div className='flex justify-between gap-2'>
-        <TextHeading className='text-xs'>Base APR</TextHeading>
+        <TextHeading className='text-xs'>{t('Base APR')}</TextHeading>
         <Paragraph className='text-xs'>{formatAmount(baseApr)}%</Paragraph>
       </div>
 

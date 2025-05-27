@@ -329,11 +329,12 @@
   "Are you sure you want to continue": "Are you sure you want to continue",
   "Swap Anyway": "Swap Anyway",
   "Cancel": "Cancel",
+  "Strategy": "Strategy",
+  "Base APR": "!!Base APR",
   "Wrong Network": "Wrong Network",
   "Connect Wallet": "Connect Wallet",
   "Automatic": "Automatic",
   "Management": "Management",
-  "Strategy": "Strategy",
   "No strategy found": "No strategy found",
   "Current Price: [price] [symbolA] [symbolB]": "Current Price: {{price}} {{symbolA}} {{symbolB}}",
   "Continue": "Continue",
@@ -562,10 +563,5 @@
   "Import": "Import",
   "All done": "All done",
   "Retry": "Retry",
-  "Missing account or chainId": "Missing account or chainId",
-  "Deposit and Stake LP": "Deposit and Stake LP",
-  "Deposit {{symbol}} and stake in gauge": "Deposit {{symbol}} and stake in gauge",
-  "Adding liquidity to {{symbol}}": "Adding liquidity to {{symbol}}",
-  "Stake LP": "Stake LP",
-  "Staking LP tokens in gauge": "Staking LP tokens in gauge"
+  "Missing account or chainId": "Missing account or chainId"
 }
