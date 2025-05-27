@@ -530,7 +530,12 @@ export default function VotePage() {
                 toggleId='active'
                 label={t('Voted Only')}
               />
-              <SearchInput className='w-full lg:w-auto' val={searchText} setVal={setSearchText} />
+              <SearchInput
+                className='w-full lg:w-auto'
+                val={searchText}
+                setVal={setSearchText}
+                placeholder={t('Search pools')}
+              />
             </div>
           </div>
           {votedGauges.length > 0 && (

@@ -14,6 +14,19 @@ import { SizeTypes } from '@/constant/type'
 import { fusionClient, v1Client } from '@/lib/graphql'
 import { formatAmount, goScan } from '@/lib/utils'
 
+/**
+ * @i18n
+ * All
+ * Swaps
+ * Additions
+ * Removals
+ * Action
+ * Total Value
+ * Asset Amount
+ * Account
+ * Time
+ */
+
 const TXN_TYPE = {
   All: 'All',
   SWAP: 'Swaps',
@@ -368,51 +381,65 @@ const fetchPairTransaction = async (chainId, pairs, isFusion) => {
   return v1data
 }
 
-const sortOptions = [
-  {
-    label: 'Action',
-    value: 'action',
-    width: 'lg:w-[20%]',
-    isDesc: true,
-  },
-  {
-    label: 'Total Value',
-    value: 'total',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Asset Amount',
-    value: 'token0',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Asset Amount',
-    value: 'token1',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Account',
-    value: 'account',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Time',
-    value: 'time',
-    width: 'min-w-[130px] w-[16%]',
-    isDesc: true,
-  },
-]
-
 export default function TransactionTable({ pairs, isFusion }) {
+  const { t } = useTranslation()
+  const chainId = useChainId()
+
+  const TXN_TYPE_TRANSLATED = useMemo(
+    () => ({
+      [TXN_TYPE.All]: t('All'),
+      [TXN_TYPE.SWAP]: t('Swaps'),
+      [TXN_TYPE.ADD]: t('Additions'),
+      [TXN_TYPE.REMOVE]: t('Removals'),
+    }),
+    [t],
+  )
+
+  const sortOptions = useMemo(
+    () => [
+      {
+        label: t('Action'),
+        value: 'action',
+        width: 'lg:w-[20%]',
+        isDesc: true,
+      },
+      {
+        label: t('Total Value'),
+        value: 'total',
+        width: 'lg:w-[16%]',
+        isDesc: true,
+      },
+      {
+        label: t('Asset Amount'),
+        value: 'token0',
+        width: 'lg:w-[16%]',
+        isDesc: true,
+      },
+      {
+        label: t('Asset Amount'),
+        value: 'token1',
+        width: 'lg:w-[16%]',
+        isDesc: true,
+      },
+      {
+        label: t('Account'),
+        value: 'account',
+        width: 'lg:w-[16%]',
+        isDesc: true,
+      },
+      {
+        label: t('Time'),
+        value: 'time',
+        width: 'min-w-[130px] w-[16%]',
+        isDesc: true,
+      },
+    ],
+    [t],
+  )
+
   const [sort, setSort] = useState(sortOptions[5])
   const [currentPage, setCurrentPage] = useState(1)
   const [filter, setFilter] = useState(TXN_TYPE.All)
-  const chainId = useChainId()
-  const { t } = useTranslation()
 
   const { data: txnData } = useSWR(
     pairs && pairs.length > 0 && ['analytics/pair/transaction', pairs[0]],
@@ -424,12 +451,12 @@ export default function TransactionTable({ pairs, isFusion }) {
 
   const filters = useMemo(
     () =>
-      Object.values(TXN_TYPE).map(ele => ({
-        label: ele,
-        active: filter === ele,
-        onClickHandler: () => setFilter(ele),
+      Object.entries(TXN_TYPE_TRANSLATED).map(([key, label]) => ({
+        label,
+        active: filter === key,
+        onClickHandler: () => setFilter(key),
       })),
-    [filter],
+    [filter, TXN_TYPE_TRANSLATED],
   )
 
   const sortedData = useMemo(

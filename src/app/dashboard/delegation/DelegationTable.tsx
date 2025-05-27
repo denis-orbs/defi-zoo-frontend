@@ -1,15 +1,15 @@
 /**
  * @i18n
- * delegationTable.voted
- * delegationTable.vote_pending
- * delegationTable.single_voter
- * delegationTable.delegate
- * delegationTable.undelegate
- * delegationTable.status
- * delegationTable.apr
- * delegationTable.rewards
- * delegationTable.active_votes
- * delegationTable.total_votes
+ * voted
+ * vote_pending
+ * single_voter
+ * delegate
+ * undelegate
+ * status
+ * apr
+ * rewards
+ * active_votes
+ * total_votes
  */
 
 'use client'
@@ -148,7 +148,7 @@ export default function DelegationTable({
         voted: (
           <div className='flex flex-col'>
             <Paragraph className={manager?.voted ? 'text-primary-400' : ''}>
-              {manager?.votedCurrentEpoch ? t('delegationTable.voted') : t('delegationTable.vote_pending')}
+              {manager?.votedCurrentEpoch ? t('voted') : t('vote_pending')}
             </Paragraph>
           </div>
         ),
@@ -178,7 +178,7 @@ export default function DelegationTable({
         totalVotes: <Paragraph>{formatAmount(manager?.votingPower || 0)}</Paragraph>,
         action: ['defiedge', 'clipfinance'].includes(manager?.title) ? (
           <PrimaryButton disabled className='w-full lg:w-auto'>
-            {t('delegationTable.delegate')}
+            {t('delegate')}
           </PrimaryButton>
         ) : veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
           <TertiaryButton
@@ -188,7 +188,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: account })
             }}
           >
-            {t('delegationTable.undelegate')}
+            {t('undelegate')}
           </TertiaryButton>
         ) : (
           <PrimaryButton
@@ -198,7 +198,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: manager?.address })
             }}
           >
-            {t('delegationTable.delegate')}
+            {t('delegate')}
           </PrimaryButton>
         ),
         manager,
@@ -219,7 +219,7 @@ export default function DelegationTable({
           />
           <div className='flex flex-col'>
             <Paragraph className='text-xl font-semibold'>{autoVoter?.title?.split(' ')[0] || ''}</Paragraph>
-            <Paragraph className='text-sm text-neutral-400'>{t('delegationTable.single_voter')}</Paragraph>
+            <Paragraph className='text-sm text-neutral-400'>{t('single_voter')}</Paragraph>
           </div>
         </div>
       ),
@@ -235,7 +235,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: account })
             }}
           >
-            {t('delegationTable.undelegate')}
+            {t('undelegate')}
           </TertiaryButton>
         ) : (
           <PrimaryButton
@@ -245,7 +245,7 @@ export default function DelegationTable({
               onDelegate({ id: veNft.id, to: autoVoter?.address })
             }}
           >
-            {t('delegationTable.delegate')}
+            {t('delegate')}
           </PrimaryButton>
         ),
       autoVoter,

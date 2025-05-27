@@ -1,14 +1,6 @@
 /**
  * @i18n
- * Create New Lock
- * Amount
- * Lock Until
- * Voting Power
- * Creating...
- * Create New Max Lock
- * Create New Lock
- * Invalid Amount
- * Insufficient Balance
+ * Max lock this {{symbol}} automatically every epoch
  * 2 weeks
  * 6 months
  * 1 year
@@ -204,7 +196,9 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
               }}
               id='permanent'
             />
-            <Paragraph>{t(`Max lock this ${protocolToken?.symbol} automatically every epoch`)}</Paragraph>
+            <Paragraph>
+              {t('Max lock this {{symbol}} automatically every epoch', { symbol: protocolToken?.symbol })}
+            </Paragraph>
           </div>
 
           <div className='flex items-center justify-between'>

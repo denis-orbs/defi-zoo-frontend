@@ -6,10 +6,10 @@
  * Unclaimed {{token}}
  * {{token}} - Emissions Options Token
  * Redeem {{tokenA}} for {{tokenB}}
- * Exchange {{tokenA}} for {{tokenB}} at a discounted rate.
- * Exchange {{tokenA}} for {{tokenB}} with 1:1 rate.
- * Convert bribe {{tokenA}} into {{tokenB}}.
- * Use your {{tokenA}} ({{symbolA}}) and {{tokenB}} ({{symbolB}}) rewards, to increase your {{tokenC}} and {{tokenD}} holdings.
+ * Exchange {{tokenA}} for {{tokenB}} at a discounted rate
+ * Exchange {{tokenA}} for {{tokenB}} with 1:1 rate
+ * Convert bribe {{tokenA}} into {{tokenB}}
+ * Use your {{tokenA}} ({{symbolA}}) and {{tokenB}} ({{symbolB}}) rewards, to increase your {{tokenC}} and {{tokenD}} holdings
  */
 
 import BigNumber from 'bignumber.js'
@@ -180,7 +180,7 @@ export default function OptionsPage() {
                   })}
                 </TextHeading>
                 <Paragraph className='text-sm text-neutral-400'>
-                  {t('Exchange {{tokenA}} for {{tokenB}} at a discounted rate.', {
+                  {t('Exchange {{tokenA}} for {{tokenB}} at a discounted rate', {
                     tokenA: currentProject.oToken.name,
                     tokenB: currentProject.token.name,
                   })}
@@ -201,7 +201,7 @@ export default function OptionsPage() {
                   })}
                 </TextHeading>
                 <Paragraph className='text-sm text-neutral-400'>
-                  {t('Exchange {{tokenA}} for {{tokenB}} with 1:1 rate.', {
+                  {t('Exchange {{tokenA}} for {{tokenB}} with 1:1 rate', {
                     tokenA: currentProject.oToken.name,
                     tokenB: currentProject.veNft.symbol,
                   })}
@@ -222,7 +222,7 @@ export default function OptionsPage() {
                   })}
                 </TextHeading>
                 <Paragraph className='text-sm text-neutral-400'>
-                  {t('Convert bribe {{tokenA}} into {{tokenB}}.', {
+                  {t('Convert bribe {{tokenA}} into {{tokenB}}', {
                     tokenA: currentProject.veNft.symbol,
                     tokenB: currentProject.veNft.symbol,
                   })}

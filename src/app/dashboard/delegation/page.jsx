@@ -82,11 +82,11 @@ export default function DelegationPage() {
         data: `$${formatAmount(voteEmissions)}`,
       },
       {
-        title: 'Average Voting APR',
+        title: t('Average Voting APR'),
         data: `${formatAmount(avgApr)}%`,
       },
       {
-        title: `Epoch ${epoch} Ends In`,
+        title: t('Epoch {{epoch}} Ends In', { epoch: epoch.toString() }),
         data: `${days}d ${hours}h ${mins}m`,
       },
     ],
