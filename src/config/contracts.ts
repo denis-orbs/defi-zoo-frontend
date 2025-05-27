@@ -209,7 +209,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0xbf05db69176E47Bf89A6b19F7492d50751D20452',
     [zircuit.id]: '0x87063e4C7121f30658C82bc75f8bab5dF75760F9',
     [polygon.id]: '0xdEFEa90479b164E80F75a8c70C8f4cf87BAa067e',
-    [unichain.id]: '0xB781213403F157B50f5806118b4a271e1DB3E050',
+    [unichain.id]: '0xCcccC16649EA1772c4F286ECEceDCcCd7A98dC29',
   },
   [ContractName.LiquidityHubRouter]: {
     [linea.id]: permit2Address,
