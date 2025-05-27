@@ -199,23 +199,20 @@
     "": "Catching up..."
   },
   "Catch up": "Catch up",
+  "Extreme": "Extreme",
+  "Most Reliable": "Most Reliable",
+  "Aggressive": "Aggressive",
+  "More Reliable": "More Reliable",
   "Default": "Default",
-  "Using very small batches": {
-    " This requires the most transactions but is the most reliable": {
-      " Try this if you are having trouble claiming your rewards": "Using very small batches. This requires the most transactions but is the most reliable. Try this if you are having trouble claiming your rewards."
-    }
-  },
-  "Using smaller batches": {
-    " This requires more transactions but is less likely to fail": "Using smaller batches. This requires more transactions but is less likely to fail."
-  },
-  "Using default batch sizes": {
-    " A balanced approach between transaction count and reliability": "Using default batch sizes. A balanced approach between transaction count and reliability."
-  },
-  "Using larger batches": {
-    " This will require fewer transactions but has a higher chance of failing": "Using larger batches. This will require fewer transactions but has a higher chance of failing."
-  },
-  "Select how to batch your claims": {
-    " Smaller batches are more reliable but require more transactions": "Select how to batch your claims. Smaller batches are more reliable but require more transactions."
+  "Recommended": "Recommended",
+  "Relaxed": "Relaxed",
+  "Fewer Transactions": "Fewer Transactions",
+  "batchDescription": {
+    "verySmall": "Using very small batches. This requires the most transactions but is the most reliable. Try this if you are having trouble claiming your rewards.",
+    "small": "Using smaller batches. This requires more transactions but is less likely to fail.",
+    "default": "Using default batch sizes. A balanced approach between transaction count and reliability.",
+    "large": "Using larger batches. This will require fewer transactions but has a higher chance of failing.",
+    "select": "Select how to batch your claims. Smaller batches are more reliable but require more transactions."
   },
   "Claim Settings Description": "If your claim transaction fails, try using a more aggressive strategy. This will split your claims into smaller batches, requiring more transactions but increasing the likelihood of success.",
   "Current Setting: ": "Current Setting: ",
@@ -372,9 +369,9 @@
   "Profit": "Profit",
   "Price Range Info": "Price Range Info",
   "Concentrated Liquidity": "Concentrated Liquidity",
-  "Conc Desc": "Conc Desc",
-  "Stable Desc": "Stable Desc",
-  "Classic Desc": "Classic Desc",
+  "Conc Desc": "Liquidity is allocated within a custom price range, either set manually or managed automatically through optimized strategies by an Automated Liquidity Manager.",
+  "Stable Desc": "A classic stable pool designed for stable, pegged, and correlated assets, where liquidity is typically added and withdrawn in a balanced ratio.",
+  "Classic Desc": "Uniswap V2 type of volatile pools designed for uncorrelated pairs where you provide liquidity in the ratio determined by the asset balances in the pool.",
   "Pool Type": "Pool Type",
   "Starting Liquidity Info": "Starting Liquidity Info",
   "Adding": {
@@ -385,8 +382,8 @@
   },
   "Add & Stake": "Add & Stake",
   "footer": {
-    "legal_disclaimer": "footer.legal_disclaimer",
-    "copyright": "footer.copyright"
+    "legal_disclaimer": "Legal Disclaimer",
+    "copyright": "{{year}} {{title}}. All rights reserved"
   },
   "Pre Mining": "Pre Mining",
   "Single Deposits": "Single Deposits",
@@ -454,7 +451,7 @@
   "6 months": "6 months",
   "1 year": "1 year",
   "2 years": "2 years",
-  "Swap [symbolA] for [symbolB]": "Swap [symbolA] for [symbolB]",
+  "Swap [symbolA] for [symbolB]": "Swap {{symbolA}} for {{symbolB}}",
   "You successfully followed": "You successfully followed",
   "You successfully unfollowed": "You successfully unfollowed",
   "Error unfollowing": "Error unfollowing",
@@ -519,6 +516,7 @@
   "FOUNDERS": "FOUNDERS",
   "features": {
     "introducing": "INTRODUCING {{project}}",
+    "description": "{{project}}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.",
     "tradeNow": "Trade Now",
     "passiveIncome": "PASSIVE INCOME",
     "learnMore": "Learn More",

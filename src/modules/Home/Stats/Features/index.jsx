@@ -60,9 +60,7 @@ export function Features() {
     introduction: {
       heading: t('features.introducing', { project: currentProject.title }),
       title: t('features.introducing', { project: currentProject.title }),
-      description:
-        currentProject.homeContent.tradeCard?.description ||
-        `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.`,
+      description: t('features.description', { project: currentProject.title }),
       buttonAction: '',
       background: '',
       label: t('features.tradeNow'),
