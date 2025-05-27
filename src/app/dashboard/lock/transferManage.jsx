@@ -1,6 +1,11 @@
+/**
+ * @i18n
+ * Transfer {{symbol}} to Address
+ */
+
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isAddress } from 'viem'
 
@@ -21,23 +26,23 @@ export default function TransferManage({ selected, setPopup }) {
 
   const errorMsg = useMemo(() => {
     if (!address || !isAddress(address)) {
-      return 'Invalid Address'
+      return t('Invalid Address')
     }
     return null
-  }, [address])
+  }, [address, t])
 
   return (
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>{t(`Transfer ${currentProject.veNft.symbol} #${selected?.id} to Address`)}</TextHeading>
+          <TextHeading>{t('Transfer {{symbol}} to Address', { symbol: currentProject.veNft.symbol })}</TextHeading>
           <Input
             val={address}
             type='text'
             onChange={e => {
               setAddress(e.target.value)
             }}
-            placeholder='Address'
+            placeholder={t('Address')}
             TrailingIcon={isAddress(address) ? <CheckCircleIcon /> : null}
           />
         </div>

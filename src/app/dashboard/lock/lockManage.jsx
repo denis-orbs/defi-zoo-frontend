@@ -1,6 +1,17 @@
+/**
+ * @i18n
+ * Max lock this {{symbol}} automatically every epoch
+ * 2 weeks
+ * 6 months
+ * 1 year
+ * 2 years
+ * Extend
+ * Increase
+ */
+
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Info } from '@/components/alert'
@@ -11,20 +22,25 @@ import { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
 import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { PERIOD_LEVELS } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
+import { PERIOD_TIMESTAMPS, usePeriodLevels } from '@/hooks/usePeriodLevels'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useExtendVeNFTLock, useIncreaseVeNFTAmount, useUnlockPermanentVeNFT } from '@/state/veNFT/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
 const week = 86400 * 7 * 1000
-const minTimeStamp = 86400 * 14 * 1000
-const maxTimeStamp = 86400 * 730 * 1000
+const minTimeStamp = PERIOD_TIMESTAMPS.TWO_WEEKS
+const maxTimeStamp = PERIOD_TIMESTAMPS.TWO_YEARS
 const maxTimes = Math.floor((new Date().getTime() + maxTimeStamp) / week) * week
 const maxDate = new Date(maxTimes)
 
-const timeStamps = [minTimeStamp, 3600 * 24 * (30 * 6) * 1000, 3600 * 24 * 364 * 1000, maxTimeStamp]
+const timeStamps = [
+  PERIOD_TIMESTAMPS.TWO_WEEKS,
+  PERIOD_TIMESTAMPS.SIX_MONTHS,
+  PERIOD_TIMESTAMPS.ONE_YEAR,
+  PERIOD_TIMESTAMPS.TWO_YEARS,
+]
 
 export default function LockManage({ selected, protocolToken }) {
   const [isExtend, setIsExtend] = useState(true)
@@ -33,6 +49,7 @@ export default function LockManage({ selected, protocolToken }) {
   const [periodLevel, setPeriodLevel] = useState(3)
   const [isPermanent, setIsPermanent] = useState(false)
   const { currentProject } = useProject()
+  const periodLevels = usePeriodLevels()
 
   const { mutateAsync: extendLock, isPending: extendPending } = useExtendVeNFTLock()
   const { mutateAsync: increaseLock, isPending: increasePending } = useIncreaseVeNFTAmount()
@@ -77,7 +94,7 @@ export default function LockManage({ selected, protocolToken }) {
     if (selected.expire <= 0) {
       return [
         {
-          label: 'Increase',
+          label: t('Increase'),
           active: true,
           onClickHandler: () => {
             setIsExtend(false)
@@ -89,21 +106,21 @@ export default function LockManage({ selected, protocolToken }) {
     // Otherwise show both options
     return [
       {
-        label: 'Extend',
+        label: t('Extend'),
         active: isExtend,
         onClickHandler: () => {
           setIsExtend(true)
         },
       },
       {
-        label: 'Increase',
+        label: t('Increase'),
         active: !isExtend,
         onClickHandler: () => {
           setIsExtend(false)
         },
       },
     ]
-  }, [isExtend, selected])
+  }, [isExtend, selected, t])
 
   const extendVotingPower = useMemo(
     () =>
@@ -120,13 +137,13 @@ export default function LockManage({ selected, protocolToken }) {
 
   const errorMsg = useMemo(() => {
     if (!amount || amount === '0' || isInvalidAmount(amount)) {
-      return 'Invalid Amount'
+      return t('Invalid Amount')
     }
     if (!protocolToken || protocolToken.balance.lt(amount)) {
-      return 'Insufficient Balance'
+      return t('Insufficient Balance')
     }
     return null
-  }, [amount, protocolToken])
+  }, [amount, protocolToken, t])
 
   useEffect(() => {
     if (periodLevel < 0) return
@@ -195,7 +212,7 @@ export default function LockManage({ selected, protocolToken }) {
                     setSelectedDate(newDate)
                     // If max date is selected, set period level to 2 years (last index)
                     if (newDate.getTime() === maxDate.getTime()) {
-                      setPeriodLevel(PERIOD_LEVELS.length - 1)
+                      setPeriodLevel(PERIOD_TIMESTAMPS.TWO_YEARS)
                     } else {
                       setPeriodLevel(-1)
                     }
@@ -219,7 +236,7 @@ export default function LockManage({ selected, protocolToken }) {
               )}
 
               <div className='grid w-full grid-cols-2 gap-2 sm:grid-cols-4'>
-                {PERIOD_LEVELS.map((level, idx) => (
+                {periodLevels.map((level, idx) => (
                   <button
                     type='button'
                     key={level.label}
@@ -247,7 +264,7 @@ export default function LockManage({ selected, protocolToken }) {
                       }
                     }}
                   >
-                    {t(level.label)}
+                    {level.label}
                   </button>
                 ))}
               </div>
@@ -265,7 +282,7 @@ export default function LockManage({ selected, protocolToken }) {
                     setShowVotingPowerWarning(false)
                   }
                 }}
-                label={t(`Max lock this ${currentProject.veNft.symbol} automatically every epoch`)}
+                label={t('Max lock this {{symbol}} automatically every epoch', { symbol: currentProject.veNft.symbol })}
               />
             </div>
 

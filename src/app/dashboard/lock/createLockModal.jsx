@@ -1,7 +1,24 @@
+/**
+ * @i18n
+ * Create New Lock
+ * Amount
+ * Lock Until
+ * Voting Power
+ * Creating...
+ * Create New Max Lock
+ * Create New Lock
+ * Invalid Amount
+ * Insufficient Balance
+ * 2 weeks
+ * 6 months
+ * 1 year
+ * 2 years
+ */
+
 'use client'
 
 import dayjs from 'dayjs'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -10,15 +27,15 @@ import DateInput from '@/components/input/DateInput'
 import Modal, { ModalBody, ModalFooter } from '@/components/modal'
 import Toggle from '@/components/toggle'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { PERIOD_LEVELS } from '@/constant'
+import { PERIOD_TIMESTAMPS, usePeriodLevels } from '@/hooks/usePeriodLevels'
 import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount } from '@/lib/utils'
 import { useCreateVeNFTLock } from '@/state/veNFT'
 
 const week = 86400 * 7 * 1000
 
-const minTimeStamp = 86400 * 14 * 1000
-const maxTimeStamp = 86400 * 728 * 1000
+const minTimeStamp = PERIOD_TIMESTAMPS.TWO_WEEKS
+const maxTimeStamp = PERIOD_TIMESTAMPS.TWO_YEARS
 const minDate = new Date(Math.floor((new Date().getTime() + minTimeStamp) / week) * week)
 const maxDate = new Date(Math.floor((new Date().getTime() + maxTimeStamp) / week) * week)
 
@@ -29,6 +46,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
   const [isPermanent, setIsPermanent] = useState(false)
   const { mutate: createLock, isPending: pending } = useCreateVeNFTLock()
   const { t } = useTranslation()
+  const periodLevels = usePeriodLevels()
 
   const unlockTime = useMemo(() => dayjs(selectedDate).diff(dayjs(), 'second'), [selectedDate])
 
@@ -44,18 +62,17 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
     if (periodLevel < 0) return
     switch (periodLevel) {
       case 0:
-        timestamp = minTimeStamp
+        timestamp = PERIOD_TIMESTAMPS.TWO_WEEKS
         break
       case 1:
-        timestamp = 86400 * 180 * 1000
+        timestamp = PERIOD_TIMESTAMPS.SIX_MONTHS
         break
       case 2:
-        timestamp = 86400 * 364 * 1000
+        timestamp = PERIOD_TIMESTAMPS.ONE_YEAR
         break
       case 3:
-        timestamp = 86400 * 730 * 1000
+        timestamp = PERIOD_TIMESTAMPS.TWO_YEARS
         break
-
       default:
         break
     }
@@ -90,7 +107,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
   return (
     <Modal
       isOpen={popup}
-      title='Create New Lock'
+      title={t('Create New Lock')}
       closeModal={() => {
         setPopup(false)
       }}
@@ -123,7 +140,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
                 const newDate = new Date(Math.floor(date.getTime() / week) * week)
                 setSelectedDate(newDate)
                 if (newDate.getTime() === maxDate.getTime()) {
-                  setPeriodLevel(PERIOD_LEVELS.length - 1)
+                  setPeriodLevel(periodLevels.length - 1)
                 } else {
                   setPeriodLevel(-1)
                 }
@@ -131,7 +148,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
             />
 
             <div className='grid w-full grid-cols-2 gap-2 sm:grid-cols-4'>
-              {PERIOD_LEVELS.map((level, idx) => (
+              {periodLevels.map((level, idx) => (
                 <button
                   type='button'
                   key={level.label}
@@ -144,22 +161,22 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
                   )}
                   onClick={() => {
                     setPeriodLevel(idx)
-                    if (idx === PERIOD_LEVELS.length - 1) {
+                    if (idx === periodLevels.length - 1) {
                       setSelectedDate(maxDate)
                     } else {
                       let timestamp = 0
                       switch (idx) {
                         case 0:
-                          timestamp = minTimeStamp
+                          timestamp = PERIOD_TIMESTAMPS.TWO_WEEKS
                           break
                         case 1:
-                          timestamp = 86400 * 180 * 1000
+                          timestamp = PERIOD_TIMESTAMPS.SIX_MONTHS
                           break
                         case 2:
-                          timestamp = 86400 * 364 * 1000
+                          timestamp = PERIOD_TIMESTAMPS.ONE_YEAR
                           break
                         case 3:
-                          timestamp = maxTimeStamp
+                          timestamp = PERIOD_TIMESTAMPS.TWO_YEARS
                           break
                         default:
                           break
@@ -169,7 +186,7 @@ export default function CreateLockModal({ popup, setPopup, protocolToken }) {
                     }
                   }}
                 >
-                  {t(level.label)}
+                  {level.label}
                 </button>
               ))}
             </div>
