@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
 import { Address, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 import { readContract } from 'wagmi/actions'
@@ -18,17 +17,10 @@ import { addLiquidityToGammaPool, removeLiquidityFromGammaPool } from './mutatio
 import { fetchGammaDepositAmount, fetchGammaPoolRange, fetchGammaV4PoolRange } from './queries'
 
 /**
- * @i18n
- * Deposit {{symbol}} and stake in gauge
- * Adding liquidity to {{symbol}}
- */
-
-/**
  * Hook for depositing into a Gamma pool
  * Handles token wrapping and deposit
  */
 export function useGammaDeposit() {
-  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const chainId = useChainId()
@@ -47,7 +39,7 @@ export function useGammaDeposit() {
       amount1: string
       amountToWrap?: string
     }) => {
-      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
+      if (!account || !chainId) throw new Error('Missing account or chainId')
 
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)
@@ -138,7 +130,6 @@ export function useGammaDeposit() {
  * Combines deposit and stake operations
  */
 export function useGammaAddAndStake() {
-  const { t } = useTranslation()
   const { address: account } = useAccount()
   const { mutateAsync: deposit } = useGammaDeposit()
   const { mutateAsync: stake } = useSmartStake()
@@ -158,16 +149,16 @@ export function useGammaAddAndStake() {
     }) => {
       // Start the transaction group
       startTransactionGroup({
-        title: t('Deposit and Stake LP'),
-        description: t('Deposit {{symbol}} and stake in gauge', { symbol: pool.symbol }),
+        title: 'Deposit and Stake LP',
+        description: `Deposit ${pool.symbol} and stake`,
         steps: [
           {
-            title: t('Add Liquidity'),
-            description: t('Adding liquidity to {{symbol}}', { symbol: pool.symbol }),
+            title: 'Add Liquidity',
+            description: `Adding liquidity to ${pool.symbol}`,
           },
           {
-            title: t('Stake LP'),
-            description: t('Staking LP tokens in gauge'),
+            title: 'Stake LP',
+            description: 'Staking LP tokens',
           },
         ],
       })
