@@ -436,6 +436,8 @@
   "Transaction failed": "交易失败",
   "Transaction error": "交易错误",
   "Close Transaction Guide": "关闭交易指南",
+  "Detected Wallets": "检测到的钱包",
+  "Detected in your browser": "检测到您的浏览器",
   "Approve": "批准",
   "Remove Liquidity": "移除流动性",
   "Add and Stake Liquidity": "添加并质押流动性",
