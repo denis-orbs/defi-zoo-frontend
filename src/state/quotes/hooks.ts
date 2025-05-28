@@ -397,7 +397,7 @@ export const useBestQuote = (props: {
       // Find the best quote from all sources
       return validQuotes.reduce((best, current) => {
         if (!best) return current
-        return new BigNumber(current.outputAmount).gt(best.outputAmount) ? current : best
+        return new BigNumber(current.minimumAmountOut).gt(best.minimumAmountOut) ? current : best
       })
     },
     enabled: !!(
