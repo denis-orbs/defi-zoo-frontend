@@ -49,9 +49,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     rpcs: ['https://rpc-mainnet.matic.quiknode.pro', 'https://polygon-bor-rpc.publicnode.com'],
   },
   [unichain.id]: {
-    backend: isProduction
-      ? 'https://catex-api-staging-bf0399188069.herokuapp.com'
-      : 'https://catex-api-staging-bf0399188069.herokuapp.com',
+    backend: isProduction ? 'https://api.catex.fi' : 'https://staging-api.catex.fi',
     docs: 'https://catex.gitbook.io/catex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
