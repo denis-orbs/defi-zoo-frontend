@@ -10,6 +10,7 @@ import { useTableParams } from '@/components/serverTable/useTableParams'
 import { useProject } from '@/context/ProjectProvider'
 import { useUserPreMiningData } from '@/state/preMining/hooks'
 
+import MigrationBanner from './MigrationBanner'
 import MiningTable from './MiningTable'
 
 export default function ClientPoolsDataWrapper({ initialPools }) {
@@ -88,6 +89,8 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           <Selection className='w-full max-w-[350px] sm:max-w-[250px]' data={viewSelections} isFull />
         </div>
       </div>
+
+      <MigrationBanner />
 
       {tab === 'pools' ? (
         <MiningTable

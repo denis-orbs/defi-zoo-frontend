@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { CONTRACTS } from '@/config'
+import { CONTRACTS, serviceUrls } from '@/config'
 import { getAlm } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken } from '@/state/assets/hooks'
@@ -258,5 +258,33 @@ export function useUserTotalPendingRewards() {
     queryFn: () => fetchUserTotalPendingRewards({ chainId, address: account as Address, pools: preMiningPools || [] }),
     enabled: Boolean(preMiningPools) && !isPreMiningPoolsLoading,
     refetchInterval: 5_000, // refetch every 5 seconds
+  })
+}
+
+interface EcatexTrackingResponse {
+  polygonEcatexBalance: number
+  locked: boolean
+}
+
+/**
+ * Hook to fetch ecatex tracking data for a given address
+ */
+export function useEcatexTracking(address?: Address) {
+  const chainId = useChainId()
+  return useQuery<EcatexTrackingResponse>({
+    queryKey: ['preMiningPools', address],
+    queryFn: async () => {
+      if (!address) throw new Error('Address is required')
+
+      const response = await fetch(`${serviceUrls[chainId].backend}/tracking/ecatex?address=${address}`)
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch ecatex data: ${response.statusText}`)
+      }
+
+      return response.json()
+    },
+    enabled: Boolean(address),
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 }

@@ -1,5 +1,5 @@
 import { zeroAddress } from 'viem'
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
@@ -34,6 +34,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
+  [unichain.id]: {
+    name: 'Unichain',
+    symbol: 'ETH',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    address: zeroAddress,
+    isNative: true,
+  },
 }
 
 export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
@@ -60,6 +69,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WPOL.png',
     address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
+  },
+  [unichain.id]: {
+    name: 'Wrapped Ethereum',
+    symbol: 'WETH',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
+    address: '0x4200000000000000000000000000000000000006',
   },
 }
 
@@ -93,6 +110,17 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     // This needs to be updated
     address: zeroAddress,
   },
+  [unichain.id]: {
+    name: 'Catex',
+    symbol: 'CATX',
+    eSymbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/tokenLogo.png',
+    price: 0.15,
+    // This needs to be updated
+    address: zeroAddress,
+  },
 }
 
 export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
@@ -118,7 +146,15 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
-    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    address: zeroAddress,
+  },
+  [unichain.id]: {
+    name: 'Bribe Vote Escrow Catex',
+    symbol: 'bveCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/bribeToken.png',
+    address: zeroAddress,
   },
 }
 
@@ -145,7 +181,15 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/optionToken.png',
-    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    address: zeroAddress,
+  },
+  [unichain.id]: {
+    name: 'Option Catex',
+    symbol: 'oCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/optionToken.png',
+    address: zeroAddress,
   },
 }
 
@@ -172,7 +216,15 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: polygon.id,
     decimals: 18,
     logoURI: '/projects/catex/veNft.png',
-    address: '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
+    address: zeroAddress,
+  },
+  [unichain.id]: {
+    name: 'veCATX',
+    symbol: 'veCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/veNft.png',
+    address: zeroAddress,
   },
 }
 
@@ -250,6 +302,24 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/DAI.png',
     },
   },
+  [unichain.id]: {
+    USDC: {
+      name: 'USDC',
+      symbol: 'USDC',
+      address: '0x078D782b760474a361dDA0AF3839290b0EF57AD6',
+      chainId: unichain.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    DAI: {
+      name: 'DAI',
+      symbol: 'DAI',
+      address: '0x20CAb320A855b39F724131C69424240519573f81',
+      chainId: unichain.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/DAI.png',
+    },
+  },
 }
 
 // Bluechips
@@ -291,6 +361,7 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
     },
   },
   [polygon.id]: {},
+  [unichain.id]: {},
 }
 // End routing tokens
 
