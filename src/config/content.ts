@@ -239,6 +239,8 @@ const projectContentConfig: Record<
     chain: unichain,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
+    bridge:
+      'https://jumper.exchange/?fromChain=137&fromToken=0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619&toChain=130&toToken=0x0000000000000000000000000000000000000000',
     branding: {
       tokenLogo: '/projects/catex/tokenLogo.png',
       appUrl: 'https://app.catex.fi',
