@@ -399,7 +399,7 @@
   "More": "More",
   "See platform data": "See platform data",
   "Bridge to": "Bridge to",
-  "Add Bribes & Gauges to": "Add Bribes & Gauges to",
+  "Add Bribes & Gauges to {{project}}": "Add Bribes & Gauges to {{project}}",
   "Docs": "Docs",
   "Learn more about ": "Learn more about ",
   "Notifications": "Notifications",

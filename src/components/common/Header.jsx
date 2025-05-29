@@ -313,7 +313,7 @@ function Header() {
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
             ? {
                 heading: t('Incentives'),
-                subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
+                subheading: t('Add Bribes & Gauges to {{project}}', { project: currentProject.title }),
                 onClickHandler: () => push('/protocols'),
               }
             : null,

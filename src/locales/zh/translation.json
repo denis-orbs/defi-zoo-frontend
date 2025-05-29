@@ -59,7 +59,7 @@
   "Managers": "管理者",
   "Auto-voters": "自动投票者",
   "Delegate": "委托",
-  "Delegation description": "委托您的 {{symbol}} 投票权，消除每周投票的要求。享受无缝的设置和忘记机制。",
+  "Delegation description": "委托您的 {{symbol}} 投票权，消除每周投票的要求。享受无缝的一劳永逸机制。",
   "Learn more": "了解更多",
   "Create New Lock": "创建新锁仓",
   "Amount": "数量",
@@ -219,9 +219,9 @@
   "ID": "ID",
   "Type of Reward": "奖励类型",
   "Tokens": "代币",
-  "Enhanced Claiming": "增强索取",
+  "Enhanced Claiming": "进阶领取",
   "Toggle enhanced claiming": "切换增强索取",
-  "Rebase": "重置",
+  "Rebase": "重基",
   "Claiming": {
     "": "索取中..."
   },
@@ -231,10 +231,10 @@
   "No Rewards Found": "没有找到奖励",
   "You don't have rewards or you need to select a veNFT": "您没有奖励或需要选择一个veNFT",
   "Explore Votes": "探索投票",
-  "Claim Description": "在此处领取您的投票激励、手续费和{{symbol}}重置。",
+  "Claim Description": "在此处领取您的投票激励、手续费和{{symbol}}重基。",
   "Total Rewards:": "总奖励：",
   "Claiming All": {
-    "": "索取全部..."
+    "": "领取全部..."
   },
   "Claim All": "索取全部",
   "Loading {{symbol}}": {
@@ -395,11 +395,11 @@
   "Delegate your tokens": "委托您的代币",
   "Participate in governance": "参与治理",
   "View your rewards": "查看您的奖励",
-  "Manage your options": "管理您的选项",
+  "Manage your options": "管理您的期权",
   "More": "更多",
   "See platform data": "查看平台数据",
   "Bridge to": "桥接至",
-  "Add Bribes & Gauges to": "添加贿赂和Gauge",
+  "Add Bribes & Gauges to {{project}}": "為{{project}}添加贿赂和Gauge",
   "Docs": "文档",
   "Learn more about ": "了解更多关于",
   "Notifications": "通知",
@@ -437,7 +437,7 @@
   "Transaction error": "交易错误",
   "Close Transaction Guide": "关闭交易指南",
   "Detected Wallets": "检测到的钱包",
-  "Detected in your browser": "检测到您的浏览器",
+  "Detected in your browser": "在您的浏览器检测到",
   "Approve": "批准",
   "Remove Liquidity": "移除流动性",
   "Add and Stake Liquidity": "添加并质押流动性",
@@ -473,7 +473,7 @@
   "Connect on Discord": "在Discord上连接",
   "Join Discord": "加入Discord",
   "ecosystem": {
-    "futureOfTrading": "{{title}} 是一个社区驱动的去中心化交易所，由一个自我优化的 ve3,3 模型提供动力，为 {{chain}} 项目提供流动性需求。",
+    "futureOfTrading": "{{title}} 是一个社区驱动的去中心化交易所，由一个自我优化的 ve3,3  模型提供动力，滿足 {{chain}} 项目的流动性需求。",
     "tokenomicsButton": "{{token}} 代币经济学"
   },
   "protocols": {
