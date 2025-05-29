@@ -1,4 +1,4 @@
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
@@ -29,6 +29,7 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.V1, enabled: true },
   ],
   [polygon.id]: [{ source: QuoteSource.KYBER, enabled: true }],
+  [unichain.id]: [{ source: QuoteSource.KYBER, enabled: true }],
 }
 
 // Simplified approach with Partial<Record>
@@ -75,6 +76,12 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
   [polygon.id]: {
     KYBER: {
       API: 'https://aggregator-api.kyberswap.com/polygon/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+  },
+  [unichain.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/unichain/api/v1',
       NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     },
   },

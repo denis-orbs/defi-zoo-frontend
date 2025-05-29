@@ -1,4 +1,4 @@
-import { Chain, linea, polygon, zircuit } from 'viem/chains'
+import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -232,6 +232,57 @@ const projectContentConfig: Record<
     footerContent: {
       description:
         "Catex is Polygon's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+    },
+  },
+  [unichain.id]: {
+    title: 'Catex',
+    chain: unichain,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    bridgePartners: [],
+    bridge:
+      'https://jumper.exchange/?fromChain=137&fromToken=0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619&toChain=130&toToken=0x0000000000000000000000000000000000000000',
+    branding: {
+      tokenLogo: '/projects/catex/tokenLogo.png',
+      appUrl: 'https://app.catex.fi',
+      logoUri: '/projects/catex/logo.png',
+      favicon: '/favicon/catex/favicon.ico',
+      manifest: '/favicon/catex/site.webmanifest',
+    },
+    homeContent: {
+      heroTitle: 'The MetaDEX Built for Unichain',
+      heroText: `Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Unichain.`,
+      heroDesktopBackground: '/projects/catex/hero.png',
+      heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
+      tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Catex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder. `,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Catex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/Catex_Fi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
+      legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://catex.gitbook.io/catex',
+      gtag: 'G-2106ZPYF5H',
+    },
+    footerContent: {
+      description:
+        "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
 }
