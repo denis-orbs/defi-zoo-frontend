@@ -57,6 +57,7 @@ export interface ProjectConfig {
     heroMobileBackground?: string
     heroLogo: string
     tokenimicsUrl: string
+    metadataDescription: string
     tradeCard?: {
       title: string
       description: string
@@ -151,6 +152,8 @@ const projectContentConfig: Record<
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       tokenimicsUrl: 'https://lynex.gitbook.io/lynex-docs/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now",
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
@@ -187,6 +190,8 @@ const projectContentConfig: Record<
       heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
       tokenimicsUrl: 'https://ocelex.gitbook.io/ocelex/tokenomics/initial-supply-and-emissions-schedule',
       tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now",
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
@@ -236,6 +241,8 @@ const projectContentConfig: Record<
           hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution.`,
       },
       tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.',
     },
     socials: {
       twitter: 'https://x.com/Catex_Fi',
