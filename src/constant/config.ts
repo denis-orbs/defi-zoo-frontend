@@ -9,6 +9,7 @@ export const getSiteConfig = () => {
     url: project.branding.appUrl,
     branding: project.branding,
     gtag: project.socials.gtag,
+    adroll: project.adroll,
   }
 }
 

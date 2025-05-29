@@ -38,6 +38,10 @@ export interface ProjectConfig {
   bToken: Asset
   bridge?: string
   bridgePartners: BridgePartner[]
+  adroll: {
+    adv_id: string
+    pix_id: string
+  }
   branding: {
     tokenLogo: string
     appUrl: string
@@ -82,6 +86,10 @@ const projectContentConfig: Record<
     title: 'Lynex',
     chain: linea,
     cookie3SiteId: '84beae03-dee1-4ea7-b9e3-721561244463',
+    adroll: {
+      adv_id: 'B6HTEQA7MNFPTKGIQW5CWG',
+      pix_id: '5WH4NOXZBFDFZAWL2NDO2S',
+    },
     branding: {
       tokenLogo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
       appUrl: 'https://app.lynex.fi/',
@@ -159,6 +167,10 @@ const projectContentConfig: Record<
     title: 'Ocelex',
     chain: zircuit,
     cookie3SiteId: '00b883e6-8595-492d-a5b6-f114b5abcc90',
+    adroll: {
+      adv_id: '7AGEN2LSPFGUXOCJDQG7KY',
+      pix_id: 'O26DRF4FW5CMDJIIHS77VB',
+    },
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://app.ocelex.fi',
@@ -190,6 +202,10 @@ const projectContentConfig: Record<
     title: 'Catex',
     chain: polygon,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
+      pix_id: '547YRGUKQRDZVD6RTUFWB7',
+    },
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/catex/tokenLogo.png',
