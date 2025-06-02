@@ -23,7 +23,7 @@ export function useCrowdsaleInfo() {
     queryKey: ['crowdsale', 'info', chainId, assets],
     queryFn: () => fetchCrowdsaleInfo({ chainId, assets }),
     enabled: Boolean(chainId) && Boolean(assets),
-    staleTime: 60 * 1000, // 1 minute
+    refetchInterval: 60 * 1000, // 1 minute
     refetchOnMount: true, // Refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window regains focus
   })

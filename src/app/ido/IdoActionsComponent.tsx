@@ -106,17 +106,24 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
   const estimatedTokensUsd =
     offeringTokenPrice && estimatedTokens ? parseFloat(estimatedTokens) * offeringTokenPrice : null
 
+  // Calculate if the sale has ended based on time
+  const currentTime = Math.floor(Date.now() / 1000)
+  const saleEnded = currentTime > (crowdsale?.endTime || 0)
+  const saleEndedButNotFinalized = saleEnded && !crowdsale?.finalized
+
   return (
     <div className='mt-4 sm:mt-6'>
       {!canCommit && !canClaim && !canWithdraw && (
         <div className='rounded-lg bg-neutral-800/50 py-3 text-center text-xs text-neutral-400 sm:text-sm'>
-          {crowdsale?.finalized
-            ? 'This sale has ended. No actions available.'
-            : crowdsale?.usePointList && !crowdsale?.account?.isWhitelisted
-              ? 'You are not whitelisted for this sale.'
-              : !hasAllocation && !hasCommitted
-                ? `Your allocation for this sale is 0 ${paymentSymbol}. You cannot participate.`
-                : 'Sale has not started yet. Check back later.'}
+          {saleEndedButNotFinalized
+            ? 'Sale has ended but not yet finalized. Please check back soon to claim your tokens.'
+            : crowdsale?.finalized
+              ? 'This sale has ended. No actions available.'
+              : crowdsale?.usePointList && !crowdsale?.account?.isWhitelisted
+                ? 'You are not whitelisted for this sale.'
+                : !hasAllocation && !hasCommitted
+                  ? `Your allocation for this sale is 0 ${paymentSymbol}. You cannot participate.`
+                  : 'Sale has not started yet. Check back later.'}
         </div>
       )}
 

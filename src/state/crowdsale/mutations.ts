@@ -51,7 +51,7 @@ export const claimTokens = async ({ crowdsaleAddress }: { crowdsaleAddress: Addr
   const receipt = await writeAndWatchContract({
     address: crowdsaleAddress,
     abi: crowdsaleAbi,
-    functionName: 'claim',
+    functionName: 'withdrawTokens',
     args: [],
     title: 'Claim Tokens',
     description: 'Claiming tokens from the crowdsale',
