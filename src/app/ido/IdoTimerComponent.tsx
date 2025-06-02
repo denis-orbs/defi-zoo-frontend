@@ -1,15 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useChainId } from 'wagmi'
 
+import { SupportedChainIds } from '@/config/chains'
+import { getIdoConfig } from '@/config/ido'
 import { Crowdsale } from '@/state/crowdsale/types'
 
 interface IdoTimerComponentProps {
-  crowdsale: Crowdsale
+  crowdsale?: Crowdsale
 }
 
 export function IdoTimerComponent({ crowdsale }: IdoTimerComponentProps) {
   const [currentTime, setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
+  const chainId = useChainId()
+  const idoConfig = getIdoConfig(chainId as SupportedChainIds)
 
   useEffect(() => {
     // Update current time every second
@@ -22,20 +27,25 @@ export function IdoTimerComponent({ crowdsale }: IdoTimerComponentProps) {
 
   // Calculate countdown
   const getCountdown = () => {
-    if (!crowdsale?.startTime || !crowdsale?.endTime) {
+    // Get start and end time from crowdsale or config
+    const startTime =
+      crowdsale?.startTime || (idoConfig?.startDate ? Math.floor(idoConfig.startDate.getTime() / 1000) : undefined)
+    const endTime = crowdsale?.endTime || (startTime ? startTime + 30 * 24 * 60 * 60 : undefined) // Default 30 days duration
+
+    if (!startTime || !endTime) {
       return { days: 0, hours: 0, minutes: 0, seconds: 0, label: '', isLoading: true }
     }
 
     let timeRemaining: number
     let label: string
 
-    if (currentTime < crowdsale.startTime) {
+    if (currentTime < startTime) {
       // Sale hasn't started yet
-      timeRemaining = crowdsale.startTime - currentTime
+      timeRemaining = startTime - currentTime
       label = 'Starts in:'
-    } else if (currentTime < crowdsale.endTime) {
+    } else if (currentTime < endTime) {
       // Sale is active
-      timeRemaining = crowdsale.endTime - currentTime
+      timeRemaining = endTime - currentTime
       label = 'Ends in:'
     } else {
       // Sale has ended

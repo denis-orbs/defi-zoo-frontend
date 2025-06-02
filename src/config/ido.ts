@@ -1,3 +1,4 @@
+import { zeroAddress } from 'viem'
 import { linea, polygon } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
@@ -15,6 +16,7 @@ export enum IdoSaleType {
 
 export interface IdoConfig {
   enabled: boolean
+  startDate?: Date
   title?: string
   description?: string
   saleType?: IdoSaleType
@@ -38,18 +40,18 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     enabled: true,
     title: 'Bravea Token Sale',
     description: 'Join the Bravea token sale to get early access to the native liquidity layer of Linea.',
+    startDate: new Date('2025-06-10T15:00:00Z'),
     saleType: IdoSaleType.PUBLIC,
-    bannerImage: '/bravea-banner.png',
+    bannerImage: '/images/bravea-banner.png',
     offeringToken: {
-      address: '0x0000000000000000000000000000000000000000',
+      address: zeroAddress,
       chainId: linea.id,
       decimals: 18,
-      logoURI: '/bravea-banner.png',
+      logoURI: '/images/bravea-token.png',
       name: 'Bravea',
-      symbol: 'BRAVEA',
-      eSymbol: 'BRAVEA',
+      symbol: 'BRV',
     },
-    fundraisingToken: STABLECOINS[linea.id]?.USDC,
+    fundraisingToken: STABLECOINS[linea.id]?.USDT,
   },
 }
 

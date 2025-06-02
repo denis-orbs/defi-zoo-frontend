@@ -1,8 +1,9 @@
 import { readContracts } from '@wagmi/core'
-import { Address, formatUnits } from 'viem'
+import { Address, formatUnits, zeroAddress } from 'viem'
 
+import { SupportedChainIds } from '@/config/chains'
 import CONTRACTS from '@/config/contracts'
-import idoConfig from '@/config/ido'
+import idoConfig, { getIdoConfig } from '@/config/ido'
 import { crowdsaleAbi, pointsListAbi } from '@/constant/abi'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets/types'
@@ -19,6 +20,51 @@ export async function fetchCrowdsaleInfo({
   chainId: number
   assets?: Asset[]
 }): Promise<Omit<Crowdsale, 'account'>> {
+  // Check if there's a contract address available
+  const contractAddress = CONTRACTS.crowdsale[chainId]
+  const config = getIdoConfig(chainId as SupportedChainIds)
+
+  // If no contract but we have a config with startDate, create a fallback crowdsale object
+  if ((!contractAddress || contractAddress === zeroAddress) && config?.startDate) {
+    const startTime = Math.floor(config.startDate.getTime() / 1000)
+    // Set end time to 30 days after start time as default if not specified
+    const endTime = startTime + 30 * 24 * 60 * 60
+
+    return {
+      address: zeroAddress,
+      token: config.offeringToken?.address || zeroAddress,
+      veToken: zeroAddress,
+      startTime,
+      endTime,
+      usePointList: false,
+
+      // Default values for amounts
+      totalTokens: '0',
+      rate: '0',
+      goal: '0',
+      commitmentsTotal: '0',
+      finalized: false,
+      withdrawalsEnabled: false,
+
+      // Contract addresses
+      paymentCurrency: config.fundraisingToken?.address || zeroAddress,
+      pointList: zeroAddress,
+      isOpen: false,
+      auctionEnded: false,
+      auctionSuccessful: false,
+      wallet: zeroAddress,
+
+      // Token objects from config
+      offeringToken: config.offeringToken,
+      paymentToken: config.fundraisingToken,
+    }
+  }
+
+  // If no contract and no config with startDate, throw error
+  if (!contractAddress || contractAddress === zeroAddress) {
+    throw new Error('No crowdsale contract available for this chain')
+  }
+
   try {
     const results = await readContracts(wagmiConfig, {
       contracts:

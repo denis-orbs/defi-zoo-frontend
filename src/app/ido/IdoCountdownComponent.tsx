@@ -2,11 +2,14 @@
 
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { useChainId } from 'wagmi'
 
+import { SupportedChainIds } from '@/config/chains'
+import { getIdoConfig } from '@/config/ido'
 import { Crowdsale } from '@/state/crowdsale/types'
 
 interface IdoCountdownComponentProps {
-  crowdsale: Crowdsale
+  crowdsale?: Crowdsale
   onCountdownComplete?: () => void
 }
 
@@ -84,8 +87,13 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
 export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCountdownComponentProps) {
   const [currentTime, setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
   const [hasCompletedCountdown, setHasCompletedCountdown] = useState(false)
+  const chainId = useChainId()
+  const idoConfig = getIdoConfig(chainId as SupportedChainIds)
 
-  const tokenSymbol = crowdsale?.offeringToken?.symbol || 'Token'
+  // Get start time from crowdsale or config
+  const startTime =
+    crowdsale?.startTime || (idoConfig?.startDate ? Math.floor(idoConfig.startDate.getTime() / 1000) : undefined)
+  const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
 
   useEffect(() => {
     // Update current time every second
@@ -97,24 +105,24 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
   }, [])
 
   useEffect(() => {
-    if (!crowdsale?.startTime) return
+    if (!startTime) return
 
     // Check if we've reached or passed the start time
-    if (currentTime >= crowdsale.startTime && !hasCompletedCountdown) {
+    if (currentTime >= startTime && !hasCompletedCountdown) {
       setHasCompletedCountdown(true)
       if (onCountdownComplete) {
         onCountdownComplete()
       }
     }
-  }, [currentTime, crowdsale?.startTime, hasCompletedCountdown, onCountdownComplete])
+  }, [currentTime, startTime, hasCompletedCountdown, onCountdownComplete])
 
   // Calculate time remaining
   const getTimeRemaining = () => {
-    if (!crowdsale?.startTime) {
+    if (!startTime) {
       return { days: 0, hours: 0, minutes: 0, seconds: 0 }
     }
 
-    const timeRemaining = Math.max(0, crowdsale.startTime - currentTime)
+    const timeRemaining = Math.max(0, startTime - currentTime)
 
     return {
       days: Math.floor(timeRemaining / 86400),
@@ -126,8 +134,8 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
 
   const timeLeft = getTimeRemaining()
 
-  // If crowdsale data is not yet loaded
-  if (!crowdsale) {
+  // If we don't have start time from either source, show loading
+  if (!startTime) {
     return (
       <div className='flex w-full flex-col items-center justify-center space-y-4 rounded-lg bg-neutral-800 p-6'>
         <div className='h-6 w-64 animate-pulse rounded bg-neutral-700' />

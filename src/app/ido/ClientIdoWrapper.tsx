@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import ConnectButton from '@/components/buttons/ConnectButton'
+import { SupportedChainIds } from '@/config/chains'
+import { getIdoConfig } from '@/config/ido'
 import { useCrowdsale } from '@/state/crowdsale'
 import { Crowdsale } from '@/state/crowdsale/types'
 
@@ -19,8 +21,15 @@ interface ClientIdoWrapperProps {
 export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
   const { data: crowdsale, refetch } = useCrowdsale({ initialData })
   const { isConnected } = useAccount()
+  const chainId = useChainId()
   const [currentTime, setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
   const [forceRefreshCounter, setForceRefreshCounter] = useState(0)
+
+  const idoConfig = getIdoConfig(chainId as SupportedChainIds)
+
+  // Get start time from crowdsale or config
+  const startTime =
+    crowdsale?.startTime || (idoConfig?.startDate ? Math.floor(idoConfig.startDate.getTime() / 1000) : undefined)
 
   useEffect(() => {
     // Update current time every second
@@ -30,20 +39,20 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
 
       // Check if we just crossed the startTime threshold
       // If we're within 2 seconds of crossing the threshold, force a data refresh
-      if (crowdsale?.startTime && (now === crowdsale.startTime || now === crowdsale.startTime + 1)) {
+      if (startTime && (now === startTime || now === startTime + 1)) {
         refetch()
         setForceRefreshCounter(prev => prev + 1)
       }
     }, 1000)
 
     return () => clearInterval(interval)
-  }, [crowdsale?.startTime, refetch])
+  }, [startTime, refetch])
 
   // Check if sale has started
-  const saleStarted = currentTime >= (crowdsale?.startTime || 0)
+  const saleStarted = startTime ? currentTime >= startTime : false
 
   // Get token symbol for display
-  const tokenSymbol = crowdsale?.offeringToken?.symbol || 'Token'
+  const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
 
   // Handle countdown completion
   const handleCountdownComplete = () => {
@@ -53,6 +62,15 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
     setForceRefreshCounter(prev => prev + 1)
   }
 
+  // If no IDO is configured for this chain, show message
+  if (!idoConfig?.enabled) {
+    return (
+      <div className='flex items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900 p-8'>
+        <p className='text-center text-neutral-400'>No IDO available on this chain.</p>
+      </div>
+    )
+  }
+
   return (
     <div className='overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900'>
       {/* Main content */}
@@ -60,7 +78,7 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
 
       <div className='px-2 pb-4 md:px-6'>
         {/* Show CountdownComponent when sale hasn't started, otherwise show UserFinanceComponent */}
-        {saleStarted ? (
+        {saleStarted && crowdsale ? (
           <UserFinanceComponent crowdsale={crowdsale} key={`finance-user-${forceRefreshCounter}`} />
         ) : (
           <IdoCountdownComponent
@@ -70,17 +88,21 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
           />
         )}
 
-        {/* Connect wallet or actions */}
-        {!isConnected ? (
-          <div className='mt-6'>
-            <ConnectButton className='w-full py-3 font-bold' />
-          </div>
-        ) : (
-          <IdoActionsComponent crowdsale={crowdsale} key={`actions-${forceRefreshCounter}`} />
+        {/* Connect wallet or actions - only show if we have a crowdsale contract */}
+        {crowdsale && (
+          <>
+            {!isConnected ? (
+              <div className='mt-6'>
+                <ConnectButton className='w-full py-3 font-bold' />
+              </div>
+            ) : (
+              <IdoActionsComponent crowdsale={crowdsale} key={`actions-${forceRefreshCounter}`} />
+            )}
+          </>
         )}
 
-        {/* Show IDO details below actions when sale has started */}
-        {saleStarted && (
+        {/* Show IDO details below actions when sale has started and we have contract data */}
+        {saleStarted && crowdsale && (
           <IdoDetailsComponent crowdsale={crowdsale} className='mt-4' key={`finance-details-${forceRefreshCounter}`} />
         )}
 

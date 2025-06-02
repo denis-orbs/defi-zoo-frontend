@@ -22,10 +22,17 @@ export function useCrowdsaleInfo() {
   return useQuery({
     queryKey: ['crowdsale', 'info', chainId, assets],
     queryFn: () => fetchCrowdsaleInfo({ chainId, assets }),
-    enabled: Boolean(chainId) && Boolean(assets),
+    enabled: Boolean(chainId),
     refetchInterval: 60 * 1000, // 1 minute
     refetchOnMount: true, // Refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window regains focus
+    retry: (failureCount, error) => {
+      // Don't retry if we're dealing with no contract scenario
+      if (error?.message?.includes('No crowdsale contract available')) {
+        return false
+      }
+      return failureCount < 3
+    },
   })
 }
 
