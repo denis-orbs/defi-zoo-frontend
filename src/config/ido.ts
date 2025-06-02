@@ -1,4 +1,4 @@
-import { polygon } from 'viem/chains'
+import { linea, polygon } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -33,6 +33,23 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     // bannerImage: '/projects/catex/ido-banner.png',
     offeringToken: PROTOCOL_TOKEN[polygon.id],
     fundraisingToken: STABLECOINS[polygon.id]?.DAI,
+  },
+  [linea.id]: {
+    enabled: true,
+    title: 'Bravea Token Sale',
+    description: 'Join the Bravea token sale to get early access to the native liquidity layer of Linea.',
+    saleType: IdoSaleType.PUBLIC,
+    bannerImage: '/bravea-banner.png',
+    offeringToken: {
+      address: '0x0000000000000000000000000000000000000000',
+      chainId: linea.id,
+      decimals: 18,
+      logoURI: '/bravea-banner.png',
+      name: 'Bravea',
+      symbol: 'BRAVEA',
+      eSymbol: 'BRAVEA',
+    },
+    fundraisingToken: STABLECOINS[linea.id]?.USDC,
   },
 }
 
