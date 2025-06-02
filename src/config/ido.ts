@@ -38,8 +38,9 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
   },
   [linea.id]: {
     enabled: true,
-    title: 'Bravea Token Sale',
-    description: 'Join the Bravea token sale to get early access to the native liquidity layer of Linea.',
+    title: 'Bravea ($BRV) Public Sale ',
+    description:
+      'Bravea is pioneering the synthetic DeFi revolution. Secure your $BRV tokens today and gain access to exclusive rewards, staking power, and governance from day one. Be part of the future of DeFi join the movement today.',
     startDate: new Date('2025-06-10T15:00:00Z'),
     saleType: IdoSaleType.PUBLIC,
     bannerImage: '/images/bravea-banner.png',

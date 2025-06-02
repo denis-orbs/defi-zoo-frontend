@@ -168,7 +168,7 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
   return (
     <div className='my-2 space-y-3'>
       <div className='flex w-full flex-col items-center space-y-4 rounded-lg bg-neutral-800 p-6'>
-        <h3 className='text-gradient-tertiary text-center text-xl font-bold'>{tokenSymbol} Sale Starting Soon</h3>
+        <h3 className='text-gradient-tertiary text-center text-xl font-bold'>${tokenSymbol} Sale Starting Soon</h3>
 
         <div className='flex flex-wrap justify-center gap-2'>
           <TimeUnit value={timeLeft.days} label='Days' />
@@ -181,7 +181,7 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
         </div>
 
         <p className='text-center text-sm text-neutral-400'>
-          Get ready to participate in our {tokenSymbol} token sale!
+          Get ready to participate in the ${tokenSymbol} token sale!
         </p>
       </div>
     </div>

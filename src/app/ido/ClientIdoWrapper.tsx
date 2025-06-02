@@ -52,7 +52,7 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
   const saleStarted = startTime ? currentTime >= startTime : false
 
   // Get token symbol for display
-  const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
+  // const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
 
   // Handle countdown completion
   const handleCountdownComplete = () => {
@@ -107,12 +107,12 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
         )}
 
         {/* Info section */}
-        <div className='mt-8 flex items-center justify-center gap-2 text-sm text-neutral-400'>
+        {/* <div className='mt-8 flex items-center justify-center gap-2 text-sm text-neutral-400'>
           <span>What are the benefits of ve{tokenSymbol}?</span>
           <div className='flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-xs text-buttonText'>
             ?
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   )
