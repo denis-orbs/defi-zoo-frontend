@@ -301,6 +301,14 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/DAI.png',
     },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F',
+      chainId: polygon.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
   },
   [unichain.id]: {
     USDC: {

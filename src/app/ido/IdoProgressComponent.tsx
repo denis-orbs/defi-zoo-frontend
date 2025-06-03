@@ -28,10 +28,11 @@ export function IdoProgressComponent({ crowdsale, className = '' }: IdoProgressC
   const paymentSymbol = crowdsale?.paymentToken?.symbol
 
   // Calculate progress percentage toward goal
+  const fundingGoal = parseFloat(crowdsale?.totalTokens || '0') * parseFloat(crowdsale?.rate || '0')
   const progressPercentage =
-    !crowdsale?.goal || parseFloat(crowdsale?.goal) === 0
+    !fundingGoal || fundingGoal === 0
       ? 0
-      : Math.min((parseFloat(crowdsale?.commitmentsTotal || '0') / parseFloat(crowdsale?.goal)) * 100, 100)
+      : Math.min((parseFloat(crowdsale?.commitmentsTotal || '0') / fundingGoal) * 100, 100)
 
   // Check if sale has started
   const saleStarted = currentTime >= (crowdsale?.startTime || 0)
@@ -42,7 +43,7 @@ export function IdoProgressComponent({ crowdsale, className = '' }: IdoProgressC
       <div className='mb-2 flex items-center justify-center gap-2 text-center text-lg font-bold sm:text-xl'>
         {crowdsale ? (
           <>
-            {formatAmount(crowdsale?.commitmentsTotal || '0')} / {formatAmount(crowdsale?.goal || '0')}
+            {formatAmount(crowdsale?.commitmentsTotal || '0')} / {formatAmount(String(fundingGoal))}
             <div className='flex items-center gap-1'>
               {crowdsale?.paymentToken?.logoURI ? (
                 <Image src={crowdsale.paymentToken.logoURI} alt={paymentSymbol} width={16} height={16} />
