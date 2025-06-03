@@ -205,13 +205,6 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [],
-    name: 'bonusPercentage',
-    outputs: [{ internalType: 'uint16', name: '', type: 'uint16' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
     inputs: [{ internalType: 'uint256', name: '_commitment', type: 'uint256' }],
     name: 'calculateCommitment',
     outputs: [{ internalType: 'uint256', name: 'committed', type: 'uint256' }],
@@ -271,7 +264,6 @@ const abi = [
     stateMutability: 'nonpayable',
     type: 'function',
   },
-  { inputs: [], name: 'enableWithdrawals', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   { inputs: [], name: 'finalize', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   {
     inputs: [],
@@ -310,7 +302,6 @@ const abi = [
     inputs: [
       { internalType: 'address', name: '_funder', type: 'address' },
       { internalType: 'address', name: '_token', type: 'address' },
-      { internalType: 'address', name: '_ve', type: 'address' },
       { internalType: 'address', name: '_paymentCurrency', type: 'address' },
       { internalType: 'uint256', name: '_totalTokens', type: 'uint256' },
       { internalType: 'uint256', name: '_startTime', type: 'uint256' },
@@ -454,7 +445,6 @@ const abi = [
     inputs: [
       { internalType: 'address', name: '_funder', type: 'address' },
       { internalType: 'address', name: '_token', type: 'address' },
-      { internalType: 'address', name: '_ve', type: 'address' },
       { internalType: 'address', name: '_paymentCurrency', type: 'address' },
       { internalType: 'uint256', name: '_totalTokens', type: 'uint256' },
       { internalType: 'uint256', name: '_startTime', type: 'uint256' },
@@ -519,7 +509,6 @@ const abi = [
       { internalType: 'uint128', name: 'commitmentsTotal', type: 'uint128' },
       { internalType: 'bool', name: 'finalized', type: 'bool' },
       { internalType: 'bool', name: 'usePointList', type: 'bool' },
-      { internalType: 'bool', name: 'withdrawallsEnabled', type: 'bool' },
     ],
     stateMutability: 'view',
     type: 'function',
@@ -671,17 +660,6 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [
-      { internalType: 'contract IERC20[]', name: 'tokens', type: 'address[]' },
-      { internalType: 'uint256[]', name: 'amounts', type: 'uint256[]' },
-      { internalType: 'address', name: 'to', type: 'address' },
-    ],
-    name: 'sweepTokens',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
     inputs: [],
     name: 'tokenPrice',
     outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
@@ -697,35 +675,19 @@ const abi = [
   },
   {
     inputs: [],
-    name: 've',
-    outputs: [{ internalType: 'address', name: '', type: 'address' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [],
     name: 'wallet',
     outputs: [{ internalType: 'address payable', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [{ internalType: 'bool', name: '_withBonus', type: 'bool' }],
+    inputs: [{ internalType: 'address payable', name: 'beneficiary', type: 'address' }],
     name: 'withdrawTokens',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
-  {
-    inputs: [
-      { internalType: 'address payable', name: 'beneficiary', type: 'address' },
-      { internalType: 'bool', name: '_withBonus', type: 'bool' },
-    ],
-    name: 'withdrawTokens',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
+  { inputs: [], name: 'withdrawTokens', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   { stateMutability: 'payable', type: 'receive' },
 ] as const
 

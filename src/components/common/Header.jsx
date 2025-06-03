@@ -297,7 +297,7 @@ function Header() {
               onClickHandler: () => {
                 push('/single-deposits')
               },
-              isHighlight: true,
+              // isHighlight: true,
             }
           : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
