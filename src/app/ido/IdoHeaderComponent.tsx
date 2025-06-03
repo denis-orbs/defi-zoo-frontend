@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { zeroAddress } from 'viem'
 import { useChainId } from 'wagmi'
 
+import BraveaSocialLinks from '@/components/social-links/BraveaSocialLinks'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { SupportedChainIds } from '@/config/chains'
 import { getIdoConfig } from '@/config/ido'
@@ -54,13 +55,16 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
       <div className='px-3 pb-2 pt-2 md:px-6'>
         <div className='mb-6 flex flex-col gap-3'>
           <div className='flex items-center justify-between'>
-            <div>
+            <div className='flex items-center gap-4'>
               {/* Sale type badge */}
               {idoConfig?.saleType && (
                 <div className='self-start rounded-full bg-primary-900/30 px-3 py-1 text-sm font-medium text-primary-200'>
                   {idoConfig.saleType}
                 </div>
               )}
+
+              {/* Bravea Protocol Social Links */}
+              <BraveaSocialLinks className='hidden sm:flex' />
             </div>
 
             {/* Timer in top right - only show if we have start time */}
@@ -75,6 +79,11 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
           <Paragraph className='max-w-3xl text-neutral-300'>
             {idoConfig?.description || `Participate in our ${offeringSymbol} token sale to get early access to tokens.`}
           </Paragraph>
+
+          {/* Mobile social links - show below description on mobile */}
+          <div className='sm:hidden'>
+            <BraveaSocialLinks />
+          </div>
         </div>
 
         {/* Token information cards - only show if we have contract data with actual values */}
