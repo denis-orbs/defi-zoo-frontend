@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { maxUint256, parseUnits } from 'viem'
 import { useAccount } from 'wagmi'
 
@@ -29,18 +29,20 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
   const [skipProtocolConversion, setSkipProtocolConversion] = useState(false)
 
   const { mutateAsync: approveProtocol } = useApproveToken()
-  const { data: isProtocolApproved, isLoading: isCheckingProtocolAllowance } = useCheckTokenAllowance({
+  const { data: protocolAllowance, isLoading: isCheckingProtocolAllowance } = useCheckTokenAllowance({
     tokenAddress: protocolToken?.address,
     spender: optionsToken?.address,
-    amount: maxUint256.toString(),
+    amount: mintAmount || '0',
   })
+  const isProtocolApproved = protocolAllowance === true
 
   const { mutateAsync: approveOptions } = useApproveToken()
-  const { data: isOptionsApproved, isLoading: isCheckingOptionsAllowance } = useCheckTokenAllowance({
+  const { data: optionsAllowance, isLoading: isCheckingOptionsAllowance } = useCheckTokenAllowance({
     tokenAddress: optionsToken?.address,
     spender: bribeToken?.address,
-    amount: maxUint256.toString(),
+    amount: mintAmount || '0',
   })
+  const isOptionsApproved = optionsAllowance === true
 
   const steps: Step[] = [
     {
@@ -208,6 +210,12 @@ export function TokenConverter({ protocolToken, optionsToken, bribeToken }: Toke
     const balance = token.balance.dividedBy(new BigNumber(10).pow(token.decimals))
     return tokenAmount.isLessThanOrEqualTo(balance)
   }
+
+  useEffect(() => {
+    if (mintAmount) {
+      queryClient.invalidateQueries({ queryKey: ['checkTokenAllowance'] })
+    }
+  }, [mintAmount, queryClient])
 
   return (
     <div className='rounded-lg bg-neutral-800 p-6'>
