@@ -259,7 +259,12 @@ export default function HoldingsPage() {
                 />
               </div>
               <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
-                <SearchInput className='w-full lg:w-auto' val={searchText} setVal={setSearchText} />
+                <SearchInput
+                  className='w-full lg:w-auto'
+                  val={searchText}
+                  setVal={setSearchText}
+                  placeholder={t('Search pools')}
+                />
                 <Dropdown
                   className='w-full lg:w-[200px]'
                   data={Object.values(FILTERS).map(item => ({
