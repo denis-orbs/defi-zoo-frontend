@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React, { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 import { ChevronDownIcon, SearchIcon } from '@/svgs'
@@ -12,7 +12,7 @@ function VeTheDropdown({ className, data, selected, setSelected, placeHolder, is
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const wrapperRef = useRef(null)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   function handleClick() {
     setOpen(!open)

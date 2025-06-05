@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
 import TotalRewards from '@/app/mining/TotalRewards'
@@ -12,6 +13,10 @@ import { useUserPreMiningData } from '@/state/preMining/hooks'
 
 import MigrationBanner from './MigrationBanner'
 import MiningTable from './MiningTable'
+
+/* i18n
+ *stakeLpTokensDescription
+ */
 
 export default function ClientPoolsDataWrapper({ initialPools }) {
   // Use the hook to handle all table params
@@ -53,6 +58,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
   )
 
   const { currentProject } = useProject()
+  const { t } = useTranslation()
 
   return (
     <div className='flex flex-col gap-4'>
@@ -60,17 +66,12 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
         <div className='flex flex-col gap-2'>
           <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre-Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
-            Stake LP tokens to earn Early{currentProject.token.symbol}—your share of {currentProject.title} before
-            launch. Rewards are distributed at TGE and can be redeemed for a mix of {currentProject.oToken.symbol} and{' '}
-            {currentProject.veNft.symbol}.{' '}
-            <a
-              href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
-              className='text-primary-500 hover:text-primary-400'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              Learn More
-            </a>
+            {t('stakeLpTokensDescription', {
+              token: currentProject.token.symbol,
+              title: currentProject.title,
+              oToken: currentProject.oToken.symbol,
+              veNft: currentProject.veNft.symbol,
+            })}
           </p>
         </div>
       </div>
@@ -108,7 +109,6 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           currentPage={page}
           currentSort={sort}
           isDescSort={isDesc}
-          isInactive={false}
           currentTab={tab}
         />
       )}

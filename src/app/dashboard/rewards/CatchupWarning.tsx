@@ -1,8 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Warning } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
@@ -16,7 +16,7 @@ type CatchupWarningProps = {
 }
 
 export default function CatchupWarning({ veNft }: CatchupWarningProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { data: catchupData } = useNeedsEpochCatchup(veNft)
   const { mutateAsync: catchupEpochs, isPending } = useCatchupEpochs()
   const [showCatchupDetails, setShowCatchupDetails] = useState(false)

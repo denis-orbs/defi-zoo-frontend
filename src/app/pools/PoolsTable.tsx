@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { sortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
@@ -7,6 +9,13 @@ import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
 
 import { AddLiquidityButton } from './ActionButtons'
+
+// i18n translation keys
+// t('Pool')
+// t('APR')
+// t('TVL')
+// t('Volume (24h)')
+// t('Fees')
 
 // Function to filter pairs by search text
 function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
@@ -147,6 +156,7 @@ export default function PoolsTable({
   isDescSort = true,
   currentTab,
 }: PoolsTableProps) {
+  const { t } = useTranslation()
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
   const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false))
@@ -180,7 +190,7 @@ export default function PoolsTable({
   // Prepare sort options for table
   const tableSortOptions = sortOptions.map(option => ({
     value: option.value,
-    label: option.label,
+    label: option.label ? t(option.label) : '',
     width: option.width,
     disabled: option.value === 'actions',
     justify: option.value === 'actions' ? 'justify-end' : 'justify-start',

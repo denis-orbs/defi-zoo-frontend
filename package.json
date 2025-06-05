@@ -15,7 +15,8 @@
     "lint:all": "yarn lint:fix && yarn format",
     "postbuild": "next-sitemap --config next-sitemap.config.js",
     "prepare": "husky install",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "i18n-parse": "i18next 'src/**/*.{js,jsx,ts,tsx}' -c i18next-parser.config.js"
   },
   "dependencies": {
     "@ethereumjs/common": "^4.3.0",
@@ -47,12 +48,12 @@
     "graphql": "^16.8.1",
     "graphql-request": "^6.1.0",
     "html2canvas": "^1.4.1",
+    "i18next": "^25.0.2",
     "jsbi": "^3.1.4",
     "lightweight-charts": "^4.1.2",
     "lodash": "^4.17.21",
     "moment": "^2.30.1",
     "next": "^14.2.7",
-    "next-intl": "^3.9.5",
     "polished": "^4.2.2",
     "rc-slider": "^10.5.0",
     "react": "^18.3.1",
@@ -99,6 +100,7 @@
     "eslint-plugin-simple-import-sort": "^7.0.0",
     "eslint-plugin-unused-imports": "^4.1.4",
     "husky": "^7.0.4",
+    "i18next-parser": "^9.3.0",
     "lint-staged": "^12.5.0",
     "next-sitemap": "^2.5.28",
     "patch-package": "^7.0.0",

@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -20,7 +20,7 @@ interface WalletModalProps {
 }
 
 export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { connect, isPending, error } = useConnect()
   const { disconnect } = useDisconnect()
   const { isConnected, address } = useAccount()
@@ -129,9 +129,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
                     label=''
                   />
                 </div>
-                <p className='text-xs text-neutral-400'>
-                  {t('Allow infinite token approvals to save gas and time. Lower security but more convenient.')}
-                </p>
+                <p className='text-xs text-neutral-400'>{t('infiniteApprovalsDescription')}</p>
               </div>
             </div>
 

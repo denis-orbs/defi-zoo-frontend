@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { useTranslations } from 'next-intl'
+import { useTranslation } from 'react-i18next'
 import { useDisconnect, useSwitchChain } from 'wagmi'
 
 import { OutlinedButton } from '@/components/buttons/Button'
@@ -18,7 +18,7 @@ interface NetworkSwitchModalProps {
 function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitchModalProps) {
   const { switchChain } = useSwitchChain()
   const { disconnect } = useDisconnect()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const handleDisconnect = () => {
     disconnect()

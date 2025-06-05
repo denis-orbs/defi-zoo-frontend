@@ -3,12 +3,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
 import { TextIconButton } from '@/components/buttons/IconButton'
+// import { Notification } from './Notification'
+import { LanguageMobileSelect, LanguageSelect } from '@/components/language/LanguageSelect'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
@@ -23,7 +25,6 @@ import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
-// import { Notification } from './Notification'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
@@ -35,11 +36,6 @@ const chains = SUPPORTED_CHAINS.map(chain => ({
   chainId: chain.id,
   label: chain.name,
 }))
-
-/* const langs = [
-  { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
-  { img: '/images/zh.png', lang: LOCALES.zh, label: '中文' },
-] */
 
 function ChainSelect({ t }) {
   const [open, setOpen] = useState(false)
@@ -191,67 +187,6 @@ function ChainMobileSelect({ t }) {
   )
 }
 
-/* function LanguageSelect() {
-  const [open, setOpen] = useState(false)
-  const wrapperRef = useRef(null)
-  const { locale, updateLanguage } = useLocaleSettings()
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [wrapperRef])
-
-  const selected = useMemo(() => langs.find(ele => ele.lang === locale), [locale])
-
-  return (
-    <div className={cn('relative')} ref={wrapperRef}>
-      <CircleImage
-        alt='lang'
-        className='mx-2 h-5 w-5 cursor-pointer'
-        src={selected.img}
-        onClick={() => setOpen(!open)}
-      />
-      <div
-        className={cn(
-          'visible absolute right-0 z-10 mt-2 flex-col items-start justify-start gap-1',
-          'rounded-xl border border-neutral-600 bg-neutral-800 p-2 opacity-100 shadow',
-          'transition-all duration-150 ease-out',
-          !open && 'invisible opacity-0',
-        )}
-      >
-        {langs.map((item, idx) => (
-          <div
-            className={cn(
-              'inline-flex w-full cursor-pointer flex-col items-start justify-center gap-1',
-              'rounded-md p-3 text-neutral-300 transition-all duration-150 ease-out hover:bg-neutral-700 hover:text-neutral-50',
-            )}
-            key={`dropdown-${idx}`}
-            onClick={async () => {
-              if (locale !== item.lang) {
-                updateLanguage(item.lang)
-              }
-              setOpen(false)
-            }}
-          >
-            <div className='flex items-center gap-2'>
-              <CircleImage src={item.img} alt={item.lang} className='h-5 w-5' />
-              <TextHeading className='text-nowrap'>{item.label}</TextHeading>
-              {locale === item.lang && <div className='h-2 w-2 rounded-full bg-primary-600' />}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-} */
-
 function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
@@ -263,7 +198,7 @@ function Header() {
   const pathname = usePathname()
   const { account } = useWallet()
   const { data: protocolToken } = useProtocolToken()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { signWallet } = useSignWallet()
 
   useEffect(() => {
@@ -360,7 +295,7 @@ function Header() {
           }
         : null,
       {
-        label: 'More',
+        label: t('More'),
         active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
@@ -378,7 +313,7 @@ function Header() {
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
             ? {
                 heading: t('Incentives'),
-                subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
+                subheading: t('Add Bribes & Gauges to {{project}}', { project: currentProject.title }),
                 onClickHandler: () => push('/protocols'),
               }
             : null,
@@ -566,8 +501,8 @@ function Header() {
                 <></>
               )}
             </div>
-            {isDefiZoo && <ChainSelect t={t} />}
-            {/* <LanguageSelect /> */}
+            <ChainSelect t={t} />
+            <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
             {/* <Notification /> */}
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
@@ -644,6 +579,7 @@ function Header() {
               </div>
               <ModalFooter className='flex flex-col gap-2'>
                 {isDefiZoo && <ChainMobileSelect t={t} />}
+                <LanguageMobileSelect />
                 <ConnectButton className='w-full' />
               </ModalFooter>
             </>

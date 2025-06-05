@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { GreenBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -21,7 +21,7 @@ export default function Staked({ pool }) {
   const { mutate: onGaugeUnstake, isPending: unstakePending } = useGaugeUnstake()
   const { mutate: onGaugeHarvest, isPending: harvestPending } = useClaimGaugeRewards()
   const { currentProject } = useProject()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const token0Percent = useMemo(() => {
     const token0InUsd = pool.account.staked0.times(pool.token0.price)

@@ -3,9 +3,9 @@
 import moment from 'moment'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
 import Avatar from 'public/images/home/stats/socials/social-1.png'
 import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import 'moment/locale/zh-cn'
 
 import { cn, formatAddress, isHexColor } from '@/lib/utils'
@@ -20,7 +20,7 @@ const protocol_regex = /^(http|https)/
 
 function NotificationItem({ notification, markRead, afterClassName }) {
   const { locale } = useLocaleSettings()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const contentElement = useMemo(() => {
     let notificationContent = notification.content || ''

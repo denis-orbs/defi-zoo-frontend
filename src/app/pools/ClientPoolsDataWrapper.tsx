@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import PoolsTable from '@/app/pools/PoolsTable'
 import Dropdown from '@/components/dropdown'
@@ -15,6 +16,12 @@ import { Manager } from '@/state/pools/types'
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
 import MyPoolsPositionsTable from './MyPoolsPositionsTable'
 import ProjectPools from './ProjectPools'
+
+// i18n translation keys
+// t('All')
+// t('Conc Liquidity')
+// t('Stable')
+// t('Classic')
 
 // Define pool types enum
 enum PoolType {
@@ -38,6 +45,7 @@ interface Props {
 }
 
 export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: Props) {
+  const { t } = useTranslation()
   // Use the hook to handle table params (without poolType and strategy)
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'liquidity',
@@ -148,34 +156,21 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     [setSearch],
   )
 
-  // Handle pool type filter changes
-  const handlePoolTypeChange = useCallback(
-    value => {
-      setPoolType(value.label) // Update local state instead of URL params
-
-      // Reset strategy if changing away from LSD pools
-      if (value.label !== PoolType.CONCENTRATED) {
-        setStrategy(Strategy.ALL)
-      }
-    },
-    [setStrategy],
-  )
-
   // View selection options
   const viewSelections = React.useMemo(
     () => [
       {
-        label: 'Pools',
+        label: t('Pools'),
         active: tab === 'pools',
         onClickHandler: () => setTab('pools'),
       },
       {
-        label: 'My Positions',
+        label: t('My Positions'),
         active: tab === 'positions',
         onClickHandler: () => setTab('positions'),
       },
     ],
-    [tab, setTab],
+    [tab, setTab, t],
   )
 
   // Calculate positions with rewards for the ClaimAllButton
@@ -195,19 +190,22 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
             val={searchText}
             setVal={handleSearchChange}
             onClear={() => handleSearchChange('')}
-            placeholder='Search pools'
+            placeholder={t('Search pools')}
           />
 
           <Dropdown
             className='w-full lg:w-[220px]'
             data={Object.values(PoolType).map(item => ({
-              label: item,
+              label: t(item),
               value: item,
               width: 'w-full lg:w-[220px]',
             }))}
             selected={poolType}
-            setSelected={handlePoolTypeChange}
-            placeHolder='Choose Category'
+            setSelected={val => {
+              setPoolType(val.value as PoolType)
+              if (val.value !== PoolType.CONCENTRATED) setStrategy(Strategy.ALL)
+            }}
+            placeHolder={t('Choose Category')}
           />
 
           {/* Show strategy selection only for LSD pools */}
@@ -222,7 +220,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
                   checked={isInactive}
                   onChange={() => setIsInactive(!isInactive)}
                   toggleId='active-mobile'
-                  label='Inactive Pools'
+                  label={t('Inactive Pools')}
                 />
               )}
             </div>
@@ -236,7 +234,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
               checked={isInactive}
               onChange={() => setIsInactive(!isInactive)}
               toggleId='active-desktop'
-              label='Inactive Pools'
+              label={t('Inactive Pools')}
             />
           )}
         </div>

@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AssetDropdown from '@/components/dropdown/AssetDropdown'
 import { getDexScreenerPrice } from '@/lib/helper'
@@ -28,7 +28,7 @@ function TokenInput({
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
   const [tokenPrice, setTokenPrice] = useState(0)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   useEffect(() => {
     const fetchTokenPrice = async () => {

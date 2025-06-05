@@ -1,8 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
@@ -11,7 +10,7 @@ import { InfoCircleWhite } from '@/svgs'
 
 export function NoRewards() {
   const { push } = useRouter()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex w-full flex-col items-center justify-center gap-4 px-6 py-[120px]'>

@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { NeutralBadge } from '@/components/badges/Badge'
@@ -26,7 +26,7 @@ export default function PairDetailPage({ params }) {
   const { push } = useRouter()
   const chainId = useChainId()
   const { data: pairs, isLoading } = usePairs()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const pair = useMemo(
     () => (pairs ? pairs.find(ele => ele.address.includes(address.toLowerCase())) : undefined),
@@ -110,7 +110,7 @@ export default function PairDetailPage({ params }) {
                 <CircleImage className='h-6 w-6' src={pair.token0?.logoURI} alt='token 0' />
                 <TextHeading className='text-2xl'>{formatAmount(pair.reserve0)}</TextHeading>
               </div>
-              <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token0.symbol })}</Paragraph>
+              <Paragraph>{t('Total {{symbol}} Locked', { symbol: pair.token0.symbol })}</Paragraph>
             </div>
             <NeutralBadge>
               1 {pair.token0.symbol} = {formatAmount(pair.token0Derived / pair.token1Derived)} {pair.token1.symbol}
@@ -122,7 +122,7 @@ export default function PairDetailPage({ params }) {
                 <CircleImage className='h-6 w-6' src={pair.token1?.logoURI} alt='token 1' />
                 <TextHeading className='text-2xl'>{formatAmount(pair.reserve1)}</TextHeading>
               </div>
-              <Paragraph>{t('Total [symbol] Locked', { symbol: pair.token1.symbol })}</Paragraph>
+              <Paragraph>{t('Total {{symbol}} Locked', { symbol: pair.token1.symbol })}</Paragraph>
             </div>
             <NeutralBadge>
               1 {pair.token1.symbol} = {formatAmount(pair.token1Derived / pair.token0Derived)} {pair.token0.symbol}

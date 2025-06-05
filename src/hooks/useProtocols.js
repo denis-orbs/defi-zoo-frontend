@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 
@@ -15,7 +15,7 @@ export const useGaugeAdd = () => {
   const [pending, setPending] = useState(false)
   const { chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onGaugeAdd = useCallback(
     async (pool, callback) => {
@@ -71,7 +71,7 @@ export const useBribeAdd = () => {
   const [pending, setPending] = useState(false)
   const { account, chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onBribeAdd = useCallback(
     async (pool, asset, amount, callback) => {

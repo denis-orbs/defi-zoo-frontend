@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import useSWRImmutable from 'swr/immutable'
@@ -12,8 +12,7 @@ import { Heading } from './Common/Heading'
 import HomeImage from './Common/HomeImage'
 
 function Updates() {
-  const t = useTranslations()
-
+  const { t } = useTranslation()
   const { data } = useSWRImmutable(
     'home/medium',
     async () => {

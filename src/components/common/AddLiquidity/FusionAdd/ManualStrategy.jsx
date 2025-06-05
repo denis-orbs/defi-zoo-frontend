@@ -1,5 +1,14 @@
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+/**
+ * @i18n
+ * Pool Status
+ * New pool
+ * Current Pool
+ * Starting [symbol] Price:
+ * [symbolA] per [symbolB]
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 
 import { Info, Warning } from '@/components/alert'
@@ -45,7 +54,7 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
     undefined,
   )
   const { ticksAtLimit, invertPrice } = mintInfo
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const dispatch = useDispatch()
   const activePreset = useActivePreset()
@@ -327,7 +336,9 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
       )}
       <div className='grid grid-cols-2 gap-4'>
         <div className='flex flex-col justify-center gap-1.5 rounded-md bg-neutral-800 px-4 py-3'>
-          <TextHeading className='text-sm'>{t(mintInfo.noLiquidity ? 'New pool' : 'Current Pool')}</TextHeading>
+          <TextHeading className='text-sm'>
+            {t('Pool Status', { status: mintInfo.noLiquidity ? t('New pool') : t('Current Pool') })}
+          </TextHeading>
           <div className='w-fit rounded-md bg-neutral-700 p-2'>
             <TextHeading className='text-sm'>
               {feeString} {t('Fee')}

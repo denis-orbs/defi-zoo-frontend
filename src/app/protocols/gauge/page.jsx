@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 
 import { Neutral } from '@/components/alert'
@@ -24,7 +24,7 @@ export default function GaugePage() {
   const [selected, setSelected] = useState(null)
   const { onGaugeAdd, pending } = useGaugeAdd()
   const { data: pools } = usePools()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const poolsWithoutGauge = useMemo(() => pools.filter(pair => pair && pair.gauge.address === zeroAddress), [pools])
 
@@ -91,7 +91,7 @@ export default function GaugePage() {
         </div>
         <Neutral className='flex flex-col items-start gap-2'>
           <TextHeading className='text-xl'>{t('What are Gauges')}</TextHeading>
-          <Paragraph>{t('Gauges Description')}</Paragraph>
+          <Paragraph>{t('GaugesDescription')}</Paragraph>
         </Neutral>
       </div>
       <PairModal popup={isOpen} setPopup={setIsOpen} setSelected={setSelected} pools={poolsWithoutGauge} />

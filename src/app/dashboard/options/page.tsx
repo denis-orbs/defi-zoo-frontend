@@ -1,8 +1,20 @@
 'use client'
 
+/**
+ * @i18n
+ * {{token}} Holdings
+ * Unclaimed {{token}}
+ * {{token}} - Emissions Options Token
+ * Redeem {{tokenA}} for {{tokenB}}
+ * Exchange {{tokenA}} for {{tokenB}} at a discounted rate
+ * Exchange {{tokenA}} for {{tokenB}} with 1:1 rate
+ * Convert bribe {{tokenA}} into {{tokenB}}
+ * Use your {{tokenA}} ({{symbolA}}) and {{tokenB}} ({{symbolB}}) rewards, to increase your {{tokenC}} and {{tokenD}} holdings
+ */
+
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import Box from '@/components/box'
@@ -21,7 +33,7 @@ export default function OptionsPage() {
   const { protocolToken, optionsToken, bribeToken } = useProtocolTokens()
   const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentType, currentTokens, updateSwapType } = useOptionsSwapState()
 
   const totalFarmed = useMemo(
@@ -43,10 +55,14 @@ export default function OptionsPage() {
         <h2>{t('Options')}</h2>
         <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
           <Paragraph className='text-neutral-400'>
-            Use your <span className='text-primary-600'>{currentProject.oToken.name}</span> (
-            {currentProject.oToken.symbol}) and <span className='text-primary-600'>{currentProject.bToken.name}</span> (
-            {currentProject.bToken.symbol}) rewards, to increase your {currentProject.veNft.symbol} and{' '}
-            {currentProject.token.symbol} holdings.
+            {t('Options Page Description', {
+              tokenA: currentProject.oToken.name,
+              symbolA: currentProject.oToken.symbol,
+              tokenB: currentProject.bToken.name,
+              symbolB: currentProject.bToken.symbol,
+              tokenC: currentProject.veNft.symbol,
+              tokenD: currentProject.token.symbol,
+            })}
           </Paragraph>
           <TertiaryButton
             className='min-w-fit'
@@ -64,34 +80,40 @@ export default function OptionsPage() {
           onClick={() => handleHoldingsClick('protocol')}
         >
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.token.logoURI} alt='token logo' />
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.token.logoURI} alt={t('token logo')} />
             <TextHeading className='text-base md:text-xl lg:text-2xl'>
               {formatAmount(protocolToken?.formattedBalance || 0, false, 1)}
             </TextHeading>
           </div>
-          <Paragraph className='text-[10px] md:text-xs'>{`${currentProject.token.symbol} Holdings`}</Paragraph>
+          <Paragraph className='text-[10px] md:text-xs'>
+            {t('{{token}} Holdings', { token: currentProject.token.symbol })}
+          </Paragraph>
         </Box>
         <Box
           className='flex cursor-pointer flex-col gap-2 transition-colors hover:bg-neutral-800'
           onClick={() => handleHoldingsClick('options')}
         >
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.oToken.logoURI} alt={t('oToken logo')} />
             <TextHeading className='text-base md:text-xl lg:text-2xl'>
               {formatAmount(optionsToken?.formattedBalance || 0, false, 1)}
             </TextHeading>
           </div>
-          <Paragraph className='text-[10px] md:text-xs'>{`${currentProject.oToken.symbol} Holdings`}</Paragraph>
+          <Paragraph className='text-[10px] md:text-xs'>
+            {t('{{token}} Holdings', { token: currentProject.oToken.symbol })}
+          </Paragraph>
         </Box>
         <Box className='hidden flex-col gap-2 sm:flex'>
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.oToken.logoURI} alt='oToken logo' />
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.oToken.logoURI} alt={t('oToken logo')} />
             <TextHeading className='text-base md:text-xl lg:text-2xl'>
               {formatAmount(totalFarmed, false, 1)}
             </TextHeading>
           </div>
           <div className='flex items-center justify-between'>
-            <Paragraph className='text-[10px] md:text-xs'>Unclaimed {currentProject.oToken.symbol}</Paragraph>
+            <Paragraph className='text-[10px] md:text-xs'>
+              {t('Unclaimed {{token}}', { token: currentProject.oToken.symbol })}
+            </Paragraph>
             {farmedPools.length > 0 && (
               <div
                 className={cn(
@@ -116,12 +138,14 @@ export default function OptionsPage() {
           onClick={() => handleHoldingsClick('bribe')}
         >
           <div className='flex items-center gap-1'>
-            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.bToken.logoURI} alt='bToken logo' />
+            <CircleImage className='h-4 w-4 md:h-5 md:w-5' src={currentProject.bToken.logoURI} alt={t('bToken logo')} />
             <TextHeading className='text-base md:text-xl lg:text-2xl'>
               {formatAmount(bribeToken?.formattedBalance || 0, false, 1)}
             </TextHeading>
           </div>
-          <Paragraph className='text-[10px] md:text-xs'>{`${currentProject.bToken.symbol} Holdings`}</Paragraph>
+          <Paragraph className='text-[10px] md:text-xs'>
+            {t('{{token}} Holdings', { token: currentProject.bToken.symbol })}
+          </Paragraph>
         </Box>
       </div>
 
@@ -138,7 +162,7 @@ export default function OptionsPage() {
         <div className='flex flex-1 flex-col gap-6 lg:order-2 lg:w-[60%] 2xl:w-[60%]'>
           <div className='flex flex-col gap-6 rounded-2xl bg-neutral-900 p-6'>
             <TextHeading className='text-xl font-medium'>
-              {currentProject.oToken.name} - Emissions Options Token
+              {t('{{token}} - Emissions Options Token', { token: currentProject.oToken.name })}
             </TextHeading>
 
             <div className='grid gap-4 lg:grid-cols-1'>
@@ -150,10 +174,16 @@ export default function OptionsPage() {
                 onClick={() => handleHoldingsClick('protocol')}
               >
                 <TextHeading className='text-lg'>
-                  Redeem {currentProject.oToken.symbol} for {currentProject.token.symbol}
+                  {t('Redeem {{tokenA}} for {{tokenB}}', {
+                    tokenA: currentProject.oToken.symbol,
+                    tokenB: currentProject.token.symbol,
+                  })}
                 </TextHeading>
                 <Paragraph className='text-sm text-neutral-400'>
-                  Exchange {currentProject.oToken.name} for {currentProject.token.name} at a discounted rate.
+                  {t('Exchange {{tokenA}} for {{tokenB}} at a discounted rate', {
+                    tokenA: currentProject.oToken.name,
+                    tokenB: currentProject.token.name,
+                  })}
                 </Paragraph>
               </div>
 
@@ -165,10 +195,16 @@ export default function OptionsPage() {
                 onClick={() => handleHoldingsClick('options')}
               >
                 <TextHeading className='text-lg'>
-                  Redeem {currentProject.oToken.symbol} for {currentProject.veNft.symbol}
+                  {t('Redeem {{tokenA}} for {{tokenB}}', {
+                    tokenA: currentProject.oToken.symbol,
+                    tokenB: currentProject.veNft.symbol,
+                  })}
                 </TextHeading>
                 <Paragraph className='text-sm text-neutral-400'>
-                  Exchange {currentProject.oToken.name} for {currentProject.veNft.symbol} with 1:1 rate.
+                  {t('Exchange {{tokenA}} for {{tokenB}} with 1:1 rate', {
+                    tokenA: currentProject.oToken.name,
+                    tokenB: currentProject.veNft.symbol,
+                  })}
                 </Paragraph>
               </div>
 
@@ -180,10 +216,16 @@ export default function OptionsPage() {
                 onClick={() => handleHoldingsClick('bribe')}
               >
                 <TextHeading className='text-lg'>
-                  Redeem {currentProject.bToken.symbol} for {currentProject.veNft.symbol}
+                  {t('Redeem {{tokenA}} for {{tokenB}}', {
+                    tokenA: currentProject.bToken.symbol,
+                    tokenB: currentProject.veNft.symbol,
+                  })}
                 </TextHeading>
                 <Paragraph className='text-sm text-neutral-400'>
-                  Convert bribe {currentProject.veNft.symbol} into {currentProject.veNft.symbol}.
+                  {t('Convert bribe {{tokenA}} into {{tokenB}}', {
+                    tokenA: currentProject.veNft.symbol,
+                    tokenB: currentProject.veNft.symbol,
+                  })}
                 </Paragraph>
               </div>
             </div>

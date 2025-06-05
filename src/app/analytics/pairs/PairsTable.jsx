@@ -1,58 +1,59 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import IconGroup from '@/components/icongroup'
 import Table from '@/components/table'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 
-const sortOptions = [
-  {
-    label: 'Name',
-    value: 'name',
-    width: 'lg:w-[20%]',
-    isDesc: true,
-  },
-  {
-    label: 'Liquidity',
-    value: 'liquidity',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Volume (24h)',
-    value: 'dayVolume',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Volume (7d)',
-    value: 'weekVolume',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Fees (24h)',
-    value: 'dayFees',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-  {
-    label: 'Fees (7d)',
-    value: 'weekFees',
-    width: 'lg:w-[16%]',
-    isDesc: true,
-  },
-]
-
 export default function PairsTable({ data, hidePagination = false }) {
-  const [sort, setSort] = useState(sortOptions[1])
   const [currentPage, setCurrentPage] = useState(1)
   const { push } = useRouter()
-  const t = useTranslations()
+  const { t } = useTranslation()
+
+  const sortOptions = [
+    {
+      label: t('Name'),
+      value: 'name',
+      width: 'lg:w-[20%]',
+      isDesc: true,
+    },
+    {
+      label: t('Liquidity'),
+      value: 'liquidity',
+      width: 'lg:w-[16%]',
+      isDesc: true,
+    },
+    {
+      label: t('Volume (24h)'),
+      value: 'dayVolume',
+      width: 'lg:w-[16%]',
+      isDesc: true,
+    },
+    {
+      label: t('Volume (7d)'),
+      value: 'weekVolume',
+      width: 'lg:w-[16%]',
+      isDesc: true,
+    },
+    {
+      label: t('Fees (24h)'),
+      value: 'dayFees',
+      width: 'lg:w-[16%]',
+      isDesc: true,
+    },
+    {
+      label: t('Fees (7d)'),
+      value: 'weekFees',
+      width: 'lg:w-[16%]',
+      isDesc: true,
+    },
+  ]
+
+  const [sort, setSort] = useState(sortOptions[1])
 
   const sortedData = useMemo(
     () =>

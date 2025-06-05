@@ -1,8 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
@@ -15,7 +15,7 @@ import HomeImage from '../../Common/HomeImage'
 
 export function FutureOfTrading() {
   const [tradingData, setTradingData] = useState('Tokenomics')
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentColors, currentProject } = useProject()
 
   const tradingDataObject = {
@@ -59,25 +59,30 @@ export function FutureOfTrading() {
           &nbsp; &nbsp} <br>
   } <br><br>variable "AWS_ACCESS_KEY_ID" {}</p>`
 
+  // i18next-parser: dynamic translation keys
+  // t('ecosystem.futureOfTrading')
+  // t('protocols.receiveEmissionsDescription')
+  // t('protocols.protocolWhitelistingDescription')
+  // t('protocols.gaugeVotingDescription')
+
   const protocolsData = [
     {
       icon: 'check',
-      title: 'Receive Emissions',
-      description: `The emissions are distributed to the gauges for the new epoch based on votes from ${currentProject.veNft.symbol} holders.`,
-      heading: 'Step 1',
+      title: t('protocols.receiveEmissionsTitle'),
+      description: t('protocols.receiveEmissionsDescription', { symbol: currentProject.veNft.symbol }),
+      heading: t('protocols.step1'),
     },
     {
       icon: 'dollar',
-      title: 'Protocol Whitelisting',
-      description:
-        'Protocols that seek to open a gauge to be voted on have to request a whitelisting by presenting a proposal.',
-      heading: 'Step 2',
+      title: t('protocols.protocolWhitelistingTitle'),
+      description: t('protocols.protocolWhitelistingDescription'),
+      heading: t('protocols.step2'),
     },
     {
       icon: 'present',
-      title: 'Gauge Voting',
-      description: `${currentProject.veNft.symbol} holders can vote on gauges to direct emissions to their preferred protocols.`,
-      heading: 'Step 3',
+      title: t('protocols.gaugeVotingTitle'),
+      description: t('protocols.gaugeVotingDescription', { symbol: currentProject.veNft.symbol }),
+      heading: t('protocols.step3'),
     },
   ]
 
@@ -91,10 +96,10 @@ export function FutureOfTrading() {
           headingExtraSytles='text-center xl:text-start'
         />
         <p className='mt-6 text-center leading-6 text-neutral-300 xl:text-start'>
-          {t(
-            `${currentProject.title} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model,
-            serving ${currentProject.chain.name.split(' ')[0]} projects with their liquidity needs.`,
-          )}
+          {t('ecosystem.futureOfTrading', {
+            title: currentProject.title,
+            chain: currentProject.chain.name.split(' ')[0],
+          })}
         </p>
         <TrailingButton
           className='mt-7 lg:mt-12'
@@ -102,7 +107,7 @@ export function FutureOfTrading() {
             window.open(currentProject.homeContent.tokenimicsUrl, '_blank')
           }}
         >
-          {t(`${currentProject.token.name} Tokenomics`)}
+          {t('ecosystem.tokenomicsButton', { token: currentProject.token.name })}
         </TrailingButton>
       </div>
 

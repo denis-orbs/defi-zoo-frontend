@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { v4 as uuidv4 } from 'uuid'
 import { maxUint256 } from 'viem'
 import { useAccount } from 'wagmi'
@@ -18,7 +18,7 @@ export const useSteerAdd = () => {
   const [pending, setPending] = useState(false)
   const { address: account, chainId } = useAccount()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { onFieldAInput, onFieldBInput } = useV3MintActionHandlers()
 
@@ -145,7 +145,7 @@ export const useSteerRemove = () => {
   const [pending, setPending] = useState(false)
   const { account } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { onFieldAInput, onFieldBInput } = useV3MintActionHandlers()
 
@@ -195,7 +195,7 @@ export const useSteerAddAndStake = () => {
   const [pending, setPending] = useState(false)
   const { address: account, chainId } = useAccount()
   const { startTxn, endTxn, writeTxn, updateTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { onFieldAInput, onFieldBInput } = useV3MintActionHandlers()
 

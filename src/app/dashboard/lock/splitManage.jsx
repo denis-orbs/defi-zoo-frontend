@@ -1,7 +1,13 @@
+/**
+ * @i18n
+ * Split {{symbol}} #{{id}} into
+ * Split {{x}}
+ */
+
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Input from '@/components/input'
@@ -21,13 +27,13 @@ export default function SplitManage({ selected, setPopup }) {
   const [isCustom, setIsCustom] = useState(false)
   const [percentArr, setPercentArr] = useState([])
   const { mutate: split, isPending } = useSplitVeNFT()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const lockSelections = useMemo(
     () => [
       {
-        label: '2 splits',
+        label: t('2 splits'),
         active: numberOfInputs === 2 && !isCustom,
         onClickHandler: () => {
           setCustomInput('')
@@ -36,7 +42,7 @@ export default function SplitManage({ selected, setPopup }) {
         },
       },
       {
-        label: '3 splits',
+        label: t('3 splits'),
         active: numberOfInputs === 3 && !isCustom,
         onClickHandler: () => {
           setCustomInput('')
@@ -45,7 +51,7 @@ export default function SplitManage({ selected, setPopup }) {
         },
       },
       {
-        label: '4 splits',
+        label: t('4 splits'),
         active: numberOfInputs === 4 && !isCustom,
         onClickHandler: () => {
           setCustomInput('')
@@ -54,14 +60,14 @@ export default function SplitManage({ selected, setPopup }) {
         },
       },
       {
-        label: 'Custom',
+        label: t('Custom'),
         active: isCustom,
         onClickHandler: () => {
           setIsCustom(true)
         },
       },
     ],
-    [numberOfInputs, isCustom],
+    [numberOfInputs, isCustom, t],
   )
 
   useEffect(() => {
@@ -84,19 +90,24 @@ export default function SplitManage({ selected, setPopup }) {
       }
     }
     if (isError) {
-      return 'All the fields must be filled.'
+      return t('All the fields must be filled.')
     }
     if (total !== 100) {
-      return 'Total Split Amount must be 100%.'
+      return t('Total Split Amount must be 100%.')
     }
     return null
-  }, [percentArr, total])
+  }, [percentArr, total, t])
 
   return (
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>{t(`Split ${currentProject.veNft.symbol} #${selected.id} into`)}</TextHeading>
+          <TextHeading>
+            {t('Split {{symbol}} #{{id}} into', {
+              symbol: currentProject.veNft.symbol,
+              id: selected.id,
+            })}
+          </TextHeading>
           <Selection data={lockSelections} isFull />
         </div>
         {isCustom && (
@@ -112,7 +123,7 @@ export default function SplitManage({ selected, setPopup }) {
                   setCustomInput('')
                 }
               }}
-              placeholder='Enter splits amount'
+              placeholder={t('Enter splits amount')}
             />
           </div>
         )}
@@ -120,7 +131,7 @@ export default function SplitManage({ selected, setPopup }) {
           {percentArr.map((item, idx) => (
             <div className='flex flex-col gap-2' key={`split${idx}`}>
               <div className='flex items-center justify-between'>
-                <TextHeading>{t('Split [x]', { x: idx + 1 })}</TextHeading>
+                <TextHeading>{t('Split {{x}}', { x: idx + 1 })}</TextHeading>
                 <Paragraph>
                   {currentProject.veNft.symbol} {t('Amount')}:{' '}
                   {formatAmount(selected.voting_amount.times(validNumber(item)).div(100))}
@@ -144,7 +155,7 @@ export default function SplitManage({ selected, setPopup }) {
                   }
                 }}
                 suffix='%'
-                placeholder='Enter a value'
+                placeholder={t('Enter a value')}
               />
             </div>
           ))}
@@ -159,7 +170,7 @@ export default function SplitManage({ selected, setPopup }) {
           className='w-full'
           onClick={() => {
             if (errorMsg) {
-              warnToast(errorMsg, 'warn')
+              warnToast(errorMsg)
               return
             }
             split(

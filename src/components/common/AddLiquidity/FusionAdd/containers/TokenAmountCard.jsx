@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import Highlight from '@/components/highlight'
@@ -32,7 +32,7 @@ export function TokenAmountCard({
   const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const isDouble = useMemo(
     () =>

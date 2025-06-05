@@ -2,8 +2,8 @@
 
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
@@ -53,41 +53,40 @@ function FeatureScroller({ setFeature, currentFeatureIndex }) {
 export function Features() {
   const [feature, setFeature] = useState(features[0])
   const { push } = useRouter()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const featuresInfo = {
     introduction: {
-      heading: currentProject.homeContent.tradeCard?.title || 'Spot Trading',
-      title: `INTRODUCING ${currentProject.title}`,
-      description:
-        currentProject.homeContent.tradeCard?.description ||
-        `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.`,
+      heading: t('features.introducing', { project: currentProject.title }),
+      title: t('features.introducing', { project: currentProject.title }),
+      description: t('features.description', { project: currentProject.title }),
       buttonAction: '',
       background: '',
-      label: 'Trade Now',
+      label: t('features.tradeNow'),
       action: () => {
         push('/swap')
       },
     },
     stake_and_earn: {
-      heading: currentProject.homeContent.stakeCard?.title || 'Stake and Earn',
-      title: 'PASSIVE INCOME',
+      heading: t('features.passiveIncome'),
+      title: t('features.passiveIncome'),
       description: currentProject.homeContent.stakeCard?.description || 'Stake Description',
       buttonAction: '',
-      label: 'Learn More',
+      background: '',
+      label: t('features.learnMore'),
       action: () => {
         goToDoc(currentProject.socials.docs)
       },
     },
     project_core: {
-      heading: currentProject.homeContent.liquidityCard?.title || 'Liquidity Layer',
-      title: `INTRODUCING ${currentProject.title}`,
+      heading: t('features.introducing', { project: currentProject.title }),
+      title: t('features.introducing', { project: currentProject.title }),
       description:
         currentProject.homeContent.liquidityCard?.description ||
         `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
       buttonAction: '',
-      label: 'SWAP NOW',
+      label: t('features.swapNow'),
       action: () => {
         push('/swap')
       },
