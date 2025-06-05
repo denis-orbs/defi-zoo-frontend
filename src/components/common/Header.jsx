@@ -256,6 +256,16 @@ function Header() {
             isHighlight: true,
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
+        ? {
+            label: t('Roar2Earn'),
+            active: false,
+            onClickHandler: () => {
+              window.open('https://roar2earn.defizoo.fi/', '_blank')
+            },
+            isHighlight: true,
+          }
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
         ? {
             label: t('Dashboard'),
@@ -324,6 +334,15 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
+          !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
+            ? {
+                heading: t('Roar2Earn'),
+                subheading: t('Create content, roar loud, earn rewards.'),
+                onClickHandler: () => {
+                  window.open('https://roar2earn.defizoo.fi/', '_blank')
+                },
+              }
+            : null,
         ].filter(Boolean),
       },
     ].filter(Boolean)

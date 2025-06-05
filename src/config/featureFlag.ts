@@ -14,6 +14,7 @@ export enum FeatureFlag {
   Ido = 'ido',
   Dashboard = 'dashboard',
   ProtocolTokenIsLive = 'protocolTokenIsLive',
+  Roar2EarnMainNav = 'roar2EarnMainNav',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
   // Homepage Flags
@@ -68,6 +69,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.Roar2EarnMainNav]: true,
   },
 }
 
