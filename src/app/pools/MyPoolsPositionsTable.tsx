@@ -40,7 +40,6 @@ interface MyPoolsPositionsTableProps {
   pairs: Pair[] // Accept pairs from parent
   searchText?: string
   pageSize?: number
-  isInactive?: boolean
   currentPage?: number
   currentSort?: string
   isDescSort?: boolean
@@ -51,7 +50,6 @@ export default function MyPoolsPositionsTable({
   pairs = [],
   searchText = '',
   pageSize = 10,
-  isInactive = false,
   currentPage = 1,
   currentSort = 'value',
   isDescSort = true,
@@ -66,11 +64,10 @@ export default function MyPoolsPositionsTable({
       pairs.filter(pair =>
         pair.subpools?.some(pool => {
           const hasBalance = pool.account && pool.account.gaugeBalance?.gt(0)
-          // Filter based on inactive state
-          return isInactive ? !pool.gauge.isAlive && hasBalance : pool.gauge.isAlive && hasBalance
+          return pool.gauge.isAlive && hasBalance
         }),
       ),
-    [pairs, isInactive],
+    [pairs],
   )
 
   // Apply search filter
@@ -271,10 +268,8 @@ export default function MyPoolsPositionsTable({
     if (positionsWithBalance.length > 0 && searchText) {
       return (
         <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
-          <TextHeading className='mb-2 text-xl'>No Matching Positions</TextHeading>
-          <Paragraph className='max-w-md text-neutral-400'>
-            No positions match your search. Try a different search term.
-          </Paragraph>
+          <TextHeading className='mb-2 text-xl'>{t('noMatchingPositions')}</TextHeading>
+          <Paragraph className='max-w-md text-neutral-400'>{t('noMatchingPositionsDescription')}</Paragraph>
         </div>
       )
     }
@@ -282,14 +277,8 @@ export default function MyPoolsPositionsTable({
     // Default no positions message
     return (
       <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
-        <TextHeading className='mb-2 text-xl'>
-          {isInactive ? 'No Inactive Positions' : 'No Active Positions'}
-        </TextHeading>
-        <Paragraph className='max-w-md text-neutral-400'>
-          {isInactive
-            ? "You don't have any inactive staked positions."
-            : "You don't have any active staked positions. Stake your LP tokens to earn rewards."}
-        </Paragraph>
+        <TextHeading className='mb-2 text-xl'>{t('noActivePositions')}</TextHeading>
+        <Paragraph className='max-w-md text-neutral-400'>{t('noActivePositionsDescription')}</Paragraph>
       </div>
     )
   }
