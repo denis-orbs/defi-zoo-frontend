@@ -19,6 +19,7 @@ import minterAbi from './minter'
 import multiCallAbi from './multiCall.json'
 import muonAbi from './muon.json'
 import optionsAbi from './options'
+import optionTokenClaimAbi from './optionTokenClaim'
 import pairAbi from './pair'
 import pairAPIAbi from './pairAPI'
 import pointsListAbi from './pointsList'
@@ -58,6 +59,7 @@ export {
   muonAbi,
   numeralAbi,
   optionsAbi,
+  optionTokenClaimAbi,
   pairAbi,
   pairAPIAbi,
   pointsListAbi,

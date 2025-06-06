@@ -82,3 +82,9 @@ export type IdoParams = {
 export type WalletConnectionParams = {
   walletAddress: string
 }
+
+export type ClaimOptionTokenParams = {
+  walletAddress: string
+  amount: string | number
+  bonus: boolean
+}

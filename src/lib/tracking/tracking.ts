@@ -2,6 +2,7 @@
 
 import { PROTOCOL_TOKEN } from '@/config'
 import {
+  ClaimOptionTokenParams,
   IdoParams,
   LiquidityParams,
   LockParams,
@@ -342,5 +343,16 @@ export const trackWalletConnection = ({ walletAddress }: WalletConnectionParams)
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track wallet connection:', error)
+  }
+}
+
+export const trackClaimOptionTokens = (parameters: ClaimOptionTokenParams) => {
+  const eventType = 'claim'
+  const eventName = 'ecatx-claim'
+  try {
+    trackEvent(eventType, eventName, parameters)
+  } catch (error) {
+    trackError({ walletAddress: parameters.walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to claim option tokens:', error)
   }
 }
