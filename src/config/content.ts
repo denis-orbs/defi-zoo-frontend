@@ -225,6 +225,9 @@ const projectContentConfig: Record<
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
       tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.',
       tradeCard: {
         title: 'Trade Smarter',
         description:
@@ -240,9 +243,6 @@ const projectContentConfig: Record<
         description: `Catex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
           hooks and smart routing, Catex becomes the bridge between deep liquidity and efficient execution.`,
       },
-      tradeButton: 'home.tradeNow',
-      metadataDescription:
-        'Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.',
     },
     socials: {
       twitter: 'https://x.com/Catex_Fi',
@@ -261,6 +261,10 @@ const projectContentConfig: Record<
   [unichain.id]: {
     title: 'Catex',
     chain: unichain,
+    adroll: {
+      adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
+      pix_id: '547YRGUKQRDZVD6RTUFWB7',
+    },
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
     bridge:
@@ -279,6 +283,9 @@ const projectContentConfig: Record<
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
       tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics.',
       tradeCard: {
         title: 'Trade Smarter',
         description:
@@ -287,7 +294,7 @@ const projectContentConfig: Record<
       stakeCard: {
         title: 'Flexible Yield Strategies',
         description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
-        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder. `,
+        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder.`,
       },
       liquidityCard: {
         title: 'Connected Liquidity',
