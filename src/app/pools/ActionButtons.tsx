@@ -1,8 +1,8 @@
 'use client'
 
 import { BigNumber } from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
@@ -19,7 +19,7 @@ import ManageLiquidityModal from './ManageLiquidityModal'
 export function AddLiquidityButton({ pair }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <>
@@ -44,7 +44,7 @@ export function AddLiquidityButton({ pair }) {
 
 // Position action buttons - used in My Positions
 export function PositionActionButtons({ pool }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutateAsync: onHarvest } = useClaimGaugeRewards()
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [isClaiming, setIsClaiming] = useState(false)
@@ -103,7 +103,7 @@ export function PositionActionButtons({ pool }) {
 // Global Add Liquidity button - used in the header
 export function AddLiquidityGlobalButton() {
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <>
@@ -118,7 +118,7 @@ export function AddLiquidityGlobalButton() {
 
 // Global Claim All button - used in header for My Positions
 export function ClaimAllButton({ positionsWithRewards }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
 
   const totalRewards = React.useMemo(

@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
@@ -40,7 +40,7 @@ function Input({
   readOnly = false,
   autoFocus = false,
 }: InputProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className={cn('relative flex items-center', className)}>

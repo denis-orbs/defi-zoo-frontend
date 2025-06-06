@@ -1,8 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Countdown from '@/app/mining/Countdown'
 import NextImage from '@/components/image/NextImage'
@@ -10,7 +9,7 @@ import { TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 
 export default function PreCountdown() {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const socialLinks = [

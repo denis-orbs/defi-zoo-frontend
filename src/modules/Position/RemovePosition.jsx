@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
@@ -30,7 +30,7 @@ export default function RemovePosition({ setPopup, strategy, isManage = false })
   const { mutateAsync: onIchiRemove, isLoading: ichiPending } = useIchiRemove()
   const { mutateAsync: onDefiedgeRemove, isLoading: defiedgePending } = useDefiedgeRemove()
   const { mutateAsync: onClipRemove, isLoading: clipPending } = useClipRemove()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const balance = strategy.account.lpBalance
   const firstAmount = useMemo(

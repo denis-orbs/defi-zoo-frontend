@@ -38,6 +38,10 @@ export interface ProjectConfig {
   bToken: Asset
   bridge?: string
   bridgePartners: BridgePartner[]
+  adroll: {
+    adv_id: string
+    pix_id: string
+  }
   branding: {
     tokenLogo: string
     appUrl: string
@@ -53,6 +57,7 @@ export interface ProjectConfig {
     heroMobileBackground?: string
     heroLogo: string
     tokenimicsUrl: string
+    metadataDescription: string
     tradeCard?: {
       title: string
       description: string
@@ -65,6 +70,7 @@ export interface ProjectConfig {
       title: string
       description: string
     }
+    tradeButton: string
   }
   footerContent?: {
     description: string
@@ -81,6 +87,10 @@ const projectContentConfig: Record<
     title: 'Lynex',
     chain: linea,
     cookie3SiteId: '84beae03-dee1-4ea7-b9e3-721561244463',
+    adroll: {
+      adv_id: 'B6HTEQA7MNFPTKGIQW5CWG',
+      pix_id: '5WH4NOXZBFDFZAWL2NDO2S',
+    },
     branding: {
       tokenLogo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
       appUrl: 'https://app.lynex.fi/',
@@ -136,12 +146,14 @@ const projectContentConfig: Record<
       },
     ],
     homeContent: {
-      heroTitle: 'The Native Liquidity Layer Of Linea',
-      heroText: `Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure,
-        we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now!`,
+      heroTitle: 'home.heroTitle.lynex',
+      heroText: 'home.heroText.lynex',
       heroDesktopBackground: '/lynex-background.png',
       heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       tokenimicsUrl: 'https://lynex.gitbook.io/lynex-docs/tokenomics/initial-token-distribution',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now",
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
@@ -158,6 +170,10 @@ const projectContentConfig: Record<
     title: 'Ocelex',
     chain: zircuit,
     cookie3SiteId: '00b883e6-8595-492d-a5b6-f114b5abcc90',
+    adroll: {
+      adv_id: '7AGEN2LSPFGUXOCJDQG7KY',
+      pix_id: 'O26DRF4FW5CMDJIIHS77VB',
+    },
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
       appUrl: 'https://app.ocelex.fi',
@@ -168,12 +184,14 @@ const projectContentConfig: Record<
     bridge: 'https://bridge.zircuit.com/',
     bridgePartners: [],
     homeContent: {
-      heroTitle: 'The Native Liquidity Layer Of Zircuit',
-      heroText: `Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX
-      infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now!`,
+      heroTitle: 'home.heroTitle.ocelex',
+      heroText: 'home.heroText.ocelex',
       heroDesktopBackground: '/projects/ocelex/hero.png',
       heroLogo: 'https://prod.spline.design/qI9NfOj35hPXpnm5/scene.splinecode',
       tokenimicsUrl: 'https://ocelex.gitbook.io/ocelex/tokenomics/initial-supply-and-emissions-schedule',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now",
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
@@ -189,6 +207,10 @@ const projectContentConfig: Record<
     title: 'Catex',
     chain: polygon,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
+      pix_id: '547YRGUKQRDZVD6RTUFWB7',
+    },
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/catex/tokenLogo.png',
@@ -198,12 +220,14 @@ const projectContentConfig: Record<
       manifest: '/favicon/catex/site.webmanifest',
     },
     homeContent: {
-      heroTitle: 'The MetaDEX Built for Polygon',
-      heroText: `Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
-       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.`,
+      heroTitle: 'home.heroTitle.catex',
+      heroText: 'home.heroText.catex',
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
       tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.',
       tradeCard: {
         title: 'Trade Smarter',
         description:
@@ -237,6 +261,10 @@ const projectContentConfig: Record<
   [unichain.id]: {
     title: 'Catex',
     chain: unichain,
+    adroll: {
+      adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
+      pix_id: '547YRGUKQRDZVD6RTUFWB7',
+    },
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
     bridge:
@@ -255,6 +283,9 @@ const projectContentConfig: Record<
       heroDesktopBackground: '/projects/catex/hero.png',
       heroLogo: 'https://prod.spline.design/HMpabGtTt1kY04Hs/scene.splinecode',
       tokenimicsUrl: 'https://catex.gitbook.io/catex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics.',
       tradeCard: {
         title: 'Trade Smarter',
         description:
@@ -263,7 +294,7 @@ const projectContentConfig: Record<
       stakeCard: {
         title: 'Flexible Yield Strategies',
         description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
-        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder. `,
+        automated yield optimization. Whether you're new or advanced, Catex makes your capital work harder.`,
       },
       liquidityCard: {
         title: 'Connected Liquidity',

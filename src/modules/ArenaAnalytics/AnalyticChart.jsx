@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import { isNumber } from 'lodash'
-import { useTranslations } from 'next-intl'
 import React, { memo, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Box from '@/components/box'
 import Skeleton from '@/components/skeleton'
@@ -23,7 +23,7 @@ function AnalyticChart({
   filter,
   lines,
 }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const [hover, setHover] = useState()
   const [dateHover, setDateHover] = useState()

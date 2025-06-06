@@ -1,8 +1,16 @@
 'use client'
 
+/**
+ * @i18n
+ * Claim Description
+ * Loading {{symbol}}...
+ * No {{symbol}} found
+ * Select {{symbol}}
+ */
+
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { linea } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
@@ -29,7 +37,7 @@ export default function RewardsPage() {
   const { address: account, chainId } = useAccount()
   const { currentProject } = useProject()
   const { mutate: claimAll, isPending: isClaimAllPending } = useClaimAllVeNFTRewards()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { data: protocolToken } = useProtocolToken()
   const { data: userVeNFTs, isLoading: veNFTsLoading } = useUserVeNFTs()
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
@@ -76,7 +84,7 @@ export default function RewardsPage() {
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex flex-col gap-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebases here.</Paragraph>
+          <Paragraph>{t('Claim Description', { symbol: currentProject.veNft.symbol })}</Paragraph>
         </div>
         {account && (
           <Info className='relative flex w-full justify-between bg-opacity-30 p-5 lg:w-[550px] lg:p-8'>
@@ -136,10 +144,10 @@ export default function RewardsPage() {
               }}
               placeHolder={
                 veNFTsLoading
-                  ? `Loading ${currentProject.veNft.symbol}...`
+                  ? t('Loading {{symbol}}...', { symbol: currentProject.veNft.symbol })
                   : filteredVeNFTs.length === 0
-                    ? `No ${currentProject.veNft.symbol} found`
-                    : `Select ${currentProject.veNft.symbol}`
+                    ? t('No {{symbol}} found', { symbol: currentProject.veNft.symbol })
+                    : t('Select {{symbol}}', { symbol: currentProject.veNft.symbol })
               }
               isLocale={false}
             />

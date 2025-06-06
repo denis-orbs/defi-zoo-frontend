@@ -1,7 +1,20 @@
+/**
+ * @i18n
+ * Your voting power will be {{amount}} {{symbol}}
+ * Unlocking at {{date}}
+ * Merge into existing {{symbol}}
+ * Select {{symbol}}
+ * Merging will set the unlock time to: {{date}}
+ * Processing...
+ * Swap {{inputSymbol}} for {{outputSymbol}}
+ * Redeeming into {{token}} will create you a new locked veNFT. It is possible to merge it into single veNFT on the Lock page after redemption.
+ */
+
 'use client'
 
 import BigNumber from 'bignumber.js'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -32,6 +45,7 @@ interface OptionsSwapProps {
 }
 
 export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }: OptionsSwapProps = {}) {
+  const { t } = useTranslation()
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { currentProject } = useProject()
@@ -296,7 +310,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
                   onClickHandler: () => handlePercentageClick(0.5),
                 },
                 {
-                  label: 'Max',
+                  label: t('Max'),
                   onClickHandler: () => handlePercentageClick(1),
                 },
               ]}
@@ -372,13 +386,16 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
       {showMergeOptions && (
         <div className='space-y-2 rounded-xl bg-neutral-900 p-4'>
           <div className='flex w-full items-center justify-between text-sm'>
-            <p className='color-neutral-200'>Your voting power will be</p>
+            <p className='color-neutral-200'>{t('Your voting power will be')}</p>
             <p className='font-bold'>
-              {formatAmount(inputAmount || 0, true, 2)} {currentProject?.veNft?.symbol}
+              {t('{{amount}} {{symbol}}', {
+                amount: formatAmount(inputAmount || 0, true, 2),
+                symbol: currentProject?.veNft?.symbol,
+              })}
             </p>
           </div>
           <div className='flex w-full items-center justify-between'>
-            <p className='title'>Unlocking at</p>
+            <p className='title'>{t('Unlocking at')}</p>
             <p className='value'>{unlockDate.toLocaleDateString()}</p>
           </div>
           <div className='flex w-full'>
@@ -387,7 +404,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
               checked={mergeIntoExisting}
               onChange={() => setMergeIntoExisting(!mergeIntoExisting)}
               toggleId='mergeToggle'
-              label='Merge into existing veNFT'
+              label={t('Merge into existing {{symbol}}', { symbol: currentProject?.veNft?.symbol })}
             />
           </div>
           {mergeIntoExisting && (
@@ -400,11 +417,11 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
                 }))}
                 selected={selectedVeNFT ? `${currentProject.veNft.symbol} #${selectedVeNFT.id}` : ''}
                 setSelected={ele => setSelectedVeNFT(ele)}
-                placeHolder={`Select ${currentProject.veNft.symbol}`}
+                placeHolder={t('Select {{symbol}}', { symbol: currentProject.veNft.symbol })}
                 isLocale={false}
               />
               <p className='bg-warn/40 w-full rounded-md p-2 text-sm italic text-white'>
-                Merging will set the unlock time to: {unlockDate.toLocaleDateString()}
+                {t('Merging will set the unlock time to: {{date}}', { date: unlockDate.toLocaleDateString() })}
               </p>
             </div>
           )}
@@ -431,8 +448,11 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
             isMerging ||
             isExercisingOptionToVe ||
             isExercisingOptionToVeAndMerge
-              ? 'Processing...'
-              : `Swap ${selectedInputSymbol} for ${currentOutputToken?.symbol}`}
+              ? t('Processing...')
+              : t('Swap {{inputSymbol}} for {{outputSymbol}}', {
+                  inputSymbol: selectedInputSymbol,
+                  outputSymbol: currentOutputToken?.symbol,
+                })}
           </PrimaryButton>
         ) : (
           <ConnectButton className='h-12 w-full text-lg' />
@@ -443,20 +463,19 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
       {selectedInputSymbol === optionsToken?.symbol && selectedOutputSymbol === protocolToken?.symbol && (
         <>
           <div className='flex w-full items-center justify-between rounded-xl bg-neutral-900 p-4 text-sm'>
-            <span className='text-neutral-400'>Discount</span>
+            <span className='text-neutral-400'>{t('Discount')}</span>
             <span>{optionsData ? (100 - optionsData.discount.toNumber()).toString() : '0'}%</span>
           </div>
-          <p className='text-sm italic text-neutral-400'>
-            Note: Discount rates are dynamic and market-responsive. They are subject to change.
-          </p>
+          <p className='text-sm italic text-neutral-400'>{t('Discount Note')}</p>
         </>
       )}
 
       {selectedInputSymbol === bribeToken?.symbol && !mergeIntoExisting && (
         <div className='w-full'>
           <p className='text-[14px] italic'>
-            Redeeming into {currentProject?.veNft?.name} will create you a new locked veNFT. It is possible to merge it
-            into single veNFT on the Lock page after redemption.
+            {t('Redeeming Into Ve Description', {
+              token: currentProject?.veNft?.name,
+            })}
           </p>
         </div>
       )}

@@ -1,7 +1,12 @@
+/**
+ * @i18n
+ * Transfer {{symbol}} to Address
+ */
+
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isAddress } from 'viem'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -16,28 +21,28 @@ import { CheckCircleIcon } from '@/svgs'
 export default function TransferManage({ selected, setPopup }) {
   const [address, setAddress] = useState('')
   const { mutate: transfer, isPending } = useTransferVeNFT()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   const errorMsg = useMemo(() => {
     if (!address || !isAddress(address)) {
-      return 'Invalid Address'
+      return t('Invalid Address')
     }
     return null
-  }, [address])
+  }, [address, t])
 
   return (
     <>
       <ModalBody>
         <div className='flex flex-col gap-2'>
-          <TextHeading>{t(`Transfer ${currentProject.veNft.symbol} #${selected?.id} to Address`)}</TextHeading>
+          <TextHeading>{t('Transfer {{symbol}} to Address', { symbol: currentProject.veNft.symbol })}</TextHeading>
           <Input
             val={address}
             type='text'
             onChange={e => {
               setAddress(e.target.value)
             }}
-            placeholder='Address'
+            placeholder={t('Address')}
             TrailingIcon={isAddress(address) ? <CheckCircleIcon /> : null}
           />
         </div>

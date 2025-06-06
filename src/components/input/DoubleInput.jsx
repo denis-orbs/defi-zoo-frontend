@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn, formatAmount } from '@/lib/utils'
 
@@ -9,7 +9,7 @@ import Tabs from '../tabs'
 import { TextSubHeading } from '../typography'
 
 function DoubleInput({ pair, balance, amount, onAmountChange, title, autoFocus = false }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const percents = useMemo(
     () => [
       {

@@ -1,8 +1,8 @@
 'use client'
 
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId } from 'wagmi'
 
 import { EmphasisButton, PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
@@ -22,6 +22,11 @@ import CreateLockModal from './createLockModal'
 import ManageModal from './manageModal'
 import NotConnected from '../NotConnected'
 
+/**
+ * @i18n
+ * {{symbol}} ID - Interpolates veNft symbol
+ */
+
 export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
@@ -37,35 +42,35 @@ export default function LockPage() {
   const selected = useMemo(() => veNFTs.find(veNFT => veNFT.id === selectedId), [veNFTs, selectedId])
   const { mutate: withdrawLock, isPending: isWithdrawPending } = useWithdrawVeNFTLock()
   const { currentProject } = useProject()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const sortOptions = [
     {
-      label: `${currentProject?.veNft?.symbol} ID`,
+      label: t('{{symbol}} ID', { symbol: currentProject?.veNft?.symbol }),
       value: 'id',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Lock Value',
+      label: t('Lock Value'),
       value: 'value',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Locked Amount',
+      label: t('Locked Amount'),
       value: 'amount',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Lock Expire',
+      label: t('Lock Expire'),
       value: 'expire',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Delegated',
+      label: t('Delegated'),
       value: 'delegated',
       width: 'lg:flex-1',
       isDesc: true,
@@ -154,7 +159,7 @@ export default function LockPage() {
                 : veNFT.isPermanent
                   ? ''
                   : veNFT.expire > 0
-                    ? t('Expires in [x] days', { x: veNFT.expire })
+                    ? t('lock.expires_in_days', { days: veNFT.expire })
                     : veNFT.diffDates}
             </TextSubHeading>
           </div>
@@ -232,9 +237,10 @@ export default function LockPage() {
       <div className='flex flex-col gap-2'>
         <h2>{t('Lock')}</h2>
         <p className='flex-1 text-neutral-400'>
-          Lock {currentProject.token.symbol} into {currentProject.veNft.symbol} to earn and govern. Vote with{' '}
-          {currentProject.veNft.symbol} to earn voting incentives and trading fees. {currentProject.veNft.symbol} can be
-          transferred, merged and split. You can hold multiple positions.{' '}
+          {t('lock.description', {
+            token: currentProject.token.symbol,
+            veToken: currentProject.veNft.symbol,
+          })}
           <button
             type='button'
             className='text-primary-600 hover:underline'

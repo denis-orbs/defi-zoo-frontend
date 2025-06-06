@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 // import { toast } from 'react-toastify'
 import 'dayjs/locale/en'
 import 'dayjs/locale/zh'
@@ -16,7 +16,7 @@ import { TextHeading } from '../typography'
 
 export function Notification() {
   const { account } = useWallet()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const audioRef = useRef()
   // const { setCountNoti } = useTitleNotiContext()
   // const { data: notifications, mutate } = useSWR(

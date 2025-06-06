@@ -1,7 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import PercentBadge from '@/components/badges/PercentBadge'
 import CircleImage from '@/components/image/CircleImage'
@@ -9,43 +10,45 @@ import Table from '@/components/table'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
 
-const sortOptions = [
-  {
-    label: 'Asset',
-    value: 'asset',
-    width: 'lg:w-[24%]',
-    isDesc: true,
-  },
-  {
-    label: 'Value',
-    value: 'price',
-    width: 'lg:w-[19%]',
-    isDesc: true,
-  },
-  {
-    label: 'Price Change',
-    value: 'priceChange',
-    width: 'lg:w-[19%]',
-    isDesc: true,
-  },
-  {
-    label: 'Volume (24h)',
-    value: 'volume',
-    width: 'lg:w-[19%]',
-    isDesc: true,
-  },
-  {
-    label: 'Liquidity',
-    value: 'liquidity',
-    width: 'lg:flex-1',
-    isDesc: true,
-  },
-]
-
 export default function TokensTable({ data, hidePagination = false }) {
+  const { t } = useTranslation()
+  const { push } = useRouter()
+
+  const sortOptions = [
+    {
+      label: t('Asset'),
+      value: 'asset',
+      width: 'lg:w-[24%]',
+      isDesc: true,
+    },
+    {
+      label: t('Value'),
+      value: 'price',
+      width: 'lg:w-[19%]',
+      isDesc: true,
+    },
+    {
+      label: t('Price Change'),
+      value: 'priceChange',
+      width: 'lg:w-[19%]',
+      isDesc: true,
+    },
+    {
+      label: t('Volume (24h)'),
+      value: 'volume',
+      width: 'lg:w-[19%]',
+      isDesc: true,
+    },
+    {
+      label: t('Liquidity'),
+      value: 'liquidity',
+      width: 'lg:flex-1',
+      isDesc: true,
+    },
+  ]
+
   const [sort, setSort] = useState(sortOptions[3])
   const [currentPage, setCurrentPage] = useState(1)
-  const { push } = useRouter()
 
   const sortedData = useMemo(
     () =>

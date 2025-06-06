@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
 import Image from 'next/image'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
@@ -156,12 +156,13 @@ export default function MyMiningPositionsTable({
   pools = [],
   searchText = '',
   pageSize = 10,
-  isInactive = false,
   currentPage = 1,
   currentSort = 'value',
   isDescSort = true,
   currentTab,
 }) {
+  const { t } = useTranslation()
+
   // Filter pools to only show those with staked positions
   const stakedPools = pools.filter(pool => pool.account?.stakedBalance && pool.account.stakedBalance.gt(0))
 
@@ -210,10 +211,8 @@ export default function MyMiningPositionsTable({
     if (stakedPools.length > 0 && searchText) {
       return (
         <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
-          <TextHeading className='mb-2 text-xl'>No Matching Positions</TextHeading>
-          <Paragraph className='max-w-md text-neutral-400'>
-            No positions match your search. Try a different search term.
-          </Paragraph>
+          <TextHeading className='mb-2 text-xl'>{t('noMatchingPositions')}</TextHeading>
+          <Paragraph className='max-w-md text-neutral-400'>{t('noMatchingPositionsDescription')}</Paragraph>
         </div>
       )
     }
@@ -221,14 +220,8 @@ export default function MyMiningPositionsTable({
     // Default no positions message
     return (
       <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
-        <TextHeading className='mb-2 text-xl'>
-          {isInactive ? 'No Inactive Positions' : 'No Active Positions'}
-        </TextHeading>
-        <Paragraph className='max-w-md text-neutral-400'>
-          {isInactive
-            ? "You don't have any inactive staked positions."
-            : "You don't have any active staked positions. Stake your LP tokens to earn mining rewards."}
-        </Paragraph>
+        <TextHeading className='mb-2 text-xl'>{t('noActivePositions')}</TextHeading>
+        <Paragraph className='max-w-md text-neutral-400'>{t('noActivePositionsDescription')}</Paragraph>
       </div>
     )
   }

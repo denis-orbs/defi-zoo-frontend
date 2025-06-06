@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TextButton } from '@/components/buttons/Button'
 import SearchInput from '@/components/input/SearchInput'
@@ -17,7 +17,7 @@ export default function AnalyticsPairsPage() {
   const [searchText, setSearchText] = useState('')
   const { push } = useRouter()
   const { data: pairs, isLoading } = usePairs()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredPairs = useMemo(
     () => (pairs ? pairs.filter(pair => pair.symbol.toLowerCase().includes(searchText.toLowerCase())) : []),

@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isAddress } from 'viem'
 import { useAccount } from 'wagmi'
 
@@ -16,7 +16,7 @@ export default function DelegateManage({ selected, setPopup }) {
   const [addressError, setAddressError] = useState('')
   const { address: userAddress } = useAccount()
   const { mutateAsync: onDelegate, isPending } = useDelegate()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const isDelegated = selected?.delegatee && selected.delegatee.toLowerCase() !== userAddress.toLowerCase()
   const delegateeAddress = selected?.delegatee || userAddress

@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { linea, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config'
@@ -29,7 +29,7 @@ export function SuccessMessage({
   icon = null,
   translate = true,
 }: SuccessMessageProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex items-start justify-between gap-4'>
@@ -70,7 +70,7 @@ interface ErrorMessageProps {
 }
 
 export function ErrorMessage({ closeToast, title, desc, icon = null, translate = true }: ErrorMessageProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex items-start justify-between gap-4'>
@@ -95,7 +95,7 @@ interface WarnMessageProps {
 }
 
 export function WarnMessage({ closeToast, desc, params }: WarnMessageProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex items-start justify-between gap-4'>
@@ -106,7 +106,7 @@ export function WarnMessage({ closeToast, desc, params }: WarnMessageProps) {
         <div>
           <div className='flex flex-col gap-1'>
             <TextHeading>{t('Warning')}</TextHeading>
-            {desc && <Paragraph className='text-sm'>{t(desc, params)}</Paragraph>}
+            <Paragraph className='text-sm'>{t(desc, { ...params, returnObjects: false })}</Paragraph>
           </div>
         </div>
       </div>

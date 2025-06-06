@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
@@ -17,7 +17,7 @@ import { TextSubHeading } from '../typography'
 
 function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChange, title, autoFocus = false }) {
   const { data: assets } = useUserBalances()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const chainId = useChainId()
 
   const max = useMemo(() => {

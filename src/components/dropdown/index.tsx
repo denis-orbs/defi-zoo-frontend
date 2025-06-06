@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { SortOption } from '@/components/table/SortOption'
 import { cn } from '@/lib/utils'
@@ -33,7 +33,7 @@ function Dropdown({
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const wrapperRef = useRef<HTMLDivElement>(null)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

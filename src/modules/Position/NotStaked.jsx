@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -24,7 +24,7 @@ export default function NotStaked({ pool }) {
   const [managePopup, setManagePopup] = useState(false)
   const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
   const token0Amount = useMemo(() => pool.account.total0.minus(pool.account.staked0), [pool])

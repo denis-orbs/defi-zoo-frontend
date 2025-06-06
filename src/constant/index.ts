@@ -267,25 +267,6 @@ export const DoubleRewarders = {
   [zircuit.id]: [],
 }
 
-export const PERIOD_LEVELS = [
-  {
-    value: 0,
-    label: '2 weeks',
-  },
-  {
-    value: 1,
-    label: '6 months',
-  },
-  {
-    value: 2,
-    label: '1 year',
-  },
-  {
-    value: 3,
-    label: '2 years',
-  },
-]
-
 export const PAIR_TYPES = {
   All: 'All Pools',
   LSD: 'Conc Liquidity',

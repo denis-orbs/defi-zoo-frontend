@@ -2,8 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { gql } from 'graphql-request'
-import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import Skeleton from '@/components/skeleton'
@@ -60,23 +60,22 @@ function Stats() {
     queryKey: ['protocol total stats', chainId],
     queryFn: () => fetchStats(chainId),
   })
-  const t = useTranslations()
-
+  const { t } = useTranslation()
   const statsData = useMemo(
     () => [
       {
         value: chartData ? `$${formatAmount(chartData.totalVolume, true)}` : null,
-        description: 'Total Volume',
+        description: t('Total Volume'),
         svg: '/images/home/stats/stat1.svg',
       },
       {
         value: chartData ? `$${formatAmount(chartData.tvl, true)}` : null,
-        description: 'Total Value Locked',
+        description: t('Total Value Locked'),
         svg: '/images/home/stats/dollar.svg',
       },
       {
         value: chartData ? `${formatAmount(chartData.txCount, true)}` : null,
-        description: 'Total Swaps Made',
+        description: t('Total Swaps Made'),
         svg: '/images/home/stats/repeat.svg',
       },
       // {
@@ -85,7 +84,7 @@ function Stats() {
       //   svg: '/images/home/stats/dollar.svg',
       // },
     ],
-    [chartData],
+    [chartData, t],
   )
   return (
     <>

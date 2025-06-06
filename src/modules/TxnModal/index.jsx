@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { Info } from '@/components/alert'
@@ -19,7 +19,7 @@ function TxnModal() {
   )
   const dispatch = useDispatch()
   const { closeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const handleRetryTxn = useCallback(() => {
     dispatch(closeRetryTransactionModal())

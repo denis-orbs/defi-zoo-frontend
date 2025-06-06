@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId } from 'wagmi'
 
 import WalletModal from '@/components/modal/WalletModal'
@@ -28,7 +28,7 @@ export default function ConnectButton({ className }) {
 
   const isFullyConnected = isConnected && address
 
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const openModal = () => setIsModalOpen(true)
   const closeModal = () => setIsModalOpen(false)

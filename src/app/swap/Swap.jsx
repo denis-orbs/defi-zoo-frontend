@@ -1,10 +1,16 @@
 'use client'
 
+/**
+ * @i18n
+ * Insufficient {{symbol}} balance
+ * {{symbolA}} per {{symbolB}}
+ */
+
 import BigNumber from 'bignumber.js'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
@@ -63,7 +69,7 @@ export default function Swap({
   const currencyIn = useCurrency(fromAsset ? fromAsset.address : undefined)
   const currencyOut = useCurrency(toAsset ? toAsset.address : undefined)
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { showChart } = useChartSettings()
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])
@@ -115,42 +121,42 @@ export default function Swap({
 
   const btnMsg = useMemo(() => {
     if (!fromAsset || !toAsset) {
-      return { isError: true, label: 'Select a token' }
+      return { isError: true, label: t('Select a token') }
     }
 
     if (!parsedAmount) {
-      return { isError: true, label: 'Enter an amount' }
+      return { isError: true, label: t('Enter an amount') }
     }
 
     if (
       fromAsset.balance &&
       new BigNumber(parsedAmounts[Field.CURRENCY_A]?.toExact()).times(10 ** fromAsset.decimals).gt(fromAsset.balance)
     ) {
-      return { isError: true, label: `Insufficient ${fromAsset.symbol} balance` }
+      return { isError: true, label: t('Insufficient {{symbol}} balance', { symbol: fromAsset.symbol }) }
     }
 
     if (isWrap) {
-      return { isError: false, label: 'Wrap' }
+      return { isError: false, label: t('Wrap') }
     }
 
     if (isUnwrap) {
-      return { isError: false, label: 'Unwrap' }
+      return { isError: false, label: t('Unwrap') }
     }
 
     if (loadingQuote) {
-      return { isError: false, label: 'Fetching Quote...' }
+      return { isError: false, label: t('Fetching Quote...') }
     }
 
     if (!bestQuote) {
-      return { isError: true, label: 'Insufficient liquidity for this trade' }
+      return { isError: true, label: t('Insufficient liquidity for this trade') }
     }
 
     if (isSwapPending) {
-      return { isError: false, label: 'Swapping...' }
+      return { isError: false, label: t('Swapping...') }
     }
 
-    return { isError: false, label: 'Swap' }
-  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isSwapPending, loadingQuote, isWrap, isUnwrap])
+    return { isError: false, label: t('Swap') }
+  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isSwapPending, loadingQuote, isWrap, isUnwrap, t])
 
   const onInputFieldChange = useCallback(val => {
     setTypedValue(val)
@@ -204,14 +210,14 @@ export default function Swap({
   }, [bestQuote, isWrap, isUnwrap, onWrap, onUnwrap, parsedAmount, handleSwap, chainId])
 
   const SWAP_TYPES_ITEMS = useMemo(() => {
-    const items = [{ key: SWAP_TYPES.SWAP, label: 'Swap' }]
+    const items = [{ key: SWAP_TYPES.SWAP, label: t('Swap') }]
 
     if (currentFeatures?.twap) {
-      items.push({ key: SWAP_TYPES.TWAP, label: 'TWAP' }, { key: SWAP_TYPES.LIMIT, label: 'Limit' })
+      items.push({ key: SWAP_TYPES.TWAP, label: t('TWAP') }, { key: SWAP_TYPES.LIMIT, label: t('Limit') })
     }
 
     return items
-  }, [currentFeatures])
+  }, [currentFeatures, t])
 
   const title = useMemo(() => {
     switch (swapType) {
@@ -464,7 +470,7 @@ function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
         </Paragraph>
       </div>
       <div className='flex items-center justify-between'>
-        <TextHeading>Minimum Received</TextHeading>
+        <TextHeading>{t('Minimum Received')}</TextHeading>
         <Paragraph>{new BigNumber(bestQuote?.minimumAmountOut ?? 0).toFixed(6)}</Paragraph>
       </div>
       {bestQuote?.priceImpact && (
@@ -486,18 +492,23 @@ function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
 }
 
 function RouteDetails({ isWrap, isUnwrap, bestQuote, loadingQuote, formattedAmounts, fromAsset, toAsset, refetch }) {
+  const { t } = useTranslation()
   return (
     <>
       <div className='flex justify-between' onClick={() => refetch()}>
         <div className='flex items-center gap-2'>
           {loadingQuote && <Skeleton className='h-6 w-16' />}
           <TextHeading className='text-xl'>
-            {isWrap ? 'Wrap Native' : isUnwrap ? 'Unwrap Native' : `${bestQuote?.quoteSource ?? ''} Routing`}
+            {isWrap
+              ? t('Wrap Native')
+              : isUnwrap
+                ? t('Unwrap Native')
+                : `${bestQuote?.quoteSource ?? ''} ${t('Routing')}`}
           </TextHeading>
         </div>
 
         <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
-          Refresh Quote
+          {t('Refresh Quote')}
         </TextButton>
       </div>
       {!isWrap && !isUnwrap && (

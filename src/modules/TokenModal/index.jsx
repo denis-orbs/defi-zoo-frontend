@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import CircleImage from '@/components/image/CircleImage'
@@ -29,7 +29,7 @@ function TokenModal({
   const { data: defaultBaseAssets = [] } = useUserBalances()
   const baseAssets = providedBaseAssets || defaultBaseAssets
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   // Token address search
   const { data: searchedToken } = useTokenByAddress({
@@ -73,14 +73,14 @@ function TokenModal({
         setPopup(false)
       }}
       width={480}
-      title='Select Asset'
+      title={t('Select Asset')}
     >
       <div className='mb-3 inline-flex w-full flex-col gap-4 px-6 py-3'>
         <SearchInput
           className='w-full'
           val={searchText}
           setVal={setSearchText}
-          placeholder='Search by Name, Symbol or Address'
+          placeholder={t('Search by Name, Symbol or Address')}
           autoFocus
         />
         <Paragraph>{t('Trending Assets')}</Paragraph>
