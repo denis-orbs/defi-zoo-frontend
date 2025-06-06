@@ -520,7 +520,7 @@ function Header() {
                 <></>
               )}
             </div>
-            <ChainSelect t={t} />
+            {isDefiZoo && <ChainSelect t={t} />}
             <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
             {/* <Notification /> */}
