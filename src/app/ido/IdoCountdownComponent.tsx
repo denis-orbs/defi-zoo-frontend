@@ -11,6 +11,7 @@ import { Crowdsale } from '@/state/crowdsale/types'
 interface IdoCountdownComponentProps {
   crowdsale?: Crowdsale
   onCountdownComplete?: () => void
+  isPostponed?: boolean
 }
 
 // Separator component (animated dots)
@@ -84,8 +85,12 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
   )
 }
 
-export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCountdownComponentProps) {
-  const [currentTime, setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
+export function IdoCountdownComponent({
+  crowdsale,
+  onCountdownComplete,
+  isPostponed = false,
+}: IdoCountdownComponentProps) {
+  const [_currentTime, _setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
   const [hasCompletedCountdown, setHasCompletedCountdown] = useState(false)
   const chainId = useChainId()
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
@@ -96,33 +101,34 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
   const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
 
   useEffect(() => {
-    // Update current time every second
-    const interval = setInterval(() => {
-      setCurrentTime(Math.floor(Date.now() / 1000))
-    }, 1000)
-
-    return () => clearInterval(interval)
-  }, [])
+    // Update current time every second - COMMENTED OUT for postponement
+    // if (!isPostponed) {
+    //   const interval = setInterval(() => {
+    //     setCurrentTime(Math.floor(Date.now() / 1000))
+    //   }, 1000)
+    //   return () => clearInterval(interval)
+    // }
+  }, [isPostponed])
 
   useEffect(() => {
-    if (!startTime) return
+    if (!startTime || isPostponed) return
 
     // Check if we've reached or passed the start time
-    if (currentTime >= startTime && !hasCompletedCountdown) {
+    if (_currentTime >= startTime && !hasCompletedCountdown) {
       setHasCompletedCountdown(true)
       if (onCountdownComplete) {
         onCountdownComplete()
       }
     }
-  }, [currentTime, startTime, hasCompletedCountdown, onCountdownComplete])
+  }, [_currentTime, startTime, hasCompletedCountdown, onCountdownComplete, isPostponed])
 
   // Calculate time remaining
   const getTimeRemaining = () => {
-    if (!startTime) {
+    if (!startTime || isPostponed) {
       return { days: 0, hours: 0, minutes: 0, seconds: 0 }
     }
 
-    const timeRemaining = Math.max(0, startTime - currentTime)
+    const timeRemaining = Math.max(0, startTime - _currentTime)
 
     return {
       days: Math.floor(timeRemaining / 86400),
@@ -135,7 +141,7 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
   const timeLeft = getTimeRemaining()
 
   // If we don't have start time from either source, show loading
-  if (!startTime) {
+  if (!startTime && !isPostponed) {
     return (
       <div className='flex w-full flex-col items-center justify-center space-y-4 rounded-lg bg-neutral-800 p-6'>
         <div className='h-6 w-64 animate-pulse rounded bg-neutral-700' />
@@ -148,8 +154,8 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
     )
   }
 
-  // If countdown has completed
-  if (hasCompletedCountdown) {
+  // If countdown has completed and not postponed
+  if (hasCompletedCountdown && !isPostponed) {
     return (
       <div className='my-2 space-y-3'>
         <div className='flex w-full flex-col items-center space-y-4 rounded-lg bg-neutral-800 p-6'>
@@ -168,7 +174,9 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
   return (
     <div className='my-2 space-y-3'>
       <div className='flex w-full flex-col items-center space-y-4 rounded-lg bg-neutral-800 p-6'>
-        <h3 className='text-gradient-tertiary text-center text-xl font-bold'>${tokenSymbol} Sale Starting Soon</h3>
+        <h3 className='text-gradient-tertiary text-center text-xl font-bold'>
+          {isPostponed ? `${tokenSymbol} Sale Postponed` : `$${tokenSymbol} Sale Starting Soon`}
+        </h3>
 
         <div className='flex flex-wrap justify-center gap-2'>
           <TimeUnit value={timeLeft.days} label='Days' />
@@ -181,7 +189,9 @@ export function IdoCountdownComponent({ crowdsale, onCountdownComplete }: IdoCou
         </div>
 
         <p className='text-center text-sm text-neutral-400'>
-          Get ready to participate in the ${tokenSymbol} token sale!
+          {isPostponed
+            ? `The ${tokenSymbol} token sale has been postponed until further notice.`
+            : `Get ready to participate in the $${tokenSymbol} token sale!`}
         </p>
       </div>
     </div>
