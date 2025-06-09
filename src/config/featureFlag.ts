@@ -28,7 +28,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
-    [FeatureFlag.Ido]: true,
+    [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,

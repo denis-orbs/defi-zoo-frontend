@@ -22,7 +22,7 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
   const { data: crowdsale, refetch } = useCrowdsale({ initialData })
   const { isConnected } = useAccount()
   const chainId = useChainId()
-  const [currentTime, setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
+  const [_currentTime, _setCurrentTime] = useState<number>(Math.floor(Date.now() / 1000))
   const [forceRefreshCounter, setForceRefreshCounter] = useState(0)
 
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
@@ -33,6 +33,8 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
 
   useEffect(() => {
     // Update current time every second
+    // COMMENTED OUT: Timer functionality for postponement
+    /*
     const interval = setInterval(() => {
       const now = Math.floor(Date.now() / 1000)
       setCurrentTime(now)
@@ -46,10 +48,11 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
     }, 1000)
 
     return () => clearInterval(interval)
+    */
   }, [startTime, refetch])
 
   // Check if sale has started
-  const saleStarted = startTime ? currentTime >= startTime : false
+  const saleStarted = startTime ? _currentTime >= startTime : false
 
   // Get token symbol for display
   // const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
@@ -72,48 +75,62 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
   }
 
   return (
-    <div className='overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900'>
-      {/* Main content */}
-      <IdoHeaderComponent crowdsale={crowdsale} />
-
-      <div className='px-2 pb-4 md:px-6'>
-        {/* Show CountdownComponent when sale hasn't started, otherwise show UserFinanceComponent */}
-        {saleStarted && crowdsale ? (
-          <UserFinanceComponent crowdsale={crowdsale} key={`finance-user-${forceRefreshCounter}`} />
-        ) : (
-          <IdoCountdownComponent
-            crowdsale={crowdsale}
-            onCountdownComplete={handleCountdownComplete}
-            key={`countdown-${forceRefreshCounter}`}
-          />
-        )}
-
-        {/* Connect wallet or actions - only show if we have a crowdsale contract */}
-        {crowdsale && (
-          <>
-            {!isConnected ? (
-              <div className='mt-6'>
-                <ConnectButton className='w-full py-3 font-bold' />
-              </div>
-            ) : (
-              <IdoActionsComponent crowdsale={crowdsale} key={`actions-${forceRefreshCounter}`} />
-            )}
-          </>
-        )}
-
-        {/* Show IDO details below actions when sale has started and we have contract data */}
-        {saleStarted && crowdsale && (
-          <IdoDetailsComponent crowdsale={crowdsale} className='mt-4' key={`finance-details-${forceRefreshCounter}`} />
-        )}
-
-        {/* Info section */}
-        {/* <div className='mt-8 flex items-center justify-center gap-2 text-sm text-neutral-400'>
-          <span>What are the benefits of ve{tokenSymbol}?</span>
-          <div className='flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-xs text-buttonText'>
-            ?
-          </div>
-        </div> */}
+    <>
+      {/* Postponement Banner */}
+      <div className='mb-4 rounded-lg border border-primary-600/50 bg-primary-900/20 p-4 text-center'>
+        <h2 className='text-lg font-bold text-primary-400'>SALE POSTPONED</h2>
+        <p className='text-primary-300'>This sale has been postponed until further notice</p>
       </div>
-    </div>
+
+      {/* Main content - grayed out */}
+      <div className='overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 opacity-50 grayscale'>
+        {/* Main content */}
+        <IdoHeaderComponent crowdsale={crowdsale} />
+
+        <div className='px-2 pb-4 md:px-6'>
+          {/* Show CountdownComponent when sale hasn't started, otherwise show UserFinanceComponent */}
+          {saleStarted && crowdsale ? (
+            <UserFinanceComponent crowdsale={crowdsale} key={`finance-user-${forceRefreshCounter}`} />
+          ) : (
+            <IdoCountdownComponent
+              crowdsale={crowdsale}
+              onCountdownComplete={handleCountdownComplete}
+              key={`countdown-${forceRefreshCounter}`}
+              isPostponed
+            />
+          )}
+
+          {/* Connect wallet or actions - only show if we have a crowdsale contract */}
+          {crowdsale && (
+            <>
+              {!isConnected ? (
+                <div className='mt-6'>
+                  <ConnectButton className='w-full py-3 font-bold' />
+                </div>
+              ) : (
+                <IdoActionsComponent crowdsale={crowdsale} key={`actions-${forceRefreshCounter}`} />
+              )}
+            </>
+          )}
+
+          {/* Show IDO details below actions when sale has started and we have contract data */}
+          {saleStarted && crowdsale && (
+            <IdoDetailsComponent
+              crowdsale={crowdsale}
+              className='mt-4'
+              key={`finance-details-${forceRefreshCounter}`}
+            />
+          )}
+
+          {/* Info section */}
+          {/* <div className='mt-8 flex items-center justify-center gap-2 text-sm text-neutral-400'>
+            <span>What are the benefits of ve{tokenSymbol}?</span>
+            <div className='flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-xs text-buttonText'>
+              ?
+            </div>
+          </div> */}
+        </div>
+      </div>
+    </>
   )
 }
