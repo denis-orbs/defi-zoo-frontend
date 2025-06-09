@@ -38,7 +38,7 @@ export default function ClaimPage() {
         setPendingBonus(null)
       }
     },
-    [claim, balance, token.address],
+    [claim, balance, token?.address],
   )
 
   const isClaimingStandard = pendingBonus === false
