@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useAccount } from 'wagmi'
 
 import Box from '@/components/box'
@@ -18,21 +18,31 @@ export default function ClaimPage() {
   const { push } = useRouter()
   const { currentProject } = useProject()
   const { address: account } = useAccount()
+  const [pendingBonus, setPendingBonus] = useState<boolean | null>(null)
   const {
     data: { balance, token },
     isLoading,
   } = useTokenClaimBalance()
-  const { mutateAsync: claim, isPending } = useClaimOptionTokens()
+  const { mutateAsync: claim } = useClaimOptionTokens()
+
   const handleClaim = useCallback(
     async (bonus: boolean) => {
-      await claim({
-        amount: balance,
-        bonus,
-        tokenAddress: token.address,
-      })
+      setPendingBonus(bonus)
+      try {
+        await claim({
+          amount: balance,
+          bonus,
+          tokenAddress: token.address,
+        })
+      } finally {
+        setPendingBonus(null)
+      }
     },
-    [claim, balance, token],
+    [claim, balance, token.address],
   )
+
+  const isClaimingStandard = pendingBonus === false
+  const isClaimingWithBonus = pendingBonus === true
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-8'>
@@ -69,7 +79,7 @@ export default function ClaimPage() {
           <TextHeading className='mb-2 text-xl'>No tokens to claim</TextHeading>
           <Paragraph className='max-w-md text-neutral-400'>Forgot to claim?</Paragraph>
           <span className='cursor-pointer text-primary-500 hover:text-primary-400' onClick={() => push('/mining')}>
-            Head to the preminning page
+            Head to the pre-mining page
           </span>
         </Box>
       )}
@@ -101,12 +111,8 @@ export default function ClaimPage() {
               <div className='col-[6_/_span_6] col-start-1 flex lg:col-start-4'>
                 <div className='mt-3 flex flex-1'>
                   {account ? (
-                    <PrimaryButton
-                      className='w-full'
-                      disabled={isLoading || isPending}
-                      onClick={() => handleClaim(false)}
-                    >
-                      {isPending ? (
+                    <PrimaryButton className='w-full' disabled={isClaimingStandard} onClick={() => handleClaim(false)}>
+                      {isClaimingStandard ? (
                         <div className='flex items-center justify-center gap-2'>
                           <LoadingIndicator color='primary' className='h-4 w-4' />
                           <span>Claiming...</span>
@@ -137,7 +143,7 @@ export default function ClaimPage() {
                   <span>eCATX</span>
                 </div>
                 <div className='flex flex-1 justify-end'>
-                  <span>{formatAmount(balance.times(4))}</span>
+                  <span>{formatAmount(balance)}</span>
                 </div>
               </div>
             </div>
@@ -146,12 +152,8 @@ export default function ClaimPage() {
               <div className='col-[6_/_span_6] col-start-1 flex lg:col-start-4'>
                 <div className='mt-3 flex flex-1'>
                   {account ? (
-                    <PrimaryButton
-                      className='w-full'
-                      disabled={isLoading || isPending}
-                      onClick={() => handleClaim(true)}
-                    >
-                      {isPending ? (
+                    <PrimaryButton className='w-full' disabled={isClaimingWithBonus} onClick={() => handleClaim(true)}>
+                      {isClaimingWithBonus ? (
                         <div className='flex items-center justify-center gap-2'>
                           <LoadingIndicator color='primary' className='h-4 w-4' />
                           <span>Claiming...</span>
