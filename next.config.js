@@ -3,7 +3,7 @@
 const securityHeaders = [
   {
     key: 'Content-Security-Policy',
-    value: "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'self' https://www.lynex.fi;",
+    value: "object-src 'none'; frame-ancestors 'self' https://www.lynex.fi;",
   },
   {
     key: 'Strict-Transport-Security',
