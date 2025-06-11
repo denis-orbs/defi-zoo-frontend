@@ -1,11 +1,15 @@
 'use client'
 
-import Blockend from '@blockend/widget'
+import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
 
 import '@blockend/widget/dist/style.css'
 
 import { useProject } from '@/context/ProjectProvider'
+
+const Blockend = dynamic(() => import('@blockend/widget'), {
+  ssr: false,
+}) as any
 
 const styleConfiguration = {
   containerStyle: {
