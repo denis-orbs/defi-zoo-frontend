@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -10,19 +10,24 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import { LoadingIndicator } from '@/components/loadingIndicator'
 import Skeleton from '@/components/skeleton'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { PROTOCOL_TOKEN } from '@/config/tokens'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimOptionTokens, useTokenClaimBalance } from '@/state/claim/hooks'
 
 export default function ClaimPage() {
   const { push } = useRouter()
+  const chainId = useChainId()
   const { currentProject } = useProject()
   const { address: account } = useAccount()
   const [pendingBonus, setPendingBonus] = useState<boolean | null>(null)
+  const eCatxToken = PROTOCOL_TOKEN[chainId]
   const {
     data: { balance, token },
     isLoading,
   } = useTokenClaimBalance()
+  const usdValueWithBonus = eCatxToken ? formatAmount(Number(balance || ZERO_VALUE) * eCatxToken.price, true, 2) : '0'
+  const usdValue = eCatxToken ? formatAmount(Number(balance.div(4) || ZERO_VALUE) * eCatxToken.price, true, 2) : '0'
   const { mutateAsync: claim } = useClaimOptionTokens()
 
   const handleClaim = useCallback(
@@ -92,8 +97,9 @@ export default function ClaimPage() {
                 <div className='flex flex-1 items-center '>
                   <span>CATX</span>
                 </div>
-                <div className='flex flex-1 justify-end'>
+                <div className='flex flex-1 items-center justify-end gap-2'>
                   <span>{formatAmount(balance.div(4))}</span>
+                  <span className='font-bold text-neutral-500'>(≈ ${usdValue})</span>
                 </div>
               </div>
             </div>
@@ -102,8 +108,9 @@ export default function ClaimPage() {
                 <div className='flex flex-1 items-center '>
                   <span>eCATX</span>
                 </div>
-                <div className='flex flex-1 justify-end'>
+                <div className='flex flex-1 items-center justify-end gap-2'>
                   <span>{formatAmount(balance.div(4))}</span>
+                  <span className='font-bold text-neutral-500'>(≈ ${usdValue})</span>
                 </div>
               </div>
             </div>
@@ -142,8 +149,9 @@ export default function ClaimPage() {
                 <div className='flex flex-1 items-center '>
                   <span>eCATX</span>
                 </div>
-                <div className='flex flex-1 justify-end'>
+                <div className='flex flex-1 items-center justify-end gap-2'>
                   <span>{formatAmount(balance)}</span>
+                  <span className='font-bold text-neutral-500'>(≈ ${usdValueWithBonus})</span>
                 </div>
               </div>
             </div>
