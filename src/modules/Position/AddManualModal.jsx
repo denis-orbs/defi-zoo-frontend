@@ -191,7 +191,12 @@ export default function AddManualModal({ popup, setPopup, pool, position, outOfR
       tokenId: tokenId.toString(),
       slippage,
       deadline,
-      useNative: depositADisabled ? currencyB : depositBDisabled ? currencyA : undefined,
+      useNative:
+        currencyA?.isNative && !depositADisabled
+          ? currencyA
+          : currencyB?.isNative && !depositBDisabled
+            ? currencyB
+            : undefined,
     }).then(() => {
       setPopup(false)
       setTypedValue('')
