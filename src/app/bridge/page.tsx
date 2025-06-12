@@ -60,7 +60,7 @@ function Bridge() {
   const { currentColors, currentProject } = useProject()
   const configuration = {
     ...styleConfiguration,
-    integratorId: '01J7GAWDRPQ07GZF4YWTCQ4CN5',
+    integratorId: '01JXG1K3WSXGKGYBJEV9Q8DT4D',
   }
 
   return (
