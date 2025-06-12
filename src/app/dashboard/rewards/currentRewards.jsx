@@ -145,7 +145,7 @@ export default function CurrentRewards({ rewards, veNft }) {
                     }}
                     disabled={isDisabled}
                   >
-                    {claimingId === pool.id ? t('Claiming...') : t('Claim')}
+                    {claimingId === pool.id ? t('Claiming') : t('Claim')}
                   </EmphasisButton>
                   {enhancedClaiming && <div className='ml-2 w-6' />}
                 </div>
@@ -237,7 +237,7 @@ export default function CurrentRewards({ rewards, veNft }) {
                     }}
                     disabled={isDisabled}
                   >
-                    {claimingId === pool.address ? t('Claiming...') : t('Claim')}
+                    {claimingId === pool.address ? t('Claiming') : t('Claim')}
                   </EmphasisButton>
                   {enhancedClaiming && (
                     <>
