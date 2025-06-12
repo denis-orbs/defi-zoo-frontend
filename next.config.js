@@ -6,7 +6,7 @@ const nextConfig = {
   transpilePackages: ['@0xsquid/widget'],
 
   reactStrictMode: true,
-  swcMinify: true,
+  swcMinify: false,
 
   images: {
     unoptimized: true,
