@@ -154,7 +154,7 @@ function Footer({ isHomePage = false }) {
             src={currentProject.branding.tokenLogo}
             alt='background logo'
           />
-          <div className='relative z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
+          <div className='relative -z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
             <div className='flex flex-col justify-between'>
               <div>
                 <Image
