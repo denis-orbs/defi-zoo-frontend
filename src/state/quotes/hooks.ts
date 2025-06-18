@@ -375,17 +375,19 @@ export const useBestQuote = (props: {
       // Add the LH promise if needed
       if (needsLiquidityHub) {
         queryPromises.push(
-          getLiquidityHubQuote({
-            props,
-            account,
-            chainId,
-            gasPrice: gasPrice?.toString(),
-            v3Routes,
-            v1Routes,
-            currencyIn,
-            currencyOut,
-            signal,
-          }),
+          withTimeout(
+            fetchLiquidityHubQuote({
+              ...props,
+              account,
+              chainId,
+              currencyIn,
+              currencyOut,
+              currencyInUsdPrice: props?.assetIn?.price?.toString(),
+              currencyOutUsdPrice: props?.assetOut?.price?.toString(),
+              signal,
+            }).catch(() => null),
+            4000,
+          ).catch(() => null),
         )
       }
 
