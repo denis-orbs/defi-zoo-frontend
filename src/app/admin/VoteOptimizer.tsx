@@ -248,11 +248,11 @@ export function VoteOptimizer() {
             />
           </div>
           <div>
-            <Paragraph className='mb-2 text-sm text-neutral-400'>Chain ID</Paragraph>
+            <Paragraph className='mb-2 text-sm text-neutral-400'>Chain ID </Paragraph>
             <Paragraph className='font-semibold'>{chainId || 'Not connected'}</Paragraph>
           </div>
           <div>
-            <Paragraph className='mb-2 text-sm text-neutral-400'>Voting Power</Paragraph>
+            <Paragraph className='mb-2 text-sm text-neutral-400'>Voting Power </Paragraph>
             <Paragraph className='font-semibold'>{formatAmount(totalVotingPower)}</Paragraph>
           </div>
         </div>

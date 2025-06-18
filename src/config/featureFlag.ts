@@ -13,6 +13,7 @@ export enum FeatureFlag {
   Pools = 'pools',
   Ido = 'ido',
   Dashboard = 'dashboard',
+  Optimize = 'optimize',
   ProtocolTokenIsLive = 'protocolTokenIsLive',
   Roar2EarnMainNav = 'roar2EarnMainNav',
   // Temp feature flag until we can move over everybody to v2
