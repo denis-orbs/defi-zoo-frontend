@@ -304,6 +304,17 @@ function Header() {
             ],
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Optimize)
+        ? {
+            label: t('Optimize'),
+            active: pathname.includes('/optimize'),
+            onClickHandler: () => {
+              push('/optimize')
+            },
+            onMouseEnter: () => router.prefetch('/optimize'),
+            isHighlight: true,
+          }
+        : null,
       {
         label: t('More'),
         active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
