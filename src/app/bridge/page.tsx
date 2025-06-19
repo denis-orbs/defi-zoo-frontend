@@ -11,56 +11,58 @@ const Blockend = dynamic(() => import('@blockend/widget'), {
   ssr: false,
 }) as any
 
-const styleConfiguration = {
-  containerStyle: {
-    background: '#3E3124',
-    border: '3px solid #fff',
-    boxShadow: '1px 1px 7px 5px rgb(255,255,255,0.1)',
-  },
-  gradientStyle: {
-    background: '#c87629',
-    spinnerColor: '#c87629',
-    stopColor: '#c87629',
-  },
-  theme: 'dark',
-  customTheme: {
-    text: {
-      primary: '#FFFFFF',
-      secondary: '#FAFAFA',
-      placeholder: '#cccccc',
-      success: '#49AD71',
-      error: '#FD5868',
-    },
-    background: {
-      container: '#3E3124',
-      secondary: '#E9E9E9',
-      card: '#3E3124',
-      networkCard: '#F6F6F6',
-      loaderbar: '#E9E9E9',
-      coin: '#E0E0E0',
-      rewards: '#eaeaeb33',
-    },
-    border: {
-      primary: '#C87629',
-      inputHighlight: '#C87629',
-    },
-  },
-  defaultChains: {
-    from: { chainId: '1' }, // eth
-    to: { chainId: '59144' }, // solana
-  },
-  defaultTokens: {
-    from: { tokenAddress: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }, // eth on eth
-    to: { tokenAddress: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }, // eth on linea
-  },
-}
-
 function Bridge() {
   const { t } = useTranslation()
   const { currentColors, currentProject } = useProject()
+
+  // Dynamically build the Blockend widget configuration
   const configuration = {
-    ...styleConfiguration,
+    containerStyle: {
+      background: currentColors.neutral[900],
+      border: `3px solid ${currentColors.neutral[50]}`,
+      boxShadow: '1px 1px 7px 5px rgb(255,255,255,0.1)',
+    },
+    gradientStyle: {
+      background: `linear-gradient(${currentColors.primary[500]}, ${currentColors.primary[600]})`,
+      spinnerColor: currentColors.primary[500],
+      stopColor: currentColors.primary[600],
+    },
+    theme: 'dark',
+    customTheme: {
+      text: {
+        primary: currentColors.neutral[50],
+        secondary: currentColors.neutral[200],
+        placeholder: currentColors.neutral[500],
+        success: currentColors.success[500],
+        error: currentColors.error[500],
+      },
+      background: {
+        container: currentColors.neutral[900],
+        secondary: currentColors.neutral[100],
+        card: currentColors.neutral[900],
+        networkCard: currentColors.neutral[100],
+        loaderbar: currentColors.neutral[100],
+        coin: currentColors.neutral[200],
+        rewards: currentColors.neutral[200],
+      },
+      border: {
+        primary: currentColors.neutral[200],
+        inputHighlight: currentColors.primary[500],
+      },
+      fontFamily: 'Geist, sans-serif',
+      shadow: {
+        boxShadow: '1px 1px 7px 5px rgb(255,255,255,0.1)',
+      },
+    },
     integratorId: '01JXG1K3WSXGKGYBJEV9Q8DT4D',
+    defaultChains: {
+      from: { chainId: '1' }, // Ethereum mainnet
+      to: { chainId: String(currentProject.chain.id) },
+    },
+    defaultTokens: {
+      from: { tokenAddress: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' },
+      to: { tokenAddress: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' },
+    },
   }
 
   return (
@@ -72,7 +74,7 @@ function Bridge() {
             <h1 className='mb-6 text-center text-3xl font-semibold'>{t('Bridge')}</h1>
             {/* Main content container */}
             <div className='flex w-full flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center'>
-              {/* Left column - LI.FI Widget */}
+              {/* Left column - Blockend Widget */}
               <div className={`w-full ${!currentProject.bridgePartners?.length ? 'max-w-[480px]' : 'max-w-[480px]'}`}>
                 <div className='flex w-full flex-col items-center'>
                   <div className='mb-4 h-[72px] text-center'>
