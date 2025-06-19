@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@bigmi/react": "^0.3.1",
-    "@blockend/widget": "^1.0.23",
+    "@blockend/widget": "^1.0.28",
     "@cosmjs/cosmwasm-stargate": "^0.33.1",
     "@cosmjs/proto-signing": "^0.33.1",
     "@cosmjs/stargate": "^0.33.1",
@@ -92,7 +92,9 @@
     "uuid": "^9.0.1",
     "viem": "^2.21.60",
     "wagmi": "^2.14.11",
-    "yarn-deduplicate": "^6.0.2"
+    "yarn-deduplicate": "^6.0.2",
+    "graz": "^0.3.2",
+    "@graz-sh/types": "^0.0.14"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.3",
