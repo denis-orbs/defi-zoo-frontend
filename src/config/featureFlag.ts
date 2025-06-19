@@ -4,7 +4,6 @@ import { SupportedChainIds } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
-  SquidBridge = 'squidBridge',
   Twap = 'twap',
   SwapChart = 'swapChart',
   // Core Features
@@ -23,7 +22,6 @@ export enum FeatureFlag {
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
   [linea.id]: {
-    [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.Twap]: true,
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
@@ -35,7 +33,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: true,
   },
   [zircuit.id]: {
-    [FeatureFlag.SquidBridge]: false,
     [FeatureFlag.Twap]: false,
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
@@ -47,7 +44,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: true,
   },
   [polygon.id]: {
-    [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: false,
@@ -59,7 +55,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: false,
   },
   [unichain.id]: {
-    [FeatureFlag.SquidBridge]: false,
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: false,
