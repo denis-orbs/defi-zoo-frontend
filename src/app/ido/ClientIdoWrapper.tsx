@@ -76,14 +76,14 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
 
   return (
     <>
-      {/* Postponement Banner */}
-      <div className='mb-4 rounded-lg border border-primary-600/50 bg-primary-900/20 p-4 text-center'>
+      {/* Postponement Banner - COMMENTED OUT FOR TESTING */}
+      {/* <div className='mb-4 rounded-lg border border-primary-600/50 bg-primary-900/20 p-4 text-center'>
         <h2 className='text-lg font-bold text-primary-400'>SALE POSTPONED</h2>
         <p className='text-primary-300'>This sale has been postponed until further notice</p>
-      </div>
+      </div> */}
 
-      {/* Main content - grayed out */}
-      <div className='overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 opacity-50 grayscale'>
+      {/* Main content */}
+      <div className='overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900'>
         {/* Main content */}
         <IdoHeaderComponent crowdsale={crowdsale} />
 
@@ -96,7 +96,6 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
               crowdsale={crowdsale}
               onCountdownComplete={handleCountdownComplete}
               key={`countdown-${forceRefreshCounter}`}
-              isPostponed
             />
           )}
 
@@ -123,12 +122,16 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
           )}
 
           {/* Info section */}
-          {/* <div className='mt-8 flex items-center justify-center gap-2 text-sm text-neutral-400'>
-            <span>What are the benefits of ve{tokenSymbol}?</span>
-            <div className='flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-xs text-buttonText'>
-              ?
+          <div className='mt-6 rounded-lg bg-neutral-800/50 p-4'>
+            <h3 className='mb-2 text-lg font-semibold text-white'>How to Participate</h3>
+            <div className='space-y-2 text-sm text-neutral-300'>
+              <p>1. Connect your wallet to the Unichain network</p>
+              <p>2. Ensure you have sufficient USDT for participation</p>
+              <p>3. Enter the amount you wish to commit</p>
+              <p>4. Confirm your transaction</p>
+              <p>5. Claim your tokens once the sale is finalized</p>
             </div>
-          </div> */}
+          </div>
         </div>
       </div>
     </>

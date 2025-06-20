@@ -1,5 +1,5 @@
 import { zeroAddress } from 'viem'
-import { linea, polygon } from 'viem/chains'
+import { linea, polygon, unichain } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -53,6 +53,23 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
       symbol: 'BRV',
     },
     fundraisingToken: STABLECOINS[linea.id]?.USDT,
+  },
+  [unichain.id]: {
+    enabled: true,
+    title: 'Glee Is The Master ($GITM) Public Sale',
+    description: 'Join the GITM token sale to get early access to the native liquidity layer of Unichain.',
+    startDate: new Date('2025-06-20T15:30:00Z'),
+    saleType: IdoSaleType.PUBLIC,
+    bannerImage: 'https://avatars.githubusercontent.com/u/27028219',
+    offeringToken: {
+      address: '0xCfa170Ec4FD5bB5E324B34D5f2CaD1D8AEc3baEB',
+      chainId: unichain.id,
+      decimals: 18,
+      logoURI: 'https://avatars.githubusercontent.com/u/27028219?s=40&v=4',
+      name: 'Glee Is The Master',
+      symbol: 'GITM',
+    },
+    fundraisingToken: STABLECOINS[unichain.id]?.USDT,
   },
 }
 
