@@ -3,7 +3,7 @@ import { linea, polygon, zircuit } from 'viem/chains'
 
 // Define Injective EVM Chains
 export const injectiveEvmTestnet = defineChain({
-  id: 999,
+  id: 1439,
   name: 'Injective EVM Testnet',
   nativeCurrency: {
     decimals: 18,
@@ -12,19 +12,19 @@ export const injectiveEvmTestnet = defineChain({
   },
   rpcUrls: {
     default: {
-      http: ['https://k8s.testnet.evmix.json-rpc.injective.network'],
+      http: ['https://k8s.testnet.json-rpc.injective.network'],
     },
   },
   blockExplorers: {
     default: {
       name: 'Blockscout',
-      url: 'https://k8s.testnet.evm.blockscout.injective.network',
+      url: 'https://testnet.blockscout.injective.network',
     },
   },
   contracts: {
     multicall3: {
-      address: '0x3E0EdA688D4b48aFd5fD9c6af78BE0CF2ef40f7E',
-      blockCreated: 7336830,
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 80292147,
     },
   },
 })

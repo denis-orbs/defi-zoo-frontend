@@ -76,7 +76,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: 'https://coin-images.coingecko.com/coins/images/12882/large/Other_200x200.png?1738782212',
-    address: '0xedAc7B9ae8A4b5e23cAC5DF88e9F4F8E7A454AF5',
+    address: '0x5Ae9B425f58B78e0d5e7e5a7A75c5f5B45d143B7',
   },
 }
 
@@ -119,7 +119,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/pumex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: '0xCfF4768aC9a66405dcE0D9D63773D93f9A40F6bD',
+    address: '0xeD0094eE59492cB08A5602Eb8275acb00FFb627d',
   },
 }
 
@@ -154,7 +154,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/pumex/bribeToken.png',
-    address: '0xBe488F462449b272710Dd6cA977AF0BeE4Fa7e5d',
+    address: '0x239a769681Aa0D14eF8349F999800E819dDBdA63',
   },
 }
 
@@ -189,7 +189,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/pumex/optionsToken.png',
-    address: '0xedac021B034fcB5b7a71525C602663DD87772CD9',
+    address: '0xCe5e886C7456FcBc55E9F0C67C9aE741e56D70e3',
   },
 }
 
@@ -224,7 +224,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: injectiveEvmTestnet.id,
     decimals: 18,
     logoURI: '/projects/pumex/veNft.png',
-    address: '0xf83748a48d5B70EACe407383592073D1AaC5E5EC',
+    address: '0x3AeC8e6cae07D536b495Ad3Aaa82356612804408',
   },
 }
 
@@ -306,10 +306,26 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
     USDC: {
       name: 'USDC',
       symbol: 'USDC',
-      address: '0xb46bd8df6e54a771b4f575433a359f85f270147b',
+      address: '0x1d4403F5Ac128dAF548C5ba707D1047b475fDAd2',
+      chainId: injectiveEvmTestnet.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    DAI: {
+      name: 'DAI',
+      symbol: 'DAI',
+      address: '0x510B9d0E74480aF149737482884b4aAa82C1A714',
       chainId: injectiveEvmTestnet.id,
       decimals: 18,
-      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+      logoURI: 'https://cdn.thena.fi/assets/DAI.png',
+    },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0xE83c1acd1c9cc3780D0a560E36DCCAA236B86412',
+      chainId: injectiveEvmTestnet.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
   },
 }
@@ -356,10 +372,18 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
     WBTC: {
       name: 'WBTC',
       symbol: 'WBTC',
-      address: '0x8b778FDaaf21Ae0dA1ceb809f39eF8E70d671B0c',
+      address: '0x2933E59C3BC8defC709BC3995C4887D0f1083483',
       chainId: injectiveEvmTestnet.id,
       decimals: 8,
       logoURI: 'https://cdn.thena.fi/assets/WBTC.png',
+    },
+    WETH: {
+      name: 'WETH',
+      symbol: 'WETH',
+      address: '0x5Ae9B425f58B78e0d5e7e5a7A75c5f5B45d143B7',
+      chainId: injectiveEvmTestnet.id,
+      decimals: 18,
+      logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     },
   },
 }
