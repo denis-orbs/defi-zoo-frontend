@@ -22,6 +22,15 @@ function Bridge() {
       border: `3px solid ${currentColors.neutral[50]}`,
       boxShadow: '1px 1px 7px 5px rgb(255,255,255,0.1)',
     },
+    headingText: ' ',
+    headingContainerStyles: {
+      backgroundImage: `url(${currentProject.branding.logoUri})`,
+      backgroundSize: '72px',
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: 'center left',
+      paddingLeft: '145px',
+      alignItems: 'center',
+    },
     gradientStyle: {
       background: `linear-gradient(${currentColors.primary[500]}, ${currentColors.primary[600]})`,
       spinnerColor: currentColors.primary[500],
