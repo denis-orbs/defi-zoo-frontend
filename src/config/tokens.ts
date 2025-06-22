@@ -377,14 +377,6 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       decimals: 8,
       logoURI: 'https://cdn.thena.fi/assets/WBTC.png',
     },
-    WETH: {
-      name: 'WETH',
-      symbol: 'WETH',
-      address: '0x5Ae9B425f58B78e0d5e7e5a7A75c5f5B45d143B7',
-      chainId: injectiveEvmTestnet.id,
-      decimals: 18,
-      logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
-    },
   },
 }
 // End routing tokens
