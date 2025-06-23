@@ -27,8 +27,8 @@ function Bridge() {
       backgroundImage: `url(${currentProject.branding.logoUri})`,
       backgroundSize: '72px',
       backgroundRepeat: 'no-repeat',
-      backgroundPosition: 'center left',
-      paddingLeft: '145px',
+      backgroundPosition: '24px center',
+      paddingLeft: '120px',
       alignItems: 'center',
     },
     gradientStyle: {
