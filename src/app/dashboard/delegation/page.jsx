@@ -169,7 +169,16 @@ export default function DelegationPage() {
         <Warning className='mb-3 py-3'>
           <WarningIcon className='h-6 w-6' />
           <p className='text-sm'>{t('Delegation is not available for Ichi. Please undelegate your veNFT.')}</p>
-          <button type='button' onClick={() => goToDoc('')} className='cursor-pointer text-sm underline'>
+          <button
+            type='button'
+            onClick={() =>
+              window.open(
+                'https://discord.com/channels/1344066815025872937/1346124079123533956/1387156087936909433',
+                '_blank',
+              )
+            }
+            className='cursor-pointer text-sm underline'
+          >
             {t('Learn more')}
           </button>
         </Warning>

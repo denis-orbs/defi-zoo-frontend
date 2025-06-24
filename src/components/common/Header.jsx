@@ -429,7 +429,16 @@ function Header() {
         <Banner className='mb-3 rounded-none py-3'>
           <WarningIcon className='h-6 w-6' />
           <p className='text-sm'>{t('Delegation is not available for Ichi. Please undelegate your veNFT.')}</p>
-          <button type='button' className='cursor-pointer text-nowrap text-sm underline'>
+          <button
+            type='button'
+            className='cursor-pointer text-nowrap text-sm underline'
+            onClick={() => {
+              window.open(
+                'https://discord.com/channels/1344066815025872937/1346124079123533956/1387156087936909433',
+                '_blank',
+              )
+            }}
+          >
             {t('Learn more')}
           </button>
         </Banner>
