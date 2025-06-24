@@ -165,7 +165,7 @@ export default function DelegationPage() {
         </div>
       )}
 
-      {view === 'managers' && (
+      {view === 'managers' && currentProject?.chain?.id === 59144 && (
         <Warning className='mb-3 py-3'>
           <WarningIcon className='h-6 w-6' />
           <p className='text-sm'>{t('Delegation is not available for Ichi. Please undelegate your veNFT.')}</p>
