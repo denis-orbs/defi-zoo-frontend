@@ -176,31 +176,28 @@ export default function DelegationTable({
         ),
         activeVotes: <Paragraph>{formatAmount(manager?.epochVotes)}</Paragraph>,
         totalVotes: <Paragraph>{formatAmount(manager?.votingPower || 0)}</Paragraph>,
-        action: ['defiedge', 'clipfinance'].includes(manager?.title) ? (
-          <PrimaryButton disabled className='w-full lg:w-auto'>
-            {t('delegate')}
-          </PrimaryButton>
-        ) : veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
-          <TertiaryButton
-            className='w-full lg:w-auto'
-            disabled={delegationPending}
-            onClick={() => {
-              onDelegate({ id: veNft.id, to: account })
-            }}
-          >
-            {t('undelegate')}
-          </TertiaryButton>
-        ) : (
-          <PrimaryButton
-            className='w-full lg:w-auto'
-            disabled={delegationPending || !veNft}
-            onClick={() => {
-              onDelegate({ id: veNft.id, to: manager?.address })
-            }}
-          >
-            {t('delegate')}
-          </PrimaryButton>
-        ),
+        action:
+          veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
+            <TertiaryButton
+              className='w-full py-3 lg:w-auto'
+              disabled={delegationPending}
+              onClick={() => {
+                onDelegate({ id: veNft.id, to: account })
+              }}
+            >
+              {t('undelegate')}
+            </TertiaryButton>
+          ) : (
+            <PrimaryButton
+              className='w-full lg:w-auto'
+              disabled={delegationPending || !veNft || ['defiedge', 'clipfinance', 'ichi'].includes(manager?.title)}
+              onClick={() => {
+                onDelegate({ id: veNft.id, to: manager?.address })
+              }}
+            >
+              {t('delegate')}
+            </PrimaryButton>
+          ),
         manager,
       }))
     }
