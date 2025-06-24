@@ -4,7 +4,7 @@ import { linea, polygon, unichain } from 'viem/chains'
 import { Asset } from '@/state/assets/types'
 
 import { SupportedChainIds } from './chains'
-import { PROTOCOL_TOKEN, STABLECOINS } from './tokens'
+import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS } from './tokens'
 
 export enum IdoSaleType {
   PUBLIC = 'PUBLIC',
@@ -69,7 +69,7 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
       name: 'Glee Is The Master',
       symbol: 'GITM',
     },
-    fundraisingToken: STABLECOINS[unichain.id]?.USDT,
+    fundraisingToken: BLUECHIPS[unichain.id]?.UNI,
   },
 }
 
