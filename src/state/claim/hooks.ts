@@ -1,46 +1,42 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { Address, parseUnits } from 'viem'
-import { useAccount, useBalance, useReadContract } from 'wagmi'
+import { useAccount, useBalance } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { optionTokenClaimAbi } from '@/constant/abi'
 import { trackClaimOptionTokens } from '@/lib/tracking/tracking'
 import { fromWei, ZERO_VALUE } from '@/lib/utils'
-import { useApproveToken, useTokenByAddress } from '@/state/assets'
+import { Asset, useApproveToken, useTokenByAddress } from '@/state/assets'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { claimOptionTokens } from '@/state/claim/mutations'
 
-export function useTokenClaimBalance() {
+export function useTokenClaimBalance(earlyToken: Asset) {
   const { chainId, address: account } = useAccount()
-  const optionTokenClaimAddress = CONTRACTS.optionTokenClaim[chainId]
-
-  const { data: tokenClaimAddress } = useReadContract({
-    address: optionTokenClaimAddress,
-    abi: optionTokenClaimAbi,
-    functionName: 'claimToken',
-    chainId,
-    query: {
-      enabled: Boolean(chainId && account),
-      staleTime: 60_000,
-    },
-  })
+  const earlyTokenAddress = earlyToken.address
 
   const { data: token } = useTokenByAddress({
-    address: tokenClaimAddress as `0x${string}`,
+    address: earlyTokenAddress as `0x${string}`,
   })
   const { data, ...rest } = useBalance({
     address: account,
-    token: tokenClaimAddress as `0x${string}`,
+    token: earlyTokenAddress as `0x${string}`,
     chainId,
     query: {
-      enabled: Boolean(tokenClaimAddress && account),
+      enabled: Boolean(earlyTokenAddress && account),
       staleTime: 60_000,
     },
   })
 
   return {
-    data: { balance: fromWei(data?.value ?? ZERO_VALUE, token?.decimals ?? 18), token },
+    data: {
+      balance: fromWei(data?.value ?? ZERO_VALUE, token?.decimals ?? 18),
+      token: {
+        ...token,
+        balance: data?.value ?? ZERO_VALUE,
+        formattedBalance: fromWei(data?.value ?? ZERO_VALUE, token?.decimals ?? 18).toString(),
+        ...earlyToken,
+      },
+    },
     ...rest,
   }
 }
@@ -67,14 +63,14 @@ export function useClaimOptionTokens() {
       const hasAllowance = await checkTokenAllowance({
         tokenAddress,
         owner: account,
-        spender: CONTRACTS.optionTokenClaim[chainId],
+        spender: CONTRACTS.earlyClaim[chainId],
         amount: amountWei,
       })
 
       if (!hasAllowance) {
         await approve({
           tokenAddress,
-          spender: CONTRACTS.optionTokenClaim[chainId],
+          spender: CONTRACTS.earlyClaim[chainId],
           amount: amountWei,
           symbol: 'Symbol',
         })

@@ -13,7 +13,7 @@ export default function ClaimLayout({ children }) {
   return (
     <>
       <main className='desktop-bg flex min-h-screen flex-col'>
-        <section className='layout-container mt-[128px] lg:mt-[176px]'>
+        <section className='layout-container mt-14 lg:mt-[128px]'>
           <Suspense fallback={<Loading />}>{children}</Suspense>
         </section>
       </main>

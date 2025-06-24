@@ -47,7 +47,7 @@ export enum ContractName {
   PoolInitCodeHash = 'poolInitCodeHash',
   // V1
   PairInitCodeHash = 'pairInitCodeHash',
-  OptionTokenClaim = 'optionTokenClaim',
+  EarlyClaim = 'earlyClaim',
 }
 
 // oLYNX
@@ -257,7 +257,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
   },
-  [ContractName.OptionTokenClaim]: {
+  [ContractName.EarlyClaim]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,

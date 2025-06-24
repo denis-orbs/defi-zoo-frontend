@@ -16,7 +16,7 @@ export const claimOptionTokens = async ({
 }) => {
   const amountWei = toWei(amount.toString(), 18)
   const receipt = await writeAndWatchContract({
-    address: CONTRACTS.optionTokenClaim[chainId],
+    address: CONTRACTS.earlyClaim[chainId],
     abi: optionTokenClaimAbi,
     functionName: 'claim',
     args: [amountWei.toString(), bonus],
