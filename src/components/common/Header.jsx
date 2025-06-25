@@ -432,12 +432,7 @@ function Header() {
           <button
             type='button'
             className='cursor-pointer text-nowrap text-sm underline'
-            onClick={() => {
-              window.open(
-                'https://discord.com/channels/1344066815025872937/1346124079123533956/1387156087936909433',
-                '_blank',
-              )
-            }}
+            onClick={() => push('/dashboard/delegation')}
           >
             {t('Learn more')}
           </button>
