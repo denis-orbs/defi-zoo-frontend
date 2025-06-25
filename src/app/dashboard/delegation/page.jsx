@@ -4,6 +4,7 @@ import BigNumber from 'bignumber.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Warning } from '@/components/alert'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import InfoBox from '@/components/infobox'
 import Selection from '@/components/selection'
@@ -15,6 +16,7 @@ import { useProtocolToken } from '@/state/assets'
 import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
+import { WarningIcon } from '@/svgs'
 
 import DelegationTable from './DelegationTable'
 
@@ -161,6 +163,25 @@ export default function DelegationPage() {
         <div className='w-full lg:hidden'>
           <Selection className='h-[52px] w-full' data={viewSelections} isFull isTall />
         </div>
+      )}
+
+      {view === 'managers' && currentProject?.chain?.id === 59144 && (
+        <Warning className='mb-3 py-3'>
+          <WarningIcon className='h-6 w-6' />
+          <p className='text-sm'>{t('Delegation is not available for Ichi. Please undelegate your veNFT.')}</p>
+          <button
+            type='button'
+            onClick={() =>
+              window.open(
+                'https://discord.com/channels/1344066815025872937/1346124079123533956/1387156087936909433',
+                '_blank',
+              )
+            }
+            className='cursor-pointer text-sm underline'
+          >
+            {t('Learn more')}
+          </button>
+        </Warning>
       )}
 
       {/* Tables */}
