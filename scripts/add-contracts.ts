@@ -18,20 +18,21 @@ const CONTRACTS_FILE = path.join(ROOT, 'src/config/contracts.ts')
 const TOKENS_FILE = path.join(ROOT, 'src/config/tokens.ts')
 const BASE_CONFIG_FILE = path.join(ROOT, 'scripts/baseConfig.ts')
 
-const CONTRACT_ADDRESS_MAP: Record<string, keyof typeof ContractName> = {
-  'deployConfig.routerV2Address.address': 'SolidlyRouter',
-  'deployConfig.pairFactoryAddress.address': 'Factory',
-  'deployedContracts.voting.veToken.address': 'VENFT',
-  'deployedContracts.rewards.RewardsDistributor.address': 'VEDistributer',
-  'deployedContracts.voting.voterV5.address': 'Voter',
-  'deployedContracts.rewards.minterV2.address': 'Minter',
-  'deployedContracts.lens.pairApi.address': 'PairAPI',
-  'deployedContracts.lens.veNFTApiV2.address': 'VENFTAPI',
-  'deployedContracts.lens.rewardApiV2.address': 'RewardsAPI',
+const CONTRACT_ADDRESS_MAP: Partial<Record<keyof typeof ContractName, string[]>> = {
+  SolidlyRouter: ['deployConfig.routerV2Address.address','deployConfig.dexConfig.solidlyRouterAddress.address'],
+  Factory: ['deployConfig.pairFactoryAddress.address', 'deployConfig.dexConfig.solidlyPairFactoryAddress.address'],
+  VENFT: ['deployedContracts.voting.veToken.address'],
+  VEDistributer: ['deployedContracts.rewards.RewardsDistributor.address'],
+  Voter: ['deployedContracts.voting.voterV5.address'],
+  Minter: ['deployedContracts.rewards.minterV2.address'],
+  PairAPI: ['deployedContracts.lens.pairApi.address'],
+  VENFTAPI: ['deployedContracts.lens.veNFTApiV2.address'],
+  RewardsAPI: ['deployedContracts.lens.rewardApiV2.address'],
 }
 
 const TOKEN_ADDRESS_MAP: Record<string, { constName: string }> = {
   'deployedContracts.tokens.configWeth.address': { constName: 'WRAPPED_NATIVE' },
+  'deployedContracts.tokens.protocolToken.address': { constName: 'PROTOCOL_TOKEN' },
   'deployedContracts.tokens.bveProtocolToken.address': { constName: 'PROTOCOL_BRIBE_TOKEN' },
   'deployedContracts.tokens.oToken.address': { constName: 'PROTOCOL_OPTIONS_TOKEN' },
   'deployedContracts.voting.veToken.address': { constName: 'PROTOCOL_VE_NFT' },
@@ -176,12 +177,13 @@ async function main() {
   const { deployment } = await loadBaseConfig()
 
   const resolvedContracts: Record<keyof typeof ContractName, string> = {} as any
-  for (const [pathStr, cKey] of Object.entries(CONTRACT_ADDRESS_MAP)) {
-    const val = deepGet(deployment, pathStr)
-    if (typeof val === 'string' && val.startsWith('0x') && val.length === 42) {
-      resolvedContracts[cKey] = val
-    } else {
-      console.warn(`⚠️  No valid address found in ${pathStr}`)
+  for (const [cKey, paths] of Object.entries(CONTRACT_ADDRESS_MAP)) {
+    for (const pathStr of paths as string[]) {
+      const val = deepGet(deployment, pathStr)
+      if (typeof val === 'string' && val.startsWith('0x') && val.length === 42) {
+        resolvedContracts[cKey as keyof typeof ContractName] = val
+        break // Solo toma la primera válida
+      }
     }
   }
 

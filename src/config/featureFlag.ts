@@ -63,7 +63,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SquidBridge]: false,
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
-    [FeatureFlag.Pools]: false,
+    [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.V2ManageLiquidity]: true,

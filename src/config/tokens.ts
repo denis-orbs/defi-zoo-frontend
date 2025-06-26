@@ -119,7 +119,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: zeroAddress,
+    address: '0xf7fE4EeBf081b02A87329dc67f4Afb6AAd2503A5',
   },
 }
 
@@ -154,7 +154,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
-    address: zeroAddress,
+    address: '0x96163d6dCE9d20F701a297C6D95BFb99cdCbD2bF',
   },
 }
 
@@ -189,7 +189,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/optionToken.png',
-    address: zeroAddress,
+    address: '0x26265e76F1dB1202D9086972d737425e720c581F',
   },
 }
 
@@ -224,7 +224,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/veNft.png',
-    address: zeroAddress,
+    address: '0xe57046eC0374515D354Dd603Cf77187D27585060',
   },
 }
 
@@ -327,6 +327,14 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/DAI.png',
     },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0x9151434b16b9763660705744891fa906f660ecc5',
+      chainId: unichain.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
   },
 }
 
@@ -369,7 +377,16 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
     },
   },
   [polygon.id]: {},
-  [unichain.id]: {},
+  [unichain.id]: {
+    wBTC: {
+      name: 'Wrapped BTC',
+      symbol: 'wBTC',
+      address: '0x927b51f251480a681271180da4de28d44ec4afb8',
+      chainId: unichain.id,
+      decimals: 8,
+      logoURI: 'https://cdn.thena.fi/assets/WBTC.png',
+    },
+  },
 }
 // End routing tokens
 
