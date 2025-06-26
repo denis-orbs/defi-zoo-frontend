@@ -19,7 +19,7 @@ const TOKENS_FILE = path.join(ROOT, 'src/config/tokens.ts')
 const BASE_CONFIG_FILE = path.join(ROOT, 'scripts/baseConfig.ts')
 
 const CONTRACT_ADDRESS_MAP: Partial<Record<keyof typeof ContractName, string[]>> = {
-  SolidlyRouter: ['deployConfig.routerV2Address.address','deployConfig.dexConfig.solidlyRouterAddress.address'],
+  SolidlyRouter: ['deployConfig.routerV2Address.address', 'deployConfig.dexConfig.solidlyRouterAddress.address'],
   Factory: ['deployConfig.pairFactoryAddress.address', 'deployConfig.dexConfig.solidlyPairFactoryAddress.address'],
   VENFT: ['deployedContracts.voting.veToken.address'],
   VEDistributer: ['deployedContracts.rewards.RewardsDistributor.address'],
