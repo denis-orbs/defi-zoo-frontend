@@ -2,7 +2,7 @@
 
 import BigNumber from 'bignumber.js'
 import Image from 'next/image'
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useAccount, useChainId } from 'wagmi'
 
 import ConfirmClaimModal from '@/app/claim/ConfirmClaimModal'
@@ -46,7 +46,7 @@ export default function ClaimPage() {
     data: { balance, token },
   } = useTokenClaimBalance(earlyToken)
   const usdTotalValue = earlyToken ? formatAmount(Number(balance || ZERO_VALUE) * earlyToken.price, true, 2) : '0'
-  const { mutateAsync: claim, isPending } = useClaimOptionTokens()
+  const { mutateAsync: claim, isPending, isSuccess } = useClaimOptionTokens()
 
   const claimTokens = useCallback(
     async (bonus: boolean) => {
@@ -66,6 +66,11 @@ export default function ClaimPage() {
     }
   }
 
+  useEffect(() => {
+    if (isSuccess) {
+      setOpenConfirmModal(false)
+    }
+  }, [isSuccess])
   return (
     <div className='relative flex flex-col items-center gap-4'>
       <ConfirmClaimModal
@@ -165,13 +170,13 @@ export default function ClaimPage() {
                 </div>
               </div>
               <div className='flex items-center space-x-4'>
+                <CheckBox
+                  id='maxLock'
+                  checked={maxLockChecked}
+                  setChecked={() => setMaxLockChecked(prev => !prev)}
+                  className='rounded'
+                />
                 <label htmlFor='maxLock' className='flex items-center space-x-2 text-sm text-neutral-200'>
-                  <CheckBox
-                    id='maxLock'
-                    checked={maxLockChecked}
-                    setChecked={() => setMaxLockChecked(!maxLockChecked)}
-                    className='rounded'
-                  />
                   <span>Max lock this veCATX automatically every epoch</span>
                 </label>
               </div>
