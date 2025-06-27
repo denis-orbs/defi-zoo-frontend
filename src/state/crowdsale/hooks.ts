@@ -133,7 +133,7 @@ export function useCommit() {
         commit: true,
         walletAddress: account as string,
         amount: variables.amount,
-        currency: variables.crowdsale.paymentToken || STABLECOINS[chainId]?.USDC,
+        currency: variables.crowdsale.paymentToken.symbol || STABLECOINS[chainId]?.USDC.symbol,
         contractAddress: variables.crowdsale.address,
         amountUSD: variables.crowdsale.paymentToken?.price
           ? Number(variables.amount) * variables.crowdsale.paymentToken.price
@@ -198,7 +198,7 @@ export function useCommitTokens() {
         commit: true,
         walletAddress: account as string,
         amount: variables.amount,
-        currency: variables.crowdsale.paymentToken || STABLECOINS[chainId]?.USDC,
+        currency: variables.crowdsale.paymentToken.symbol || STABLECOINS[chainId]?.USDC.symbol,
         contractAddress: variables.crowdsale.address,
         amountUSD: variables.crowdsale.paymentToken?.price
           ? Number(variables.amount) * variables.crowdsale.paymentToken.price
