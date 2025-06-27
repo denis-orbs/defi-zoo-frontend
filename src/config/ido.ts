@@ -58,7 +58,7 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     enabled: true,
     title: 'Glee Is The Master ($GITM) Public Sale',
     description: 'Join the GITM token sale to get early access to the native liquidity layer of Unichain.',
-    startDate: new Date('2025-06-30T20:00:00Z'),
+    startDate: new Date('2025-06-27T19:15:00Z'),
     saleType: IdoSaleType.PUBLIC,
     bannerImage: 'https://avatars.githubusercontent.com/u/27028219',
     offeringToken: {
