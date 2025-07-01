@@ -165,24 +165,33 @@ export default function DelegationPage() {
         </div>
       )}
 
-      {view === 'managers' && currentProject?.chain?.id === 59144 && (
-        <Warning className='mb-3 py-3'>
-          <WarningIcon className='h-6 w-6' />
-          <p className='text-sm'>{t('Delegation is not available for Ichi. Please undelegate your veNFT.')}</p>
-          <button
-            type='button'
-            onClick={() =>
-              window.open(
-                'https://discord.com/channels/1344066815025872937/1346124079123533956/1387156087936909433',
-                '_blank',
-              )
-            }
-            className='cursor-pointer text-sm underline'
-          >
-            {t('Learn more')}
-          </button>
-        </Warning>
-      )}
+      {view === 'managers' &&
+        currentProject?.chain?.id === 59144 &&
+        veNft &&
+        managers &&
+        (() => {
+          const ichiManager = managers.find(manager => manager?.title?.toLowerCase() === 'ichi')
+          const isDelegatedToIchi = ichiManager && veNft.delegatee?.toLowerCase() === ichiManager.address?.toLowerCase()
+
+          return isDelegatedToIchi ? (
+            <Warning className='mb-3 py-3'>
+              <WarningIcon className='h-6 w-6' />
+              <p className='text-sm'>{t('Delegation is not available for Ichi. Please undelegate your veNFT.')}</p>
+              <button
+                type='button'
+                onClick={() =>
+                  window.open(
+                    'https://discord.com/channels/1344066815025872937/1346124079123533956/1387156087936909433',
+                    '_blank',
+                  )
+                }
+                className='cursor-pointer text-sm underline'
+              >
+                {t('Learn more')}
+              </button>
+            </Warning>
+          ) : null
+        })()}
 
       {/* Tables */}
       <div className='w-full overflow-hidden'>
