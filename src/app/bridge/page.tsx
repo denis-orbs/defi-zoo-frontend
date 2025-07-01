@@ -24,6 +24,7 @@ function Bridge() {
     },
     headingText: ' ',
     headingContainerStyles: {
+      transform: 'skewX(0deg)',
       backgroundImage: `url(${currentProject.branding.logoUri})`,
       backgroundSize: '72px',
       backgroundRepeat: 'no-repeat',
