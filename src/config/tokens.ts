@@ -119,7 +119,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: '0xf7fE4EeBf081b02A87329dc67f4Afb6AAd2503A5',
+    address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409',
   },
 }
 
@@ -154,7 +154,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
-    address: '0x96163d6dCE9d20F701a297C6D95BFb99cdCbD2bF',
+    address: '0x35C93D67702d0e0a1d445dfdc2A21deAb448A3F7',
   },
 }
 
@@ -189,7 +189,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/optionToken.png',
-    address: '0x26265e76F1dB1202D9086972d737425e720c581F',
+    address: '0x51284CdECCD28a49426bE275450cC2b9256dF42a',
   },
 }
 
@@ -224,7 +224,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/veNft.png',
-    address: '0xe57046eC0374515D354Dd603Cf77187D27585060',
+    address: '0xb1A7Bb7ba4faD1Ba18e9477A0B7321D7A2f190fF',
   },
 }
 
