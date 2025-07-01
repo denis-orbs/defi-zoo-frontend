@@ -134,8 +134,24 @@ export default function DelegationTable({
   ]
 
   const tableData = useMemo(() => {
+    // Filter out non-delegable partners unless user is currently delegated to them
+    const filteredData = data.filter(item => {
+      const nonDelegablePartners = ['defiedge', 'clipfinance', 'ichi']
+
+      if (type === 'managers') {
+        const isNonDelegable = nonDelegablePartners.includes(item?.title?.toLowerCase())
+        const isCurrentlyDelegated = veNft && veNft.delegatee?.toLowerCase() === item?.address?.toLowerCase()
+
+        // Show if it's delegable OR if user is currently delegated to it
+        return !isNonDelegable || isCurrentlyDelegated
+      }
+
+      // For autovoters, show all (no filtering needed based on the conversation)
+      return true
+    })
+
     if (type === 'managers') {
-      return data.map(manager => ({
+      return filteredData.map(manager => ({
         alm: (
           <div className='flex items-center justify-start'>
             <NextImage
@@ -203,7 +219,7 @@ export default function DelegationTable({
     }
 
     // Autovoters table data
-    return data.map(autoVoter => ({
+    return filteredData.map(autoVoter => ({
       title: (
         <div className='flex items-center justify-start gap-3'>
           <IconGroup
