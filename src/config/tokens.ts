@@ -188,7 +188,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'oCATX',
     chainId: unichain.id,
     decimals: 18,
-    logoURI: '/projects/catex/optionToken.png',
+    logoURI: '/projects/catex/optionsToken.png',
     address: '0x51284CdECCD28a49426bE275450cC2b9256dF42a',
   },
 }
