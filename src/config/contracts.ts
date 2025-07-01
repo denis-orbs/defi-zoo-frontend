@@ -240,13 +240,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
     [zircuit.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x77ea9d2be50eb3e82b62db928a1bcc573064dd2a14f5026847e755518c8659c9',
   },
   [ContractName.PairInitCodeHash]: {
     [linea.id]: '0xf40e8808230a29863f9f7f99beb90d28bca2c60094e78d93cca67f746dbfd142',
     [zircuit.id]: '0xf206c05263bc9c6e871952d25765d40c8f80f8b8b8e0336e5ea33068092eedc8',
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x77ea9d2be50eb3e82b62db928a1bcc573064dd2a14f5026847e755518c8659c9',
   },
 
   // Administrative Contracts
