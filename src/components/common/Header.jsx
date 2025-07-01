@@ -319,7 +319,7 @@ function Header() {
         label: t('More'),
         active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
         sub: [
-          isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+          isFeatureEnabled(chainId, FeatureFlag.Analytics)
             ? {
                 heading: t('Analytics'),
                 subheading: t('See platform data'),
