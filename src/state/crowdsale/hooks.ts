@@ -216,11 +216,11 @@ export function useClaimTokens() {
   const { address: account } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ crowdsale }: { crowdsale: Crowdsale }) => {
+    mutationFn: async ({ crowdsale, withBonus = false }: { crowdsale: Crowdsale; withBonus?: boolean }) => {
       if (!account) throw new Error('No account connected')
-
       return claimTokens({
         crowdsaleAddress: crowdsale.address,
+        withBonus,
       })
     },
     onSuccess: (_data, variables) => {

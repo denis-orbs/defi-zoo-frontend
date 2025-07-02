@@ -284,45 +284,110 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
       )}
 
       {canClaim && (
-        <div className='mb-2 rounded-lg border border-neutral-800 bg-neutral-900/50 p-3 sm:mb-3 sm:p-4'>
-          <div className='mb-2 flex items-center gap-1.5 sm:mb-3 sm:gap-2'>
-            {crowdsale?.offeringToken?.logoURI ? (
-              <div className='relative h-4 w-4 overflow-hidden rounded-full sm:h-6 sm:w-6'>
-                <Image
-                  src={crowdsale.offeringToken.logoURI}
-                  alt={offeringSymbol || ''}
-                  fill
-                  sizes='(max-width: 640px) 16px, 24px'
-                  className='object-cover'
-                />
-              </div>
-            ) : (
-              <div className='h-4 w-4 animate-pulse rounded-full bg-neutral-700 sm:h-6 sm:w-6' />
-            )}
-            <div>
-              <div className='text-[10px] text-neutral-400 sm:text-sm'>Available to claim:</div>
-              {remainingToClaim ? (
-                <div className='text-sm font-bold sm:text-lg'>
-                  {formatAmount(remainingToClaim)} {offeringSymbol}
-                  {offeringTokenPrice && (
-                    <span className='ml-1 text-[9px] text-neutral-400 sm:text-xs'>
-                      (≈${(parseFloat(remainingToClaim) * offeringTokenPrice).toFixed(2)})
-                    </span>
-                  )}
+        <div className='mb-2 flex flex-col items-start gap-4 rounded-lg border border-neutral-800 bg-neutral-900/50 p-3 sm:mb-3 sm:flex-row sm:p-4'>
+          <div className='flex w-full flex-col sm:flex-1'>
+            <div className='mb-2 flex items-center gap-1.5 sm:mb-3 sm:gap-2'>
+              {crowdsale?.offeringToken?.logoURI ? (
+                <div className='relative h-4 w-4 overflow-hidden rounded-full sm:h-6 sm:w-6'>
+                  <Image
+                    src={crowdsale.offeringToken.logoURI}
+                    alt={offeringSymbol || ''}
+                    fill
+                    sizes='(max-width: 640px) 16px, 24px'
+                    className='object-cover'
+                  />
                 </div>
               ) : (
-                <div className='h-5 w-32 animate-pulse rounded bg-neutral-700 sm:h-6' />
+                <div className='h-4 w-4 animate-pulse rounded-full bg-neutral-700 sm:h-6 sm:w-6' />
               )}
+              <div>
+                <div className='text-[10px] text-neutral-400 sm:text-sm'>Available to claim:</div>
+                {remainingToClaim ? (
+                  <div className='text-sm font-bold sm:text-lg'>
+                    {formatAmount(remainingToClaim)} {offeringSymbol}
+                    {offeringTokenPrice && (
+                      <span className='ml-1 text-[9px] text-neutral-400 sm:text-xs'>
+                        (≈${(parseFloat(remainingToClaim) * offeringTokenPrice).toFixed(2)})
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div className='h-5 w-32 animate-pulse rounded bg-neutral-700 sm:h-6' />
+                )}
+              </div>
+            </div>
+            <PrimaryButton
+              onClick={() => claim({ crowdsale, withBonus: false })}
+              disabled={isClaiming}
+              className='w-full py-2 text-xs font-bold sm:py-3 sm:text-base'
+            >
+              {isClaiming ? 'Processing...' : 'Claim'}
+            </PrimaryButton>
+            <div className='mt-3'>
+              <div className='mb-1 text-xs font-semibold'>Your Distribution</div>
+              <table className='w-full text-xs text-neutral-300'>
+                <tbody>
+                  <tr>
+                    <td>{offeringSymbol}:</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) / 4).toString())}</td>
+                  </tr>
+                  <tr>
+                    <td>ve{offeringSymbol} (locked for 180 days):</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) / 4).toString())}</td>
+                  </tr>
+                  <tr>
+                    <td>ve{offeringSymbol} (locked for 365 days):</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) / 4).toString())}</td>
+                  </tr>
+                  <tr>
+                    <td>ve{offeringSymbol} (locked for 720 days):</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) / 4).toString())}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
-
-          <PrimaryButton
-            onClick={() => claim({ crowdsale })}
-            disabled={isClaiming}
-            className='w-full py-2 text-xs font-bold sm:py-3 sm:text-base'
-          >
-            {isClaiming ? 'Processing...' : 'Claim Tokens'}
-          </PrimaryButton>
+          <div className='flex w-full flex-col sm:flex-1'>
+            <div className='pointer-events-none invisible hidden items-center sm:mb-3 sm:flex sm:gap-2'>
+              {crowdsale?.offeringToken?.logoURI ? (
+                <div className='relative h-4 w-4 overflow-hidden rounded-full sm:h-6 sm:w-6'>
+                  <Image
+                    src={crowdsale.offeringToken.logoURI}
+                    alt={offeringSymbol || ''}
+                    fill
+                    sizes='(max-width: 640px) 16px, 24px'
+                    className='object-cover'
+                  />
+                </div>
+              ) : (
+                <div className='h-4 w-4 animate-pulse rounded-full bg-neutral-700 sm:h-6 sm:w-6' />
+              )}
+              <div>
+                <div className='text-[10px] text-neutral-400 sm:text-sm'>Available to claim:</div>
+                <div className='text-sm font-bold sm:text-lg'>
+                  {formatAmount(remainingToClaim)} {offeringSymbol}
+                </div>
+              </div>
+            </div>
+            <PrimaryButton
+              onClick={() => claim({ crowdsale, withBonus: true })}
+              disabled={isClaiming}
+              className='w-full py-2 text-xs font-bold sm:py-3 sm:text-base'
+            >
+              {isClaiming ? 'Processing...' : 'Claim with Bonus'}
+            </PrimaryButton>
+            <div className='mt-3'>
+              <div className='mb-1 text-xs font-semibold'>Your Distribution with 10% Bonus</div>
+              <table className='w-full text-xs text-neutral-300'>
+                <tbody>
+                  <tr>
+                    <td>ve{offeringSymbol} (locked for 720 days):</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) * 1.1).toString())}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 

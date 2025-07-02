@@ -681,13 +681,22 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [{ internalType: 'address payable', name: 'beneficiary', type: 'address' }],
+    inputs: [
+      { internalType: 'address payable', name: 'beneficiary', type: 'address' },
+      { internalType: 'bool', name: '_withBonus', type: 'bool' },
+    ],
     name: 'withdrawTokens',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
-  { inputs: [], name: 'withdrawTokens', outputs: [], stateMutability: 'nonpayable', type: 'function' },
+  {
+    inputs: [{ internalType: 'bool', name: '_withBonus', type: 'bool' }],
+    name: 'withdrawTokens',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
   { stateMutability: 'payable', type: 'receive' },
 ] as const
 
