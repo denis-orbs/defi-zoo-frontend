@@ -1,28 +1,46 @@
-import { readContract } from '@wagmi/core'
-import BigNumber from 'bignumber.js'
+import { readContracts } from '@wagmi/core'
 import { Address } from 'viem'
 
-import { ERC20Abi } from '@/constant/abi'
-import { ZERO_VALUE } from '@/lib/utils'
+import { optionTokenClaimAbi } from '@/constant/abi'
 import { wagmiConfig } from '@/lib/wagmi'
-import { Asset } from '@/state/assets'
 
-export const fetchTokenClaimBalance = async ({
-  chainId,
-  account,
-  asset,
-}: {
-  chainId: number
-  account: Address
-  asset: Asset
-}): Promise<BigNumber> => {
-  console.log(chainId)
-  const balanceOf = await readContract(wagmiConfig, {
-    address: asset.address,
-    abi: ERC20Abi,
-    functionName: 'balanceOf',
-    args: [account],
-  })
+export const fetchShareData = async ({ address }: { address: Address }) => {
+  try {
+    const [precision, totalAirdrop, depositedAmount, ratio] = await readContracts(wagmiConfig, {
+      // @ts-ignore
+      contracts: [
+        {
+          address,
+          abi: optionTokenClaimAbi,
+          functionName: 'PRECISION',
+        },
+        {
+          address,
+          abi: optionTokenClaimAbi,
+          functionName: 'totalAirdrop',
+        },
+        {
+          address,
+          abi: optionTokenClaimAbi,
+          functionName: 'depositedAmount',
+          args: ['0x51284CdECCD28a49426bE275450cC2b9256dF42a'], // address bonus uniswap
+        },
+        {
+          address,
+          abi: optionTokenClaimAbi,
+          functionName: 'RATIO',
+        },
+      ],
+    })
 
-  return new BigNumber(balanceOf?.toString() || ZERO_VALUE)
+    return {
+      precision: precision.result as number,
+      totalAirdrop: totalAirdrop.result as number,
+      depositedAmount: depositedAmount.result as number,
+      ratio: ratio.result as number,
+    }
+  } catch (error) {
+    console.error('Error fetching share data:', error)
+    throw new Error('Failed to fetch share data')
+  }
 }

@@ -15,12 +15,14 @@ export default function ConfirmClaimModal({
   amount,
   claimTokens,
   isPending,
+  uniIncentive,
 }: {
   isOpen: boolean
   onClose: () => void
   amount?: string
   claimTokens: (bonus: boolean) => Promise<void>
   isPending: boolean
+  uniIncentive: number
 }) {
   const chainId = useChainId()
   const veCatxToken = PROTOCOL_VE_NFT[chainId]
@@ -99,7 +101,7 @@ export default function ConfirmClaimModal({
                 width={24}
                 height={24}
               />
-              <span>{formatAmount(amount, true)}</span>
+              <span>{formatAmount(uniIncentive, true)}</span>
               <span>Uniswap</span>
             </div>
             = $3,000

@@ -24,6 +24,7 @@ export default function ClaimPage() {
   const veCatxToken = PROTOCOL_VE_NFT[chainId]
   const optionToken = PROTOCOL_OPTIONS_TOKEN[chainId]
   const [inputAmount, setInputAmount] = useState('')
+  const [uniIncentive, setUniIncentive] = useState<number>(0)
   const [tab, setTab] = useState<string>('bonus')
   const [maxLockChecked, setMaxLockChecked] = useState<boolean>(true)
   const [openConfirmModal, setOpenConfirmModal] = useState<boolean>(false)
@@ -43,7 +44,7 @@ export default function ClaimPage() {
     [tab, setTab],
   )
   const {
-    data: { balance, token },
+    data: { balance, token, precision, totalAirdrop, depositedAmount, ratio },
   } = useTokenClaimBalance(earlyToken)
   const usdTotalValue = earlyToken ? formatAmount(Number(balance || ZERO_VALUE) * earlyToken.price, true, 2) : '0'
   const { mutateAsync: claim, isPending, isSuccess } = useClaimOptionTokens()
@@ -70,7 +71,17 @@ export default function ClaimPage() {
     if (isSuccess) {
       setOpenConfirmModal(false)
     }
-  }, [isSuccess])
+    if (inputAmount) {
+      const share = new BigNumber(depositedAmount)
+        .times(new BigNumber(precision))
+        .div(totalAirdrop)
+        .times(new BigNumber(inputAmount))
+        .div(new BigNumber(precision))
+      const ratioDecimal = Number(ratio) / 100_000
+      const shareFinal = share.minus(share.times(ratioDecimal))
+      setUniIncentive(+shareFinal)
+    }
+  }, [isSuccess, inputAmount, depositedAmount, totalAirdrop, precision, ratio])
   return (
     <div className='relative flex flex-col items-center gap-4'>
       <ConfirmClaimModal
@@ -79,6 +90,7 @@ export default function ClaimPage() {
         amount={inputAmount}
         claimTokens={claimTokens}
         isPending={isPending}
+        uniIncentive={uniIncentive}
       />
       <div className='flex flex-col' style={{ position: 'absolute', zIndex: -1, width: '100%' }}>
         <Image width={1043} height={296} className='w-full' src='/projects/catex/claimCover.png' alt='cover claim' />
@@ -142,7 +154,7 @@ export default function ClaimPage() {
                       width={24}
                       height={24}
                     />
-                    <span>{formatAmount(111222, true)}</span>
+                    <span>{formatAmount(inputAmount || '0', true)}</span>
                     <span>veCATX</span>
                   </div>
                   +
@@ -154,7 +166,7 @@ export default function ClaimPage() {
                       width={24}
                       height={24}
                     />
-                    <span>{formatAmount(111222, true)}</span>
+                    <span>{formatAmount(uniIncentive, true)}</span>
                     <span>Uniswap</span>
                   </div>
                 </div>
@@ -293,119 +305,6 @@ export default function ClaimPage() {
           )}
         </div>
       </div>
-      {/* {isLoading && (
-        <Box className='flex h-[160px] min-w-[225px] flex-col gap-4'>
-          <div className='flex items-start justify-between gap-4'>
-            <div className='flex items-center gap-3'>
-              <Skeleton className='h-6 w-[280px]' />
-            </div>
-          </div>
-          <div className='flex flex-col gap-2'>
-            <Skeleton className='h-5 w-[180px]' />
-            <Skeleton className='h-5 w-[280px]' />
-          </div>
-        </Box>
-      )}
-      {!isLoading && balance?.eq(ZERO_VALUE) && (
-        <Box className='flex h-[160px] min-w-[225px] flex-col items-center justify-center gap-4'>
-          <TextHeading className='mb-2 text-xl'>No tokens to claim</TextHeading>
-          <Paragraph className='max-w-md text-neutral-400'>Forgot to claim?</Paragraph>
-          <span className='cursor-pointer text-primary-500 hover:text-primary-400' onClick={() => push('/mining')}>
-            Head to the pre-mining page
-          </span>
-        </Box>
-      )}
-      {!isLoading && balance?.gt(ZERO_VALUE) && (
-        <div className='flex flex-col items-stretch justify-center gap-4 p-2 text-center lg:flex-row lg:p-0'>
-          <div className='flex w-full flex-col rounded-lg border-2 border-neutral-800 bg-neutral-900 p-8'>
-            <span className='text-2xl font-bold text-neutral-100'>Your Distribution</span>
-            <div className='grid grid-cols-1 gap-2 lg:grid-cols-12'>
-              <div className='col-[6_/_span_6] col-start-1 flex border-b p-4 lg:col-start-4'>
-                <div className='flex flex-1 items-center '>
-                  <span>CATX</span>
-                </div>
-                <div className='flex flex-1 items-center justify-end gap-2'>
-                  <span>{formatAmount(balance.div(4))}</span>
-                  <span className='font-bold text-neutral-500'>(≈ ${usdValue})</span>
-                </div>
-              </div>
-            </div>
-            <div className='grid grid-cols-1 gap-2 lg:grid-cols-12'>
-              <div className='col-[6_/_span_6] col-start-1 flex border-b p-4 lg:col-start-4'>
-                <div className='flex flex-1 items-center '>
-                  <span>eCATX</span>
-                </div>
-                <div className='flex flex-1 items-center justify-end gap-2'>
-                  <span>{formatAmount(balance.div(4))}</span>
-                  <span className='font-bold text-neutral-500'>(≈ ${usdValue})</span>
-                </div>
-              </div>
-            </div>
-            <div className='grid grid-cols-1 gap-2 lg:grid-cols-12'>
-              <div className='col-[6_/_span_6] col-start-1 flex lg:col-start-4'>
-                <div className='mt-3 flex flex-1'>
-                  {account ? (
-                    <PrimaryButton className='w-full' disabled={isClaimingStandard} onClick={() => handleClaim(false)}>
-                      {isClaimingStandard ? (
-                        <div className='flex items-center justify-center gap-2'>
-                          <LoadingIndicator color='primary' className='h-4 w-4' />
-                          <span>Claiming...</span>
-                        </div>
-                      ) : (
-                        'Claim'
-                      )}
-                    </PrimaryButton>
-                  ) : (
-                    <ConnectButton className='h-12 w-full text-lg' />
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='flex items-center justify-center gap-4 lg:flex-col'>
-            <div className='h-0.5 w-[70px] border-t border-neutral-700 lg:h-[42px] lg:w-1 lg:border-r lg:border-t-0' />
-            <div className='flex h-[46px] w-[46px] items-center justify-center rounded-full border-2 border-neutral-800 bg-neutral-900 font-bold text-neutral-100'>
-              OR
-            </div>
-            <div className='h-0.5 w-[70px] border-t border-neutral-700 lg:h-[42px] lg:w-1 lg:border-r lg:border-t-0' />
-          </div>
-          <div className='flex w-full flex-col rounded-lg border-2 border-neutral-800 bg-neutral-900 p-8'>
-            <span className='text-2xl font-bold text-neutral-100'>Your Distribution + Bonus</span>
-            <div className='grid grid-cols-1 gap-2 lg:grid-cols-12'>
-              <div className='col-[6_/_span_6] col-start-1 flex border-b p-4 lg:col-start-4'>
-                <div className='flex flex-1 items-center '>
-                  <span>eCATX</span>
-                </div>
-                <div className='flex flex-1 items-center justify-end gap-2'>
-                  <span>{formatAmount(balance)}</span>
-                  <span className='font-bold text-neutral-500'>(≈ ${usdValueWithBonus})</span>
-                </div>
-              </div>
-            </div>
-            <div className='grid grid-cols-1 gap-2 lg:grid-cols-12' style={{ height: '53px' }} />
-            <div className='grid grid-cols-1 gap-2 lg:grid-cols-12'>
-              <div className='col-[6_/_span_6] col-start-1 flex lg:col-start-4'>
-                <div className='mt-3 flex flex-1'>
-                  {account ? (
-                    <PrimaryButton className='w-full' disabled={isClaimingWithBonus} onClick={() => handleClaim(true)}>
-                      {isClaimingWithBonus ? (
-                        <div className='flex items-center justify-center gap-2'>
-                          <LoadingIndicator color='primary' className='h-4 w-4' />
-                          <span>Claiming...</span>
-                        </div>
-                      ) : (
-                        'Claim'
-                      )}
-                    </PrimaryButton>
-                  ) : (
-                    <ConnectButton className='h-12 w-full text-lg' />
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )} */}
     </div>
   )
 }

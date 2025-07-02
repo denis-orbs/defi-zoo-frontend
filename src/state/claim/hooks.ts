@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { Address, parseUnits } from 'viem'
 import { useAccount, useBalance } from 'wagmi'
@@ -9,6 +9,7 @@ import { fromWei, ZERO_VALUE } from '@/lib/utils'
 import { Asset, useApproveToken, useTokenByAddress } from '@/state/assets'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { claimOptionTokens } from '@/state/claim/mutations'
+import { fetchShareData } from '@/state/claim/queries'
 
 export function useTokenClaimBalance(earlyToken: Asset) {
   const { chainId, address: account } = useAccount()
@@ -26,7 +27,11 @@ export function useTokenClaimBalance(earlyToken: Asset) {
       staleTime: 60_000,
     },
   })
-
+  const { data: shareData } = useQuery({
+    queryKey: ['shareData', earlyTokenAddress],
+    queryFn: () => fetchShareData({ address: CONTRACTS.earlyClaim[chainId] }),
+    enabled: Boolean(earlyTokenAddress),
+  })
   return {
     data: {
       balance: fromWei(data?.value ?? ZERO_VALUE, token?.decimals ?? 18),
@@ -36,6 +41,7 @@ export function useTokenClaimBalance(earlyToken: Asset) {
         formattedBalance: fromWei(data?.value ?? ZERO_VALUE, token?.decimals ?? 18).toString(),
         ...earlyToken,
       },
+      ...shareData,
     },
     ...rest,
   }
