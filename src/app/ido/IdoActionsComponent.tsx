@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
-import { PrimaryButton } from '@/components/buttons/Button'
+import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import Input from '@/components/input'
 import { formatAmount } from '@/lib/utils'
 import { useClaimTokens, useCommit, useCommitTokens, useWithdrawCommitment } from '@/state/crowdsale/hooks'
@@ -316,13 +316,13 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
                 )}
               </div>
             </div>
-            <PrimaryButton
+            <EmphasisButton
               onClick={() => claim({ crowdsale, withBonus: false })}
               disabled={isClaiming}
               className='w-full py-2 text-xs font-bold sm:py-3 sm:text-base'
             >
               {isClaiming ? 'Processing...' : 'Claim'}
-            </PrimaryButton>
+            </EmphasisButton>
             <div className='mt-3'>
               <div className='mb-1 text-xs font-semibold'>Your Distribution</div>
               <table className='w-full text-xs text-neutral-300'>
@@ -377,12 +377,12 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
               {isClaiming ? 'Processing...' : 'Claim with Bonus'}
             </PrimaryButton>
             <div className='mt-3'>
-              <div className='mb-1 text-xs font-semibold'>Your Distribution with 10% Bonus</div>
+              <div className='mb-1 text-xs font-semibold'>Your Distribution with 20% Bonus</div>
               <table className='w-full text-xs text-neutral-300'>
                 <tbody>
                   <tr>
                     <td>ve{offeringSymbol} (locked for 720 days):</td>
-                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) * 1.1).toString())}</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) * 1.2).toString())}</td>
                   </tr>
                 </tbody>
               </table>
