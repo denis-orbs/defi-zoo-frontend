@@ -307,6 +307,8 @@ export const trackIdo = ({
   contractAddress,
   commit,
   withdraw,
+  withBonus = false,
+  isWhitelisted = false,
 }: IdoParams) => {
   const eventType = 'ido'
   const eventName = commit ? 'commit' : withdraw ? 'withdraw' : 'claim'
@@ -317,6 +319,8 @@ export const trackIdo = ({
       amount,
       currency,
       contractAddress: contractAddress?.substring(2),
+      withBonus,
+      isWhitelisted,
     }
     trackEvent(eventType, eventName, parameters)
   } catch (error) {

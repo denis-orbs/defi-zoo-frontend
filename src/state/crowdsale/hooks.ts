@@ -237,6 +237,8 @@ export function useClaimTokens() {
           variables.crowdsale.offeringToken?.price && variables.crowdsale.account?.tokenAmount
             ? Number(variables.crowdsale.account.tokenAmount) * variables.crowdsale.offeringToken.price
             : undefined,
+        withBonus: variables.withBonus,
+        isWhitelisted: variables.crowdsale.account?.isWhitelisted,
       })
     },
   })
