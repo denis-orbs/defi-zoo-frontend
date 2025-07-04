@@ -71,7 +71,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.Analytics]: false,
-    [FeatureFlag.V2ManageLiquidity]: true,
+    [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
