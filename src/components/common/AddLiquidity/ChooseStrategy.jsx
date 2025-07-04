@@ -98,18 +98,22 @@ export default function ChooseStrategy({
   isReverse,
   setIsReverse,
   isModal,
+  isUniswap4,
 }) {
   const { data: pairs } = usePairs()
   const fusionPairs = useFusionPairs()
   const { t } = useTranslation()
 
   const pair = useMemo(() => {
-    const found = (pairs ?? []).find(
-      ele =>
-        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(firstAsset)) &&
-        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(secondAsset)) &&
-        pairType === ele.type,
-    )
+    const found = (pairs ?? []).find(ele => {
+      const asset0 = isUniswap4 ? firstAsset?.address : wrappedAddress(firstAsset)
+      const asset1 = isUniswap4 ? secondAsset?.address : wrappedAddress(secondAsset)
+      return (
+        [ele.token0?.address, ele.token1?.address].includes(asset0) &&
+        [ele.token0?.address, ele.token1?.address].includes(asset1) &&
+        pairType === ele.type
+      )
+    })
     if (!found) return
     const pool = (fusionPairs ?? []).find(ele => found.address.toLowerCase() === ele.address)
     const result = {
@@ -117,7 +121,7 @@ export default function ChooseStrategy({
       currentTick: Number(pool?.globalState.tick || 0),
     }
     return result
-  }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
+  }, [pairs, fusionPairs, firstAsset, secondAsset, pairType, isUniswap4])
 
   const dispatch = useDispatch()
   const chainId = useChainId()

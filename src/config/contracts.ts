@@ -185,13 +185,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
     [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0xEb6EA277d7b0a876444dab30eEF0f154F406CfB4',
   },
   [ContractName.VaultDeployer]: {
     [linea.id]: '0x75178e0a2829B73E3AE4C21eE64F4B684085392a',
     [zircuit.id]: '0x8fC4aFAA9B4C3cbE97F08e040e945411EFb18993',
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x89EC5589c030FcEf8c29E7EeC491D2E73b53A623',
   },
   [ContractName.PoolDeployer]: {
     [linea.id]: '0x9A89490F1056A7BC607EC53F93b921fE666A2C48',

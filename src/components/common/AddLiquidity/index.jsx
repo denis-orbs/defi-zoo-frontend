@@ -22,6 +22,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
   const [secondAsset, setSecondAsset] = useState()
   const [firstAddress, setFirstAddress] = useState()
   const [secondAddress, setSecondAddress] = useState()
+  const [isUniswap4, setIsUniswap4] = useState(false)
 
   const { data: assets } = useUserBalances()
 
@@ -33,6 +34,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
       setPairType(pool.type)
       setFirstAddress(pool.token0.address)
       setSecondAddress(pool.token1.address)
+      setIsUniswap4(pool.isUniswap4 || false)
     }
   }, [assets, pool, firstAsset, secondAsset, pairType])
 
@@ -71,6 +73,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
             isReverse={isReverse}
             setIsReverse={setIsReverse}
             isModal={isModal}
+            isUniswap4={isUniswap4}
           />
         ) : (
           <V1Add
