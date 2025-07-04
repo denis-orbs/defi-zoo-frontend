@@ -179,7 +179,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0xFc13Ebe7FEB9595D70195E9168aA7F3acE153621',
     [zircuit.id]: '0x41Be49Fb2eB229722E40626E2D92A490979c53D9',
     [polygon.id]: '0x0ddE95c42f4621080909492e679333eBd722C0b4',
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x74584D4b32cf96eB524d55553273394884609Be5',
   },
   [ContractName.VaultDepositGuard]: {
     [linea.id]: '0x57C9d919AEA56171506cfb62B60ce76be0A079DF',
@@ -191,7 +191,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x75178e0a2829B73E3AE4C21eE64F4B684085392a',
     [zircuit.id]: '0x8fC4aFAA9B4C3cbE97F08e040e945411EFb18993',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0x89EC5589c030FcEf8c29E7EeC491D2E73b53A623',
+    [unichain.id]: '0xf0d92E5F6Ccd4E095C4097c1635c7A75D7226114',
   },
   [ContractName.PoolDeployer]: {
     [linea.id]: '0x9A89490F1056A7BC607EC53F93b921fE666A2C48',
