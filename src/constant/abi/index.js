@@ -9,6 +9,7 @@ import extraRewarderAbi from './extraRewarder.json'
 import factoryAbi from './factory.json'
 import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
+import merkleTreeAbi from './merkleTree.json'
 import arabicAbi from './mint/arabicNumeral.json'
 import characterSetAbi from './mint/characterSet.json'
 import emojiClubAbi from './mint/emojiClub.json'
@@ -54,6 +55,7 @@ export {
   gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
+  merkleTreeAbi,
   minterAbi,
   multiCallAbi,
   muonAbi,
