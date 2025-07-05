@@ -197,7 +197,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x9A89490F1056A7BC607EC53F93b921fE666A2C48',
     [zircuit.id]: '0xaCe08222DDC8e57a8c86c6229901405d4EEE6673',
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0xF9fe90051FD5C50143fC8aC17d619B6049613444',
   },
   [ContractName.SteerPeriphery]: {
     [linea.id]: '0x0C5c5BEB833fD382b04e039f151942DC3D9A60ce',

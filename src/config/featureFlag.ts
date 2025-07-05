@@ -65,7 +65,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
   },
   [unichain.id]: {
     [FeatureFlag.SquidBridge]: false,
-    [FeatureFlag.PreMining]: true,
+    [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
