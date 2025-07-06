@@ -28,7 +28,7 @@ export default function ConfirmClaimModal({
   const veCatxToken = PROTOCOL_VE_NFT[chainId]
   const earlyToken = PROTOCOL_EARLY_TOKEN[chainId]
   const optionToken = PROTOCOL_OPTIONS_TOKEN[chainId]
-  const usdValueNormal = new BigNumber(amount || '0').div(4).times(earlyToken?.price || 0)
+  const usdValueNormal = new BigNumber(amount || '0').div(3).times(earlyToken?.price || 0)
   return (
     <Modal
       isOpen={isOpen}
@@ -70,17 +70,6 @@ export default function ConfirmClaimModal({
         </div>
         <div className='flex w-full justify-between rounded-lg border-2 border-neutral-800 p-3'>
           <div className='flex w-full flex-col items-center justify-center gap-2 text-xl text-neutral-200 lg:flex-row'>
-            <div className='flex items-center gap-2'>
-              <Image
-                src={veCatxToken.logoURI}
-                alt={veCatxToken.symbol}
-                className='h-6 w-6 rounded-full'
-                width={24}
-                height={24}
-              />
-              <span className='text-md font-bold text-neutral-200'>{amount || '0'} veCATX</span>
-            </div>
-            +
             <div className='bg-gradient inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-700 p-1.5 text-sm text-neutral-50'>
               <Image
                 src={earlyToken.logoURI}
@@ -102,9 +91,8 @@ export default function ConfirmClaimModal({
                 height={24}
               />
               <span>{formatAmount(uniIncentive, true)}</span>
-              <span>Uniswap</span>
+              <span>UNI Tokens</span>
             </div>
-            = $3,000
           </div>
         </div>
         <SecondaryButton
@@ -126,7 +114,7 @@ export default function ConfirmClaimModal({
             />
             <div className='flex flex-col'>
               <span className='text-md font-bold text-neutral-200'>
-                {formatAmount(new BigNumber(amount || '0').div(4))} oCATX
+                {formatAmount(new BigNumber(amount || '0').div(3))} oCATX
               </span>
               <span className='text-xs text-neutral-200'>${formatAmount(usdValueNormal)}</span>
             </div>
@@ -141,7 +129,7 @@ export default function ConfirmClaimModal({
             />
             <div className='flex flex-col'>
               <span className='text-md font-bold text-neutral-200'>
-                {formatAmount(new BigNumber(amount || '0').div(4))} veCATX
+                {formatAmount(new BigNumber(amount || '0').div(3))} veCATX
               </span>
               <span className='text-xs text-neutral-200'>${formatAmount(usdValueNormal)}</span>
             </div>

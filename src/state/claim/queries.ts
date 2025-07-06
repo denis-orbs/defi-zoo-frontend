@@ -6,15 +6,16 @@ import { wagmiConfig } from '@/lib/wagmi'
 
 export const fetchShareData = async ({ address }: { address: Address }) => {
   try {
-    const [precision, totalAirdrop, depositedAmount, ratio] = await readContracts(wagmiConfig, {
+    // First get the UNI token address and total airdrop
+    const [extraTokens0, totalAirdrop] = await readContracts(wagmiConfig, {
       contracts:
         // @ts-ignore
         [
           {
             address,
             abi: optionTokenClaimAbi,
-            functionName: 'PRECISION',
-            args: [],
+            functionName: 'extraTokens',
+            args: [0], // UNI token address
           },
           {
             address,
@@ -22,26 +23,27 @@ export const fetchShareData = async ({ address }: { address: Address }) => {
             functionName: 'totalAirdrop',
             args: [],
           },
+        ],
+    })
+
+    // Then get the deposited amount for the UNI token
+    const [depositedAmount] = await readContracts(wagmiConfig, {
+      contracts:
+        // @ts-ignore
+        [
           {
             address,
             abi: optionTokenClaimAbi,
             functionName: 'depositedAmount',
-            args: ['0x51284CdECCD28a49426bE275450cC2b9256dF42a'], // address bonus uniswap
-          },
-          {
-            address,
-            abi: optionTokenClaimAbi,
-            functionName: 'RATIO',
-            args: [],
+            args: [extraTokens0.result], // Use the actual UNI token address
           },
         ],
     })
 
     return {
-      precision: precision.result as number,
+      extraTokenAddress: extraTokens0.result as string,
       totalAirdrop: totalAirdrop.result as number,
       depositedAmount: depositedAmount.result as number,
-      ratio: ratio.result as number,
     }
   } catch (error) {
     console.error('Error fetching share data:', error)

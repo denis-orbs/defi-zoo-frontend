@@ -44,7 +44,7 @@ export default function ClaimPage() {
     [tab, setTab],
   )
   const {
-    data: { balance, token, precision, totalAirdrop, depositedAmount, ratio },
+    data: { balance, token, totalAirdrop, depositedAmount },
   } = useTokenClaimBalance(earlyToken)
   const usdTotalValue = earlyToken ? formatAmount(Number(balance || ZERO_VALUE) * earlyToken.price, true, 2) : '0'
   const { mutateAsync: claim, isPending, isSuccess } = useClaimOptionTokens()
@@ -72,16 +72,11 @@ export default function ClaimPage() {
       setOpenConfirmModal(false)
     }
     if (inputAmount) {
-      const share = new BigNumber(depositedAmount)
-        .times(new BigNumber(precision))
-        .div(totalAirdrop)
-        .times(new BigNumber(inputAmount))
-        .div(new BigNumber(precision))
-      const ratioDecimal = Number(ratio) / 100_000
-      const shareFinal = share.minus(share.times(ratioDecimal))
-      setUniIncentive(+shareFinal)
+      // Simple calculation: share = (depositedAmount / totalAirdrop) * inputAmount
+      const share = new BigNumber(depositedAmount).div(totalAirdrop).times(new BigNumber(inputAmount))
+      setUniIncentive(+share)
     }
-  }, [isSuccess, inputAmount, depositedAmount, totalAirdrop, precision, ratio])
+  }, [isSuccess, inputAmount, depositedAmount, totalAirdrop])
   return (
     <div className='relative flex flex-col items-center gap-4'>
       <ConfirmClaimModal
@@ -99,8 +94,7 @@ export default function ClaimPage() {
         <div className='flex flex-col gap-4'>
           <h1 className='text-2xl font-bold text-neutral-100 lg:text-3xl '>eCATX Token Claim</h1>
           <p className='max-w-3xl text-sm text-neutral-300 lg:text-base'>
-            Please connect your wallet to claim tokens and select convert option. No migration needed, polygon tokens
-            already airdroped 1 to 1 at unichain.
+            Claim and convert your eCATX tokens to veCATX for voting rewards.
           </p>
         </div>
         <div className='mt-[26px] flex w-full flex-col gap-3 rounded-lg border-2 border-neutral-800 bg-neutral-900 p-2 lg:p-5'>
@@ -145,7 +139,6 @@ export default function ClaimPage() {
             <>
               <div className='mt-[-10px] flex w-full flex-col justify-between gap-3 rounded-lg border-2 border-neutral-800 p-2 pb-3 pt-3 lg:flex-row lg:gap-0'>
                 <div className='flex flex-col items-center justify-center gap-1 text-xl text-neutral-200 lg:flex-row'>
-                  <span className='text-lg'>{formatAmount(inputAmount || '0', true)}</span>+
                   <div className='bg-gradient inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-700 p-1.5 text-sm text-neutral-50'>
                     <Image
                       src={earlyToken.logoURI}
@@ -167,7 +160,7 @@ export default function ClaimPage() {
                       height={24}
                     />
                     <span>{formatAmount(uniIncentive, true)}</span>
-                    <span>Uniswap</span>
+                    <span>UNI Tokens</span>
                   </div>
                 </div>
                 <div className='inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-600 p-1.5 text-sm text-neutral-200'>
@@ -178,7 +171,7 @@ export default function ClaimPage() {
                     width={24}
                     height={24}
                   />
-                  <span>{veCatxToken.symbol}</span>
+                  <span>With Bonus</span>
                 </div>
               </div>
               <div className='flex items-center space-x-4'>
@@ -205,8 +198,7 @@ export default function ClaimPage() {
                 </div>
                 <div className='flex w-full items-center justify-center text-center'>
                   <span className='text-xs text-primary-700'>
-                    Lock eCATX into veCATX to earn and govern. Vote with veCATX to earn voting incentives and trading
-                    fees. veCATX can be transferred, merged and split. You can hold multiple positions.
+                    Lock CATX tokens for voting rewards and earning potential.
                   </span>
                 </div>
               </div>
@@ -216,7 +208,7 @@ export default function ClaimPage() {
             <>
               <div className='mt-[-10px] flex flex-col items-center justify-between rounded-lg border-2 border-neutral-800 p-3 lg:flex-row'>
                 <span className='text-lg font-medium text-neutral-400'>
-                  {formatAmount(new BigNumber(inputAmount || '0').div(4))}
+                  {formatAmount(new BigNumber(inputAmount || '0').div(3))}
                 </span>
                 <div className='flex flex-col items-center gap-2 lg:flex-row'>
                   <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
@@ -248,7 +240,7 @@ export default function ClaimPage() {
               </div>
               <div className='mt-[-10px] flex flex-col items-center justify-between rounded-lg border-2 border-neutral-800 p-3 lg:flex-row'>
                 <span className='text-lg font-medium text-neutral-400'>
-                  {formatAmount(new BigNumber(inputAmount || '0').div(4))}
+                  {formatAmount(new BigNumber(inputAmount || '0').div(3))}
                 </span>
                 <div className='flex flex-col items-center gap-2 lg:flex-row'>
                   <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
@@ -269,7 +261,7 @@ export default function ClaimPage() {
               </div>
               <div className='flex flex-col items-center justify-center gap-1 rounded-lg bg-primary-950 p-3 lg:flex-row'>
                 <span className='text-xs font-bold text-secondary-200'>
-                  veCATX up to 33% Bonus + Uni Rewards for 2 Years lock.
+                  Convert to eCATX up to 50% Bonus + UNI Rewards.
                 </span>
                 <span
                   className='cursor-pointer text-xs font-bold text-primary-600 underline'
