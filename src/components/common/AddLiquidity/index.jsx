@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react'
 
-import ChooseStrategyV2 from '@/components/addLiquidity/ChooseStrategyV2'
 import { PAIR_TYPES } from '@/constant'
 import { useUserBalances } from '@/state/assets'
 
@@ -87,13 +86,12 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
             isAdd={isAdd}
           />
         ))}
-      {currentStep === 2 && isAutomatic && !isUniswap4 && (
-        <FusionAdd strategy={isAdd ? pool : strategy} isModal={isModal} isAdd={isAdd} />
-      )}
-      {currentStep === 2 && !isAutomatic && !isUniswap4 && (
-        <ManualAdd firstAsset={firstAsset} secondAsset={secondAsset} isReverse={isReverse} isModal={isModal} />
-      )}
-      {currentStep === 2 && isAutomatic && isUniswap4 && <ChooseStrategyV2 pair={pool} />}
+      {currentStep === 2 &&
+        (isAutomatic ? (
+          <FusionAdd strategy={isAdd ? pool : strategy} isModal={isModal} isAdd={isAdd} />
+        ) : (
+          <ManualAdd firstAsset={firstAsset} secondAsset={secondAsset} isReverse={isReverse} isModal={isModal} />
+        ))}
 
       {currentStep === 3 && (
         <V1Add
