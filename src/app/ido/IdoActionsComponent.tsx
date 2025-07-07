@@ -391,9 +391,8 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
             {crowdsale?.account?.isWhitelisted && (
               <div className='mt-2 rounded-lg bg-primary-900/20 p-2 text-[10px] text-primary-300 sm:mt-3 sm:p-3 sm:text-sm'>
                 <span className='font-bold'>
-                  As a whitelisted participant, by selecting ‘Claim with Bonus’ and max-locking, you’ll receive a 15%
-                  bonus on your claimable amount. You’ll also receive an additional 10% in veCATX via airdrop after the
-                  claim period, along with a commemorative CATEX-01 NFT.
+                  Whitelisted users will receive an extra 10% in veCATX via airdrop and a special CATEX-01 NFT after
+                  claiming with max-lock.
                 </span>
               </div>
             )}

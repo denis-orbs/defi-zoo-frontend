@@ -4,7 +4,7 @@ import { linea, polygon, unichain } from 'viem/chains'
 import { Asset } from '@/state/assets/types'
 
 import { SupportedChainIds } from './chains'
-import { PROTOCOL_TOKEN, STABLECOINS } from './tokens'
+import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS } from './tokens'
 
 export enum IdoSaleType {
   PUBLIC = 'PUBLIC',
@@ -56,20 +56,20 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
   },
   [unichain.id]: {
     enabled: true,
-    title: 'Latex Public Sale',
-    description: 'Join the LATX token sale to get early access to the native liquidity layer of Unichain.',
-    startDate: new Date('2025-06-27T19:15:00Z'),
+    title: 'Catex Public Sale',
+    description: 'Join the CATX token sale to get early access to the native liquidity layer of Unichain.',
+    startDate: new Date('2025-07-14T13:00:00Z'),
     saleType: IdoSaleType.PUBLIC,
-    bannerImage: 'https://avatars.githubusercontent.com/u/27028219',
+    bannerImage: '/images/catex-sale-banner.png',
     offeringToken: {
-      address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409',
+      address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409', // TODO: Update to the correct address
       chainId: unichain.id,
       decimals: 18,
-      logoURI: 'https://avatars.githubusercontent.com/u/27028219?s=40&v=4',
-      name: 'LATEX',
-      symbol: 'LATX',
+      logoURI: '/images/catx-logo.png',
+      name: 'CATEX',
+      symbol: 'CATX',
     },
-    fundraisingToken: PROTOCOL_TOKEN[unichain.id],
+    fundraisingToken: BLUECHIPS[unichain.id]?.UNI,
   },
 }
 

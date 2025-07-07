@@ -68,7 +68,7 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
             </div>
 
             {/* Timer in top right - only show if we have start time */}
-            {startTime && <IdoTimerComponent crowdsale={crowdsale} isPostponed />}
+            {startTime && <IdoTimerComponent crowdsale={crowdsale} />}
           </div>
 
           {/* Title and description */}

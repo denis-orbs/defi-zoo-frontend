@@ -126,7 +126,7 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
             <h3 className='mb-2 text-lg font-semibold text-white'>How to Participate</h3>
             <div className='space-y-2 text-sm text-neutral-300'>
               <p>1. Connect your wallet to the Unichain network</p>
-              <p>2. Ensure you have sufficient USDT for participation</p>
+              <p>2. Ensure you have sufficient $UNI tokens for participation</p>
               <p>3. Enter the amount you wish to commit</p>
               <p>4. Confirm your transaction</p>
               <p>5. Claim your tokens once the sale is finalized</p>
