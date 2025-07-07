@@ -3,7 +3,7 @@ const nextConfig = {
   eslint: {
     dirs: ['src'],
   },
-  transpilePackages: ['@0xsquid/widget'],
+  transpilePackages: [],
 
   reactStrictMode: true,
   swcMinify: true,
