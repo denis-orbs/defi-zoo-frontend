@@ -10,7 +10,7 @@ import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { formatAmount } from '@/lib/utils'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
-import { Manager } from '@/state/pools/types'
+import { Manager, PoolVariant } from '@/state/pools/types'
 
 import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
@@ -93,7 +93,7 @@ export function PositionActionButtons({ pool }) {
             setPopup={setIsManageOpen}
             setSelectedPool={() => {}}
             pool={pool}
-            isSingleDeposit={pool?.manager === Manager.ICHI}
+            isSingleDeposit={pool?.manager === Manager.ICHI || pool?.variant === PoolVariant.UNIV4}
           />
         ))}
     </div>
