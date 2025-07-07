@@ -378,12 +378,12 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
             </PrimaryButton>
 
             <div className='mt-3'>
-              <div className='mb-1 text-xs font-semibold'>Your Distribution with 20% Bonus</div>
+              <div className='mb-1 text-xs font-semibold'>Your Distribution with 15% Bonus</div>
               <table className='w-full text-xs text-neutral-300'>
                 <tbody>
                   <tr>
                     <td>ve{offeringSymbol} (locked for 720 days):</td>
-                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) * 1.2).toString())}</td>
+                    <td className='text-right'>{formatAmount((parseFloat(remainingToClaim) * 1.15).toString())}</td>
                   </tr>
                 </tbody>
               </table>
@@ -391,8 +391,7 @@ export function IdoActionsComponent({ crowdsale }: IdoActionsComponentProps) {
             {crowdsale?.account?.isWhitelisted && (
               <div className='mt-2 rounded-lg bg-primary-900/20 p-2 text-[10px] text-primary-300 sm:mt-3 sm:p-3 sm:text-sm'>
                 <span className='font-bold'>
-                  Whitelisted users will receive an extra 10% in veCATX via airdrop and a special CATEX-01 NFT after
-                  claiming with max-lock.
+                  Congratulations! As a whitelisted user, you’ll receive an extra 10% veCATX via airdrop after claiming.
                 </span>
               </div>
             )}
