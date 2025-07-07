@@ -348,7 +348,7 @@ export const trackWalletConnection = ({ walletAddress }: WalletConnectionParams)
 
 export const trackClaimOptionTokens = (parameters: ClaimOptionTokenParams) => {
   const eventType = 'claim'
-  const eventName = 'ecatx-claim'
+  const eventName = 'etoken-claim'
   try {
     trackEvent(eventType, eventName, parameters)
   } catch (error) {
