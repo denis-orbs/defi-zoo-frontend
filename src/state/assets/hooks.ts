@@ -3,6 +3,7 @@ import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { getCorrectChainId } from '@/config'
 import CONTRACTS from '@/config/contracts'
 import { findTokenBalance } from '@/state/assets/utils'
 
@@ -234,10 +235,11 @@ export function useApproveToken() {
 export function useProtocolToken() {
   const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
+  const correctChainId = getCorrectChainId(chainId)
 
   if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
   return {
-    data: findTokenBalance(userBalances, CONTRACTS.protocolToken[chainId]),
+    data: findTokenBalance(userBalances, CONTRACTS.protocolToken[correctChainId]),
     isLoading: false,
   }
 }

@@ -2,7 +2,7 @@ import { getBalance, GetBalanceReturnType, readContract, readContracts } from '@
 import BigNumber from 'bignumber.js'
 import { Address, erc20Abi, formatUnits, parseUnits } from 'viem'
 
-import { serviceUrls } from '@/config'
+import { getCorrectChainId, serviceUrls } from '@/config'
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
 import { sanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/lib/wagmi'
@@ -19,15 +19,16 @@ import { Asset } from './types'
  * @throws {Error} If the network request fails
  */
 export async function fetchAssets({ chainId }: { chainId: number }): Promise<Asset[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/tracking/assets`)
+  const correctChainId = getCorrectChainId(chainId)
+  const response = await fetch(`${serviceUrls[correctChainId].backend}/tracking/assets`)
   if (!response.ok) {
     throw new Error('Failed to fetch assets, Network response was not ok')
   }
   const assets = await response.json()
   // todo: figure out a better way to handle native assets
   const nativeAsset = {
-    ...NATIVE_CURRENCY[chainId],
-    price: assets.find(asset => asset.address === NATIVE_CURRENCY[chainId].address)?.price,
+    ...NATIVE_CURRENCY[correctChainId],
+    price: assets.find(asset => asset.address === NATIVE_CURRENCY[correctChainId].address)?.price,
   }
   return [nativeAsset, ...assets]
 }
@@ -53,13 +54,14 @@ export async function fetchVerifiedAssets({
   baseAssets: Asset[]
 }): Promise<{ assets: Asset[]; hasChanges: boolean }> {
   try {
+    const correctChainId = getCorrectChainId(chainId)
     // Early return if no assets or chainId mismatch
-    if (!baseAssets.length || baseAssets?.some(asset => asset.chainId !== chainId)) {
+    if (!baseAssets.length || baseAssets?.some(asset => asset.chainId !== correctChainId)) {
       console.warn('Chain ID mismatch or no assets, skipping verification')
       return { assets: baseAssets, hasChanges: false }
     }
 
-    const trustedListResponse = await fetch(`${serviceUrls[chainId].listRepo}/tokens/${chainId}.json`)
+    const trustedListResponse = await fetch(`${serviceUrls[correctChainId].listRepo}/tokens/${correctChainId}.json`)
     if (!trustedListResponse.ok) {
       console.warn('Failed to fetch trusted assets list for verification.')
       return { assets: baseAssets, hasChanges: false }
@@ -92,12 +94,13 @@ export async function fetchUserNativeBalance({
   assets: Asset[]
   account?: Address
 }): Promise<Asset> {
+  const correctChainId = getCorrectChainId(chainId)
   const wrappedNative = assets.find(
-    asset => asset.address?.toLowerCase() === WRAPPED_NATIVE[chainId].address?.toLowerCase(),
+    asset => asset.address?.toLowerCase() === WRAPPED_NATIVE[correctChainId].address?.toLowerCase(),
   )
   if (!account) {
     return {
-      ...NATIVE_CURRENCY[chainId],
+      ...NATIVE_CURRENCY[correctChainId],
       balance: new BigNumber(0),
       formattedBalance: '0',
       price: wrappedNative?.price,
@@ -111,9 +114,9 @@ export async function fetchUserNativeBalance({
   const nativeBalance = response?.value.toString()
 
   return {
-    ...NATIVE_CURRENCY[chainId],
+    ...NATIVE_CURRENCY[correctChainId],
     balance: new BigNumber(nativeBalance),
-    formattedBalance: formatUnits(response.value, NATIVE_CURRENCY[chainId].decimals),
+    formattedBalance: formatUnits(response.value, NATIVE_CURRENCY[correctChainId].decimals),
     price: wrappedNative?.price,
   }
 }
@@ -149,8 +152,9 @@ export async function fetchUserAssets({
   account?: Address
   chainId: number
 }): Promise<Asset[]> {
+  const correctChainId = getCorrectChainId(chainId)
   // Filter out the native currency
-  const nonNativeAssets = assets.filter(asset => asset.address !== NATIVE_CURRENCY[chainId].address)
+  const nonNativeAssets = assets.filter(asset => asset.address !== NATIVE_CURRENCY[correctChainId].address)
   const calls = nonNativeAssets.map(asset => ({
     address: asset.address,
     abi: erc20Abi,

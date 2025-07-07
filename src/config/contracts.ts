@@ -201,7 +201,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   },
   [ContractName.SteerPeriphery]: {
     [linea.id]: '0x0C5c5BEB833fD382b04e039f151942DC3D9A60ce',
-    [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
+    [zircuit.id]: '0xd90c8970708ffdfc403bdb56636621e3e9cce921',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
   },
@@ -233,7 +233,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFB5E0550ee7eE9a50e8318Be1442C1B6380bbC8b',
-    [unichain.id]: '0x74584D4b32cf96eB524d55553273394884609Be5',
+    [unichain.id]: '0x3150278f7FDf95F4dD3fe2905925b98CAE62DE42',
   },
   // Init Hashes
   [ContractName.PoolInitCodeHash]: {
