@@ -88,3 +88,9 @@ export type ClaimOptionTokenParams = {
   amount: string | number
   bonus: boolean
 }
+
+export type AirdropParams = {
+  walletAddress: string
+  amount: string | number
+  currency: string
+}

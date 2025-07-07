@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { trackRewards } from '@/lib/tracking/tracking'
+import { trackAirdrop } from '@/lib/tracking/tracking'
 
 import { claimAirdrop } from './mutations'
 import { fetchAirdropData, fetchHasClaimed } from './queries'
@@ -55,9 +55,10 @@ export function useClaimAirdrop() {
 
       // Track the claim event
       if (account) {
-        trackRewards({
+        trackAirdrop({
           walletAddress: account,
-          optionAmount: variables.airdropData.claimable.toString(),
+          amount: variables.airdropData.claimable.toString(),
+          currency: 'veToken',
         })
       }
     },

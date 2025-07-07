@@ -2,6 +2,7 @@
 
 import { PROTOCOL_TOKEN } from '@/config'
 import {
+  AirdropParams,
   ClaimOptionTokenParams,
   IdoParams,
   LiquidityParams,
@@ -354,5 +355,21 @@ export const trackClaimOptionTokens = (parameters: ClaimOptionTokenParams) => {
   } catch (error) {
     trackError({ walletAddress: parameters.walletAddress.substring(2), eventName, eventType })
     console.error('Failed to claim option tokens:', error)
+  }
+}
+
+export const trackAirdrop = ({ walletAddress, amount, currency }: AirdropParams) => {
+  const eventType = 'claim'
+  const eventName = 'airdrop'
+  try {
+    const parameters = {
+      walletAddress: walletAddress.substring(2),
+      amount,
+      currency,
+    }
+    trackEvent(eventType, eventName, parameters)
+  } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to claim airdrop:', error)
   }
 }
