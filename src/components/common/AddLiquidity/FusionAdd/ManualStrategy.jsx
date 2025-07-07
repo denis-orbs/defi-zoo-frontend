@@ -311,7 +311,7 @@ function ManualStrategy({ firstAsset, secondAsset, isReverse, setIsReverse }) {
       {!mintInfo.noLiquidity && (
         <div className='-mb-2 flex items-center justify-center'>
           <TextHeading className='text-sm'>
-            {t('Current Price: [price] [symbolA] [symbolB]', {
+            {t('Current Price: [price] [symbolA] per [symbolB]', {
               price: currentPrice,
               symbolA: unwrappedSymbol(quoteCurrency),
               symbolB: unwrappedSymbol(baseCurrency),

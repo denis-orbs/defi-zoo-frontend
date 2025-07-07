@@ -348,7 +348,7 @@ function Header() {
           !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
             ? {
                 heading: t('Roar2Earn'),
-                subheading: t('Create content, roar loud, earn rewards.'),
+                subheading: t('Create content, roar loud, earn rewards'),
                 onClickHandler: () => {
                   window.open('https://roar2earn.defizoo.fi/', '_blank')
                 },
