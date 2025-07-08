@@ -21,6 +21,7 @@ export enum FeatureFlag {
   V2ManageLiquidity = 'v2ManageLiquidity',
   // Homepage Flags
   showHomepageBannerState = 'showHomepageBannerState',
+  ManualStrategy = 'manualStrategy',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -36,6 +37,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ManualStrategy]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -49,6 +51,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ManualStrategy]: true,
   },
   [polygon.id]: {
     [FeatureFlag.SquidBridge]: true,
@@ -62,6 +65,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.ManualStrategy]: true,
   },
   [unichain.id]: {
     [FeatureFlag.SquidBridge]: false,
@@ -76,6 +80,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.ManualStrategy]: false,
   },
 }
 
