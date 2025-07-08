@@ -37,7 +37,7 @@ export function IdoBanner() {
             style={{ backgroundColor: currentColors.buttonText }}
           />
           <span className='text-sm font-medium sm:text-base' style={{ color: currentColors.buttonText }}>
-            Don't miss out{' '}
+            Catex IDO on Unichain — coming soon.{' '}
             <a
               href='https://app.catex.fi/ido'
               target='_blank'
@@ -45,7 +45,7 @@ export function IdoBanner() {
               className='font-bold underline hover:no-underline'
               style={{ color: currentColors.buttonText }}
             >
-              $CATX sale on Unichain
+              Learn more.
             </a>
           </span>
         </div>
