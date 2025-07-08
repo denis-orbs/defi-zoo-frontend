@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { unichain } from 'viem/chains'
 import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
@@ -245,7 +246,7 @@ function Header() {
             onMouseEnter: () => router.prefetch('/pools'),
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.Ido)
+      chainId === unichain.id
         ? {
             label: t('IDO'),
             active: pathname.includes('/ido'),
@@ -253,7 +254,6 @@ function Header() {
               push('/ido')
             },
             onMouseEnter: () => router.prefetch('/ido'),
-            isHighlight: true,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
