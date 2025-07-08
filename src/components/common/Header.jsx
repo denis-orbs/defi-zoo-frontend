@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { unichain } from 'viem/chains'
 import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
@@ -223,7 +224,7 @@ function Header() {
               push('/mining')
             },
             onMouseEnter: () => router.prefetch('/mining'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
           ? {
@@ -245,7 +246,7 @@ function Header() {
             onMouseEnter: () => router.prefetch('/pools'),
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.Ido)
+      chainId === unichain.id
         ? {
             label: t('IDO'),
             active: pathname.includes('/ido'),
@@ -263,7 +264,7 @@ function Header() {
             onClickHandler: () => {
               window.open('https://roar2earn.defizoo.fi/', '_blank')
             },
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
@@ -312,7 +313,7 @@ function Header() {
               push('/optimize')
             },
             onMouseEnter: () => router.prefetch('/optimize'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       {

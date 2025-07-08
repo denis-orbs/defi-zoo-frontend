@@ -18,13 +18,13 @@ export function IdoTimerComponent({ crowdsale, isPostponed = false }: IdoTimerCo
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
 
   useEffect(() => {
-    // Update current time every second - COMMENTED OUT for postponement
-    // if (!isPostponed) {
-    //   const interval = setInterval(() => {
-    //     setCurrentTime(Math.floor(Date.now() / 1000))
-    //   }, 1000)
-    //   return () => clearInterval(interval)
-    // }
+    // Update current time every second - ENABLED for countdown
+    if (!isPostponed) {
+      const interval = setInterval(() => {
+        _setCurrentTime(Math.floor(Date.now() / 1000))
+      }, 1000)
+      return () => clearInterval(interval)
+    }
   }, [isPostponed])
 
   // Calculate countdown
