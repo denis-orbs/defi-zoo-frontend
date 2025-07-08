@@ -302,18 +302,20 @@ export default function Swap({
           {/* Right side - Chart and Route */}
           <div className='w-full lg:min-w-[500px] lg:flex-1'>
             <SwapChart assetIn={fromAsset} assetOut={toAsset} />
-            <Box className='mt-4 w-full'>
-              <RouteDetails
-                isWrap={isWrap}
-                isUnwrap={isUnwrap}
-                bestQuote={bestQuote}
-                loadingQuote={loadingQuote}
-                formattedAmounts={formattedAmounts}
-                fromAsset={fromAsset}
-                toAsset={toAsset}
-                refetch={refetch}
-              />
-            </Box>
+            {!isTwap && (
+              <Box className='mt-4 w-full'>
+                <RouteDetails
+                  isWrap={isWrap}
+                  isUnwrap={isUnwrap}
+                  bestQuote={bestQuote}
+                  loadingQuote={loadingQuote}
+                  formattedAmounts={formattedAmounts}
+                  fromAsset={fromAsset}
+                  toAsset={toAsset}
+                  refetch={refetch}
+                />
+              </Box>
+            )}
           </div>
         </div>
       ) : (
