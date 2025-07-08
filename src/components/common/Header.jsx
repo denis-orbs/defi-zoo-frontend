@@ -224,7 +224,7 @@ function Header() {
               push('/mining')
             },
             onMouseEnter: () => router.prefetch('/mining'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
           ? {
@@ -254,6 +254,7 @@ function Header() {
               push('/ido')
             },
             onMouseEnter: () => router.prefetch('/ido'),
+            isHighlight: true,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
@@ -263,7 +264,7 @@ function Header() {
             onClickHandler: () => {
               window.open('https://roar2earn.defizoo.fi/', '_blank')
             },
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
@@ -312,7 +313,7 @@ function Header() {
               push('/optimize')
             },
             onMouseEnter: () => router.prefetch('/optimize'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       {

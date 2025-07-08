@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { unichain } from 'viem/chains'
 import { useAccount, useChainId } from 'wagmi'
 
 import ConnectButton from '@/components/buttons/ConnectButton'
@@ -88,19 +89,21 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
         <IdoHeaderComponent crowdsale={crowdsale} />
 
         <div className='px-2 pb-4 md:px-6'>
-          {/* Show CountdownComponent when sale hasn't started, otherwise show UserFinanceComponent */}
-          {saleStarted && crowdsale ? (
-            <UserFinanceComponent crowdsale={crowdsale} key={`finance-user-${forceRefreshCounter}`} />
-          ) : (
-            <IdoCountdownComponent
-              crowdsale={crowdsale}
-              onCountdownComplete={handleCountdownComplete}
-              key={`countdown-${forceRefreshCounter}`}
-            />
-          )}
+          {/* Show CountdownComponent only on unichain, otherwise show static sale info */}
+          {chainId === unichain.id ? (
+            saleStarted && crowdsale ? (
+              <UserFinanceComponent crowdsale={crowdsale} key={`finance-user-${forceRefreshCounter}`} />
+            ) : (
+              <IdoCountdownComponent
+                crowdsale={crowdsale}
+                onCountdownComplete={handleCountdownComplete}
+                key={`countdown-${forceRefreshCounter}`}
+              />
+            )
+          ) : null}
 
-          {/* Connect wallet or actions - only show if we have a crowdsale contract */}
-          {crowdsale && (
+          {/* Connect wallet or actions - only show if we have a crowdsale contract and on unichain */}
+          {crowdsale && chainId === unichain.id && (
             <>
               {!isConnected ? (
                 <div className='mt-6'>
@@ -113,7 +116,7 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
           )}
 
           {/* Show IDO details below actions when sale has started and we have contract data */}
-          {saleStarted && crowdsale && (
+          {saleStarted && crowdsale && chainId === unichain.id && (
             <IdoDetailsComponent
               crowdsale={crowdsale}
               className='mt-4'
