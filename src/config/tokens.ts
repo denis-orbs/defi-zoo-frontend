@@ -119,7 +119,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: zeroAddress,
+    address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409', // MOCK CATX
   },
 }
 
@@ -369,7 +369,16 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
     },
   },
   [polygon.id]: {},
-  [unichain.id]: {},
+  [unichain.id]: {
+    UNI: {
+      name: 'Uniswap',
+      symbol: 'UNI',
+      address: '0x8f187aA05619a017077f5308904739877ce9eA21',
+      chainId: unichain.id,
+      decimals: 18,
+      logoURI: 'https://assets.coingecko.com/coins/images/12504/large/uniswap-logo.png?1720676669',
+    },
+  },
 }
 // End routing tokens
 

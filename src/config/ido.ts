@@ -1,10 +1,10 @@
 import { zeroAddress } from 'viem'
-import { linea, polygon } from 'viem/chains'
+import { linea, polygon, unichain } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
 import { SupportedChainIds } from './chains'
-import { PROTOCOL_TOKEN, STABLECOINS } from './tokens'
+import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS } from './tokens'
 
 export enum IdoSaleType {
   PUBLIC = 'PUBLIC',
@@ -53,6 +53,23 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
       symbol: 'BRV',
     },
     fundraisingToken: STABLECOINS[linea.id]?.USDT,
+  },
+  [unichain.id]: {
+    enabled: true,
+    title: 'Catex Public Sale',
+    description: 'Join the CATX token sale to get early access to the native liquidity layer of Unichain.',
+    startDate: new Date('2025-07-14T13:00:00Z'),
+    saleType: IdoSaleType.PUBLIC,
+    bannerImage: '/images/catex-sale-banner.png',
+    offeringToken: {
+      address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409', // TODO: Update to the correct address
+      chainId: unichain.id,
+      decimals: 18,
+      logoURI: '/images/catx-logo.png',
+      name: 'CATEX',
+      symbol: 'CATX',
+    },
+    fundraisingToken: BLUECHIPS[unichain.id]?.UNI,
   },
 }
 

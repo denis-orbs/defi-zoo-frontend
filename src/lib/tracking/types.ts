@@ -77,6 +77,8 @@ export type IdoParams = {
   contractAddress?: string
   commit?: boolean
   withdraw?: boolean
+  withBonus?: boolean
+  isWhitelisted?: boolean
 }
 
 export type WalletConnectionParams = {
