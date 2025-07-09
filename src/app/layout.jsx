@@ -10,6 +10,7 @@ import '@/styles/globals.css'
 import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 
+import { IdoBanner } from '@/components/common/IdoBanner'
 import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
 import { getActiveGtag } from '@/config'
@@ -82,6 +83,7 @@ export default function RootLayout({ children }) {
       <body suppressHydrationWarning className={montserrat.className}>
         {siteConfig.adroll && <AdRollPixel advId={siteConfig.adroll.adv_id} pixId={siteConfig.adroll.pix_id} />}
         <Providers initialState={initialState}>
+          <IdoBanner />
           <Header />
           {children}
           <TransactionWatcher />
