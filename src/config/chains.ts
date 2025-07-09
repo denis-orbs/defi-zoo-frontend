@@ -1,5 +1,6 @@
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
+export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
 export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain]
 
@@ -35,6 +36,18 @@ export function getOrderedChains() {
     if (b.id === defaultChainId) return 1
     return 0
   })
+}
+
+export function isWrongNetwork(chainId: number) {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  return !allowedChains.includes(chainId)
+}
+
+export function getCorrectChainId(chainId: number) {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  return allowedChains.includes(chainId) ? chainId : defaultChainId
 }
 
 // const DEFAULT_CLAIM_GAS = '12000000'

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { unichain } from 'viem/chains'
 import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
@@ -191,7 +192,7 @@ function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
-  const { currentProject, currentFeatures } = useProject()
+  const { currentProject } = useProject()
 
   const router = useRouter()
   const { push } = router
@@ -223,7 +224,7 @@ function Header() {
               push('/mining')
             },
             onMouseEnter: () => router.prefetch('/mining'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
           ? {
@@ -245,7 +246,7 @@ function Header() {
             onMouseEnter: () => router.prefetch('/pools'),
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.Ido)
+      chainId === unichain.id
         ? {
             label: t('IDO'),
             active: pathname.includes('/ido'),
@@ -263,7 +264,7 @@ function Header() {
             onClickHandler: () => {
               window.open('https://roar2earn.defizoo.fi/', '_blank')
             },
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
@@ -312,7 +313,7 @@ function Header() {
               push('/optimize')
             },
             onMouseEnter: () => router.prefetch('/optimize'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       {
@@ -329,7 +330,7 @@ function Header() {
           {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
-            onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
+            onClickHandler: () => push('/bridge'),
           },
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
             ? {
@@ -348,7 +349,7 @@ function Header() {
           !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
             ? {
                 heading: t('Roar2Earn'),
-                subheading: t('Create content, roar loud, earn rewards.'),
+                subheading: t('Create content, roar loud, earn rewards'),
                 onClickHandler: () => {
                   window.open('https://roar2earn.defizoo.fi/', '_blank')
                 },
@@ -357,7 +358,7 @@ function Header() {
         ].filter(Boolean),
       },
     ].filter(Boolean)
-  }, [t, pathname, currentProject, push, currentFeatures?.squidBridge, router])
+  }, [t, pathname, currentProject, push, router])
 
   const submenus = useMemo(() => {
     const subs = [
@@ -424,7 +425,7 @@ function Header() {
 
   return (
     <div>
-      <header className='fixed top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
+      <header className='relative top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
         <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-6 lg:pt-3'>
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Image
@@ -618,7 +619,7 @@ function Header() {
         <TxnModal />
       </header>
       {pathname.startsWith('/dashboard') && (
-        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[92px] lg:flex lg:px-60 lg:py-5'>
+        <div className='relative top-[64px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[92px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
         </div>
       )}

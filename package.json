@@ -19,6 +19,13 @@
     "i18n-parse": "i18next 'src/**/*.{js,jsx,ts,tsx}' -c i18next-parser.config.js"
   },
   "dependencies": {
+    "@bigmi/react": "^0.3.1",
+    "@blockend/widget": "^1.0.28",
+    "@cosmjs/cosmwasm-stargate": "^0.33.1",
+    "@cosmjs/proto-signing": "^0.33.1",
+    "@cosmjs/stargate": "^0.33.1",
+    "@dynamic-labs/sdk-react-core": "^4.20.1",
+    "@dynamic-labs/solana": "^4.20.1",
     "@ethereumjs/common": "^4.3.0",
     "@ethersproject/solidity": "^5.7.0",
     "@ethersproject/units": "^5.7.0",
@@ -35,6 +42,9 @@
     "@types/d3-sankey": "^0.12.4",
     "@vercel/analytics": "^1.1.4",
     "@vercel/speed-insights": "^1.0.2",
+    "@walletconnect/core": "^2.21.2",
+    "@walletconnect/modal": "^2.7.0",
+    "@walletconnect/universal-provider": "^2.21.2",
     "big.js": "^5.2.2",
     "bignumber.js": "^9.1.2",
     "clsx": "^2.0.0",
@@ -82,7 +92,9 @@
     "uuid": "^9.0.1",
     "viem": "^2.21.60",
     "wagmi": "^2.14.11",
-    "yarn-deduplicate": "^6.0.2"
+    "yarn-deduplicate": "^6.0.2",
+    "graz": "^0.3.2",
+    "@graz-sh/types": "^0.0.14"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.3",

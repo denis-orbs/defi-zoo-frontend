@@ -70,18 +70,18 @@ export function PositionActionButtons({ pool }) {
   }
 
   return (
-    <div className='flex w-full items-center gap-2'>
+    <div className='flex w-full items-center gap-2 lg:w-auto'>
       <EmphasisButton className='flex-1' onClick={() => setIsManageOpen(true)}>
         {t('Add')}
       </EmphasisButton>
 
       <EmphasisButton
-        className='flex-1'
+        className='min-w-[90px] flex-1 whitespace-nowrap'
         onClick={handleClaim}
         isLoading={isClaiming}
         disabled={!pool?.account?.gaugeEarned?.gt(0) || isClaiming}
       >
-        {isClaiming ? t('Claiming...') : t('Claim')}
+        {isClaiming ? t('Claiming') : t('Claim')}
       </EmphasisButton>
 
       {isManageOpen &&

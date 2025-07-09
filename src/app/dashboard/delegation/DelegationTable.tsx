@@ -16,6 +16,7 @@
 
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useChainId } from 'wagmi'
 
 import AprDisplay from '@/components/apr'
 import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
@@ -54,6 +55,7 @@ export default function DelegationTable({
   currentProject,
 }: DelegationTableProps) {
   const { t } = useTranslation()
+  const chainId = useChainId()
 
   const managerSortOptions = [
     {
@@ -134,8 +136,28 @@ export default function DelegationTable({
   ]
 
   const tableData = useMemo(() => {
+    // Filter out non-delegable partners unless user is currently delegated to them
+    const filteredData = data.filter(item => {
+      if (type === 'managers') {
+        const nonDelegablePartners = ['defiedge', 'clipfinance']
+        // Only filter out ichi on chain 59144
+        if (chainId === 59144) {
+          nonDelegablePartners.push('ichi')
+        }
+
+        const isNonDelegable = nonDelegablePartners.includes(item?.title?.toLowerCase())
+        const isCurrentlyDelegated = veNft && veNft.delegatee?.toLowerCase() === item?.address?.toLowerCase()
+
+        // Show if it's delegable OR if user is currently delegated to it
+        return !isNonDelegable || isCurrentlyDelegated
+      }
+
+      // For autovoters, show all (no filtering needed based on the conversation)
+      return true
+    })
+
     if (type === 'managers') {
-      return data.map(manager => ({
+      return filteredData.map(manager => ({
         alm: (
           <div className='flex items-center justify-start'>
             <NextImage
@@ -176,37 +198,39 @@ export default function DelegationTable({
         ),
         activeVotes: <Paragraph>{formatAmount(manager?.epochVotes)}</Paragraph>,
         totalVotes: <Paragraph>{formatAmount(manager?.votingPower || 0)}</Paragraph>,
-        action: ['defiedge', 'clipfinance'].includes(manager?.title) ? (
-          <PrimaryButton disabled className='w-full lg:w-auto'>
-            {t('delegate')}
-          </PrimaryButton>
-        ) : veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
-          <TertiaryButton
-            className='w-full lg:w-auto'
-            disabled={delegationPending}
-            onClick={() => {
-              onDelegate({ id: veNft.id, to: account })
-            }}
-          >
-            {t('undelegate')}
-          </TertiaryButton>
-        ) : (
-          <PrimaryButton
-            className='w-full lg:w-auto'
-            disabled={delegationPending || !veNft}
-            onClick={() => {
-              onDelegate({ id: veNft.id, to: manager?.address })
-            }}
-          >
-            {t('delegate')}
-          </PrimaryButton>
-        ),
+        action:
+          veNft && veNft.delegatee?.toLowerCase() === manager?.address?.toLowerCase() ? (
+            <TertiaryButton
+              className='w-full py-3 lg:w-auto'
+              disabled={delegationPending}
+              onClick={() => {
+                onDelegate({ id: veNft.id, to: account })
+              }}
+            >
+              {t('undelegate')}
+            </TertiaryButton>
+          ) : (
+            <PrimaryButton
+              className='w-full lg:w-auto'
+              disabled={
+                delegationPending ||
+                !veNft ||
+                ['defiedge', 'clipfinance'].includes(manager?.title?.toLowerCase()) ||
+                (chainId === 59144 && manager?.title?.toLowerCase() === 'ichi')
+              }
+              onClick={() => {
+                onDelegate({ id: veNft.id, to: manager?.address })
+              }}
+            >
+              {t('delegate')}
+            </PrimaryButton>
+          ),
         manager,
       }))
     }
 
     // Autovoters table data
-    return data.map(autoVoter => ({
+    return filteredData.map(autoVoter => ({
       title: (
         <div className='flex items-center justify-start gap-3'>
           <IconGroup
@@ -250,7 +274,7 @@ export default function DelegationTable({
         ),
       autoVoter,
     }))
-  }, [data, type, veNft, account, delegationPending, onDelegate, currentProject?.socials?.analyticsUrl, t])
+  }, [data, type, veNft, account, delegationPending, onDelegate, currentProject?.socials?.analyticsUrl, chainId, t])
 
   return (
     <Table

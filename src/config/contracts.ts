@@ -201,7 +201,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
   },
   [ContractName.SteerPeriphery]: {
     [linea.id]: '0x0C5c5BEB833fD382b04e039f151942DC3D9A60ce',
-    [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
+    [zircuit.id]: '0xd90c8970708ffdfc403bdb56636621e3e9cce921',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
   },
@@ -221,13 +221,14 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
+    //  [unichain.id]: '0x18f6708868c5c0a3D9E906B2bA8354f02743e329', // change this
     [unichain.id]: zeroAddress,
   },
   [ContractName.PointsList]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFfd1A0EE83C2cCE900C1a3A163c778F7fdF77570',
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x895f1D88CE945b2e3A1966AF8d9dd1875660dAF1', // change this too
   },
   [ContractName.GammaUniProxyV2]: {
     [linea.id]: zeroAddress,

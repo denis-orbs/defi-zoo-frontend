@@ -19,16 +19,15 @@ import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { callMulti } from '@/lib/contractActions'
-import { cn, formatAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
+import { cn, formatAmount, wrappedAddress } from '@/lib/utils'
 import { usePairs } from '@/state/pairs'
 import { Manager } from '@/state/pools/types'
-import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
+import { setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { InfoCircleWhite, InfoIcon } from '@/svgs'
 
 import { fetchDefiedgeInfo } from './FusionAdd/DefiedgeAdd'
 import { fetchGammaInfo } from './FusionAdd/GammaAdd'
-import LiquidityChartRangeInput from './FusionAdd/LiquidityChartRangeInput'
 import ManualStrategy from './FusionAdd/ManualStrategy'
 
 const feeAmount = 3000
@@ -151,21 +150,6 @@ export default function ChooseStrategy({
 
     return mintInfo.invertPrice ? mintInfo.price.invert().toSignificant(5) : mintInfo.price.toSignificant(5)
   }, [mintInfo])
-
-  const currentPrice = useMemo(() => {
-    if (!mintInfo.price) return
-
-    const _price = mintInfo.invertPrice
-      ? parseFloat(mintInfo.price.invert().toSignificant(5))
-      : parseFloat(mintInfo.price.toSignificant(5))
-
-    if (Number(_price) <= 0.0001) {
-      return '< 0.0001'
-    }
-    return `${_price}`
-  }, [mintInfo.price, mintInfo.invertPrice])
-
-  const { [Bound.LOWER]: priceLower, [Bound.UPPER]: priceUpper } = useMemo(() => mintInfo.pricesAtTicks, [mintInfo])
 
   useEffect(() => {
     if (!price || !strategy) return
@@ -337,32 +321,6 @@ export default function ChooseStrategy({
                   </div>
                 )}
               </div>
-              {!mintInfo.noLiquidity && strategyData && (
-                <>
-                  <div className='-mb-2 flex items-center justify-center'>
-                    <TextHeading className='text-sm'>
-                      {t('Current Price: [price] [symbolA] [symbolB]', {
-                        price: currentPrice,
-                        symbolA: unwrappedSymbol(quoteCurrency),
-                        symbolB: unwrappedSymbol(baseCurrency),
-                      })}
-                    </TextHeading>
-                  </div>
-                  <LiquidityChartRangeInput
-                    currencyA={baseCurrency ?? undefined}
-                    currencyB={quoteCurrency ?? undefined}
-                    feeAmount={mintInfo.dynamicFee}
-                    ticksAtLimit={mintInfo.ticksAtLimit}
-                    price={price ? parseFloat(price) : undefined}
-                    priceLower={priceLower}
-                    priceUpper={priceUpper}
-                    onLeftRangeInput={onLeftRangeInput}
-                    onRightRangeInput={onRightRangeInput}
-                    interactive={false}
-                    handleShow={!!strategy}
-                  />
-                </>
-              )}
             </div>
           ) : isManualStrategyEnabled ? (
             <ManualStrategy
