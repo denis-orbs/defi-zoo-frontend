@@ -53,7 +53,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     docs: 'https://catex.gitbook.io/catex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
-    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/chore/unichain-dummy',
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/chore/catex-prod',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
     rpcs: ['https://unichain.drpc.org'],
   },
