@@ -425,6 +425,7 @@ export const TRENDING_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
   [unichain.id]: [
     '0x4200000000000000000000000000000000000006',
     '0x078d782b760474a361dda0af3839290b0ef57ad6',
-    '0x8f187aA05619a017077f5308904739877ce9eA21',
+    '0x8f187aa05619a017077f5308904739877ce9ea21',
+    '0x756ee6857f915a2b5366f2ef56d8d13857aef8ad',
   ],
 }
