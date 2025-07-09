@@ -79,31 +79,31 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x8D95f56b0Bac46e8ac1d3A3F12FB1E5BC39b4c0c',
     [zircuit.id]: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xb1A7Bb7ba4faD1Ba18e9477A0B7321D7A2f190fF',
+    [unichain.id]: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
   [ContractName.VEDistributer]: {
     [linea.id]: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
     [zircuit.id]: '0xcc40c2359B62Ce6ae501176da3198A0Cd170c407',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xfAfBf21CCa115DD7B1f0034f012ef95b436EAd27',
+    [unichain.id]: '0x859Bc405264e1280E0299070Fc1D22Db96dFA7BE',
   },
   [ContractName.Voter]: {
     [linea.id]: '0x0B2c83B6e39E32f694a86633B4d1Fe69d13b63c5',
     [zircuit.id]: '0x426bD5345B024a7E70CdEc62886417Ec715e78B5',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0x00f52e2e4376E964171B6aC0361830649bEe3B04',
+    [unichain.id]: '0x91Ce198D363328ae2F3C06581fb0fCd7ba2CFBC3',
   },
   [ContractName.Minter]: {
     [linea.id]: '0x9030ae4D0997658de58D274f79d3074B1BeB19D4',
     [zircuit.id]: '0x4257EbC433872aFf46D9fc85920B6A373fc56B97',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xFedeb6ED5a99eAf363ad71a78317eD3fD14E4246',
+    [unichain.id]: '0xa3be56ea49c721770a9a31e9d50989a8234be983',
   },
   [ContractName.PairAPI]: {
     [linea.id]: '0x6c84329CC8c37376eb32db50a17F3bFc917c3665',
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
     [polygon.id]: '0x857b8D61b7216E906E55bb5dca2A0b04F0485334',
-    [unichain.id]: '0x6Db721AF409660521743a3099866bf7E2734d913',
+    [unichain.id]: '0x9D61c9FA1264300B166d0122a0006377465Bc5cF',
   },
   // TODO: Add pairApiSimple for linea & zircuit
   // PairAPISimple is the same as PairApi we can remove
@@ -129,13 +129,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x8297F18d1e55013620f46fDA07FF59f393796672',
     [zircuit.id]: '0x9D6676023e4566A5E600fCC998AF6c2439b95B03',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xc74DE388D5238EddCD21248979f966Fd2320745c',
+    [unichain.id]: '0x1fA66d46064622A566fbb6a002077Cd5fb504d67',
   },
   [ContractName.RewardsAPI]: {
     [linea.id]: '0x6DC1dff60096195c9d4c2B89C4Bd64C3644F8b41',
     [zircuit.id]: '0x361936e61585DeaE3D7888D1CAec0EfA6F80588a',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xc7E9DefA8094aDe166e269Df44F9578BF46fB029',
+    [unichain.id]: '0xC9eb85533F2B94a88F6639759fFE3e4F52Bb5875',
   },
   // Need to add contracts for linea not zircuit
   [ContractName.OpenOceanRouter]: {
