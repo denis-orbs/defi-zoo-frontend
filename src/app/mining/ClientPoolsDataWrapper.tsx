@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import BigNumber from 'bignumber.js'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from 'wagmi'
@@ -13,7 +13,7 @@ import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import CustomTooltip from '@/components/tooltip'
 import { useProject } from '@/context/ProjectProvider'
-import { useEcatexTracking, useUserPreMiningData } from '@/state/preMining/hooks'
+import { useEcatexTracking, usePreMiningHarvestAll, useUserPreMiningData } from '@/state/preMining/hooks'
 
 import MigrationBanner from './MigrationBanner'
 import MiningTable from './MiningTable'
@@ -23,7 +23,6 @@ import MiningTable from './MiningTable'
  */
 
 export default function ClientPoolsDataWrapper({ initialPools }) {
-  const router = useRouter()
   const { address } = useAccount()
   const { data: ecatexData } = useEcatexTracking(address)
   // Use the hook to handle all table params
@@ -46,6 +45,26 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
 
   // Fetch pre-mining data on the client
   const { data: preMiningPools } = useUserPreMiningData({ initialPools })
+
+  const { mutateAsync: harvestAllRewards, isPending: isHarvesting } = usePreMiningHarvestAll()
+
+  const totalPendingRewards = React.useMemo(() => {
+    if (!preMiningPools) return new BigNumber(0)
+    return preMiningPools.reduce((total, pool) => total.plus(pool.account?.earnings || 0), new BigNumber(0))
+  }, [preMiningPools])
+
+  const hasPendingRewards = totalPendingRewards.gt(0)
+
+  // Handle harvest all rewards
+  const handleHarvestAll = useCallback(async () => {
+    if (!preMiningPools || !hasPendingRewards) return
+
+    try {
+      await harvestAllRewards({ pools: preMiningPools })
+    } catch (error) {
+      console.error('Failed to harvest rewards:', error)
+    }
+  }, [preMiningPools, hasPendingRewards, harvestAllRewards])
 
   // View selection options
   const viewSelections = React.useMemo(
@@ -100,14 +119,12 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
             </CustomTooltip>
           )}
           <PrimaryButton
-            disabled={ecatexData?.locked}
+            disabled={ecatexData?.locked || !hasPendingRewards || isHarvesting}
             className='max-h-8 w-full sm:max-h-10 sm:w-auto'
             data-tooltip-id='claim-tooltip'
-            onClick={() => {
-              router.push('/claim')
-            }}
+            onClick={handleHarvestAll}
           >
-            Claim Rewards
+            {isHarvesting ? 'Harvesting...' : 'Harvest Rewards'}
           </PrimaryButton>
           <Selection className='w-full max-w-[350px] sm:max-w-[250px]' data={viewSelections} isFull />
         </div>
