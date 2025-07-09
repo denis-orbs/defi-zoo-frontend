@@ -12,7 +12,7 @@ export default function BraveaSocialLinks({ className = '' }: BraveaSocialLinksP
     <div className={`flex items-center justify-center gap-2 ${className}`}>
       {/* Learn More button */}
       <Link
-        href='https://catex.gitbook.io/catex'
+        href='https://catex.gitbook.io/catex/info-and-security/catex-ido-and-token-launch-strategy'
         className='rounded-full bg-neutral-800 px-3 py-1 text-sm font-medium text-neutral-200 transition-all duration-200 hover:bg-primary-600 hover:text-white'
         target='_blank'
         rel='noopener noreferrer'
