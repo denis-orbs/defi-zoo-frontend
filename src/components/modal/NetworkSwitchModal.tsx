@@ -1,10 +1,11 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
+import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useDisconnect, useSwitchChain } from 'wagmi'
 
-import { OutlinedButton } from '@/components/buttons/Button'
+import { OutlinedButton, PrimaryButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import { SUPPORTED_CHAINS } from '@/config'
 import { projectContent } from '@/config/content'
@@ -79,6 +80,11 @@ function NetworkSwitchModal({ isOpen, closeModal, allowedChains }: NetworkSwitch
                     </div>
                   </motion.button>
                 ))}
+              </div>
+              <div className='mt-4'>
+                <Link href='/bridge'>
+                  <PrimaryButton className='w-full'>Bridge</PrimaryButton>
+                </Link>
               </div>
               <div className='mt-4'>
                 <OutlinedButton onClick={handleDisconnect} className='w-full'>
