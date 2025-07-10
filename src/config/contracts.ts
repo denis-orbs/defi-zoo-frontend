@@ -47,6 +47,7 @@ export enum ContractName {
   PoolInitCodeHash = 'poolInitCodeHash',
   // V1
   PairInitCodeHash = 'pairInitCodeHash',
+  EarlyClaim = 'earlyClaim',
 }
 
 // oLYNX
@@ -117,13 +118,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0xaE371eB1AA7d464408423B9F400056A3b133E4d9',
   },
   [ContractName.AirdropClaim]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x6eD7B91C8133E85921f8028b51A8248488B3336C',
   },
   [ContractName.VENFTAPI]: {
     [linea.id]: '0x8297F18d1e55013620f46fDA07FF59f393796672',
@@ -256,6 +257,12 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x6aDEB1c65CabcCFfd2A562dC9542a2D6FDD6E0d4',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+  },
+  [ContractName.EarlyClaim]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: '0x44a252B90751BF2f1dadf5C57eB31F39F645dA1f',
   },
 }
 

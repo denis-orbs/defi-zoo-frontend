@@ -228,6 +228,41 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
   },
 }
 
+export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
+  [linea.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/earlyToken.png',
+    address: zeroAddress,
+  },
+  [zircuit.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/earlyToken.png',
+    address: zeroAddress,
+  },
+  [polygon.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/earlyToken.png',
+    address: zeroAddress,
+  },
+  [unichain.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    price: 0.15,
+    logoURI: '/projects/catex/tokenLogo.png',
+    address: '0x6F32C0BA9Cb2241810e3De2e5B8d77a9b18442Bd',
+  },
+}
 // TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes
 // These will not be typesafed so they will be optional. The routing file pulls these tokens to create routing paths
 // Stables
