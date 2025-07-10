@@ -123,6 +123,73 @@ export function ClientIdoWrapper({ initialData }: ClientIdoWrapperProps) {
               key={`finance-details-${forceRefreshCounter}`}
             />
           )}
+          <div className='mt-6 rounded-lg bg-neutral-800/50 p-4'>
+            <h3 className='mb-2 text-lg font-semibold text-white'>Sale Info – Your Early Access to CATEX</h3>
+            <div className='space-y-2 text-sm text-neutral-300'>
+              <p>
+                The CATEX Native Sale is your exclusive opportunity to join early and align with the protocol before
+                TGE. The best terms are reserved for early contributors.
+              </p>
+              <p>
+                To join the whitelist phase, you must hold a{' '}
+                <a
+                  href='https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2/KDsUCnfb2dKliS31zK_abKhR0w3wYCYzLmIyop24jBI'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='text-primary-400 underline hover:text-primary-300'
+                >
+                  CATEX-0 NFT
+                </a>
+                . This NFT not only grants early access, but also qualifies you for a bonus veCATX airdrop and higher
+                contribution limits.
+              </p>
+              <p>
+                After the whitelist phase, remaining allocation will open to the public via first-come, first-served
+                (FCFS).
+              </p>
+              <div className='mt-3'>
+                <span className='font-semibold text-white'>Sale Details:</span>
+                <ul className='ml-4 mt-1 list-disc'>
+                  <li>Token Price: $0.10</li>
+                  <li>Raise Target: $50,000</li>
+                  <li>
+                    Phases:
+                    <ul className='ml-4 list-[circle]'>
+                      <li>Whitelist (24 hours)</li>
+                      <li>Public FCFS (until sold out)</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div className='mt-3'>
+                <span className='font-semibold text-white'>Vesting Breakdown:</span>
+                <ul className='ml-4 mt-1 list-disc'>
+                  <li>25% unlocked at TGE</li>
+                  <li>
+                    Remaining 75% locked as veCATX, split across:
+                    <ul className='ml-4 list-[circle]'>
+                      <li>25% locked for 6 months</li>
+                      <li>25% locked for 12 months</li>
+                      <li>25% locked for 24 months</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div className='mt-3'>
+                <span className='font-semibold text-white'>Bonus for Max-Locking:</span>
+                <p className='mt-1'>
+                  Participants can choose to max-lock 100% of their CATX as veCATX at claim to earn bonus tokens:
+                </p>
+                <ul className='ml-4 mt-1 list-disc'>
+                  <li>+25% Bonus for whitelist contributors</li>
+                  <li>+15% Bonus for public participants</li>
+                </ul>
+                <p className='mt-1'>
+                  This bonus is airdropped post-TGE and rewards long-term alignment with the protocol.
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Info section */}
           <div className='mt-6 rounded-lg bg-neutral-800/50 p-4'>
