@@ -5,6 +5,7 @@ import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { useProject } from '@/context/ProjectProvider'
 import { getCurrentEpochStartTime, useEpochTimer } from '@/hooks/useGeneral'
 import { trackLocks, trackVoting } from '@/lib/tracking/tracking'
 import { formatAmount } from '@/lib/utils'
@@ -177,6 +178,7 @@ export function useCreateVeNFTLock() {
   const queryClient = useQueryClient()
   const { chainId, address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const { currentProject } = useProject()
 
   return useMutation({
     mutationFn: async ({
@@ -207,7 +209,7 @@ export function useCreateVeNFTLock() {
           tokenAddress: CONTRACTS.protocolToken[chainId],
           spender: CONTRACTS.veNFT[chainId],
           amount: maxUint256.toString(),
-          symbol: 'Symbol',
+          symbol: currentProject?.token?.symbol || 'Token',
         })
       }
 
