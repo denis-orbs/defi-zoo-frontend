@@ -1,13 +1,14 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
+import { useRouter } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from 'wagmi'
 
 import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
 import TotalRewards from '@/app/mining/TotalRewards'
-import { PrimaryButton } from '@/components/buttons/Button'
+import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
@@ -25,6 +26,7 @@ import MiningTable from './MiningTable'
 export default function ClientPoolsDataWrapper({ initialPools }) {
   const { address } = useAccount()
   const { data: ecatexData } = useEcatexTracking(address)
+  const router = useRouter()
   // Use the hook to handle all table params
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'multiplier',
@@ -126,6 +128,9 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           >
             {isHarvesting ? 'Harvesting...' : 'Harvest Rewards'}
           </PrimaryButton>
+          <TertiaryButton className='max-h-8 w-full sm:max-h-10 sm:w-auto' onClick={() => router.push('/claim')}>
+            Convert eCATX
+          </TertiaryButton>
           <Selection className='w-full max-w-[350px] sm:max-w-[250px]' data={viewSelections} isFull />
         </div>
       </div>

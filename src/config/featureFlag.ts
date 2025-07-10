@@ -16,6 +16,8 @@ export enum FeatureFlag {
   Optimize = 'optimize',
   ProtocolTokenIsLive = 'protocolTokenIsLive',
   Roar2EarnMainNav = 'roar2EarnMainNav',
+  Claim = 'claim',
+  Airdrop = 'airdrop',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
   // Homepage Flags
@@ -75,6 +77,8 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.Claim]: true,
+    [FeatureFlag.Airdrop]: true,
     [FeatureFlag.ManualStrategy]: false,
   },
 }
