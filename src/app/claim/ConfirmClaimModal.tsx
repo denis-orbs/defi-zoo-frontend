@@ -28,7 +28,7 @@ export default function ConfirmClaimModal({
   const veCatxToken = PROTOCOL_VE_NFT[chainId]
   const earlyToken = PROTOCOL_EARLY_TOKEN[chainId]
   const optionToken = PROTOCOL_OPTIONS_TOKEN[chainId]
-  const usdValueNormal = new BigNumber(amount || '0').div(3).times(earlyToken?.price || 0)
+
   return (
     <Modal
       isOpen={isOpen}
@@ -100,7 +100,7 @@ export default function ConfirmClaimModal({
           disabled={isPending}
           onClick={() => claimTokens(true)}
         >
-          <span className='font-semibold text-secondary-200'>BOOST REWARDS veCATX + UNI</span>
+          <span className='font-semibold text-secondary-200'>BOOST REWARDS (veCATX + UNI)</span>
         </SecondaryButton>
         <div className='flex h-[42px] w-full items-center justify-center'>Or</div>
         <div className='flex w-full rounded-lg border-2 border-neutral-800 p-3'>
@@ -114,9 +114,8 @@ export default function ConfirmClaimModal({
             />
             <div className='flex flex-col'>
               <span className='text-md font-bold text-neutral-200'>
-                {formatAmount(new BigNumber(amount || '0').div(3))} oCATX
+                {formatAmount(new BigNumber(amount || '0').div(2))} oCATX
               </span>
-              <span className='text-xs text-neutral-200'>${formatAmount(usdValueNormal)}</span>
             </div>
           </div>
           <div className='flex w-full items-center gap-3'>
@@ -129,9 +128,8 @@ export default function ConfirmClaimModal({
             />
             <div className='flex flex-col'>
               <span className='text-md font-bold text-neutral-200'>
-                {formatAmount(new BigNumber(amount || '0').div(3))} veCATX
+                {formatAmount(new BigNumber(amount || '0').div(2))} veCATX
               </span>
-              <span className='text-xs text-neutral-200'>${formatAmount(usdValueNormal)}</span>
             </div>
           </div>
         </div>

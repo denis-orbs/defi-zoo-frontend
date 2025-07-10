@@ -121,8 +121,6 @@ export default function ClaimPage() {
             amount={inputAmount}
             onAmountChange={setInputAmount}
             autoFocus
-            classNameContainer={`${tab === 'bonus' ? ' claim-container-balance-bonus' : 'claim-container-balance'}`}
-            classNameTabs='claim-tabs-balance'
           />
           <div className='relative flex'>
             <div
@@ -147,7 +145,7 @@ export default function ClaimPage() {
                       width={24}
                       height={24}
                     />
-                    <span>{formatAmount(inputAmount || '0', true)}</span>
+                    <span>{formatAmount(new BigNumber(inputAmount || '0').times(1.333), true)}</span>
                     <span>veCATX</span>
                   </div>
                   +
@@ -208,7 +206,7 @@ export default function ClaimPage() {
             <>
               <div className='mt-[-10px] flex flex-col items-center justify-between rounded-lg border-2 border-neutral-800 p-3 lg:flex-row'>
                 <span className='text-lg font-medium text-neutral-400'>
-                  {formatAmount(new BigNumber(inputAmount || '0').div(3))}
+                  {formatAmount(new BigNumber(inputAmount || '0').div(2))}
                 </span>
                 <div className='flex flex-col items-center gap-2 lg:flex-row'>
                   <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
@@ -240,7 +238,7 @@ export default function ClaimPage() {
               </div>
               <div className='mt-[-10px] flex flex-col items-center justify-between rounded-lg border-2 border-neutral-800 p-3 lg:flex-row'>
                 <span className='text-lg font-medium text-neutral-400'>
-                  {formatAmount(new BigNumber(inputAmount || '0').div(3))}
+                  {formatAmount(new BigNumber(inputAmount || '0').div(2))}
                 </span>
                 <div className='flex flex-col items-center gap-2 lg:flex-row'>
                   <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
@@ -261,7 +259,7 @@ export default function ClaimPage() {
               </div>
               <div className='flex flex-col items-center justify-center gap-1 rounded-lg bg-primary-950 p-3 lg:flex-row'>
                 <span className='text-xs font-bold text-secondary-200'>
-                  Convert to eCATX up to 50% Bonus + UNI Rewards.
+                  Convert to eCATX up to 33% Bonus + UNI Rewards.
                 </span>
                 <span
                   className='cursor-pointer text-xs font-bold text-primary-600 underline'

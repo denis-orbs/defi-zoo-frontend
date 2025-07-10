@@ -261,7 +261,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xe90c482C0aaF469218864aA7eC1CFFe093897f79',
+    [unichain.id]: '0x44a252B90751BF2f1dadf5C57eB31F39F645dA1f',
   },
 }
 
