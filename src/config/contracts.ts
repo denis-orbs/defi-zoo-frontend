@@ -118,13 +118,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0xaE371eB1AA7d464408423B9F400056A3b133E4d9',
+    [unichain.id]: '0x9E2b34DC0A40cF0c365deC917a67C4D48cfEcD34',
   },
   [ContractName.AirdropClaim]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0x6eD7B91C8133E85921f8028b51A8248488B3336C',
+    [unichain.id]: '0x2c61F1BE8D340EC6B9FF3F77D24DB7527A4aff5D',
   },
   [ContractName.VENFTAPI]: {
     [linea.id]: '0x8297F18d1e55013620f46fDA07FF59f393796672',
@@ -262,7 +262,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0x44a252B90751BF2f1dadf5C57eB31F39F645dA1f',
+    [unichain.id]: '0x6FE13f896FdE0fC8979404646f46b5e5fafecbCC',
   },
 }
 
