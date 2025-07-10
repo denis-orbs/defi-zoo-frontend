@@ -2,7 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAccount } from 'wagmi'
+import { useChainId } from 'wagmi'
 
 import PoolsTable from '@/app/pools/PoolsTable'
 import Dropdown from '@/components/dropdown'
@@ -52,7 +52,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     defaultSort: 'liquidity',
     defaultTab: 'pools',
   })
-  const { chainId: accountChainId } = useAccount()
+  const chainId = useChainId()
 
   // Move poolType and strategy to local state
   const [poolType, setPoolType] = useState(PoolType.ALL)
@@ -85,7 +85,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     let filtered = []
 
     // TODO: REMOVE THIS AFTER TESTING
-    if (accountChainId === 130) {
+    if (chainId === 130) {
       filtered = pairs
     } else {
       // First filter by active/inactive status
@@ -154,7 +154,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         strategyMatch
       )
     })
-  }, [pairs, isInactive, poolType, strategy, search, accountChainId])
+  }, [pairs, isInactive, poolType, strategy, search, chainId])
 
   // Handle search input changes with debounce
   const handleSearchChange = useCallback(
