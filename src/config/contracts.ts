@@ -149,7 +149,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x2d8879046f1559E53eb052E949e9544bCB72f414',
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x6409722F3a1C4486A3b1FE566cBDd5e9D946A1f3',
   },
   [ContractName.KyberRouter]: {
     [linea.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
