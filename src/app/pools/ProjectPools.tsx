@@ -75,7 +75,7 @@ function PoolDetails({ pool }: { pool: Pool }) {
       </div>
       <div className='flex items-center justify-between'>
         <Paragraph className='text-sm'>TVL</Paragraph>
-        <TextHeading className='text-sm'>${formatAmount(pool.gauge.tvl)}</TextHeading>
+        <TextHeading className='text-sm'>${formatAmount(pool.tvl || pool.gauge.tvl)}</TextHeading>
       </div>
     </div>
   )
