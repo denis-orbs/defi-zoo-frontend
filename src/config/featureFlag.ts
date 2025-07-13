@@ -23,6 +23,7 @@ export enum FeatureFlag {
   // Homepage Flags
   showHomepageBannerState = 'showHomepageBannerState',
   ManualStrategy = 'manualStrategy',
+  Uniswap = 'uniswap',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -38,6 +39,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -51,6 +53,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -64,6 +67,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -80,6 +84,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
     [FeatureFlag.ManualStrategy]: false,
+    [FeatureFlag.Uniswap]: true,
   },
 }
 
