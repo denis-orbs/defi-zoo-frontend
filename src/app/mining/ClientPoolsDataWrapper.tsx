@@ -121,7 +121,9 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
             </CustomTooltip>
           )}
           <PrimaryButton
-            disabled={ecatexData?.locked || !hasPendingRewards || isHarvesting}
+            // TODO: Remove this once we have the ability to harvest rewards
+            // disabled={ecatexData?.locked || !hasPendingRewards || isHarvesting}
+            disabled
             className='max-h-8 w-full sm:max-h-10 sm:w-auto'
             data-tooltip-id='claim-tooltip'
             onClick={handleHarvestAll}
