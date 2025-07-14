@@ -29,7 +29,10 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.V1, enabled: true },
   ],
   [polygon.id]: [{ source: QuoteSource.KYBER, enabled: true }],
-  [unichain.id]: [{ source: QuoteSource.KYBER, enabled: true }],
+  [unichain.id]: [
+    { source: QuoteSource.ODOS, enabled: true },
+    { source: QuoteSource.KYBER, enabled: true },
+  ],
 }
 
 // Simplified approach with Partial<Record>
@@ -83,6 +86,12 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
     KYBER: {
       API: 'https://aggregator-api.kyberswap.com/unichain/api/v1',
       NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+    ODOS: {
+      API: 'https://api.odos.xyz/sor/quote/v2',
+      ASSEMBLE_API: 'https://api.odos.xyz/sor/assemble',
+      SOURCES: ['Uniswap V2', 'Uniswap V3', 'Uniswap V4', 'Velodrome Slipstream', 'Wrapped Ether'],
+      REFERRAL_CODE: null,
     },
   },
 }
