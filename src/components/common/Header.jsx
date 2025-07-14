@@ -267,17 +267,17 @@ function Header() {
             isHighlight: chainId !== unichain.id,
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.Airdrop)
-        ? {
-            label: t('Airdrop'),
-            active: pathname.includes('/airdrop'),
-            onClickHandler: () => {
-              push('/airdrop')
-            },
-            onMouseEnter: () => router.prefetch('/airdrop'),
-            isHighlight: false,
-          }
-        : null,
+      // isFeatureEnabled(chainId, FeatureFlag.Airdrop)
+      //   ? {
+      //       label: t('Airdrop'),
+      //       active: pathname.includes('/airdrop'),
+      //       onClickHandler: () => {
+      //         push('/airdrop')
+      //       },
+      //       onMouseEnter: () => router.prefetch('/airdrop'),
+      //       isHighlight: false,
+      //     }
+      //   : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
         ? {
             label: t('Dashboard'),
@@ -335,13 +335,13 @@ function Header() {
           pathname.includes('/bridge') ||
           pathname.includes('/claim'),
         sub: [
-          isFeatureEnabled(chainId, FeatureFlag.Claim)
-            ? {
-                heading: t('Convert'),
-                subheading: t('Convert Early Tokens'),
-                onClickHandler: () => push('/claim'),
-              }
-            : null,
+          // isFeatureEnabled(chainId, FeatureFlag.Claim)
+          //   ? {
+          //       heading: t('Convert'),
+          //       subheading: t('Convert Early Tokens'),
+          //       onClickHandler: () => push('/claim'),
+          //     }
+          //   : null,
           isFeatureEnabled(chainId, FeatureFlag.Analytics)
             ? {
                 heading: t('Analytics'),

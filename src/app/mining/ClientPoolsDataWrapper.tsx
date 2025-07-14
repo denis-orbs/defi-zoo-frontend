@@ -130,8 +130,12 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           >
             {isHarvesting ? 'Harvesting...' : 'Harvest Rewards'}
           </PrimaryButton>
-          <TertiaryButton className='max-h-8 w-full sm:max-h-10 sm:w-auto' onClick={() => router.push('/claim')}>
-            Convert eCATX
+          <TertiaryButton
+            disabled
+            className='max-h-8 w-full sm:max-h-10 sm:w-auto'
+            onClick={() => router.push('/claim')}
+          >
+            Convert eCATX (Soon)
           </TertiaryButton>
           <Selection className='w-full max-w-[350px] sm:max-w-[250px]' data={viewSelections} isFull />
         </div>

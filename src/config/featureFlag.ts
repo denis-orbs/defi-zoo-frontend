@@ -84,7 +84,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
     [FeatureFlag.ManualStrategy]: false,
-    [FeatureFlag.Uniswap]: true,
+    [FeatureFlag.Uniswap]: false,
   },
 }
 
