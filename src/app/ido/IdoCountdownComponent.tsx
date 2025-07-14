@@ -96,11 +96,11 @@ export function IdoCountdownComponent({
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
 
   // Get start time from crowdsale or config -- Commented out to use manual timestamp
-  // const startTime =
-  //   crowdsale?.startTime || (idoConfig?.startDate ? Math.floor(idoConfig.startDate.getTime() / 1000) : undefined)
+  const startTime =
+    crowdsale?.startTime || (idoConfig?.startDate ? Math.floor(idoConfig.startDate.getTime() / 1000) : undefined)
 
   // MANUAL TIMESTAMP: Set your desired start time here (Unix timestamp in seconds)
-  const startTime = 1752498000
+  // const startTime = 1752498000
   const tokenSymbol = crowdsale?.offeringToken?.symbol || idoConfig?.offeringToken?.symbol || 'Token'
 
   useEffect(() => {

@@ -62,7 +62,7 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     saleType: IdoSaleType.PUBLIC,
     bannerImage: '/images/catex-sale-banner.png',
     offeringToken: {
-      address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409', // TODO: Update to the correct address
+      address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
       chainId: unichain.id,
       decimals: 18,
       logoURI: '/images/catx-logo.png',
