@@ -93,7 +93,7 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
             <div className='rounded-lg bg-neutral-800/40 p-4'>
               <div className='text-xs text-neutral-400'>PRICE PER {offeringSymbol}</div>
               <div className='text-lg font-semibold text-white'>
-                {crowdsale.rate ? `${formatAmount(crowdsale.rate)} ${paymentSymbol}` : 'TBA'}
+                {crowdsale.rate ? `${formatAmount(crowdsale.rate, false, 4)} ${paymentSymbol}` : 'TBA'}
               </div>
             </div>
 
