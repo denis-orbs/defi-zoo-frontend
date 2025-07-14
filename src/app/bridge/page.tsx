@@ -7,6 +7,7 @@ import { useAccount } from 'wagmi'
 
 import '@blockend/widget/dist/style.css'
 
+import Footer from '@/components/common/Footer'
 import { useProject } from '@/context/ProjectProvider'
 
 const Blockend = dynamic(() => import('@blockend/widget'), {
@@ -163,6 +164,8 @@ function Bridge() {
           </div>
         </div>
       </section>
+      {/* Place Footer at the bottom */}
+      <Footer />
     </main>
   )
 }
