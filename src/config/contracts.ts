@@ -221,14 +221,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
-    //  [unichain.id]: '0x18f6708868c5c0a3D9E906B2bA8354f02743e329', // change this
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0xc0f97839871d0694824a69a5359ba0e1fa9502e3',
   },
   [ContractName.PointsList]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFfd1A0EE83C2cCE900C1a3A163c778F7fdF77570',
-    [unichain.id]: '0x895f1D88CE945b2e3A1966AF8d9dd1875660dAF1', // change this too
+    [unichain.id]: '0xFf2429729AEeEceAB5acE1c89527909e0AE56db3',
   },
   [ContractName.GammaUniProxyV2]: {
     [linea.id]: zeroAddress,

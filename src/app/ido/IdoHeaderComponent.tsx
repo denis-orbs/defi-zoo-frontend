@@ -109,7 +109,12 @@ export function IdoHeaderComponent({ crowdsale }: IdoHeaderComponentProps) {
             <div className='rounded-lg bg-neutral-800/40 p-4'>
               <div className='text-xs text-neutral-400'>FUNDING GOAL</div>
               <div className='text-lg font-semibold text-white'>
-                {crowdsale.goal ? `${formatAmount(crowdsale.goal)} ${paymentSymbol}` : 'TBA'}
+                {crowdsale.totalTokens &&
+                crowdsale.rate &&
+                parseFloat(crowdsale.totalTokens) > 0 &&
+                parseFloat(crowdsale.rate) > 0
+                  ? `${formatAmount((parseFloat(crowdsale.totalTokens) * parseFloat(crowdsale.rate)).toString())} ${paymentSymbol}`
+                  : 'TBA'}
               </div>
             </div>
           </div>
