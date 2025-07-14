@@ -1,8 +1,8 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { linea, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config'
+import { getBlockExplorerUrl } from '@/config/chains'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
 
 import { EmphasisButton } from '../buttons/Button'
@@ -42,13 +42,7 @@ export function SuccessMessage({
             <EmphasisButton
               className='mt-2 p-2 text-xs'
               onClick={() => {
-                // TODO: make dynamic
-                window.open(
-                  `${
-                    chainId === linea.id ? linea.blockExplorers.default.url : zircuit.blockExplorers.default.url
-                  }/tx/${hash}`,
-                  '_blank',
-                )
+                window.open(`${getBlockExplorerUrl(chainId)}/tx/${hash}`, '_blank')
               }}
             >
               {t('See Transaction')}
