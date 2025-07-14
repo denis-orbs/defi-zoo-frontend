@@ -24,6 +24,8 @@ export enum FeatureFlag {
   showHomepageBannerState = 'showHomepageBannerState',
   ManualStrategy = 'manualStrategy',
   Uniswap = 'uniswap',
+  // Pools page flags
+  ShowAllPoolDetails = 'showAllPoolDetails',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -40,6 +42,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -54,6 +57,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -68,6 +72,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -85,6 +90,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Airdrop]: true,
     [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: false,
   },
 }
 
