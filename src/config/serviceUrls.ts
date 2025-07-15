@@ -55,7 +55,13 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
     listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
-    rpcs: ['https://unichain.drpc.org'],
+    rpcs: [
+      'https://unichain.drpc.org',
+      'https://unichain.therpc.io',
+      'https://0xrpc.io/uni',
+      'https://unichain.therpc.io',
+      'https://mainnet.unichain.org',
+    ],
   },
 }
 
