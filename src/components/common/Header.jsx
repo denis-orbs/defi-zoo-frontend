@@ -267,17 +267,17 @@ function Header() {
             isHighlight: chainId !== unichain.id,
           }
         : null,
-      // isFeatureEnabled(chainId, FeatureFlag.Airdrop)
-      //   ? {
-      //       label: t('Airdrop'),
-      //       active: pathname.includes('/airdrop'),
-      //       onClickHandler: () => {
-      //         push('/airdrop')
-      //       },
-      //       onMouseEnter: () => router.prefetch('/airdrop'),
-      //       isHighlight: false,
-      //     }
-      //   : null,
+      isFeatureEnabled(chainId, FeatureFlag.Airdrop)
+        ? {
+            label: t('Airdrop'),
+            active: pathname.includes('/airdrop'),
+            onClickHandler: () => {
+              push('/airdrop')
+            },
+            onMouseEnter: () => router.prefetch('/airdrop'),
+            isHighlight: false,
+          }
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
         ? {
             label: t('Dashboard'),
