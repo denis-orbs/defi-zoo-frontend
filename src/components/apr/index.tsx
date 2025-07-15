@@ -2,9 +2,11 @@
 
 import { JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useChainId } from 'wagmi'
 
 import NextImage from '@/components/image/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { AprDisplayProps, ExtraReward, SubPool } from '@/state/apr/types'
@@ -173,6 +175,8 @@ export default function AprDisplay({
   const [position, setPosition] = useState<'left' | 'right'>('left')
   const containerRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const chainId = useChainId()
+  const showExtraRewardsColumn = isFeatureEnabled(chainId, FeatureFlag.ShowExtraRewardsColumn)
 
   // Calculate maximum APR
   const maxApr = useMemo(() => {
@@ -279,12 +283,14 @@ export default function AprDisplay({
   return (
     <div className={`relative ${className}`} ref={containerRef}>
       <div
-        className={`flex items-center gap-2 rounded-full bg-primary-800/30 px-2 py-1 ${!minimal && !noClick ? 'cursor-pointer' : ''}`}
+        className={`flex items-center gap-2 ${!showExtraRewardsColumn && 'rounded-full bg-primary-800/30'} px-2 py-1 ${!minimal && !noClick ? 'cursor-pointer' : ''}`}
         onClick={() => !minimal && !noClick && setIsOpen(!isOpen)}
       >
         {(boosted || hasExtraRewards) && <RocketIcon className='h-4 w-4 fill-primary-400' />}
-        <span className={`${small ? 'text-sm' : ''} font-bold text-primary-500`}>{formatAmount(maxApr, true)}%</span>
-        {!minimal && allIcons}
+        <span className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'}`}>
+          {formatAmount(maxApr, true)}%
+        </span>
+        {!minimal && !showExtraRewardsColumn && allIcons}
       </div>
 
       {isOpen && !minimal && !noClick && (
