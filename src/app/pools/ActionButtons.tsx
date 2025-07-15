@@ -10,10 +10,30 @@ import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { formatAmount } from '@/lib/utils'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
-import { Manager, PoolVariant } from '@/state/pools/types'
+import { ExtraRewardTokensByGauge, Manager, PoolVariant } from '@/state/pools/types'
 
 import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
+
+// Helper function to collect extra reward tokens from positions with rewards
+const collectExtraRewardTokens = (positionsWithRewards: any[]): ExtraRewardTokensByGauge => {
+  const extraRewardTokensByGauge: ExtraRewardTokensByGauge = {}
+
+  positionsWithRewards.forEach(pair => {
+    pair.subpools?.forEach(pool => {
+      if (pool?.account?.earnedUsd?.gt(0)) {
+        const extraRewardTokens =
+          pool.account?.extraRewards?.filter(reward => reward.amount.gt(0)).map(reward => reward.address) || []
+
+        if (extraRewardTokens.length > 0) {
+          extraRewardTokensByGauge[pool.gauge.address] = extraRewardTokens
+        }
+      }
+    })
+  })
+
+  return extraRewardTokensByGauge
+}
 
 // Pool action button - used in main pools list
 export function AddLiquidityButton({ pair }) {
@@ -79,7 +99,7 @@ export function PositionActionButtons({ pool }) {
         className='min-w-[90px] flex-1 whitespace-nowrap'
         onClick={handleClaim}
         isLoading={isClaiming}
-        disabled={!pool?.account?.gaugeEarned?.gt(0) || isClaiming}
+        disabled={!pool?.account?.earnedUsd?.gt(0) || isClaiming}
       >
         {isClaiming ? t('Claiming') : t('Claim')}
       </EmphasisButton>
@@ -137,18 +157,24 @@ export function ClaimAllButton({ positionsWithRewards }) {
     try {
       const gaugeAddresses = positionsWithRewards
         .flatMap(pair => pair.subpools)
-        .filter(pool => pool?.account?.gaugeEarned?.gt(0))
+        .filter(pool => pool?.account?.earnedUsd?.gt(0))
         .map(pool => pool.gauge.address)
+
+      const extraRewardTokensByGauge = collectExtraRewardTokens(positionsWithRewards)
 
       const amount = positionsWithRewards.reduce((total, pair) => {
         const pairRewards = pair.subpools?.reduce(
-          (poolTotal, pool) => poolTotal.plus(pool.account?.gaugeEarned || 0),
+          (poolTotal, pool) => poolTotal.plus(pool.account?.earnedUsd || 0),
           new BigNumber(0),
         )
         return total.plus(pairRewards || 0)
       }, new BigNumber(0))
 
-      await claimAllRewards({ gaugeAddresses, amount: formatAmount(amount) })
+      await claimAllRewards({
+        gaugeAddresses,
+        extraRewardTokensByGauge,
+        amount: formatAmount(amount),
+      })
     } catch (error) {
       console.error('Failed to claim all rewards:', error)
     }
@@ -160,7 +186,7 @@ export function ClaimAllButton({ positionsWithRewards }) {
       onClick={handleClaimAll}
       disabled={isClaimAllPending || totalRewards.isZero()}
     >
-      {`${t('Claim All')} ($${formatAmount(totalRewards)})`}
+      {isClaimAllPending ? t('Claiming...') : `${t('Claim All')} ($${formatAmount(totalRewards)})`}
     </PrimaryButton>
   )
 }

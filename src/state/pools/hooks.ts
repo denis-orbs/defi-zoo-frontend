@@ -9,7 +9,7 @@ import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
-import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
+import { claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
 import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData, fetchVerifiedPools } from './queries'
 import { Pool } from './types'
 
@@ -217,15 +217,32 @@ export function useClaimAllGaugeRewards() {
 
   return useMutation({
     // eslint-disable-next-line unused-imports/no-unused-vars
-    mutationFn: async ({ gaugeAddresses, amount }: { gaugeAddresses: Address[]; amount?: string }) => {
+    mutationFn: async ({
+      gaugeAddresses,
+      extraRewardTokensByGauge,
+      amount: _amount,
+    }: {
+      gaugeAddresses: Address[]
+      extraRewardTokensByGauge: Record<Address, Address[]>
+      amount?: string
+    }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
-        const receipt = await claimAllGaugeRewards({
-          gaugeAddresses,
-          chainId,
-        })
-        return receipt
+        for (const gaugeAddress of gaugeAddresses) {
+          try {
+            const extraRewardTokens = extraRewardTokensByGauge[gaugeAddress] || []
+            await claimGaugeRewards({
+              gaugeAddress,
+              chainId,
+              account: account as Address,
+              tokens: extraRewardTokens,
+            })
+          } catch (error) {
+            console.error(`Failed to claim rewards from gauge ${gaugeAddress}:`, error)
+            throw error
+          }
+        }
       } catch (error) {
         console.error('Error claiming all gauge rewards:', error)
         throw error
