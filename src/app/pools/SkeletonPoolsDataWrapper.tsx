@@ -4,29 +4,6 @@ import SkeletonServerTable from '@/components/serverTable/SkeletonServerTable'
 export default function SkeletonPoolsDataWrapper() {
   return (
     <div className='flex flex-col gap-4'>
-      IDO Countdown Skeleton
-      <div className='flex flex-col gap-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6'>
-        <div className='flex flex-col items-center gap-4'>
-          {/* Countdown timer skeleton */}
-          <div className='flex flex-col items-center gap-2'>
-            <div className='h-4 w-32 animate-pulse rounded bg-neutral-700' />
-            <div className='flex gap-2'>
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className='flex flex-col items-center'>
-                  <div className='h-8 w-8 animate-pulse rounded-md bg-neutral-700' />
-                  <div className='mt-1 h-2 w-2 animate-pulse rounded bg-neutral-700' />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Text skeleton */}
-          <div className='text-center'>
-            <div className='h-6 w-80 animate-pulse rounded bg-neutral-700' />
-            <div className='mt-2 h-4 w-64 animate-pulse rounded bg-neutral-700' />
-          </div>
-        </div>
-      </div>
       <div className='flex flex-col items-center justify-between gap-3 sm:gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           {/* Static skeleton for search input */}
@@ -68,6 +45,7 @@ export default function SkeletonPoolsDataWrapper() {
           <div className='h-[30px] w-full animate-pulse rounded-md bg-neutral-800 sm:h-[51px] lg:w-[185px]' />
         </div>
       </div>
+
       {/* Use our skeleton server table component with properly aligned columns */}
       <SkeletonServerTable sortOptions={sortOptions} rowCount={10} className='w-full' />
     </div>

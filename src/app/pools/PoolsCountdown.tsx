@@ -126,7 +126,7 @@ export default function PoolsCountdown({ timestamp }: PoolsCountdownProps) {
 
   return (
     <div className='flex flex-col items-center gap-4'>
-      <h3 className='text-gradient-tertiary text-center text-xl font-bold'>Yield Farming Launch Countdown</h3>
+      <h3 className='text-gradient-tertiary text-center text-xl font-bold'>Liquidity Mining Starts In:</h3>
 
       <div className='flex flex-wrap justify-center gap-2'>
         <TimeUnit value={timeLeft.days} label='Days' />
@@ -138,7 +138,7 @@ export default function PoolsCountdown({ timestamp }: PoolsCountdownProps) {
         <TimeUnit value={timeLeft.seconds} label='Seconds' />
       </div>
 
-      <p className='text-center text-sm text-neutral-400'>Get ready to earn rewards from our gauges!</p>
+      <p className='text-center text-sm text-neutral-400'>Stake now to earn from the beginning!</p>
     </div>
   )
 }
