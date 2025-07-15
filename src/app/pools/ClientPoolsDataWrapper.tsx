@@ -197,7 +197,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     <div className='flex flex-col gap-4'>
       {idoConfig && chainId === unichain.id && (
         <div className='flex flex-col gap-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6'>
-          <PoolsCountdown timestamp={1752796800} />
+          <PoolsCountdown timestamp={1752710400} />
         </div>
       )}
 
