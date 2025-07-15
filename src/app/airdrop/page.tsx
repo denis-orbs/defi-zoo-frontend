@@ -42,13 +42,12 @@ export default function AirdropPage() {
         <div className='flex flex-col gap-4'>
           <h1 className='text-3xl font-bold text-neutral-100 md:text-4xl'>veCATX Airdrop 🪂</h1>
           <p className='max-w-3xl text-sm text-neutral-300 lg:text-base'>
-            12% of the initial CATX supply is to be distributed to users of existing ve-like protocols, in the form of
-            veCATX.{' '}
+            50% of the initial CATX supply is to be distributed valuable DeFi users, in the form of veCATX.{' '}
             <a
               className='text-primary-500 hover:text-primary-400'
               target='_blank'
               rel='noopener noreferrer'
-              href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
+              href={`${currentProject.socials.docs}/tokenomics/emissions-and-distribution`}
             >
               Learn More
             </a>
