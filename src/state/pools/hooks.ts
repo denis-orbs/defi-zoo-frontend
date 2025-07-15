@@ -219,11 +219,11 @@ export function useClaimAllGaugeRewards() {
     // eslint-disable-next-line unused-imports/no-unused-vars
     mutationFn: async ({
       gaugeAddresses,
-      extraRewardTokensByGauge,
+      extraRewardTokensByGauge = {},
       amount: _amount,
     }: {
       gaugeAddresses: Address[]
-      extraRewardTokensByGauge: Record<Address, Address[]>
+      extraRewardTokensByGauge?: Record<Address, Address[]>
       amount?: string
     }) => {
       if (!chainId) throw new Error('Missing chainId')
