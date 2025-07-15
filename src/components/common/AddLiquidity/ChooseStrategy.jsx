@@ -13,6 +13,7 @@ import Selection from '@/components/selection'
 import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { FusionRangeType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
@@ -97,18 +98,24 @@ export default function ChooseStrategy({
   isReverse,
   setIsReverse,
   isModal,
+  isUniswap4,
 }) {
   const { data: pairs } = usePairs()
   const fusionPairs = useFusionPairs()
   const { t } = useTranslation()
+  const chainId = useChainId()
+  const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
 
   const pair = useMemo(() => {
-    const found = (pairs ?? []).find(
-      ele =>
-        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(firstAsset)) &&
-        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(secondAsset)) &&
-        pairType === ele.type,
-    )
+    const found = (pairs ?? []).find(ele => {
+      const asset0 = isUniswap4 ? firstAsset?.address : wrappedAddress(firstAsset)
+      const asset1 = isUniswap4 ? secondAsset?.address : wrappedAddress(secondAsset)
+      return (
+        [ele.token0?.address, ele.token1?.address].includes(asset0) &&
+        [ele.token0?.address, ele.token1?.address].includes(asset1) &&
+        pairType === ele.type
+      )
+    })
     if (!found) return
     const pool = (fusionPairs ?? []).find(ele => found.address.toLowerCase() === ele.address)
     const result = {
@@ -116,10 +123,9 @@ export default function ChooseStrategy({
       currentTick: Number(pool?.globalState.tick || 0),
     }
     return result
-  }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
+  }, [pairs, fusionPairs, firstAsset, secondAsset, pairType, isUniswap4])
 
   const dispatch = useDispatch()
-  const chainId = useChainId()
   const { data: preset } = useSWR(
     strategy && pair && ['strategy/info', strategy.address],
     () => fetchStrategyInfo(chainId, strategy, pair.currentTick),
@@ -216,8 +222,8 @@ export default function ChooseStrategy({
     })
   }, [pair, strategy, setStrategy, t])
 
-  const autoSelections = useMemo(
-    () => [
+  const autoSelections = useMemo(() => {
+    const selections = [
       {
         label: t('Automatic'),
         active: isAutomatic,
@@ -231,7 +237,10 @@ export default function ChooseStrategy({
           onRightRangeInput('')
         },
       },
-      {
+    ]
+
+    if (isManualStrategyEnabled) {
+      selections.push({
         label: t('Manual'),
         active: !isAutomatic,
         onClickHandler: () => {
@@ -243,20 +252,44 @@ export default function ChooseStrategy({
           onRightRangeInput('')
           onChangeLiquidityRangeType(FusionRangeType.MANUAL_RANGE)
         },
-      },
-    ],
-    [
-      isAutomatic,
-      setIsAutomatic,
-      dispatch,
-      onLeftRangeInput,
-      onRightRangeInput,
-      onStartPriceInput,
-      onChangeLiquidityRangeType,
-      setStrategy,
-      t,
-    ],
-  )
+      })
+    }
+
+    return selections
+  }, [
+    isAutomatic,
+    setIsAutomatic,
+    dispatch,
+    onLeftRangeInput,
+    onRightRangeInput,
+    onStartPriceInput,
+    onChangeLiquidityRangeType,
+    setStrategy,
+    t,
+    isManualStrategyEnabled,
+  ])
+
+  // Handle automatic state transition when manual is disabled
+  useEffect(() => {
+    if (!isManualStrategyEnabled && !isAutomatic) {
+      setIsAutomatic(true)
+      setStrategy(null)
+      dispatch(updateSelectedPreset({ preset: null }))
+      dispatch(setInitialTokenPrice({ typedValue: '' }))
+      onStartPriceInput('')
+      onLeftRangeInput('')
+      onRightRangeInput('')
+    }
+  }, [
+    isManualStrategyEnabled,
+    isAutomatic,
+    setIsAutomatic,
+    setStrategy,
+    dispatch,
+    onStartPriceInput,
+    onLeftRangeInput,
+    onRightRangeInput,
+  ])
 
   const isV1Strategy = useMemo(() => strategy?.manager === Manager.CLASSIC, [strategy])
 
@@ -289,14 +322,14 @@ export default function ChooseStrategy({
                 )}
               </div>
             </div>
-          ) : (
+          ) : isManualStrategyEnabled ? (
             <ManualStrategy
               firstAsset={firstAsset}
               secondAsset={secondAsset}
               isReverse={isReverse}
               setIsReverse={setIsReverse}
             />
-          )}
+          ) : null}
         </div>
       </div>
       {isAutomatic && (
@@ -315,7 +348,7 @@ export default function ChooseStrategy({
         <div className='flex flex-col gap-2'>
           <TextHeading className='text-sm'>{t('How to Choose a Strategy')}</TextHeading>
           <Paragraph className='text-xs'>{t('Automatic Strategy')}</Paragraph>
-          <Paragraph className='text-xs'>{t('Manual Strategy')}</Paragraph>
+          {isManualStrategyEnabled && <Paragraph className='text-xs'>{t('Manual Strategy')}</Paragraph>}
         </div>
       </CustomTooltip>
     </>

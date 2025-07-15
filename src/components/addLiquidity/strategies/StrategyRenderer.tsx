@@ -68,7 +68,7 @@ export default function StrategyRenderer({ pool, onAmountsChange }: StrategyRend
   const renderUserPosition = () => {
     if (!hasPosition) {
       return (
-        <div className='rounded-lg border border-neutral-800 bg-neutral-900 p-4'>
+        <div className='flex flex-col gap-2 rounded-lg border border-neutral-800 bg-neutral-900 p-4'>
           <TextHeading className='mb-2 text-lg'>No Position Found</TextHeading>
           <Paragraph className='text-sm text-neutral-300'>
             You don't have any LP tokens for this pool yet. Add liquidity to get started.

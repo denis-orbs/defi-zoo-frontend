@@ -1,0 +1,300 @@
+'use client'
+
+import BigNumber from 'bignumber.js'
+import Image from 'next/image'
+import React, { useCallback, useEffect, useState } from 'react'
+import { useAccount, useChainId } from 'wagmi'
+
+import ConfirmClaimModal from '@/app/claim/ConfirmClaimModal'
+import { PrimaryButton } from '@/components/buttons/Button'
+import ConnectButton from '@/components/buttons/ConnectButton'
+import CheckBox from '@/components/checkbox'
+import BalanceInput from '@/components/input/BalanceInput'
+import { LoadingIndicator } from '@/components/loadingIndicator'
+import Selection from '@/components/selection'
+import { PROTOCOL_EARLY_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_VE_NFT } from '@/config/tokens'
+import { cn, formatAmount, ZERO_VALUE } from '@/lib/utils'
+import { useClaimOptionTokens, useTokenClaimBalance } from '@/state/claim/hooks'
+import { ArrowDownIcon, InfoCircleWhite, PlusCircleIcon } from '@/svgs'
+
+export default function ClaimPage() {
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+  const earlyToken = PROTOCOL_EARLY_TOKEN[chainId]
+  const veCatxToken = PROTOCOL_VE_NFT[chainId]
+  const optionToken = PROTOCOL_OPTIONS_TOKEN[chainId]
+  const [inputAmount, setInputAmount] = useState('')
+  const [uniIncentive, setUniIncentive] = useState<number>(0)
+  const [tab, setTab] = useState<string>('bonus')
+  const [maxLockChecked, setMaxLockChecked] = useState<boolean>(true)
+  const [openConfirmModal, setOpenConfirmModal] = useState<boolean>(false)
+  const viewSelections = React.useMemo(
+    () => [
+      {
+        label: 'veCATX + UNI',
+        active: tab === 'bonus',
+        onClickHandler: () => setTab('bonus'),
+      },
+      {
+        label: 'veCATX + oCATX',
+        active: tab === 'normal',
+        onClickHandler: () => setTab('normal'),
+      },
+    ],
+    [tab, setTab],
+  )
+  const {
+    data: { balance, token, totalAirdrop, depositedAmount },
+  } = useTokenClaimBalance(earlyToken)
+  const usdTotalValue = earlyToken ? formatAmount(Number(balance || ZERO_VALUE) * earlyToken.price, true, 2) : '0'
+  const { mutateAsync: claim, isPending, isSuccess } = useClaimOptionTokens()
+
+  const claimTokens = useCallback(
+    async (bonus: boolean) => {
+      await claim({
+        amount: new BigNumber(inputAmount),
+        bonus,
+        tokenAddress: token.address,
+      })
+    },
+    [claim, inputAmount, token?.address],
+  )
+  const handleClaim = () => {
+    if (tab === 'normal') {
+      setOpenConfirmModal(true)
+    } else {
+      claimTokens(true)
+    }
+  }
+
+  useEffect(() => {
+    if (isSuccess) {
+      setOpenConfirmModal(false)
+    }
+    if (inputAmount) {
+      // Simple calculation: share = (depositedAmount / totalAirdrop) * inputAmount
+      const share = new BigNumber(depositedAmount).div(totalAirdrop).times(new BigNumber(inputAmount))
+      setUniIncentive(+share)
+    }
+  }, [isSuccess, inputAmount, depositedAmount, totalAirdrop])
+  return (
+    <div className='relative flex flex-col items-center gap-4'>
+      <ConfirmClaimModal
+        isOpen={openConfirmModal}
+        onClose={() => setOpenConfirmModal(false)}
+        amount={inputAmount}
+        claimTokens={claimTokens}
+        isPending={isPending}
+        uniIncentive={uniIncentive}
+      />
+      <div className='flex flex-col' style={{ position: 'absolute', zIndex: -1, width: '100%' }}>
+        <Image width={1043} height={296} className='w-full' src='/projects/catex/claimCover.png' alt='cover claim' />
+      </div>
+      <div className='mt-[105px] flex w-full max-w-[650px] flex-col rounded-lg border-2 border-neutral-800 bg-neutral-900 p-4 lg:p-8'>
+        <div className='flex flex-col gap-4'>
+          <h1 className='text-2xl font-bold text-neutral-100 lg:text-3xl '>eCATX Token Claim</h1>
+          <p className='max-w-3xl text-sm text-neutral-300 lg:text-base'>
+            Claim and convert your eCATX tokens to veCATX for voting rewards.
+          </p>
+        </div>
+        <div className='mt-[26px] flex w-full flex-col gap-3 rounded-lg border-2 border-neutral-800 bg-neutral-900 p-2 lg:p-5'>
+          <div className='flex items-center gap-3'>
+            <Image
+              src={earlyToken.logoURI}
+              alt={earlyToken.symbol}
+              className='h-12 w-12 rounded-full'
+              width={48}
+              height={48}
+            />
+            <div className='flex flex-col'>
+              <span className='font-bold text-neutral-100'>eCATX</span>
+              <div className='text-xs font-medium text-neutral-400'>
+                {formatAmount(balance)} ≈ ${usdTotalValue}
+              </div>
+            </div>
+          </div>
+          <Selection className='w-full' data={viewSelections} isFull />
+          <BalanceInput
+            title='Convert'
+            asset={token}
+            setAsset={null}
+            amount={inputAmount}
+            onAmountChange={setInputAmount}
+            autoFocus
+          />
+          <div className='relative flex'>
+            <div
+              className={cn(
+                'absolute left-0 right-0 top-[-20px] z-10 m-auto',
+                'group inline-flex h-7 w-7 cursor-pointer items-center justify-center',
+                'rounded-lg border-2 border-primary-700 bg-primary-950 font-medium',
+              )}
+            >
+              <ArrowDownIcon className='h-4 w-4 stroke-neutral-200 transition-all' />
+            </div>
+          </div>
+          {tab === 'bonus' && (
+            <>
+              <div className='mt-[-10px] flex w-full flex-col justify-between gap-3 rounded-lg border-2 border-neutral-800 p-2 pb-3 pt-3 lg:flex-row lg:gap-0'>
+                <div className='flex flex-col items-center justify-center gap-1 text-xl text-neutral-200 lg:flex-row'>
+                  <div className='bg-gradient inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-700 p-1.5 text-sm text-neutral-50'>
+                    <Image
+                      src={earlyToken.logoURI}
+                      alt={earlyToken.symbol}
+                      className='h-6 w-6 rounded-full'
+                      width={24}
+                      height={24}
+                    />
+                    <span>{formatAmount(new BigNumber(inputAmount || '0').times(1.333), true)}</span>
+                    <span>veCATX</span>
+                  </div>
+                  +
+                  <div className='bg-gradient inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-700 p-1.5 text-sm text-neutral-50'>
+                    <Image
+                      src='https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/UNI.png'
+                      alt='uni'
+                      className='h-6 w-6 rounded-full'
+                      width={24}
+                      height={24}
+                    />
+                    <span>{formatAmount(uniIncentive, true)}</span>
+                    <span>UNI Tokens</span>
+                  </div>
+                </div>
+                <div className='inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-600 p-1.5 text-sm text-neutral-200'>
+                  <Image
+                    src={veCatxToken.logoURI}
+                    alt={veCatxToken.symbol}
+                    className='h-6 w-6 rounded-full'
+                    width={24}
+                    height={24}
+                  />
+                  <span>With Bonus</span>
+                </div>
+              </div>
+              <div className='flex items-center space-x-4'>
+                <CheckBox
+                  id='maxLock'
+                  checked={maxLockChecked}
+                  setChecked={() => setMaxLockChecked(prev => !prev)}
+                  className='rounded'
+                />
+                <label htmlFor='maxLock' className='flex items-center space-x-2 text-sm text-neutral-200'>
+                  <span>Max lock this veCATX automatically every epoch</span>
+                </label>
+              </div>
+              <div className='flex flex-col items-center justify-center gap-3 rounded-lg bg-primary-950 p-3'>
+                <div className='flex w-full items-center justify-center'>
+                  <span className='text-secondary-200'>veCATX {'>'} Locked CATX</span>
+                </div>
+                <div className='flex w-full flex-col items-center justify-between gap-3 lg:flex-row lg:gap-0'>
+                  <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
+                    <InfoCircleWhite className='h-4 w-4 stroke-neutral-200' />
+                    <span className='text-neutral-200'>2 Year Locked</span>
+                  </div>
+                  <span className='text-center text-secondary-200 lg:text-left'>33% extra bonus + UNI Incentives</span>
+                </div>
+                <div className='flex w-full items-center justify-center text-center'>
+                  <span className='text-xs text-primary-700'>
+                    Lock CATX tokens for voting rewards and earning potential.
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+          {tab === 'normal' && (
+            <>
+              <div className='mt-[-10px] flex flex-col items-center justify-between rounded-lg border-2 border-neutral-800 p-3 lg:flex-row'>
+                <span className='text-lg font-medium text-neutral-400'>
+                  {formatAmount(new BigNumber(inputAmount || '0').div(2))}
+                </span>
+                <div className='flex flex-col items-center gap-2 lg:flex-row'>
+                  <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
+                    <InfoCircleWhite className='h-4 w-4 stroke-neutral-200' />
+                    <span className='text-neutral-200'>Options Token</span>
+                  </div>
+                  <div className='inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-600 p-1.5 text-sm text-neutral-200'>
+                    <Image
+                      src={optionToken.logoURI}
+                      alt={optionToken.symbol}
+                      className='h-6 w-6 rounded-full'
+                      width={24}
+                      height={24}
+                    />
+                    <span>{optionToken.symbol}</span>
+                  </div>
+                </div>
+              </div>
+              <div className='relative flex'>
+                <div
+                  className={cn(
+                    'absolute left-0 right-0 top-[-20px] z-10 m-auto',
+                    'group inline-flex h-7 w-7 cursor-pointer items-center justify-center',
+                    'rounded-lg border-2 border-primary-700 bg-primary-950 font-medium',
+                  )}
+                >
+                  <PlusCircleIcon className='h-4 w-4 stroke-neutral-200 transition-all' />
+                </div>
+              </div>
+              <div className='mt-[-10px] flex flex-col items-center justify-between rounded-lg border-2 border-neutral-800 p-3 lg:flex-row'>
+                <span className='text-lg font-medium text-neutral-400'>
+                  {formatAmount(new BigNumber(inputAmount || '0').div(2))}
+                </span>
+                <div className='flex flex-col items-center gap-2 lg:flex-row'>
+                  <div className='flex items-center gap-2 rounded-full bg-primary-900 p-1.5'>
+                    <InfoCircleWhite className='h-4 w-4 stroke-neutral-200' />
+                    <span className='text-neutral-200'>2 Years Locked</span>
+                  </div>
+                  <div className='inline-flex items-center justify-center gap-2 rounded-full border border-primary-700 bg-neutral-600 p-1.5 text-sm text-neutral-200'>
+                    <Image
+                      src={veCatxToken.logoURI}
+                      alt={veCatxToken.symbol}
+                      className='h-6 w-6 rounded-full'
+                      width={24}
+                      height={24}
+                    />
+                    <span>{veCatxToken.symbol}</span>
+                  </div>
+                </div>
+              </div>
+              <div className='flex flex-col items-center justify-center gap-1 rounded-lg bg-primary-950 p-3 lg:flex-row'>
+                <span className='text-xs font-bold text-secondary-200'>
+                  Convert to eCATX up to 33% Bonus + UNI Rewards.
+                </span>
+                <span
+                  className='cursor-pointer text-xs font-bold text-primary-600 underline'
+                  onClick={() => setTab('bonus')}
+                >
+                  Convert all to veCATX {'>'}
+                </span>
+              </div>
+            </>
+          )}
+          {account ? (
+            <PrimaryButton
+              className='w-full'
+              disabled={
+                isPending ||
+                inputAmount === '' ||
+                inputAmount === '0' ||
+                (balance && inputAmount && new BigNumber(inputAmount).gt(balance))
+              }
+              onClick={handleClaim}
+            >
+              {isPending ? (
+                <div className='flex items-center justify-center gap-2'>
+                  <LoadingIndicator color='primary' className='h-4 w-4' />
+                  <span>Claiming...</span>
+                </div>
+              ) : (
+                'Claim'
+              )}
+            </PrimaryButton>
+          ) : (
+            <ConnectButton className='h-12 w-full text-lg' />
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

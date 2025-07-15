@@ -48,7 +48,18 @@ export const useGaugeAdd = () => {
 
       setPending(true)
 
-      const params = [pool.address, pool.type === PAIR_TYPES.LSD ? 1 : 0]
+      // Determine gauge type based on pool variant and type
+      let gaugeType = 0 // Default to PAIR_CLASSIC
+
+      if (pool.variant === 'uniV3') {
+        gaugeType = 2 // ALM_ICHI_UNISWAP_V3
+      } else if (pool.variant === 'uniV4') {
+        gaugeType = 3 // ALM_GAMMA_UNISWAP_V4
+      } else if (pool.type === PAIR_TYPES.LSD) {
+        gaugeType = 1 // ALM_ALGEBRA_V1
+      }
+
+      const params = [pool.address, gaugeType]
       if (!(await writeTxn(key, adduuid, voterContract, 'createGauge', params))) {
         setPending(false)
         return

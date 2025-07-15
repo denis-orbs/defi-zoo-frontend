@@ -1,3 +1,5 @@
+import { parseUnits } from 'viem'
+
 import { DEXSCREENER_ENDPOINT } from '@/config'
 
 export function getFromLocalStorage(key) {
@@ -72,4 +74,15 @@ export const getAlm = pool => {
   if (pool.title.includes('Yield')) return 'Ichi'
   if (!pool.isFusion && (pool.type.includes('Volatile') || pool.type.includes('Stable'))) return 'V1'
   return 'Undefined'
+}
+
+export function safeParseUnits(value, decimals) {
+  let str = ''
+  if (typeof value === 'number') {
+    const precision = decimals + 2
+    str = value.toFixed(precision)
+  } else {
+    str = value
+  }
+  return parseUnits(str, decimals).toString()
 }

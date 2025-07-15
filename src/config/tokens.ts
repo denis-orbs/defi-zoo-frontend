@@ -119,7 +119,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     price: 0.15,
     // This needs to be updated
-    address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409', // MOCK CATX
+    address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
   },
 }
 
@@ -154,7 +154,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
-    address: zeroAddress,
+    address: '0x7169a1874d4716094bdcE1b86a5cd00212CA1319',
   },
 }
 
@@ -188,8 +188,8 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'oCATX',
     chainId: unichain.id,
     decimals: 18,
-    logoURI: '/projects/catex/optionToken.png',
-    address: zeroAddress,
+    logoURI: '/projects/catex/optionsToken.png',
+    address: '0xeD67a6CbF4b9f3D0D818E158F5E7f4dFB3166783',
   },
 }
 
@@ -224,10 +224,45 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: '/projects/catex/veNft.png',
-    address: zeroAddress,
+    address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
 }
 
+export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
+  [linea.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/earlyToken.png',
+    address: zeroAddress,
+  },
+  [zircuit.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/earlyToken.png',
+    address: zeroAddress,
+  },
+  [polygon.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    logoURI: '/projects/catex/earlyToken.png',
+    address: zeroAddress,
+  },
+  [unichain.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: unichain.id,
+    decimals: 18,
+    price: 0.15,
+    logoURI: '/projects/catex/tokenLogo.png',
+    address: '0x6F32C0BA9Cb2241810e3De2e5B8d77a9b18442Bd',
+  },
+}
 // TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes
 // These will not be typesafed so they will be optional. The routing file pulls these tokens to create routing paths
 // Stables
@@ -327,6 +362,14 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/DAI.png',
     },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0x9151434b16b9763660705744891fa906f660ecc5',
+      chainId: unichain.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
   },
 }
 
@@ -413,5 +456,11 @@ export const TRENDING_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
     '0x7ceb23fd6bc0add59e62ac25578270cff1b9f619',
     '0xb33eaad8d922b1083446dc23f610c2567fb5180f',
     '0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590',
+  ],
+  [unichain.id]: [
+    '0x4200000000000000000000000000000000000006',
+    '0x078d782b760474a361dda0af3839290b0ef57ad6',
+    '0x8f187aa05619a017077f5308904739877ce9ea21',
+    '0x756ee6857f915a2b5366f2ef56d8d13857aef8ad',
   ],
 }
