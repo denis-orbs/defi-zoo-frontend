@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 import PoolsTable from '@/app/pools/PoolsTable'
@@ -10,12 +11,15 @@ import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
+import { SupportedChainIds } from '@/config/chains'
+import { getIdoConfig } from '@/config/ido'
 import { usePairs } from '@/state/pairs'
-import { usePromotedPools } from '@/state/pools'
+import { usePromotedPools } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
 
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
 import MyPoolsPositionsTable from './MyPoolsPositionsTable'
+import PoolsCountdown from './PoolsCountdown'
 import ProjectPools from './ProjectPools'
 
 // i18n translation keys
@@ -53,6 +57,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     defaultTab: 'pools',
   })
   const chainId = useChainId()
+  const idoConfig = getIdoConfig(chainId as SupportedChainIds)
 
   // Move poolType and strategy to local state
   const [poolType, setPoolType] = useState(PoolType.ALL)
@@ -190,7 +195,14 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
 
   return (
     <div className='flex flex-col gap-4'>
-      <ProjectPools pools={pools} />
+      {idoConfig && (
+        <div className='flex flex-col gap-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6'>
+          <PoolsCountdown timestamp={1752796800} />
+        </div>
+      )}
+
+      {/* Our Top Pools Section - HIDDEN ONLY ON UNICHAIN */}
+      {chainId !== unichain.id && pools && <ProjectPools pools={pools} />}
 
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
