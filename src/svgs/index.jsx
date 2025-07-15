@@ -103,6 +103,7 @@ import THETokenIcon from '~/svgs/THE-token.svg'
 import RoundedTHETokenIcon from '~/svgs/THE-token-rounded.svg'
 import ThirdPrizeIcon from '~/svgs/third-prize.svg'
 import TwitterIcon from '~/svgs/twiiter.svg'
+import UniswapIcon from '~/svgs/uniswap-logo.svg'
 import UpRank from '~/svgs/up-rank.svg'
 import UploadIcon from '~/svgs/upload.svg'
 import User from '~/svgs/user.svg'
@@ -220,6 +221,7 @@ export {
   ThirdPrizeIcon,
   TransferIcon,
   TwitterIcon,
+  UniswapIcon,
   UploadIcon,
   UpRank,
   User,
