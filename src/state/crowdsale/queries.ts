@@ -44,7 +44,7 @@ export async function fetchCrowdsaleInfo({
       goal: '0',
       commitmentsTotal: '0',
       finalized: false,
-      withdrawalsEnabled: false,
+      withdrawalsEnabled: true,
 
       // Contract addresses
       paymentCurrency: config.fundraisingToken?.address || zeroAddress,
@@ -178,7 +178,7 @@ export async function fetchCrowdsaleInfo({
       // Market status with proper decimals as strings
       commitmentsTotal,
       finalized: marketStatus[1],
-      withdrawalsEnabled: false,
+      withdrawalsEnabled: true,
 
       // Other info
       paymentCurrency,
