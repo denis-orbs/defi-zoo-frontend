@@ -36,7 +36,14 @@ function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
 
 // Format pair data for display
 function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDetails: boolean = true) {
-  const totalLiquidity = pair.tvlUSD || 0
+  // Use gauge TVL when showAllDetails is false, otherwise use overall pool TVL
+  const totalLiquidity = showAllDetails
+    ? pair.tvlUSD || 0
+    : pair.subpools?.reduce((total, subpool) => {
+        const gaugeTvl = subpool.gauge?.tvl ? Number(subpool.gauge.tvl) : 0
+        return total + gaugeTvl
+      }, 0) || 0
+
   const volume24h = pair.dayVolume || 0
   const feesGenerated = pair.dayFees || 0
   const apr = pair.apr || 0
