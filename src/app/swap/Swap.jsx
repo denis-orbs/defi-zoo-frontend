@@ -165,20 +165,25 @@ export default function Swap({
   const handlePercentageClick = useCallback(
     percentage => {
       const balance = fromAsset?.formattedBalance || '0'
+      const { decimals, symbol } = fromAsset || {}
+      if (decimals == null) {
+        throw new Error(`Token decimals missing for asset: ${symbol || 'unknown'}`)
+      }
       const amount = new BigNumber(balance).times(percentage)
-      onInputFieldChange(amount.toString())
+      const rounded = amount.toFixed(decimals, BigNumber.ROUND_DOWN)
+      onInputFieldChange(rounded)
     },
-    [fromAsset?.formattedBalance, onInputFieldChange],
+    [fromAsset, onInputFieldChange],
   )
 
   const inputPercents = useMemo(
     () => [
-      { label: '10%', onClickHandler: () => handlePercentageClick(0.1) },
-      { label: '25%', onClickHandler: () => handlePercentageClick(0.25) },
-      { label: '50%', onClickHandler: () => handlePercentageClick(0.5) },
-      { label: 'Max', onClickHandler: () => handlePercentageClick(1) },
+      { label: '10%', onClickHandler: () => handlePercentageClick(0.1), disabled: fromAsset?.decimals == null },
+      { label: '25%', onClickHandler: () => handlePercentageClick(0.25), disabled: fromAsset?.decimals == null },
+      { label: '50%', onClickHandler: () => handlePercentageClick(0.5), disabled: fromAsset?.decimals == null },
+      { label: 'Max', onClickHandler: () => handlePercentageClick(1), disabled: fromAsset?.decimals == null },
     ],
-    [handlePercentageClick],
+    [handlePercentageClick, fromAsset?.decimals],
   )
 
   const handleSwap = useCallback(async () => {

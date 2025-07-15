@@ -1,5 +1,5 @@
 import BigNumber from 'bignumber.js'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { GreenBadge, PrimaryBadge, YellowBadge } from '@/components/badges/Badge'
@@ -50,7 +50,7 @@ export default function ManualPosition({ pool }) {
   }, [fusion, fusionState, prevFusion, prevFusionState])
 
   const position = useMemo(() => {
-    if (_fusion && tickLower && tickUpper && liquidity) {
+    if (_fusion && tickLower !== null && tickUpper && liquidity) {
       try {
         return new Position({
           pool: _fusion,
