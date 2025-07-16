@@ -190,7 +190,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   // Calculate positions with rewards for the ClaimAllButton
   const positionsWithRewards = useMemo(() => {
     if (!filteredPairs) return []
-    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.gaugeEarned?.gt(0)))
+    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.earnedUsd?.gt(0)))
   }, [filteredPairs])
 
   return (
