@@ -17,7 +17,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
-import { cn, formatAmount } from '@/lib/utils'
+import { cn, collectExtraRewardTokens, formatAmount } from '@/lib/utils'
 import ManualPosition from '@/modules/Position/ManualPosition'
 import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
@@ -77,7 +77,9 @@ export default function HoldingsPage() {
   const userPools = useMemo(() => [...pools].filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
-  const farmedPools = pools.filter(item => item?.account?.gaugeEarned?.gt(0)) ?? []
+  const farmedPools = pools.filter(item => item?.account?.earnedUsd?.gt(0)) ?? []
+
+  const extraRewardTokensByGauge = collectExtraRewardTokens(farmedPools)
 
   const { currentProject } = useProject()
 
@@ -211,6 +213,7 @@ export default function HoldingsPage() {
                         onGaugeAllHarvest({
                           gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
                           amount: formatAmount(totalFarmed),
+                          extraRewardTokensByGauge,
                         })
                       }
                     }}
