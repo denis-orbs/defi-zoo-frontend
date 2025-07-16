@@ -6,6 +6,7 @@ import { twMerge } from 'tailwind-merge'
 import { getBlockExplorerUrl, getSupportedChainById, serviceUrls } from '@/config'
 import { NATIVE_CURRENCY } from '@/config/tokens'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
+import { ExtraRewardTokensByGauge } from '@/state/pools/types'
 
 BigNumber.config({
   EXPONENTIAL_AT: 1000,
@@ -282,3 +283,31 @@ export const deserializeBigInts = <T extends object | any[]>(obj: T): any => {
 
 export const isValidAddress = (address: string): boolean =>
   typeof address === 'string' && address.startsWith('0x') && address.length === 42
+
+// Helper function to collect extra reward tokens from positions with rewards
+export const collectExtraRewardTokens = (positionsWithRewards: any[]): ExtraRewardTokensByGauge => {
+  const extraRewardTokensByGauge: ExtraRewardTokensByGauge = {}
+
+  positionsWithRewards.forEach(position => {
+    if (!position.subpools) {
+      const extraRewardTokens =
+        position.account?.extraRewards?.filter(reward => reward.amount.gt(0)).map(reward => reward.address) || []
+      if (extraRewardTokens.length > 0) {
+        extraRewardTokensByGauge[position.gauge.address] = extraRewardTokens
+      }
+    } else {
+      position.subpools?.forEach(pool => {
+        if (pool?.account?.earnedUsd?.gt(0)) {
+          const extraRewardTokens =
+            pool.account?.extraRewards?.filter(reward => reward.amount.gt(0)).map(reward => reward.address) || []
+
+          if (extraRewardTokens.length > 0) {
+            extraRewardTokensByGauge[pool.gauge.address] = extraRewardTokens
+          }
+        }
+      })
+    }
+  })
+
+  return extraRewardTokensByGauge
+}

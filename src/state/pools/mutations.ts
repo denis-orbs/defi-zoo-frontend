@@ -33,20 +33,29 @@ export const claimGaugeRewards = async ({
 /**
  * Claims rewards from multiple gauges in a single transaction
  * @param gaugeAddresses Array of gauge addresses to claim from
+ * @param tokensByGauge Record mapping gauge addresses to their extra reward tokens
  * @param chainId Current chain ID
  */
 export const claimAllGaugeRewards = async ({
   gaugeAddresses,
+  tokensByGauge,
   chainId,
 }: {
   gaugeAddresses: Address[]
+  tokensByGauge: Record<Address, Address[]>
   chainId: number
 }) => {
+  // Transform tokensByGauge to 2D array format expected by claimRewardTokens
+  const tokensArray = gaugeAddresses.map(gaugeAddress => {
+    const tokens = tokensByGauge[gaugeAddress] || []
+    return [CONTRACTS.optionsToken[chainId], ...tokens]
+  })
+
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.voter[chainId],
     abi: voterAbi,
-    functionName: 'claimRewards',
-    args: [gaugeAddresses],
+    functionName: 'claimRewardTokens',
+    args: [gaugeAddresses, tokensArray],
     title: 'Claim All Rewards',
     description: `Claiming rewards from ${gaugeAddresses.length} gauges`,
   })
