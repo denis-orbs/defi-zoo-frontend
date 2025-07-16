@@ -1,29 +1,34 @@
 const abi = [
-  {
-    inputs: [],
-    stateMutability: 'nonpayable',
-    type: 'constructor',
-  },
-  {
-    inputs: [],
-    name: 'InsifucientVotingPower',
-    type: 'error',
-  },
+  { inputs: [], stateMutability: 'nonpayable', type: 'constructor' },
+  { inputs: [], name: 'AlreadyGaugeFactory', type: 'error' },
+  { inputs: [], name: 'AlreadyInitialized', type: 'error' },
+  { inputs: [], name: 'CannotReviveGaugeInSameEpoch', type: 'error' },
+  { inputs: [], name: 'DelayAlreadySet', type: 'error' },
+  { inputs: [], name: 'ExceedsMaxGauges', type: 'error' },
+  { inputs: [], name: 'GaugeAlreadyAlive', type: 'error' },
+  { inputs: [], name: 'GaugeAlreadyKilled', type: 'error' },
+  { inputs: [], name: 'InsufficientVotingPower', type: 'error' },
+  { inputs: [], name: 'InvalidDelay', type: 'error' },
+  { inputs: [], name: 'InvalidProtocolName', type: 'error' },
+  { inputs: [], name: 'InvalidTokenAddress', type: 'error' },
+  { inputs: [], name: 'LengthMismatch', type: 'error' },
+  { inputs: [], name: 'NotApprovedOrOwner', type: 'error' },
+  { inputs: [], name: 'NotAuthorized', type: 'error' },
+  { inputs: [], name: 'NotContract', type: 'error' },
+  { inputs: [], name: 'NotFactory', type: 'error' },
+  { inputs: [], name: 'NotGauge', type: 'error' },
+  { inputs: [], name: 'NotGaugeFactory', type: 'error' },
+  { inputs: [], name: 'NotGaugeLogic', type: 'error' },
+  { inputs: [], name: 'NotGovernance', type: 'error' },
+  { inputs: [], name: 'NotVoterAdmin', type: 'error' },
+  { inputs: [], name: 'VoteDelayNotMet', type: 'error' },
+  { inputs: [], name: 'VotedAlready', type: 'error' },
+  { inputs: [], name: 'ZeroAddress', type: 'error' },
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'voter',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'weight',
-        type: 'uint256',
-      },
+      { indexed: false, internalType: 'address', name: 'voter', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'weight', type: 'uint256' },
     ],
     name: 'Abstained',
     type: 'event',
@@ -31,18 +36,8 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'pairfactory',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gaugefactory',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'pairfactory', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'gaugefactory', type: 'address' },
     ],
     name: 'AddFactories',
     type: 'event',
@@ -50,24 +45,9 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'owner',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
+      { indexed: true, internalType: 'address', name: 'owner', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'gauge', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'tokenId', type: 'uint256' },
     ],
     name: 'Attach',
     type: 'event',
@@ -75,18 +55,8 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'blacklister',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'blacklister', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'token', type: 'address' },
     ],
     name: 'Blacklisted',
     type: 'event',
@@ -94,24 +64,18 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'owner',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
+      { indexed: true, internalType: 'address', name: 'blacklister', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'pool', type: 'address' },
+    ],
+    name: 'BlacklistedPool',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      { indexed: true, internalType: 'address', name: 'owner', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'gauge', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'tokenId', type: 'uint256' },
     ],
     name: 'Detach',
     type: 'event',
@@ -119,24 +83,9 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'sender',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
+      { indexed: true, internalType: 'address', name: 'sender', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'gauge', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'amount', type: 'uint256' },
     ],
     name: 'DistributeReward',
     type: 'event',
@@ -144,100 +93,48 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'creator',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'internal_bribe',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'external_bribe',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'pool',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'gauge', type: 'address' },
+      { indexed: false, internalType: 'address', name: 'creator', type: 'address' },
+      { indexed: false, internalType: 'address', name: 'internal_bribe', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'external_bribe', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'pool', type: 'address' },
     ],
     name: 'GaugeCreated',
     type: 'event',
   },
   {
     anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
-    ],
+    inputs: [{ indexed: true, internalType: 'address', name: 'gauge', type: 'address' }],
     name: 'GaugeKilled',
     type: 'event',
   },
   {
     anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
-    ],
+    inputs: [{ indexed: true, internalType: 'address', name: 'gauge', type: 'address' }],
     name: 'GaugeRevived',
     type: 'event',
   },
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: false,
-        internalType: 'uint8',
-        name: 'version',
-        type: 'uint8',
-      },
+      { indexed: false, internalType: 'uint256', name: 'fromGaugeIndex', type: 'uint256' },
+      { indexed: false, internalType: 'uint256', name: 'toGaugeIndex', type: 'uint256' },
     ],
+    name: 'HitRefreshApprovalLimit',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [{ indexed: false, internalType: 'uint8', name: 'version', type: 'uint8' }],
     name: 'Initialized',
     type: 'event',
   },
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'sender',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'reward',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
+      { indexed: true, internalType: 'address', name: 'sender', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'reward', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'amount', type: 'uint256' },
     ],
     name: 'NotifyReward',
     type: 'event',
@@ -245,56 +142,17 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'previousOwner',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'newOwner',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'gauge', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'amount', type: 'uint256' },
     ],
-    name: 'OwnershipTransferStarted',
+    name: 'RefundReward',
     type: 'event',
   },
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'previousOwner',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'newOwner',
-        type: 'address',
-      },
-    ],
-    name: 'OwnershipTransferred',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'old',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'latest',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
     ],
     name: 'SetBribeFactory',
     type: 'event',
@@ -302,30 +160,10 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: false,
-        internalType: 'bool',
-        name: 'isInternal',
-        type: 'bool',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'old',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'latest',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'gauge',
-        type: 'address',
-      },
+      { indexed: false, internalType: 'bool', name: 'isInternal', type: 'bool' },
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'gauge', type: 'address' },
     ],
     name: 'SetBribeFor',
     type: 'event',
@@ -333,18 +171,17 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'old',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'latest',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: false, internalType: 'bool', name: 'enabled', type: 'bool' },
+    ],
+    name: 'SetDepositor',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
     ],
     name: 'SetGaugeFactory',
     type: 'event',
@@ -352,18 +189,17 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'old',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'latest',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
+    ],
+    name: 'SetGaugeLogic',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
     ],
     name: 'SetMinter',
     type: 'event',
@@ -371,18 +207,17 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'old',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'latest',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
+    ],
+    name: 'SetOptions',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
     ],
     name: 'SetPairFactory',
     type: 'event',
@@ -390,18 +225,8 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'old',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'latest',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'old', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'latest', type: 'address' },
     ],
     name: 'SetPermissionRegistry',
     type: 'event',
@@ -409,18 +234,8 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'old',
-        type: 'uint256',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'latest',
-        type: 'uint256',
-      },
+      { indexed: false, internalType: 'uint256', name: 'old', type: 'uint256' },
+      { indexed: false, internalType: 'uint256', name: 'latest', type: 'uint256' },
     ],
     name: 'SetVoteDelay',
     type: 'event',
@@ -428,18 +243,8 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'voter',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'weight',
-        type: 'uint256',
-      },
+      { indexed: true, internalType: 'address', name: 'voter', type: 'address' },
+      { indexed: false, internalType: 'uint256', name: 'weight', type: 'uint256' },
     ],
     name: 'Voted',
     type: 'event',
@@ -447,83 +252,55 @@ const abi = [
   {
     anonymous: false,
     inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'whitelister',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
+      { indexed: true, internalType: 'address', name: 'whitelister', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'token', type: 'address' },
     ],
     name: 'Whitelisted',
     type: 'event',
   },
   {
+    anonymous: false,
+    inputs: [
+      { indexed: true, internalType: 'address', name: 'whitelister', type: 'address' },
+      { indexed: true, internalType: 'address', name: 'pool', type: 'address' },
+    ],
+    name: 'WhitelistedPool',
+    type: 'event',
+  },
+  {
     inputs: [],
     name: 'MAX_VOTE_DELAY',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'VERSION',
+    outputs: [{ internalType: 'string', name: '', type: 'string' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'VOTE_DELAY',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: '_epochTimestamp',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_tokens',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address',
-        name: '_permissionsRegistry',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_minter',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_oLynx',
-        type: 'address',
-      },
+      { internalType: 'address[]', name: '_tokens', type: 'address[]' },
+      { internalType: 'address', name: '_permissionsRegistry', type: 'address' },
+      { internalType: 'address', name: '_minter', type: 'address' },
+      { internalType: 'address', name: '_oToken', type: 'address' },
     ],
     name: '_init',
     outputs: [],
@@ -533,35 +310,14 @@ const abi = [
   {
     inputs: [],
     name: '_ve',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [],
-    name: 'acceptOwnership',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_pairFactory',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_gaugeFactory',
-        type: 'address',
-      },
+      { internalType: 'address', name: '_pairFactory', type: 'address' },
+      { internalType: 'address', name: '_gaugeFactory', type: 'address' },
     ],
     name: 'addFactory',
     outputs: [],
@@ -569,66 +325,24 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
-      {
-        internalType: 'address',
-        name: 'account',
-        type: 'address',
-      },
-    ],
-    name: 'attachTokenToGauge',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address[]',
-        name: '_token',
-        type: 'address[]',
-      },
-    ],
-    name: 'blacklist',
-    outputs: [],
-    stateMutability: 'nonpayable',
+    inputs: [],
+    name: 'base',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'bribefactory',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_bribes',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address[][]',
-        name: '_tokens',
-        type: 'address[][]',
-      },
-      {
-        internalType: 'uint256',
-        name: '_tokenId',
-        type: 'uint256',
-      },
+      { internalType: 'address[]', name: '_bribes', type: 'address[]' },
+      { internalType: 'address[][]', name: '_tokens', type: 'address[][]' },
+      { internalType: 'uint256', name: '_tokenId', type: 'uint256' },
     ],
     name: 'claimBribes',
     outputs: [],
@@ -637,16 +351,8 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_bribes',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address[][]',
-        name: '_tokens',
-        type: 'address[][]',
-      },
+      { internalType: 'address[]', name: '_bribes', type: 'address[]' },
+      { internalType: 'address[][]', name: '_tokens', type: 'address[][]' },
     ],
     name: 'claimBribes',
     outputs: [],
@@ -655,21 +361,9 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_fees',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address[][]',
-        name: '_tokens',
-        type: 'address[][]',
-      },
-      {
-        internalType: 'uint256',
-        name: '_tokenId',
-        type: 'uint256',
-      },
+      { internalType: 'address[]', name: '_fees', type: 'address[]' },
+      { internalType: 'address[][]', name: '_tokens', type: 'address[][]' },
+      { internalType: 'uint256', name: '_tokenId', type: 'uint256' },
     ],
     name: 'claimFees',
     outputs: [],
@@ -678,16 +372,8 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_bribes',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address[][]',
-        name: '_tokens',
-        type: 'address[][]',
-      },
+      { internalType: 'address[]', name: '_fees', type: 'address[]' },
+      { internalType: 'address[][]', name: '_tokens', type: 'address[][]' },
     ],
     name: 'claimFees',
     outputs: [],
@@ -696,12 +382,27 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_gauges',
-        type: 'address[]',
-      },
+      { internalType: 'address[]', name: '_gauges', type: 'address[]' },
+      { internalType: 'address[][]', name: '_tokens', type: 'address[][]' },
     ],
+    name: 'claimRewardTokens',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address[]', name: '_gauges', type: 'address[]' },
+      { internalType: 'address[][]', name: '_tokens', type: 'address[][]' },
+      { internalType: 'address', name: '_claimFor', type: 'address' },
+    ],
+    name: 'claimRewardTokensFor',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address[]', name: '_gauges', type: 'address[]' }],
     name: 'claimRewards',
     outputs: [],
     stateMutability: 'nonpayable',
@@ -709,117 +410,51 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
+      { internalType: 'address[]', name: '_gauges', type: 'address[]' },
+      { internalType: 'address', name: '_claimFor', type: 'address' },
     ],
+    name: 'claimRewardsFor',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'claimable',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_pool',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: '_gaugeType',
-        type: 'uint256',
-      },
+      { internalType: 'address', name: '_pool', type: 'address' },
+      { internalType: 'uint256', name: '_gaugeType', type: 'uint256' },
     ],
     name: 'createGauge',
     outputs: [
-      {
-        internalType: 'address',
-        name: '_gauge',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_internal_bribe',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_external_bribe',
-        type: 'address',
-      },
+      { internalType: 'address', name: '_gauge', type: 'address' },
+      { internalType: 'address', name: '_internal_bribe', type: 'address' },
+      { internalType: 'address', name: '_external_bribe', type: 'address' },
     ],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_pool',
-        type: 'address[]',
-      },
-      {
-        internalType: 'uint256[]',
-        name: '_gaugeTypes',
-        type: 'uint256[]',
-      },
+      { internalType: 'address[]', name: '_pool', type: 'address[]' },
+      { internalType: 'uint256[]', name: '_gaugeTypes', type: 'uint256[]' },
     ],
     name: 'createGauges',
     outputs: [
-      {
-        internalType: 'address[]',
-        name: '',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address[]',
-        name: '',
-        type: 'address[]',
-      },
-      {
-        internalType: 'address[]',
-        name: '',
-        type: 'address[]',
-      },
+      { internalType: 'address[]', name: '', type: 'address[]' },
+      { internalType: 'address[]', name: '', type: 'address[]' },
+      { internalType: 'address[]', name: '', type: 'address[]' },
     ],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
-      {
-        internalType: 'address',
-        name: 'account',
-        type: 'address',
-      },
-    ],
-    name: 'detachTokenFromGauge',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address[]',
-        name: '_gauges',
-        type: 'address[]',
-      },
-    ],
+    inputs: [{ internalType: 'address[]', name: '_gauges', type: 'address[]' }],
     name: 'distribute',
     outputs: [],
     stateMutability: 'nonpayable',
@@ -827,191 +462,100 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'uint256',
-        name: 'start',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'finish',
-        type: 'uint256',
-      },
+      { internalType: 'uint256', name: 'start', type: 'uint256' },
+      { internalType: 'uint256', name: 'finish', type: 'uint256' },
     ],
     name: 'distribute',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
+  { inputs: [], name: 'distributeAll', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   {
-    inputs: [],
-    name: 'distributeAll',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address[]',
-        name: '_gauges',
-        type: 'address[]',
-      },
-    ],
+    inputs: [{ internalType: 'address[]', name: '_gauges', type: 'address[]' }],
     name: 'distributeFees',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'external_bribes',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'factories',
-    outputs: [
-      {
-        internalType: 'address[]',
-        name: '',
-        type: 'address[]',
-      },
-    ],
+    outputs: [{ internalType: 'address[]', name: '', type: 'address[]' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'factoryLength',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'gaugeFactories',
-    outputs: [
-      {
-        internalType: 'address[]',
-        name: '',
-        type: 'address[]',
-      },
-    ],
+    outputs: [{ internalType: 'address[]', name: '', type: 'address[]' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'gaugeFactoriesLength',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
+    name: 'gaugeKilledEpoch',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'gaugeLogic',
-    outputs: [
-      {
-        internalType: 'contract IVoterV5_GaugeLogic',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'contract IVoterV5_GaugeLogic', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'gauges',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'gaugesDistributionTimestamp',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'index',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '__ve',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_pairFactory',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_gaugeFactory',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_bribes',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_gaugeLogic',
-        type: 'address',
-      },
+      { internalType: 'address', name: '__ve', type: 'address' },
+      { internalType: 'address', name: '_pairFactory', type: 'address' },
+      { internalType: 'address', name: '_gaugeFactory', type: 'address' },
+      { internalType: 'address', name: '_bribes', type: 'address' },
+      { internalType: 'address', name: '_gaugeLogic', type: 'address' },
+      { internalType: 'string', name: '_protocolName', type: 'string' },
     ],
     name: 'initialize',
     outputs: [],
@@ -1019,185 +563,91 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'internal_bribes',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'isAlive',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'isFactory',
-    outputs: [
-      {
-        internalType: 'uint8',
-        name: '',
-        type: 'uint8',
-      },
-    ],
+    outputs: [{ internalType: 'uint8', name: '', type: 'uint8' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'isGauge',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
+    name: 'isGaugeDepositor',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'isGaugeFactory',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'isWhitelisted',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_gauge',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
+    name: 'isWhitelistedPool',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: '_gauge', type: 'address' }],
     name: 'killGauge',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
     name: 'lastVoted',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'length',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'minter',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
+    inputs: [{ internalType: 'uint256', name: 'amount', type: 'uint256' }],
     name: 'notifyRewardAmount',
     outputs: [],
     stateMutability: 'nonpayable',
@@ -1205,202 +655,103 @@ const abi = [
   },
   {
     inputs: [],
-    name: 'owner',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    name: 'oLynx',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
-    name: 'pendingOwner',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    name: 'oToken',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
     name: 'permissionRegistry',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  { inputs: [], name: 'poke', outputs: [], stateMutability: 'nonpayable', type: 'function' },
+  {
+    inputs: [{ internalType: 'address', name: '', type: 'address' }],
+    name: 'poolForGauge',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: '', type: 'address' },
+      { internalType: 'uint256', name: '', type: 'uint256' },
     ],
+    name: 'poolVote',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: 'voter', type: 'address' }],
+    name: 'poolVoteLength',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    name: 'pools',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [],
-    name: 'poke',
+    name: 'protocolName',
+    outputs: [{ internalType: 'string', name: '', type: 'string' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'start', type: 'uint256' },
+      { internalType: 'uint256', name: 'finish', type: 'uint256' },
+      { internalType: 'address', name: '_oldOtoken', type: 'address' },
+    ],
+    name: 'refreshApprovals',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
-    name: 'poolForGauge',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
-    name: 'poolVote',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'voter',
-        type: 'address',
-      },
-    ],
-    name: 'poolVoteLength',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
-    name: 'pools',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: '_pos',
-        type: 'uint256',
-      },
-    ],
+    inputs: [{ internalType: 'uint256', name: '_pos', type: 'uint256' }],
     name: 'removeFactory',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [],
-    name: 'renounceOwnership',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_pairFactory',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_gaugeFactory',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: '_pos',
-        type: 'uint256',
-      },
+      { internalType: 'address', name: '_pairFactory', type: 'address' },
+      { internalType: 'address', name: '_gaugeFactory', type: 'address' },
+      { internalType: 'uint256', name: '_pos', type: 'uint256' },
     ],
     name: 'replaceFactory',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
+  { inputs: [], name: 'reset', outputs: [], stateMutability: 'nonpayable', type: 'function' },
   {
-    inputs: [],
-    name: 'reset',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_gauge',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '_gauge', type: 'address' }],
     name: 'reviveGauge',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_bribeFactory',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '_bribeFactory', type: 'address' }],
     name: 'setBribeFactory',
     outputs: [],
     stateMutability: 'nonpayable',
@@ -1408,16 +759,8 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_gauge',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_external',
-        type: 'address',
-      },
+      { internalType: 'address', name: '_gauge', type: 'address' },
+      { internalType: 'address', name: '_external', type: 'address' },
     ],
     name: 'setExternalBribeFor',
     outputs: [],
@@ -1426,16 +769,25 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_gauge',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_internal',
-        type: 'address',
-      },
+      { internalType: 'address', name: '_depositor', type: 'address' },
+      { internalType: 'bool', name: '_enabled', type: 'bool' },
+    ],
+    name: 'setGaugeDepositor',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: '_gaugeLogic', type: 'address' }],
+    name: 'setGaugeLogic',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: '_gauge', type: 'address' },
+      { internalType: 'address', name: '_internal', type: 'address' },
     ],
     name: 'setInternalBribeFor',
     outputs: [],
@@ -1443,13 +795,7 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_minter',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '_minter', type: 'address' }],
     name: 'setMinter',
     outputs: [],
     stateMutability: 'nonpayable',
@@ -1457,21 +803,9 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_gauge',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_internal',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '_external',
-        type: 'address',
-      },
+      { internalType: 'address', name: '_gauge', type: 'address' },
+      { internalType: 'address', name: '_internal', type: 'address' },
+      { internalType: 'address', name: '_external', type: 'address' },
     ],
     name: 'setNewBribes',
     outputs: [],
@@ -1479,26 +813,28 @@ const abi = [
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_permissionRegistry',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '_oToken', type: 'address' }],
+    name: 'setOptionsToken',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: '_permissionRegistry', type: 'address' }],
     name: 'setPermissionsRegistry',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: '_delay',
-        type: 'uint256',
-      },
-    ],
+    inputs: [{ internalType: 'string', name: '_protocolName', type: 'string' }],
+    name: 'setProtocolName',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: '_delay', type: 'uint256' }],
     name: 'setVoteDelay',
     outputs: [],
     stateMutability: 'nonpayable',
@@ -1507,44 +843,33 @@ const abi = [
   {
     inputs: [],
     name: 'totalWeight',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: '_time',
-        type: 'uint256',
-      },
-    ],
+    inputs: [{ internalType: 'uint256', name: '_time', type: 'uint256' }],
     name: 'totalWeightAt',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: 'newOwner',
-        type: 'address',
-      },
+      { internalType: 'address[]', name: '_pools', type: 'address[]' },
+      { internalType: 'bool', name: '_whitelist', type: 'bool' },
     ],
-    name: 'transferOwnership',
+    name: 'updateWhitelistPool',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address[]', name: '_tokens', type: 'address[]' },
+      { internalType: 'bool', name: '_whitelist', type: 'bool' },
+    ],
+    name: 'updateWhitelistToken',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
@@ -1552,28 +877,14 @@ const abi = [
   {
     inputs: [],
     name: 've',
-    outputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-    ],
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address[]',
-        name: '_poolVote',
-        type: 'address[]',
-      },
-      {
-        internalType: 'uint256[]',
-        name: '_weights',
-        type: 'uint256[]',
-      },
+      { internalType: 'address[]', name: '_poolVote', type: 'address[]' },
+      { internalType: 'uint256[]', name: '_voteProportions', type: 'uint256[]' },
     ],
     name: 'vote',
     outputs: [],
@@ -1582,82 +893,29 @@ const abi = [
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: '',
-        type: 'address',
-      },
+      { internalType: 'address', name: '', type: 'address' },
+      { internalType: 'address', name: '', type: 'address' },
     ],
     name: 'votes',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_pool',
-        type: 'address',
-      },
-    ],
+    inputs: [{ internalType: 'address', name: '_pool', type: 'address' }],
     name: 'weights',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'address',
-        name: '_pool',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: '_time',
-        type: 'uint256',
-      },
+      { internalType: 'address', name: '_pool', type: 'address' },
+      { internalType: 'uint256', name: '_time', type: 'uint256' },
     ],
     name: 'weightsAt',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address[]',
-        name: '_token',
-        type: 'address[]',
-      },
-    ],
-    name: 'whitelist',
-    outputs: [],
-    stateMutability: 'nonpayable',
     type: 'function',
   },
 ] as const

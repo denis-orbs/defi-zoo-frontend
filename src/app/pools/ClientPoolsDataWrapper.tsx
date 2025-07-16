@@ -193,16 +193,23 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.earnedUsd?.gt(0)))
   }, [filteredPairs])
 
+  // Check if countdown timestamp has passed
+  const countdownTimestamp = 1752710400
+  const isCountdownActive = useMemo(() => {
+    const now = Math.floor(Date.now() / 1000) // Current time in seconds
+    return now < countdownTimestamp
+  }, [countdownTimestamp])
+
   return (
     <div className='flex flex-col gap-4'>
-      {idoConfig && chainId === unichain.id && (
+      {idoConfig && chainId === unichain.id && isCountdownActive && (
         <div className='flex flex-col gap-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6'>
-          <PoolsCountdown timestamp={1752710400} />
+          <PoolsCountdown timestamp={countdownTimestamp} />
         </div>
       )}
 
-      {/* Our Top Pools Section - HIDDEN ONLY ON UNICHAIN */}
-      {chainId !== unichain.id && pools && <ProjectPools pools={pools} />}
+      {/* Our Top Pools Section - HIDDEN ON UNICHAIN ONLY UNTIL COUNTDOWN EXPIRES */}
+      {(chainId !== unichain.id || !isCountdownActive) && pools && <ProjectPools pools={pools} />}
 
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
