@@ -30,13 +30,18 @@ function BalanceInput({
   const { t } = useTranslation()
   const chainId = useChainId()
 
+  // Minimal fix: always use live balance from assets if available
   const max = useMemo(() => {
     if (maxBalance) {
       return maxBalance
     }
-    // Otherwise use the asset's formatted balance
-    return asset?.formattedBalance || '0'
-  }, [asset, maxBalance])
+    return (
+      assets?.find(a => a.address?.toLowerCase() === asset?.address?.toLowerCase() && a.chainId === asset?.chainId)
+        ?.formattedBalance ||
+      asset?.formattedBalance ||
+      '0'
+    )
+  }, [assets, asset, maxBalance])
 
   const data = useMemo(
     () => assets?.filter(item => item.isNative || item.address === NATIVE_WRAPPED[item.chainId].address.toLowerCase()),
@@ -129,7 +134,7 @@ function BalanceInput({
         <div className='flex items-center justify-between gap-2'>
           <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
           <TextSubHeading>
-            {t('Balance')}: {maxBalance ? formatAmount(max ?? 0, false) : asset?.formattedBalance || '0'}
+            {t('Balance')}: {max != null ? String(max) : '0'}
           </TextSubHeading>
         </div>
       </div>
