@@ -8,32 +8,12 @@ import { useChainId } from 'wagmi'
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
-import { formatAmount } from '@/lib/utils'
+import { collectExtraRewardTokens, formatAmount } from '@/lib/utils'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
-import { ExtraRewardTokensByGauge, Manager, PoolVariant } from '@/state/pools/types'
+import { Manager, PoolVariant } from '@/state/pools/types'
 
 import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
-
-// Helper function to collect extra reward tokens from positions with rewards
-const collectExtraRewardTokens = (positionsWithRewards: any[]): ExtraRewardTokensByGauge => {
-  const extraRewardTokensByGauge: ExtraRewardTokensByGauge = {}
-
-  positionsWithRewards.forEach(pair => {
-    pair.subpools?.forEach(pool => {
-      if (pool?.account?.earnedUsd?.gt(0)) {
-        const extraRewardTokens =
-          pool.account?.extraRewards?.filter(reward => reward.amount.gt(0)).map(reward => reward.address) || []
-
-        if (extraRewardTokens.length > 0) {
-          extraRewardTokensByGauge[pool.gauge.address] = extraRewardTokens
-        }
-      }
-    })
-  })
-
-  return extraRewardTokensByGauge
-}
 
 // Pool action button - used in main pools list
 export function AddLiquidityButton({ pair }) {
@@ -69,15 +49,11 @@ export function PositionActionButtons({ pool }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [isClaiming, setIsClaiming] = useState(false)
   const chainId = useChainId()
+  const extraRewardTokens = collectExtraRewardTokens([pool])[pool.gauge.address]
 
   const handleClaim = async () => {
     try {
       setIsClaiming(true)
-      // Get extra reward token addresses that have non-zero amounts
-      const extraRewardTokens = pool.account?.extraRewards
-        ?.filter(reward => reward.amount.gt(0))
-        .map(reward => reward.address)
-
       await onHarvest({
         gaugeAddress: pool.gauge.address,
         tokens: extraRewardTokens, // Pass extra reward tokens if they exist
