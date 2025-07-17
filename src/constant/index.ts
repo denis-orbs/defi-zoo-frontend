@@ -198,7 +198,7 @@ export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [opBNB.id]: 1701993600,
   [linea.id]: 1707955200,
   [zircuit.id]: 1733961600,
-  [unichain.id]: 1751500800,
+  [unichain.id]: 1752105600,
 }
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
@@ -206,7 +206,7 @@ export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [opBNB.id]: 1702339200,
   [linea.id]: 1707955200,
   [zircuit.id]: 1733961600,
-  [unichain.id]: 1751500800,
+  [unichain.id]: 1752105600,
 }
 
 export const NEW_POOLS: ChainRecord<string[]> = {
