@@ -81,7 +81,7 @@ const V1_DAY_DATAS = gql`
 
 const FUSION_DAY_DATAS = gql`
   query fusionDayDatas($startTime: Int!, $skip: Int!) {
-    algebraDayDatas(first: 500, skip: $skip, where: { date_gt: $startTime }, orderBy: date, orderDirection: asc) {
+    algebraDayDatas(first: 1000, skip: $skip, where: { date_gt: $startTime }, orderBy: date, orderDirection: asc) {
       date
       volumeUSD
       tvlUSD

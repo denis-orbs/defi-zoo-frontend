@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next'
+import { useChainId } from 'wagmi'
 
 import { sortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
+import UniApr from '@/components/uniApr'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
 
@@ -33,8 +36,15 @@ function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
 }
 
 // Format pair data for display
-function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
-  const totalLiquidity = pair.tvlUSD || 0
+function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDetails: boolean = true) {
+  // Use gauge TVL when showAllDetails is false, otherwise use overall pool TVL
+  const totalLiquidity = showAllDetails
+    ? pair.tvlUSD || 0
+    : pair.subpools?.reduce((total, subpool) => {
+        const gaugeTvl = subpool.gauge?.tvl ? Number(subpool.gauge.tvl) : 0
+        return total + gaugeTvl
+      }, 0) || 0
+
   const volume24h = pair.dayVolume || 0
   const feesGenerated = pair.dayFees || 0
   const apr = pair.apr || 0
@@ -45,14 +55,24 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
       ? Math.max(...pair.subpools.map(sub => Number(sub?.gauge?.apr) || 0))
       : Number(pair?.highApr) || 0
 
+  // Calculate extra rewards APR using existing pattern
+  const extraRewardsApr =
+    pair?.subpools?.reduce((max, subpool) => {
+      const subpoolExtraRewardsApr = (subpool?.extraRewards || [])
+        .filter(reward => !reward.isFinished)
+        .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+      return Math.max(max, subpoolExtraRewardsApr)
+    }, 0) || 0
   return {
     id: `pair-${pair.symbol}-${idx}`,
     symbol: pair.symbol,
     totalLiquidity,
-    volume24h,
-    feesGenerated,
+    // Always include these properties, but may be undefined if not showing all details
+    volume24h: showAllDetails ? volume24h : undefined,
+    feesGenerated: showAllDetails ? feesGenerated : undefined,
     aprValue: apr,
     highApr: pair.highApr,
+    extraRewardsApr,
     // Pre-formatted display components
     pool: (
       <div className='flex w-full items-center gap-3 '>
@@ -102,6 +122,17 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
         )}
       </div>
     ),
+    extraApr: (
+      <div className='flex items-center'>
+        {pair?.subpools === undefined ? (
+          <div className='h-6 w-16 animate-pulse rounded bg-neutral-800' />
+        ) : (
+          <>
+            <UniApr apr={extraRewardsApr} />
+          </>
+        )}
+      </div>
+    ),
     liquidity: (
       <div className='flex items-center'>
         {pair?.tvlUSD === undefined ? (
@@ -111,24 +142,27 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean) {
         )}
       </div>
     ),
-    volume: (
-      <div className='flex items-center'>
-        {pair?.dayVolume === undefined ? (
-          <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
-        ) : (
-          <Paragraph>${formatAmount(volume24h)}</Paragraph>
-        )}
-      </div>
-    ),
-    fees: (
-      <div className='flex items-center'>
-        {pair?.dayFees === undefined ? (
-          <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
-        ) : (
-          <Paragraph>${formatAmount(feesGenerated)}</Paragraph>
-        )}
-      </div>
-    ),
+    // Conditionally include volume and fees display components
+    ...(showAllDetails && {
+      volume: (
+        <div className='flex items-center'>
+          {pair?.dayVolume === undefined ? (
+            <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
+          ) : (
+            <Paragraph>${formatAmount(volume24h)}</Paragraph>
+          )}
+        </div>
+      ),
+      fees: (
+        <div className='flex items-center'>
+          {pair?.dayFees === undefined ? (
+            <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
+          ) : (
+            <Paragraph>${formatAmount(feesGenerated)}</Paragraph>
+          )}
+        </div>
+      ),
+    }),
     actions: (
       <div className='flex w-full items-center justify-end'>
         <AddLiquidityButton pair={pair} />
@@ -157,23 +191,38 @@ export default function PoolsTable({
   currentTab,
 }: PoolsTableProps) {
   const { t } = useTranslation()
+  const chainId = useChainId()
+
+  // Check if all pool details should be shown (volume and fees columns)
+  const showAllDetails = isFeatureEnabled(chainId, FeatureFlag.ShowAllPoolDetails)
+
+  // Check if extra rewards column should be shown
+  const showExtraRewardsColumn = isFeatureEnabled(chainId, FeatureFlag.ShowExtraRewardsColumn)
+
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
-  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false))
+  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false, showAllDetails))
 
   // Sort the pairs
   const sortedPairs = [...formattedPairs].sort((a, b) => {
     if (currentSort === 'liquidity') {
       return isDescSort ? b.totalLiquidity - a.totalLiquidity : a.totalLiquidity - b.totalLiquidity
     }
-    if (currentSort === 'volume') {
-      return isDescSort ? b.volume24h - a.volume24h : a.volume24h - b.volume24h
+    if (currentSort === 'volume' && showAllDetails) {
+      return isDescSort ? (b.volume24h || 0) - (a.volume24h || 0) : (a.volume24h || 0) - (b.volume24h || 0)
     }
-    if (currentSort === 'fees') {
-      return isDescSort ? b.feesGenerated - a.feesGenerated : a.feesGenerated - b.feesGenerated
+    if (currentSort === 'fees' && showAllDetails) {
+      return isDescSort
+        ? (b.feesGenerated || 0) - (a.feesGenerated || 0)
+        : (a.feesGenerated || 0) - (b.feesGenerated || 0)
     }
     if (currentSort === 'apr') {
       return isDescSort ? Number(b.highApr) - Number(a.highApr) : Number(a.highApr) - Number(b.highApr)
+    }
+    if (currentSort === 'extraApr' && showExtraRewardsColumn) {
+      return isDescSort
+        ? Number(b.extraRewardsApr || 0) - Number(a.extraRewardsApr || 0)
+        : Number(a.extraRewardsApr || 0) - Number(b.extraRewardsApr || 0)
     }
     if (currentSort === 'pool') {
       return isDescSort ? b.symbol?.localeCompare(a.symbol || '') : a.symbol?.localeCompare(b.symbol || '')
@@ -187,15 +236,98 @@ export default function PoolsTable({
   const validPage = Math.min(Math.max(1, currentPage), totalPages)
   const paginatedPairs = sortedPairs.slice((validPage - 1) * pageSize, validPage * pageSize)
 
-  // Prepare sort options for table
-  const tableSortOptions = sortOptions.map(option => ({
-    value: option.value,
-    label: option.label ? t(option.label) : '',
-    width: option.width,
-    disabled: option.value === 'actions',
-    justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
-    mobileDropdown: option.mobileDropdown,
-  }))
+  // Filter sort options based on feature flags
+  const filteredSortOptions = sortOptions.filter(option => {
+    // Hide volume and fees if showAllDetails is false
+    if (!showAllDetails && (option.value === 'volume' || option.value === 'fees')) {
+      return false
+    }
+    // Hide extra rewards APR if showExtraRewardsColumn is false
+    if (!showExtraRewardsColumn && option.value === 'extraApr') {
+      return false
+    }
+    return true
+  })
+
+  // Prepare sort options for table with adjusted widths
+  const tableSortOptions = filteredSortOptions.map(option => {
+    let adjustedWidth = option.width
+
+    // Handle width redistribution based on feature flags
+    if (!showAllDetails && !showExtraRewardsColumn) {
+      // Both volume/fees and extra rewards are hidden - redistribute 45% total
+      switch (option.value) {
+        case 'pool':
+          adjustedWidth = 'lg:w-[35%] w-full' // was 22.5%, now +12.5%
+          break
+        case 'apr':
+          adjustedWidth = 'lg:w-[30%] w-1/2' // was 17.5%, now +12.5%
+          break
+        case 'liquidity':
+          adjustedWidth = 'lg:w-[25%] w-1/2' // was 15%, now +10%
+          break
+        case 'actions':
+          adjustedWidth = 'lg:w-[10%] w-full' // was 15%, now -5%
+          break
+        default:
+          adjustedWidth = option.width
+      }
+    } else if (!showAllDetails && showExtraRewardsColumn) {
+      // Only volume/fees are hidden, extra rewards is shown - redistribute 30% total
+      switch (option.value) {
+        case 'pool':
+          adjustedWidth = 'lg:w-[25%] w-full' // was 22.5%, now +2.5%
+          break
+        case 'apr':
+          adjustedWidth = 'lg:w-[20%] w-1/2' // was 17.5%, now +2.5%
+          break
+        case 'extraApr':
+          adjustedWidth = 'lg:w-[15%] w-1/2' // unchanged
+          break
+        case 'liquidity':
+          adjustedWidth = 'lg:w-[20%] w-1/2' // was 15%, now +5%
+          break
+        case 'actions':
+          adjustedWidth = 'lg:w-[20%] w-full' // was 15%, now +5%
+          break
+        default:
+          adjustedWidth = option.width
+      }
+    } else if (showAllDetails && !showExtraRewardsColumn) {
+      // Only extra rewards is hidden, volume/fees are shown - redistribute 15% total
+      switch (option.value) {
+        case 'pool':
+          adjustedWidth = 'lg:w-[25%] w-full' // was 22.5%, now +2.5%
+          break
+        case 'apr':
+          adjustedWidth = 'lg:w-[20%] w-1/2' // was 17.5%, now +2.5%
+          break
+        case 'liquidity':
+          adjustedWidth = 'lg:w-[17.5%] w-1/2' // was 15%, now +2.5%
+          break
+        case 'volume':
+          adjustedWidth = 'lg:w-[20%]' // was 17.5%, now +2.5%
+          break
+        case 'fees':
+          adjustedWidth = 'lg:w-[15%]' // was 12.5%, now +2.5%
+          break
+        case 'actions':
+          adjustedWidth = 'lg:w-[2.5%] w-full' // was 15%, now -12.5%
+          break
+        default:
+          adjustedWidth = option.width
+      }
+    }
+
+    return {
+      value: option.value,
+      label: option.label ? t(option.label) : '',
+      width: adjustedWidth,
+      disabled: option.value === 'actions',
+      justify: option.value === 'actions' ? 'justify-end' : 'justify-start',
+      mobileDropdown: option.mobileDropdown,
+    }
+  })
 
   return (
     <div className='pools-table-container'>

@@ -1,10 +1,13 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAccount } from 'wagmi'
 
 import '@blockend/widget/dist/style.css'
 
+import Footer from '@/components/common/Footer'
 import { useProject } from '@/context/ProjectProvider'
 
 const Blockend = dynamic(() => import('@blockend/widget'), {
@@ -14,6 +17,12 @@ const Blockend = dynamic(() => import('@blockend/widget'), {
 function Bridge() {
   const { t } = useTranslation()
   const { currentColors, currentProject } = useProject()
+  const { chainId: accountChainId } = useAccount()
+  const [fromChainId, setFromChainId] = useState(accountChainId ?? 1)
+
+  useEffect(() => {
+    setFromChainId(accountChainId ?? 1)
+  }, [accountChainId])
 
   // Dynamically build the Blockend widget configuration
   const configuration = {
@@ -66,7 +75,7 @@ function Bridge() {
     },
     integratorId: '01JXG1K3WSXGKGYBJEV9Q8DT4D',
     defaultChains: {
-      from: { chainId: '1' }, // Ethereum mainnet
+      from: { chainId: fromChainId.toString() }, // Ethereum mainnet
       to: { chainId: String(currentProject.chain.id) },
     },
     defaultTokens: {
@@ -155,6 +164,8 @@ function Bridge() {
           </div>
         </div>
       </section>
+      {/* Place Footer at the bottom */}
+      <Footer />
     </main>
   )
 }

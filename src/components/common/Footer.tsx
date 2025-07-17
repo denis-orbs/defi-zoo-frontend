@@ -101,14 +101,10 @@ function Footer({ isHomePage = false }) {
       svg: '/images/footer/discord.svg',
       url: currentProject.socials.discord,
     },
-    ...(currentProject?.socials?.telegram
-      ? [
-          {
-            svg: '/images/footer/telegram.svg',
-            url: currentProject.socials?.telegram,
-          },
-        ]
-      : []),
+    {
+      svg: '/images/footer/telegram.svg',
+      url: 'https://t.me/ZooFelines',
+    },
   ]
 
   const onLogoClick = () => {
@@ -154,7 +150,7 @@ function Footer({ isHomePage = false }) {
             src={currentProject.branding.tokenLogo}
             alt='background logo'
           />
-          <div className='relative -z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
+          <div className='relative w-full justify-between pt-6 md:flex lg:pt-[70px]'>
             <div className='flex flex-col justify-between'>
               <div>
                 <Image
@@ -276,14 +272,12 @@ function Footer({ isHomePage = false }) {
             icon='/images/footer/vectormb.svg'
             iconColored='/images/footer/vectorcolored.svg'
           />
-          {currentProject?.socials?.telegram && (
-            <AnimatedIcon
-              externalLink={currentProject.socials.telegram}
-              hoverData='Telegram'
-              icon='/images/footer/telegrammb.svg'
-              iconColored='/images/footer/telegramcolored.svg'
-            />
-          )}
+          <AnimatedIcon
+            externalLink='https://t.me/ZooFelines'
+            hoverData='Telegram'
+            icon='/images/footer/telegrammb.svg'
+            iconColored='/images/footer/telegramcolored.svg'
+          />
         </div>
       )}
     </>

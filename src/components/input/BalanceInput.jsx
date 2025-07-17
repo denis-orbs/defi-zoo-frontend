@@ -15,18 +15,33 @@ import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { TextSubHeading } from '../typography'
 
-function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChange, title, autoFocus = false }) {
+function BalanceInput({
+  asset,
+  setAsset,
+  maxBalance = null,
+  amount,
+  onAmountChange,
+  title,
+  autoFocus = false,
+  classNameContainer = '',
+  classNameTabs = '',
+}) {
   const { data: assets } = useUserBalances()
   const { t } = useTranslation()
   const chainId = useChainId()
 
+  // Minimal fix: always use live balance from assets if available
   const max = useMemo(() => {
     if (maxBalance) {
       return maxBalance
     }
-    // Otherwise use the asset's formatted balance
-    return asset?.formattedBalance || '0'
-  }, [asset, maxBalance])
+    return (
+      assets?.find(a => a.address?.toLowerCase() === asset?.address?.toLowerCase() && a.chainId === asset?.chainId)
+        ?.formattedBalance ||
+      asset?.formattedBalance ||
+      '0'
+    )
+  }, [assets, asset, maxBalance])
 
   const data = useMemo(
     () => assets?.filter(item => item.isNative || item.address === NATIVE_WRAPPED[item.chainId].address.toLowerCase()),
@@ -68,12 +83,12 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
   )
 
   return (
-    <div className='flex flex-col gap-2'>
-      <div className='flex items-center justify-between'>
+    <div className={cn('flex flex-col gap-2', classNameContainer)}>
+      <div className='container-title flex items-center justify-between'>
         <p className='font-medium text-white'>{title}</p>
-        <Tabs data={percents} />
+        <Tabs data={percents} className={classNameTabs} />
       </div>
-      <div className='flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>
+      <div className='container-input flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>
         <div className='flex items-center justify-between gap-2'>
           <input
             type='number'
@@ -91,7 +106,7 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
           ) : asset ? (
             <div
               className={cn(
-                'inline-flex items-center justify-center gap-2',
+                'simple-token-badge inline-flex items-center justify-center gap-2',
                 'rounded-full bg-neutral-600 text-sm text-neutral-200',
                 'py-1.5 pl-1.5 pr-2',
               )}
@@ -119,7 +134,7 @@ function BalanceInput({ asset, setAsset, maxBalance = null, amount, onAmountChan
         <div className='flex items-center justify-between gap-2'>
           <TextSubHeading>${formatAmount(amount * (asset?.price || 0))}</TextSubHeading>
           <TextSubHeading>
-            {t('Balance')}: {maxBalance ? formatAmount(max ?? 0, false) : asset?.formattedBalance || '0'}
+            {t('Balance')}: {max != null ? String(max) : '0'}
           </TextSubHeading>
         </div>
       </div>

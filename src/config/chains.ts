@@ -2,7 +2,7 @@ import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain] as const
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain]
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
@@ -64,4 +64,11 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [zircuit.id]: 'onlyIsAlive=true',
   [polygon.id]: '',
   [unichain.id]: '',
+}
+
+export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
+  [linea.id]: 1707955200,
+  [zircuit.id]: 1733961600,
+  [polygon.id]: 0,
+  [unichain.id]: 0,
 }

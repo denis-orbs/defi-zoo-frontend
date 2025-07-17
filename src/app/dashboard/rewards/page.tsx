@@ -19,6 +19,7 @@ import { TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
 import Spinner from '@/components/spinner'
 import { Paragraph } from '@/components/typography'
+import { BIG_ZERO } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
@@ -43,7 +44,9 @@ export default function RewardsPage() {
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
   const [showSettings, setShowSettings] = useState(false)
   const filteredVeNFTs = useMemo(
-    () => userVeNFTs?.sort((a, b) => b.amount?.minus(a.amount).toNumber()) || [],
+    () =>
+      userVeNFTs?.filter(nft => nft.voting_amount?.gt(BIG_ZERO)).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ||
+      [],
     [userVeNFTs],
   )
 

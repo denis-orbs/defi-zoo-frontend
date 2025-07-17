@@ -2,6 +2,8 @@
 
 import { PROTOCOL_TOKEN } from '@/config'
 import {
+  AirdropParams,
+  ClaimOptionTokenParams,
   IdoParams,
   LiquidityParams,
   LockParams,
@@ -307,6 +309,8 @@ export const trackIdo = ({
   contractAddress,
   commit,
   withdraw,
+  withBonus = false,
+  isWhitelisted = false,
 }: IdoParams) => {
   const eventType = 'ido'
   const eventName = commit ? 'commit' : withdraw ? 'withdraw' : 'claim'
@@ -317,6 +321,8 @@ export const trackIdo = ({
       amount,
       currency,
       contractAddress: contractAddress?.substring(2),
+      withBonus,
+      isWhitelisted,
     }
     trackEvent(eventType, eventName, parameters)
   } catch (error) {
@@ -342,5 +348,32 @@ export const trackWalletConnection = ({ walletAddress }: WalletConnectionParams)
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track wallet connection:', error)
+  }
+}
+
+export const trackClaimOptionTokens = (parameters: ClaimOptionTokenParams) => {
+  const eventType = 'claim'
+  const eventName = 'etoken-claim'
+  try {
+    trackEvent(eventType, eventName, parameters)
+  } catch (error) {
+    trackError({ walletAddress: parameters.walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to claim option tokens:', error)
+  }
+}
+
+export const trackAirdrop = ({ walletAddress, amount, currency }: AirdropParams) => {
+  const eventType = 'claim'
+  const eventName = 'airdrop'
+  try {
+    const parameters = {
+      walletAddress: walletAddress.substring(2),
+      amount,
+      currency,
+    }
+    trackEvent(eventType, eventName, parameters)
+  } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to claim airdrop:', error)
   }
 }

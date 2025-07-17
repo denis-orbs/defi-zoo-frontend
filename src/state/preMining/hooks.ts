@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
@@ -9,8 +10,14 @@ import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { usePools } from '@/state/pools/hooks'
+import { startTransactionGroup } from '@/state/transactions/groups'
 
-import { emergencyWithdrawFromPreMining, stakeInPreMining, unstakeFromPreMining } from './mutations'
+import {
+  emergencyWithdrawFromPreMining,
+  harvestFromPreMining,
+  stakeInPreMining,
+  unstakeFromPreMining,
+} from './mutations'
 import { enrichPoolsWithPreMiningData, fetchUserPreMiningData, fetchUserTotalPendingRewards } from './queries'
 import { PreMiningPool } from './types'
 
@@ -286,5 +293,58 @@ export function useEcatexTracking(address?: Address) {
     },
     enabled: Boolean(address),
     refetchInterval: 60_000, // refetch every 1 minute
+  })
+}
+
+/**
+ * Hook to harvest rewards from all pre-mining pools with pending rewards
+ * Executes harvest transactions sequentially for all pools with pending rewards
+ */
+export function usePreMiningHarvestAll() {
+  const queryClient = useQueryClient()
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ pools }: { pools: PreMiningPool[] }) => {
+      if (!account) throw new Error('No account connected')
+      const poolsWithRewards = pools.filter(pool => pool.account?.earnings?.gt(0))
+      if (poolsWithRewards.length === 0) {
+        throw new Error('No pending rewards to harvest')
+      }
+      const totalPendingRewards = poolsWithRewards.reduce(
+        (total, pool) => total.plus(pool.account?.earnings || 0),
+        new BigNumber(0),
+      )
+      startTransactionGroup({
+        title: 'Harvest All Rewards',
+        description: `Harvesting rewards from ${poolsWithRewards.length} pre-mining pools`,
+        steps: poolsWithRewards.map(pool => ({
+          title: 'Harvest Rewards',
+          description: `Harvesting rewards from ${pool.symbol}`,
+        })),
+      })
+
+      const receipts = []
+      for (const pool of poolsWithRewards) {
+        const receipt = await harvestFromPreMining({
+          pid: pool.pid,
+          chainId,
+        })
+        receipts.push(receipt)
+      }
+
+      return {
+        receipts,
+        totalPendingRewards: totalPendingRewards.toString(),
+        poolsHarvested: poolsWithRewards.length,
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
+    },
   })
 }

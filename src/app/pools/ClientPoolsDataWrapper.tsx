@@ -2,6 +2,8 @@
 
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { unichain } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import PoolsTable from '@/app/pools/PoolsTable'
 import Dropdown from '@/components/dropdown'
@@ -9,12 +11,15 @@ import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
+import { SupportedChainIds } from '@/config/chains'
+import { getIdoConfig } from '@/config/ido'
 import { usePairs } from '@/state/pairs'
-import { usePromotedPools } from '@/state/pools'
+import { usePromotedPools } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
 
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
 import MyPoolsPositionsTable from './MyPoolsPositionsTable'
+import PoolsCountdown from './PoolsCountdown'
 import ProjectPools from './ProjectPools'
 
 // i18n translation keys
@@ -51,6 +56,8 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     defaultSort: 'liquidity',
     defaultTab: 'pools',
   })
+  const chainId = useChainId()
+  const idoConfig = getIdoConfig(chainId as SupportedChainIds)
 
   // Move poolType and strategy to local state
   const [poolType, setPoolType] = useState(PoolType.ALL)
@@ -80,8 +87,15 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   const filteredPairs = useMemo(() => {
     if (!pairs) return []
 
-    // First filter by active/inactive status
-    let filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0))
+    let filtered = []
+
+    // TODO: REMOVE THIS AFTER TESTING
+    if (chainId === 130) {
+      filtered = pairs
+    } else {
+      // First filter by active/inactive status
+      filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0))
+    }
 
     if (poolType !== PoolType.ALL) {
       filtered = filtered.filter(item => {
@@ -145,7 +159,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         strategyMatch
       )
     })
-  }, [pairs, isInactive, poolType, strategy, search])
+  }, [pairs, isInactive, poolType, strategy, search, chainId])
 
   // Handle search input changes with debounce
   const handleSearchChange = useCallback(
@@ -176,12 +190,26 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   // Calculate positions with rewards for the ClaimAllButton
   const positionsWithRewards = useMemo(() => {
     if (!filteredPairs) return []
-    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.gaugeEarned?.gt(0)))
+    return filteredPairs.filter(pair => pair.subpools?.some(pool => pool?.account?.earnedUsd?.gt(0)))
   }, [filteredPairs])
+
+  // Check if countdown timestamp has passed
+  const countdownTimestamp = 1752710400
+  const isCountdownActive = useMemo(() => {
+    const now = Math.floor(Date.now() / 1000) // Current time in seconds
+    return now < countdownTimestamp
+  }, [countdownTimestamp])
 
   return (
     <div className='flex flex-col gap-4'>
-      <ProjectPools pools={pools} />
+      {idoConfig && chainId === unichain.id && isCountdownActive && (
+        <div className='flex flex-col gap-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6'>
+          <PoolsCountdown timestamp={countdownTimestamp} />
+        </div>
+      )}
+
+      {/* Our Top Pools Section - HIDDEN ON UNICHAIN ONLY UNTIL COUNTDOWN EXPIRES */}
+      {(chainId !== unichain.id || !isCountdownActive) && pools && <ProjectPools pools={pools} />}
 
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>

@@ -1,7 +1,4 @@
 import { useMutation } from '@tanstack/react-query'
-import { useChainId } from 'wagmi'
-
-import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 
 import { useGaugeStake, useGaugeUnstake } from './hooks'
 import { Pool } from './types'
@@ -26,8 +23,12 @@ import { PreMiningPool } from '../preMining/types'
  * @throws Error if pre-mining is enabled but the pool is not a pre-mining pool
  */
 export function useSmartStake() {
-  const chainId = useChainId()
-  const isPreMiningEnabled = isFeatureEnabled(chainId, FeatureFlag.PreMining)
+  let path: string | undefined
+  if (typeof window !== 'undefined' && window.location && typeof window.location.pathname === 'string') {
+    path = window.location.pathname
+  }
+
+  const isPreMiningEnabled = path?.includes('mining')
 
   const gaugeStakeMutation = useGaugeStake()
   const preMiningStakeMutation = usePreMiningStake()
@@ -60,8 +61,12 @@ export function useSmartStake() {
  * @throws Error if pre-mining is enabled but the pool is not a pre-mining pool
  */
 export function useSmartUnstake() {
-  const chainId = useChainId()
-  const isPreMiningEnabled = isFeatureEnabled(chainId, FeatureFlag.PreMining)
+  let path: string | undefined
+  if (typeof window !== 'undefined' && window.location && typeof window.location.pathname === 'string') {
+    path = window.location.pathname
+  }
+
+  const isPreMiningEnabled = path?.includes('mining')
 
   const gaugeUnstakeMutation = useGaugeUnstake()
   const preMiningUnstakeMutation = usePreMiningUnstake()
