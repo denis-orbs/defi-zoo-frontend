@@ -26,7 +26,7 @@ import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
-import { StatsDisplay } from './StatsDisplay'
+// import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
@@ -533,7 +533,7 @@ function Header() {
             </div>
           </div>
           <div className='inline-flex items-center gap-1.5 lg:gap-2'>
-            <StatsDisplay />
+            {/* <StatsDisplay here if gets aproval /> */}
             <div className='flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
               <CircleImage
                 src={currentProject.branding.tokenLogo}
