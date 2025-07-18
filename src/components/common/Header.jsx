@@ -26,6 +26,7 @@ import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
+import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
@@ -199,6 +200,7 @@ function Header() {
   const pathname = usePathname()
   const { account } = useWallet()
   const { data: protocolToken } = useProtocolToken()
+
   const { t } = useTranslation()
   const { signWallet } = useSignWallet()
 
@@ -244,16 +246,6 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
-          }
-        : null,
-      chainId === unichain.id
-        ? {
-            label: t('IDO'),
-            active: pathname.includes('/ido'),
-            onClickHandler: () => {
-              push('/ido')
-            },
-            onMouseEnter: () => router.prefetch('/ido'),
             isHighlight: true,
           }
         : null,
@@ -265,17 +257,6 @@ function Header() {
               window.open('https://roar2earn.defizoo.fi/', '_blank')
             },
             isHighlight: chainId !== unichain.id,
-          }
-        : null,
-      isFeatureEnabled(chainId, FeatureFlag.Airdrop)
-        ? {
-            label: t('Airdrop'),
-            active: pathname.includes('/airdrop'),
-            onClickHandler: () => {
-              push('/airdrop')
-            },
-            onMouseEnter: () => router.prefetch('/airdrop'),
-            isHighlight: false,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
@@ -333,7 +314,9 @@ function Header() {
           pathname.includes('/analytics') ||
           pathname.includes('/protocols') ||
           pathname.includes('/bridge') ||
-          pathname.includes('/claim'),
+          pathname.includes('/claim') ||
+          pathname.includes('/ido') ||
+          pathname.includes('/airdrop'),
         sub: [
           // isFeatureEnabled(chainId, FeatureFlag.Claim)
           //   ? {
@@ -342,6 +325,20 @@ function Header() {
           //       onClickHandler: () => push('/claim'),
           //     }
           //   : null,
+          chainId === unichain.id
+            ? {
+                heading: t('IDO'),
+                subheading: t('The CATX IDO'),
+                onClickHandler: () => push('/ido'),
+              }
+            : null,
+          isFeatureEnabled(chainId, FeatureFlag.Airdrop)
+            ? {
+                heading: t('Airdrop'),
+                subheading: t('Claim your veCATX airdrop'),
+                onClickHandler: () => push('/airdrop'),
+              }
+            : null,
           isFeatureEnabled(chainId, FeatureFlag.Analytics)
             ? {
                 heading: t('Analytics'),
@@ -535,20 +532,21 @@ function Header() {
               ))}
             </div>
           </div>
-          <div className='inline-flex items-center gap-2'>
-            <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
+          <div className='inline-flex items-center gap-1.5 lg:gap-2'>
+            <StatsDisplay />
+            <div className='flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
               <CircleImage
                 src={currentProject.branding.tokenLogo}
                 alt={`${currentProject.title} token logo`}
-                className='h-4 w-4 lg:h-5 lg:w-5'
+                className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
               />
               {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
                 protocolToken?.price > 0 ? (
-                  <Paragraph className='text-xs font-medium lg:text-base'>
+                  <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
                     ${formatAmount(protocolToken?.price ?? 0)}
                   </Paragraph>
                 ) : (
-                  <Skeleton className='h-5 w-10' />
+                  <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
                 )
               ) : (
                 <></>
