@@ -8,11 +8,11 @@ import { useAccount, useChainId } from 'wagmi'
 import ConfirmClaimModal from '@/app/claim/ConfirmClaimModal'
 import { PrimaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
-import CheckBox from '@/components/checkbox'
 import BalanceInput from '@/components/input/BalanceInput'
 import { LoadingIndicator } from '@/components/loadingIndicator'
 import Selection from '@/components/selection'
 import { PROTOCOL_EARLY_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_VE_NFT } from '@/config/tokens'
+import usePrices from '@/hooks/usePrices'
 import { cn, formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimOptionTokens, useTokenClaimBalance } from '@/state/claim/hooks'
 import { ArrowDownIcon, InfoCircleWhite, PlusCircleIcon } from '@/svgs'
@@ -23,10 +23,10 @@ export default function ClaimPage() {
   const earlyToken = PROTOCOL_EARLY_TOKEN[chainId]
   const veCatxToken = PROTOCOL_VE_NFT[chainId]
   const optionToken = PROTOCOL_OPTIONS_TOKEN[chainId]
+  const prices = usePrices()
   const [inputAmount, setInputAmount] = useState('')
   const [uniIncentive, setUniIncentive] = useState<number>(0)
   const [tab, setTab] = useState<string>('bonus')
-  const [maxLockChecked, setMaxLockChecked] = useState<boolean>(true)
   const [openConfirmModal, setOpenConfirmModal] = useState<boolean>(false)
   const viewSelections = React.useMemo(
     () => [
@@ -46,7 +46,9 @@ export default function ClaimPage() {
   const {
     data: { balance, token, totalAirdrop, depositedAmount },
   } = useTokenClaimBalance(earlyToken)
-  const usdTotalValue = earlyToken ? formatAmount(Number(balance || ZERO_VALUE) * earlyToken.price, true, 2) : '0'
+
+  const tokenWithDynamicPrice = token ? { ...token, price: prices.PROJECT_TOKEN } : token
+  const usdTotalValue = earlyToken ? formatAmount(Number(balance || ZERO_VALUE) * prices.PROJECT_TOKEN, true, 2) : '0'
   const { mutateAsync: claim, isPending, isSuccess } = useClaimOptionTokens()
 
   const claimTokens = useCallback(
@@ -54,10 +56,10 @@ export default function ClaimPage() {
       await claim({
         amount: new BigNumber(inputAmount),
         bonus,
-        tokenAddress: token.address,
+        tokenAddress: tokenWithDynamicPrice.address,
       })
     },
-    [claim, inputAmount, token?.address],
+    [claim, inputAmount, tokenWithDynamicPrice?.address],
   )
   const handleClaim = () => {
     if (tab === 'normal') {
@@ -116,7 +118,7 @@ export default function ClaimPage() {
           <Selection className='w-full' data={viewSelections} isFull />
           <BalanceInput
             title='Convert'
-            asset={token}
+            asset={tokenWithDynamicPrice}
             setAsset={null}
             amount={inputAmount}
             onAmountChange={setInputAmount}
@@ -171,17 +173,6 @@ export default function ClaimPage() {
                   />
                   <span>With Bonus</span>
                 </div>
-              </div>
-              <div className='flex items-center space-x-4'>
-                <CheckBox
-                  id='maxLock'
-                  checked={maxLockChecked}
-                  setChecked={() => setMaxLockChecked(prev => !prev)}
-                  className='rounded'
-                />
-                <label htmlFor='maxLock' className='flex items-center space-x-2 text-sm text-neutral-200'>
-                  <span>Max lock this veCATX automatically every epoch</span>
-                </label>
               </div>
               <div className='flex flex-col items-center justify-center gap-3 rounded-lg bg-primary-950 p-3'>
                 <div className='flex w-full items-center justify-center'>
