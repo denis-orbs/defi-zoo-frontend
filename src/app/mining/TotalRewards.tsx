@@ -7,6 +7,7 @@ import { useAccount, useChainId } from 'wagmi'
 import CustomTooltip from '@/components/tooltip'
 import { SupportedChainIds } from '@/config/chains'
 import { PROTOCOL_TOKEN } from '@/config/tokens'
+import usePrices from '@/hooks/usePrices'
 import { formatAmount } from '@/lib/utils'
 import { useEcatexTracking, useUserTotalPendingRewards } from '@/state/preMining/hooks'
 import { LockIcon } from '@/svgs'
@@ -34,12 +35,13 @@ export default function TotalRewards() {
   const { data: totalPendingRewards } = useUserTotalPendingRewards()
   const { data: ecatexData } = useEcatexTracking(address)
   const token = PROTOCOL_TOKEN[chainId]
+  const prices = usePrices()
 
   const formattedRewards = formatAmount(totalPendingRewards, false, 2)
-  const usdValue = token ? formatAmount(Number(totalPendingRewards) * token.price, true, 2) : '0'
+  const usdValue = formatAmount(Number(totalPendingRewards) * prices.PROJECT_TOKEN, true, 2)
 
   const formattedPolygonBalance = formatAmount(ecatexData?.polygonEcatexBalance, false, 2)
-  const polygonUsdValue = token ? formatAmount((ecatexData?.polygonEcatexBalance || 0) * token.price, true, 2) : '0'
+  const polygonUsdValue = formatAmount((ecatexData?.polygonEcatexBalance || 0) * prices.PROJECT_TOKEN, true, 2)
 
   const hasRewards = totalPendingRewards && Number(totalPendingRewards) > 0
   const hasPolygonBalance = ecatexData?.polygonEcatexBalance && ecatexData.polygonEcatexBalance > 0
