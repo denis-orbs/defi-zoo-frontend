@@ -276,7 +276,7 @@ const projectContentConfig: Record<
       legalDisclaimer: 'https://pumex.gitbook.io/pumex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
       docs: 'https://pumex.gitbook.io/pumex',
-      gtag: null,
+      gtag: 'G-NKXG8PEJDN',
     },
     footerContent: {
       description:
