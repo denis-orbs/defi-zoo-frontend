@@ -240,6 +240,16 @@ function Header() {
           : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
+            label: t('Convert'),
+            active: pathname.includes('/claim'),
+            onClickHandler: () => {
+              push('/claim')
+            },
+            onMouseEnter: () => router.prefetch('/claim'),
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Pools)
+        ? {
             label: t('Pools'),
             active: pathname.includes('/pools'),
             onClickHandler: () => {
@@ -314,17 +324,9 @@ function Header() {
           pathname.includes('/analytics') ||
           pathname.includes('/protocols') ||
           pathname.includes('/bridge') ||
-          pathname.includes('/claim') ||
           pathname.includes('/ido') ||
           pathname.includes('/airdrop'),
         sub: [
-          // isFeatureEnabled(chainId, FeatureFlag.Claim)
-          //   ? {
-          //       heading: t('Convert'),
-          //       subheading: t('Convert Early Tokens'),
-          //       onClickHandler: () => push('/claim'),
-          //     }
-          //   : null,
           chainId === unichain.id
             ? {
                 heading: t('IDO'),
