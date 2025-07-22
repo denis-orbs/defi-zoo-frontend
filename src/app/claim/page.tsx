@@ -147,7 +147,7 @@ export default function ClaimPage() {
                       width={24}
                       height={24}
                     />
-                    <span>{formatAmount(new BigNumber(inputAmount || '0').times(1.333), true)}</span>
+                    <span>{formatAmount(new BigNumber(inputAmount || '0').times(1.5), true)}</span>
                     <span>veCATX</span>
                   </div>
                   +
@@ -183,7 +183,7 @@ export default function ClaimPage() {
                     <InfoCircleWhite className='h-4 w-4 stroke-neutral-200' />
                     <span className='text-neutral-200'>2 Year Locked</span>
                   </div>
-                  <span className='text-center text-secondary-200 lg:text-left'>33% extra bonus + UNI Incentives</span>
+                  <span className='text-center text-secondary-200 lg:text-left'>50% extra bonus + UNI Incentives</span>
                 </div>
                 <div className='flex w-full items-center justify-center text-center'>
                   <span className='text-xs text-primary-700'>
@@ -250,7 +250,7 @@ export default function ClaimPage() {
               </div>
               <div className='flex flex-col items-center justify-center gap-1 rounded-lg bg-primary-950 p-3 lg:flex-row'>
                 <span className='text-xs font-bold text-secondary-200'>
-                  Convert to eCATX up to 33% Bonus + UNI Rewards.
+                  Convert to eCATX up to 50% Bonus + UNI Rewards.
                 </span>
                 <span
                   className='cursor-pointer text-xs font-bold text-primary-600 underline'
