@@ -314,17 +314,9 @@ function Header() {
           pathname.includes('/analytics') ||
           pathname.includes('/protocols') ||
           pathname.includes('/bridge') ||
-          pathname.includes('/claim') ||
           pathname.includes('/ido') ||
           pathname.includes('/airdrop'),
         sub: [
-          // isFeatureEnabled(chainId, FeatureFlag.Claim)
-          //   ? {
-          //       heading: t('Convert'),
-          //       subheading: t('Convert Early Tokens'),
-          //       onClickHandler: () => push('/claim'),
-          //     }
-          //   : null,
           chainId === unichain.id
             ? {
                 heading: t('IDO'),

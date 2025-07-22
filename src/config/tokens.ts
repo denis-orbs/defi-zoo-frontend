@@ -258,9 +258,9 @@ export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
     symbol: 'eCATX',
     chainId: unichain.id,
     decimals: 18,
-    price: 0.15,
+    price: 0.04,
     logoURI: '/projects/catex/tokenLogo.png',
-    address: '0x6F32C0BA9Cb2241810e3De2e5B8d77a9b18442Bd',
+    address: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
   },
 }
 // TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes

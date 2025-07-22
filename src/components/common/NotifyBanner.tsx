@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
@@ -15,13 +15,51 @@ function FallbackXIcon({ className = '', color = '#fff' }) {
   )
 }
 
-export function IdoBanner() {
-  const [isVisible, setIsVisible] = useState(true)
+interface NotifyBannerProps {
+  /** Main text content before the link */
+  text: string
+  /** Link text */
+  linkText: string
+  /** Link href - can be internal (/path) or external (https://) */
+  href: string
+  /** Unique storage key for dismissal persistence */
+  storageKey: string
+  /** Chains where banner should show */
+  showOnChains: number[]
+}
+
+export function NotifyBanner({ text, linkText, href, storageKey, showOnChains }: NotifyBannerProps) {
+  const [isVisible, setIsVisible] = useState(false)
   const { currentColors } = useProject()
   const chainId = useChainId()
 
-  if (chainId === unichain.id) return null
-  if (!isVisible) return null
+  // Check if current chain is in allowed chains
+  const shouldShow = showOnChains.includes(chainId)
+
+  useEffect(() => {
+    if (!shouldShow) {
+      setIsVisible(false)
+      return
+    }
+
+    // Check if user has dismissed this banner permanently
+    const hideForever = localStorage.getItem(storageKey) === 'true'
+    if (hideForever) {
+      setIsVisible(false)
+      return
+    }
+
+    setIsVisible(true)
+  }, [shouldShow, storageKey])
+
+  const handleDismiss = () => {
+    setIsVisible(false)
+    localStorage.setItem(storageKey, 'true')
+  }
+
+  const isExternalLink = href.startsWith('http')
+
+  if (!shouldShow || !isVisible) return null
 
   return (
     <div
@@ -37,22 +75,21 @@ export function IdoBanner() {
             style={{ backgroundColor: currentColors.buttonText }}
           />
           <span className='text-sm font-medium sm:text-base' style={{ color: currentColors.buttonText }}>
-            Catex IDO on Unichain — Starts on July 14th.{' '}
+            {text}{' '}
             <a
-              href='https://app.catex.fi/ido'
-              target='_blank'
-              rel='noopener noreferrer'
+              href={href}
+              {...(isExternalLink && { target: '_blank', rel: 'noopener noreferrer' })}
               className='font-bold underline hover:no-underline'
               style={{ color: currentColors.buttonText }}
             >
-              Join now!
+              {linkText}
             </a>
           </span>
         </div>
       </div>
       <button
         type='button'
-        onClick={() => setIsVisible(false)}
+        onClick={handleDismiss}
         className='flex h-5 w-5 items-center justify-center rounded-full focus:outline-none focus:ring-2'
         style={
           {
@@ -74,5 +111,18 @@ export function IdoBanner() {
         )}
       </button>
     </div>
+  )
+}
+
+// Convenience component for the current pre-mining banner
+export function PreMiningBanner() {
+  return (
+    <NotifyBanner
+      text='Catex Pre-Mining is Complete -'
+      linkText='Claim and convert now!'
+      href='/mining'
+      storageKey='hide-catex-premining-banner'
+      showOnChains={[unichain.id]}
+    />
   )
 }
