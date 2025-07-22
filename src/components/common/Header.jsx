@@ -240,16 +240,6 @@ function Header() {
           : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
-            label: t('Convert'),
-            active: pathname.includes('/claim'),
-            onClickHandler: () => {
-              push('/claim')
-            },
-            onMouseEnter: () => router.prefetch('/claim'),
-          }
-        : null,
-      isFeatureEnabled(chainId, FeatureFlag.Pools)
-        ? {
             label: t('Pools'),
             active: pathname.includes('/pools'),
             onClickHandler: () => {
