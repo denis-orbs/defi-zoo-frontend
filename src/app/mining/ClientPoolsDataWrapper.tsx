@@ -4,7 +4,6 @@ import BigNumber from 'bignumber.js'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAccount } from 'wagmi'
 
 import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
 import TotalRewards from '@/app/mining/TotalRewards'
@@ -12,9 +11,8 @@ import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
-import CustomTooltip from '@/components/tooltip'
 import { useProject } from '@/context/ProjectProvider'
-import { useEcatexTracking, usePreMiningHarvestAll, useUserPreMiningData } from '@/state/preMining/hooks'
+import { usePreMiningHarvestAll, useUserPreMiningData } from '@/state/preMining/hooks'
 
 import MigrationBanner from './MigrationBanner'
 import MiningTable from './MiningTable'
@@ -24,8 +22,8 @@ import MiningTable from './MiningTable'
  */
 
 export default function ClientPoolsDataWrapper({ initialPools }) {
-  const { address } = useAccount()
-  const { data: ecatexData } = useEcatexTracking(address)
+  // const { address } = useAccount()
+  // const { data: ecatexData } = useEcatexTracking(address)
   const router = useRouter()
   // Use the hook to handle all table params
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
@@ -115,13 +113,8 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
         </div>
         <div className='flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-end'>
           <TotalRewards />
-          {ecatexData?.locked && (
-            <CustomTooltip id='claim-tooltip' place='top'>
-              <p className='text-xs'>Claiming coming soon...</p>
-            </CustomTooltip>
-          )}
           <PrimaryButton
-            disabled={ecatexData?.locked || !hasPendingRewards || isHarvesting}
+            disabled={!hasPendingRewards || isHarvesting}
             className='max-h-8 w-full sm:max-h-10 sm:w-auto'
             data-tooltip-id='claim-tooltip'
             onClick={handleHarvestAll}

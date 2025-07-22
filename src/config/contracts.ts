@@ -255,7 +255,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x3b84f5C8ebdB55218e68a9eA700124C42c633E49',
     [zircuit.id]: '0x6aDEB1c65CabcCFfd2A562dC9542a2D6FDD6E0d4',
     [polygon.id]: zeroAddress,
-    [unichain.id]: zeroAddress,
+    [unichain.id]: '0x44AB7fec4e179b8021524C9D40Acd71835F78bE6',
   },
   [ContractName.EarlyClaim]: {
     [linea.id]: zeroAddress,
