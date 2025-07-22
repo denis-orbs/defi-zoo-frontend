@@ -67,11 +67,12 @@ export const unstakeFromPreMining = async ({
  * @param chainId Current chain ID
  */
 export const harvestFromPreMining = async ({ pid, chainId }: { pid: number; chainId: number }) => {
+  const amountWei = parseUnits('0', 18).toString()
   const receipt = await writeAndWatchContract({
     address: CONTRACTS.preMining[chainId],
     abi: preMiningAbi,
-    functionName: 'harvest',
-    args: [pid],
+    functionName: 'deposit',
+    args: [pid, amountWei],
     title: 'Harvest Rewards',
     description: 'Harvesting rewards from pre-mining pool',
   })
