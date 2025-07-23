@@ -26,6 +26,7 @@ import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
+import { NotifyBanner } from './NotifyBanner'
 // import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
@@ -437,6 +438,13 @@ function Header() {
   return (
     <div>
       <header className='fixed top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
+        <NotifyBanner
+          text='Catex Pre-Mining is Complete -'
+          linkText='Claim and convert now!'
+          href='/mining'
+          storageKey='hide-catex-premining-banner'
+          showOnChains={[unichain.id]}
+        />
         <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-5 lg:pt-3'>
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Image
