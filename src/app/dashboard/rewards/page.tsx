@@ -16,7 +16,7 @@ import { useAccount } from 'wagmi'
 
 import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import Spinner from '@/components/spinner'
 import { BIG_ZERO } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
@@ -129,7 +129,7 @@ export default function RewardsPage() {
       {account && (
         <>
           <div className='flex items-center gap-3'>
-            <VeTheDropdown
+            <VeNFTDropdown
               key={dropdownKey}
               className='w-full lg:w-[250px]'
               data={
