@@ -639,7 +639,7 @@ function Header() {
         <TxnModal />
       </header>
       {pathname.startsWith('/dashboard') && (
-        <div className='relative top-[96px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[108px] lg:flex lg:px-60 lg:py-5'>
+        <div className='relative top-[108px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[112px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
         </div>
       )}

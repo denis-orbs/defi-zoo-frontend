@@ -240,7 +240,7 @@ export default function LockPage() {
           {t('lock.description', {
             token: currentProject.token.symbol,
             veToken: currentProject.veNft.symbol,
-          })}
+          })}{' '}
           <button
             type='button'
             className='text-primary-600 hover:underline'
