@@ -6,7 +6,7 @@ export default function Banner({ children, className }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-4 rounded-xl border border-warn-900 bg-warn-950 p-2 pl-3 text-warn-100',
+        'flex w-full items-center gap-4 border-b border-t border-primary-900 bg-primary-900 px-2 py-1 pl-3 ',
         className,
       )}
     >

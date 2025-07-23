@@ -236,7 +236,7 @@ export default function LockPage() {
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-2'>
         <h2>{t('Lock')}</h2>
-        <p className='flex-1 text-neutral-400'>
+        <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
           {t('lock.description', {
             token: currentProject.token.symbol,
             veToken: currentProject.veNft.symbol,

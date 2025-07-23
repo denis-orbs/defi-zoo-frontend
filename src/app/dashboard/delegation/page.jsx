@@ -115,7 +115,7 @@ export default function DelegationPage() {
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-2'>
         <h2>{t('Delegate')}</h2>
-        <p className='flex-1 text-neutral-400'>
+        <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
           {t('Delegation description', { symbol: currentProject?.veNft?.symbol || 'veNFT' })}{' '}
           <button
             type='button'
