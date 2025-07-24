@@ -65,7 +65,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
-    [FeatureFlag.showHomepageBannerState]: true,
+    [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: true,
   },
