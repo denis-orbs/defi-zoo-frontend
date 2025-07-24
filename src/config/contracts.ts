@@ -130,7 +130,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [linea.id]: '0x8297F18d1e55013620f46fDA07FF59f393796672',
     [zircuit.id]: '0x9D6676023e4566A5E600fCC998AF6c2439b95B03',
     [polygon.id]: zeroAddress,
-    [unichain.id]: '0x1fA66d46064622A566fbb6a002077Cd5fb504d67',
+    [unichain.id]: '0x6dCE7fA08404b2D5732603021b5A9B2787Eb00C5',
   },
   [ContractName.RewardsAPI]: {
     [linea.id]: '0x6DC1dff60096195c9d4c2B89C4Bd64C3644F8b41',
