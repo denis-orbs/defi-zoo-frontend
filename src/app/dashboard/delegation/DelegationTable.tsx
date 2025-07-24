@@ -16,7 +16,6 @@
 
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useChainId } from 'wagmi'
 
 import AprDisplay from '@/components/apr'
 import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
@@ -55,7 +54,6 @@ export default function DelegationTable({
   currentProject,
 }: DelegationTableProps) {
   const { t } = useTranslation()
-  const chainId = useChainId()
 
   const managerSortOptions = [
     {
@@ -140,10 +138,6 @@ export default function DelegationTable({
     const filteredData = data.filter(item => {
       if (type === 'managers') {
         const nonDelegablePartners = ['defiedge', 'clipfinance']
-        // Only filter out ichi on chain 59144
-        if (chainId === 59144) {
-          nonDelegablePartners.push('ichi')
-        }
 
         const isNonDelegable = nonDelegablePartners.includes(item?.title?.toLowerCase())
         const isCurrentlyDelegated = veNft && veNft.delegatee?.toLowerCase() === item?.address?.toLowerCase()
@@ -213,10 +207,7 @@ export default function DelegationTable({
             <PrimaryButton
               className='w-full lg:w-auto'
               disabled={
-                delegationPending ||
-                !veNft ||
-                ['defiedge', 'clipfinance'].includes(manager?.title?.toLowerCase()) ||
-                (chainId === 59144 && manager?.title?.toLowerCase() === 'ichi')
+                delegationPending || !veNft || ['defiedge', 'clipfinance'].includes(manager?.title?.toLowerCase())
               }
               onClick={() => {
                 onDelegate({ id: veNft.id, to: manager?.address })
@@ -274,7 +265,7 @@ export default function DelegationTable({
         ),
       autoVoter,
     }))
-  }, [data, type, veNft, account, delegationPending, onDelegate, currentProject?.socials?.analyticsUrl, chainId, t])
+  }, [data, type, veNft, account, delegationPending, onDelegate, currentProject?.socials?.analyticsUrl, t])
 
   return (
     <Table
