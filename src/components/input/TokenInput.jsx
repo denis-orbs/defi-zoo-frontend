@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import AssetDropdown from '@/components/dropdown/AssetDropdown'
 import { getDexScreenerPrice } from '@/lib/helper'
-import { formatAmount } from '@/lib/utils'
+import { cn, formatAmount } from '@/lib/utils'
 
 import TokenBadge from '../badges/TokenBadge'
 import Skeleton from '../skeleton'
@@ -25,6 +25,7 @@ function TokenInput({
   showBalance = true,
   showUsdValue = true,
   assetsToShow = null,
+  className = '',
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
   const [tokenPrice, setTokenPrice] = useState(0)
@@ -49,7 +50,7 @@ function TokenInput({
   }, [asset])
 
   return (
-    <div className='flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>
+    <div className={cn('flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4', className)}>
       <div className='flex items-center justify-between gap-2'>
         <input
           type='number'
