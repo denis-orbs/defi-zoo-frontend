@@ -23,9 +23,12 @@ export default function StakeLPForm({ pool, onCancel }: StakeLPFormProps) {
   const handleStake = () => {
     if (!amount || Number(amount) <= 0) return
 
+    // Round the amount to 6 decimal places to avoid precision issues
+    const roundedAmount = Number(amount).toFixed(6)
+
     stake({
       pool,
-      amount,
+      amount: roundedAmount,
     })
   }
 
