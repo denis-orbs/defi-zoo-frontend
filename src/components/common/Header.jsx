@@ -315,13 +315,7 @@ function Header() {
                 onClickHandler: () => push('/mining'),
               }
             : null,
-          chainId === unichain.id
-            ? {
-                heading: t('IDO'),
-                subheading: t('The CATX IDO'),
-                onClickHandler: () => push('/ido'),
-              }
-            : null,
+
           isFeatureEnabled(chainId, FeatureFlag.Airdrop)
             ? {
                 heading: t('Airdrop'),
