@@ -287,6 +287,12 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     currentProject?.veNft?.symbol,
   ])
 
+  const filteredVeNFTs = useMemo(
+    () =>
+      veNFTs?.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ?? [],
+    [veNFTs],
+  )
+
   return (
     <div className='flex w-full flex-col space-y-4'>
       <div className='rounded-xl bg-neutral-900 p-4'>
@@ -412,7 +418,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
               <VeNFTDropdown
                 className='w-full'
                 maxHeight='max-h-[160px]'
-                data={veNFTs?.map(item => ({
+                data={filteredVeNFTs?.map(item => ({
                   ...item,
                   label: `${currentProject.veNft.symbol} #${item.id}`,
                 }))}
