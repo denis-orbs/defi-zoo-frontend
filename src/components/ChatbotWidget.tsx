@@ -23,8 +23,6 @@ export default function ChatbotWidget() {
         response: "You're welcome! Let me know if you need anything else.",
       },
     },
-    positionRight: '24px',
-    positionBottom: '24px',
   }
 
   return (
