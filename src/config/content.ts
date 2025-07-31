@@ -269,6 +269,7 @@ const projectContentConfig: Record<
       adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
       pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
     bridge:
