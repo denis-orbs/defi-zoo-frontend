@@ -876,12 +876,12 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
 
 @media (max-width: 768px) {
   .chatbot-widget-wrapper {
-    bottom: 16px;
-    right: 16px;
+    bottom: 8px;
+    right: 8px;
   }
 
   .chatbot-widget-wrapper [data-pluno-widget] {
-    width: 48px !important;
-    height: 48px !important;
+    width: 40px !important;
+    height: 40px !important;
   }
 }
