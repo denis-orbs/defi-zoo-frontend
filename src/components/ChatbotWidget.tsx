@@ -23,9 +23,13 @@ export default function ChatbotWidget() {
         response: "You're welcome! Let me know if you need anything else.",
       },
     },
-    positionRight: '20px',
-    positionBottom: '55px',
+    positionRight: '24px',
+    positionBottom: '24px',
   }
 
-  return <PlunoWebChatbot communityId={currentProject.chatbotId} config={config} />
+  return (
+    <div className='chatbot-widget-wrapper'>
+      <PlunoWebChatbot communityId={currentProject.chatbotId} config={config} />
+    </div>
+  )
 }

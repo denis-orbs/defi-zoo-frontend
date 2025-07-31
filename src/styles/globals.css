@@ -860,3 +860,28 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
     gap: 8px;
   }
 }
+
+/* Chatbot Widget Styles */
+.chatbot-widget-wrapper {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+}
+
+.chatbot-widget-wrapper [data-pluno-widget] {
+  width: 60px !important;
+  height: 60px !important;
+}
+
+@media (max-width: 768px) {
+  .chatbot-widget-wrapper {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .chatbot-widget-wrapper [data-pluno-widget] {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
