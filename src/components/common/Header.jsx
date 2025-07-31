@@ -429,7 +429,7 @@ function Header() {
 
   return (
     <div>
-      <header className='fixed top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
+      <header className='fixed top-0 z-50 inline-flex w-full flex-col items-start justify-start'>
         <NotifyBanner
           text='Catex Pre-Mining is Complete -'
           linkText='Claim and convert now!'
@@ -437,7 +437,7 @@ function Header() {
           storageKey='hide-catex-premining-banner'
           showOnChains={[unichain.id]}
         />
-        <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-5 lg:pt-3'>
+        <div className='flex items-center justify-between self-stretch bg-opacity-20 p-4 backdrop-blur-2xl lg:px-10 lg:pb-5'>
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Image
               width={106}
@@ -452,7 +452,7 @@ function Header() {
               {menus.map((item, idx) => (
                 <div key={`tab-${idx}`}>
                   <div
-                    className='flex items-center justify-center py-3'
+                    className='flex items-center justify-center py-1'
                     onMouseEnter={() => {
                       setOpenMenu(item.label)
                       if (item.onMouseEnter) {
@@ -631,7 +631,7 @@ function Header() {
         <TxnModal />
       </header>
       {pathname.startsWith('/dashboard') && (
-        <div className='relative top-[108px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[112px] lg:flex lg:px-60 lg:py-5'>
+        <div className='relative top-[108px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[128px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
         </div>
       )}
