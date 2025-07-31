@@ -219,26 +219,16 @@ function Header() {
         active: pathname.includes('/swap'),
         onClickHandler: () => push('/swap'),
       },
-      isFeatureEnabled(chainId, FeatureFlag.PreMining)
+      isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
         ? {
-            label: t('Pre-Mining'),
-            active: pathname.includes('/mining'),
+            label: t('Single Deposits'),
+            active: pathname.includes('/single-deposits'),
             onClickHandler: () => {
-              push('/mining')
+              push('/single-deposits')
             },
-            onMouseEnter: () => router.prefetch('/mining'),
-            isHighlight: chainId !== unichain.id,
+            // isHighlight: true,
           }
-        : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
-          ? {
-              label: t('Single Deposits'),
-              active: pathname.includes('/single-deposits'),
-              onClickHandler: () => {
-                push('/single-deposits')
-              },
-              // isHighlight: true,
-            }
-          : null,
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
@@ -264,6 +254,7 @@ function Header() {
         ? {
             label: t('Dashboard'),
             active: pathname.includes('/dashboard'),
+            onClickHandler: () => push('/dashboard'),
             sub: [
               {
                 heading: t('My Assets'),
@@ -318,13 +309,14 @@ function Header() {
           pathname.includes('/ido') ||
           pathname.includes('/airdrop'),
         sub: [
-          chainId === unichain.id
+          chainId === unichain.id && isFeatureEnabled(chainId, FeatureFlag.PreMining)
             ? {
-                heading: t('IDO'),
-                subheading: t('The CATX IDO'),
-                onClickHandler: () => push('/ido'),
+                heading: t('Pre-Mining'),
+                subheading: t('Stake LP tokens and earn rewards'),
+                onClickHandler: () => push('/mining'),
               }
             : null,
+
           isFeatureEnabled(chainId, FeatureFlag.Airdrop)
             ? {
                 heading: t('Airdrop'),
