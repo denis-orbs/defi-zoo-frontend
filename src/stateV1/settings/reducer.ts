@@ -9,6 +9,7 @@ import {
   openWallet,
   resetQuoteSources,
   toggleChart,
+  toggleInfiniteApprovals,
   toggleQuoteSource,
   updateClaimGas,
   updateDeadline,
@@ -42,6 +43,7 @@ export interface SettingsState {
   showChart: boolean
   enabledQuoteSources: Record<number, QuoteSource[]>
   claimGas: Record<number, string>
+  infiniteApprovals: boolean
 }
 
 const initialState: SettingsState = {
@@ -52,6 +54,7 @@ const initialState: SettingsState = {
   showChart: true,
   enabledQuoteSources: initialEnabledQuoteSources,
   claimGas: initialClaimGas,
+  infiniteApprovals: false,
 }
 
 export default createReducer(initialState, builder =>
@@ -79,6 +82,10 @@ export default createReducer(initialState, builder =>
     .addCase(toggleChart, state => ({
       ...state,
       showChart: !state.showChart,
+    }))
+    .addCase(toggleInfiniteApprovals, state => ({
+      ...state,
+      infiniteApprovals: !state.infiniteApprovals,
     }))
     .addCase(toggleQuoteSource, (state, { payload: { chainId, source } }) => {
       const chainSources = state?.enabledQuoteSources?.[chainId] || []

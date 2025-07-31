@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatUnits, zeroAddress } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -66,7 +66,7 @@ export default function DefiedgeAdd({ strategy, isModal, isAdd }) {
   const { errorMessage, currencyBalances } = mintInfo
   const { data: preset } = useDefiedgeStrategyInfo(strategy)
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { mutate: deposit, isLoading: isDepositing } = useDefiedgeDeposit()
   const { mutate: addAndStake, isLoading: isAddingAndStaking } = useDefiedgeAddAndStake()

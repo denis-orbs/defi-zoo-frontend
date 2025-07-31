@@ -1,6 +1,6 @@
 import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
-import { Address } from 'viem'
+import { Address, formatUnits } from 'viem'
 
 import { CONTRACTS, PROTOCOL_TOKEN } from '@/config'
 import { preMiningAbi } from '@/constant/abi'
@@ -45,6 +45,16 @@ export async function enrichPoolsWithPreMiningData({
             abi: preMiningAbi,
             functionName: 'harvestEnable',
           },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'rewardPerSecond',
+          },
+          {
+            address: CONTRACTS.preMining[chainId],
+            abi: preMiningAbi,
+            functionName: 'totalAllocPoint',
+          },
         ],
     })
 
@@ -57,7 +67,8 @@ export async function enrichPoolsWithPreMiningData({
     const startTime = Number(poolLengthResult[1].result)
     const endTime = Number(poolLengthResult[2].result)
     const harvestEnabled = Boolean(poolLengthResult[3].result)
-
+    const rewardsPerSecond = Number(poolLengthResult[4].result)
+    const totalAllocPoint = Number(poolLengthResult[5].result)
     // Then fetch all pool info
     const poolInfoContracts = Array.from({ length: poolLength }, (_, i) => ({
       address: CONTRACTS.preMining[chainId],
@@ -92,7 +103,8 @@ export async function enrichPoolsWithPreMiningData({
           lastRewardTime,
           accRewardPerShare,
           depositFeeBP,
-          rewardsPerSecond: new BigNumber(accRewardPerShare.toString()),
+          totalAllocPoint: new BigNumber(totalAllocPoint),
+          rewardsPerSecond: new BigNumber(rewardsPerSecond),
           totalStaked: new BigNumber(totalStaked.toString()),
           rewardToken: PROTOCOL_TOKEN[chainId],
           startTime,
@@ -182,5 +194,43 @@ export async function fetchUserPreMiningData({
   } catch (error) {
     console.error('Error fetching user pre-mining data:', error)
     return pools
+  }
+}
+
+export async function fetchUserTotalPendingRewards({
+  chainId,
+  address,
+  pools,
+}: {
+  chainId: number
+  address: Address
+  pools: PreMiningPool[]
+}): Promise<string> {
+  try {
+    const contracts = pools.map(pool => ({
+      address: CONTRACTS.preMining[chainId],
+      abi: preMiningAbi,
+      functionName: 'pendingRewards',
+      args: [pool.pid, address],
+    }))
+
+    // @ts-ignore
+    const results = await readContracts(wagmiConfig, {
+      contracts,
+    })
+
+    const totalPendingRewards = results.reduce((acc, result) => {
+      if (result.status !== 'success' || typeof result.result !== 'bigint') return acc
+      return acc + result.result
+    }, 0n)
+
+    const protocolToken = PROTOCOL_TOKEN[chainId]
+
+    const formattedTotalPendingRewards = formatUnits(totalPendingRewards, protocolToken?.decimals)
+
+    return formattedTotalPendingRewards
+  } catch (error) {
+    console.error('Error fetching user total pending rewards:', error)
+    return '0'
   }
 }

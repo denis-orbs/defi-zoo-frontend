@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 
 import { Neutral } from '@/components/alert'
@@ -14,7 +14,6 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { useMutateAssets } from '@/context/assetsContext'
 import { useBribeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
@@ -32,11 +31,10 @@ export default function IncentivePage() {
   const { account } = useWallet()
   const [pair, setPair] = useState(null)
   const [asset, setAsset] = useState(null)
-  const mutateAssets = useMutateAssets()
   const { data: pools } = usePools()
   const poolsWithGauge = useMemo(() => pools.filter(pool => pool && pool.gauge.address !== zeroAddress), [pools])
   const { onBribeAdd, pending } = useBribeAdd()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const topPools = useMemo(
     () => pools.sort((a, b) => a.gauge.bribeUsd.minus(b.gauge.bribeUsd).times(-1).toNumber()).slice(0, 4),
@@ -45,22 +43,22 @@ export default function IncentivePage() {
 
   const errorMsg = useMemo(() => {
     if (!pair) {
-      return 'Select Pair'
+      return t('Select Pair')
     }
     if (!asset) {
-      return 'Select Asset'
+      return t('Select Asset')
     }
     if (asset.address === 'ETH') {
-      return 'BNB not available'
+      return t('ETH not available')
     }
     if (isInvalidAmount(amount)) {
-      return 'Invalid Amount'
+      return t('Invalid Amount')
     }
     if (asset.balance.lt(amount)) {
-      return 'Insufficient Balance'
+      return t('Insufficient Balance')
     }
     return null
-  }, [pair, asset, amount])
+  }, [pair, asset, amount, t])
 
   return (
     <div className='flex flex-col gap-10'>
@@ -166,7 +164,6 @@ export default function IncentivePage() {
                     setAmount('')
                     setPair(null)
                     setAsset(null)
-                    mutateAssets()
                   })
                 }}
               >

@@ -1,8 +1,8 @@
 'use client'
 
 import { gql } from 'graphql-request'
-import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
@@ -73,7 +73,7 @@ const fetchTokenPairsData = async (chainId, token) => {
 export default function TokenPairs({ token }) {
   const { data: pairs } = usePairs()
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const { data } = useSWR(
     token && ['analytics/token/pairs', token.address],

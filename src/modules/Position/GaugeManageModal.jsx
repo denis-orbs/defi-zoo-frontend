@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import DoubleInput from '@/components/input/DoubleInput'
@@ -11,7 +11,7 @@ import { isInvalidAmount } from '@/lib/utils'
 
 export default function GaugeManageModal({ popup, setPopup, pair, balance, title, onGaugeManage, pending, label }) {
   const [amount, setAmount] = useState('')
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const errorMsg = useMemo(() => {
     if (isInvalidAmount(amount)) {

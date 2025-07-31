@@ -1,7 +1,8 @@
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
+export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon] as const
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain]
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
@@ -37,10 +38,37 @@ export function getOrderedChains() {
   })
 }
 
+export function isWrongNetwork(chainId: number) {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  return !allowedChains.includes(chainId)
+}
+
+export function getCorrectChainId(chainId: number) {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  return allowedChains.includes(chainId) ? chainId : defaultChainId
+}
+
 // const DEFAULT_CLAIM_GAS = '12000000'
 
 export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [linea.id]: '4500000',
   [zircuit.id]: '8000000',
   [polygon.id]: '12000000',
+  [unichain.id]: '12000000',
+}
+
+export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
+  [linea.id]: 'onlyIsAlive=true&tvlGt=35000',
+  [zircuit.id]: 'onlyIsAlive=true',
+  [polygon.id]: '',
+  [unichain.id]: '',
+}
+
+export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
+  [linea.id]: 1707955200,
+  [zircuit.id]: 1733961600,
+  [polygon.id]: 0,
+  [unichain.id]: 0,
 }

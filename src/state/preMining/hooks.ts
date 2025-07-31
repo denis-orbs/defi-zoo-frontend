@@ -1,15 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
-import { Address, maxUint256, parseUnits } from 'viem'
+import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { CONTRACTS } from '@/config'
+import { CONTRACTS, serviceUrls } from '@/config'
+import { getAlm } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { usePools } from '@/state/pools/hooks'
+import { startTransactionGroup } from '@/state/transactions/groups'
 
-import { emergencyWithdrawFromPreMining, stakeInPreMining, unstakeFromPreMining } from './mutations'
-import { enrichPoolsWithPreMiningData, fetchUserPreMiningData } from './queries'
+import {
+  emergencyWithdrawFromPreMining,
+  harvestFromPreMining,
+  stakeInPreMining,
+  unstakeFromPreMining,
+} from './mutations'
+import { enrichPoolsWithPreMiningData, fetchUserPreMiningData, fetchUserTotalPendingRewards } from './queries'
 import { PreMiningPool } from './types'
 
 /**
@@ -141,7 +150,7 @@ export function usePreMiningStake() {
         await approve({
           tokenAddress: pool.address,
           spender: CONTRACTS.preMining[chainId],
-          amount: maxUint256.toString(),
+          amount: amountWei,
           symbol: pool.symbol,
         })
       }
@@ -155,19 +164,23 @@ export function usePreMiningStake() {
 
       return receipt
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
       queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
-      // trackLiquidity({
-      //   walletAddress: account as string,
-      //   amount: variables.amount,
-      //   currency: variables.pool.symbol,
-      //   contractAddress: CONTRACTS.preMining[chainId],
-      //   amountUSD: variables.pool.lpPrice * Number(variables.amount),
-      // })
+      trackLiquidity({
+        preMining: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
+        contractAddress: CONTRACTS.preMining[chainId],
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
+      })
     },
   })
 }
@@ -192,20 +205,24 @@ export function usePreMiningUnstake() {
 
       return receipt
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
       queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
 
-      // trackLiquidity({
-      //   unstake: true,
-      //   walletAddress: account as string,
-      //   amount: variables.amount,
-      //   currency: variables.pool.symbol,
-      //   contractAddress: CONTRACTS.preMining[chainId],
-      //   amountUSD: variables.pool.lpPrice * Number(variables.amount),
-      // })
+      trackLiquidity({
+        unstake: true,
+        preMining: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
+        contractAddress: CONTRACTS.preMining[chainId],
+        amountUSD: variables.pool.lpPrice * Number(variables.amount),
+        alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
+      })
     },
   })
 }
@@ -231,6 +248,99 @@ export function usePreMiningEmergencyWithdraw() {
       return receipt
     },
     onSuccess: (_data, _variables) => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['pools'] })
+      queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })
+      queryClient.invalidateQueries({ queryKey: ['preMiningPools'] })
+    },
+  })
+}
+
+export function useUserTotalPendingRewards() {
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+  const { data: preMiningPools, isLoading: isPreMiningPoolsLoading } = usePreMiningPools()
+  return useQuery({
+    queryKey: ['preMiningPools', chainId, account],
+    queryFn: () => fetchUserTotalPendingRewards({ chainId, address: account as Address, pools: preMiningPools || [] }),
+    enabled: Boolean(preMiningPools) && !isPreMiningPoolsLoading,
+    refetchInterval: 5_000, // refetch every 5 seconds
+  })
+}
+
+interface EcatexTrackingResponse {
+  polygonEcatexBalance: number
+  locked: boolean
+}
+
+/**
+ * Hook to fetch ecatex tracking data for a given address
+ */
+export function useEcatexTracking(address?: Address) {
+  const chainId = useChainId()
+  return useQuery<EcatexTrackingResponse>({
+    queryKey: ['preMiningPools', address],
+    queryFn: async () => {
+      if (!address) throw new Error('Address is required')
+
+      const response = await fetch(`${serviceUrls[chainId].backend}/tracking/ecatex?address=${address}`)
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch ecatex data: ${response.statusText}`)
+      }
+
+      return response.json()
+    },
+    enabled: Boolean(address),
+    refetchInterval: 60_000, // refetch every 1 minute
+  })
+}
+
+/**
+ * Hook to harvest rewards from all pre-mining pools with pending rewards
+ * Executes harvest transactions sequentially for all pools with pending rewards
+ */
+export function usePreMiningHarvestAll() {
+  const queryClient = useQueryClient()
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ pools }: { pools: PreMiningPool[] }) => {
+      if (!account) throw new Error('No account connected')
+      const poolsWithRewards = pools.filter(pool => pool.account?.earnings?.gt(0))
+      if (poolsWithRewards.length === 0) {
+        throw new Error('No pending rewards to harvest')
+      }
+      const totalPendingRewards = poolsWithRewards.reduce(
+        (total, pool) => total.plus(pool.account?.earnings || 0),
+        new BigNumber(0),
+      )
+      startTransactionGroup({
+        title: 'Harvest All Rewards',
+        description: `Harvesting rewards from ${poolsWithRewards.length} pre-mining pools`,
+        steps: poolsWithRewards.map(pool => ({
+          title: 'Harvest Rewards',
+          description: `Harvesting rewards from ${pool.symbol}`,
+        })),
+      })
+
+      const receipts = []
+      for (const pool of poolsWithRewards) {
+        const receipt = await harvestFromPreMining({
+          pid: pool.pid,
+          chainId,
+        })
+        receipts.push(receipt)
+      }
+
+      return {
+        receipts,
+        totalPendingRewards: totalPendingRewards.toString(),
+        poolsHarvested: poolsWithRewards.length,
+      }
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
       queryClient.invalidateQueries({ queryKey: ['basePreMiningPools'] })

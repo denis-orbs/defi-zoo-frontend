@@ -1,10 +1,9 @@
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
-  SquidBridge = 'squidBridge',
   Twap = 'twap',
   SwapChart = 'swapChart',
   // Core Features
@@ -13,49 +12,90 @@ export enum FeatureFlag {
   Pools = 'pools',
   Ido = 'ido',
   Dashboard = 'dashboard',
+  Analytics = 'analytics',
+  Optimize = 'optimize',
   ProtocolTokenIsLive = 'protocolTokenIsLive',
+  Roar2EarnMainNav = 'roar2EarnMainNav',
+  Claim = 'claim',
+  Airdrop = 'airdrop',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
   // Homepage Flags
   showHomepageBannerState = 'showHomepageBannerState',
+  ManualStrategy = 'manualStrategy',
+  Uniswap = 'uniswap',
+  // Pools page flags
+  ShowAllPoolDetails = 'showAllPoolDetails',
+  ShowExtraRewardsColumn = 'showExtraRewardsColumn',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
   [linea.id]: {
-    [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.Twap]: true,
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.Analytics]: true,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.ShowExtraRewardsColumn]: false,
   },
   [zircuit.id]: {
-    [FeatureFlag.SquidBridge]: false,
     [FeatureFlag.Twap]: false,
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: true,
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.Analytics]: true,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.ShowExtraRewardsColumn]: false,
   },
   [polygon.id]: {
-    [FeatureFlag.SquidBridge]: true,
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: false,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.Analytics]: false,
     [FeatureFlag.V2ManageLiquidity]: true,
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.ShowExtraRewardsColumn]: false,
+  },
+  [unichain.id]: {
+    [FeatureFlag.PreMining]: true,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.Analytics]: false,
+    [FeatureFlag.V2ManageLiquidity]: false,
+    [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.Claim]: true,
+    [FeatureFlag.Airdrop]: true,
+    [FeatureFlag.ManualStrategy]: false,
+    [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.ShowAllPoolDetails]: false,
+    [FeatureFlag.ShowExtraRewardsColumn]: true,
   },
 }
 

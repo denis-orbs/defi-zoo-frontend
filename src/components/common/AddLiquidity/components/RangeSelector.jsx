@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 
 import { OutlineIconButton } from '@/components/buttons/IconButton'
@@ -27,7 +27,7 @@ function RangePart({
   title,
 }) {
   const [localTokenValue, setLocalTokenValue] = useState('')
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const dispatch = useDispatch()
 
@@ -66,7 +66,6 @@ function RangePart({
       <div className='flex flex-col gap-1.5'>
         <TextSubHeading className='text-xs'>{t(title)}</TextSubHeading>
         <input
-          type='number'
           className='w-full border-0 bg-transparent p-0 text-xl text-neutral-50 placeholder-neutral-400'
           placeholder='0.0'
           value={localTokenValue}

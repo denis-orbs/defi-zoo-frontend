@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { ethers } from 'ethers'
-import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import useSWR from 'swr'
 import { v4 as uuidv4 } from 'uuid'
 import { getAddress, maxUint256, zeroAddress } from 'viem'
@@ -99,7 +99,7 @@ export const useOdosSwap = (autoClose = false) => {
   const [pending, setPending] = useState(false)
   const { account, chainId } = useWallet()
   const { startTxn, endTxn, writeTxn, sendTxn, closeTxnModal } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onOdosSwap = useCallback(
     async (fromAsset, toAsset, fromAmount, toAmount, quote, callback) => {
@@ -215,7 +215,7 @@ export const useBestSwap = () => {
   const [pending, setPending] = useState(false)
   const { account, chainId } = useWallet()
   const { startTxn, endTxn, writeTxn, sendTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onBestSwap = useCallback(
     async (fromAsset, toAsset, fromAmount, toAmount, slippage, callback) => {
@@ -299,7 +299,7 @@ export const useWrap = () => {
   const [pending, setPending] = useState(false)
   const { chainId } = useWallet()
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onWrap = useCallback(
     async amount => {
@@ -399,7 +399,7 @@ export const useGetOOESwapData = (fromAddress, toAddress, fromAmount, slippage, 
 export const useTCSpotOOESwap = () => {
   const [pending, setPending] = useState(false)
   const { startTxn, endTxn, sendTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onSwap = useCallback(
     async (ooeData, fromAsset, toAsset, tcAddress) => {
@@ -443,7 +443,7 @@ export const useTCSpotOOESwap = () => {
 export const useTCSpotAlgebraSwap = () => {
   const [pending, setPending] = useState(false)
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onSwap = useCallback(
     async (fromAsset, toAsset, amount, minOutAmount, tcAddress, deadline) => {
@@ -645,7 +645,7 @@ export const useGetOdosTxSwap = (account, quote) => {
 export const useTCSpotOdosSwap = () => {
   const [pending, setPending] = useState(false)
   const { startTxn, endTxn, writeTxn } = useTxn()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const onSwap = useCallback(
     async (odosData, fromAsset, toAsset, tcAddress) => {

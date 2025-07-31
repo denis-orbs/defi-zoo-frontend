@@ -1,14 +1,16 @@
 'use client'
 
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
 
-const STEPS = ['Select Pair', 'Choose Strategy', 'Add Liquidity']
-
 export default function AddLiquidityModal({ popup, setPopup }) {
   const [currentStep, setCurrentStep] = useState(0)
+  const { t } = useTranslation()
+
+  const STEPS = [t('Select Pair'), t('Choose Strategy'), t('Add Liquidity')]
 
   return (
     <Modal

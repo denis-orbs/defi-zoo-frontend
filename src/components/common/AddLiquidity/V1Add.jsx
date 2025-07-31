@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -38,7 +38,7 @@ export default function V1Add({
   const { mutate: addLiquidity, isPending: addPending } = useV1Add()
   const { mutate: addAndStake, isPending: stakePending } = useV1AddAndStake()
   const { data: pairs } = usePairs()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const pair = useMemo(
     () =>

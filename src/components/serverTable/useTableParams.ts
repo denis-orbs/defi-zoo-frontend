@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useCallback } from 'react'
 
 /**
@@ -85,7 +85,6 @@ export interface UseTableParamsResult extends TableParams {
 export function useTableParams(options: UseTableParamsOptions = {}): UseTableParamsResult {
   const { defaultSort = 'multiplier', defaultIsDesc = true, defaultTab = 'pools', defaultPage = 1 } = options
 
-  const router = useRouter()
   const searchParams = useSearchParams()
 
   // Parse current URL parameters
@@ -97,7 +96,7 @@ export function useTableParams(options: UseTableParamsOptions = {}): UseTablePar
   const search = searchParams.get('search') || ''
 
   /**
-   * Updates URL parameters without full page reload
+   * Updates URL parameters without full page reload using History API
    *
    * This function preserves existing parameters while updating
    * specified ones, and handles removing parameters when value is null.
@@ -117,9 +116,10 @@ export function useTableParams(options: UseTableParamsOptions = {}): UseTablePar
         }
       })
 
-      router.push(`?${params.toString()}`, { scroll: false })
+      // Use History API instead of router.push
+      window.history.pushState(null, '', `?${params.toString()}`)
     },
-    [router, searchParams],
+    [searchParams],
   )
 
   /**

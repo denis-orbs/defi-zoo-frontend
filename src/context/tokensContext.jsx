@@ -4,8 +4,8 @@ import { useChainId } from 'wagmi'
 
 import { SUPPORTED_CHAIN_IDS } from '@/config'
 import { UNKNOWN_LOGO } from '@/constant'
-import { useAssets } from '@/context/assetsContext'
 import { fetchTopTokens } from '@/lib/api'
+import { useAssets } from '@/state/assets'
 
 const initialState = Object.fromEntries(
   SUPPORTED_CHAIN_IDS.map(chainId => [
@@ -50,7 +50,7 @@ function TokensContextProvider({ children }) {
 const useTokens = () => {
   const chainId = useChainId()
   const tokens = useContext(TokensContext)
-  const assets = useAssets()
+  const { data: assets } = useAssets()
 
   return useMemo(() => {
     const { data, isLoading } = tokens[chainId]

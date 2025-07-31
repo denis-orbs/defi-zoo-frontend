@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -14,7 +14,7 @@ import { CheckIcon, ExternalIcon } from '@/svgs'
 function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelectedAssets, assets, maxAssets }) {
   const [searchText, setSearchText] = useState('')
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredAssets = useMemo(
     () =>
@@ -43,7 +43,7 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
           className='w-full'
           val={searchText}
           setVal={setSearchText}
-          placeholder='Search by Name, Symbol or Address'
+          placeholder={t('Search by Name, Symbol or Address')}
           autoFocus
         />
       </div>
@@ -51,7 +51,9 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
       <div className='flex flex-col gap-2 p-3'>
         <Paragraph className='mb-3 px-6'>{t('Assets')}</Paragraph>
         <div className='flex justify-between px-6'>
-          <span className='text-gray-400'>{selectedAssets.length} Selected</span>
+          <span className='text-gray-400'>
+            {selectedAssets.length} {t('Selected')}
+          </span>
           <span
             className='cursor-pointer text-primary-400'
             onClick={() => {
@@ -62,7 +64,7 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
               }
             }}
           >
-            {selectedAssets.length > 0 ? 'Clear All' : 'Select All'}
+            {selectedAssets.length > 0 ? t('Clear All') : t('Select All')}
           </span>
         </div>
         <div className='max-h-[340px] overflow-auto'>
@@ -138,7 +140,7 @@ function CustomMultipleTokenModal({ popup, setPopup, selectedAssets, setSelected
       <ModalFooter>
         <div className='flex justify-center'>
           <PrimaryButton className='lg:px-5' onClick={() => setPopup(false)}>
-            Save
+            {t('Save')}
           </PrimaryButton>
         </div>
       </ModalFooter>

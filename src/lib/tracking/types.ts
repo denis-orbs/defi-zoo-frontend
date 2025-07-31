@@ -4,6 +4,8 @@ export type SwapParams = {
   toAssetPrice: number
   router: string
   chainId: number
+  userAddress?: string
+  contract?: string
 }
 
 export type RewardsParams = {
@@ -23,12 +25,15 @@ export type LiquidityParams = {
   amount0?: string | number
   amount1?: string | number
   currency: string
+  pool: string
   contractAddress: string
   amountUSD: string | number
   alm: string
+  strategy?: string
   add?: boolean
   remove?: boolean
   unstake?: boolean
+  preMining?: boolean
 }
 
 export type LockParams = {
@@ -56,4 +61,38 @@ export type VoteParams = {
   gauges: string[]
   epoch: number
   totalVotingPower: string
+}
+
+export type TrackErrorParams = {
+  walletAddress: string
+  eventName: string
+  eventType: string
+}
+
+export type IdoParams = {
+  walletAddress: string
+  amountUSD?: string | number
+  amount?: string | number
+  currency?: string
+  contractAddress?: string
+  commit?: boolean
+  withdraw?: boolean
+  withBonus?: boolean
+  isWhitelisted?: boolean
+}
+
+export type WalletConnectionParams = {
+  walletAddress: string
+}
+
+export type ClaimOptionTokenParams = {
+  walletAddress: string
+  amount: string | number
+  bonus: boolean
+}
+
+export type AirdropParams = {
+  walletAddress: string
+  amount: string | number
+  currency: string
 }

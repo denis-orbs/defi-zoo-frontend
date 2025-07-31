@@ -5,12 +5,22 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useProject } from '@/context/ProjectProvider'
 import { cn } from '@/lib/utils'
 
 import NextImage from '../image/NextImage'
+
+/**
+ * @i18n
+ * footer.legal_disclaimer
+ * footer.copyright
+ * footer.description
+ * home.heroText.lynex
+ * home.heroText.ocelex
+ * home.heroText.catex
+ */
 
 function AnimatedIcon({ externalLink, hoverData, icon, iconColored }) {
   return (
@@ -76,6 +86,7 @@ const footerLinks = [[], []]
 function Footer({ isHomePage = false }) {
   const { push } = useRouter()
   const { currentProject, currentColors } = useProject()
+  const { t } = useTranslation()
 
   const footerSocialLinks = [
     {
@@ -90,14 +101,10 @@ function Footer({ isHomePage = false }) {
       svg: '/images/footer/discord.svg',
       url: currentProject.socials.discord,
     },
-    ...(currentProject?.socials?.telegram
-      ? [
-          {
-            svg: '/images/footer/telegram.svg',
-            url: currentProject.socials?.telegram,
-          },
-        ]
-      : []),
+    {
+      svg: '/images/footer/telegram.svg',
+      url: 'https://t.me/ZooFelines',
+    },
   ]
 
   const onLogoClick = () => {
@@ -143,7 +150,7 @@ function Footer({ isHomePage = false }) {
             src={currentProject.branding.tokenLogo}
             alt='background logo'
           />
-          <div className='relative z-10 w-full justify-between pt-6 md:flex lg:pt-[70px]'>
+          <div className='relative w-full justify-between pt-6 md:flex lg:pt-[70px]'>
             <div className='flex flex-col justify-between'>
               <div>
                 <Image
@@ -154,16 +161,17 @@ function Footer({ isHomePage = false }) {
                   alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-sm leading-4 text-neutral-400'>
-                  {currentProject?.footerContent?.description || currentProject.homeContent.heroText}
-                </p>
+                <p className='mt-4 text-sm leading-4 text-neutral-400'>{t(currentProject.homeContent.heroText)}</p>
                 <div className='mt-10 text-sm hover:underline'>
                   <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
-                    Legal Disclaimer
+                    {t('footer.legal_disclaimer')}
                   </Link>
                 </div>
                 <p className='mt-1 text-xs leading-4 text-neutral-400'>
-                  © {new Date().getFullYear()} {currentProject.title}. All rights reserved
+                  {t('footer.copyright', {
+                    year: new Date().getFullYear(),
+                    title: currentProject.title,
+                  })}
                 </p>
               </div>
               <div className='mt-4 hidden items-center space-x-3 lg:mt-0 lg:flex'>
@@ -264,14 +272,12 @@ function Footer({ isHomePage = false }) {
             icon='/images/footer/vectormb.svg'
             iconColored='/images/footer/vectorcolored.svg'
           />
-          {currentProject?.socials?.telegram && (
-            <AnimatedIcon
-              externalLink={currentProject.socials.telegram}
-              hoverData='Telegram'
-              icon='/images/footer/telegrammb.svg'
-              iconColored='/images/footer/telegramcolored.svg'
-            />
-          )}
+          <AnimatedIcon
+            externalLink='https://t.me/ZooFelines'
+            hoverData='Telegram'
+            icon='/images/footer/telegrammb.svg'
+            iconColored='/images/footer/telegramcolored.svg'
+          />
         </div>
       )}
     </>

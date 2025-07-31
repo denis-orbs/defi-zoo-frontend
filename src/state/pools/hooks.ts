@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { Address, maxUint256, parseUnits } from 'viem'
+import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import useWallet from '@/hooks/useWallet'
-import { getAlm } from '@/lib/helper'
+import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -30,7 +30,7 @@ import { Pool } from './types'
  * return <PoolList pools={pools} />
  * ```
  */
-export function usePools() {
+export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
@@ -43,7 +43,7 @@ export function usePools() {
       return enrichPoolsWithGaugeData(pools, assets)
     },
     enabled: Boolean(chainId && assets?.length > 0),
-    placeholderData: old => old,
+    placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
   })
 
@@ -57,12 +57,15 @@ export function usePools() {
         chainId,
         basePools: basePoolsQuery.data ?? [],
       }),
-    placeholderData: old => old,
+    placeholderData: prev => prev || { pools: initialPools, hasChanges: false },
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
   })
 
+  const hasChanges = verifiedPoolsQuery.data?.hasChanges
+  const poolData = hasChanges ? verifiedPoolsQuery.data?.pools : basePoolsQuery.data
+
   // Use verified pools if available, otherwise use base pools
-  const currentPools = verifiedPoolsQuery.data ?? basePoolsQuery.data ?? []
+  const currentPools = poolData ?? initialPools ?? []
 
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
@@ -75,8 +78,8 @@ export function usePools() {
         assets: assets ?? [],
       }),
     enabled: !!address && currentPools.length > 0 && !!assets,
-    placeholderData: old => old,
-    staleTime: 60_000, // Cache user data for 1 minute
+    placeholderData: prev => prev || initialPools,
+    refetchInterval: 60_000, // refetch every 1 minute
   })
 
   // Return full query object with the appropriate data
@@ -146,15 +149,11 @@ export function useConstantProducts() {
  * @returns {Pool[]} data - Top 5 project pools by TVL
  * @returns {boolean} isLoading - Loading state from base pools query
  */
-export function usePromotedPools() {
-  const { data: pools, ...rest } = usePools()
+export function usePromotedPools({ initialPools }: { initialPools?: Pool[] } = {}) {
+  const { data: pools, ...rest } = usePools({ initialPools })
   return {
     ...rest,
-    data:
-      pools
-        ?.filter(pool => pool.promoted)
-        .sort((a: Pool, b: Pool) => b.gauge.tvl?.minus(a.gauge.tvl).toNumber())
-        .slice(0, 5) ?? [],
+    data: pools?.filter(pool => pool?.promoted)?.slice(0, 5) ?? [],
   }
 }
 
@@ -218,15 +217,23 @@ export function useClaimAllGaugeRewards() {
 
   return useMutation({
     // eslint-disable-next-line unused-imports/no-unused-vars
-    mutationFn: async ({ gaugeAddresses, amount }: { gaugeAddresses: Address[]; amount?: string }) => {
+    mutationFn: async ({
+      gaugeAddresses,
+      extraRewardTokensByGauge = {},
+      amount: _amount,
+    }: {
+      gaugeAddresses: Address[]
+      extraRewardTokensByGauge?: Record<Address, Address[]>
+      amount?: string
+    }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
-        const receipt = await claimAllGaugeRewards({
+        await claimAllGaugeRewards({
           gaugeAddresses,
+          tokensByGauge: extraRewardTokensByGauge,
           chainId,
         })
-        return receipt
       } catch (error) {
         console.error('Error claiming all gauge rewards:', error)
         throw error
@@ -260,9 +267,7 @@ export function useGaugeStake() {
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: string | number }) => {
       if (!account) throw new Error('No account connected')
-
-      const amountWei = parseUnits(amount.toString(), 18).toString()
-
+      const amountWei = safeParseUnits(amount, 18)
       // Check allowance first
       const hasAllowance = await checkTokenAllowance({
         tokenAddress: pool.address,
@@ -276,7 +281,7 @@ export function useGaugeStake() {
         await approve({
           tokenAddress: pool.address,
           spender: pool.gauge.address,
-          amount: maxUint256.toString(),
+          amount: amountWei,
           symbol: pool.symbol,
         })
       }
@@ -301,8 +306,10 @@ export function useGaugeStake() {
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
       })
     },
@@ -344,8 +351,10 @@ export function useGaugeUnstake() {
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: getAlm(variables.pool),
+        strategy: variables.pool.type,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
       })
     },

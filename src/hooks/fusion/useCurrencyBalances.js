@@ -21,7 +21,7 @@ export function useCurrencyBalances(currencies) {
           const found = assets?.find(asset => asset.isNative)
           if (!found) return undefined
           const val = found.balance
-          return CurrencyAmount.fromRawAmount(NATIVE.onChain(found.chainId), JSBI.BigInt(val))
+          return CurrencyAmount.fromRawAmount(NATIVE.onChain(found.chainId), JSBI.BigInt(val ?? 0))
         }
         return undefined
       }) ?? [],

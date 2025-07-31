@@ -7,6 +7,7 @@ import { projectContent } from './content'
 
 const defaultProject = (Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID) as SupportedChainIds) ?? linea.id
 
+export const DEXSCREENER_ENDPOINT = 'https://api.dexscreener.com/latest/dex/tokens/'
 declare global {
   // eslint-disable-next-line unused-imports/no-unused-vars
   interface Window {
@@ -40,6 +41,5 @@ export const getActiveColors = () => colorThemes[getActiveChainId()]
 
 export const getActiveGtag = () => projectContent[getActiveChainId()].socials.gtag
 
-export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 export const isProduction = process.env.NEXT_PUBLIC_PRODUCTION === 'true'
 export const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID) as SupportedChainIds

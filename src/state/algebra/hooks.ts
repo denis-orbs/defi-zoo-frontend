@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { Pool, Position } from '@/lib/fusion-sdk'
 import { fetchPrice } from '@/lib/helper'
-import { Currency, Percent } from '@/lib/sdk'
+import { Currency, Percent, Token } from '@/lib/sdk'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -20,10 +21,16 @@ import {
 import { fetchUserManualPositions } from './queries'
 
 /**
+ * @i18n
+ * Missing account or chainId
+ */
+
+/**
  * Hook for depositing into an Algebra pool
  * Handles token wrapping and deposit
  */
 export function useAlgebraDeposit() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const chainId = useChainId()
@@ -34,6 +41,10 @@ export function useAlgebraDeposit() {
   return useMutation({
     mutationFn: async ({
       pool,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      currencyA,
+      // eslint-disable-next-line unused-imports/no-unused-vars
+      currencyB,
       amount0,
       amount1,
       amountToWrap,
@@ -44,6 +55,8 @@ export function useAlgebraDeposit() {
       createPool,
     }: {
       pool: Pool
+      currencyA: Token
+      currencyB: Token
       amount0: string
       amount1: string
       amountToWrap?: string
@@ -53,11 +66,13 @@ export function useAlgebraDeposit() {
       useNative?: Currency | undefined
       createPool?: boolean
     }) => {
-      if (!account || !chainId) throw new Error('Missing account or chainId')
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
+      const token0 = pool?.token0 ?? currencyA
+      const token1 = pool?.token1 ?? currencyB
       // Convert amounts to wei
-      const amount0Wei = parseUnits(amount0, pool.token0.decimals)
-      const amount1Wei = parseUnits(amount1, pool.token1.decimals)
+      const amount0Wei = parseUnits(amount0, token0.decimals)
+      const amount1Wei = parseUnits(amount1, token1.decimals)
       const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
 
       // Handle wrapping if needed
@@ -67,14 +82,14 @@ export function useAlgebraDeposit() {
 
       // Check token allowances
       const isToken0Approved = await checkTokenAllowance({
-        tokenAddress: pool.token0.address as Address,
+        tokenAddress: token0.address as Address,
         spender: CONTRACTS.nonfungiblePositionManager[chainId],
         amount: amount0Wei.toString(),
         owner: account,
       })
 
       const isToken1Approved = await checkTokenAllowance({
-        tokenAddress: pool.token1.address as Address,
+        tokenAddress: token1.address as Address,
         spender: CONTRACTS.nonfungiblePositionManager[chainId],
         amount: amount1Wei.toString(),
         owner: account,
@@ -83,19 +98,19 @@ export function useAlgebraDeposit() {
       // Approve tokens if needed
       if (!isToken0Approved) {
         await approve({
-          tokenAddress: pool.token0.address as Address,
+          tokenAddress: token0.address as Address,
           spender: CONTRACTS.nonfungiblePositionManager[chainId],
           amount: maxUint256.toString(),
-          symbol: pool.token0.symbol,
+          symbol: token0.symbol,
         })
       }
 
       if (!isToken1Approved) {
         await approve({
-          tokenAddress: pool.token1.address as Address,
+          tokenAddress: token1.address as Address,
           spender: CONTRACTS.nonfungiblePositionManager[chainId],
           amount: maxUint256.toString(),
-          symbol: pool.token1.symbol,
+          symbol: token1.symbol,
         })
       }
 
@@ -110,8 +125,8 @@ export function useAlgebraDeposit() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
-      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const price0 = Number(fetchPrice(variables.currencyA.address, baseAssets) ?? 0)
+      const price1 = Number(fetchPrice(variables.currencyB.address, baseAssets) ?? 0)
       const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
       return { amountUSD }
     },
@@ -125,9 +140,11 @@ export function useAlgebraDeposit() {
         walletAddress: account as string,
         amount0: variables.amount0,
         amount1: variables.amount1,
-        currency: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
+        currency: `${variables.position.pool.token0.symbol}/${variables.position.pool.token1.symbol}`,
         contractAddress: CONTRACTS.nonfungiblePositionManager[chainId],
+        pool: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
         alm: 'Algebra',
+        strategy: 'Manual',
         amountUSD: context.amountUSD,
       })
     },
@@ -138,6 +155,7 @@ export function useAlgebraDeposit() {
  * Hook for claiming fees from an Algebra position
  */
 export function useAlgebraClaim() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const chainId = useChainId()
@@ -152,7 +170,7 @@ export function useAlgebraClaim() {
       expectedCurrencyOwed0: any
       expectedCurrencyOwed1: any
     }) => {
-      if (!account || !chainId) throw new Error('Missing account or chainId')
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
       return claimAlgebraFees({
         tokenId,
@@ -174,6 +192,7 @@ export function useAlgebraClaim() {
  * Hook for removing liquidity from an Algebra position
  */
 export function useAlgebraRemove() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const chainId = useChainId()
@@ -196,7 +215,7 @@ export function useAlgebraRemove() {
       expectedCurrencyOwed0: any
       expectedCurrencyOwed1: any
     }) => {
-      if (!account || !chainId) throw new Error('Missing account or chainId')
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
       return removeLiquidityFromAlgebraPool({
         tokenId,
@@ -222,13 +241,14 @@ export function useAlgebraRemove() {
  * Hook for burning an Algebra position NFT
  */
 export function useAlgebraBurn() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const chainId = useChainId()
 
   return useMutation({
     mutationFn: async ({ tokenId }: { tokenId: string }) => {
-      if (!account || !chainId) throw new Error('Missing account or chainId')
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
       return burnAlgebraPosition({
         tokenId,
@@ -247,6 +267,7 @@ export function useAlgebraBurn() {
  * Hook for increasing liquidity in an Algebra position
  */
 export function useAlgebraIncrease() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const chainId = useChainId()
@@ -275,7 +296,7 @@ export function useAlgebraIncrease() {
       deadline: number
       useNative?: Currency | undefined
     }) => {
-      if (!account || !chainId) throw new Error('Missing account or chainId')
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
       // Convert amounts to wei
       const amount0Wei = parseUnits(amount0, pool.token0.decimals)

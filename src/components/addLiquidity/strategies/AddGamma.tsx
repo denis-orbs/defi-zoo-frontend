@@ -29,11 +29,11 @@ export default function AddGamma({
   const { isConnected } = useAccount()
 
   // Get optimal deposit amount
-  const { data: depositAmounts } = useGammaDepositAmount(
-    pool,
-    inputToken === 'token0' ? token0Amount : token1Amount,
-    inputToken,
-  )
+  const {
+    data: depositAmounts,
+    isLoading: isDepositAmountLoading,
+    isPending: isDepositAmountPending,
+  } = useGammaDepositAmount(pool, inputToken === 'token0' ? token0Amount : token1Amount, inputToken)
 
   // Update the other token amount when one changes
   useEffect(() => {
@@ -53,6 +53,20 @@ export default function AddGamma({
       amount0: token0Amount,
       amount1: token1Amount,
     })
+  }
+
+  // Calculate ratio warning
+  const showRatioWarning = () => {
+    if (!token0Amount || !token1Amount || !pool.token0?.price || !pool.token1?.price) return false
+
+    const token0Value = Number(token0Amount) * pool.token0.price
+    const token1Value = Number(token1Amount) * pool.token1.price
+    const totalValue = token0Value + token1Value
+
+    if (totalValue === 0) return false
+
+    const token0Ratio = token0Value / totalValue
+    return token0Ratio < 0.4 || token0Ratio > 0.6
   }
 
   return (
@@ -94,6 +108,13 @@ export default function AddGamma({
         <TextHeading className='mb-2 text-lg'>
           Gamma {pool?.v4PoolId ? 'V4' : 'V3'} {pool?.type} Strategy
         </TextHeading>
+        <div>
+          {showRatioWarning() && !isDepositAmountLoading && !isDepositAmountPending && (
+            <div className='mt-2 text-sm text-warn-500'>
+              ⚠️ Please note: Our strategies are still being optimized. Deposit ratios may deviate from withdraw ratios.
+            </div>
+          )}
+        </div>
 
         {/* {gammaPoolRange && (
           <>

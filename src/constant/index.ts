@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
-import { bsc, linea, opBNB, zircuit } from 'viem/chains'
+import { bsc, linea, opBNB, unichain, zircuit } from 'viem/chains'
 
 /**
  * @dev Add support for more chains by adding a new chains to SUPPORTED_CHAIN_IDS array.
@@ -8,7 +8,7 @@ import { bsc, linea, opBNB, zircuit } from 'viem/chains'
  * @/lib/sdk only has limited support for networks and must be extended to support more networks.
  */
 
-export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id, linea.id, zircuit.id]
+export const SUPPORTED_CHAIN_IDS = <const>[bsc.id, opBNB.id, linea.id, zircuit.id, unichain.id]
 // Helper type: Supported chains
 export type SupportedChainIds = (typeof SUPPORTED_CHAIN_IDS)[number]
 // Helper type: Record of Supported chains
@@ -168,6 +168,23 @@ export const V1_ROUTE_ASSETS: ChainRecord<{ symbol: string; address: string; log
       logoURI: 'https://cdn.thena.fi/assets/USDC.png',
     },
   ],
+  [unichain.id]: [
+    {
+      symbol: 'WETH',
+      address: '0x4200000000000000000000000000000000000006',
+      logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    },
+    {
+      symbol: 'USDC',
+      address: '0x078D782b760474a361dDA0AF3839290b0EF57AD6',
+      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
+    },
+    {
+      symbol: 'USDT',
+      address: '0x9151434b16b9763660705744891fa906f660ecc5',
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+  ],
 }
 
 export const UNKNOWN_LOGO = 'https://cdn.thena.fi/assets/UKNOWN.png'
@@ -181,6 +198,7 @@ export const V1_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [opBNB.id]: 1701993600,
   [linea.id]: 1707955200,
   [zircuit.id]: 1733961600,
+  [unichain.id]: 1752105600,
 }
 
 export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
@@ -188,6 +206,7 @@ export const FUSION_MULTI_CHAIN_START_TIME: ChainRecord<number> = {
   [opBNB.id]: 1702339200,
   [linea.id]: 1707955200,
   [zircuit.id]: 1733961600,
+  [unichain.id]: 1752105600,
 }
 
 export const NEW_POOLS: ChainRecord<string[]> = {
@@ -195,6 +214,7 @@ export const NEW_POOLS: ChainRecord<string[]> = {
   [opBNB.id]: [],
   [linea.id]: [],
   [zircuit.id]: [],
+  [unichain.id]: [],
 }
 
 export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
@@ -247,6 +267,10 @@ export const STABLE_TOKENS: ChainRecord<Record<string, string>> = {
     USDC: '0x3b952c8C9C44e8Fe201e2b26F6B2200203214cfF',
     USDE: '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34',
   },
+  [unichain.id]: {
+    USDC: '0x078D782b760474a361dDA0AF3839290b0EF57AD6',
+    USDT: '0x9151434b16b9763660705744891fa906f660ecc5',
+  },
 }
 
 export const DoubleRewarders = {
@@ -266,25 +290,6 @@ export const DoubleRewarders = {
   [linea.id]: [],
   [zircuit.id]: [],
 }
-
-export const PERIOD_LEVELS = [
-  {
-    value: 0,
-    label: '2 weeks',
-  },
-  {
-    value: 1,
-    label: '6 months',
-  },
-  {
-    value: 2,
-    label: '1 year',
-  },
-  {
-    value: 3,
-    label: '2 years',
-  },
-]
 
 export const PAIR_TYPES = {
   All: 'All Pools',
@@ -325,6 +330,7 @@ export const TAX_ASSETS: ChainRecord<string[]> = {
     '0x5ba62cbdab03ac70652293e5f5f8afc919cffd78', // FLY
     '0x889400fB9BDE04BFdf353cC718fED3d6dDcF735F', // WEF
   ],
+  [unichain.id]: [],
 }
 
 export const STABLE_FEE = 0.0001

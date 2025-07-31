@@ -8,8 +8,17 @@ import { Pool } from '@/state/pools'
 
 import { BasePair, Pair } from './types'
 
-export async function fetchPairs({ chainId, assets }: { chainId: number; assets: Asset[] }): Promise<BasePair[]> {
-  const response = await fetch(`${serviceUrls[chainId].backend}/stats/topPairs`)
+export async function fetchPairs({
+  chainId,
+  assets,
+  query,
+}: {
+  chainId: number
+  assets: Asset[]
+  query?: string
+}): Promise<BasePair[]> {
+  const url = `${serviceUrls[chainId].backend}/stats/topPairs${query ? `?${query}` : ''}`
+  const response = await fetch(url)
   if (!response.ok) {
     throw new Error('Failed to fetch pairs, Network response was not ok')
   }
@@ -53,9 +62,9 @@ export async function buildPairs({
     const asset0 = assets.find(asset => asset.address.toLowerCase() === pair.token0.address.toLowerCase())
     const asset1 = assets.find(asset => asset.address.toLowerCase() === pair.token1.address.toLowerCase())
     const symbol0 =
-      asset0?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset0?.symbol || 'UNKNOWN'
+      asset0?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset0?.symbol || ''
     const symbol1 =
-      asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || 'UNKNOWN'
+      asset1?.symbol === WRAPPED_NATIVE[chainId].symbol ? NATIVE_CURRENCY[chainId].symbol : asset1?.symbol || ''
 
     // Enrich tokens with reserve information from the pair
     const token0 = {
@@ -86,13 +95,13 @@ export async function buildPairs({
           pool.token0.address.toLowerCase() === pair.token1.address.toLowerCase() &&
           pool.token1.address.toLowerCase() === pair.token0.address.toLowerCase()
         const typeMatch =
-          (pair.isFusion && pool.type.includes('Elastic')) ||
-          (pair.isStable && pool.type === 'Stable') ||
-          (!pair.isFusion && !pair.isStable && (pool.type === 'Classic' || pool.type === 'Volatile'))
+          (pair.isFusion && pool.manager !== 'Classic') ||
+          (!pair.isFusion && !pair.isStable && pool.manager === 'Classic' && pool.type === 'Volatile') ||
+          (!pair.isFusion && pair.isStable && pool.manager === 'Classic' && pool.type === 'Stable')
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
-      .filter(pool => pool.gauge?.isAlive !== false && new BigNumber(pool.gauge?.apr || 0).gt(0))
+      .filter(pool => pool.gauge?.isAlive !== false)
       .sort((a, b) => new BigNumber(b.gauge?.apr || 0).minus(new BigNumber(a.gauge?.apr || 0)).toNumber())
 
     const validAprs = matchingPools.map(pool => new BigNumber(pool.gauge?.apr || 0)).filter(apr => apr.gt(0))

@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -27,7 +27,7 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
   const nativeBalance = assets?.find(ele => ele.isNative).formattedBalance
 
   const depositToken = assets?.find(ele => ele.address?.toLowerCase() === strategy?.depositToken?.toLowerCase())
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const isDouble = useMemo(() => depositToken?.symbol === WRAPPED_NATIVE[chainId].symbol, [depositToken, chainId])
 

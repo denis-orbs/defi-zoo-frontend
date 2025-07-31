@@ -62,6 +62,25 @@ export const unstakeFromPreMining = async ({
 }
 
 /**
+ * Harvests rewards from a pre-mining pool
+ * @param pid Pool ID in the pre-mining contract
+ * @param chainId Current chain ID
+ */
+export const harvestFromPreMining = async ({ pid, chainId }: { pid: number; chainId: number }) => {
+  const amountWei = parseUnits('0', 18).toString()
+  const receipt = await writeAndWatchContract({
+    address: CONTRACTS.preMining[chainId],
+    abi: preMiningAbi,
+    functionName: 'withdraw',
+    args: [pid, amountWei],
+    title: 'Harvest Rewards',
+    description: 'Harvesting rewards from pre-mining pool',
+  })
+
+  return receipt
+}
+
+/**
  * Performs emergency withdrawal from a pre-mining pool
  * This will forfeit any pending rewards
  * @param pid Pool ID in the pre-mining contract

@@ -1,6 +1,6 @@
 import { gql } from 'graphql-request'
-import { useTranslations } from 'next-intl'
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import useSWR, { mutate as mutateSWR } from 'swr'
 import { bsc } from 'viem/chains'
 
@@ -97,7 +97,7 @@ export const useCurrentUserFollow = () => {
 export const useFollow = (userId, username = null, isFollowed = false) => {
   const { account } = useWallet()
   const { signWallet } = useSignWallet()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const followFn = useCallback(async () => {
     const { followUser } = await v4Client.request(

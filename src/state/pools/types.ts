@@ -10,6 +10,7 @@ export interface PointData {
 }
 
 export enum Manager {
+  ALL = 'All',
   ICHI = 'Ichi',
   CLIP = 'Clip Finance',
   CLASSIC = 'Classic',
@@ -163,3 +164,5 @@ export type PairInfo = {
   account_lock_end: bigint
   account_gauge_earned: bigint
 }
+
+export type ExtraRewardTokensByGauge = Record<Address, Address[]>

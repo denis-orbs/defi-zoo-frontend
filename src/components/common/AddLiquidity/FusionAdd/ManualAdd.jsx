@@ -1,7 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
@@ -17,7 +16,7 @@ export default function ManualAdd({ baseCurrency, quoteCurrency, mintInfo }) {
   const amountA = mintInfo.parsedAmounts[Field.CURRENCY_A]
   const amountB = mintInfo.parsedAmounts[Field.CURRENCY_B]
   const { slippage, deadline } = useSettings()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutate: deposit, isPending: pending } = useAlgebraDeposit()
 
   const onAddLiquidity = () => {
@@ -28,6 +27,8 @@ export default function ManualAdd({ baseCurrency, quoteCurrency, mintInfo }) {
 
     deposit({
       pool: mintInfo.pool,
+      currencyA: mintInfo.currencies.CURRENCY_A,
+      currencyB: mintInfo.currencies.CURRENCY_B,
       amount0: amountA.toExact(),
       amount1: amountB.toExact(),
       position: mintInfo.position,

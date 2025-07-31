@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
-import { useAssets } from '@/context/assetsContext'
+import { useAssets } from '@/state/assets'
 
 const usePrices = () => {
   const [prices, setPrices] = useState({
@@ -10,42 +10,54 @@ const usePrices = () => {
     OPTIONS_TOKEN: 0,
     NATIVE: 0,
   })
-  const assets = useAssets()
+  const { data: assets } = useAssets()
   const chainId = useChainId()
 
-  useEffect(() => {
-    if (assets.length > 0) {
-      const projectAsset = assets.find(
-        asset => asset.address.toLowerCase() === CONTRACTS.protocolToken[chainId].toLowerCase(),
-      )
-      const optionAsset = assets.find(
-        asset => asset.address.toLowerCase() === CONTRACTS.optionsToken[chainId].toLowerCase(),
-      )
-      const nativeAsset = assets.find(
-        asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId].toLowerCase(),
-      )
-      // TODO: Check these hardcoded addresses. Vasuveda's edit: did stuff here
-      setPrices({
-        PROJECT_TOKEN: projectAsset?.price || 0,
-        OPTIONS_TOKEN: optionAsset?.price || 0,
-        NATIVE: nativeAsset?.price || 0,
-      })
+  const findAssetPrice = useMemo(() => {
+    if (!assets?.length || !chainId) return prices
+
+    const projectAsset = assets.find(
+      asset => asset.address.toLowerCase() === CONTRACTS.protocolToken[chainId]?.toLowerCase(),
+    )
+    const optionAsset = assets.find(
+      asset => asset.address.toLowerCase() === CONTRACTS.optionsToken[chainId]?.toLowerCase(),
+    )
+    const nativeAsset = assets.find(
+      asset => asset.address.toLowerCase() === CONTRACTS.wrappedNative[chainId]?.toLowerCase(),
+    )
+
+    return {
+      PROJECT_TOKEN: projectAsset?.price || prices.PROJECT_TOKEN,
+      OPTIONS_TOKEN: optionAsset?.price || prices.OPTIONS_TOKEN,
+      NATIVE: nativeAsset?.price || prices.NATIVE,
     }
-  }, [assets, chainId])
+  }, [assets, chainId, prices])
+
+  useEffect(() => {
+    if (
+      findAssetPrice.PROJECT_TOKEN !== prices.PROJECT_TOKEN ||
+      findAssetPrice.OPTIONS_TOKEN !== prices.OPTIONS_TOKEN ||
+      findAssetPrice.NATIVE !== prices.NATIVE
+    ) {
+      setPrices(findAssetPrice)
+    }
+  }, [findAssetPrice, prices])
 
   return prices
 }
 
 export const useTokenPrice = address => {
   const [price, setPrice] = useState(0)
-  const assets = useAssets()
+  const { data: assets } = useAssets()
 
   useEffect(() => {
-    if (assets.length > 0) {
+    if (assets?.length > 0 && address) {
       const asset = assets.find(ele => ele.address.toLowerCase() === address.toLowerCase())
-      setPrice(asset ? asset.price : 0)
+      if (asset?.price !== price) {
+        setPrice(asset ? asset.price : 0)
+      }
     }
-  }, [assets, address])
+  }, [assets, address, price])
 
   return price
 }

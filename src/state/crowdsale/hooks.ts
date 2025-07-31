@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { STABLECOINS } from '@/config/tokens'
+import { trackIdo } from '@/lib/tracking/tracking'
 import { useApproveToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 
@@ -20,10 +22,17 @@ export function useCrowdsaleInfo() {
   return useQuery({
     queryKey: ['crowdsale', 'info', chainId, assets],
     queryFn: () => fetchCrowdsaleInfo({ chainId, assets }),
-    enabled: Boolean(chainId) && Boolean(assets),
-    staleTime: 60 * 1000, // 1 minute
+    enabled: Boolean(chainId),
+    refetchInterval: 60 * 1000, // 1 minute
     refetchOnMount: true, // Refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window regains focus
+    retry: (failureCount, error) => {
+      // Don't retry if we're dealing with no contract scenario
+      if (error?.message?.includes('No crowdsale contract available')) {
+        return false
+      }
+      return failureCount < 3
+    },
   })
 }
 
@@ -92,6 +101,7 @@ export function useCrowdsale({ initialData }: { initialData?: Crowdsale } = {}) 
 export function useCommit() {
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
+  const chainId = useChainId()
 
   return useMutation({
     mutationFn: async ({
@@ -114,19 +124,21 @@ export function useCommit() {
         beneficiary,
       })
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'userInfo'] })
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'info'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
 
-      // Track the commitment
-      // trackCrowdsale({
-      //   commit: true,
-      //   walletAddress: account as string,
-      //   amount: _variables.amount,
-      //   currency: 'ETH',
-      //   contractAddress: _variables.crowdsale.address,
-      // })
+      trackIdo({
+        commit: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.crowdsale.paymentToken.symbol || STABLECOINS[chainId]?.USDC.symbol,
+        contractAddress: variables.crowdsale.address,
+        amountUSD: variables.crowdsale.paymentToken?.price
+          ? Number(variables.amount) * variables.crowdsale.paymentToken.price
+          : undefined,
+      })
     },
   })
 }
@@ -138,6 +150,7 @@ export function useCommitTokens() {
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const chainId = useChainId()
 
   return useMutation({
     mutationFn: async ({
@@ -176,19 +189,21 @@ export function useCommitTokens() {
         amount: amountInTokenUnits,
       })
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'userInfo'] })
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'info'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
 
-      // Track the commitment
-      // trackCrowdsale({
-      //   commit: true,
-      //   walletAddress: account as string,
-      //   amount: _variables.amount,
-      //   currency: 'Token',
-      //   contractAddress: _variables.crowdsale.address,
-      // })
+      trackIdo({
+        commit: true,
+        walletAddress: account as string,
+        amount: variables.amount,
+        currency: variables.crowdsale.paymentToken.symbol || STABLECOINS[chainId]?.USDC.symbol,
+        contractAddress: variables.crowdsale.address,
+        amountUSD: variables.crowdsale.paymentToken?.price
+          ? Number(variables.amount) * variables.crowdsale.paymentToken.price
+          : undefined,
+      })
     },
   })
 }
@@ -201,25 +216,30 @@ export function useClaimTokens() {
   const { address: account } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ crowdsale }: { crowdsale: Crowdsale }) => {
+    mutationFn: async ({ crowdsale, withBonus = false }: { crowdsale: Crowdsale; withBonus?: boolean }) => {
       if (!account) throw new Error('No account connected')
-
       return claimTokens({
         crowdsaleAddress: crowdsale.address,
+        withBonus,
       })
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'userInfo'] })
+      queryClient.invalidateQueries({ queryKey: ['crowdsale', 'info'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
 
-      // Track the claim
-      // trackCrowdsale({
-      //   claim: true,
-      //   walletAddress: account as string,
-      //   amount: _variables.crowdsale.account?.tokenAmount.toString() || '0',
-      //   currency: 'Token',
-      //   contractAddress: _variables.crowdsale.address,
-      // })
+      trackIdo({
+        walletAddress: account as string,
+        amount: variables.crowdsale.account?.tokenAmount,
+        currency: variables.crowdsale.offeringToken?.symbol || 'Token',
+        contractAddress: variables.crowdsale.address,
+        amountUSD:
+          variables.crowdsale.offeringToken?.price && variables.crowdsale.account?.tokenAmount
+            ? Number(variables.crowdsale.account.tokenAmount) * variables.crowdsale.offeringToken.price
+            : undefined,
+        withBonus: variables.withBonus,
+        isWhitelisted: variables.crowdsale.account?.isWhitelisted,
+      })
     },
   })
 }
@@ -239,19 +259,21 @@ export function useWithdrawCommitment() {
         crowdsaleAddress: crowdsale.address,
       })
     },
-    onSuccess: (_data, _variables) => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'userInfo'] })
       queryClient.invalidateQueries({ queryKey: ['crowdsale', 'info'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
 
-      // Track the withdrawal
-      // trackCrowdsale({
-      //   withdraw: true,
-      //   walletAddress: account as string,
-      //   amount: _variables.crowdsale.account?.commitment.toString() || '0',
-      //   currency: 'Token',
-      //   contractAddress: _variables.crowdsale.address,
-      // })
+      trackIdo({
+        withdraw: true,
+        walletAddress: account as string,
+        amount: variables.crowdsale.account?.commitment.toString() || '0',
+        currency: variables.crowdsale.paymentToken?.symbol || 'Token',
+        contractAddress: variables.crowdsale.address,
+        amountUSD: variables.crowdsale.paymentToken?.price
+          ? Number(variables.crowdsale.account?.commitment.toString() || '0') * variables.crowdsale.paymentToken.price
+          : undefined,
+      })
     },
   })
 }

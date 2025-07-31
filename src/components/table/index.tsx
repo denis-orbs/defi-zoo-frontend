@@ -1,8 +1,8 @@
 'use client'
 
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Loading from '@/app/loading'
 import { SortOption } from '@/components/table/SortOption'
@@ -195,7 +195,7 @@ function Table({
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
 }: TableProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -454,7 +454,13 @@ function Table({
                 (ele, eleIdx) => (
                   <div
                     className={cn(
-                      'flex w-full flex-wrap items-start rounded-lg border-b border-neutral-700 hover:bg-neutral-800 lg:flex-nowrap lg:items-center lg:border-0',
+                      'flex w-full flex-wrap items-start transition-colors duration-150',
+                      'border-b-2 border-neutral-700/70 last:border-b-0 lg:border-b-0',
+                      'p-4 lg:p-0',
+                      'bg-neutral-800/10 lg:bg-transparent',
+                      'hover:bg-neutral-700/50 lg:hover:bg-neutral-800/90',
+                      'lg:flex-nowrap lg:items-center',
+                      'rounded-sm lg:rounded-none',
                       ele.onRowClick && 'cursor-pointer',
                     )}
                     onClick={() => ele.onRowClick && ele.onRowClick()}
@@ -496,7 +502,7 @@ function Table({
       {!loading && !hidePagination && (
         <div className='flex justify-center sm:justify-end'>
           <div className='flex flex-col items-start justify-center md:flex-row md:items-center md:space-x-2'>
-            <p className='text-xs md:text-base'>Show: </p>{' '}
+            <p className='text-xs md:text-base'>{t('Show: ')}</p>{' '}
             <div className='relative z-20'>
               <div
                 onClick={() => {
@@ -504,7 +510,9 @@ function Table({
                 }}
                 className='flex cursor-pointer items-start space-x-1 md:items-center'
               >
-                <p className='text-xs md:text-base'>{sizeOfPage} Rows</p>
+                <p className='text-xs md:text-base'>
+                  {sizeOfPage} {t('Rows')}
+                </p>
                 <ArrowDownIcon
                   className={cn(
                     'transfrom h-4 w-4 cursor-pointer stroke-neutral-400 transition-all duration-150 ease-out',

@@ -1,15 +1,18 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
+import Toggle from '@/components/toggle'
 import DetectedWallets from '@/components/wallet/DetectedWallets'
 import WalletButtons from '@/components/wallet/WalletButtons'
 import { getOrderedChains } from '@/config'
 import { useSignWallet } from '@/hooks/useSignWallet'
+import { trackWalletConnection } from '@/lib/tracking/tracking'
+import { useInfiniteApprovals } from '@/stateV1/settings/hooks'
 
 interface WalletModalProps {
   isOpen: boolean
@@ -17,30 +20,37 @@ interface WalletModalProps {
 }
 
 export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { connect, isPending, error } = useConnect()
   const { disconnect } = useDisconnect()
   const { isConnected, address } = useAccount()
   const chainId = useChainId()
   const { switchChain } = useSwitchChain()
   const { deleteToken } = useSignWallet()
+  const { infiniteApprovals, toggleInfiniteApprovalsSettings } = useInfiniteApprovals()
   const supportedChains = getOrderedChains()
   const [selectedConnectorId, setSelectedConnectorId] = useState<string | null>(null)
+  const lastTrackedAddress = useRef<string | null>(null)
 
   const isWrongNetwork = isConnected && !supportedChains.some(chain => chain.id === chainId)
 
-  const account = address
-
   const handleConnect = (connector: any) => {
     setSelectedConnectorId(connector.id)
-
     connect({ connector: connector.connector })
     closeModal()
   }
 
+  useEffect(() => {
+    if (address && address !== lastTrackedAddress.current) {
+      trackWalletConnection({ walletAddress: address })
+      lastTrackedAddress.current = address
+    }
+  }, [address])
+
   const handleDisconnect = async () => {
     disconnect()
     deleteToken()
+    lastTrackedAddress.current = null
     closeModal()
   }
 
@@ -75,7 +85,7 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
   }
 
   // Display account management if connected
-  if (isConnected && account) {
+  if (isConnected && address) {
     return (
       <Modal
         isOpen={isOpen}
@@ -87,13 +97,14 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
         background={undefined}
       >
         <ModalBody className='p-2'>
-          <div className='flex flex-col gap-2'>
+          <div className='flex flex-col gap-4'>
+            {/* Account Section */}
             <div className='flex flex-col gap-1 rounded-lg border border-neutral-700/50 bg-neutral-900/30 p-2 backdrop-blur-sm'>
               <p className='text-xs font-medium text-neutral-400'>{t('Connected with')}</p>
               <div className='flex items-center justify-between'>
-                <p className='font-medium text-neutral-100'>{`${account?.slice(0, 6)}...${account?.slice(-4)}`}</p>
+                <p className='font-medium text-neutral-100'>{`${address?.slice(0, 6)}...${address?.slice(-4)}`}</p>
                 <button
-                  onClick={() => navigator.clipboard.writeText(account || '')}
+                  onClick={() => navigator.clipboard.writeText(address || '')}
                   type='button'
                   className='rounded-md bg-neutral-800/50 px-2 py-0.5 text-xs font-medium text-neutral-400 transition-all hover:bg-neutral-700/50 hover:text-neutral-200 active:scale-95'
                 >
@@ -101,6 +112,27 @@ export default function WalletModal({ isOpen, closeModal }: WalletModalProps) {
                 </button>
               </div>
             </div>
+
+            {/* Settings Section */}
+            <div className='flex flex-col gap-3 rounded-lg border border-neutral-700/50 bg-neutral-900/30 p-2 backdrop-blur-sm'>
+              <p className='text-sm font-medium text-neutral-100'>{t('Settings')}</p>
+
+              {/* Infinite Approvals Toggle */}
+              <div className='flex flex-col gap-1'>
+                <div className='flex w-full items-center justify-between'>
+                  <p className='text-sm font-medium text-neutral-100'>{t('Infinite Approvals')}</p>
+                  <Toggle
+                    checked={infiniteApprovals}
+                    onChange={toggleInfiniteApprovalsSettings}
+                    className=''
+                    toggleId='infinite-approvals-toggle'
+                    label=''
+                  />
+                </div>
+                <p className='text-xs text-neutral-400'>{t('infiniteApprovalsDescription')}</p>
+              </div>
+            </div>
+
             <button
               onClick={handleDisconnect}
               type='button'

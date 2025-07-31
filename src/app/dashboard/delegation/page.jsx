@@ -1,19 +1,12 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { Info } from '@/components/alert'
-import AprDisplay from '@/components/apr'
-import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
-import IconGroup from '@/components/icongroup'
-import NextImage from '@/components/image/NextImage'
 import InfoBox from '@/components/infobox'
 import Selection from '@/components/selection'
-import Table from '@/components/table'
-import { Paragraph, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { useEpochTimer, useVoteEmissions } from '@/hooks/useGeneral'
 import useWallet from '@/hooks/useWallet'
@@ -22,97 +15,14 @@ import { useProtocolToken } from '@/state/assets'
 import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
-import { InfoCircleWhite } from '@/svgs'
 
-const managerSortOptions = [
-  {
-    label: '',
-    value: 'alm',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: '',
-    value: 'voted',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Rewards',
-    value: 'rewards',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Active Votes',
-    value: 'activeVotes',
-    width: 'lg:w-[14%]',
-    disabled: false,
-  },
-  {
-    label: 'Total Votes',
-    value: 'totalVotes',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:flex-1',
-    disabled: true,
-  },
-]
-
-const autoVoterSortOptions = [
-  {
-    label: '',
-    value: 'title',
-    width: 'lg:w-[28%]',
-    disabled: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Rewards',
-    value: 'rewards',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: 'Active Votes',
-    value: 'activeVotes',
-    width: 'lg:w-[14%]',
-    disabled: false,
-  },
-  {
-    label: 'Total Votes',
-    value: 'totalVotes',
-    width: 'lg:w-[14%]',
-    disabled: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:flex-1',
-    disabled: true,
-  },
-]
+import DelegationTable from './DelegationTable'
 
 export default function DelegationPage() {
   const [veNftId, setVeNftId] = useState(null)
   const { account, chainId } = useWallet()
-  const [managerSort, setManagerSort] = useState(managerSortOptions[4])
-  const [autoVoterSort, setAutoVoterSort] = useState(autoVoterSortOptions[4])
+  const [managerSort, setManagerSort] = useState({ value: 'activeVotes' })
+  const [autoVoterSort, setAutoVoterSort] = useState({ value: 'activeVotes' })
   const [managerCurrentPage, setManagerCurrentPage] = useState(1)
   const [autoVoterCurrentPage, setAutoVoterCurrentPage] = useState(1)
   const [view, setView] = useState('managers')
@@ -125,7 +35,7 @@ export default function DelegationPage() {
   const { days, hours, mins, epoch } = useEpochTimer()
   const { voteEmissions } = useVoteEmissions()
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredVeNFTs = useMemo(
     () =>
@@ -140,11 +50,13 @@ export default function DelegationPage() {
   )
 
   useEffect(() => {
-    setVeNftId(null)
+    if (chainId) {
+      setVeNftId(null)
+    }
   }, [chainId])
 
   useEffect(() => {
-    if (!veNftId && filteredVeNFTs.length > 0) {
+    if (filteredVeNFTs.length > 0 && veNftId === null) {
       setVeNftId(filteredVeNFTs[0].id)
     }
   }, [filteredVeNFTs, veNftId])
@@ -162,7 +74,7 @@ export default function DelegationPage() {
   const totalInfo = useMemo(
     () => [
       {
-        title: `${t('Your ')} ${currentProject.veNft.name} ${t('Balance')}`,
+        title: `${t('Your ')} ${currentProject?.veNft?.name || 'veNFT'} ${t('Balance')}`,
         data: veNft ? formatAmount(veNft.voting_amount) : '-',
       },
       {
@@ -170,221 +82,118 @@ export default function DelegationPage() {
         data: `$${formatAmount(voteEmissions)}`,
       },
       {
-        title: 'Average Voting APR',
+        title: t('Average Voting APR'),
         data: `${formatAmount(avgApr)}%`,
       },
       {
-        title: `Epoch ${epoch} Ends In`,
+        title: t('Epoch {{epoch}} Ends In', { epoch: epoch.toString() }),
         data: `${days}d ${hours}h ${mins}m`,
       },
     ],
-    [t, currentProject.veNft, veNft, voteEmissions, avgApr, epoch, days, hours, mins],
-  )
-
-  const finalManagers = useMemo(
-    () =>
-      managers?.map(manager => ({
-        alm: (
-          <div className='flex items-center justify-start'>
-            <NextImage className='max-h-6' src={`/images/delegation/${manager.logo}`} alt='manager logo' />
-          </div>
-        ),
-        voted: (
-          <div className='flex flex-col'>
-            <Paragraph className={manager.voted ? 'text-success-500' : 'text-error-500'}>
-              {manager.votedCurrentEpoch ? t('Voted') : t('Vote Pending')}
-            </Paragraph>
-          </div>
-        ),
-        apr: (
-          <div className='flex flex-col'>
-            <AprDisplay apr={`${formatAmount(manager.votedCurrentEpoch ? manager.voteApr : 0, true)}%`} />
-            <a
-              className={` ${!currentProject.socials.analyticsUrl && 'hidden'} hover:text-themeOrangeLight text-xs text-white hover:underline`}
-              href={currentProject.socials.analyticsUrl + manager.analyticsId}
-              target='_blank'
-              rel='noreferrer'
-            >
-              <TextSubHeading className='underline'>More Info</TextSubHeading>
-            </a>
-          </div>
-        ),
-        rewards: (
-          <div className='flex flex-col'>
-            <Paragraph>${manager?.votedCurrentEpoch ? formatAmount(manager?.allBribeUsd || 0) : 0}</Paragraph>
-          </div>
-        ),
-        activeVotes: <Paragraph>{formatAmount(manager.epochVotes)}</Paragraph>,
-        totalVotes: <Paragraph>{formatAmount(manager.votingPower)}</Paragraph>,
-        action: ['defiedge', 'clipfinance'].includes(manager.title) ? (
-          <PrimaryButton disabled>Delegate</PrimaryButton>
-        ) : veNft && veNft.delegatee?.toLowerCase() === manager.address.toLowerCase() ? (
-          <PrimaryButton
-            className='bg-error-400 hover:bg-error-400'
-            disabled={delegationPending}
-            onClick={() => {
-              onDelegate({ id: veNft.id, to: account })
-            }}
-          >
-            Undelegate
-          </PrimaryButton>
-        ) : (
-          <PrimaryButton
-            disabled={delegationPending || !veNft}
-            onClick={() => {
-              onDelegate({ id: veNft.id, to: manager.address })
-            }}
-          >
-            Delegate
-          </PrimaryButton>
-        ),
-      })) ?? [],
-    [managers, veNft, account, delegationPending, currentProject.socials.analyticsUrl, onDelegate, t],
-  )
-
-  const finalAutoVoters = useMemo(
-    () =>
-      autoVoters?.map(autoVoter => ({
-        title: (
-          <div className='flex items-center justify-start gap-3'>
-            <IconGroup
-              className='-space-x-1'
-              classNames={{
-                image: 'outline-2 w-8 h-8',
-              }}
-              logo1={autoVoter.pool?.token0?.logoURI}
-              logo2={autoVoter.pool?.token1?.logoURI}
-            />
-            <div className='flex flex-col'>
-              <Paragraph className='text-xl font-semibold'>{autoVoter.title?.split(' ')[0]}</Paragraph>
-              <Paragraph className='text-sm text-neutral-400'>{t('Single Voter')}</Paragraph>
-            </div>
-          </div>
-        ),
-        apr: <AprDisplay apr={`${formatAmount(autoVoter.voteApr ?? 0)}%`} />,
-        rewards: <Paragraph>${formatAmount(autoVoter.pool?.gauge.bribeUsd ?? 0)}</Paragraph>,
-        activeVotes: <Paragraph>{formatAmount(autoVoter.votingPower ?? 0)}</Paragraph>,
-        totalVotes: <Paragraph>{formatAmount(autoVoter.nextEpochVotes ?? 0)}</Paragraph>,
-        action:
-          veNft && veNft.delegatee?.toLowerCase() === autoVoter.address?.toLowerCase() ? (
-            <PrimaryButton
-              className='bg-error-400 hover:bg-error-400'
-              disabled={delegationPending}
-              onClick={() => {
-                onDelegate({ id: veNft.id, to: account })
-              }}
-            >
-              Undelegate
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton
-              disabled={delegationPending || !veNft}
-              onClick={() => {
-                onDelegate({ id: veNft.id, to: autoVoter.address })
-              }}
-            >
-              Delegate
-            </PrimaryButton>
-          ),
-      })) ?? [],
-    [autoVoters, veNft, account, delegationPending, onDelegate, t],
+    [currentProject?.veNft?.name, veNft, voteEmissions, avgApr, epoch, days, hours, mins, t],
   )
 
   const viewSelections = useMemo(
     () => [
       {
-        label: 'Managers',
+        label: t('Managers'),
         active: view === 'managers',
         onClickHandler: () => setView('managers'),
       },
       {
-        label: 'Auto-voters',
+        label: t('Auto-voters'),
         active: view === 'autovoters',
         onClickHandler: () => setView('autovoters'),
       },
     ],
-    [view],
+    [view, t],
   )
 
   return (
     <div className='flex flex-col gap-4'>
-      <h2>{t('Delegate')}</h2>
-      <div className='flex flex-col space-y-4'>
-        <Info className='justify-between border-transparent bg-transparent lg:p-6'>
-          <div className='flex items-center space-x-4'>
-            <InfoCircleWhite className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
-            <p className='text-xs md:text-base'>
-              {t('Delegation description', { symbol: currentProject.veNft.symbol })}
-            </p>
-          </div>
-          <TertiaryButton
-            className='min-w-fit text-xs md:text-base'
-            onClick={() => goToDoc(currentProject.socials.docs)}
+      <div className='flex flex-col gap-2'>
+        <h2>{t('Delegate')}</h2>
+        <p className='flex-1 text-neutral-400'>
+          {t('Delegation description', { symbol: currentProject?.veNft?.symbol || 'veNFT' })}{' '}
+          <button
+            type='button'
+            className='text-primary-600 hover:underline'
+            onClick={() => goToDoc(currentProject?.socials?.docs)}
           >
-            {t('Learn More')}
-          </TertiaryButton>
-        </Info>
-        <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
-          <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
-            <VeTheDropdown
-              className='w-full lg:w-[220px]'
-              data={
-                filteredVeNFTs.length > 0
-                  ? filteredVeNFTs.map(item => ({
-                      ...item,
-                      label: `${currentProject.veNft.symbol} #${item.id}`,
-                    }))
-                  : []
+            {t('Learn more')}
+          </button>
+        </p>
+      </div>
+
+      {/* Dashboard Header */}
+      <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
+        <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
+          <VeTheDropdown
+            className='w-full lg:w-[220px]'
+            data={
+              filteredVeNFTs.length > 0
+                ? filteredVeNFTs.map(item => ({
+                    ...item,
+                    label: `${currentProject.veNft.symbol} #${item.id}`,
+                  }))
+                : []
+            }
+            selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
+            setSelected={ele => {
+              if (ele?.id) {
+                setVeNftId(ele.id)
               }
-              selected={veNft ? `${currentProject.veNft.symbol} #${veNft.id}` : ''}
-              setSelected={ele => {
-                if (ele?.id) {
-                  setVeNftId(ele.id)
-                }
-              }}
-              placeHolder={`Select ${currentProject.veNft.symbol}`}
-              isLocale={false}
-            />
-            {finalAutoVoters.length > 0 && (
-              <div className='hidden lg:flex lg:items-center'>
-                <Selection className='h-[52px] w-[280px]' data={viewSelections} isFull isTall />
-              </div>
-            )}
-          </div>
-          <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[85%] xl:w-[90%]' />
+            }}
+            placeHolder={`Select ${currentProject.veNft.symbol}`}
+            isLocale={false}
+          />
+          {autoVoters?.length > 0 && (
+            <div className='hidden lg:flex lg:items-center'>
+              <Selection className='h-[52px] w-[280px]' data={viewSelections} isFull isTall />
+            </div>
+          )}
         </div>
+        <InfoBox arr={totalInfo} className='mt-4 w-full lg:mt-0 lg:w-[85%] xl:w-[90%]' />
+      </div>
 
-        {finalAutoVoters.length > 0 && (
-          <div className='flex w-full items-center lg:hidden'>
-            <Selection className='h-[52px] w-full' data={viewSelections} isFull isTall />
-          </div>
-        )}
+      {/* View Selection - Mobile Only */}
+      {autoVoters?.length > 0 && (
+        <div className='w-full lg:hidden'>
+          <Selection className='h-[52px] w-full' data={viewSelections} isFull isTall />
+        </div>
+      )}
 
+      {/* Tables */}
+      <div className='w-full overflow-hidden'>
         {view === 'managers' ? (
-          <>
-            <Table
-              sortOptions={managerSortOptions}
-              data={finalManagers}
-              tableBasic
-              sort={managerSort}
-              setSort={setManagerSort}
-              currentPage={managerCurrentPage}
-              setCurrentPage={setManagerCurrentPage}
-            />
-          </>
+          <DelegationTable
+            type='managers'
+            data={managers || []}
+            sort={managerSort}
+            setSort={setManagerSort}
+            currentPage={managerCurrentPage}
+            setCurrentPage={setManagerCurrentPage}
+            veNft={veNft}
+            account={account}
+            delegationPending={delegationPending}
+            onDelegate={onDelegate}
+            currentProject={currentProject}
+          />
         ) : (
-          finalAutoVoters.length > 0 && (
-            <>
-              <Table
-                sortOptions={autoVoterSortOptions}
-                data={finalAutoVoters}
-                tableBasic
-                sort={autoVoterSort}
-                setSort={setAutoVoterSort}
-                currentPage={autoVoterCurrentPage}
-                setCurrentPage={setAutoVoterCurrentPage}
-              />
-            </>
+          autoVoters?.length > 0 && (
+            <DelegationTable
+              type='autovoters'
+              data={autoVoters}
+              sort={autoVoterSort}
+              setSort={setAutoVoterSort}
+              currentPage={autoVoterCurrentPage}
+              setCurrentPage={setAutoVoterCurrentPage}
+              veNft={veNft}
+              account={account}
+              delegationPending={delegationPending}
+              onDelegate={onDelegate}
+              currentProject={currentProject}
+            />
           )
         )}
       </div>

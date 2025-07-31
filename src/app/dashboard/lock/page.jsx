@@ -1,12 +1,11 @@
 'use client'
 
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount, useChainId } from 'wagmi'
 
-import { Info } from '@/components/alert'
-import { EmphasisButton, PrimaryButton, SecondaryButton, TertiaryButton } from '@/components/buttons/Button'
+import { EmphasisButton, PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
 import Spinner from '@/components/spinner'
 import Table from '@/components/table'
@@ -15,7 +14,7 @@ import { getBlockExplorerUrl } from '@/config/chains'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount, goToDoc } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
-import { useManagers } from '@/state/managers/hooks'
+import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import useUserVeNFTs, { useWithdrawVeNFTLock } from '@/state/veNFT/hooks'
 import { InfoCircleWhite } from '@/svgs'
 
@@ -23,12 +22,18 @@ import CreateLockModal from './createLockModal'
 import ManageModal from './manageModal'
 import NotConnected from '../NotConnected'
 
+/**
+ * @i18n
+ * {{symbol}} ID - Interpolates veNft symbol
+ */
+
 export default function LockPage() {
   const [sort, setSort] = useState({})
   const [currentPage, setCurrentPage] = useState(1)
   const { address: account } = useAccount()
   const chainId = useChainId()
   const { data: managers } = useManagers()
+  const { data: autoVoters } = useAutoVoters()
   const { data: veNFTs, isLoading } = useUserVeNFTs()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -37,35 +42,35 @@ export default function LockPage() {
   const selected = useMemo(() => veNFTs.find(veNFT => veNFT.id === selectedId), [veNFTs, selectedId])
   const { mutate: withdrawLock, isPending: isWithdrawPending } = useWithdrawVeNFTLock()
   const { currentProject } = useProject()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const sortOptions = [
     {
-      label: `${currentProject?.veNft?.symbol} ID`,
+      label: t('{{symbol}} ID', { symbol: currentProject?.veNft?.symbol }),
       value: 'id',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Lock Value',
+      label: t('Lock Value'),
       value: 'value',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Locked Amount',
+      label: t('Locked Amount'),
       value: 'amount',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Lock Expire',
+      label: t('Lock Expire'),
       value: 'expire',
       width: 'lg:w-[18%]',
       isDesc: true,
     },
     {
-      label: 'Delegated',
+      label: t('Delegated'),
       value: 'delegated',
       width: 'lg:flex-1',
       isDesc: true,
@@ -154,7 +159,7 @@ export default function LockPage() {
                 : veNFT.isPermanent
                   ? ''
                   : veNFT.expire > 0
-                    ? t('Expires in [x] days', { x: veNFT.expire })
+                    ? t('lock.expires_in_days', { days: veNFT.expire })
                     : veNFT.diffDates}
             </TextSubHeading>
           </div>
@@ -164,8 +169,16 @@ export default function LockPage() {
             <Paragraph
               className={
                 veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
-                  ? 'text-success-600'
-                  : 'text-error-600'
+                  ? (() => {
+                      const manager = managers?.find(
+                        m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                      )?.title
+                      const isAutoVoter = autoVoters?.some(
+                        av => av.address?.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                      )
+                      return manager || isAutoVoter ? 'text-primary-600' : 'text-neutral-400'
+                    })()
+                  : 'text-neutral-400'
               }
             >
               {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase()
@@ -173,8 +186,14 @@ export default function LockPage() {
                     const manager = managers?.find(
                       m => m.address.toLowerCase() === veNFT.delegatee.toLowerCase(),
                     )?.title
-                    return manager ? manager.charAt(0).toUpperCase() + manager.slice(1) : t('Auto-voter')
-                  })() || t('Auto-voter')
+                    if (manager) {
+                      return manager.charAt(0).toUpperCase() + manager.slice(1)
+                    }
+                    const isAutoVoter = autoVoters?.some(
+                      av => av.address?.toLowerCase() === veNFT.delegatee.toLowerCase(),
+                    )
+                    return isAutoVoter ? t('Auto-voter') : t('Manual')
+                  })() || t('Manual')
                 : t('Not Delegated')}
             </Paragraph>
             {veNFT.delegatee && veNFT.delegatee.toLowerCase() !== account?.toLowerCase() && (
@@ -210,28 +229,29 @@ export default function LockPage() {
           </EmphasisButton>
         ),
       })),
-    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, chainId],
+    [sortedData, protocolToken, t, account, withdrawLock, isWithdrawPending, managers, chainId, autoVoters],
   )
 
   return (
     <div className='flex flex-col gap-4'>
-      <h2>{t('Lock')}</h2>
+      <div className='flex flex-col gap-2'>
+        <h2>{t('Lock')}</h2>
+        <p className='flex-1 text-neutral-400'>
+          {t('lock.description', {
+            token: currentProject.token.symbol,
+            veToken: currentProject.veNft.symbol,
+          })}
+          <button
+            type='button'
+            className='text-primary-600 hover:underline'
+            onClick={() => goToDoc(currentProject.socials.docs)}
+          >
+            {t('Learn more')}
+          </button>
+        </p>
+      </div>
       {account ? (
         <div className='flex flex-col'>
-          <Info className='justify-between border-transparent bg-transparent lg:p-6'>
-            <InfoCircleWhite className='h-4 w-4 min-w-4 lg:h-8 lg:w-8 lg:min-w-8' />
-            <p className='text-xs lg:text-base'>
-              Lock {currentProject.token.symbol} into {currentProject.veNft.symbol} to earn and govern. Vote with{' '}
-              {currentProject.veNft.symbol} to earn voting incentives and trading fees. {currentProject.veNft.symbol}{' '}
-              can be transferred, merged and split. You can hold multiple positions.
-            </p>
-            <TertiaryButton
-              className='min-w-fit text-xs lg:text-base'
-              onClick={() => goToDoc(currentProject.socials.docs)}
-            >
-              {t('Learn More')}
-            </TertiaryButton>
-          </Info>
           <div className='mb-4 mt-10 flex items-center justify-between'>
             <TextHeading className='text-xl'>{t('Locked Positions')}</TextHeading>
             {veNFTs.length > 0 && (

@@ -1,14 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
+import { Address, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 
 import { CONTRACTS } from '@/config'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
-import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { wagmiConfig } from '@/lib/wagmi'
-import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -26,7 +25,6 @@ export function useIchiDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
-  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -66,7 +64,7 @@ export function useIchiDeposit() {
         await approve({
           tokenAddress: depositToken.address as Address,
           spender: CONTRACTS.vaultDepositGuard[chainId],
-          amount: maxUint256.toString(),
+          amount: amountWei.toString(),
           symbol: depositToken.symbol,
         })
       }
@@ -93,9 +91,11 @@ export function useIchiDeposit() {
         walletAddress: account as string,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.gauge.address,
         alm: 'Ichi',
-        amountUSD: fetchPrice(context.depositToken.address, baseAssets) * Number(variables.amount),
+        strategy: variables.pool.type,
+        amountUSD: context.depositToken.price * Number(variables.amount),
       })
     },
   })
@@ -199,9 +199,11 @@ export function useIchiRemove() {
         walletAddress: account,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Ichi',
+        strategy: variables.pool.type,
       })
     },
   })

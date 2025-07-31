@@ -1,18 +1,30 @@
 'use client'
 
+import BigNumber from 'bignumber.js'
+import { useRouter } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import Countdown from '@/app/mining/Countdown'
 import MyMiningPositionsTable from '@/app/mining/MyMiningPositions'
+import TotalRewards from '@/app/mining/TotalRewards'
+import { PrimaryButton, TertiaryButton } from '@/components/buttons/Button'
 import SearchInput from '@/components/input/SearchInput'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import { useProject } from '@/context/ProjectProvider'
-import { useUserPreMiningData } from '@/state/preMining/hooks'
+import { usePreMiningHarvestAll, useUserPreMiningData } from '@/state/preMining/hooks'
 
+import MigrationBanner from './MigrationBanner'
 import MiningTable from './MiningTable'
 
+/* i18n
+ *stakeLpTokensDescription
+ */
+
 export default function ClientPoolsDataWrapper({ initialPools }) {
+  // const { address } = useAccount()
+  // const { data: ecatexData } = useEcatexTracking(address)
+  const router = useRouter()
   // Use the hook to handle all table params
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'multiplier',
@@ -34,6 +46,26 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
   // Fetch pre-mining data on the client
   const { data: preMiningPools } = useUserPreMiningData({ initialPools })
 
+  const { mutateAsync: harvestAllRewards, isPending: isHarvesting } = usePreMiningHarvestAll()
+
+  const totalPendingRewards = React.useMemo(() => {
+    if (!preMiningPools) return new BigNumber(0)
+    return preMiningPools.reduce((total, pool) => total.plus(pool.account?.earnings || 0), new BigNumber(0))
+  }, [preMiningPools])
+
+  const hasPendingRewards = totalPendingRewards.gt(0)
+
+  // Handle harvest all rewards
+  const handleHarvestAll = useCallback(async () => {
+    if (!preMiningPools || !hasPendingRewards) return
+
+    try {
+      await harvestAllRewards({ pools: preMiningPools })
+    } catch (error) {
+      console.error('Failed to harvest rewards:', error)
+    }
+  }, [preMiningPools, hasPendingRewards, harvestAllRewards])
+
   // View selection options
   const viewSelections = React.useMemo(
     () => [
@@ -52,6 +84,7 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
   )
 
   const { currentProject } = useProject()
+  const { t } = useTranslation()
 
   return (
     <div className='flex flex-col gap-4'>
@@ -59,21 +92,15 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
         <div className='flex flex-col gap-2'>
           <h1 className='text-4xl font-bold text-neutral-100 md:text-5xl'>Pre-Mining</h1>
           <p className='max-w-3xl text-neutral-300'>
-            Stake LP tokens to earn Early{currentProject.token.symbol}—your share of {currentProject.title} before
-            launch. Rewards are distributed at TGE and can be redeemed for {currentProject.token.symbol} or
-            {currentProject.veNft.symbol}.
-            <a
-              href={`${currentProject.socials.docs}/tokenomics/tokens/ecatx-pre-mining-token`}
-              className='text-primary-500 hover:text-primary-400'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              Learn More
-            </a>
+            {t('stakeLpTokensDescription', {
+              token: currentProject.token.symbol,
+              title: currentProject.title,
+              oToken: currentProject.oToken.symbol,
+              veNft: currentProject.veNft.symbol,
+            })}
           </p>
         </div>
       </div>
-      <Countdown targetDate={Date.parse('2025-03-31T18:00:00Z')} title='Starts in' />
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           <SearchInput
@@ -84,10 +111,24 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
             placeholder='Search pools'
           />
         </div>
-        <div className='flex items-center justify-end'>
-          <Selection className='w-[250px]' data={viewSelections} isFull />
+        <div className='flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-end'>
+          <TotalRewards />
+          <PrimaryButton
+            disabled={!hasPendingRewards || isHarvesting}
+            className='max-h-8 w-full sm:max-h-10 sm:w-auto'
+            data-tooltip-id='claim-tooltip'
+            onClick={handleHarvestAll}
+          >
+            {isHarvesting ? 'Harvesting...' : 'Harvest'}
+          </PrimaryButton>
+          <TertiaryButton className='max-h-8 w-full sm:max-h-10 sm:w-auto' onClick={() => router.push('/claim')}>
+            Convert eCATX
+          </TertiaryButton>
+          <Selection className='w-full max-w-[350px] sm:max-w-[250px]' data={viewSelections} isFull />
         </div>
       </div>
+
+      <MigrationBanner />
 
       {tab === 'pools' ? (
         <MiningTable
@@ -105,7 +146,6 @@ export default function ClientPoolsDataWrapper({ initialPools }) {
           currentPage={page}
           currentSort={sort}
           isDescSort={isDesc}
-          isInactive={false}
           currentTab={tab}
         />
       )}

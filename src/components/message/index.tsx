@@ -1,8 +1,8 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
-import { linea, zircuit } from 'viem/chains'
+import { useTranslation } from 'react-i18next'
 
 import { SupportedChainIds } from '@/config'
+import { getBlockExplorerUrl } from '@/config/chains'
 import { AlertTriangleIcon, CheckGradientIcon, InfoCircleGradient, XIcon } from '@/svgs'
 
 import { EmphasisButton } from '../buttons/Button'
@@ -29,7 +29,7 @@ export function SuccessMessage({
   icon = null,
   translate = true,
 }: SuccessMessageProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex items-start justify-between gap-4'>
@@ -42,13 +42,7 @@ export function SuccessMessage({
             <EmphasisButton
               className='mt-2 p-2 text-xs'
               onClick={() => {
-                // TODO: make dynamic
-                window.open(
-                  `${
-                    chainId === linea.id ? linea.blockExplorers.default.url : zircuit.blockExplorers.default.url
-                  }/tx/${hash}`,
-                  '_blank',
-                )
+                window.open(`${getBlockExplorerUrl(chainId)}/tx/${hash}`, '_blank')
               }}
             >
               {t('See Transaction')}
@@ -70,7 +64,7 @@ interface ErrorMessageProps {
 }
 
 export function ErrorMessage({ closeToast, title, desc, icon = null, translate = true }: ErrorMessageProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex items-start justify-between gap-4'>
@@ -95,7 +89,7 @@ interface WarnMessageProps {
 }
 
 export function WarnMessage({ closeToast, desc, params }: WarnMessageProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='flex items-start justify-between gap-4'>
@@ -106,7 +100,7 @@ export function WarnMessage({ closeToast, desc, params }: WarnMessageProps) {
         <div>
           <div className='flex flex-col gap-1'>
             <TextHeading>{t('Warning')}</TextHeading>
-            {desc && <Paragraph className='text-sm'>{t(desc, params)}</Paragraph>}
+            <Paragraph className='text-sm'>{t(desc, { ...params, returnObjects: false })}</Paragraph>
           </div>
         </div>
       </div>

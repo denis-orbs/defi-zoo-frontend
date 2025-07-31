@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Address, formatUnits, maxUint256, parseUnits } from 'viem'
+import { Address, formatUnits, parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 
 import { defiedgeStrategyAbi } from '@/constant/abi/fusion'
-import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { wagmiConfig } from '@/lib/wagmi'
-import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useGaugeStake } from '@/state/pools'
 import { Pool } from '@/state/pools/types'
@@ -26,7 +25,6 @@ export function useDefiedgeDeposit() {
   const chainId = useChainId()
   const { mutateAsync: approve } = useApproveToken()
   const { mutateAsync: wrap } = useWrapNativeToken()
-  const { data: baseAssets } = useAssets()
 
   return useMutation({
     mutationFn: async ({
@@ -88,7 +86,7 @@ export function useDefiedgeDeposit() {
         await approve({
           tokenAddress: pool.token0.address as Address,
           spender: pool.address,
-          amount: maxUint256.toString(),
+          amount: amount0Wei.toString(),
           symbol: pool.token0.symbol,
         })
       }
@@ -97,7 +95,7 @@ export function useDefiedgeDeposit() {
         await approve({
           tokenAddress: pool.token1.address as Address,
           spender: pool.address,
-          amount: maxUint256.toString(),
+          amount: amount1Wei.toString(),
           symbol: pool.token1.symbol,
         })
       }
@@ -109,8 +107,8 @@ export function useDefiedgeDeposit() {
       })
     },
     onMutate: variables => {
-      const price0 = fetchPrice(variables.pool.token0.address, baseAssets)
-      const price1 = fetchPrice(variables.pool.token1.address, baseAssets)
+      const price0 = variables.pool.token0.price
+      const price1 = variables.pool.token1.price
       const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
       return { amountUSD }
     },
@@ -123,8 +121,10 @@ export function useDefiedgeDeposit() {
         amount0: variables.amount0,
         amount1: variables.amount1,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.address,
         alm: 'Defiedge',
+        strategy: variables.pool.type,
         amountUSD: context.amountUSD,
       })
     },
@@ -216,9 +216,11 @@ export function useDefiedgeRemove() {
         walletAddress: account,
         amount: variables.amount,
         currency: variables.pool.symbol,
+        pool: variables.pool.symbol,
         contractAddress: variables.pool.address,
         amountUSD: variables.pool.lpPrice * Number(variables.amount),
         alm: 'Defiedge',
+        strategy: variables.pool.type,
       })
     },
   })

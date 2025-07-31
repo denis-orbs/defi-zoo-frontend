@@ -1,8 +1,9 @@
 import { readContracts } from '@wagmi/core'
-import { Address, formatUnits } from 'viem'
+import { Address, formatUnits, zeroAddress } from 'viem'
 
+import { SupportedChainIds } from '@/config/chains'
 import CONTRACTS from '@/config/contracts'
-import idoConfig from '@/config/ido'
+import idoConfig, { getIdoConfig } from '@/config/ido'
 import { crowdsaleAbi, pointsListAbi } from '@/constant/abi'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets/types'
@@ -19,6 +20,51 @@ export async function fetchCrowdsaleInfo({
   chainId: number
   assets?: Asset[]
 }): Promise<Omit<Crowdsale, 'account'>> {
+  // Check if there's a contract address available
+  const contractAddress = CONTRACTS.crowdsale[chainId]
+  const config = getIdoConfig(chainId as SupportedChainIds)
+
+  // If no contract but we have a config with startDate, create a fallback crowdsale object
+  if ((!contractAddress || contractAddress === zeroAddress) && config?.startDate) {
+    const startTime = Math.floor(config.startDate.getTime() / 1000)
+    // Set end time to 30 days after start time as default if not specified
+    const endTime = startTime + 30 * 24 * 60 * 60
+
+    return {
+      address: zeroAddress,
+      token: config.offeringToken?.address || zeroAddress,
+      veToken: zeroAddress,
+      startTime,
+      endTime,
+      usePointList: false,
+
+      // Default values for amounts
+      totalTokens: '0',
+      rate: '0',
+      goal: '0',
+      commitmentsTotal: '0',
+      finalized: false,
+      withdrawalsEnabled: true,
+
+      // Contract addresses
+      paymentCurrency: config.fundraisingToken?.address || zeroAddress,
+      pointList: zeroAddress,
+      isOpen: false,
+      auctionEnded: false,
+      auctionSuccessful: false,
+      wallet: zeroAddress,
+
+      // Token objects from config
+      offeringToken: config.offeringToken,
+      paymentToken: config.fundraisingToken,
+    }
+  }
+
+  // If no contract and no config with startDate, throw error
+  if (!contractAddress || contractAddress === zeroAddress) {
+    throw new Error('No crowdsale contract available for this chain')
+  }
+
   try {
     const results = await readContracts(wagmiConfig, {
       contracts:
@@ -76,7 +122,7 @@ export async function fetchCrowdsaleInfo({
     const baseInfo = results[0]?.result as [Address, bigint, bigint, boolean]
     const marketInfo = results[1]?.result as [bigint, bigint, bigint]
     const marketPrice = results[2]?.result as [bigint, bigint]
-    const marketStatus = results[3]?.result as [bigint, boolean, boolean, boolean]
+    const marketStatus = results[3]?.result as [bigint, boolean, boolean]
     const paymentCurrency = results[4]?.result as Address
     const pointList = results[5]?.result as Address
     const isOpen = results[6]?.result as boolean
@@ -132,7 +178,7 @@ export async function fetchCrowdsaleInfo({
       // Market status with proper decimals as strings
       commitmentsTotal,
       finalized: marketStatus[1],
-      withdrawalsEnabled: marketStatus[3],
+      withdrawalsEnabled: true,
 
       // Other info
       paymentCurrency,
@@ -199,6 +245,12 @@ export async function fetchCrowdsaleUserInfo({
             functionName: 'totalPoints',
             args: [],
           },
+          {
+            address: CONTRACTS.crowdsale[chainId],
+            abi: crowdsaleAbi,
+            functionName: 'tokensClaimable',
+            args: [account],
+          },
         ],
     })
     // Extract results with null/undefined checks
@@ -207,9 +259,9 @@ export async function fetchCrowdsaleUserInfo({
     const isWhitelisted = (results[2]?.result as boolean) || false
     const points = (results[3]?.result as bigint) || 0n
     const totalPoints = (results[4]?.result as bigint) || 0n
-
+    const tokensClaimable = (results[5]?.result as bigint) || 0n
     // Get decimals from token objects
-    const paymentDecimals = crowdsale.paymentToken?.decimals || 18
+    const paymentDecimals = crowdsale.paymentToken?.decimals || 6
     const offeringDecimals = crowdsale.offeringToken?.decimals || 18
 
     // Format the points with proper decimals - points are the total amount user can commit
@@ -233,7 +285,7 @@ export async function fetchCrowdsaleUserInfo({
     }
 
     // Calculate token amount based on commitment and rate
-    const tokenAmount = (parseFloat(committedAmount) / parseFloat(crowdsale.rate)).toString()
+    const tokenAmount = formatUnits(tokensClaimable, offeringDecimals)
 
     return {
       commitment: committedAmount,

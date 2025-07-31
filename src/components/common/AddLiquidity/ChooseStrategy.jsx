@@ -1,33 +1,33 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
+import AprDisplay from '@/components/apr'
 import { EmphasisButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
-import Points from '@/components/points'
 import Selection from '@/components/selection'
 import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { FusionRangeType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { callMulti } from '@/lib/contractActions'
-import { cn, formatAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
+import { cn, formatAmount, wrappedAddress } from '@/lib/utils'
 import { usePairs } from '@/state/pairs'
 import { Manager } from '@/state/pools/types'
-import { Bound, setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
+import { setInitialTokenPrice, updateSelectedPreset } from '@/stateV1/fusion/actions'
 import { useV3DerivedMintInfo, useV3MintActionHandlers } from '@/stateV1/fusion/hooks'
 import { InfoCircleWhite, InfoIcon } from '@/svgs'
 
 import { fetchDefiedgeInfo } from './FusionAdd/DefiedgeAdd'
 import { fetchGammaInfo } from './FusionAdd/GammaAdd'
-import LiquidityChartRangeInput from './FusionAdd/LiquidityChartRangeInput'
 import ManualStrategy from './FusionAdd/ManualStrategy'
 
 const feeAmount = 3000
@@ -98,18 +98,24 @@ export default function ChooseStrategy({
   isReverse,
   setIsReverse,
   isModal,
+  isUniswap4,
 }) {
   const { data: pairs } = usePairs()
   const fusionPairs = useFusionPairs()
-  const t = useTranslations()
+  const { t } = useTranslation()
+  const chainId = useChainId()
+  const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
 
   const pair = useMemo(() => {
-    const found = (pairs ?? []).find(
-      ele =>
-        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(firstAsset)) &&
-        [ele.token0?.address, ele.token1?.address].includes(wrappedAddress(secondAsset)) &&
-        pairType === ele.type,
-    )
+    const found = (pairs ?? []).find(ele => {
+      const asset0 = isUniswap4 ? firstAsset?.address : wrappedAddress(firstAsset)
+      const asset1 = isUniswap4 ? secondAsset?.address : wrappedAddress(secondAsset)
+      return (
+        [ele.token0?.address, ele.token1?.address].includes(asset0) &&
+        [ele.token0?.address, ele.token1?.address].includes(asset1) &&
+        pairType === ele.type
+      )
+    })
     if (!found) return
     const pool = (fusionPairs ?? []).find(ele => found.address.toLowerCase() === ele.address)
     const result = {
@@ -117,10 +123,9 @@ export default function ChooseStrategy({
       currentTick: Number(pool?.globalState.tick || 0),
     }
     return result
-  }, [pairs, fusionPairs, firstAsset, secondAsset, pairType])
+  }, [pairs, fusionPairs, firstAsset, secondAsset, pairType, isUniswap4])
 
   const dispatch = useDispatch()
-  const chainId = useChainId()
   const { data: preset } = useSWR(
     strategy && pair && ['strategy/info', strategy.address],
     () => fetchStrategyInfo(chainId, strategy, pair.currentTick),
@@ -145,21 +150,6 @@ export default function ChooseStrategy({
 
     return mintInfo.invertPrice ? mintInfo.price.invert().toSignificant(5) : mintInfo.price.toSignificant(5)
   }, [mintInfo])
-
-  const currentPrice = useMemo(() => {
-    if (!mintInfo.price) return
-
-    const _price = mintInfo.invertPrice
-      ? parseFloat(mintInfo.price.invert().toSignificant(5))
-      : parseFloat(mintInfo.price.toSignificant(5))
-
-    if (Number(_price) <= 0.0001) {
-      return '< 0.0001'
-    }
-    return `${_price}`
-  }, [mintInfo.price, mintInfo.invertPrice])
-
-  const { [Bound.LOWER]: priceLower, [Bound.UPPER]: priceUpper } = useMemo(() => mintInfo.pricesAtTicks, [mintInfo])
 
   useEffect(() => {
     if (!price || !strategy) return
@@ -197,7 +187,8 @@ export default function ChooseStrategy({
         .filter(reward => !reward.isFinished)
         .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
 
-      const totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+      const _totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+      const hasBoost = sub.extraRewards?.some(reward => !reward.isFinished)
 
       return {
         content: (
@@ -207,34 +198,19 @@ export default function ChooseStrategy({
               <div className='mt-1 flex gap-2'>
                 <div className='flex items-center gap-1'>
                   <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
-                  <Paragraph className='text-sm'>
-                    {formatAmount(totalApr)}%
-                    {extraRewardsApr > 0 && <span className='ml-1 text-xs text-green-400'>🚀</span>}
-                  </Paragraph>
+                  <AprDisplay
+                    apr={sub.gauge.apr}
+                    extraRewards={sub.extraRewards}
+                    points={sub.points}
+                    boosted={hasBoost}
+                    noClick
+                  />
                 </div>
                 <div className='flex items-center gap-1'>
                   <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
                   <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
                 </div>
-                <div onClick={e => e.stopPropagation()}>
-                  <Points points={sub.points} />
-                </div>
               </div>
-
-              {extraRewardsApr > 0 && (
-                <div className='mt-1 text-xs text-neutral-400'>
-                  <div className='flex flex-wrap gap-x-2'>
-                    <span>{formatAmount(sub.gauge.apr)}% base</span>
-                    {(sub?.extraRewards || [])
-                      .filter(reward => !reward.isFinished)
-                      .map((reward, i) => (
-                        <span key={i}>
-                          {formatAmount(reward.apr, true)}% {reward.symbol}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         ),
@@ -246,10 +222,10 @@ export default function ChooseStrategy({
     })
   }, [pair, strategy, setStrategy, t])
 
-  const autoSelections = useMemo(
-    () => [
+  const autoSelections = useMemo(() => {
+    const selections = [
       {
-        label: 'Automatic',
+        label: t('Automatic'),
         active: isAutomatic,
         onClickHandler: () => {
           setIsAutomatic(true)
@@ -261,8 +237,11 @@ export default function ChooseStrategy({
           onRightRangeInput('')
         },
       },
-      {
-        label: 'Manual',
+    ]
+
+    if (isManualStrategyEnabled) {
+      selections.push({
+        label: t('Manual'),
         active: !isAutomatic,
         onClickHandler: () => {
           setIsAutomatic(false)
@@ -273,19 +252,44 @@ export default function ChooseStrategy({
           onRightRangeInput('')
           onChangeLiquidityRangeType(FusionRangeType.MANUAL_RANGE)
         },
-      },
-    ],
-    [
-      isAutomatic,
-      setIsAutomatic,
-      dispatch,
-      onLeftRangeInput,
-      onRightRangeInput,
-      onStartPriceInput,
-      onChangeLiquidityRangeType,
-      setStrategy,
-    ],
-  )
+      })
+    }
+
+    return selections
+  }, [
+    isAutomatic,
+    setIsAutomatic,
+    dispatch,
+    onLeftRangeInput,
+    onRightRangeInput,
+    onStartPriceInput,
+    onChangeLiquidityRangeType,
+    setStrategy,
+    t,
+    isManualStrategyEnabled,
+  ])
+
+  // Handle automatic state transition when manual is disabled
+  useEffect(() => {
+    if (!isManualStrategyEnabled && !isAutomatic) {
+      setIsAutomatic(true)
+      setStrategy(null)
+      dispatch(updateSelectedPreset({ preset: null }))
+      dispatch(setInitialTokenPrice({ typedValue: '' }))
+      onStartPriceInput('')
+      onLeftRangeInput('')
+      onRightRangeInput('')
+    }
+  }, [
+    isManualStrategyEnabled,
+    isAutomatic,
+    setIsAutomatic,
+    setStrategy,
+    dispatch,
+    onStartPriceInput,
+    onLeftRangeInput,
+    onRightRangeInput,
+  ])
 
   const isV1Strategy = useMemo(() => strategy?.manager === Manager.CLASSIC, [strategy])
 
@@ -317,41 +321,15 @@ export default function ChooseStrategy({
                   </div>
                 )}
               </div>
-              {!mintInfo.noLiquidity && strategyData && (
-                <>
-                  <div className='-mb-2 flex items-center justify-center'>
-                    <TextHeading className='text-sm'>
-                      {t('Current Price: [price] [symbolA] [symbolB]', {
-                        price: currentPrice,
-                        symbolA: unwrappedSymbol(quoteCurrency),
-                        symbolB: unwrappedSymbol(baseCurrency),
-                      })}
-                    </TextHeading>
-                  </div>
-                  <LiquidityChartRangeInput
-                    currencyA={baseCurrency ?? undefined}
-                    currencyB={quoteCurrency ?? undefined}
-                    feeAmount={mintInfo.dynamicFee}
-                    ticksAtLimit={mintInfo.ticksAtLimit}
-                    price={price ? parseFloat(price) : undefined}
-                    priceLower={priceLower}
-                    priceUpper={priceUpper}
-                    onLeftRangeInput={onLeftRangeInput}
-                    onRightRangeInput={onRightRangeInput}
-                    interactive={false}
-                    handleShow={!!strategy}
-                  />
-                </>
-              )}
             </div>
-          ) : (
+          ) : isManualStrategyEnabled ? (
             <ManualStrategy
               firstAsset={firstAsset}
               secondAsset={secondAsset}
               isReverse={isReverse}
               setIsReverse={setIsReverse}
             />
-          )}
+          ) : null}
         </div>
       </div>
       {isAutomatic && (
@@ -370,7 +348,7 @@ export default function ChooseStrategy({
         <div className='flex flex-col gap-2'>
           <TextHeading className='text-sm'>{t('How to Choose a Strategy')}</TextHeading>
           <Paragraph className='text-xs'>{t('Automatic Strategy')}</Paragraph>
-          <Paragraph className='text-xs'>{t('Manual Strategy')}</Paragraph>
+          {isManualStrategyEnabled && <Paragraph className='text-xs'>{t('Manual Strategy')}</Paragraph>}
         </div>
       </CustomTooltip>
     </>

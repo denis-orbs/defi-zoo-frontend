@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useAccount, useChainId } from 'wagmi'
 
@@ -30,28 +31,37 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const chainId = useChainId() as SupportedChainIds
   const { chainId: accountChainId } = useAccount()
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const pathname = usePathname()
 
   const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
   const chainIdToCheck = accountChainId ?? chainId
-  const shouldShowModal = !allowedChains.includes(chainIdToCheck as SupportedChainIds)
+  const shouldShowModal = pathname !== '/bridge' && !allowedChains.includes(chainIdToCheck as SupportedChainIds)
 
   useEffect(() => {
     setIsModalOpen(shouldShowModal)
   }, [shouldShowModal])
 
   useEffect(() => {
-    document.documentElement.classList.remove(...SUPPORTED_CHAIN_IDS.map(id => `theme-${id}`))
-    document.documentElement.classList.add(`theme-${chainId}`)
-  }, [chainId])
+    if (pathname !== '/bridge') {
+      document.documentElement.classList.remove(...SUPPORTED_CHAIN_IDS.map(id => `theme-${id}`))
+      document.documentElement.classList.add(`theme-${chainId}`)
+    }
+  }, [chainId, pathname])
 
-  const value = useMemo(
-    () => ({
-      currentColors: colorThemes[chainId],
-      currentProject: projectContent[chainId],
-      currentFeatures: FEATURE_FLAGS[chainId],
-    }),
-    [chainId],
-  )
+  const value = useMemo(() => {
+    if (pathname !== '/bridge') {
+      return {
+        currentColors: colorThemes[chainId],
+        currentProject: projectContent[chainId],
+        currentFeatures: FEATURE_FLAGS[chainId],
+      }
+    }
+    return {
+      currentColors: colorThemes[defaultChainId],
+      currentProject: projectContent[defaultChainId],
+      currentFeatures: FEATURE_FLAGS[defaultChainId],
+    }
+  }, [chainId, pathname])
 
   return (
     <ProjectContext.Provider value={value}>

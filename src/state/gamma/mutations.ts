@@ -110,7 +110,7 @@ export const addLiquidityToGammaV4Pool = async ({
     const nativeValue = isToken0Native ? amount0Wei : isToken1Native ? amount1Wei : 0n
 
     // Default maxSlippage of 50 (0.5%)
-    const maxSlippage = nativeValue > 0n ? 10000n : 50n
+    const maxSlippage = 50n
 
     // Call the deposit function on the V2 proxy
     return await writeAndWatchContract({
@@ -225,8 +225,6 @@ export const removeLiquidityFromGammaV4Pool = async ({
 
     // Use the values returned by the contract directly
     const outMin = outMinResult
-
-    console.log('outMin', outMin)
 
     const receipt = await writeAndWatchContract({
       address: pool.address as Address,

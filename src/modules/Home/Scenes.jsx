@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
@@ -228,7 +228,7 @@ const cardsData = [
   },
 ]
 function Scenes() {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <div className='relative w-full lg:pb-[130px]'>

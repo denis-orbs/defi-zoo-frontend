@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import IconGroup from '@/components/icongroup'
 import Table from '@/components/table'
@@ -36,7 +36,7 @@ const sortOptions = [
 export default function NextRewards({ rewards }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState({})
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const finalVeNFTs = useMemo(
     () =>
