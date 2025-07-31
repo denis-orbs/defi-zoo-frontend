@@ -10,7 +10,6 @@ import '@/styles/globals.css'
 import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 
-import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
 import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
@@ -92,7 +91,6 @@ export default function RootLayout({ children }) {
           {children}
           <TransactionWatcher />
           <SpeedInsights />
-          <FeedbackButton />
           <Cookie3Analytics />
           <ChatbotWidget />
         </Providers>
