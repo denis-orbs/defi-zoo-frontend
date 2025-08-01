@@ -18,7 +18,6 @@ import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
 import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import Spinner from '@/components/spinner'
-import { BIG_ZERO } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
@@ -43,12 +42,9 @@ export default function RewardsPage() {
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
   const [showSettings, setShowSettings] = useState(false)
   const filteredVeNFTs = useMemo(
-    () =>
-      userVeNFTs?.filter(nft => nft.voting_amount?.gt(BIG_ZERO)).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ||
-      [],
+    () => userVeNFTs?.sort((a, b) => b.amount?.minus(a.amount).toNumber()) || [],
     [userVeNFTs],
   )
-
   // Reset veNft when changing chains
   useEffect(() => {
     setVeNft(null)
