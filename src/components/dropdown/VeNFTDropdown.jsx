@@ -8,7 +8,16 @@ import { ChevronDownIcon, SearchIcon } from '@/svgs'
 
 import Input from '../input'
 
-function VeTheDropdown({ className, data, selected, setSelected, placeHolder, isLocale = true, searchable = true }) {
+function VeNFTDropdown({
+  className,
+  data,
+  selected,
+  setSelected,
+  placeHolder,
+  maxHeight = '',
+  isLocale = true,
+  searchable = true,
+}) {
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const wrapperRef = useRef(null)
@@ -60,7 +69,7 @@ function VeTheDropdown({ className, data, selected, setSelected, placeHolder, is
 
       <div
         className={cn(
-          'absolute z-50 mt-2 w-full flex-col items-start justify-start gap-1',
+          'absolute z-10 mt-2 w-full flex-col items-start justify-start gap-1',
           'rounded-xl border border-neutral-600 bg-neutral-800 shadow-lg',
           'transition-all duration-150 ease-out',
           !open && 'hidden',
@@ -78,7 +87,7 @@ function VeTheDropdown({ className, data, selected, setSelected, placeHolder, is
             />
           </div>
         )}
-        <div className='max-h-[300px] w-full overflow-y-auto p-2'>
+        <div className={cn('max-h-[300px] w-full overflow-y-auto p-2', maxHeight)}>
           {filteredData?.length > 0 ? (
             filteredData.map((item, idx) => (
               <button
@@ -111,4 +120,4 @@ function VeTheDropdown({ className, data, selected, setSelected, placeHolder, is
   )
 }
 
-export default memo(VeTheDropdown, (prev, next) => prev.selected === next.selected)
+export default memo(VeNFTDropdown, (prev, next) => prev.selected === next.selected)

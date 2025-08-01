@@ -13,7 +13,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -84,7 +84,7 @@ export default function MergeManage({ selected }) {
                 {currentProject.veNft.symbol} {t('Balance')}: {mergeTo ? formatAmount(mergeTo.voting_amount) : '-'}
               </Paragraph>
             </div>
-            <VeTheDropdown
+            <VeNFTDropdown
               className='w-full'
               data={filtered}
               selected={mergeTo ? `${veNFTsymbol} #${mergeTo.id}` : ''}
