@@ -7,14 +7,6 @@ import { useChainId } from 'wagmi'
 import { useProject } from '@/context/ProjectProvider'
 import { XIcon } from '@/svgs'
 
-function FallbackXIcon({ className = '', color = '#fff' }) {
-  return (
-    <svg className={className} viewBox='0 0 20 20' fill='none' width='20' height='20'>
-      <path d='M15 5L5 15M5 5L15 15' stroke={color} strokeWidth='1.67' strokeLinecap='round' strokeLinejoin='round' />
-    </svg>
-  )
-}
-
 interface NotifyBannerProps {
   /** Main text content before the link */
   text: string
@@ -33,7 +25,6 @@ export function NotifyBanner({ text, linkText, href, storageKey, showOnChains }:
   const { currentColors } = useProject()
   const chainId = useChainId()
 
-  // Check if current chain is in allowed chains
   const shouldShow = showOnChains.includes(chainId)
 
   useEffect(() => {
@@ -63,9 +54,9 @@ export function NotifyBanner({ text, linkText, href, storageKey, showOnChains }:
 
   return (
     <div
-      className='relative flex items-center justify-between p-4 shadow-lg'
+      className='flex w-full items-center gap-4 border-b border-t border-primary-900 bg-primary-900 px-6 py-1'
       style={{
-        background: `linear-gradient(to right, ${currentColors.primary[500]}, ${currentColors.secondary[400]}, ${currentColors.tertiary[400]})`,
+        background: `linear-gradient(to right, ${currentColors.primary[800]}, ${currentColors.secondary[600]}, ${currentColors.tertiary[800]})`,
       }}
     >
       <div className='flex flex-1 items-center justify-center text-center sm:justify-start'>
@@ -87,28 +78,8 @@ export function NotifyBanner({ text, linkText, href, storageKey, showOnChains }:
           </span>
         </div>
       </div>
-      <button
-        type='button'
-        onClick={handleDismiss}
-        className='flex h-5 w-5 items-center justify-center rounded-full focus:outline-none focus:ring-2'
-        style={
-          {
-            backgroundColor: `${currentColors.neutral[200]}cc`,
-            color: currentColors.buttonText,
-            '--tw-ring-color': `${currentColors.buttonText}50`,
-          } as React.CSSProperties
-        }
-        aria-label='Close banner'
-        onMouseOver={e => (e.currentTarget.style.backgroundColor = `${currentColors.neutral[200]}ff`)}
-        onFocus={e => (e.currentTarget.style.backgroundColor = `${currentColors.neutral[200]}ff`)}
-        onMouseOut={e => (e.currentTarget.style.backgroundColor = `${currentColors.neutral[200]}cc`)}
-        onBlur={e => (e.currentTarget.style.backgroundColor = `${currentColors.neutral[200]}cc`)}
-      >
-        {typeof XIcon === 'function' ? (
-          <XIcon className='h-3 w-3' style={{ color: currentColors.buttonText, stroke: currentColors.buttonText }} />
-        ) : (
-          <FallbackXIcon className='h-3 w-3' color={currentColors.buttonText} />
-        )}
+      <button type='button' onClick={handleDismiss} className='flex h-5 w-5 items-center justify-center rounded-full'>
+        <XIcon className='h-6 w-6' style={{ stroke: 'white' }} />
       </button>
     </div>
   )

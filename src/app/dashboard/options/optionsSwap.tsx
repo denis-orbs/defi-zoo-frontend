@@ -20,7 +20,7 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import TokenInput from '@/components/input/TokenInput'
 import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
@@ -287,6 +287,12 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     currentProject?.veNft?.symbol,
   ])
 
+  const filteredVeNFTs = useMemo(
+    () =>
+      veNFTs?.filter(veNFT => !veNFT.voting_amount.isZero()).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ?? [],
+    [veNFTs],
+  )
+
   return (
     <div className='flex w-full flex-col space-y-4'>
       <div className='rounded-xl bg-neutral-900 p-4'>
@@ -409,9 +415,10 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
           </div>
           {mergeIntoExisting && (
             <div className='flex w-full flex-col items-end gap-2'>
-              <VeTheDropdown
+              <VeNFTDropdown
                 className='w-full'
-                data={veNFTs?.map(item => ({
+                maxHeight='max-h-[160px]'
+                data={filteredVeNFTs?.map(item => ({
                   ...item,
                   label: `${currentProject.veNft.symbol} #${item.id}`,
                 }))}

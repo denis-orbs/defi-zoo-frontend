@@ -369,7 +369,7 @@ export default function Swap({
 function SwapControls({ children, title, swapTypeSelections, showTypeSelection, t }) {
   return (
     <>
-      {showTypeSelection && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
+      {showTypeSelection && <Selection className='mb-5 mt-5 w-full' isFull data={swapTypeSelections} />}
       <Box className='w-full'>
         <div className='mb-3 flex items-center justify-between'>
           <h2 className='z-10'>{t(title)}</h2>
