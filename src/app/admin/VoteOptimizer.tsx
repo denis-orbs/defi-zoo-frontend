@@ -116,7 +116,7 @@ export function VoteOptimizer() {
 
     try {
       const response = await fetch(
-        `https://farmers-api-8f0772ad5ab9.herokuapp.com/optimizer/${chainId}/?votingPower=${totalVotingPower.toString()}&maxPools=${maxPools}`,
+        `https://managers-api-develop-b176f8fd71d2.herokuapp.com/optimizer/${chainId}/?votingPower=${totalVotingPower.toString()}&maxPools=${maxPools}`,
       )
 
       if (!response.ok) {
