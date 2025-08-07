@@ -88,7 +88,7 @@ function BalanceInput({
         <p className='font-medium text-white'>{title}</p>
         <Tabs data={percents} className={classNameTabs} />
       </div>
-      <div className='container-input flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4'>
+      <div className='container-input flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4 focus-within:border-primary-500'>
         <div className='flex items-center justify-between gap-2'>
           <input
             type='number'

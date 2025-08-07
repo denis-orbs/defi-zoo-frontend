@@ -1,8 +1,18 @@
+import { defineChain } from 'viem'
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
+
+export const tacTestnet = defineChain({
+  id: 2391,
+  name: 'TAC Saint Petersburg Testnet',
+  nativeCurrency: { decimals: 18, name: 'TAC', symbol: 'TAC' },
+  rpcUrls: { default: { http: ['https://spb.rpc.tac.build'] } },
+  blockExplorers: { default: { name: '', url: 'https://spb.explorer.tac.build' } },
+  contracts: { multicall3: { address: '0x', blockCreated: 0 } },
+})
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain]
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain, tacTestnet]
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
@@ -57,6 +67,7 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [zircuit.id]: '8000000',
   [polygon.id]: '12000000',
   [unichain.id]: '12000000',
+  [tacTestnet.id]: '12000000',
 }
 
 export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
@@ -64,6 +75,7 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [zircuit.id]: 'onlyIsAlive=true',
   [polygon.id]: '',
   [unichain.id]: '',
+  [tacTestnet.id]: '',
 }
 
 export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
@@ -71,4 +83,5 @@ export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
   [zircuit.id]: 1733961600,
   [polygon.id]: 0,
   [unichain.id]: 0,
+  [tacTestnet.id]: 0,
 }

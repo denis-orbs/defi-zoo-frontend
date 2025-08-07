@@ -1,6 +1,6 @@
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { SupportedChainIds, tacTestnet } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
@@ -96,6 +96,19 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
+  },
+  [tacTestnet.id]: {
+    [FeatureFlag.PreMining]: true,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: false,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.Analytics]: false,
+    [FeatureFlag.V2ManageLiquidity]: false,
+    [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.Roar2EarnMainNav]: true,
   },
 }
 

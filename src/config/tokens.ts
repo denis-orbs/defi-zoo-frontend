@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from '@/config/chains'
+import { SupportedChainIds, tacTestnet } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
 
 // TODO: Remove redundant chainIds, but needs code refactor from previous strategies
@@ -43,6 +43,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
+  [tacTestnet.id]: {
+    name: 'Tac',
+    symbol: 'TAC',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    address: zeroAddress,
+    isNative: true,
+  },
 }
 
 export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
@@ -77,6 +86,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
+  },
+  [tacTestnet.id]: {
+    name: 'Wrapped Tac',
+    symbol: 'WTAC',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
+    address: '0xCf61405b7525F09f4E7501fc831fE7cbCc823d4c',
   },
 }
 
@@ -121,6 +138,15 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     // This needs to be updated
     address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
   },
+  [tacTestnet.id]: {
+    name: 'Tac',
+    symbol: 'TAC',
+    eSymbol: 'eTAC',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: '/projects/snap/tokenLogo.png',
+    address: '0xCf61405b7525F09f4E7501fc831fE7cbCc823d4c',
+  },
 }
 
 export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
@@ -155,6 +181,14 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: '/projects/catex/bribeToken.png',
     address: '0x7169a1874d4716094bdcE1b86a5cd00212CA1319',
+  },
+  [tacTestnet.id]: {
+    name: '',
+    symbol: '',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: '',
+    address: zeroAddress,
   },
 }
 
@@ -191,6 +225,14 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/optionsToken.png',
     address: '0xeD67a6CbF4b9f3D0D818E158F5E7f4dFB3166783',
   },
+  [tacTestnet.id]: {
+    name: '',
+    symbol: '',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: '',
+    address: zeroAddress,
+  },
 }
 
 export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
@@ -225,6 +267,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: '/projects/catex/veNft.png',
     address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
+  },
+  [tacTestnet.id]: {
+    name: '',
+    symbol: '',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: '',
+    address: zeroAddress,
   },
 }
 
@@ -261,6 +311,14 @@ export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
     price: 0.04,
     logoURI: '/projects/catex/tokenLogo.png',
     address: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
+  },
+  [tacTestnet.id]: {
+    name: 'Early Catex',
+    symbol: 'eCATX',
+    chainId: tacTestnet.id,
+    decimals: 18,
+    logoURI: '/projects/catex/tokenLogo.png',
+    address: zeroAddress,
   },
 }
 // TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes
@@ -368,6 +426,16 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       address: '0x9151434b16b9763660705744891fa906f660ecc5',
       chainId: unichain.id,
       decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+  },
+  [tacTestnet.id]: {
+    THUSDT: {
+      name: 'Tact USDT',
+      symbol: 'THUSDT',
+      address: '0xfD4b32fBe611850Fd42d76B35ab82462c6989120',
+      chainId: tacTestnet.id,
+      decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
   },

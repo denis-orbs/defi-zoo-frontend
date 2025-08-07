@@ -50,7 +50,12 @@ function TokenInput({
   }, [asset])
 
   return (
-    <div className={cn('flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4', className)}>
+    <div
+      className={cn(
+        'flex flex-col gap-3 self-stretch rounded-xl border border-neutral-700 p-4 focus-within:border-primary-500 focus-within:bg-neutral-800',
+        className,
+      )}
+    >
       <div className='flex items-center justify-between gap-2'>
         <input
           type='number'

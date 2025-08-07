@@ -98,10 +98,8 @@ async function updatedContracts(project, chainAlias, exportedName) {
       })
     }
   }
-  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
-  if (!viemImport?.getNamedImports().some(i => i.getName() === exportedName)) {
-    viemImport?.addNamedImport(exportedName)
-  }
+  ensureNamedImport(source, exportedName, chainAlias)
+
   const obj = contractsDecl.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression)
 
   obj.getProperties().forEach(prop => {
@@ -140,10 +138,8 @@ async function updatedTokens(project, chainAlias, exportedName) {
   } else if (!zeroImp.getNamedImports().some(n => n.getName() === 'zeroAddress')) {
     zeroImp.addNamedImport('zeroAddress')
   }
-  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
-  if (!viemImport?.getNamedImports().some(i => i.getName() === exportedName)) {
-    viemImport?.addNamedImport(exportedName)
-  }
+
+  ensureNamedImport(source, exportedName, chainAlias)
 
   const nativeTpl = `{
   name: 'Ethereum',
@@ -206,10 +202,7 @@ async function updatedTokens(project, chainAlias, exportedName) {
 async function updatedContent(project, chainAlias, exportedName) {
   const source = project.addSourceFileAtPath(CONTENT_FILE)
 
-  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
-  if (!viemImport?.getNamedImports().some(i => i.getName() === exportedName)) {
-    viemImport?.addNamedImport(exportedName)
-  }
+  ensureNamedImport(source, exportedName, chainAlias)
 
   const defaultContent = `{
   title: '',
@@ -269,10 +262,7 @@ async function updatedContent(project, chainAlias, exportedName) {
 async function updateColors(project, chainAlias, exportedName) {
   const source = project.addSourceFileAtPath(COLORS_FILE)
 
-  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
-  if (!viemImport?.getNamedImports().some(i => i.getName() === exportedName)) {
-    viemImport?.addNamedImport(exportedName)
-  }
+  ensureNamedImport(source, exportedName, chainAlias)
 
   const colorsDecl = source.getVariableDeclaration('colorThemes')
   if (!colorsDecl) {
@@ -298,10 +288,7 @@ async function updateColors(project, chainAlias, exportedName) {
 async function updateFeatureFlags(project, chainAlias, exportedName) {
   const source = project.addSourceFileAtPath(FEATURE_FLAG_FILE)
 
-  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
-  if (!viemImport?.getNamedImports().some(i => i.getName() === exportedName)) {
-    viemImport?.addNamedImport(exportedName)
-  }
+  ensureNamedImport(source, exportedName, chainAlias)
 
   const featureFlagsDecl = source.getVariableDeclaration('FEATURE_FLAGS')
   if (!featureFlagsDecl) {
@@ -341,10 +328,7 @@ async function updateFeatureFlags(project, chainAlias, exportedName) {
 async function updateServiceUrls(project, chainAlias, exportedName) {
   const source = project.addSourceFileAtPath(SERVICE_URLS_FILE)
 
-  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
-  if (!viemImport?.getNamedImports().some(i => i.getName() === exportedName)) {
-    viemImport?.addNamedImport(exportedName)
-  }
+  ensureNamedImport(source, exportedName, chainAlias)
 
   const urlsDecl = source.getVariableDeclaration('serviceUrls')
   if (!urlsDecl) {
@@ -444,7 +428,33 @@ async function main() {
     console.error('⚠️  Error running yarn format:', (err as Error).message)
   }
 }
+function ensureNamedImport(source: any, exportedName: string, chainAlias: string) {
+  const match = lookupViemChain({ name: exportedName })
+  const viemImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === 'viem/chains')
+  const localChainImport = source.getImportDeclaration(i => i.getModuleSpecifierValue() === './chains')
 
+  if (match) {
+    if (!viemImport) {
+      source.addImportDeclaration({
+        moduleSpecifier: 'viem/chains',
+        namedImports: [exportedName],
+      })
+    } else if (!viemImport.getNamedImports().some(i => i.getName() === exportedName)) {
+      viemImport.addNamedImport(exportedName)
+    }
+  }
+
+  if (!match) {
+    if (!localChainImport) {
+      source.addImportDeclaration({
+        moduleSpecifier: './chains',
+        namedImports: [chainAlias],
+      })
+    } else if (!localChainImport.getNamedImports().some(i => i.getName() === chainAlias)) {
+      localChainImport.addNamedImport(chainAlias)
+    }
+  }
+}
 main().catch(e => {
   console.error(e)
   process.exit(1)

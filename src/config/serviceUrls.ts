@@ -1,6 +1,6 @@
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { SupportedChainIds, tacTestnet } from './chains'
 import { isProduction } from './utils'
 
 interface ProjectServiceUrls {
@@ -64,6 +64,17 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       'https://unichain.therpc.io',
       'https://mainnet.unichain.org',
     ],
+  },
+  [tacTestnet.id]: {
+    backend: isProduction ? 'https://prod-api.lynex.fi' : 'http://localhost:4001',
+    docs: 'https://lynex.gitbook.io/lynex-docs',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cl8ylkiw00krx0hvza0qw17vn/subgraphs/blocks/linea/gn',
+    rpcs: ['https://linea.drpc.org', 'https://rpc.linea.build', 'https://linea-rpc.publicnode.com'],
   },
 }
 

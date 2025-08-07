@@ -2,7 +2,7 @@ import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { SupportedChainIds } from './chains'
+import { SupportedChainIds, tacTestnet } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -314,6 +314,39 @@ const projectContentConfig: Record<
     footerContent: {
       description:
         "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+    },
+  },
+  [tacTestnet.id]: {
+    title: 'Snap',
+    chain: tacTestnet,
+    cookie3SiteId: '',
+    adroll: { adv_id: '', pix_id: '' },
+    branding: {
+      tokenLogo: '/projects/snap/tokenLogo.png',
+      appUrl: '',
+      logoUri: '/projects/snap/logo.png',
+      favicon: '/favicon/snap/favicon.ico',
+      manifest: '/favicon/snap/site.webmanifest',
+    },
+    bridge: '',
+    bridgePartners: [],
+    homeContent: {
+      heroTitle: 'home.heroTitle.snap',
+      heroText: 'home.heroText.snap',
+      heroDesktopBackground: '/projects/snap/hero.png',
+      heroLogo: 'https://prod.spline.design/izlOZVNaJuEW6yGG/scene.splinecode',
+      tokenimicsUrl: '',
+      tradeButton: 'home.tradeNow',
+      metadataDescription: '',
+    },
+    socials: {
+      twitter: '',
+      discord: '',
+      medium: '',
+      legalDisclaimer: '',
+      analyticsUrl: '',
+      docs: '',
+      gtag: '',
     },
   },
 }

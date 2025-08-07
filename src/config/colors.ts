@@ -1,7 +1,7 @@
 import { createThemes } from 'tw-colors'
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { SupportedChainIds, tacTestnet } from './chains'
 
 type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
@@ -199,11 +199,56 @@ export const catexTheme: ThemeColors = {
   focus: '#F466AC',
 }
 
+export const snapTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#F5E1EB',
+    200: '#EBC4D7',
+    300: '#E2A6C2',
+    400: '#D889AE',
+    500: '#CE6B9A',
+    600: '#A7567D',
+    700: '#814260',
+    800: '#5A2D42',
+    900: '#341925',
+    950: '#200E17',
+  },
+  neutral: {
+    50: '#ECF1F7',
+    100: '#D8E0EA',
+    200: '#B6C2D0',
+    300: '#909BA9',
+    400: '#6A7586',
+    500: '#4C5664',
+    600: '#353D48',
+    700: '#2A303A',
+    800: '#21262F',
+    900: '#1B1F27',
+    950: '#181823',
+  },
+  secondary: {
+    200: '#FABCDB',
+    400: '#D889AE',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  tertiary: {
+    200: '#FABCDB',
+    400: '#EBC4D7',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  buttonText: '#ffffff',
+  rose: '#FFE4E6',
+  focus: '#D889AE',
+}
+
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
-  [unichain.id]: catexTheme,
+  [unichain.id]: snapTheme,
+  [tacTestnet.id]: snapTheme,
 }
 
 export type ThemeIds = {
