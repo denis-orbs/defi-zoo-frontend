@@ -76,6 +76,7 @@ export interface ProjectConfig {
     description: string
   }
   socials: ProjectSocials
+  chatbotId: string
 }
 
 // Define chain-specific content without tokens
@@ -98,6 +99,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/lynex/favicon.ico',
       manifest: '/favicon/lynex/site.webmanifest',
     },
+    chatbotId: 'c220075d-6e61-4abd-b6e4-d9f09751cfce',
     bridgePartners: [
       {
         name: 'Linea Bridge',
@@ -181,6 +183,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/ocelex/favicon.ico',
       manifest: '/favicon/ocelex/site.webmanifest',
     },
+    chatbotId: 'e9af7d83-b2a5-4563-98c2-49dc078bea3f',
     bridge: 'https://bridge.zircuit.com/',
     bridgePartners: [],
     homeContent: {
@@ -211,6 +214,7 @@ const projectContentConfig: Record<
       adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
       pix_id: '547YRGUKQRDZVD6RTUFWB7',
     },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/catex/tokenLogo.png',
@@ -265,6 +269,7 @@ const projectContentConfig: Record<
       adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
       pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
     bridge:
