@@ -48,6 +48,7 @@ export interface ProjectConfig {
     logoUri: string
     favicon: string
     manifest: string
+    singleIcon?: string
   }
   cookie3SiteId: string
   homeContent: {
@@ -258,7 +259,7 @@ const projectContentConfig: Record<
         "Catex is Polygon's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
-  [unichain.id]: {
+  [tacTestnet.id]: {
     title: 'Catex',
     chain: unichain,
     adroll: {
@@ -316,7 +317,7 @@ const projectContentConfig: Record<
         "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
-  [tacTestnet.id]: {
+  [unichain.id]: {
     title: 'Snap',
     chain: tacTestnet,
     cookie3SiteId: '',
@@ -327,6 +328,7 @@ const projectContentConfig: Record<
       logoUri: '/projects/snap/logo.png',
       favicon: '/favicon/snap/favicon.ico',
       manifest: '/favicon/snap/site.webmanifest',
+      singleIcon: '/projects/snap/singleIcon.png',
     },
     bridge: '',
     bridgePartners: [],

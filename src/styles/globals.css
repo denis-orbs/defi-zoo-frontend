@@ -860,3 +860,22 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
     gap: 8px;
   }
 }
+
+.focus-border-gradient {
+  border: 2px solid transparent;
+  border-radius: 15px;
+  background:
+    linear-gradient(theme('colors.neutral-900'), theme('colors.neutral-900')) padding-box,
+    linear-gradient(theme('colors.neutral-700'), theme('colors.neutral-700')) border-box;
+}
+.focus-border-gradient:focus-within {
+  background:
+    linear-gradient(theme('colors.neutral-800'), theme('colors.neutral-800')) padding-box,
+    linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8) border-box;
+}
+.border-gradient {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#2f3146, #2f3146) padding-box,
+    linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8) border-box;
+}

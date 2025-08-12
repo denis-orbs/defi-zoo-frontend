@@ -100,7 +100,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
   [tacTestnet.id]: {
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
-    [FeatureFlag.Pools]: false,
+    [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.Analytics]: false,
@@ -108,7 +108,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
-    [FeatureFlag.Roar2EarnMainNav]: true,
+    [FeatureFlag.Roar2EarnMainNav]: false,
   },
 }
 
