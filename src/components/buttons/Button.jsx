@@ -68,7 +68,8 @@ function Button({
         ],
         variant === CompTypes.Trailing && [
           'relative flex items-center overflow-hidden pl-6 pr-4',
-          'bg-smart bg-primary-600 text-buttonText hover:bg-primary-700',
+          'bg-primary-600 text-buttonText hover:bg-primary-700',
+          'bg-smart',
         ],
         disabled && 'cursor-not-allowed',
         isLoading && [],
