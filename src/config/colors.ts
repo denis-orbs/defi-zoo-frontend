@@ -1,7 +1,7 @@
 import { createThemes } from 'tw-colors'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tacSPB, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds, tacTestnet } from './chains'
+import { SupportedChainIds } from './chains'
 
 type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
@@ -248,7 +248,7 @@ export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
   [unichain.id]: snapTheme,
-  [tacTestnet.id]: snapTheme,
+  [tacSPB.id]: snapTheme,
 }
 
 export type ThemeIds = {

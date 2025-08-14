@@ -26,6 +26,7 @@ function Button({
         responsive ? 'p-2 text-xs lg:px-4 lg:py-3 lg:text-base lg:leading-tight' : 'px-4 py-3 text-base leading-tight',
         variant === CompTypes.Primary && [
           'bg-primary-600 text-buttonText',
+          !disabled && 'bg-smart',
           !disabled && 'hover:bg-primary-700 hover:text-buttonText',
           !disabled && 'active:bg-primary-600 active:text-buttonText',
           disabled && 'bg-neutral-700 text-neutral-500',
@@ -67,13 +68,7 @@ function Button({
         ],
         variant === CompTypes.Trailing && [
           'relative flex items-center overflow-hidden pl-6 pr-4',
-          'bg-primary-600 text-buttonText hover:bg-primary-700',
-        ],
-        variant === CompTypes.Gradient && [
-          !disabled && 'bg-[linear-gradient(90deg,#4158D0_0%,#CB89FEB8_50%,#BE50C8_100%)]',
-          !disabled && 'hover:bg-[linear-gradient(90deg,#BE50C8_0%,#CB89FEB8_50%,#4158D0_100%)]',
-          !disabled && 'active:bg-primary-600 active:text-buttonText',
-          disabled && 'bg-neutral-700 text-neutral-500',
+          'bg-smart bg-primary-600 text-buttonText hover:bg-primary-700',
         ],
         disabled && 'cursor-not-allowed',
         isLoading && [],
@@ -184,8 +179,4 @@ export function OutlinedButton(props) {
 
 export function TrailingButton(props) {
   return <Button variant={CompTypes.Trailing} {...props} />
-}
-
-export function GradientButton(props) {
-  return <Button variant={CompTypes.Gradient} {...props} />
 }

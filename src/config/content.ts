@@ -1,8 +1,8 @@
-import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { Chain, linea, polygon, tacSPB, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { SupportedChainIds, tacTestnet } from './chains'
+import { SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -259,7 +259,7 @@ const projectContentConfig: Record<
         "Catex is Polygon's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
-  [tacTestnet.id]: {
+  [tacSPB.id]: {
     title: 'Catex',
     chain: unichain,
     adroll: {
@@ -319,7 +319,7 @@ const projectContentConfig: Record<
   },
   [unichain.id]: {
     title: 'Snap',
-    chain: tacTestnet,
+    chain: tacSPB,
     cookie3SiteId: '',
     adroll: { adv_id: '', pix_id: '' },
     branding: {

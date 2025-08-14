@@ -15,7 +15,7 @@ import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
 import Box from '@/components/box'
-import { EmphasisButton, GradientButton, PrimaryButton, TextButton } from '@/components/buttons/Button'
+import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import { EmphasisIconButton } from '@/components/buttons/IconButton'
 import NextImage from '@/components/image/NextImage'
@@ -421,26 +421,16 @@ function SwapForm({
             }}
             autoFocus
           />
-          {currentProject?.branding?.singleIcon ? (
-            <EmphasisButton
-              onClick={() => {
-                setFromAsset(toAsset)
-                setToAsset(fromAsset)
-              }}
-              className='border-gradient absolute left-0 right-0 top-[84px] z-10 m-auto rounded-lg active:outline-focus disabled:cursor-not-allowed lg:h-11 lg:w-11'
-            >
-              <Image width={15} height={15} src={currentProject?.branding?.singleIcon} alt='single icon' />
-            </EmphasisButton>
-          ) : (
-            <EmphasisIconButton
-              className='absolute left-0 right-0 top-[84px] z-10 m-auto'
-              Icon={SwitchVerticalIcon}
-              onClick={() => {
-                setFromAsset(toAsset)
-                setToAsset(fromAsset)
-              }}
-            />
-          )}
+          <EmphasisIconButton
+            className='border-smart absolute left-0 right-0 top-[84px] z-10 m-auto rounded-lg active:outline-focus disabled:cursor-not-allowed lg:h-11 lg:w-11'
+            imageSrc={currentProject?.branding?.singleIcon}
+            imageAlt='single icon'
+            Icon={SwitchVerticalIcon}
+            onClick={() => {
+              setFromAsset(toAsset)
+              setToAsset(fromAsset)
+            }}
+          />
           <TokenInput
             asset={toAsset}
             setAsset={asset => setToAsset(asset)}
@@ -461,8 +451,7 @@ function SwapForm({
         </Alert>
       )}
       {bestQuote && !showWrap && <QuoteDetails bestQuote={bestQuote} fromAsset={fromAsset} toAsset={toAsset} t={t} />}
-
-      {account && !currentProject?.branding?.singleIcon && (
+      {account ? (
         <PrimaryButton
           className='mt-3 w-full'
           isLoading={isSwapPending || loadingQuote}
@@ -471,18 +460,9 @@ function SwapForm({
         >
           {btnMsg.label}
         </PrimaryButton>
+      ) : (
+        <ConnectButton className='mt-3 w-full' />
       )}
-      {account && currentProject?.branding?.singleIcon && (
-        <GradientButton
-          className='mt-3 w-full'
-          isLoading={isSwapPending || loadingQuote}
-          disabled={btnMsg.isError || wrapPending || isSwapPending || loadingQuote}
-          onClick={onSwapClick}
-        >
-          {btnMsg.label}
-        </GradientButton>
-      )}
-      {!account && <ConnectButton className='mt-3 w-full' />}
     </>
   )
 }

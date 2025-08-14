@@ -77,7 +77,11 @@ export default function RootLayout({ children }) {
   const initialState = getInitialState()
 
   return (
-    <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
+    <html
+      lang='en'
+      className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}
+      data-theme={`theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}
+    >
       <head />
       <body suppressHydrationWarning className={montserrat.className}>
         {siteConfig.adroll && <AdRollPixel advId={siteConfig.adroll.adv_id} pixId={siteConfig.adroll.pix_id} />}

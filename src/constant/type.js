@@ -7,7 +7,6 @@ export const CompTypes = {
   Outlined: 'Outlined',
   Trailing: 'Trailing',
   Error: 'Error',
-  Gradient: 'Gradient',
 }
 
 export const SizeTypes = {

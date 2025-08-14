@@ -1,6 +1,6 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tacSPB, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds, tacTestnet } from './chains'
+import { SupportedChainIds } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
@@ -78,7 +78,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
   },
-  [unichain.id]: {
+  [tacSPB.id]: {
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
@@ -97,7 +97,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
   },
-  [tacTestnet.id]: {
+  [unichain.id]: {
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
@@ -105,7 +105,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.Analytics]: false,
     [FeatureFlag.V2ManageLiquidity]: false,
-    [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,

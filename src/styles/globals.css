@@ -50,6 +50,24 @@
   .layout-menu-container {
     @apply mx-4 max-w-[1440px] lg:mx-[40px] xl:mx-[120px] 2xl:mx-auto 2xl:w-[1440px];
   }
+
+  :root {
+    --btn-bg: theme('colors.neutral-900');
+    --btn-bg-focus: theme('colors.neutral-800');
+
+    --btn-border-color: theme('colors.neutral-700');
+
+    --btn-border-gradient: linear-gradient(transparent, transparent);
+    --btn-bg-gradient: linear-gradient(theme('colors.primary-600'), theme('colors.primary-600'));
+    --btn-bg-hover-gradient: linear-gradient(theme('colors.primary-700'), theme('colors.primary-700'));
+  }
+
+  [data-theme='theme-130'] {
+    --btn-border-color: transparent;
+    --btn-border-gradient: linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8);
+    --btn-bg-gradient: linear-gradient(90deg, #4158d0 0%, #cb89feb8 50%, #be50c8 100%);
+    --btn-bg-hover-gradient: linear-gradient(90deg, #be50c8 0%, #cb89feb8 50%, #4158d0 100%);
+  }
 }
 
 @layer utilities {
@@ -861,7 +879,7 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   }
 }
 
-.focus-border-gradient {
+/* .focus-border-gradient {
   border: 2px solid transparent;
   border-radius: 15px;
   background:
@@ -878,4 +896,31 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   background:
     linear-gradient(#2f3146, #2f3146) padding-box,
     linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8) border-box;
+} */
+
+.focus-border-smart {
+  border: 1px solid var(--btn-border-color, transparent);
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(theme('colors.neutral-800'), theme('colors.neutral-800')) border-box;
+}
+
+.focus-border-smart:focus-within {
+  background:
+    linear-gradient(var(--btn-bg-focus), var(--btn-bg-focus)) padding-box,
+    var(--btn-border-gradient) border-box;
+}
+
+.border-smart {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--btn-bg-focus), var(--btn-bg-focus)) padding-box,
+    var(--btn-border-gradient) border-box;
+}
+
+.bg-smart {
+  background: var(--btn-bg-gradient);
+}
+.bg-smart:hover {
+  background: var(--btn-bg-hover-gradient);
 }

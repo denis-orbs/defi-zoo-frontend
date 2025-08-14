@@ -1,6 +1,6 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tacSPB, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds, tacTestnet } from './chains'
+import { SupportedChainIds } from './chains'
 import { isProduction } from './utils'
 
 interface ProjectServiceUrls {
@@ -65,7 +65,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       'https://mainnet.unichain.org',
     ],
   },
-  [tacTestnet.id]: {
+  [tacSPB.id]: {
     backend: isProduction ? 'https://prod-api.lynex.fi' : 'http://localhost:4001',
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
