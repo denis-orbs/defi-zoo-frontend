@@ -13,7 +13,7 @@ export default function ProvideLiquidityTutorial({ onFinish, onBackToStart }: Pr
   return (
     <div className='flex flex-col gap-6'>
       {/* Header */}
-      <div className='flex w-fit flex-col items-start justify-start  px-6 pt-4'>
+      <div className='flex w-fit flex-col items-start justify-start px-6 pt-4'>
         <TextButton onClick={onBackToStart} className='px-0 py-1 text-xs hover:bg-transparent focus:border-none'>
           ← Back to start
         </TextButton>

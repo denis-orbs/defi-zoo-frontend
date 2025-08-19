@@ -68,17 +68,19 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
       },
       content: isSmallScreen()
         ? {
-            inset: '12px',
-            border: '0px',
+            margin: '0 auto',
+            width: '90%',
+            inset: '0px',
+            height: 'fit-content',
+            border: `1px solid ${currentColors.primary[800]}`,
             borderRadius: '12px',
             backgroundColor: currentColors.neutral[950],
             background: currentColors.neutral[950],
             padding: '0px',
             display: 'flex',
             flexDirection: 'column',
-            height: 'fit-content',
-            maxHeight: '90%',
             overflow: 'auto',
+            transform: 'translate(0px, 64px)',
           }
         : {
             top: '50%',
@@ -91,7 +93,7 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
             maxHeight: '90%',
             marginRight: '-50%',
             transform: 'translate(-50%, -50%)',
-            border: `2px solid ${currentColors.primary[800]}`,
+            border: `1px solid ${currentColors.primary[800]}`,
             borderRadius: '12px',
             backgroundColor: currentColors.neutral[950],
             padding: '0px',
@@ -111,7 +113,13 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
       style={customStyles}
     >
       <div className='relative'>
-        <Image src='/images/tutorial/top-banner.svg' alt='Tutorial' width={540} height={100} />
+        <Image
+          src='/images/tutorial/top-banner.svg'
+          alt='Tutorial'
+          width={540}
+          height={100}
+          className='w-full lg:max-w-[540px]'
+        />
         <TextIconButton className='absolute right-0 top-0 hover:bg-transparent' Icon={XIcon} onClick={closeModal} />
       </div>
       {currentTutorial === 'home' && (
@@ -131,19 +139,43 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
       )}
 
       {currentTutorial === 'provideLiquidity' && (
-        <ProvideLiquidityTutorial onFinish={() => push('/pools')} onBackToStart={handleBackToStart} />
+        <ProvideLiquidityTutorial
+          onFinish={() => {
+            push('/pools')
+            closeModal()
+          }}
+          onBackToStart={handleBackToStart}
+        />
       )}
 
       {currentTutorial === 'lockAndVote' && (
-        <LockAndVoteTutorial onFinish={() => push('/dashboard/lock')} onBackToStart={handleBackToStart} />
+        <LockAndVoteTutorial
+          onFinish={() => {
+            push('/dashboard/lock')
+            closeModal()
+          }}
+          onBackToStart={handleBackToStart}
+        />
       )}
 
       {currentTutorial === 'swapping' && (
-        <SwappingTutorial onFinish={() => push('/swap')} onBackToStart={handleBackToStart} />
+        <SwappingTutorial
+          onFinish={() => {
+            push('/swap')
+            closeModal()
+          }}
+          onBackToStart={handleBackToStart}
+        />
       )}
 
       {currentTutorial === 'earnOptions' && (
-        <EarnOptionsTutorial onFinish={() => push('/dashboard/vote')} onBackToStart={handleBackToStart} />
+        <EarnOptionsTutorial
+          onFinish={() => {
+            push('/dashboard/vote')
+            closeModal()
+          }}
+          onBackToStart={handleBackToStart}
+        />
       )}
     </ReactModal>
   )
