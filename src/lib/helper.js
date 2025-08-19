@@ -68,11 +68,16 @@ export async function fetchPrice(address, baseAssets) {
 }
 
 export const getAlm = pool => {
-  if (pool.title.includes('Gamma')) return 'Gamma'
-  if (pool.title.includes('Steer')) return 'Steer'
-  if (pool.title.includes('Clip')) return 'Clip Finance'
-  if (pool.title.includes('Yield')) return 'Ichi'
-  if (!pool.isFusion && (pool.type.includes('Volatile') || pool.type.includes('Stable'))) return 'V1'
+  if (pool.manager?.toLowerCase().includes('gamma')) return 'Gamma'
+  if (pool.manager?.toLowerCase().includes('steer')) return 'Steer'
+  if (pool.manager?.toLowerCase().includes('clip')) return 'Clipfinance'
+  if (pool.manager?.toLowerCase().includes('ichi')) return 'Ichi'
+  if (
+    !pool.isFusion &&
+    (pool.type?.toLowerCase().includes('volatile') || pool.type?.toLowerCase().includes('stable'))
+  ) {
+    return 'V1'
+  }
   return 'Undefined'
 }
 

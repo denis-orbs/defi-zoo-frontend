@@ -10,7 +10,6 @@ import '@/styles/globals.css'
 import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 
-import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
 import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
@@ -25,12 +24,9 @@ const montserrat = Montserrat({
 })
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
-const PreMiningBanner = dynamic(
-  () => import('@/components/common/NotifyBanner').then(mod => ({ default: mod.PreMiningBanner })),
-  { ssr: false },
-)
 const Cookie3Analytics = dynamic(() => import('@/components/analytics/Cookie3Analytics'), { ssr: false })
 const AdRollPixel = dynamic(() => import('@/components/adRollPixel'), { ssr: false })
+const ChatbotWidget = dynamic(() => import('@/components/ChatbotWidget'), { ssr: false })
 
 export const metadata = {
   // metadataBase: new URL(siteConfig.url),
@@ -86,13 +82,12 @@ export default function RootLayout({ children }) {
       <body suppressHydrationWarning className={montserrat.className}>
         {siteConfig.adroll && <AdRollPixel advId={siteConfig.adroll.adv_id} pixId={siteConfig.adroll.pix_id} />}
         <Providers initialState={initialState}>
-          <PreMiningBanner />
           <Header />
           {children}
           <TransactionWatcher />
           <SpeedInsights />
-          <FeedbackButton />
           <Cookie3Analytics />
+          <ChatbotWidget />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />

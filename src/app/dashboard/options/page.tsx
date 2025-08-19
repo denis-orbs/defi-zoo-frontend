@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next'
 
 import OptionsSwap from '@/app/dashboard/options/optionsSwap'
 import Box from '@/components/box'
-import { TertiaryButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
@@ -50,27 +49,26 @@ export default function OptionsPage() {
   )
 
   return (
-    <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-6'>
-      <div className='flex flex-col gap-4'>
+    <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-4'>
+      <div className='flex flex-col gap-2'>
         <h2>{t('Options')}</h2>
-        <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
-          <Paragraph className='text-neutral-400'>
-            {t('Options Page Description', {
-              tokenA: currentProject.oToken.name,
-              symbolA: currentProject.oToken.symbol,
-              tokenB: currentProject.bToken.name,
-              symbolB: currentProject.bToken.symbol,
-              tokenC: currentProject.veNft.symbol,
-              tokenD: currentProject.token.symbol,
-            })}
-          </Paragraph>
-          <TertiaryButton
-            className='min-w-fit'
-            onClick={() => goToDoc(`${currentProject.socials.docs}/tokenomics/otokenomics`)}
+        <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
+          {t('Options Page Description', {
+            tokenA: currentProject.oToken.name,
+            symbolA: currentProject.oToken.symbol,
+            tokenB: currentProject.bToken.name,
+            symbolB: currentProject.bToken.symbol,
+            tokenC: currentProject.veNft.symbol,
+            tokenD: currentProject.token.symbol,
+          })}{' '}
+          <button
+            type='button'
+            className='text-primary-600 hover:underline'
+            onClick={() => goToDoc(currentProject.socials.docs)}
           >
-            {t('Learn More')}
-          </TertiaryButton>
-        </div>
+            {t('Learn more')}
+          </button>
+        </p>
       </div>
 
       {/* Holdings Grid */}

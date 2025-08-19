@@ -218,26 +218,16 @@ function Header() {
         active: pathname.includes('/swap'),
         onClickHandler: () => push('/swap'),
       },
-      isFeatureEnabled(chainId, FeatureFlag.PreMining)
+      isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
         ? {
-            label: t('Pre-Mining'),
-            active: pathname.includes('/mining'),
+            label: t('Single Deposits'),
+            active: pathname.includes('/single-deposits'),
             onClickHandler: () => {
-              push('/mining')
+              push('/single-deposits')
             },
-            onMouseEnter: () => router.prefetch('/mining'),
-            isHighlight: chainId !== unichain.id,
+            // isHighlight: true,
           }
-        : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
-          ? {
-              label: t('Single Deposits'),
-              active: pathname.includes('/single-deposits'),
-              onClickHandler: () => {
-                push('/single-deposits')
-              },
-              // isHighlight: true,
-            }
-          : null,
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
@@ -263,6 +253,7 @@ function Header() {
         ? {
             label: t('Dashboard'),
             active: pathname.includes('/dashboard'),
+            onClickHandler: () => push('/dashboard'),
             sub: [
               {
                 heading: t('My Assets'),
@@ -317,13 +308,14 @@ function Header() {
           pathname.includes('/ido') ||
           pathname.includes('/airdrop'),
         sub: [
-          chainId === unichain.id
+          chainId === unichain.id && isFeatureEnabled(chainId, FeatureFlag.PreMining)
             ? {
-                heading: t('IDO'),
-                subheading: t('The CATX IDO'),
-                onClickHandler: () => push('/ido'),
+                heading: t('Pre-Mining'),
+                subheading: t('Stake LP tokens and earn rewards'),
+                onClickHandler: () => push('/mining'),
               }
             : null,
+
           isFeatureEnabled(chainId, FeatureFlag.Airdrop)
             ? {
                 heading: t('Airdrop'),
@@ -436,8 +428,17 @@ function Header() {
 
   return (
     <div>
-      <header className='relative top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
-        <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-6 lg:pt-3'>
+      <header className='fixed top-0 z-50 inline-flex w-full flex-col items-start justify-start'>
+        {/*
+        <NotifyBanner
+          text='Catex Pre-Mining is Complete -'
+          linkText='Claim and convert now!'
+          href='/mining'
+          storageKey='hide-catex-premining-banner'
+          showOnChains={[unichain.id]}
+        />
+        */}
+        <div className='flex items-center justify-between self-stretch bg-opacity-20 p-4 backdrop-blur-2xl lg:px-10 lg:pb-5'>
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Image
               width={106}
@@ -452,7 +453,7 @@ function Header() {
               {menus.map((item, idx) => (
                 <div key={`tab-${idx}`}>
                   <div
-                    className='flex items-center justify-center py-3'
+                    className='flex items-center justify-center py-1'
                     onMouseEnter={() => {
                       setOpenMenu(item.label)
                       if (item.onMouseEnter) {
@@ -631,7 +632,7 @@ function Header() {
         <TxnModal />
       </header>
       {pathname.startsWith('/dashboard') && (
-        <div className='relative top-[64px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[92px] lg:flex lg:px-60 lg:py-5'>
+        <div className='relative top-[108px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[128px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
         </div>
       )}

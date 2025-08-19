@@ -22,7 +22,7 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.KYBER, enabled: true },
     { source: QuoteSource.FUSION, enabled: true },
     { source: QuoteSource.V1, enabled: true },
-    { source: QuoteSource.LIQUIDITY_HUB, enabled: true },
+    { source: QuoteSource.LIQUIDITY_HUB, enabled: false },
   ],
   [zircuit.id]: [
     { source: QuoteSource.FUSION, enabled: true },

@@ -4,7 +4,7 @@ import BigNumber from 'bignumber.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import InfoBox from '@/components/infobox'
 import Selection from '@/components/selection'
 import { useProject } from '@/context/ProjectProvider'
@@ -113,7 +113,7 @@ export default function DelegationPage() {
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-2'>
         <h2>{t('Delegate')}</h2>
-        <p className='flex-1 text-neutral-400'>
+        <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
           {t('Delegation description', { symbol: currentProject?.veNft?.symbol || 'veNFT' })}{' '}
           <button
             type='button'
@@ -128,7 +128,7 @@ export default function DelegationPage() {
       {/* Dashboard Header */}
       <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
         <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
-          <VeTheDropdown
+          <VeNFTDropdown
             className='w-full lg:w-[220px]'
             data={
               filteredVeNFTs.length > 0

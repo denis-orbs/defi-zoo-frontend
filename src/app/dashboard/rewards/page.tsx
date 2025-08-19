@@ -16,10 +16,8 @@ import { useAccount } from 'wagmi'
 
 import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import Spinner from '@/components/spinner'
-import { Paragraph } from '@/components/typography'
-import { BIG_ZERO } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
@@ -44,12 +42,9 @@ export default function RewardsPage() {
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
   const [showSettings, setShowSettings] = useState(false)
   const filteredVeNFTs = useMemo(
-    () =>
-      userVeNFTs?.filter(nft => nft.voting_amount?.gt(BIG_ZERO)).sort((a, b) => b.amount?.minus(a.amount).toNumber()) ||
-      [],
+    () => userVeNFTs?.sort((a, b) => b.amount?.minus(a.amount).toNumber()) || [],
     [userVeNFTs],
   )
-
   // Reset veNft when changing chains
   useEffect(() => {
     setVeNft(null)
@@ -84,10 +79,12 @@ export default function RewardsPage() {
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
-        <div className='flex flex-col gap-2'>
+      <div className='flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
+        <div className='flex flex-col space-y-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>{t('Claim Description', { symbol: currentProject.veNft.symbol })}</Paragraph>
+          <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
+            {t('Claim Description', { symbol: currentProject.veNft.symbol })}
+          </p>
         </div>
         {account && (
           <Info className='relative flex w-full justify-between bg-opacity-30 p-5 lg:w-[550px] lg:p-8'>
@@ -97,7 +94,7 @@ export default function RewardsPage() {
                 onClick={() => setShowSettings(true)}
                 className='absolute left-0 top-0 p-2 transition-opacity hover:opacity-70'
               >
-                <SettingsIcon className='h-3 w-3 stroke-primary-600 lg:h-4 lg:w-4' />
+                <SettingsIcon className='h-4 w-4 stroke-primary-600' />
               </button>
             )}
             <div className='flex items-center gap-4'>
@@ -128,7 +125,7 @@ export default function RewardsPage() {
       {account && (
         <>
           <div className='flex items-center gap-3'>
-            <VeTheDropdown
+            <VeNFTDropdown
               key={dropdownKey}
               className='w-full lg:w-[250px]'
               data={
