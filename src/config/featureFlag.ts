@@ -18,6 +18,7 @@ export enum FeatureFlag {
   Roar2EarnMainNav = 'roar2EarnMainNav',
   Claim = 'claim',
   Airdrop = 'airdrop',
+  Onboarding = 'onboarding',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
   // Homepage Flags
@@ -92,6 +93,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
+    [FeatureFlag.Onboarding]: true,
     [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,

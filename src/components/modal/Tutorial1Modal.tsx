@@ -1,37 +1,150 @@
 'use client'
 
-import React from 'react'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import React, { useMemo, useState } from 'react'
+import ReactModal from 'react-modal'
 
-import Modal, { ModalBody } from './index'
+import { TextIconButton } from '@/components/buttons/IconButton'
+import { useProject } from '@/context/ProjectProvider'
+import { isSmallScreen } from '@/lib/utils'
+import { XIcon } from '@/svgs'
+
+import {
+  EarnOptionsTutorial,
+  IntroductionTutorial,
+  LockAndVoteTutorial,
+  ProvideLiquidityTutorial,
+  SwappingTutorial,
+  TutorialHome,
+} from './tutorial-bodies/index'
 
 interface Tutorial1ModalProps {
   isOpen: boolean
   closeModal: () => void
 }
 
+type TutorialType = 'home' | 'introduction' | 'provideLiquidity' | 'lockAndVote' | 'swapping' | 'earnOptions'
+
 export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalProps) {
+  const { currentColors } = useProject()
+  const [currentTutorial, setCurrentTutorial] = useState<TutorialType>('home')
+  const [currentStep, setCurrentStep] = useState(1)
+  const { push } = useRouter()
+
+  const handleSelectTutorial = (tutorial: string) => {
+    setCurrentTutorial(tutorial as TutorialType)
+    setCurrentStep(1)
+  }
+
+  const handleNext = () => {
+    setCurrentStep(prev => prev + 1)
+  }
+
+  const handleBackToStart = () => {
+    setCurrentTutorial('home')
+    setCurrentStep(1)
+  }
+
+  const getTutorialSteps = (tutorial: TutorialType): number => {
+    switch (tutorial) {
+      case 'introduction':
+        return 3
+      default:
+        return 1
+    }
+  }
+
+  const customStyles = useMemo(
+    () => ({
+      overlay: {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: 'rgba(15, 13, 9, 0.95)',
+        zIndex: 60,
+      },
+      content: isSmallScreen()
+        ? {
+            inset: '12px',
+            border: '0px',
+            borderRadius: '12px',
+            backgroundColor: currentColors.neutral[950],
+            background: currentColors.neutral[950],
+            padding: '0px',
+            display: 'flex',
+            flexDirection: 'column',
+            height: 'fit-content',
+            maxHeight: '90%',
+            overflow: 'auto',
+          }
+        : {
+            top: '50%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            width: '540px',
+            height: 'fit-content',
+            background: currentColors.neutral[950],
+            maxHeight: '90%',
+            marginRight: '-50%',
+            transform: 'translate(-50%, -50%)',
+            border: `2px solid ${currentColors.primary[800]}`,
+            borderRadius: '12px',
+            backgroundColor: currentColors.neutral[950],
+            padding: '0px',
+            overflowX: 'hidden',
+          },
+    }),
+    [currentColors],
+  )
+
   return (
-    <Modal
+    <ReactModal
       isOpen={isOpen}
-      closeModal={closeModal}
-      title='Tutorial 1'
-      zIndex={60}
-      width={500}
-      isIntl={false}
-      background={undefined}
+      onRequestClose={closeModal}
+      closeTimeoutMS={100}
+      ariaHideApp={false}
+      autoFocus={false}
+      style={customStyles}
     >
-      <ModalBody className=''>
-        <div className='flex flex-col gap-4'>
-          <h2 className='text-lg font-semibold text-neutral-50'>Welcome to Tutorial 1</h2>
-          <p className='text-sm text-neutral-300'>
-            This is the subtitle for tutorial 1. Here you'll learn the basics of our platform.
-          </p>
-          <p className='text-sm text-neutral-400'>
-            This is the description section where we provide detailed information about what users will learn in this
-            tutorial.
-          </p>
-        </div>
-      </ModalBody>
-    </Modal>
+      <div className='relative'>
+        <Image src='/images/tutorial/top-banner.svg' alt='Tutorial' width={540} height={100} />
+        <TextIconButton className='absolute right-0 top-0 hover:bg-transparent' Icon={XIcon} onClick={closeModal} />
+      </div>
+      {currentTutorial === 'home' && (
+        <>
+          <TutorialHome onSelectTutorial={handleSelectTutorial} />
+        </>
+      )}
+
+      {currentTutorial === 'introduction' && (
+        <IntroductionTutorial
+          currentStep={currentStep}
+          totalSteps={getTutorialSteps('introduction')}
+          onNext={handleNext}
+          onFinish={closeModal}
+          onBackToStart={handleBackToStart}
+        />
+      )}
+
+      {currentTutorial === 'provideLiquidity' && (
+        <ProvideLiquidityTutorial onFinish={() => push('/pools')} onBackToStart={handleBackToStart} />
+      )}
+
+      {currentTutorial === 'lockAndVote' && (
+        <LockAndVoteTutorial onFinish={() => push('/dashboard/lock')} onBackToStart={handleBackToStart} />
+      )}
+
+      {currentTutorial === 'swapping' && (
+        <SwappingTutorial onFinish={() => push('/swap')} onBackToStart={handleBackToStart} />
+      )}
+
+      {currentTutorial === 'earnOptions' && (
+        <EarnOptionsTutorial onFinish={() => push('/dashboard/vote')} onBackToStart={handleBackToStart} />
+      )}
+    </ReactModal>
   )
 }

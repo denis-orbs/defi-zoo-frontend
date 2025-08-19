@@ -2,9 +2,11 @@
 
 import { useSearchParams } from 'next/navigation'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useChainId } from 'wagmi'
 
 import Tutorial1Modal from '@/components/modal/Tutorial1Modal'
 import Tutorial2Modal from '@/components/modal/Tutorial2Modal'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 
 interface OnboardingContextType {
   // we can add more onboarding-related state here if needed
@@ -14,23 +16,25 @@ const OnboardingContext = createContext<OnboardingContextType | undefined>(undef
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams()
+  const chainId = useChainId()
   const [tutorial1Open, setTutorial1Open] = useState(false)
   const [tutorial2Open, setTutorial2Open] = useState(false)
 
   useEffect(() => {
     const onboardingParam = searchParams?.get('onboarding')
+    const isOnboardingEnabled = isFeatureEnabled(chainId, FeatureFlag.Onboarding)
 
-    if (onboardingParam === 'tutorial1') {
+    if (isOnboardingEnabled && onboardingParam === 'tutorial') {
       setTutorial1Open(true)
       setTutorial2Open(false)
-    } else if (onboardingParam === 'tutorial2') {
+    } /* else if (isOnboardingEnabled && onboardingParam === 'tutorial2') {
       setTutorial1Open(false)
       setTutorial2Open(true)
     } else {
       setTutorial1Open(false)
       setTutorial2Open(false)
-    }
-  }, [searchParams])
+    } */
+  }, [searchParams, chainId])
 
   const closeTutorial1 = () => setTutorial1Open(false)
   const closeTutorial2 = () => setTutorial2Open(false)
