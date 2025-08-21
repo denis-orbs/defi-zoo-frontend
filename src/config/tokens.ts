@@ -1,5 +1,5 @@
 import { zeroAddress } from 'viem'
-import { linea, polygon, tacSPB, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
@@ -43,12 +43,12 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: 'Tac',
     symbol: 'TAC',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
-    logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    logoURI: 'https://icons-ckg.pages.dev/stargate-light/tokens/tac.svg',
     address: zeroAddress,
     isNative: true,
   },
@@ -87,13 +87,13 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: 'Wrapped Tac',
     symbol: 'WTAC',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
-    address: '0xCf61405b7525F09f4E7501fc831fE7cbCc823d4c',
+    logoURI: 'https://icons-ckg.pages.dev/stargate-light/tokens/tac.svg',
+    address: '0xB63B9f0eb4A6E6f191529D71d4D88cc8900Df2C9',
   },
 }
 
@@ -138,14 +138,14 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     // This needs to be updated
     address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: 'Tac',
-    symbol: 'TAC',
+    symbol: 'WTAC',
     eSymbol: 'eTAC',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
     logoURI: '/projects/snap/tokenLogo.png',
-    address: '0xCf61405b7525F09f4E7501fc831fE7cbCc823d4c',
+    address: '0xB63B9f0eb4A6E6f191529D71d4D88cc8900Df2C9',
   },
 }
 
@@ -182,10 +182,10 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/bribeToken.png',
     address: '0x7169a1874d4716094bdcE1b86a5cd00212CA1319',
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: '',
     symbol: '',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
     logoURI: '',
     address: zeroAddress,
@@ -225,10 +225,10 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/optionsToken.png',
     address: '0xeD67a6CbF4b9f3D0D818E158F5E7f4dFB3166783',
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: '',
     symbol: '',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
     logoURI: '',
     address: zeroAddress,
@@ -268,10 +268,10 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/veNft.png',
     address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: '',
     symbol: '',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
     logoURI: '',
     address: zeroAddress,
@@ -312,10 +312,10 @@ export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     address: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     name: 'Early Catex',
     symbol: 'eCATX',
-    chainId: tacSPB.id,
+    chainId: tac.id,
     decimals: 18,
     logoURI: '/projects/catex/tokenLogo.png',
     address: zeroAddress,
@@ -429,12 +429,12 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
   },
-  [tacSPB.id]: {
+  [tac.id]: {
     THUSDT: {
       name: 'Tact USDT',
       symbol: 'THUSDT',
-      address: '0xfD4b32fBe611850Fd42d76B35ab82462c6989120',
-      chainId: tacSPB.id,
+      address: '0xAF988C3f7CB2AceAbB15f96b19388a259b6C438f',
+      chainId: tac.id,
       decimals: 18,
       logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
@@ -507,6 +507,7 @@ export const TAX_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
     '0xb171ef5cd8d320d52f257924a0e0d41e6f5c40d9',
   ],
   [zircuit.id]: [],
+  [tac.id]: [],
 }
 
 // Add token addresses in lowercase

@@ -62,7 +62,7 @@
     --btn-bg-hover-gradient: linear-gradient(theme('colors.primary-700'), theme('colors.primary-700'));
   }
 
-  [data-theme='theme-130'] {
+  [data-theme='theme-239'] {
     --btn-border-color: transparent;
     --btn-border-gradient: linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8);
     --btn-bg-gradient: linear-gradient(90deg, #4158d0 0%, #cb89feb8 50%, #be50c8 100%);

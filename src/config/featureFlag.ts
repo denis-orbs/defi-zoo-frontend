@@ -1,4 +1,4 @@
-import { linea, polygon, tacSPB, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -78,7 +78,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
   },
-  [tacSPB.id]: {
+  [unichain.id]: {
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
@@ -97,7 +97,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
   },
-  [unichain.id]: {
+  [tac.id]: {
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
@@ -107,7 +107,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: false,
-    [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.Roar2EarnMainNav]: false,
   },
 }
