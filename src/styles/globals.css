@@ -67,6 +67,9 @@
     --btn-border-gradient: linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8);
     --btn-bg-gradient: linear-gradient(90deg, #4158d0 0%, #cb89feb8 50%, #be50c8 100%);
     --btn-bg-hover-gradient: linear-gradient(90deg, #be50c8 0%, #cb89feb8 50%, #4158d0 100%);
+    .bg-primary-950 {
+      background-color: hsl(var(--twc-primary-300) / var(--twc-primary-300-opacity, var(--tw-border-opacity)));
+    }
   }
 }
 

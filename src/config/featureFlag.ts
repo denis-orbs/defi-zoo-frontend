@@ -102,6 +102,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.PreMining]: true,
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
+    [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.Analytics]: false,
