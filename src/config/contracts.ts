@@ -48,6 +48,11 @@ export enum ContractName {
   // V1
   PairInitCodeHash = 'pairInitCodeHash',
   EarlyClaim = 'earlyClaim',
+  AlgebraIntegralFactory = 'algebraIntegralFactory',
+  AlgebraIntegralQuoter = 'algebraIntegralQuoter',
+  AlgebraIntegralRouter = 'algebraIntegralRouter',
+  AlgebraIntegralPositionManager = 'algebraIntegralPositionManager',
+  AlgebraIntegralCustomPoolDeployer = 'algebraIntegralCustomPoolDeployer',
 }
 
 // oLYNX
@@ -294,6 +299,41 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x590D6A579798c44ED4754E0f158933376678F627',
+    [tac.id]: zeroAddress,
+  },
+  [ContractName.AlgebraIntegralFactory]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
+    [tac.id]: '0x10253594A832f967994b44f33411940533302ACb',
+  },
+  [ContractName.AlgebraIntegralPositionManager]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
+    [tac.id]: '0x69D57B9D705eaD73a5d2f2476C30c55bD755cc2F',
+  },
+  [ContractName.AlgebraIntegralQuoter]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
+    [tac.id]: '0xa77aD9f635a3FB3bCCC5E6d1A87cB269746Aba17',
+  },
+  [ContractName.AlgebraIntegralRouter]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
+    [tac.id]: '0x3012E9049d05B4B5369D690114D5A5861EbB85cb',
+  },
+  [ContractName.AlgebraIntegralCustomPoolDeployer]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
     [tac.id]: zeroAddress,
   },
 }

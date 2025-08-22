@@ -20,6 +20,7 @@ export enum FeatureFlag {
   Airdrop = 'airdrop',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
+  AlgebraIntegral = 'algebraIntegral',
   // Homepage Flags
   showHomepageBannerState = 'showHomepageBannerState',
   ManualStrategy = 'manualStrategy',
@@ -109,6 +110,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.AlgebraIntegral]: true,
   },
 }
 
