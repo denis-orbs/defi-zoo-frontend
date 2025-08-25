@@ -13,6 +13,7 @@ export enum QuoteSource {
   ODOS = 'Odos',
   OPENOCEAN = 'OpenOcean',
   LIQUIDITY_HUB = 'LiquidityHub',
+  INTEGRAL = 'Integral',
 }
 
 export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSource; enabled: boolean }[]> = {
@@ -33,7 +34,10 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.ODOS, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
   ],
-  [tac.id]: [{ source: QuoteSource.V1, enabled: true }],
+  [tac.id]: [
+    { source: QuoteSource.INTEGRAL, enabled: true },
+    { source: QuoteSource.V1, enabled: true },
+  ],
 }
 
 // Simplified approach with Partial<Record>

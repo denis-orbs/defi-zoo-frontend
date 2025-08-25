@@ -18,7 +18,7 @@ import {
   increaseLiquidityInAlgebraPool,
   removeLiquidityFromAlgebraPool,
 } from './mutations'
-import { fetchUserManualPositions } from './queries'
+import { fetchUserIntegralPositions, fetchUserManualPositions } from './queries'
 
 /**
  * @i18n
@@ -378,5 +378,26 @@ export function useUserManualPositions() {
       }),
     enabled: Boolean(chainId && account && assets?.length),
     refetchInterval: 360_000, // Refetch after 6 minutes
+  })
+}
+
+/**
+ * Hook to fetch user's Integral Algebra positions (Integral NPM)
+ */
+export function useUserIntegralPositions() {
+  const chainId = useChainId()
+  const { address: account } = useAccount()
+  const { data: assets } = useAssets()
+
+  return useQuery({
+    queryKey: ['algebra', 'integralManualPositions', chainId, account],
+    queryFn: () =>
+      fetchUserIntegralPositions({
+        chainId,
+        account,
+        assets,
+      }),
+    enabled: Boolean(chainId && account && assets?.length),
+    refetchInterval: 360_000,
   })
 }

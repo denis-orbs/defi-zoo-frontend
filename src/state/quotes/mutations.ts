@@ -1,9 +1,10 @@
 import { _TypedDataEncoder } from '@ethersproject/hash'
 import { constructSDK, Quote } from '@orbs-network/liquidity-hub-sdk'
 import { getPublicClient, waitForTransactionReceipt } from '@wagmi/core'
-import { Address, encodeFunctionData, parseUnits } from 'viem'
+import { Address, encodeFunctionData, parseUnits, zeroAddress } from 'viem'
 
 import { CONTRACTS } from '@/config'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AGGREGATOR_CONFIG } from '@/config/routing'
 import { TAX_ASSETS } from '@/config/tokens'
 import { routerAbi } from '@/constant/abi'
@@ -115,6 +116,109 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
     data: bestCallOption.calldata,
     value: bestCallOption.value && !isZero(bestCallOption.value) ? bestCallOption.value : undefined,
     title: 'Fusion Swap',
+    description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
+  })
+
+  return receipt
+}
+
+/**
+ * Executes a swap using the Algebra Integral router
+ * Supports SmartRouter calldata or falls back to single-hop exactInputSingle
+ */
+export const executeIntegralSwap = async ({ trade, account, _allowedSlippage, deadline, chainId }) => {
+  if (!isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)) {
+    throw new Error('Integral feature disabled for this chain')
+  }
+
+  const routerAddress = CONTRACTS.algebraIntegralRouter[chainId]
+  const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
+
+  // If SmartRouter provided prepared calldata, use it directly
+  if (trade?.executionData?.kind === 'integral-smart-router' && trade.executionData.calldata) {
+    const receipt = await sendAndWatchTransaction({
+      account,
+      to: routerAddress,
+      data: trade.executionData.calldata,
+      value: trade.inputAmount.currency.isNative ? trade.inputAmount.quotient : undefined,
+      title: 'Integral Swap',
+      description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
+    })
+
+    return receipt
+  }
+
+  // Fallback: Construct calldata for a simple exactInputSingle-like swap via router multicall
+  const { tokenIn, tokenOut, amountIn, minAmountOut } = trade.executionData || {}
+  if (!tokenIn || !tokenOut || !amountIn || !minAmountOut) {
+    throw new Error('Invalid Integral trade payload')
+  }
+
+  const amountInWei = BigInt(amountIn)
+  const minOutWei = parseUnits(minAmountOut, trade.outputAmount.currency.decimals)
+
+  const calldata = encodeFunctionData({
+    abi: [
+      {
+        type: 'function',
+        name: 'multicall',
+        stateMutability: 'payable',
+        inputs: [{ name: 'data', type: 'bytes[]' }],
+        outputs: [{ name: 'results', type: 'bytes[]' }],
+      },
+    ] as any,
+    functionName: 'multicall',
+    args: [
+      [
+        encodeFunctionData({
+          abi: [
+            {
+              type: 'function',
+              name: 'exactInputSingle',
+              stateMutability: 'payable',
+              inputs: [
+                {
+                  name: 'params',
+                  type: 'tuple',
+                  components: [
+                    { name: 'tokenIn', type: 'address' },
+                    { name: 'tokenOut', type: 'address' },
+                    { name: 'deployer', type: 'address' },
+                    { name: 'recipient', type: 'address' },
+                    { name: 'deadline', type: 'uint256' },
+                    { name: 'amountIn', type: 'uint256' },
+                    { name: 'amountOutMinimum', type: 'uint256' },
+                    { name: 'limitSqrtPrice', type: 'uint160' },
+                  ],
+                },
+              ],
+              outputs: [{ name: 'amountOut', type: 'uint256' }],
+            },
+          ] as any,
+          functionName: 'exactInputSingle',
+          args: [
+            {
+              tokenIn,
+              tokenOut,
+              deployer: zeroAddress,
+              recipient: account,
+              deadline: BigInt(timestamp),
+              amountIn: amountInWei,
+              amountOutMinimum: minOutWei,
+              limitSqrtPrice: 0n,
+            },
+          ],
+        }),
+      ],
+    ],
+  })
+
+  const receipt = await sendAndWatchTransaction({
+    account,
+    to: routerAddress,
+    data: calldata,
+    value: trade.inputAmount.currency.isNative ? trade.inputAmount.quotient : undefined,
+    title: 'Integral Swap',
     description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
   })
 
