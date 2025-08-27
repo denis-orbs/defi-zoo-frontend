@@ -54,6 +54,7 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
   const { preset } = useMintState()
 
   const [processedData, setProcessedData] = useState<any>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
   const [zoom, setZoom] = useState(50)
 
@@ -135,8 +136,9 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
         }),
       )
       setProcessedData(_data)
+      setIsLoading(false)
     }
-
+    setIsLoading(true)
     processTicks()
   }, [ticksResult, currencyA, currencyB])
 
@@ -196,7 +198,7 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
 
   return (
     <div className='flex h-full w-full'>
-      {formattedData ? (
+      {formattedData && !isLoading ? (
         <Chart
           formattedData={formattedData}
           leftPrice={leftPrice}
