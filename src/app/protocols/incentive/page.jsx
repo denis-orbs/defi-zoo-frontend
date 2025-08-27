@@ -14,6 +14,7 @@ import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { useBribeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { warnToast } from '@/lib/notify'
@@ -35,6 +36,7 @@ export default function IncentivePage() {
   const poolsWithGauge = useMemo(() => pools.filter(pool => pool && pool.gauge.address !== zeroAddress), [pools])
   const { onBribeAdd, pending } = useBribeAdd()
   const { t } = useTranslation()
+  const { currentProject } = useProject()
 
   const topPools = useMemo(
     () => pools.sort((a, b) => a.gauge.bribeUsd.minus(b.gauge.bribeUsd).times(-1).toNumber()).slice(0, 4),
@@ -175,7 +177,23 @@ export default function IncentivePage() {
           </div>
           <Neutral className='flex h-fit flex-col items-start justify-start gap-2'>
             <TextHeading className='text-xl'>{t('What is a Voting Incentive')}</TextHeading>
-            <Paragraph>{t('Voting Incentive Description')}</Paragraph>
+            <Paragraph>
+              Voting incentives let protocols directly reward {currentProject.veNft.symbol} voters who direct emissions
+              toward their pools.
+              <br />
+              <br />
+              By adding incentives, you can:
+              <br />
+              • Attract more votes to your gauge
+              <br />
+              • Increase emissions and liquidity in your pool
+              <br />
+              • Boost trading activity and fee generation
+              <br />
+              <br />
+              Incentives are distributed proportionally to {currentProject.veNft.symbol} voters who support your gauge,
+              aligning liquidity providers and protocols in a win-win cycle.
+            </Paragraph>
           </Neutral>
         </div>
       </div>
