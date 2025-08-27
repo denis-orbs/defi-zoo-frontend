@@ -288,7 +288,7 @@ export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }: 
       for (let i = 0; i < gauges.length; i++) {
         const parameters = {
           walletAddress: walletAddress.substring(2),
-          gaugeVoted: gauges[i].substring(2),
+          gaugeVoted2: gauges[i].substring(2),
           epoch,
           totalVotingPower,
         }
