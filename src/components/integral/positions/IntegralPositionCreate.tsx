@@ -272,13 +272,14 @@ export default function IntegralPositionCreate({
               </TextHeading>
             </div>
           )}
-          {!mintInfo.noLiquidity && (
+          {!mintInfo.noLiquidity && mintInfo.pool && (
             <div className='mt-0'>
               <LiquidityChartRangeInput
                 currencyA={baseCurrency ?? undefined}
                 currencyB={quoteCurrency ?? undefined}
                 feeAmount={mintInfo.dynamicFee}
                 ticksAtLimit={mintInfo.ticksAtLimit}
+                pool={mintInfo.pool}
                 price={price ? parseFloat(price) : undefined}
                 priceLower={priceLower}
                 priceUpper={priceUpper}

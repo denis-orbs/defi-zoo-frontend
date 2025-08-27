@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { batch } from 'react-redux'
 
+import LiquidityChart from '@/components/addLiquidity/LiquidityChart'
 import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
@@ -35,6 +36,7 @@ export default function LiquidityChartRangeInput({
   currencyB,
   feeAmount,
   ticksAtLimit,
+  pool,
   price,
   priceLower,
   priceUpper,
@@ -115,7 +117,17 @@ export default function LiquidityChartRangeInput({
   return (
     <div className='flex min-h-[200px] w-full items-center justify-center'>
       {isUninitialized ? (
-        <TextHeading>Your position will appear here.</TextHeading>
+        <>
+          {/* <TextHeading>Your position will appear here.</TextHeading> */}
+          <LiquidityChart
+            currencyA={currencyA}
+            currencyB={currencyB}
+            pool={pool}
+            currentPrice={price ? parseFloat(price) : undefined}
+            priceLower={priceLower}
+            priceUpper={priceUpper}
+          />
+        </>
       ) : isLoading ? (
         <Spinner />
       ) : error ? (
