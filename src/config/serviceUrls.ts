@@ -66,7 +66,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     ],
   },
   [tac.id]: {
-    backend: isProduction ? 'https://prod-api.lynex.fi' : 'http://localhost:4001',
+    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://snap-api-staging-d77bd520253c.herokuapp.com',
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-v1/1.0.4/gn',
     fusionGraph:
@@ -75,7 +75,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
       : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/snapTac',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks-tac/v1.0.0/gn',
-    rpcs: ['https://tac.therpc.io', 'https://rpc.ankr.com/tac', 'https://rpc.tac.build'],
+    rpcs: ['https://rpc.ankr.com/tac', 'https://rpc.tac.build'],
   },
 }
 
