@@ -11,6 +11,7 @@ import Box from '@/components/box'
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import IntegralPositionCard from '@/components/integral/positions/IntegralPositionCard'
+import IntegralPositionCreate from '@/components/integral/positions/IntegralPositionCreate'
 import IntegralPositionsList from '@/components/integral/positions/IntegralPositionsList'
 import { TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
@@ -27,6 +28,7 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
   const router = useRouter()
   const { isConnected } = useAccount()
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(null)
+  const [showCreatePosition, setShowCreatePosition] = useState<boolean>(false)
 
   // Fetch pool data
   const { pool, loading: poolLoading, refetch: refetchPool } = useIntegralPool(poolId)
@@ -139,41 +141,49 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
         </div>
       )}
 
+      {showCreatePosition && displayPool && (
+        <IntegralPositionCreate
+          poolId={poolId}
+          token0={displayPool.token0.id}
+          token1={displayPool.token1.id}
+          deployer={displayPool.deployer}
+        />
+      )}
       {/* Main Content Grid */}
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-        {/* Left Column: Positions List */}
-        <div className='lg:col-span-2'>
-          <Box className='p-4'>
-            <div className='mb-4 flex items-center justify-between'>
-              <h2 className='text-lg font-medium'>Positions</h2>
-              <Link href={`/integral/pool/${poolId}/add`}>
-                <PrimaryButton className='gap-2'>
+      {!showCreatePosition && (
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+          {/* Left Column: Positions List */}
+          <div className='lg:col-span-2'>
+            <Box className='p-4'>
+              <div className='mb-4 flex items-center justify-between'>
+                <h2 className='text-lg font-medium'>Positions</h2>
+                <PrimaryButton className='gap-2' onClick={() => setShowCreatePosition(true)}>
                   <Plus size={16} />
-                  Add Liquidity
+                  Create Position
                 </PrimaryButton>
-              </Link>
-            </div>
-
-            {!isConnected ? (
-              <div className='flex h-48 items-center justify-center'>
-                <p className='text-neutral-400'>Connect wallet to view positions</p>
               </div>
-            ) : (
-              <IntegralPositionsList
-                positions={formattedPositions}
-                selectedPositionId={selectedPositionId}
-                onPositionSelect={setSelectedPositionId}
-                loading={positionsLoading}
-              />
-            )}
-          </Box>
-        </div>
 
-        {/* Right Column: Selected Position Card */}
-        <div>
-          {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
+              {!isConnected ? (
+                <div className='flex h-48 items-center justify-center'>
+                  <p className='text-neutral-400'>Connect wallet to view positions</p>
+                </div>
+              ) : (
+                <IntegralPositionsList
+                  positions={formattedPositions}
+                  selectedPositionId={selectedPositionId}
+                  onPositionSelect={setSelectedPositionId}
+                  loading={positionsLoading}
+                />
+              )}
+            </Box>
+          </div>
+
+          {/* Right Column: Selected Position Card */}
+          <div>
+            {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

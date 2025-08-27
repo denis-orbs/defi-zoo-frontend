@@ -5,7 +5,7 @@ import { useAccount, useChainId, useReadContracts } from 'wagmi'
 
 import CONTRACTS, { ContractName } from '@/config/contracts'
 import { CACHE_DURATION } from '@/config/integral/constants'
-import { integralNonfungiblePositionManagerAbi } from '@/constant/abi/integral/nonfungiblePositionManager'
+import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 
 import { calculatePositionAPR, fetchIntegralPosition } from './queries'
 import {

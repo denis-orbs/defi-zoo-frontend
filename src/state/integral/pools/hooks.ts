@@ -1,12 +1,32 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pool, Position } from '@cryptoalgebra/custom-pools-sdk'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { Address } from 'viem'
-import { useAccount, useChainId } from 'wagmi'
+import { useTranslation } from 'react-i18next'
+import { Address, maxUint256, parseUnits } from 'viem'
+import { useAccount, useChainId, useReadContract } from 'wagmi'
 
+import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { CACHE_DURATION } from '@/config/integral/constants'
+import { ZERO_ADDRESS } from '@/constant'
+import algebraPoolAbi from '@/constant/abi/integral/algebraPoolAbi'
+import { useCurrency } from '@/hooks/fusion/Tokens'
+import { fetchPrice } from '@/lib/helper'
+import { trackLiquidity } from '@/lib/tracking/tracking'
+import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets'
+import { checkTokenAllowance } from '@/state/assets/queries'
+import { mintPositionAlgebraIntegral } from '@/state/integral/pools/mutations'
 
 import { enrichIntegralPoolsData, fetchIntegralPool, fetchIntegralPoolFeeData, fetchIntegralPools } from './queries'
 import { IntegralPool, IntegralPoolListItem } from '../types'
+
+export const PoolState = {
+  LOADING: 'LOADING',
+  NOT_EXISTS: 'NOT_EXISTS',
+  EXISTS: 'EXISTS',
+  INVALID: 'INVALID',
+} as const
+
+export type PoolStateType = (typeof PoolState)[keyof typeof PoolState]
 
 /**
  * Hook to fetch and manage Integral pools list
@@ -209,4 +229,188 @@ export function usePrefetchIntegralPool() {
   }
 
   return prefetchPool
+}
+
+export function usePool(address: Address | undefined, deployer?: Address): [PoolStateType, Pool | null] {
+  const chainId = useChainId()
+  const tickSpacing = useReadContract({
+    abi: algebraPoolAbi,
+    address,
+    functionName: 'tickSpacing',
+    chainId,
+  })
+
+  const globalState = useReadContract({
+    abi: algebraPoolAbi,
+    address,
+    functionName: 'globalState',
+    chainId,
+  })
+
+  const liquidity = useReadContract({
+    abi: algebraPoolAbi,
+    address,
+    functionName: 'liquidity',
+    chainId,
+  })
+
+  const token0Address = useReadContract({
+    abi: algebraPoolAbi,
+    address,
+    functionName: 'token0',
+    chainId,
+  })
+
+  const token1Address = useReadContract({
+    abi: algebraPoolAbi,
+    address,
+    functionName: 'token1',
+    chainId,
+  })
+
+  const token0 = useCurrency(token0Address.data)
+  const token1 = useCurrency(token1Address.data)
+
+  const isContractsLoading =
+    tickSpacing.isPending ||
+    globalState.isPending ||
+    liquidity.isPending ||
+    token0Address.isPending ||
+    token1Address.isPending
+  const isTokensLoading = !token0 || !token1
+
+  return useMemo(() => {
+    if (isContractsLoading || isTokensLoading) return [PoolState.LOADING, null]
+
+    if (!tickSpacing.data || !globalState.data || liquidity.data === undefined) return [PoolState.NOT_EXISTS, null]
+
+    if (globalState.data[0] === 0n || !token0 || !token1) return [PoolState.NOT_EXISTS, null]
+
+    try {
+      return [
+        PoolState.EXISTS,
+        new Pool(
+          token0.wrapped,
+          token1.wrapped,
+          globalState.data[2],
+          globalState.data[0].toString(),
+          deployer ?? ZERO_ADDRESS,
+          Number(liquidity.data),
+          globalState.data[1],
+          Number(tickSpacing.data),
+        ),
+      ]
+    } catch {
+      return [PoolState.NOT_EXISTS, null]
+    }
+  }, [token0, token1, globalState, liquidity, tickSpacing, isContractsLoading, isTokensLoading, deployer])
+}
+
+export function useAlgebraIntegralDeposit() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+  const chainId = useChainId()
+  const { mutateAsync: approve } = useApproveToken()
+  const { mutateAsync: wrap } = useWrapNativeToken()
+  const { data: baseAssets } = useAssets()
+
+  return useMutation({
+    mutationFn: async ({
+      pool,
+      amount0,
+      amount1,
+      amountToWrap,
+      position,
+      slippage,
+      deadline,
+      deployer,
+    }: {
+      pool: Pool
+      amount0: string
+      amount1: string
+      amountToWrap?: string
+      position: Position
+      slippage: number
+      deadline: number
+      deployer: Address
+    }) => {
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
+
+      const { token0 } = pool
+      const { token1 } = pool
+
+      const amount0Wei = parseUnits(amount0, token0.decimals)
+      const amount1Wei = parseUnits(amount1, token1.decimals)
+      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
+
+      if (amountToWrapWei) {
+        await wrap({ amountWei: amountToWrapWei, chainId })
+      }
+
+      const isToken0Approved = await checkTokenAllowance({
+        tokenAddress: token0.address as Address,
+        spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+        amount: amount0Wei.toString(),
+        owner: account,
+      })
+
+      const isToken1Approved = await checkTokenAllowance({
+        tokenAddress: token1.address as Address,
+        spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+        amount: amount1Wei.toString(),
+        owner: account,
+      })
+
+      if (!isToken0Approved) {
+        await approve({
+          tokenAddress: token0.address as Address,
+          spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+          amount: maxUint256.toString(),
+          symbol: token0.symbol,
+        })
+      }
+
+      if (!isToken1Approved) {
+        await approve({
+          tokenAddress: token1.address as Address,
+          spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+          amount: maxUint256.toString(),
+          symbol: token1.symbol,
+        })
+      }
+
+      return mintPositionAlgebraIntegral({
+        position,
+        slippage,
+        recipient: account,
+        deadline,
+        chainId,
+        deployer,
+      })
+    },
+    onMutate: variables => {
+      const price0 = Number(fetchPrice(variables.pool.token0.address, baseAssets) ?? 0)
+      const price1 = Number(fetchPrice(variables.pool.token1.address, baseAssets) ?? 0)
+      const amountUSD = price0 * Number(variables.amount0) + price1 * Number(variables.amount1)
+      return { amountUSD }
+    },
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['algebra', 'integralManualPositions', chainId, account] })
+
+      trackLiquidity({
+        add: true,
+        walletAddress: account as string,
+        amount0: variables.amount0,
+        amount1: variables.amount1,
+        currency: `${variables.position.pool.token0.symbol}/${variables.position.pool.token1.symbol}`,
+        contractAddress: CONTRACTS.algebraIntegralPositionManager[chainId],
+        pool: `${variables.pool.token0.symbol}/${variables.pool.token1.symbol}`,
+        alm: 'Algebra Integral',
+        strategy: 'Manual',
+        amountUSD: context.amountUSD,
+      })
+    },
+  })
 }
