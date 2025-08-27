@@ -64,7 +64,8 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
   useEffect(() => {
     if (!pool) return
     fetchTicksSurroundingPrice(pool)
-  }, [pool, fetchTicksSurroundingPrice])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pool])
 
   useEffect(() => {
     if (!ticksResult || !ticksResult.ticksProcessed) return
