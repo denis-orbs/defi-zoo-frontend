@@ -126,6 +126,9 @@ interface TableProps {
   initialLoadingRows?: number // Number of rows to reserve space for during initial load
   rowHeight?: number // Height of each row in pixels
   showMobileDropdowns?: boolean // Whether to show dropdowns for hidden columns on mobile
+
+  // Row interaction
+  onRowClick?: (rowData: any, rowIndex: number) => void // Callback when a row is clicked
 }
 
 /**
@@ -160,6 +163,7 @@ function ServerTable({
   initialLoadingRows = 10,
   rowHeight = 44,
   showMobileDropdowns = true,
+  onRowClick,
 }: TableProps) {
   // Track if this is initial load
   const [initialLoad, setInitialLoad] = React.useState(true)
@@ -332,12 +336,27 @@ function ServerTable({
 
               {/* Data rows */}
               {paginatedData.map((ele, eleIdx) => {
+                const rowClassName = cn(
+                  onRowClick && 'cursor-pointer hover:bg-neutral-800/50',
+                  ele.id === hightLightById ? bgHightLight : '',
+                  eleIdx === hightLightIndex
+                    ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
+                    : '',
+                )
+
+                const handleRowClick = () => {
+                  if (onRowClick) {
+                    onRowClick(ele, eleIdx)
+                  }
+                }
+
                 if (hightLightById) {
                   return (
                     <tr
                       key={`table-row-${eleIdx}`}
                       id={`table-row-${eleIdx}`}
-                      className={ele.id === hightLightById ? bgHightLight : ''}
+                      className={rowClassName}
+                      onClick={handleRowClick}
                     >
                       {sortOptions.map((cell, cellIdx) => (
                         <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
@@ -353,11 +372,8 @@ function ServerTable({
                   <tr
                     key={`table-row-${eleIdx}`}
                     id={`table-row-${eleIdx}`}
-                    className={
-                      eleIdx === hightLightIndex
-                        ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
-                        : ''
-                    }
+                    className={rowClassName}
+                    onClick={handleRowClick}
                   >
                     {sortOptions.map((cell, cellIdx) => (
                       <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
@@ -428,13 +444,21 @@ function ServerTable({
               // Check if there are any columns that should be in the mobile dropdown
               const hasMobileDropdownColumns = sortOptions.some(option => option.mobileDropdown === true)
 
+              const handleRowClick = () => {
+                if (onRowClick) {
+                  onRowClick(ele, eleIdx)
+                }
+              }
+
               return (
                 <div
                   className={cn(
                     'flex w-full flex-wrap items-start rounded border-b border-neutral-800/70 lg:flex-nowrap lg:items-center lg:border-0',
                     'mb-1 bg-neutral-900 lg:mb-0 lg:pb-0',
+                    onRowClick && 'cursor-pointer hover:bg-neutral-800/50',
                   )}
                   key={`table-row-${eleIdx}`}
+                  onClick={handleRowClick}
                 >
                   {/* First column (always visible) */}
                   <TableCell

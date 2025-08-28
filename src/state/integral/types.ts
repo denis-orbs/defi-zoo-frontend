@@ -1,3 +1,4 @@
+import { Position } from '@cryptoalgebra/custom-pools-sdk'
 import { Address } from 'viem'
 
 // Branded types for type safety
@@ -55,6 +56,7 @@ export interface IntegralPoolBase {
   createdAtBlockNumber: string
   liquidityProviderCount: string
   deployer?: Address
+  uncheckedPosition?: Position
 }
 
 // Branded pool type
@@ -128,6 +130,9 @@ export interface FormattedIntegralPosition {
   tickLower: number
   tickUpper: number
   liquidity: string
+  position: IntegralPosition
+  uncheckedPosition: Position
+  calculatedFees?: any
 }
 
 // APR data from external API

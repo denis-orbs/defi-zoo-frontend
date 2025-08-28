@@ -3,9 +3,9 @@
 import { ArrowLeft, Plus, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Address } from 'viem'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import Box from '@/components/box'
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
@@ -14,9 +14,12 @@ import IntegralPositionCard from '@/components/integral/positions/IntegralPositi
 import IntegralPositionCreate from '@/components/integral/positions/IntegralPositionCreate'
 import IntegralPositionsList from '@/components/integral/positions/IntegralPositionsList'
 import { TextHeading } from '@/components/typography'
+import { useNativePriceQuery, usePoolFeeDataQuery } from '@/graphql/generated/graphql'
 import { formatAmount } from '@/lib/utils'
+import { useClients } from '@/state/integral/graphql/useClients'
 import { useIntegralPool } from '@/state/integral/pools/hooks'
 import { useFormattedIntegralPositions, useIntegralPositionsByPool } from '@/state/integral/positions/hooks'
+import { getPositionFees } from '@/state/integral/positions/queries'
 import { IntegralPool } from '@/state/integral/types'
 
 interface ClientPoolDetailWrapperProps {
@@ -27,12 +30,24 @@ interface ClientPoolDetailWrapperProps {
 export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientPoolDetailWrapperProps) {
   const router = useRouter()
   const { isConnected } = useAccount()
+  const chainId = useChainId()
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(null)
   const [showCreatePosition, setShowCreatePosition] = useState<boolean>(false)
+  const [positionsFees, setPositionsFees] = useState<any>()
 
   // Fetch pool data
   const { pool, loading: poolLoading, refetch: refetchPool } = useIntegralPool(poolId)
   const displayPool = pool || initialPool
+
+  const { infoClient } = useClients()
+  const { data: bundles } = useNativePriceQuery({ client: infoClient })
+  const nativePrice = bundles?.bundles[0].maticPriceUSD
+  const { data: poolFeeData } = usePoolFeeDataQuery({
+    variables: {
+      poolId,
+    },
+    client: infoClient,
+  })
 
   // Fetch user positions for this pool
   const {
@@ -42,7 +57,15 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
   } = useIntegralPositionsByPool(poolId)
 
   // Format positions with calculated values
-  const formattedPositions = useFormattedIntegralPositions(displayPool || undefined, userPositions)
+  const formattedPositions = useFormattedIntegralPositions(
+    displayPool || undefined,
+    userPositions,
+    poolId,
+    nativePrice,
+    poolFeeData?.poolDayDatas,
+  )
+
+  const lastPositionsData = useRef<string>('')
 
   // Get selected position
   const selectedPosition = formattedPositions.find(p => p.id === selectedPositionId) || formattedPositions[0]
@@ -52,6 +75,28 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
     await Promise.all([refetchPool(), refetchPositions()])
   }
 
+  useEffect(() => {
+    async function getPositionsFees() {
+      const fees = await Promise.all(
+        formattedPositions.map(({ pool: integralPool, uncheckedPosition, owner, id }) =>
+          getPositionFees(integralPool, uncheckedPosition?.pool, owner, Number(id), chainId, nativePrice),
+        ),
+      )
+      setPositionsFees(fees)
+    }
+
+    const currentPositionsKey = formattedPositions
+      ? JSON.stringify({
+          positions: formattedPositions.map(p => ({ id: p.id, owner: p.owner })),
+          chainId,
+        })
+      : ''
+
+    if (formattedPositions && formattedPositions.length > 0 && currentPositionsKey !== lastPositionsData.current) {
+      lastPositionsData.current = currentPositionsKey
+      getPositionsFees()
+    }
+  }, [formattedPositions, chainId, nativePrice])
   if (!displayPool && !poolLoading) {
     return (
       <div className='mx-auto w-full max-w-7xl p-4 lg:p-6'>
@@ -73,7 +118,16 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
       {/* Header */}
       <div className='mb-6'>
         <div className='mb-4 flex items-center gap-4'>
-          <SecondaryButton onClick={() => router.push('/integral/pools')} className='gap-2'>
+          <SecondaryButton
+            onClick={() => {
+              if (showCreatePosition) {
+                setShowCreatePosition(false)
+              } else {
+                router.push('/integral/pools')
+              }
+            }}
+            className='gap-2'
+          >
             <ArrowLeft size={20} />
             Back
           </SecondaryButton>
@@ -173,6 +227,7 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
                   selectedPositionId={selectedPositionId}
                   onPositionSelect={setSelectedPositionId}
                   loading={positionsLoading}
+                  positionsFees={positionsFees}
                 />
               )}
             </Box>
@@ -180,7 +235,13 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
 
           {/* Right Column: Selected Position Card */}
           <div>
-            {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
+            {isConnected && (
+              <IntegralPositionCard
+                position={selectedPosition || null}
+                loading={positionsLoading}
+                positionsFees={positionsFees}
+              />
+            )}
           </div>
         </div>
       )}

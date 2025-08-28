@@ -6,7 +6,7 @@ import CircleImage from '@/components/image/CircleImage'
 import ServerTable from '@/components/serverTable'
 import { SortOption } from '@/components/table/SortOption'
 import { cn, formatAmount } from '@/lib/utils'
-import { FormattedIntegralPosition } from '@/state/integral/types'
+import { FormattedIntegralPosition, IntegralPool } from '@/state/integral/types'
 
 interface IntegralPositionsListProps {
   positions: FormattedIntegralPosition[]
@@ -14,6 +14,7 @@ interface IntegralPositionsListProps {
   // eslint-disable-next-line react/no-unused-prop-types
   onPositionSelect?: (positionId: string) => void
   loading?: boolean
+  positionsFees?: any
 }
 
 // Format position pair for display
@@ -65,8 +66,13 @@ function LiquidityCell({ value }: { value: number }) {
 }
 
 // Format fees cell
-function FeesCell({ value }: { value: number }) {
-  return <span>${formatAmount(value, false, 2)}</span>
+function FeesCell({ positionsFees, index, pool }: { positionsFees: any; index: number; pool: IntegralPool }) {
+  if (!positionsFees || !pool) return 0
+  const findPositionFee = positionsFees.find((fee: any) => fee.tokenId === index) || { feesUSD: [0, 0] }
+  const fees0USD = findPositionFee.feesUSD[0]
+  const fees1USD = findPositionFee.feesUSD[1]
+
+  return <span>${formatAmount(fees0USD + fees1USD, false, 2)}</span>
 }
 
 // Format APR cell
@@ -77,8 +83,9 @@ function APRCell({ value }: { value: number }) {
 export default function IntegralPositionsList({
   positions,
   selectedPositionId,
-  // onPositionSelect,
+  onPositionSelect,
   loading = false,
+  positionsFees,
 }: IntegralPositionsListProps) {
   // Define sort options for the table
   const sortOptions: SortOption[] = [
@@ -91,7 +98,7 @@ export default function IntegralPositionsList({
     {
       label: 'Status',
       value: 'inRange',
-      width: 'lg:w-[15%]',
+      width: 'lg:w-[20%]',
       hiddenMobile: true,
     },
     {
@@ -109,7 +116,7 @@ export default function IntegralPositionsList({
     {
       label: 'APR',
       value: 'apr',
-      width: 'lg:w-[20%]',
+      width: 'lg:w-[15%]',
       hiddenMobile: false,
     },
   ]
@@ -122,7 +129,7 @@ export default function IntegralPositionsList({
         pair: <PositionPairCell position={position} />,
         inRange: <StatusCell inRange={position.inRange} />,
         liquidityUSD: <LiquidityCell value={position.liquidityUSD} />,
-        feesUSD: <FeesCell value={position.feesUSD} />,
+        feesUSD: <FeesCell positionsFees={positionsFees} index={Number(position.id)} pool={position.pool} />,
         apr: <APRCell value={position.apr} />,
         // Add raw values for sorting
         _liquidityUSD: position.liquidityUSD,
@@ -130,7 +137,7 @@ export default function IntegralPositionsList({
         _apr: position.apr,
         _inRange: position.inRange ? 1 : 0,
       })),
-    [positions],
+    [positions, positionsFees],
   )
 
   // Handle empty state
@@ -166,6 +173,7 @@ export default function IntegralPositionsList({
         initialLoadingRows={loading ? 3 : 0}
         hightLightById={selectedPositionId || undefined}
         bgHightLight='bg-primary-600/10'
+        onRowClick={onPositionSelect ? rowData => onPositionSelect(rowData.id) : undefined}
       />
     </div>
   )
