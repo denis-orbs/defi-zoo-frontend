@@ -7,15 +7,13 @@ import { Warning } from '@/components/alert'
 import Box from '@/components/box'
 import { PresetRanges } from '@/components/common/AddLiquidity/components/PresetRange'
 import { RangeSelector } from '@/components/common/AddLiquidity/components/RangeSelector'
-import LiquidityChartRangeInput from '@/components/common/AddLiquidity/FusionAdd/LiquidityChartRangeInput'
+import IntegralLiquidityChartRangeInput from '@/components/common/AddLiquidity/FusionAdd/IntegralLiquidityChartRangeInput'
 import { IntegralEnterAmounts } from '@/components/common/AddLiquidity/Integral/IntegralEnterAmounts'
 import IntegralManualAdd from '@/components/common/AddLiquidity/Integral/IntegralManualAdd'
 import Selection from '@/components/selection'
-import Spinner from '@/components/spinner'
 import { TextHeading } from '@/components/typography'
 import { useCurrency, useStableTokens } from '@/hooks/fusion/Tokens'
 import { unwrappedSymbol } from '@/lib/utils'
-import { PoolState } from '@/state/integral/pools/hooks'
 import {
   useActivePreset,
   useDerivedMintInfo,
@@ -110,17 +108,6 @@ export default function IntegralPositionCreate({
     },
     [getSetFullRange, onLeftRangeInput, onRightRangeInput, price],
   )
-  const feeString = useMemo(() => {
-    if (mintInfo?.poolState === PoolState.INVALID || mintInfo?.poolState === PoolState.LOADING) {
-      return <Spinner className='h-4 w-4' />
-    }
-
-    if (mintInfo?.noLiquidity) {
-      return '0.3%'
-    }
-
-    return `${parseFloat(((mintInfo?.dynamicFee ?? 0) / 10000).toFixed(3))}%`
-  }, [mintInfo])
 
   const risk = useMemo(() => {
     const upPrice = rightPrice?.toSignificant(5)
@@ -274,7 +261,7 @@ export default function IntegralPositionCreate({
           )}
           {!mintInfo.noLiquidity && mintInfo.pool && (
             <div className='mt-0'>
-              <LiquidityChartRangeInput
+              <IntegralLiquidityChartRangeInput
                 currencyA={baseCurrency ?? undefined}
                 currencyB={quoteCurrency ?? undefined}
                 feeAmount={mintInfo.dynamicFee}
@@ -289,54 +276,6 @@ export default function IntegralPositionCreate({
               />
             </div>
           )}
-          <div className='grid grid-cols-2 gap-4'>
-            <div className='flex flex-col justify-center gap-1.5 rounded-md bg-neutral-800 px-4 py-3'>
-              <TextHeading className='text-sm'>
-                {t('Pool Status', { status: mintInfo.noLiquidity ? t('New pool') : t('Current Pool') })}
-              </TextHeading>
-              <div className='w-fit rounded-md bg-neutral-700 p-2'>
-                <TextHeading className='text-sm'>
-                  {feeString} {t('Fee')}
-                </TextHeading>
-              </div>
-            </div>
-            <div className='flex flex-col gap-3'>
-              <div className='flex items-center justify-between rounded-md bg-neutral-800 px-4 py-2'>
-                <TextHeading className='text-sm'>{t('Risk')}</TextHeading>
-                {_risk && (
-                  <div className='flex items-center gap-2'>
-                    {[1, 2, 3, 4, 5].map((_, i) => (
-                      <div key={i} className='h-2 w-2 overflow-hidden rounded-full bg-neutral-700'>
-                        <div
-                          key={`risk-${i}`}
-                          className='relative h-2 bg-error-600'
-                          style={{ left: `calc(-100% + ${_risk[i]}%)` }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div className='flex flex-col gap-1.5 rounded-md bg-neutral-800 px-4 py-2'>
-                <div className='mt-1 flex items-center justify-between'>
-                  <TextHeading className='text-sm'>{t('Profit')}</TextHeading>
-                  {_risk && (
-                    <div className='flex items-center gap-2'>
-                      {[1, 2, 3, 4, 5].map((_, i) => (
-                        <div key={i} className='h-2 w-2 overflow-hidden rounded-full bg-neutral-700'>
-                          <div
-                            key={`risk-${i}`}
-                            className='relative h-2 bg-success-600'
-                            style={{ left: `calc(-100% + ${_risk[i]}%)` }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
         </Box>
       </div>
 
