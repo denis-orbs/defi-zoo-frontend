@@ -1,8 +1,10 @@
 'use client'
 
+import { tickToPrice } from '@cryptoalgebra/custom-pools-sdk'
 import React, { useState } from 'react'
 import { useChainId } from 'wagmi'
 
+import PositionRangeChart from '@/components/addLiquidity/PositionRangeChart'
 import Box from '@/components/box'
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import IntegralRemoveLiquidityModal from '@/components/integral/positions/IntegralRemoveLiquidityModal'
@@ -19,19 +21,13 @@ interface IntegralPositionCardProps {
   positionsFees?: any
 }
 
-// Helper function to calculate price from tick
-function calculatePriceFromTick(tick: number): string {
-  // Simplified calculation - would need proper math for production
-  const price = 1.0001 ** tick
-  return formatAmount(price, false, 6)
-}
-
 export default function IntegralPositionCard({ position, loading, positionsFees }: IntegralPositionCardProps) {
   const [openModal, setOpenModal] = useState(false)
   const chainId = useChainId()
   const { mutate: collectIntegralFees, isPending } = useCollectIntegralFees()
+  const pool = position?.integralPool
 
-  if (loading || !position) {
+  if (loading || !position || !pool) {
     return (
       <Box className='p-6'>
         <div className='animate-pulse'>
@@ -48,9 +44,14 @@ export default function IntegralPositionCard({ position, loading, positionsFees 
       </Box>
     )
   }
+  const token0Amount = position.uncheckedPosition?.amount0.toExact()
+  const token1Amount = position.uncheckedPosition?.amount1.toExact()
 
   const findPositionFee = positionsFees?.find((fee: any) => fee.tokenId === Number(position.id)) || { feesUSD: [0, 0] }
   const feesUSD = findPositionFee.feesUSD[0] + findPositionFee.feesUSD[1]
+
+  const isFullRange =
+    position.uncheckedPosition?.tickLower === -887220 && position.uncheckedPosition?.tickUpper === 887220
 
   return (
     <Box className='overflow-hidden'>
@@ -118,30 +119,51 @@ export default function IntegralPositionCard({ position, loading, positionsFees 
         <div className='space-y-2'>
           <div className='flex justify-between'>
             <span>{position.pool.token0.symbol}</span>
-            <span>{formatAmount(parseFloat(position.token0Amount), false, 4)}</span>
+            <span>{formatAmount(parseFloat(token0Amount), false, 4)}</span>
           </div>
           <div className='flex justify-between'>
             <span>{position.pool.token1.symbol}</span>
-            <span>{formatAmount(parseFloat(position.token1Amount), false, 4)}</span>
+            <span>{formatAmount(parseFloat(token1Amount), false, 4)}</span>
           </div>
         </div>
       </div>
+      {position.uncheckedPosition && pool && <PositionRangeChart pool={pool} position={position.uncheckedPosition} />}
 
       {/* Price Range */}
       <div className='mb-6'>
         <p className='mb-3 text-sm font-medium text-neutral-400'>Price Range</p>
         <div className='rounded-lg bg-neutral-900/50 p-3'>
           <div className='mb-2 flex justify-between text-sm'>
-            <span>Min Price</span>
-            <span>{calculatePriceFromTick(position.tickLower)}</span>
-          </div>
-          <div className='mb-2 flex justify-between text-sm'>
             <span>Current Price</span>
             <span className='text-primary-600'>{formatAmount(parseFloat(position.pool.token0Price), false, 6)}</span>
           </div>
+          <div className='mb-2 flex justify-between text-sm'>
+            <span>Min Price</span>
+            <span>
+              {isFullRange
+                ? '0'
+                : formatAmount(
+                    tickToPrice(
+                      position.uncheckedPosition.pool.token0,
+                      position.uncheckedPosition.pool.token1,
+                      position.uncheckedPosition.tickLower,
+                    ).toSignificant(),
+                  )}
+            </span>
+          </div>
           <div className='flex justify-between text-sm'>
             <span>Max Price</span>
-            <span>{calculatePriceFromTick(position.tickUpper)}</span>
+            <span>
+              {isFullRange
+                ? '∞'
+                : formatAmount(
+                    tickToPrice(
+                      position.uncheckedPosition.pool.token0,
+                      position.uncheckedPosition.pool.token1,
+                      position.uncheckedPosition.tickUpper,
+                    ).toSignificant(),
+                  )}
+            </span>
           </div>
         </div>
       </div>

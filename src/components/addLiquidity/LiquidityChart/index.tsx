@@ -48,18 +48,16 @@ function LiquidityChartLoader() {
   )
 }
 
-// const ZOOM_STEP = 5
-
 function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, priceUpper }: LiquidityChartProps) {
   const { preset } = useMintState()
 
   const [processedData, setProcessedData] = useState<any>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingTickResults, setIsLoadingTickResults] = useState(true)
 
   const [zoom, setZoom] = useState(50)
 
   const {
-    fetchTicksSurroundingPrice: { ticksResult, fetchTicksSurroundingPrice },
+    fetchTicksSurroundingPrice: { ticksResult, fetchTicksSurroundingPrice, ticksLoading },
   } = useInfoTickData()
 
   useEffect(() => {
@@ -136,9 +134,9 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
         }),
       )
       setProcessedData(_data)
-      setIsLoading(false)
+      setIsLoadingTickResults(false)
     }
-    setIsLoading(true)
+    setIsLoadingTickResults(true)
     processTicks()
   }, [ticksResult, currencyA, currencyB])
 
@@ -190,12 +188,7 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
     [isSorted, priceLower, priceUpper],
   )
 
-  // const isZoomMin = zoom - ZOOM_STEP <= 10
-  // const isZoomMax = zoom + ZOOM_STEP > 40
-
-  // const handleZoomIn = () => setZoom((zoom) => zoom + ZOOM_STEP)
-  // const handleZoomOut = () => setZoom((zoom) => zoom - ZOOM_STEP)
-
+  const isLoading = isLoadingTickResults || ticksLoading
   return (
     <div className='flex h-full w-full'>
       {formattedData && !isLoading ? (

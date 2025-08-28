@@ -81,8 +81,6 @@ function CustomBar({ x, y, width, height, percent, isCurrent, fill }: CustomBarP
 function CustomTooltip({ props, currencyA, currencyB }: CustomTooltipProps) {
   const price0 = props?.payload?.[0]?.payload.price0
   const price1 = props?.payload?.[0]?.payload.price1
-  // const tvlToken0 = props?.payload?.[0]?.payload.tvlToken0
-  // const tvlToken1 = props?.payload?.[0]?.payload.tvlToken1
 
   return (
     <div className='bg-card-dark flex flex-col gap-2 rounded-2xl p-4 backdrop-blur-sm'>
@@ -110,13 +108,6 @@ function CustomTooltip({ props, currencyA, currencyB }: CustomTooltipProps) {
           }`}
         </div>
       </div>
-      {/* {currentPrice && price0 && currentPrice > price1 ? <div className="flex gap-4 justify-between">
-            <div>{`${currencyA?.symbol} Locked: `}</div>
-            <div>{`${tvlToken0 ? formatNumber(tvlToken0) : ''} ${currencyA?.symbol}`}</div>
-        </div> : <div className="flex gap-4 justify-between">
-            <div>{`${currencyB?.symbol} Locked: `}</div>
-            <div>{`${tvlToken1 ? formatNumber(tvlToken1) : ''} ${currencyB?.symbol}`}</div>
-        </div>} */}
     </div>
   )
 }

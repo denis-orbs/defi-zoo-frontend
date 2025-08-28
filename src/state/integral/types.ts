@@ -1,4 +1,4 @@
-import { Position } from '@cryptoalgebra/custom-pools-sdk'
+import { Pool, Position } from '@cryptoalgebra/custom-pools-sdk'
 import { Address } from 'viem'
 
 // Branded types for type safety
@@ -133,6 +133,7 @@ export interface FormattedIntegralPosition {
   position: IntegralPosition
   uncheckedPosition: Position
   calculatedFees?: any
+  integralPool: Pool
 }
 
 // APR data from external API

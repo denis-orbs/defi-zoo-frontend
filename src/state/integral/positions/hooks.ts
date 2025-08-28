@@ -249,7 +249,7 @@ export function useFormattedIntegralPositions(
     chainId,
   })
   return useMemo(() => {
-    if (!pool || !positions) return []
+    if (!pool || !positions || !poolEntity) return []
 
     return positions.map(position => {
       // Calculate position values
@@ -273,6 +273,7 @@ export function useFormattedIntegralPositions(
         feesUSD,
         apr,
         inRange,
+        integralPool: poolEntity,
         tickLower: position.tickLower,
         tickUpper: position.tickUpper,
         liquidity: position.liquidity,
