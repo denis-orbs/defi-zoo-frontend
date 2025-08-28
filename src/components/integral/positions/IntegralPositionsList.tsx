@@ -67,7 +67,7 @@ function LiquidityCell({ value }: { value: number }) {
 
 // Format fees cell
 function FeesCell({ positionsFees, index, pool }: { positionsFees: any; index: number; pool: IntegralPool }) {
-  if (!positionsFees || !pool) return 0
+  if (!positionsFees || !pool) return <span>$0</span>
   const findPositionFee = positionsFees.find((fee: any) => fee.tokenId === index) || { feesUSD: [0, 0] }
   const fees0USD = findPositionFee.feesUSD[0]
   const fees1USD = findPositionFee.feesUSD[1]

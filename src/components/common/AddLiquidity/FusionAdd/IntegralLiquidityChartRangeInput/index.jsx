@@ -1,5 +1,6 @@
-import LiquidityChart from '@/components/addLiquidity/LiquidityChart'
 import './style.css'
+
+import LiquidityChart from '@/components/addLiquidity/LiquidityChart'
 
 /* eslint-disable unused-imports/no-unused-vars */
 export default function IntegralLiquidityChartRangeInput({
