@@ -2,6 +2,7 @@ import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import integralNonfungiblePositionManagerAbi from '@/constant/abi/integral/nonfungiblePositionManager'
+import { getDeadlineTs } from '@/state/integral/utils'
 import { writeAndWatchContract } from '@/state/transactions'
 
 export const collectIntegralFees = async ({
@@ -55,7 +56,7 @@ export const removeLiquidityIntegral = async ({
         liquidity,
         amount0Min,
         amount1Min,
-        deadline: Date.now() + deadline,
+        deadline: getDeadlineTs(deadline),
       },
     ],
     title: 'Remove Liquidity',
@@ -99,7 +100,7 @@ export const increaseLiquidityIntegral = async ({
         amount1Desired,
         amount0Min,
         amount1Min,
-        deadline: Date.now() + deadline,
+        deadline: getDeadlineTs(deadline),
       },
     ],
     title: 'Increase Liquidity',

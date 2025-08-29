@@ -2,16 +2,24 @@ import { ApolloQueryResult } from '@apollo/client'
 import { Address } from 'viem'
 
 import { INTEGRAL_API_ENDPOINTS } from '@/config/integral/constants'
+import { infoClient } from '@/graphql/clients'
 import { fetchAssets } from '@/state/assets/queries'
 
-import { integralInfoClient } from '../graphql/client'
 import { POOL_FEE_DATA_QUERY, POOLS_LIST_QUERY, SINGLE_POOL_QUERY } from '../graphql/queries'
 import { brandPool, IntegralPool, IntegralPoolAPR, IntegralPoolBase, IntegralPoolListItem } from '../types'
 import { enrichTokenWithLogo } from '../utils'
 
-// Fetch APR data from external API
+// Simple in-memory APR caches (5-minute TTL)
+let aprCache: { data: Record<string, IntegralPoolAPR>; expiry: number } | null = null
+let farmingAprCache: { data: Record<string, number>; expiry: number } | null = null
+
+// Fetch APR data from external API (with cache)
 async function fetchPoolAPRData(): Promise<Record<string, IntegralPoolAPR>> {
   try {
+    const now = Date.now()
+    if (aprCache && aprCache.expiry > now) {
+      return aprCache.data
+    }
     const [maxAprResponse, avgAprResponse] = await Promise.all([
       fetch(INTEGRAL_API_ENDPOINTS.APR.POOLS_MAX),
       fetch(INTEGRAL_API_ENDPOINTS.APR.POOLS_AVG),
@@ -35,6 +43,7 @@ async function fetchPoolAPRData(): Promise<Record<string, IntegralPoolAPR>> {
       }
     })
 
+    aprCache = { data: aprMap, expiry: now + 5 * 60 * 1000 }
     return aprMap
   } catch (error) {
     console.error('Error fetching APR data:', error)
@@ -42,9 +51,13 @@ async function fetchPoolAPRData(): Promise<Record<string, IntegralPoolAPR>> {
   }
 }
 
-// Fetch farming APR data
+// Fetch farming APR data (with cache)
 async function fetchFarmingAPRData(): Promise<Record<string, number>> {
   try {
+    const now = Date.now()
+    if (farmingAprCache && farmingAprCache.expiry > now) {
+      return farmingAprCache.data
+    }
     const response = await fetch(INTEGRAL_API_ENDPOINTS.APR.ETERNAL_FARMINGS)
 
     if (!response.ok) {
@@ -52,8 +65,9 @@ async function fetchFarmingAPRData(): Promise<Record<string, number>> {
       return {}
     }
 
-    const data = await response.json()
-    return data || {}
+    const data = (await response.json()) || {}
+    farmingAprCache = { data, expiry: now + 5 * 60 * 1000 }
+    return data
   } catch (error) {
     console.error('Error fetching farming APR data:', error)
     return {}
@@ -84,7 +98,7 @@ async function fetchFarmingAPRData(): Promise<Record<string, number>> {
 // Fetch all Integral pools
 export async function fetchIntegralPools({ chainId }: { chainId: number }): Promise<IntegralPool[]> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return []
@@ -127,7 +141,7 @@ export async function fetchIntegralPool({
   poolId: Address
 }): Promise<IntegralPool | null> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return null
@@ -166,7 +180,7 @@ export async function fetchIntegralPoolFeeData({
   poolId: Address
 }): Promise<{ date: number; feesUSD: number }[]> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return []

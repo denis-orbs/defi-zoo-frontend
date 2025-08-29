@@ -41,7 +41,7 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
   const nativePrice = bundles?.bundles[0].maticPriceUSD
   const { data: poolFeeData } = usePoolFeeDataQuery({
     variables: {
-      poolId,
+      poolId: poolId?.toLowerCase() as Address,
     },
     client: infoClient,
   })

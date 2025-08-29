@@ -249,9 +249,12 @@ export function useFormattedIntegralPositions(
 
   const liquidity = useReadContract({
     abi: algebraPoolAbi,
-    address: pool.id,
+    address: pool?.id,
     functionName: 'liquidity',
     chainId,
+    // Only attempt to read when we have a valid pool address
+    // (prevents first-render crashes when pool is undefined)
+    query: { enabled: Boolean(pool?.id) },
   })
   const basePositions = useMemo(() => {
     if (!pool || !positions || !poolEntity) return []

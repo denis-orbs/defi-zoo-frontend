@@ -23,3 +23,6 @@ export const enrichTokenWithLogo = (token: any, assets: Asset[]): any => ({
   ...token,
   logoURI: getTokenLogoURI(token.address || token.id, assets),
 })
+
+// Return a Unix timestamp in seconds for now + secondsFromNow
+export const getDeadlineTs = (secondsFromNow: number): number => Math.floor(Date.now() / 1000) + secondsFromNow

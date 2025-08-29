@@ -1,8 +1,22 @@
-import { ApolloClient, InMemoryCache } from '@apollo/client'
+import {
+  type DefaultOptions,
+  type NormalizedCacheObject,
+  type TypePolicies,
+  ApolloClient,
+  HttpLink,
+  InMemoryCache,
+} from '@apollo/client'
 
-export const createApolloClient = (uri: string, apiKey?: string) =>
+export const createApolloClient = (
+  uri: string,
+  apiKey?: string,
+  options?: {
+    typePolicies?: TypePolicies
+    defaultOptions?: DefaultOptions
+  },
+): ApolloClient<NormalizedCacheObject> =>
   new ApolloClient({
-    uri,
-    cache: new InMemoryCache(),
-    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
+    link: new HttpLink({ uri, headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined }),
+    cache: new InMemoryCache({ typePolicies: options?.typePolicies }),
+    defaultOptions: options?.defaultOptions,
   })

@@ -10,8 +10,32 @@ import {
 
 import { createApolloClient } from '../utils/createApolloClient'
 
+const integralTypePolicies = {
+  Pool: { keyFields: ['id'] },
+  Token: {
+    keyFields: ['id'],
+    fields: {
+      whitelistPools: {
+        read(existing = []) {
+          return existing
+        },
+      },
+    },
+  },
+  Position: { keyFields: ['id'] },
+}
+
 export const infoClient: Record<number, ApolloClient<NormalizedCacheObject>> = Object.fromEntries(
-  Object.entries(INFO_GRAPH_URL).map(([chainId, url]) => [Number(chainId), createApolloClient(url)]),
+  Object.entries(INFO_GRAPH_URL).map(([chainId, url]) => [
+    Number(chainId),
+    createApolloClient(url, undefined, {
+      typePolicies: integralTypePolicies,
+      defaultOptions: {
+        query: { fetchPolicy: 'cache-first', errorPolicy: 'all' },
+        watchQuery: { fetchPolicy: 'cache-and-network', errorPolicy: 'all' },
+      },
+    }),
+  ]),
 )
 
 export const limitOrderClient: Record<number, ApolloClient<NormalizedCacheObject>> = Object.fromEntries(

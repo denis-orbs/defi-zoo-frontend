@@ -135,12 +135,6 @@ export default function IntegralPoolsTable({
       width: 'lg:w-[15%]',
       hiddenMobile: false,
     },
-    {
-      label: '',
-      value: 'action',
-      width: 'lg:w-[10%]',
-      hiddenMobile: false,
-    },
   ]
 
   // Format data for ServerTable
@@ -153,25 +147,13 @@ export default function IntegralPoolsTable({
         volume24USD: <VolumeCell value={pool.volume24USD} />,
         fees24USD: <FeesCell value={pool.fees24USD} />,
         avgApr: <APRCell pool={pool} />,
-        action: (
-          <button
-            type='button'
-            onClick={e => {
-              e.stopPropagation()
-              router.push(`/integral/pool/${pool.id}`)
-            }}
-            className='rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary-700'
-          >
-            View
-          </button>
-        ),
         // Add raw values for sorting
         _tvlUSD: pool.tvlUSD,
         _volume24USD: pool.volume24USD,
         _fees24USD: pool.fees24USD,
         _avgApr: pool.avgApr,
       })),
-    [pools, router],
+    [pools],
   )
 
   // Handle empty state
@@ -197,10 +179,11 @@ export default function IntegralPoolsTable({
         currentPage={currentPage}
         pageSize={pageSize}
         totalItems={formattedData.length}
-        notAction={false}
+        notAction
         hidePagination={formattedData.length <= pageSize}
         tableBasic={false}
         initialLoadingRows={loading ? 10 : 0}
+        onRowClick={row => router.push(`/integral/pool/${row.id}`)}
       />
     </div>
   )

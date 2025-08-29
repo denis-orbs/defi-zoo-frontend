@@ -161,14 +161,14 @@ export function useFilteredIntegralPools({
       filtered = filtered.filter(pool => pool.hasActiveFarming)
     }
 
-    // Sort pools
-    filtered.sort((a, b) => {
-      const aValue = a[sortBy] as number
-      const bValue = b[sortBy] as number
+    // Sort pools with whitelist of sortable keys
+    const allowedSortKeys: Array<keyof IntegralPoolListItem> = ['tvlUSD', 'volume24USD', 'fees24USD', 'avgApr']
+    const safeSortBy: keyof IntegralPoolListItem = allowedSortKeys.includes(sortBy) ? sortBy : 'tvlUSD'
 
-      if (sortDirection === 'asc') {
-        return aValue - bValue
-      }
+    filtered.sort((a, b) => {
+      const aValue = a[safeSortBy] as unknown as number
+      const bValue = b[safeSortBy] as unknown as number
+      if (sortDirection === 'asc') return aValue - bValue
       return bValue - aValue
     })
 

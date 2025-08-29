@@ -4,6 +4,7 @@ import { Address } from 'viem'
 import { CONTRACTS } from '@/config'
 import integralNonfungiblePositionManagerAbi from '@/constant/abi/integral/nonfungiblePositionManager'
 import { JSBI, Percent } from '@/lib/sdk'
+import { getDeadlineTs } from '@/state/integral/utils'
 import { writeAndWatchContract } from '@/state/transactions'
 
 export const mintPositionAlgebraIntegral = async ({
@@ -41,7 +42,7 @@ export const mintPositionAlgebraIntegral = async ({
         amount0Min,
         amount1Min,
         recipient,
-        deadline: Date.now() + deadline,
+        deadline: getDeadlineTs(deadline),
       },
     ],
     title: 'Mint Position Algebra Integral',

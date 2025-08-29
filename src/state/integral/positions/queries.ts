@@ -6,10 +6,10 @@ import { Address, maxUint128 } from 'viem'
 import { CONTRACTS } from '@/config'
 import { ContractName } from '@/config/contracts'
 import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
+import { infoClient } from '@/graphql/clients'
 import { PoolFeeDataFieldsFragment } from '@/graphql/generated/graphql'
 import { wagmiConfig } from '@/lib/wagmi'
 
-import { integralInfoClient } from '../graphql/client'
 import { SINGLE_POSITION_QUERY, USER_POSITIONS_QUERY } from '../graphql/queries'
 import { brandPosition, IntegralPool, IntegralPosition } from '../types'
 
@@ -24,7 +24,7 @@ export async function fetchUserIntegralPositions({
   account: Address
 }): Promise<IntegralPosition[]> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return []
@@ -82,7 +82,7 @@ export async function fetchIntegralPosition({
   tokenId: number
 }): Promise<IntegralPosition | null> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return null
