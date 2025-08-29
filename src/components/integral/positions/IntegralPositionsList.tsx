@@ -86,7 +86,7 @@ export default function IntegralPositionsList({
   onPositionSelect,
   loading = false,
 }: IntegralPositionsListProps) {
-  const [liquidityFilter, setLiquidityFilter] = useState<'all' | 'open' | 'closed'>('open')
+  const [liquidityFilter] = useState<'all' | 'open' | 'closed'>('open')
 
   const filteredPositions = useMemo(() => {
     switch (liquidityFilter) {
@@ -176,30 +176,6 @@ export default function IntegralPositionsList({
       <div className='mb-3 flex items-center justify-between'>
         <h3 className='text-lg font-medium'>My Positions</h3>
         <div className='flex items-center gap-4'>
-          <div className='flex items-center gap-2'>
-            <span className='text-sm text-neutral-400'>Filter:</span>
-            <div className='flex rounded-lg bg-neutral-800 p-1'>
-              {[
-                { value: 'all', label: 'All' },
-                { value: 'open', label: 'Open' },
-                { value: 'closed', label: 'Closed' },
-              ].map(option => (
-                <button
-                  type='button'
-                  key={option.value}
-                  onClick={() => setLiquidityFilter(option.value as 'all' | 'open' | 'closed')}
-                  className={cn(
-                    'rounded-md px-3 py-1 text-xs font-medium transition-colors',
-                    liquidityFilter === option.value
-                      ? 'bg-primary-600 text-white'
-                      : 'text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200',
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
           <span className='text-sm text-neutral-400'>
             {filteredPositions.length} position{filteredPositions.length !== 1 ? 's' : ''}
           </span>

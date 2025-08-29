@@ -1,11 +1,11 @@
 'use client'
 
-import { Filter, Plus, Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import Link from 'next/link'
 import React, { useState } from 'react'
 
 import Box from '@/components/box'
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import Input from '@/components/input'
 import IntegralPoolsTable from '@/components/integral/pools/IntegralPoolsTable'
 import { useTableParams } from '@/components/serverTable/useTableParams'
@@ -34,10 +34,11 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
   const [searchTerm, setSearchTerm] = useState('')
   const [showOnlyMyPools, setShowOnlyMyPools] = useState(false)
   const [showOnlyFarming, setShowOnlyFarming] = useState(false)
+  // eslint-disable-next-line unused-imports/no-unused-vars
   const [showFilters, setShowFilters] = useState(false)
 
   // Fetch and filter pools
-  const { pools, loading, error, totalPools, filteredCount } = useFilteredIntegralPools({
+  const { pools, loading, error } = useFilteredIntegralPools({
     searchTerm,
     showOnlyMyPools,
     showOnlyFarming,
@@ -66,17 +67,9 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
       </div>
 
       {/* Stats Cards */}
-      <div className='mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <div className='mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2'>
         <Box className='p-4'>
-          <p className='text-sm text-neutral-400'>Total Pools</p>
-          <p className='mt-1 text-2xl font-bold'>{totalPools}</p>
-        </Box>
-        <Box className='p-4'>
-          <p className='text-sm text-neutral-400'>Filtered Pools</p>
-          <p className='mt-1 text-2xl font-bold'>{filteredCount}</p>
-        </Box>
-        <Box className='p-4'>
-          <p className='text-sm text-neutral-400'>Total TVL</p>
+          <p className='text-sm text-neutral-400'>TVL</p>
           <p className='mt-1 text-2xl font-bold'>
             $
             {formatAmount(
@@ -115,7 +108,7 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
               />
             </div>
 
-            <SecondaryButton onClick={() => setShowFilters(!showFilters)} className='gap-2'>
+            {/* <SecondaryButton onClick={() => setShowFilters(!showFilters)} className='gap-2'>
               <Filter size={20} />
               Filters
               {(showOnlyMyPools || showOnlyFarming) && (
@@ -123,7 +116,7 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
                   {(showOnlyMyPools ? 1 : 0) + (showOnlyFarming ? 1 : 0)}
                 </span>
               )}
-            </SecondaryButton>
+            </SecondaryButton> */}
           </div>
 
           {/* Expandable Filter Options */}

@@ -11,6 +11,7 @@ import IntegralLiquidityChartRangeInput from '@/components/common/AddLiquidity/F
 import { IntegralEnterAmounts } from '@/components/common/AddLiquidity/Integral/IntegralEnterAmounts'
 import IntegralManualAdd from '@/components/common/AddLiquidity/Integral/IntegralManualAdd'
 import Selection from '@/components/selection'
+import Skeleton from '@/components/skeleton'
 import { TextHeading } from '@/components/typography'
 import { useCurrency, useStableTokens } from '@/hooks/fusion/Tokens'
 import { unwrappedSymbol } from '@/lib/utils'
@@ -69,6 +70,7 @@ export default function IntegralPositionCreate({
       tickUpper,
       mintInfo.pool,
     )
+  const loading = !mintInfo?.poolState
   const leftPrice = useMemo(
     () => (baseCurrency?.wrapped?.sortsBefore(quoteCurrency?.wrapped) ? priceLower : priceUpper?.invert()),
     [baseCurrency, quoteCurrency, priceLower, priceUpper],
@@ -217,74 +219,84 @@ export default function IntegralPositionCreate({
 
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-      <div className='lg:col-span-2'>
-        <Box className='flex flex-col gap-3 p-4'>
-          <PresetRanges
-            mintInfo={mintInfo}
-            isStablecoinPair={isStablecoinPair}
-            activePreset
-            handlePresetRangeSelection={handlePresetRangeSelection}
-          />
-          <div className='flex items-center justify-between'>
-            <TextHeading>{t('Price Range')}</TextHeading>
-            <Selection data={assetSelections} isSmall />
-          </div>
-          <RangeSelector
-            priceLower={priceLower}
-            priceUpper={priceUpper}
-            getDecrementLower={getDecrementLower}
-            getIncrementLower={getIncrementLower}
-            getDecrementUpper={getDecrementUpper}
-            getIncrementUpper={getIncrementUpper}
-            onLeftRangeInput={onLeftRangeInput}
-            onRightRangeInput={onRightRangeInput}
-            currencyA={baseCurrency}
-            currencyB={quoteCurrency}
-            mintInfo={mintInfo}
-            disabled={!startPriceTypedValue && !mintInfo.price}
-          />
-          {activePreset === Presets.FULL && fullRangeWarningShown && (
-            <Warning className='text-sm'>{t('Full range position')}</Warning>
-          )}
-          {mintInfo.outOfRange && <Warning className='text-sm'>{t('Out range warning')}</Warning>}
-          {mintInfo.invalidRange && <Warning className='text-sm'>{t('Invalid range warning')}</Warning>}
-          {!mintInfo.noLiquidity && (
-            <div className='-mb-2 flex items-center justify-center'>
-              <TextHeading className='text-sm'>
-                {t('Current Price: [price] [symbolA] per [symbolB]', {
-                  price: currentPrice,
-                  symbolA: unwrappedSymbol(quoteCurrency),
-                  symbolB: unwrappedSymbol(baseCurrency),
-                })}
-              </TextHeading>
-            </div>
-          )}
-          {!mintInfo.noLiquidity && mintInfo.pool && (
-            <div className='mt-0'>
-              <IntegralLiquidityChartRangeInput
-                currencyA={baseCurrency ?? undefined}
-                currencyB={quoteCurrency ?? undefined}
-                feeAmount={mintInfo.dynamicFee}
-                ticksAtLimit={mintInfo.ticksAtLimit}
-                pool={mintInfo.pool}
-                price={price ? parseFloat(price) : undefined}
+      {loading ? (
+        <div className='lg:col-span-2'>
+          <Box className='flex flex-col gap-3 p-4'>
+            <Skeleton className='h-48 w-full' />
+          </Box>
+        </div>
+      ) : (
+        <>
+          <div className='lg:col-span-2'>
+            <Box className='flex flex-col gap-3 p-4'>
+              <PresetRanges
+                mintInfo={mintInfo}
+                isStablecoinPair={isStablecoinPair}
+                activePreset
+                handlePresetRangeSelection={handlePresetRangeSelection}
+              />
+              <div className='flex items-center justify-between'>
+                <TextHeading>{t('Price Range')}</TextHeading>
+                <Selection data={assetSelections} isSmall />
+              </div>
+              <RangeSelector
                 priceLower={priceLower}
                 priceUpper={priceUpper}
+                getDecrementLower={getDecrementLower}
+                getIncrementLower={getIncrementLower}
+                getDecrementUpper={getDecrementUpper}
+                getIncrementUpper={getIncrementUpper}
                 onLeftRangeInput={onLeftRangeInput}
                 onRightRangeInput={onRightRangeInput}
-                interactive
+                currencyA={baseCurrency}
+                currencyB={quoteCurrency}
+                mintInfo={mintInfo}
+                disabled={!startPriceTypedValue && !mintInfo.price}
               />
-            </div>
-          )}
-        </Box>
-      </div>
+              {activePreset === Presets.FULL && fullRangeWarningShown && (
+                <Warning className='text-sm'>{t('Full range position')}</Warning>
+              )}
+              {mintInfo.outOfRange && <Warning className='text-sm'>{t('Out range warning')}</Warning>}
+              {mintInfo.invalidRange && <Warning className='text-sm'>{t('Invalid range warning')}</Warning>}
+              {!mintInfo.noLiquidity && (
+                <div className='-mb-2 flex items-center justify-center'>
+                  <TextHeading className='text-sm'>
+                    {t('Current Price: [price] [symbolA] per [symbolB]', {
+                      price: currentPrice,
+                      symbolA: unwrappedSymbol(quoteCurrency),
+                      symbolB: unwrappedSymbol(baseCurrency),
+                    })}
+                  </TextHeading>
+                </div>
+              )}
+              {!mintInfo.noLiquidity && mintInfo.pool && (
+                <div className='mt-0'>
+                  <IntegralLiquidityChartRangeInput
+                    currencyA={baseCurrency ?? undefined}
+                    currencyB={quoteCurrency ?? undefined}
+                    feeAmount={mintInfo.dynamicFee}
+                    ticksAtLimit={mintInfo.ticksAtLimit}
+                    pool={mintInfo.pool}
+                    price={price ? parseFloat(price) : undefined}
+                    priceLower={priceLower}
+                    priceUpper={priceUpper}
+                    onLeftRangeInput={onLeftRangeInput}
+                    onRightRangeInput={onRightRangeInput}
+                    interactive
+                  />
+                </div>
+              )}
+            </Box>
+          </div>
 
-      <div>
-        <Box className='flex flex-col gap-3 p-6'>
-          <IntegralEnterAmounts currencyA={baseCurrency} currencyB={quoteCurrency} mintInfo={mintInfo} />
-          <IntegralManualAdd mintInfo={mintInfo} />
-        </Box>
-      </div>
+          <div>
+            <Box className='flex flex-col gap-3 p-6'>
+              <IntegralEnterAmounts currencyA={baseCurrency} currencyB={quoteCurrency} mintInfo={mintInfo} />
+              <IntegralManualAdd mintInfo={mintInfo} />
+            </Box>
+          </div>
+        </>
+      )}
     </div>
   )
 }
