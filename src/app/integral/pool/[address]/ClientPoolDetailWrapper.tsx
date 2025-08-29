@@ -3,9 +3,9 @@
 import { ArrowLeft, Plus, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { Address } from 'viem'
-import { useAccount, useChainId } from 'wagmi'
+import { useAccount } from 'wagmi'
 
 import Box from '@/components/box'
 import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
@@ -19,7 +19,6 @@ import { formatAmount } from '@/lib/utils'
 import { useClients } from '@/state/integral/graphql/useClients'
 import { useIntegralPool } from '@/state/integral/pools/hooks'
 import { useFormattedIntegralPositions, useIntegralPositionsByPool } from '@/state/integral/positions/hooks'
-import { getPositionFees } from '@/state/integral/positions/queries'
 import { IntegralPool } from '@/state/integral/types'
 
 interface ClientPoolDetailWrapperProps {
@@ -30,10 +29,8 @@ interface ClientPoolDetailWrapperProps {
 export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientPoolDetailWrapperProps) {
   const router = useRouter()
   const { isConnected } = useAccount()
-  const chainId = useChainId()
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(null)
   const [showCreatePosition, setShowCreatePosition] = useState<boolean>(false)
-  const [positionsFees, setPositionsFees] = useState<any>()
 
   // Fetch pool data
   const { pool, loading: poolLoading, refetch: refetchPool } = useIntegralPool(poolId)
@@ -65,38 +62,16 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
     poolFeeData?.poolDayDatas,
   )
 
-  const lastPositionsData = useRef<string>('')
-
   // Get selected position
-  const selectedPosition = formattedPositions.find(p => p.id === selectedPositionId) || formattedPositions[0]
+  const selectedPosition =
+    formattedPositions.find(p => p.id === selectedPositionId) ||
+    (formattedPositions.length > 0 ? formattedPositions.filter(p => p.liquidityUSD > 0)[0] : null)
 
   // Handle refresh
   const handleRefresh = async () => {
     await Promise.all([refetchPool(), refetchPositions()])
   }
 
-  useEffect(() => {
-    async function getPositionsFees() {
-      const fees = await Promise.all(
-        formattedPositions.map(({ pool: integralPool, uncheckedPosition, owner, id }) =>
-          getPositionFees(integralPool, uncheckedPosition?.pool, owner, Number(id), chainId, nativePrice),
-        ),
-      )
-      setPositionsFees(fees)
-    }
-
-    const currentPositionsKey = formattedPositions
-      ? JSON.stringify({
-          positions: formattedPositions.map(p => ({ id: p.id, owner: p.owner })),
-          chainId,
-        })
-      : ''
-
-    if (formattedPositions && formattedPositions.length > 0 && currentPositionsKey !== lastPositionsData.current) {
-      lastPositionsData.current = currentPositionsKey
-      getPositionsFees()
-    }
-  }, [formattedPositions, chainId, nativePrice])
   if (!displayPool && !poolLoading) {
     return (
       <div className='mx-auto w-full max-w-7xl p-4 lg:p-6'>
@@ -227,7 +202,6 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
                   selectedPositionId={selectedPositionId}
                   onPositionSelect={setSelectedPositionId}
                   loading={positionsLoading}
-                  positionsFees={positionsFees}
                 />
               )}
             </Box>
@@ -235,13 +209,7 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
 
           {/* Right Column: Selected Position Card */}
           <div>
-            {isConnected && (
-              <IntegralPositionCard
-                position={selectedPosition || null}
-                loading={positionsLoading}
-                positionsFees={positionsFees}
-              />
-            )}
+            {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
           </div>
         </div>
       )}

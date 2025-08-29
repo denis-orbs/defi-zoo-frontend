@@ -25,7 +25,7 @@ export const mintPositionAlgebraIntegral = async ({
   const minimumAmounts = position.mintAmountsWithSlippage(allowedSlippage)
   const amount0Min = toHex(minimumAmounts.amount0)
   const amount1Min = toHex(minimumAmounts.amount1)
-  writeAndWatchContract({
+  return await writeAndWatchContract({
     address: CONTRACTS.algebraIntegralPositionManager[chainId] as Address,
     abi: integralNonfungiblePositionManagerAbi,
     functionName: 'mint',

@@ -1,28 +1,26 @@
 'use client'
 
 import { tickToPrice } from '@cryptoalgebra/custom-pools-sdk'
-import React, { useState } from 'react'
+import React from 'react'
 import { useChainId } from 'wagmi'
 
-import PositionRangeChart from '@/components/addLiquidity/PositionRangeChart'
 import Box from '@/components/box'
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import IntegralRemoveLiquidityModal from '@/components/integral/positions/IntegralRemoveLiquidityModal'
 import { TextHeading } from '@/components/typography'
 import { cn, formatAmount } from '@/lib/utils'
 import { useCollectIntegralFees } from '@/state/integral/positions/hooks'
 import { FormattedIntegralPosition } from '@/state/integral/types'
 
+import IntegralIncreaseLiquidityModal from './IntegralIncreaseLiquidityModal'
 import IntegralPositionNFT from './IntegralPositionNFT'
 
 interface IntegralPositionCardProps {
   position: FormattedIntegralPosition | null
   loading?: boolean
-  positionsFees?: any
 }
 
-export default function IntegralPositionCard({ position, loading, positionsFees }: IntegralPositionCardProps) {
-  const [openModal, setOpenModal] = useState(false)
+export default function IntegralPositionCard({ position, loading }: IntegralPositionCardProps) {
   const chainId = useChainId()
   const { mutate: collectIntegralFees, isPending } = useCollectIntegralFees()
   const pool = position?.integralPool
@@ -47,8 +45,10 @@ export default function IntegralPositionCard({ position, loading, positionsFees 
   const token0Amount = position.uncheckedPosition?.amount0.toExact()
   const token1Amount = position.uncheckedPosition?.amount1.toExact()
 
-  const findPositionFee = positionsFees?.find((fee: any) => fee.tokenId === Number(position.id)) || { feesUSD: [0, 0] }
-  const feesUSD = findPositionFee.feesUSD[0] + findPositionFee.feesUSD[1]
+  const feesUSD =
+    position.fees && position.fees.feesUSD && position.fees.feesUSD.length > 0
+      ? position.fees.feesUSD[0] + position.fees.feesUSD[1]
+      : 0
 
   const isFullRange =
     position.uncheckedPosition?.tickLower === -887220 && position.uncheckedPosition?.tickUpper === 887220
@@ -96,16 +96,14 @@ export default function IntegralPositionCard({ position, loading, positionsFees 
           className='w-full'
           disabled={feesUSD === 0 || isPending}
           onClick={() => {
-            console.log('Collect fees for position:', position.id)
             collectIntegralFees({
               poolId: position.pool.id,
               tokenId: Number(position.id),
               recipient: position.owner,
               chainId,
-              amount: findPositionFee.feesRaw[0] + findPositionFee.feesRaw[1],
-              amount0: findPositionFee.feesRaw[0],
-              amount1: findPositionFee.feesRaw[1],
-              amountUSD: feesUSD,
+              amount0: position.fees?.feesRaw[0].toExact(),
+              amount1: position.fees?.feesRaw[1].toExact(),
+              amountUSD: feesUSD.toString(),
             })
           }}
         >
@@ -127,7 +125,7 @@ export default function IntegralPositionCard({ position, loading, positionsFees 
           </div>
         </div>
       </div>
-      {position.uncheckedPosition && pool && <PositionRangeChart pool={pool} position={position.uncheckedPosition} />}
+      {/* {position.uncheckedPosition && pool && <PositionRangeChart pool={pool} position={position.uncheckedPosition} />} */}
 
       {/* Price Range */}
       <div className='mb-6'>
@@ -170,23 +168,8 @@ export default function IntegralPositionCard({ position, loading, positionsFees 
 
       {/* Action Buttons */}
       <div className='grid grid-cols-2 gap-3'>
-        <SecondaryButton
-          onClick={() => {
-            // TODO: Implement increase liquidity
-            console.log('Increase liquidity for position:', position.id)
-          }}
-        >
-          Increase
-        </SecondaryButton>
-        <SecondaryButton
-          onClick={() => {
-            console.log('Remove liquidity for position:', position.id)
-            setOpenModal(true)
-          }}
-        >
-          Remove
-        </SecondaryButton>
-        <IntegralRemoveLiquidityModal isOpen={openModal} onClose={() => setOpenModal(false)} position={position} />
+        <IntegralIncreaseLiquidityModal position={position} />
+        <IntegralRemoveLiquidityModal position={position} />
       </div>
     </Box>
   )

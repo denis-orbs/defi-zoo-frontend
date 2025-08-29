@@ -1,12 +1,12 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 
 import CircleImage from '@/components/image/CircleImage'
 import ServerTable from '@/components/serverTable'
 import { SortOption } from '@/components/table/SortOption'
 import { cn, formatAmount } from '@/lib/utils'
-import { FormattedIntegralPosition, IntegralPool } from '@/state/integral/types'
+import { FormattedIntegralPosition } from '@/state/integral/types'
 
 interface IntegralPositionsListProps {
   positions: FormattedIntegralPosition[]
@@ -14,7 +14,6 @@ interface IntegralPositionsListProps {
   // eslint-disable-next-line react/no-unused-prop-types
   onPositionSelect?: (positionId: string) => void
   loading?: boolean
-  positionsFees?: any
 }
 
 // Format position pair for display
@@ -66,11 +65,12 @@ function LiquidityCell({ value }: { value: number }) {
 }
 
 // Format fees cell
-function FeesCell({ positionsFees, index, pool }: { positionsFees: any; index: number; pool: IntegralPool }) {
-  if (!positionsFees || !pool) return <span>$0</span>
-  const findPositionFee = positionsFees.find((fee: any) => fee.tokenId === index) || { feesUSD: [0, 0] }
-  const fees0USD = findPositionFee.feesUSD[0]
-  const fees1USD = findPositionFee.feesUSD[1]
+function FeesCell({ position }: { position: FormattedIntegralPosition }) {
+  if (!position.fees || !position.fees.feesUSD || position.fees.feesUSD.length === 0) {
+    return <span>$0</span>
+  }
+  const fees0USD = position.fees.feesUSD[0]
+  const fees1USD = position.fees.feesUSD[1]
 
   return <span>${formatAmount(fees0USD + fees1USD, false, 2)}</span>
 }
@@ -85,8 +85,21 @@ export default function IntegralPositionsList({
   selectedPositionId,
   onPositionSelect,
   loading = false,
-  positionsFees,
 }: IntegralPositionsListProps) {
+  const [liquidityFilter, setLiquidityFilter] = useState<'all' | 'open' | 'closed'>('open')
+
+  const filteredPositions = useMemo(() => {
+    switch (liquidityFilter) {
+      case 'open':
+        return positions.filter(position => position.liquidityUSD > 0)
+      case 'closed':
+        return positions.filter(position => position.liquidityUSD <= 0)
+      case 'all':
+      default:
+        return positions
+    }
+  }, [positions, liquidityFilter])
+
   // Define sort options for the table
   const sortOptions: SortOption[] = [
     {
@@ -124,12 +137,12 @@ export default function IntegralPositionsList({
   // Format data for ServerTable
   const formattedData = useMemo(
     () =>
-      positions.map(position => ({
+      filteredPositions.map(position => ({
         id: position.id,
         pair: <PositionPairCell position={position} />,
         inRange: <StatusCell inRange={position.inRange} />,
         liquidityUSD: <LiquidityCell value={position.liquidityUSD} />,
-        feesUSD: <FeesCell positionsFees={positionsFees} index={Number(position.id)} pool={position.pool} />,
+        feesUSD: <FeesCell position={position} />,
         apr: <APRCell value={position.apr} />,
         // Add raw values for sorting
         _liquidityUSD: position.liquidityUSD,
@@ -137,16 +150,22 @@ export default function IntegralPositionsList({
         _apr: position.apr,
         _inRange: position.inRange ? 1 : 0,
       })),
-    [positions, positionsFees],
+    [filteredPositions],
   )
 
   // Handle empty state
-  if (!loading && positions.length === 0) {
+  if (!loading && filteredPositions.length === 0) {
     return (
       <div className='flex h-48 items-center justify-center rounded-xl bg-neutral-900/50'>
         <div className='text-center'>
           <p className='text-lg font-medium text-neutral-400'>No positions</p>
-          <p className='mt-1 text-sm text-neutral-500'>Add liquidity to create your first position</p>
+          <p className='mt-1 text-sm text-neutral-500'>
+            {liquidityFilter === 'open'
+              ? 'No open positions found'
+              : liquidityFilter === 'closed'
+                ? 'No closed positions found'
+                : 'Add liquidity to create your first position'}
+          </p>
         </div>
       </div>
     )
@@ -156,9 +175,35 @@ export default function IntegralPositionsList({
     <div className='w-full'>
       <div className='mb-3 flex items-center justify-between'>
         <h3 className='text-lg font-medium'>My Positions</h3>
-        <span className='text-sm text-neutral-400'>
-          {positions.length} position{positions.length !== 1 ? 's' : ''}
-        </span>
+        <div className='flex items-center gap-4'>
+          <div className='flex items-center gap-2'>
+            <span className='text-sm text-neutral-400'>Filter:</span>
+            <div className='flex rounded-lg bg-neutral-800 p-1'>
+              {[
+                { value: 'all', label: 'All' },
+                { value: 'open', label: 'Open' },
+                { value: 'closed', label: 'Closed' },
+              ].map(option => (
+                <button
+                  type='button'
+                  key={option.value}
+                  onClick={() => setLiquidityFilter(option.value as 'all' | 'open' | 'closed')}
+                  className={cn(
+                    'rounded-md px-3 py-1 text-xs font-medium transition-colors',
+                    liquidityFilter === option.value
+                      ? 'bg-primary-600 text-white'
+                      : 'text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200',
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <span className='text-sm text-neutral-400'>
+            {filteredPositions.length} position{filteredPositions.length !== 1 ? 's' : ''}
+          </span>
+        </div>
       </div>
 
       <ServerTable

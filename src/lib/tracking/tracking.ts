@@ -170,7 +170,7 @@ export const trackLiquidity = ({
     : unstake
       ? 'unstake-liquidity'
       : add
-        ? 'add-liquidity'
+        ? 'add-liquidityss'
         : 'stake-liquidity'
   try {
     let parameters: any
@@ -381,7 +381,6 @@ export const trackAirdrop = ({ walletAddress, amount, currency }: AirdropParams)
 
 export const trackCollectIntegralFees = ({
   walletAddress,
-  amount,
   amount0,
   amount1,
   poolId,
@@ -393,7 +392,6 @@ export const trackCollectIntegralFees = ({
   try {
     trackEvent(eventType, eventName, {
       walletAddress: walletAddress.substring(2),
-      amount,
       amount0,
       amount1,
       poolId,

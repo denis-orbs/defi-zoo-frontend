@@ -99,7 +99,6 @@ export type AirdropParams = {
 
 export type CollectIntegralFeesParams = {
   walletAddress: string
-  amount: string | number
   amount0: string | number
   amount1: string | number
   poolId: string

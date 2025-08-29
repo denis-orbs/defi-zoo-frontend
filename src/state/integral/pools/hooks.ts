@@ -380,7 +380,7 @@ export function useAlgebraIntegralDeposit() {
         })
       }
 
-      return mintPositionAlgebraIntegral({
+      return await mintPositionAlgebraIntegral({
         position,
         slippage,
         recipient: account,
@@ -397,7 +397,12 @@ export function useAlgebraIntegralDeposit() {
     },
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
-      queryClient.invalidateQueries({ queryKey: ['algebra', 'integralManualPositions', chainId, account] })
+      queryClient.invalidateQueries({ queryKey: ['integralPool', chainId] })
+      queryClient.invalidateQueries({ queryKey: ['integralPools', chainId, account] })
+
+      queryClient.invalidateQueries({
+        queryKey: ['readContracts'],
+      })
 
       trackLiquidity({
         add: true,

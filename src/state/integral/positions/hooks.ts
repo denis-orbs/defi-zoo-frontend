@@ -1,8 +1,8 @@
-import { computeCustomPoolAddress, computePoolAddress, Position, Token } from '@cryptoalgebra/custom-pools-sdk'
+import { computeCustomPoolAddress, computePoolAddress, Pool, Position, Token } from '@cryptoalgebra/custom-pools-sdk'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Address } from 'viem'
+import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId, useReadContract, useReadContracts } from 'wagmi'
 
 import CONTRACTS, { ContractName } from '@/config/contracts'
@@ -11,11 +11,13 @@ import { ZERO_ADDRESS } from '@/constant'
 import { algebraPoolAbi, integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 import { PoolFeeDataFieldsFragment } from '@/graphql/generated/graphql'
 import { trackCollectIntegralFees } from '@/lib/tracking/tracking'
+import { useApproveToken } from '@/state/assets/hooks'
+import { checkTokenAllowance } from '@/state/assets/queries'
 import { usePool } from '@/state/integral/pools/hooks'
 
 import { createUncheckedPosition } from './createUncheckedPosition'
-import { collectIntegralFees, removeLiquidityIntegral } from './mutations'
-import { fetchIntegralPosition, getPositionAPR } from './queries'
+import { collectIntegralFees, increaseLiquidityIntegral, removeLiquidityIntegral } from './mutations'
+import { fetchIntegralPosition, getPositionAPR, getPositionFees } from './queries'
 import {
   brandPosition,
   FormattedIntegralPosition,
@@ -44,6 +46,9 @@ export function useIntegralPositions(): IntegralPositionsResult {
           },
         ]
       : [],
+    query: {
+      enabled: !!account,
+    },
   })
 
   const balance = balanceData?.[0]?.result
@@ -248,7 +253,7 @@ export function useFormattedIntegralPositions(
     functionName: 'liquidity',
     chainId,
   })
-  return useMemo(() => {
+  const basePositions = useMemo(() => {
     if (!pool || !positions || !poolEntity) return []
 
     return positions.map(position => {
@@ -282,6 +287,25 @@ export function useFormattedIntegralPositions(
       }
     })
   }, [pool, positions, poolEntity, liquidity.data, poolFeeData, nativePrice])
+
+  const { data: fees } = useQuery({
+    queryKey: ['position-fees', chainId, basePositions.map(p => p.id)],
+    queryFn: async () =>
+      Promise.all(
+        basePositions.map(p =>
+          getPositionFees(p.pool, p.uncheckedPosition?.pool, p.owner, Number(p.id), chainId, nativePrice!),
+        ),
+      ),
+    enabled: !!basePositions.length && !!nativePrice,
+  })
+
+  return useMemo(() => {
+    if (!fees) return basePositions
+    return basePositions.map(pos => {
+      const f = fees.find(ff => ff.tokenId.toString() === pos.id)
+      return { ...pos, fees: f }
+    })
+  }, [basePositions, fees])
 }
 
 export function useCollectIntegralFees() {
@@ -299,24 +323,31 @@ export function useCollectIntegralFees() {
       tokenId: number
       recipient: Address
       chainId: number
-      amount: string
       amount0: string
       amount1: string
       amountUSD: string
     }) => {
       if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
-      return collectIntegralFees({
+      return await collectIntegralFees({
         tokenId,
         recipient,
         chainId,
       })
     },
     onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['integralPool', variables.chainId, variables.poolId] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['integralPool', variables.chainId] })
+      queryClient.invalidateQueries({ queryKey: ['integralPools', variables.chainId, account] })
+
+      queryClient.invalidateQueries({
+        queryKey: ['readContracts'],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ['position-fees'],
+      })
       trackCollectIntegralFees({
         walletAddress: account as string,
-        amount: variables.amount0,
         amount0: variables.amount0,
         amount1: variables.amount1,
         poolId: variables.poolId,
@@ -357,10 +388,103 @@ export function useRemoveLiquidityIntegral() {
         amount1Min,
         deadline,
         chainId,
+        recipient: account,
       })
     },
     onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['integralPool', variables.chainId, variables.tokenId] })
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['integralPool', variables.chainId] })
+      queryClient.invalidateQueries({ queryKey: ['integralPools', variables.chainId, account] })
+
+      queryClient.invalidateQueries({
+        queryKey: ['readContracts'],
+      })
+    },
+  })
+}
+
+export function useIncreaseLiquidityIntegral() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+  const { mutateAsync: approve } = useApproveToken()
+
+  return useMutation({
+    mutationFn: async ({
+      pool,
+      tokenId,
+      amount0Desired,
+      amount1Desired,
+      amount0Min,
+      amount1Min,
+      deadline,
+      chainId,
+    }: {
+      pool: Pool
+      tokenId: number
+      amount0Desired: string
+      amount1Desired: string
+      amount0Min: string
+      amount1Min: string
+      deadline: number
+      chainId: number
+    }) => {
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
+
+      const { token0, token1 } = pool
+      const amount0Wei = parseUnits(amount0Desired, token0.decimals)
+      const amount1Wei = parseUnits(amount1Desired, token1.decimals)
+
+      const isToken0Approved = await checkTokenAllowance({
+        tokenAddress: token0.address as Address,
+        spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+        amount: amount0Wei.toString(),
+        owner: account,
+      })
+
+      const isToken1Approved = await checkTokenAllowance({
+        tokenAddress: token1.address as Address,
+        spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+        amount: amount1Wei.toString(),
+        owner: account,
+      })
+
+      if (!isToken0Approved) {
+        await approve({
+          tokenAddress: token0.address as Address,
+          spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+          amount: amount0Wei.toString(),
+          symbol: token0.symbol,
+        })
+      }
+
+      if (!isToken1Approved) {
+        await approve({
+          tokenAddress: token1.address as Address,
+          spender: CONTRACTS.algebraIntegralPositionManager[chainId],
+          amount: amount1Wei.toString(),
+          symbol: token1.symbol,
+        })
+      }
+
+      return increaseLiquidityIntegral({
+        tokenId,
+        amount0Desired: amount0Wei.toString(),
+        amount1Desired: amount1Wei.toString(),
+        amount0Min,
+        amount1Min,
+        deadline,
+        chainId,
+      })
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['integralPool', variables.chainId] })
+      queryClient.invalidateQueries({ queryKey: ['integralPools', variables.chainId, account] })
+
+      queryClient.invalidateQueries({
+        queryKey: ['readContracts'],
+      })
     },
   })
 }
