@@ -44,7 +44,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     isNative: true,
   },
   [tac.id]: {
-    name: 'Tac',
+    name: 'TAC',
     symbol: 'TAC',
     chainId: tac.id,
     decimals: 18,

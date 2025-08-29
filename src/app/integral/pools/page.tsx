@@ -85,17 +85,17 @@ function PoolsLoadingSkeleton() {
 }
 
 export default async function IntegralPoolsPage() {
-  const { dehydratedState, initialPools } = await fetchPoolsData()
+  const { dehydratedState } = await fetchPoolsData()
 
   // If we couldn't get data on the server, just render the client component directly
   if (!dehydratedState) {
-    return <ClientPoolsWrapper initialPools={[]} />
+    return <ClientPoolsWrapper />
   }
 
   return (
     <HydrationBoundary state={dehydratedState}>
       <Suspense fallback={<PoolsLoadingSkeleton />}>
-        <ClientPoolsWrapper initialPools={initialPools} />
+        <ClientPoolsWrapper />
       </Suspense>
     </HydrationBoundary>
   )

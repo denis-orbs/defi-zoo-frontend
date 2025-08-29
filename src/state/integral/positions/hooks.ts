@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { Address, parseUnits } from 'viem'
 import { useAccount, useChainId, useReadContract, useReadContracts } from 'wagmi'
 
+import { NATIVE_CURRENCY } from '@/config'
 import CONTRACTS, { ContractName } from '@/config/contracts'
 import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
 import { algebraPoolAbi, integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 import { PoolFeeDataFieldsFragment } from '@/graphql/generated/graphql'
 import { trackCollectIntegralFees } from '@/lib/tracking/tracking'
-import { useApproveToken } from '@/state/assets/hooks'
+import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { usePool } from '@/state/integral/pools/hooks'
 
@@ -411,6 +412,7 @@ export function useIncreaseLiquidityIntegral() {
   const queryClient = useQueryClient()
   const { address: account } = useAccount()
   const { mutateAsync: approve } = useApproveToken()
+  const { mutateAsync: wrap } = useWrapNativeToken()
 
   return useMutation({
     mutationFn: async ({
@@ -422,6 +424,7 @@ export function useIncreaseLiquidityIntegral() {
       amount1Min,
       deadline,
       chainId,
+      amountToWrap,
     }: {
       pool: Pool
       tokenId: number
@@ -431,12 +434,18 @@ export function useIncreaseLiquidityIntegral() {
       amount1Min: string
       deadline: number
       chainId: number
+      amountToWrap?: string
     }) => {
       if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
       const { token0, token1 } = pool
       const amount0Wei = parseUnits(amount0Desired, token0.decimals)
       const amount1Wei = parseUnits(amount1Desired, token1.decimals)
+      const amountToWrapWei = amountToWrap ? parseUnits(amountToWrap, NATIVE_CURRENCY[chainId].decimals) : undefined
+
+      if (amountToWrapWei) {
+        await wrap({ amountWei: amountToWrapWei, chainId })
+      }
 
       const isToken0Approved = await checkTokenAllowance({
         tokenAddress: token0.address as Address,

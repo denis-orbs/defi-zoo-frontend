@@ -14,13 +14,7 @@ import { formatAmount } from '@/lib/utils'
 import { useFilteredIntegralPools } from '@/state/integral/pools/hooks'
 import { IntegralPoolListItem } from '@/state/integral/types'
 
-interface ClientPoolsWrapperProps {
-  // kept for SSR hydration compatibility
-  // eslint-disable-next-line react/no-unused-prop-types
-  initialPools: IntegralPoolListItem[]
-}
-
-export default function ClientPoolsWrapper({ initialPools: _initialPools }: ClientPoolsWrapperProps) {
+export default function ClientPoolsWrapper() {
   // Get table params from URL
   const {
     sort: currentSort,

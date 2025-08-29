@@ -13,7 +13,8 @@ import IntegralManualAdd from '@/components/common/AddLiquidity/Integral/Integra
 import Selection from '@/components/selection'
 import Skeleton from '@/components/skeleton'
 import { TextHeading } from '@/components/typography'
-import { useCurrency, useStableTokens } from '@/hooks/fusion/Tokens'
+import { useStableTokens } from '@/hooks/fusion/Tokens'
+import { useCurrency } from '@/hooks/integral/useCurrency'
 import { unwrappedSymbol } from '@/lib/utils'
 import {
   useActivePreset,
@@ -36,11 +37,13 @@ export default function IntegralPositionCreate({
   deployer: Address
 }) {
   const { t } = useTranslation()
+
   const currencyA = useCurrency(token0 ?? undefined)
   const currencyB = useCurrency(token1 ?? undefined)
   const [isReverse, setIsReverse] = useState<boolean>(true)
   const baseCurrency = useMemo(() => (isReverse ? currencyB : currencyA), [isReverse, currencyA, currencyB])
   const quoteCurrency = useMemo(() => (isReverse ? currencyA : currencyB), [isReverse, currencyA, currencyB])
+
   const [fullRangeWarningShown, setFullRangeWarningShown] = useState<boolean>(true)
   const stableAssets = useStableTokens()
   const activePreset = useActivePreset()
@@ -71,15 +74,7 @@ export default function IntegralPositionCreate({
       mintInfo.pool,
     )
   const loading = !mintInfo?.poolState
-  const leftPrice = useMemo(
-    () => (baseCurrency?.wrapped?.sortsBefore(quoteCurrency?.wrapped) ? priceLower : priceUpper?.invert()),
-    [baseCurrency, quoteCurrency, priceLower, priceUpper],
-  )
 
-  const rightPrice = useMemo(
-    () => (baseCurrency?.wrapped?.sortsBefore(quoteCurrency?.wrapped) ? priceUpper : priceLower?.invert()),
-    [baseCurrency, quoteCurrency, priceLower, priceUpper],
-  )
   const isStablecoinPair = useMemo(() => {
     const stablecoins = stableAssets.map(token => token.wrapped?.address ?? token.address)
     const baseAddress = baseCurrency?.wrapped?.address ?? (baseCurrency as any)?.address
@@ -111,55 +106,6 @@ export default function IntegralPositionCreate({
     [getSetFullRange, onLeftRangeInput, onRightRangeInput, price],
   )
 
-  const risk = useMemo(() => {
-    const upPrice = rightPrice?.toSignificant(5)
-    const downPrice = leftPrice?.toSignificant(5)
-    if (!upPrice || !downPrice || !price) return
-
-    const upperPercent = 100 - (Number(price) / Number(upPrice)) * 100
-    const lowerPercent = Math.abs(100 - (Number(price) / Number(downPrice)) * 100)
-
-    const rangePercent =
-      Number(downPrice) > Number(price) && Number(upPrice) > 0
-        ? upperPercent - lowerPercent
-        : upperPercent + lowerPercent
-
-    if (rangePercent < 7.5) {
-      return 5
-    }
-    if (rangePercent < 15) {
-      return (15 - rangePercent) / 7.5 + 4
-    }
-    if (rangePercent < 30) {
-      return (30 - rangePercent) / 15 + 3
-    }
-    if (rangePercent < 60) {
-      return (60 - rangePercent) / 30 + 2
-    }
-    if (rangePercent < 120) {
-      return (120 - rangePercent) / 60 + 1
-    }
-    return 1
-  }, [price, rightPrice, leftPrice])
-
-  const _risk = useMemo(() => {
-    const res = []
-    const split = risk?.toString().split('.')
-
-    if (!split) return
-
-    for (let i = 0; i < 10; i++) {
-      if (i < +split[0]) {
-        res.push(100)
-      } else if (i === +split[0]) {
-        res.push(parseFloat(`0.${split[1]}`) * 100)
-      } else {
-        res.push(0)
-      }
-    }
-
-    return res
-  }, [risk])
   const currentPrice = useMemo(() => {
     if (!mintInfo?.price) return
 
@@ -292,7 +238,7 @@ export default function IntegralPositionCreate({
           <div>
             <Box className='flex flex-col gap-3 p-6'>
               <IntegralEnterAmounts currencyA={baseCurrency} currencyB={quoteCurrency} mintInfo={mintInfo} />
-              <IntegralManualAdd mintInfo={mintInfo} />
+              <IntegralManualAdd mintInfo={mintInfo} isReverse={isReverse} />
             </Box>
           </div>
         </>
