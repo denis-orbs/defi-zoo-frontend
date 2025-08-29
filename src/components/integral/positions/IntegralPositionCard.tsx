@@ -4,6 +4,7 @@ import { tickToPrice } from '@cryptoalgebra/custom-pools-sdk'
 import React from 'react'
 import { useChainId } from 'wagmi'
 
+import PositionRangeChart from '@/components/addLiquidity/PositionRangeChart'
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
 import IntegralRemoveLiquidityModal from '@/components/integral/positions/IntegralRemoveLiquidityModal'
@@ -125,7 +126,7 @@ export default function IntegralPositionCard({ position, loading }: IntegralPosi
           </div>
         </div>
       </div>
-      {/* {position.uncheckedPosition && pool && <PositionRangeChart pool={pool} position={position.uncheckedPosition} />} */}
+      {position.uncheckedPosition && pool && <PositionRangeChart pool={pool} position={position.uncheckedPosition} />}
 
       {/* Price Range */}
       <div className='mb-6'>

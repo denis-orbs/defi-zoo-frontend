@@ -170,7 +170,7 @@ export const trackLiquidity = ({
     : unstake
       ? 'unstake-liquidity'
       : add
-        ? 'add-liquidityss'
+        ? 'add-liquiditys'
         : 'stake-liquidity'
   try {
     let parameters: any
