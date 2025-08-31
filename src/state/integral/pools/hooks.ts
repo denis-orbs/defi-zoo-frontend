@@ -8,6 +8,7 @@ import { useAccount, useChainId, useReadContract } from 'wagmi'
 import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
+import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 import algebraPoolAbi from '@/constant/abi/integral/algebraPoolAbi'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { fetchPrice } from '@/lib/helper'
@@ -15,6 +16,7 @@ import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { mintPositionAlgebraIntegral } from '@/state/integral/pools/mutations'
+import { writeAndWatchContract } from '@/state/transactions'
 
 import { enrichIntegralPoolsData, fetchIntegralPool, fetchIntegralPoolFeeData, fetchIntegralPools } from './queries'
 import { IntegralPool, IntegralPoolListItem } from '../types'
@@ -279,8 +281,10 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
     token1Address.isPending
   const isTokensLoading = !token0 || !token1
 
+  const isPoolError =
+    tickSpacing.error || globalState.error || liquidity.error || token0Address.error || token1Address.error || !address
   return useMemo(() => {
-    if (isContractsLoading || isTokensLoading) return [PoolState.LOADING, null]
+    if ((isContractsLoading || isTokensLoading) && !isPoolError) return [PoolState.LOADING, null]
 
     if (!tickSpacing.data || !globalState.data || liquidity.data === undefined) return [PoolState.NOT_EXISTS, null]
 
@@ -303,7 +307,7 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
     } catch {
       return [PoolState.NOT_EXISTS, null]
     }
-  }, [token0, token1, globalState, liquidity, tickSpacing, isContractsLoading, isTokensLoading, deployer])
+  }, [token0, token1, globalState, liquidity, tickSpacing, isContractsLoading, isTokensLoading, deployer, isPoolError])
 }
 
 export function useAlgebraIntegralDeposit() {
@@ -416,6 +420,34 @@ export function useAlgebraIntegralDeposit() {
         strategy: 'Manual',
         amountUSD: context.amountUSD,
       })
+    },
+  })
+}
+
+export function useBasePoolMulticall() {
+  const { t } = useTranslation()
+  const chainId = useChainId()
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+
+  return useMutation({
+    mutationFn: async ({ calldata, value }: { calldata: string | string[]; value?: string }) => {
+      if (!account || !chainId) throw new Error(t('Missing account or chainId'))
+
+      return writeAndWatchContract({
+        address: CONTRACTS.algebraIntegralPositionManager[chainId] as Address,
+        abi: integralNonfungiblePositionManagerAbi,
+        functionName: 'multicall',
+        args: Array.isArray(calldata) ? [calldata] : [[calldata]],
+        value: value ? BigInt(value) : undefined,
+        title: 'Initialize Base Pool',
+        description: 'Initializing Algebra Integral base pool',
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['basePool'] })
+      queryClient.invalidateQueries({ queryKey: ['readContracts'] })
     },
   })
 }

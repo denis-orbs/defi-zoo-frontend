@@ -52,7 +52,7 @@ export default function ClientPoolsWrapper() {
           <p className='mt-1 text-sm text-neutral-400'>Provide liquidity and earn fees from trades</p>
         </div>
 
-        <Link href='/integral/pool/create'>
+        <Link href='/integral/pools/create'>
           <PrimaryButton className='gap-2'>
             <Plus size={20} />
             Create Pool
