@@ -23,7 +23,7 @@ export default function BraveaSocialLinks({ className = '' }: BraveaSocialLinksP
 
       {/* X (Twitter) */}
       <Link
-        href='https://x.com/CatexBackup'
+        href='https://x.com/Catex_Fi'
         className='group relative flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 transition-all duration-200 hover:scale-110 hover:bg-primary-600'
         target='_blank'
         rel='noopener noreferrer'

@@ -249,7 +249,7 @@ const projectContentConfig: Record<
       },
     },
     socials: {
-      twitter: 'https://x.com/CatexBackup',
+      twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
@@ -308,7 +308,7 @@ const projectContentConfig: Record<
       },
     },
     socials: {
-      twitter: 'https://x.com/CatexBackup',
+      twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
