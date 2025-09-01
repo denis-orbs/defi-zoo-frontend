@@ -164,8 +164,12 @@ export function useFilteredIntegralPools({
     }
 
     // Sort pools with whitelist of sortable keys
-    const allowedSortKeys: Array<keyof IntegralPoolListItem> = ['tvlUSD', 'volume24USD', 'fees24USD', 'avgApr']
-    const safeSortBy: keyof IntegralPoolListItem = allowedSortKeys.includes(sortBy) ? sortBy : 'tvlUSD'
+    const ALLOWED_SORT_KEYS = ['tvlUSD', 'volume24USD', 'fees24USD', 'avgApr'] as const
+    type AllowedSortKey = (typeof ALLOWED_SORT_KEYS)[number]
+    function isAllowedSortKey(key: unknown): key is AllowedSortKey {
+      return typeof key === 'string' && (ALLOWED_SORT_KEYS as readonly string[]).includes(key)
+    }
+    const safeSortBy: AllowedSortKey = isAllowedSortKey(sortBy) ? sortBy : 'tvlUSD'
 
     filtered.sort((a, b) => {
       const aValue = a[safeSortBy] as unknown as number

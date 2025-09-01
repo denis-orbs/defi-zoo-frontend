@@ -106,7 +106,7 @@ export default function IntegralIncreaseLiquidityModal({ position }: IntegralInc
   const balanceToken0 = useCurrencyBalance(currencyA)
   const balanceToken1 = useCurrencyBalance(currencyB)
 
-  // 📌 Verificar suficiente saldo
+  // 📌 Check sufficient balance
   const hasEnoughBalance = useMemo(() => {
     if (!amountA && !amountB) return false
 

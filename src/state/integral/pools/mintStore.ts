@@ -293,7 +293,7 @@ export function useDerivedMintInfo(
     if (tokenA && tokenB && feeAmount && price && !invalidPrice) {
       const currentTick = priceToClosestTick(price)
       const currentSqrt = TickMath.getSqrtRatioAtTick(currentTick)
-      return new Pool(tokenA, tokenB, feeAmount, currentSqrt, ADDRESS_ZERO, 0, currentTick, 60, [])
+      return new Pool(tokenA, tokenB, feeAmount, currentSqrt, ADDRESS_ZERO, 0, currentTick, tickSpacing, [])
     }
     return undefined
   }, [feeAmount, invalidPrice, price, tokenA, tokenB])

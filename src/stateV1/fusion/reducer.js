@@ -25,6 +25,9 @@ export const Presets = {
   NORMAL: 'NORMAL',
   FULL: 'FULL',
   STABLE: 'STABLE',
+  WIDE: 'WIDE',
+  NARROW: 'NARROW',
+  TIGHT: 'TIGHT',
 }
 
 const initialState = {
