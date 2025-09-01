@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { unichain } from 'viem/chains'
+import { tac, unichain } from 'viem/chains'
 import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
@@ -229,7 +229,7 @@ function Header() {
             // isHighlight: true,
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.Pools)
+      isFeatureEnabled(chainId, FeatureFlag.Pools) && chainId !== tac.id
         ? {
             label: t('Pools'),
             active: pathname.includes('/pools'),
@@ -237,6 +237,17 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
+            isHighlight: true,
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Pools) && chainId === tac.id
+        ? {
+            label: t('Pools'),
+            active: pathname.includes('/integral/pools'),
+            onClickHandler: () => {
+              push('/integral/pools')
+            },
+            onMouseEnter: () => router.prefetch('/integral/pools'),
             isHighlight: true,
           }
         : null,

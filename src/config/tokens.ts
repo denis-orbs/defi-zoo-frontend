@@ -44,7 +44,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     isNative: true,
   },
   [tac.id]: {
-    name: 'Tac',
+    name: 'TAC',
     symbol: 'TAC',
     chainId: tac.id,
     decimals: 18,
@@ -430,13 +430,21 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
     },
   },
   [tac.id]: {
-    THUSDT: {
-      name: 'Tact USDT',
-      symbol: 'THUSDT',
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
       address: '0xAF988C3f7CB2AceAbB15f96b19388a259b6C438f',
       chainId: tac.id,
+      decimals: 6,
+      logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/USDT.png',
+    },
+    USR: {
+      name: 'Resolv USD',
+      symbol: 'USR',
+      address: '0xb1b385542b6e80f77b94393ba8342c3af699f15c',
+      chainId: tac.id,
       decimals: 18,
-      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+      logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/USR.png',
     },
   },
 }

@@ -276,7 +276,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x77ea9d2be50eb3e82b62db928a1bcc573064dd2a14f5026847e755518c8659c9',
-    [tac.id]: zeroAddress,
+    [tac.id]: '0x62441ebe4e4315cf3d49d5957f94d66b253dbabe7006f34ad7f70947e60bf15c',
   },
   [ContractName.PairInitCodeHash]: {
     [linea.id]: '0xf40e8808230a29863f9f7f99beb90d28bca2c60094e78d93cca67f746dbfd142',

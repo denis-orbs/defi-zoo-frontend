@@ -1,4 +1,4 @@
-export const integralNonfungiblePositionManagerAbi = [
+export const abi = [
   {
     inputs: [{ internalType: 'address', name: 'owner', type: 'address' }],
     name: 'balanceOf',
@@ -58,6 +58,228 @@ export const integralNonfungiblePositionManagerAbi = [
     stateMutability: 'payable',
     type: 'function',
   },
+  {
+    inputs: [
+      {
+        components: [
+          {
+            internalType: 'address',
+            name: 'token0',
+            type: 'address',
+          },
+          {
+            internalType: 'address',
+            name: 'token1',
+            type: 'address',
+          },
+          {
+            internalType: 'address',
+            name: 'deployer',
+            type: 'address',
+          },
+          {
+            internalType: 'int24',
+            name: 'tickLower',
+            type: 'int24',
+          },
+          {
+            internalType: 'int24',
+            name: 'tickUpper',
+            type: 'int24',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount0Desired',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount1Desired',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount0Min',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount1Min',
+            type: 'uint256',
+          },
+          {
+            internalType: 'address',
+            name: 'recipient',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'deadline',
+            type: 'uint256',
+          },
+        ],
+        internalType: 'struct INonfungiblePositionManager.MintParams',
+        name: 'params',
+        type: 'tuple',
+      },
+    ],
+    name: 'mint',
+    outputs: [
+      {
+        internalType: 'uint256',
+        name: 'tokenId',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint128',
+        name: 'liquidity',
+        type: 'uint128',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount0',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount1',
+        type: 'uint256',
+      },
+    ],
+    stateMutability: 'payable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        components: [
+          {
+            internalType: 'uint256',
+            name: 'tokenId',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint128',
+            name: 'liquidity',
+            type: 'uint128',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount0Min',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount1Min',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'deadline',
+            type: 'uint256',
+          },
+        ],
+        internalType: 'struct INonfungiblePositionManager.DecreaseLiquidityParams',
+        name: 'params',
+        type: 'tuple',
+      },
+    ],
+    name: 'decreaseLiquidity',
+    outputs: [
+      {
+        internalType: 'uint256',
+        name: 'amount0',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount1',
+        type: 'uint256',
+      },
+    ],
+    stateMutability: 'payable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        components: [
+          {
+            internalType: 'uint256',
+            name: 'tokenId',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount0Desired',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount1Desired',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount0Min',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'amount1Min',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'deadline',
+            type: 'uint256',
+          },
+        ],
+        internalType: 'struct INonfungiblePositionManager.IncreaseLiquidityParams',
+        name: 'params',
+        type: 'tuple',
+      },
+    ],
+    name: 'increaseLiquidity',
+    outputs: [
+      {
+        internalType: 'uint128',
+        name: 'liquidity',
+        type: 'uint128',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount0',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount1',
+        type: 'uint256',
+      },
+    ],
+    stateMutability: 'payable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'bytes[]',
+        name: 'data',
+        type: 'bytes[]',
+      },
+    ],
+    name: 'multicall',
+    outputs: [
+      {
+        internalType: 'bytes[]',
+        name: 'results',
+        type: 'bytes[]',
+      },
+    ],
+    stateMutability: 'payable',
+    type: 'function',
+  },
 ] as const
 
-export default integralNonfungiblePositionManagerAbi
+export default abi

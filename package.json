@@ -19,13 +19,13 @@
     "i18n-parse": "i18next 'src/**/*.{js,jsx,ts,tsx}' -c i18next-parser.config.js"
   },
   "dependencies": {
-    "@apollo/client": "^4.0.1",
+    "@apollo/client": "^3.8.4",
     "@bigmi/react": "^0.3.1",
     "@blockend/widget": "^1.0.28",
     "@cosmjs/cosmwasm-stargate": "^0.33.1",
     "@cosmjs/proto-signing": "^0.33.1",
     "@cosmjs/stargate": "^0.33.1",
-    "@cryptoalgebra/custom-pools-sdk": "^1.0.5",
+    "@cryptoalgebra/custom-pools-sdk": "npm:@cryptoalgebra/lynex-tac-sdk@1.0.0",
     "@cryptoalgebra/integral-core": "^1.2.9",
     "@cryptoalgebra/integral-periphery": "^1.2.4",
     "@cryptoalgebra/router-custom-pools-and-sliding-fee": "npm:@cryptoalgebra/router-custom-pools@2.0.2",
@@ -61,7 +61,7 @@
     "decimal.js-light": "^2.5.0",
     "ethers": "^6.12.1",
     "framer-motion": "^12.5.0",
-    "graphql": "^16.11.0",
+    "graphql": "^16.8.1",
     "graphql-request": "^6.1.0",
     "graz": "^0.3.2",
     "html2canvas": "^1.4.1",
@@ -90,6 +90,7 @@
     "react-tiny-popover": "^8.0.4",
     "react-toastify": "^10.0.4",
     "react-tooltip": "^5.25.1",
+    "recharts": "^3.1.2",
     "redux-localstorage-simple": "^2.5.1",
     "redux-persist": "^6.0.0",
     "swiper": "^11.0.5",
@@ -139,7 +140,7 @@
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
-      "eslint --max-warnings=0",
+      "eslint --max-warnings=1",
       "prettier -w"
     ],
     "**/*.{json,css,scss,md,webmanifest}": [

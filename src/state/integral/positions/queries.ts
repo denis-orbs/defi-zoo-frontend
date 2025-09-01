@@ -1,7 +1,15 @@
 import { ApolloQueryResult } from '@apollo/client'
-import { Address } from 'viem'
+import { CurrencyAmount, Pool, Position, unwrappedToken } from '@cryptoalgebra/custom-pools-sdk'
+import { simulateContract } from '@wagmi/core'
+import { Address, maxUint128 } from 'viem'
 
-import { integralInfoClient } from '../graphql/client'
+import { CONTRACTS } from '@/config'
+import { ContractName } from '@/config/contracts'
+import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
+import { infoClient } from '@/graphql/clients'
+import { PoolFeeDataFieldsFragment } from '@/graphql/generated/graphql'
+import { wagmiConfig } from '@/lib/wagmi'
+
 import { SINGLE_POSITION_QUERY, USER_POSITIONS_QUERY } from '../graphql/queries'
 import { brandPosition, IntegralPool, IntegralPosition } from '../types'
 
@@ -16,7 +24,7 @@ export async function fetchUserIntegralPositions({
   account: Address
 }): Promise<IntegralPosition[]> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return []
@@ -74,7 +82,7 @@ export async function fetchIntegralPosition({
   tokenId: number
 }): Promise<IntegralPosition | null> {
   try {
-    const client = integralInfoClient[chainId]
+    const client = infoClient[chainId]
     if (!client) {
       console.warn('No GraphQL client for chain:', chainId)
       return null
@@ -120,21 +128,29 @@ export async function fetchIntegralPosition({
 /**
  * Calculate position APR
  */
-export function calculatePositionAPR(position: IntegralPosition, pool: IntegralPool): number {
-  // Simplified APR calculation
-  // In production, this would need proper fee calculation based on position range
-  const poolAPR = (parseFloat(pool.feesUSD) / parseFloat(pool.totalValueLockedUSD)) * 365 * 100
+export function getPositionAPR(
+  position: Position,
+  pool: IntegralPool | undefined | null,
+  poolFeeData: PoolFeeDataFieldsFragment[] | undefined,
+  nativePrice: string | undefined,
+  liquidity: bigint | undefined,
+) {
+  if (!pool || !poolFeeData || !nativePrice) return
 
-  // Adjust APR based on position range
-  const currentTick = pool.tick
-  const isInRange = currentTick >= position.tickLower && currentTick <= position.tickUpper
+  try {
+    const poolDayFees = poolFeeData && Boolean(poolFeeData.length) && Number(poolFeeData[0].feesUSD)
+    const yearFee = poolDayFees && poolDayFees * 365
+    const liquidityRelation = position && liquidity && Number(position.liquidity.toString()) / Number(liquidity)
+    const [amount0, amount1] = position ? [position.amount0.toSignificant(), position.amount1.toSignificant()] : [0, 0]
 
-  if (!isInRange) return 0
-
-  // Simplified - in reality would need to calculate based on liquidity concentration
-  const rangeFactor = Math.min(1, 100 / (position.tickUpper - position.tickLower))
-
-  return poolAPR * rangeFactor
+    const tvl =
+      pool &&
+      Number(pool.token0.derivedMatic) * Number(nativePrice) * Number(amount0) +
+        Number(pool.token1.derivedMatic) * Number(nativePrice) * Number(amount1)
+    return liquidityRelation && yearFee && tvl && ((yearFee * liquidityRelation) / tvl) * 100
+  } catch {
+    return 0
+  }
 }
 
 /**
@@ -173,4 +189,41 @@ export function calculatePositionValue(position: IntegralPosition, pool: Integra
   const token1Price = parseFloat(pool.token1Price)
 
   return token0Amount * token0Price + token1Amount * token1Price
+}
+
+export async function getPositionFees(
+  pool: IntegralPool,
+  uncheckedPosition: Pool,
+  owner: Address,
+  tokenId: number,
+  chainId: number,
+  nativePrice: string,
+) {
+  const { result } = await simulateContract(wagmiConfig, {
+    address: CONTRACTS[ContractName.AlgebraIntegralPositionManager][chainId] as Address,
+    abi: integralNonfungiblePositionManagerAbi,
+    functionName: 'collect',
+    args: [
+      {
+        tokenId: BigInt(tokenId),
+        recipient: owner,
+        amount0Max: maxUint128,
+        amount1Max: maxUint128,
+      },
+    ],
+    chainId,
+    account: owner,
+  })
+  const fees0: bigint = result[0]
+  const fees1: bigint = result[1]
+  const fees0Raw = CurrencyAmount.fromRawAmount(unwrappedToken(uncheckedPosition.token0), fees0.toString())
+  const fees1Raw = CurrencyAmount.fromRawAmount(unwrappedToken(uncheckedPosition.token1), fees1.toString())
+  const fees0USD = fees0Raw
+    ? Number(fees0Raw.toSignificant()) * (Number(pool.token0.derivedMatic) * Number(nativePrice))
+    : 0
+  const fees1USD = fees1Raw
+    ? Number(fees1Raw.toSignificant()) * (Number(pool.token1.derivedMatic) * Number(nativePrice))
+    : 0
+
+  return { tokenId, feesRaw: [fees0Raw, fees1Raw], feesUSD: [fees0USD, fees1USD] }
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 
 import CircleImage from '@/components/image/CircleImage'
 import ServerTable from '@/components/serverTable'
@@ -65,8 +65,14 @@ function LiquidityCell({ value }: { value: number }) {
 }
 
 // Format fees cell
-function FeesCell({ value }: { value: number }) {
-  return <span>${formatAmount(value, false, 2)}</span>
+function FeesCell({ position }: { position: FormattedIntegralPosition }) {
+  if (!position.fees || !position.fees.feesUSD || position.fees.feesUSD.length === 0) {
+    return <span>$0</span>
+  }
+  const fees0USD = position.fees.feesUSD[0]
+  const fees1USD = position.fees.feesUSD[1]
+
+  return <span>${formatAmount(fees0USD + fees1USD, false, 2)}</span>
 }
 
 // Format APR cell
@@ -77,9 +83,23 @@ function APRCell({ value }: { value: number }) {
 export default function IntegralPositionsList({
   positions,
   selectedPositionId,
-  // onPositionSelect,
+  onPositionSelect,
   loading = false,
 }: IntegralPositionsListProps) {
+  const [liquidityFilter] = useState<'all' | 'open' | 'closed'>('open')
+
+  const filteredPositions = useMemo(() => {
+    switch (liquidityFilter) {
+      case 'open':
+        return positions.filter(position => position.liquidityUSD > 0)
+      case 'closed':
+        return positions.filter(position => position.liquidityUSD <= 0)
+      case 'all':
+      default:
+        return positions
+    }
+  }, [positions, liquidityFilter])
+
   // Define sort options for the table
   const sortOptions: SortOption[] = [
     {
@@ -91,7 +111,7 @@ export default function IntegralPositionsList({
     {
       label: 'Status',
       value: 'inRange',
-      width: 'lg:w-[15%]',
+      width: 'lg:w-[20%]',
       hiddenMobile: true,
     },
     {
@@ -109,7 +129,7 @@ export default function IntegralPositionsList({
     {
       label: 'APR',
       value: 'apr',
-      width: 'lg:w-[20%]',
+      width: 'lg:w-[15%]',
       hiddenMobile: false,
     },
   ]
@@ -117,12 +137,12 @@ export default function IntegralPositionsList({
   // Format data for ServerTable
   const formattedData = useMemo(
     () =>
-      positions.map(position => ({
+      filteredPositions.map(position => ({
         id: position.id,
         pair: <PositionPairCell position={position} />,
         inRange: <StatusCell inRange={position.inRange} />,
         liquidityUSD: <LiquidityCell value={position.liquidityUSD} />,
-        feesUSD: <FeesCell value={position.feesUSD} />,
+        feesUSD: <FeesCell position={position} />,
         apr: <APRCell value={position.apr} />,
         // Add raw values for sorting
         _liquidityUSD: position.liquidityUSD,
@@ -130,16 +150,22 @@ export default function IntegralPositionsList({
         _apr: position.apr,
         _inRange: position.inRange ? 1 : 0,
       })),
-    [positions],
+    [filteredPositions],
   )
 
   // Handle empty state
-  if (!loading && positions.length === 0) {
+  if (!loading && filteredPositions.length === 0) {
     return (
       <div className='flex h-48 items-center justify-center rounded-xl bg-neutral-900/50'>
         <div className='text-center'>
           <p className='text-lg font-medium text-neutral-400'>No positions</p>
-          <p className='mt-1 text-sm text-neutral-500'>Add liquidity to create your first position</p>
+          <p className='mt-1 text-sm text-neutral-500'>
+            {liquidityFilter === 'open'
+              ? 'No open positions found'
+              : liquidityFilter === 'closed'
+                ? 'No closed positions found'
+                : 'Add liquidity to create your first position'}
+          </p>
         </div>
       </div>
     )
@@ -149,9 +175,11 @@ export default function IntegralPositionsList({
     <div className='w-full'>
       <div className='mb-3 flex items-center justify-between'>
         <h3 className='text-lg font-medium'>My Positions</h3>
-        <span className='text-sm text-neutral-400'>
-          {positions.length} position{positions.length !== 1 ? 's' : ''}
-        </span>
+        <div className='flex items-center gap-4'>
+          <span className='text-sm text-neutral-400'>
+            {filteredPositions.length} position{filteredPositions.length !== 1 ? 's' : ''}
+          </span>
+        </div>
       </div>
 
       <ServerTable
@@ -166,6 +194,7 @@ export default function IntegralPositionsList({
         initialLoadingRows={loading ? 3 : 0}
         hightLightById={selectedPositionId || undefined}
         bgHightLight='bg-primary-600/10'
+        onRowClick={onPositionSelect ? rowData => onPositionSelect(rowData.id) : undefined}
       />
     </div>
   )

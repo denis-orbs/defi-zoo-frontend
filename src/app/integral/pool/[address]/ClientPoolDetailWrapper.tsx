@@ -1,19 +1,23 @@
 'use client'
 
-import { ArrowLeft, Plus, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Address } from 'viem'
 import { useAccount } from 'wagmi'
 
 import Box from '@/components/box'
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
+import ConnectButton from '@/components/buttons/ConnectButton'
 import CircleImage from '@/components/image/CircleImage'
 import IntegralPositionCard from '@/components/integral/positions/IntegralPositionCard'
+import IntegralPositionCreate from '@/components/integral/positions/IntegralPositionCreate'
 import IntegralPositionsList from '@/components/integral/positions/IntegralPositionsList'
+import Selection from '@/components/selection'
 import { TextHeading } from '@/components/typography'
+import { useNativePriceQuery, usePoolFeeDataQuery } from '@/graphql/generated/graphql'
 import { formatAmount } from '@/lib/utils'
+import { useClients } from '@/state/integral/graphql/useClients'
 import { useIntegralPool } from '@/state/integral/pools/hooks'
 import { useFormattedIntegralPositions, useIntegralPositionsByPool } from '@/state/integral/positions/hooks'
 import { IntegralPool } from '@/state/integral/types'
@@ -24,31 +28,57 @@ interface ClientPoolDetailWrapperProps {
 }
 
 export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientPoolDetailWrapperProps) {
-  const router = useRouter()
   const { isConnected } = useAccount()
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(null)
-
+  const [showCreatePosition, setShowCreatePosition] = useState<boolean>(true)
+  const { t } = useTranslation()
   // Fetch pool data
-  const { pool, loading: poolLoading, refetch: refetchPool } = useIntegralPool(poolId)
+  const { pool, loading: poolLoading } = useIntegralPool(poolId)
   const displayPool = pool || initialPool
 
+  const { infoClient } = useClients()
+  const { data: bundles } = useNativePriceQuery({ client: infoClient })
+  const nativePrice = bundles?.bundles[0].maticPriceUSD
+  const { data: poolFeeData } = usePoolFeeDataQuery({
+    variables: {
+      poolId: poolId?.toLowerCase() as Address,
+    },
+    client: infoClient,
+  })
+
   // Fetch user positions for this pool
-  const {
-    positions: userPositions,
-    loading: positionsLoading,
-    refetch: refetchPositions,
-  } = useIntegralPositionsByPool(poolId)
+  const { positions: userPositions, loading: positionsLoading } = useIntegralPositionsByPool(poolId)
 
   // Format positions with calculated values
-  const formattedPositions = useFormattedIntegralPositions(displayPool || undefined, userPositions)
+  const formattedPositions = useFormattedIntegralPositions(
+    displayPool || undefined,
+    userPositions,
+    poolId,
+    nativePrice,
+    poolFeeData?.poolDayDatas,
+  )
 
   // Get selected position
-  const selectedPosition = formattedPositions.find(p => p.id === selectedPositionId) || formattedPositions[0]
+  const selectedPosition =
+    formattedPositions.find(p => p.id === selectedPositionId) ||
+    (formattedPositions.length > 0 ? formattedPositions.filter(p => p.liquidityUSD > 0)[0] : null)
 
-  // Handle refresh
-  const handleRefresh = async () => {
-    await Promise.all([refetchPool(), refetchPositions()])
-  }
+  // View selection options
+  const viewSelections = React.useMemo(
+    () => [
+      {
+        label: t('Create Position'),
+        active: showCreatePosition,
+        onClickHandler: () => setShowCreatePosition(true),
+      },
+      {
+        label: t('My Positions'),
+        active: !showCreatePosition,
+        onClickHandler: () => setShowCreatePosition(false),
+      },
+    ],
+    [showCreatePosition, t],
+  )
 
   if (!displayPool && !poolLoading) {
     return (
@@ -70,18 +100,6 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
     <div className='mx-auto w-full max-w-7xl p-4 lg:p-6'>
       {/* Header */}
       <div className='mb-6'>
-        <div className='mb-4 flex items-center gap-4'>
-          <SecondaryButton onClick={() => router.push('/integral/pools')} className='gap-2'>
-            <ArrowLeft size={20} />
-            Back
-          </SecondaryButton>
-
-          <SecondaryButton onClick={handleRefresh} className='gap-2'>
-            <RefreshCw size={16} />
-            Refresh
-          </SecondaryButton>
-        </div>
-
         {displayPool && (
           <div className='flex items-center gap-4'>
             <div className='flex'>
@@ -136,44 +154,48 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
               {displayPool.token1.symbol} per {displayPool.token0.symbol}
             </p>
           </Box>
+          <Selection className='w-[360px]' data={viewSelections} isFull />
         </div>
       )}
 
+      {showCreatePosition && displayPool && (
+        <IntegralPositionCreate
+          poolId={poolId}
+          token0={displayPool.token0.id}
+          token1={displayPool.token1.id}
+          deployer={displayPool.deployer}
+        />
+      )}
       {/* Main Content Grid */}
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-        {/* Left Column: Positions List */}
-        <div className='lg:col-span-2'>
-          <Box className='p-4'>
-            <div className='mb-4 flex items-center justify-between'>
-              <h2 className='text-lg font-medium'>Positions</h2>
-              <Link href={`/integral/pool/${poolId}/add`}>
-                <PrimaryButton className='gap-2'>
-                  <Plus size={16} />
-                  Add Liquidity
-                </PrimaryButton>
-              </Link>
-            </div>
+      {!showCreatePosition && (
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+          {/* Left Column: Positions List */}
+          <div className='lg:col-span-2'>
+            <Box className='p-4'>
+              {!isConnected ? (
+                <div className='flex h-48 items-center justify-center'>
+                  <p className='text-center text-neutral-400'>
+                    Connect wallet to view positions
+                    <ConnectButton className='mt-5 w-full' />
+                  </p>
+                </div>
+              ) : (
+                <IntegralPositionsList
+                  positions={formattedPositions}
+                  selectedPositionId={selectedPositionId}
+                  onPositionSelect={setSelectedPositionId}
+                  loading={positionsLoading}
+                />
+              )}
+            </Box>
+          </div>
 
-            {!isConnected ? (
-              <div className='flex h-48 items-center justify-center'>
-                <p className='text-neutral-400'>Connect wallet to view positions</p>
-              </div>
-            ) : (
-              <IntegralPositionsList
-                positions={formattedPositions}
-                selectedPositionId={selectedPositionId}
-                onPositionSelect={setSelectedPositionId}
-                loading={positionsLoading}
-              />
-            )}
-          </Box>
+          {/* Right Column: Selected Position Card */}
+          <div>
+            {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
+          </div>
         </div>
-
-        {/* Right Column: Selected Position Card */}
-        <div>
-          {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
-        </div>
-      </div>
+      )}
     </div>
   )
 }

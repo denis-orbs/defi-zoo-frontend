@@ -1,11 +1,11 @@
 'use client'
 
-import { Filter, Plus, Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import Link from 'next/link'
 import React, { useState } from 'react'
 
 import Box from '@/components/box'
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { PrimaryButton } from '@/components/buttons/Button'
 import Input from '@/components/input'
 import IntegralPoolsTable from '@/components/integral/pools/IntegralPoolsTable'
 import { useTableParams } from '@/components/serverTable/useTableParams'
@@ -14,11 +14,7 @@ import { formatAmount } from '@/lib/utils'
 import { useFilteredIntegralPools } from '@/state/integral/pools/hooks'
 import { IntegralPoolListItem } from '@/state/integral/types'
 
-interface ClientPoolsWrapperProps {
-  initialPools: IntegralPoolListItem[]
-}
-
-export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperProps) {
+export default function ClientPoolsWrapper() {
   // Get table params from URL
   const {
     sort: currentSort,
@@ -32,12 +28,11 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
 
   // Local state for filters
   const [searchTerm, setSearchTerm] = useState('')
-  const [showOnlyMyPools, setShowOnlyMyPools] = useState(false)
-  const [showOnlyFarming, setShowOnlyFarming] = useState(false)
-  const [showFilters, setShowFilters] = useState(false)
+  const [showOnlyMyPools] = useState(false)
+  const [showOnlyFarming] = useState(false)
 
   // Fetch and filter pools
-  const { pools, loading, error, totalPools, filteredCount } = useFilteredIntegralPools({
+  const { pools, loading, error } = useFilteredIntegralPools({
     searchTerm,
     showOnlyMyPools,
     showOnlyFarming,
@@ -45,8 +40,8 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
     sortDirection: isDescSort ? 'desc' : 'asc',
   })
 
-  // Use initial pools if no data yet
-  const displayPools = pools.length > 0 ? pools : initialPools
+  // Always use filtered pools; show empty state when none
+  const displayPools = pools
 
   return (
     <div className='mx-auto w-full max-w-7xl p-4 lg:p-6'>
@@ -57,7 +52,7 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
           <p className='mt-1 text-sm text-neutral-400'>Provide liquidity and earn fees from trades</p>
         </div>
 
-        <Link href='/integral/pool/create'>
+        <Link href='/integral/pools/create'>
           <PrimaryButton className='gap-2'>
             <Plus size={20} />
             Create Pool
@@ -66,17 +61,9 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
       </div>
 
       {/* Stats Cards */}
-      <div className='mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <div className='mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2'>
         <Box className='p-4'>
-          <p className='text-sm text-neutral-400'>Total Pools</p>
-          <p className='mt-1 text-2xl font-bold'>{totalPools}</p>
-        </Box>
-        <Box className='p-4'>
-          <p className='text-sm text-neutral-400'>Filtered Pools</p>
-          <p className='mt-1 text-2xl font-bold'>{filteredCount}</p>
-        </Box>
-        <Box className='p-4'>
-          <p className='text-sm text-neutral-400'>Total TVL</p>
+          <p className='text-sm text-neutral-400'>TVL</p>
           <p className='mt-1 text-2xl font-bold'>
             $
             {formatAmount(
@@ -114,55 +101,7 @@ export default function ClientPoolsWrapper({ initialPools }: ClientPoolsWrapperP
                 className='w-full pl-10'
               />
             </div>
-
-            <SecondaryButton onClick={() => setShowFilters(!showFilters)} className='gap-2'>
-              <Filter size={20} />
-              Filters
-              {(showOnlyMyPools || showOnlyFarming) && (
-                <span className='ml-1 rounded-full bg-primary-600 px-2 py-0.5 text-xs'>
-                  {(showOnlyMyPools ? 1 : 0) + (showOnlyFarming ? 1 : 0)}
-                </span>
-              )}
-            </SecondaryButton>
           </div>
-
-          {/* Expandable Filter Options */}
-          {showFilters && (
-            <div className='flex flex-wrap gap-4 border-t border-neutral-800 pt-4'>
-              <label className='flex cursor-pointer items-center gap-2'>
-                <input
-                  type='checkbox'
-                  checked={showOnlyMyPools}
-                  onChange={e => setShowOnlyMyPools(e.target.checked)}
-                  className='h-4 w-4 rounded border-neutral-600 bg-neutral-800 text-primary-600 focus:ring-primary-600'
-                />
-                <span className='text-sm'>My Pools Only</span>
-              </label>
-
-              <label className='flex cursor-pointer items-center gap-2'>
-                <input
-                  type='checkbox'
-                  checked={showOnlyFarming}
-                  onChange={e => setShowOnlyFarming(e.target.checked)}
-                  className='h-4 w-4 rounded border-neutral-600 bg-neutral-800 text-primary-600 focus:ring-primary-600'
-                />
-                <span className='text-sm'>Active Farming Only</span>
-              </label>
-
-              {(showOnlyMyPools || showOnlyFarming) && (
-                <button
-                  type='button'
-                  onClick={() => {
-                    setShowOnlyMyPools(false)
-                    setShowOnlyFarming(false)
-                  }}
-                  className='text-sm text-primary-600 hover:text-primary-500'
-                >
-                  Clear Filters
-                </button>
-              )}
-            </div>
-          )}
         </div>
       </Box>
 

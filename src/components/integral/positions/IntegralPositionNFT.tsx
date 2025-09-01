@@ -1,11 +1,9 @@
 'use client'
 
-import { ExternalLink } from 'lucide-react'
 import Image from 'next/image'
 import React, { useState } from 'react'
 import { useChainId } from 'wagmi'
 
-import CONTRACTS, { ContractName } from '@/config/contracts'
 import { cn } from '@/lib/utils'
 
 interface IntegralPositionNFTProps {
@@ -20,9 +18,6 @@ export default function IntegralPositionNFT({ positionId, size = 100, className 
 
   // Generate NFT metadata URI (placeholder - actual implementation would fetch from contract)
   const nftImageUrl = `https://nft.algebra.finance/position/${chainId}/${positionId}.svg`
-
-  // OpenSea link (for TAC testnet)
-  const openSeaUrl = `https://testnets.opensea.io/assets/tac/${CONTRACTS[ContractName.AlgebraIntegralPositionManager][chainId]}/${positionId}`
 
   return (
     <div
@@ -50,20 +45,6 @@ export default function IntegralPositionNFT({ positionId, size = 100, className 
           </div>
         </div>
       )}
-
-      {/* Hover overlay with OpenSea link */}
-      <div className='absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100'>
-        <a
-          href={openSeaUrl}
-          target='_blank'
-          rel='noopener noreferrer'
-          className='flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur transition-colors hover:bg-white/20'
-          onClick={e => e.stopPropagation()}
-        >
-          <ExternalLink size={14} />
-          <span>OpenSea</span>
-        </a>
-      </div>
     </div>
   )
 }

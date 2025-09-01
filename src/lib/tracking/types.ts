@@ -96,3 +96,12 @@ export type AirdropParams = {
   amount: string | number
   currency: string
 }
+
+export type CollectIntegralFeesParams = {
+  walletAddress: string
+  amount0: string | number
+  amount1: string | number
+  poolId: string
+  contractAddress: string
+  amountUSD: string | number
+}
