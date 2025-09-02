@@ -21,6 +21,7 @@ export enum FeatureFlag {
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
   AlgebraIntegral = 'algebraIntegral',
+  ConcentratedLiquidity = 'concentratedLiquidity',
   // Homepage Flags
   showHomepageBannerState = 'showHomepageBannerState',
   ManualStrategy = 'manualStrategy',
@@ -46,6 +47,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.ConcentratedLiquidity]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -62,6 +64,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.ConcentratedLiquidity]: true,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -78,6 +81,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.ConcentratedLiquidity]: true,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -97,6 +101,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
+    [FeatureFlag.ConcentratedLiquidity]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,
@@ -109,7 +114,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: false,
-    [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.AlgebraIntegral]: true,
   },

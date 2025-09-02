@@ -296,7 +296,7 @@ export function useDerivedMintInfo(
       return new Pool(tokenA, tokenB, feeAmount, currentSqrt, ADDRESS_ZERO, 0, currentTick, tickSpacing, [])
     }
     return undefined
-  }, [feeAmount, invalidPrice, price, tokenA, tokenB])
+  }, [feeAmount, invalidPrice, price, tokenA, tokenB, tickSpacing])
 
   // if pool exists use it, if not use the mock pool
   const poolForPosition: Pool | undefined = pool ?? mockPool
