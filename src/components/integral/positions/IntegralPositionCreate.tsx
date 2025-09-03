@@ -15,7 +15,7 @@ import Skeleton from '@/components/skeleton'
 import { TextHeading } from '@/components/typography'
 import { useStableTokens } from '@/hooks/fusion/Tokens'
 import { useCurrency } from '@/hooks/integral/useCurrency'
-import { unwrappedSymbol } from '@/lib/utils'
+import { cn, unwrappedSymbol } from '@/lib/utils'
 import {
   useActivePreset,
   useDerivedMintInfo,
@@ -30,11 +30,13 @@ export default function IntegralPositionCreate({
   token0,
   token1,
   deployer,
+  className,
 }: {
   poolId: Address
   token0: Address
   token1: Address
   deployer: Address
+  className?: string
 }) {
   const { t } = useTranslation()
 
@@ -164,7 +166,7 @@ export default function IntegralPositionCreate({
   )
 
   return (
-    <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-3', className)}>
       {loading ? (
         <div className='lg:col-span-2'>
           <Box className='flex flex-col gap-3 p-4'>

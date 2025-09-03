@@ -29,6 +29,7 @@ import { InfoCircleWhite, InfoIcon } from '@/svgs'
 import { fetchDefiedgeInfo } from './FusionAdd/DefiedgeAdd'
 import { fetchGammaInfo } from './FusionAdd/GammaAdd'
 import ManualStrategy from './FusionAdd/ManualStrategy'
+import IntegralStrategy from './Integral/IntegralStrategy'
 
 const feeAmount = 3000
 
@@ -93,8 +94,8 @@ export default function ChooseStrategy({
   setCurrentStep,
   strategy,
   setStrategy,
-  isAutomatic,
-  setIsAutomatic,
+  strategyMode,
+  setStrategyMode,
   isReverse,
   setIsReverse,
   isModal,
@@ -105,6 +106,7 @@ export default function ChooseStrategy({
   const { t } = useTranslation()
   const chainId = useChainId()
   const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
+  const isAlgebraIntegralEnabled = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
 
   const pair = useMemo(() => {
     const found = (pairs ?? []).find(ele => {
@@ -226,9 +228,9 @@ export default function ChooseStrategy({
     const selections = [
       {
         label: t('Automatic'),
-        active: isAutomatic,
+        active: strategyMode === 'automatic',
         onClickHandler: () => {
-          setIsAutomatic(true)
+          setStrategyMode('automatic')
           setStrategy(null)
           dispatch(updateSelectedPreset({ preset: null }))
           dispatch(setInitialTokenPrice({ typedValue: '' }))
@@ -242,9 +244,25 @@ export default function ChooseStrategy({
     if (isManualStrategyEnabled) {
       selections.push({
         label: t('Manual'),
-        active: !isAutomatic,
+        active: strategyMode === 'manual',
         onClickHandler: () => {
-          setIsAutomatic(false)
+          setStrategyMode('manual')
+          dispatch(updateSelectedPreset({ preset: null }))
+          dispatch(setInitialTokenPrice({ typedValue: '' }))
+          onStartPriceInput('')
+          onLeftRangeInput('')
+          onRightRangeInput('')
+          onChangeLiquidityRangeType(FusionRangeType.MANUAL_RANGE)
+        },
+      })
+    }
+
+    if (isAlgebraIntegralEnabled) {
+      selections.push({
+        label: t('Integral'),
+        active: strategyMode === 'integral',
+        onClickHandler: () => {
+          setStrategyMode('integral')
           dispatch(updateSelectedPreset({ preset: null }))
           dispatch(setInitialTokenPrice({ typedValue: '' }))
           onStartPriceInput('')
@@ -257,8 +275,8 @@ export default function ChooseStrategy({
 
     return selections
   }, [
-    isAutomatic,
-    setIsAutomatic,
+    strategyMode,
+    setStrategyMode,
     dispatch,
     onLeftRangeInput,
     onRightRangeInput,
@@ -267,12 +285,16 @@ export default function ChooseStrategy({
     setStrategy,
     t,
     isManualStrategyEnabled,
+    isAlgebraIntegralEnabled,
   ])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
-    if (!isManualStrategyEnabled && !isAutomatic) {
-      setIsAutomatic(true)
+    if (
+      (!isManualStrategyEnabled && strategyMode === 'manual') ||
+      (!isAlgebraIntegralEnabled && strategyMode === 'integral')
+    ) {
+      setStrategyMode('automatic')
       setStrategy(null)
       dispatch(updateSelectedPreset({ preset: null }))
       dispatch(setInitialTokenPrice({ typedValue: '' }))
@@ -282,8 +304,9 @@ export default function ChooseStrategy({
     }
   }, [
     isManualStrategyEnabled,
-    isAutomatic,
-    setIsAutomatic,
+    isAlgebraIntegralEnabled,
+    strategyMode,
+    setStrategyMode,
     setStrategy,
     dispatch,
     onStartPriceInput,
@@ -304,7 +327,7 @@ export default function ChooseStrategy({
             </div>
             <Selection data={autoSelections} isFull />
           </div>
-          {isAutomatic ? (
+          {strategyMode === 'automatic' ? (
             <div className='flex flex-col gap-5'>
               <div className='flex flex-col gap-3'>
                 <TextHeading>{t('Strategy')}</TextHeading>
@@ -322,17 +345,21 @@ export default function ChooseStrategy({
                 )}
               </div>
             </div>
-          ) : isManualStrategyEnabled ? (
+          ) : strategyMode === 'manual' && isManualStrategyEnabled ? (
             <ManualStrategy
               firstAsset={firstAsset}
               secondAsset={secondAsset}
               isReverse={isReverse}
               setIsReverse={setIsReverse}
             />
+          ) : strategyMode === 'integral' && isAlgebraIntegralEnabled ? (
+            <div className='flex flex-col gap-5'>
+              <IntegralStrategy fromAddress={firstAsset.address} toAddress={secondAsset.address} />
+            </div>
           ) : null}
         </div>
       </div>
-      {isAutomatic && (
+      {strategyMode === 'automatic' && (
         <div className={cn('mt-auto inline-flex w-full flex-col pt-5', isModal && 'px-3 pt-3 lg:px-6')}>
           <EmphasisButton
             disabled={!strategy}

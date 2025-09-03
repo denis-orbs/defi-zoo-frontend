@@ -55,7 +55,7 @@ export default function ClientPoolsWrapper() {
         <Link href='/integral/pools/create'>
           <PrimaryButton className='gap-2'>
             <Plus size={20} />
-            Create Pool
+            Add Liquidity
           </PrimaryButton>
         </Link>
       </div>

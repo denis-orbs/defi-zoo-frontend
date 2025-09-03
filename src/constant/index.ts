@@ -294,7 +294,6 @@ export const DoubleRewarders = {
 export const PAIR_TYPES = {
   All: 'All Pools',
   LSD: 'Conc Liquidity',
-  ALGEBRA: 'Algebra Conc Liquidity',
   STABLE: 'Stable',
   CLASSIC: 'Classic',
 }

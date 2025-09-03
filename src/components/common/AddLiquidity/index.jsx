@@ -16,7 +16,7 @@ let init = false
 export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModal = false, isAdd = false }) {
   const [pairType, setPairType] = useState(PAIR_TYPES.LSD)
   const [strategy, setStrategy] = useState()
-  const [isAutomatic, setIsAutomatic] = useState(true)
+  const [strategyMode, setStrategyMode] = useState('automatic')
   const [isReverse, setIsReverse] = useState(true)
   const [firstAsset, setFirstAsset] = useState()
   const [secondAsset, setSecondAsset] = useState()
@@ -68,8 +68,8 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
             strategy={strategy}
             setStrategy={setStrategy}
             setCurrentStep={setCurrentStep}
-            isAutomatic={isAutomatic}
-            setIsAutomatic={setIsAutomatic}
+            strategyMode={strategyMode}
+            setStrategyMode={setStrategyMode}
             isReverse={isReverse}
             setIsReverse={setIsReverse}
             isModal={isModal}
@@ -87,7 +87,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
           />
         ))}
       {currentStep === 2 &&
-        (isAutomatic ? (
+        (strategyMode === 'automatic' ? (
           <FusionAdd strategy={isAdd ? pool : strategy} isModal={isModal} isAdd={isAdd} />
         ) : (
           <ManualAdd firstAsset={firstAsset} secondAsset={secondAsset} isReverse={isReverse} isModal={isModal} />

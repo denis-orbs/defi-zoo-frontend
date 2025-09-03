@@ -17,19 +17,16 @@ import { useDerivedMintInfo, useMintState } from '@/state/integral/pools/mintSto
 import { Field } from '@/stateV1/fusion/actions'
 import { SwitchVerticalIcon } from '@/svgs'
 
-export default function AddAlgebraConcentredLiquidity({
-  fromAsset,
-  setFromAsset,
-  toAsset,
-  setToAsset,
+export default function IntegralPoolCreate({
+  showCreatePosition,
+  setShowCreatePosition,
 }: {
-  fromAsset: any
-  setFromAsset: any
-  toAsset: any
-  setToAsset: any
+  showCreatePosition: boolean | null
+  setShowCreatePosition: (show: boolean) => void | null
 }) {
+  const [fromAsset, setFromAsset] = useState(null)
+  const [toAsset, setToAsset] = useState(null)
   const [typedValue, setTypedValue] = useState('')
-
   const onInputFieldChange = useCallback(val => {
     setTypedValue(val)
   }, [])
@@ -86,11 +83,9 @@ export default function AddAlgebraConcentredLiquidity({
     return NonfungiblePositionManager.createCallParameters(mintInfo.pool)
   }, [mintInfo.pool])
   const { mutateAsync: onCreateBasePool } = useBasePoolMulticall()
-
   useEffect(() => {
     typeStartPriceInput(formattedAmounts[Field.CURRENCY_B])
   }, [formattedAmounts, typeStartPriceInput])
-
   return (
     <>
       <div className=' flex flex-col items-start justify-between'>
@@ -106,7 +101,6 @@ export default function AddAlgebraConcentredLiquidity({
             }}
             autoFocus
             disabled
-            disableSelect
           />
           <EmphasisIconButton
             className='border-smart absolute left-0 right-0 top-[84px] z-10 m-auto rounded-lg active:outline-focus disabled:cursor-not-allowed lg:h-11 lg:w-11'
@@ -127,7 +121,6 @@ export default function AddAlgebraConcentredLiquidity({
               onInputFieldChange(val)
             }}
             disabled={!toAsset}
-            disableSelect
           />
         </div>
       </div>
@@ -181,7 +174,30 @@ export default function AddAlgebraConcentredLiquidity({
           'Create Pool'
         )}
       </PrimaryButton>
-      {isPoolExists && poolAddress && <Link href={`/integral/pool/${poolAddress}`}>View Pool</Link>}
+      {isPoolExists && poolAddress && (
+        <div className='flex flex-col gap-3 rounded-xl border border-neutral-700 p-4'>
+          <TextHeading className='text-lg'>Pool already exists</TextHeading>
+          <div className='flex flex-col gap-2'>
+            <Link
+              href={`/integral/pool/${poolAddress}`}
+              className='flex items-center justify-center rounded-lg border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-neutral-800'
+            >
+              Add Position to Existing Pool
+            </Link>
+            {showCreatePosition && (
+              <div className='flex flex-col items-center justify-center gap-2'>
+                <span>-- or --</span>
+                <div
+                  onClick={() => setShowCreatePosition(false)}
+                  className='flex w-full cursor-pointer items-center justify-center rounded-lg border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-neutral-800'
+                >
+                  Add Liquidity to Existing Pool
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }
