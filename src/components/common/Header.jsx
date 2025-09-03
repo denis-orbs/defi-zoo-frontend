@@ -266,38 +266,46 @@ function Header() {
             label: t('Dashboard'),
             active: pathname.includes('/dashboard'),
             onClickHandler: () => push('/dashboard'),
-            sub: [
-              {
-                heading: t('My Assets'),
-                subheading: t('View your assets'),
-                onClickHandler: () => push('/dashboard'),
-              },
-              {
-                heading: t('Lock'),
-                subheading: t('Lock your tokens'),
-                onClickHandler: () => push('/dashboard/lock'),
-              },
-              {
-                heading: t('Delegate'),
-                subheading: t('Delegate your tokens'),
-                onClickHandler: () => push('/dashboard/delegation'),
-              },
-              {
-                heading: t('Vote'),
-                subheading: t('Participate in governance'),
-                onClickHandler: () => push('/dashboard/vote'),
-              },
-              {
-                heading: t('Rewards'),
-                subheading: t('View your rewards'),
-                onClickHandler: () => push('/dashboard/rewards'),
-              },
-              {
-                heading: t('Options'),
-                subheading: t('Manage your options'),
-                onClickHandler: () => push('/dashboard/options'),
-              },
-            ],
+            sub: isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+              ? [
+                  {
+                    heading: t('My Assets'),
+                    subheading: t('View your assets'),
+                    onClickHandler: () => push('/dashboard'),
+                  },
+                  {
+                    heading: t('Lock'),
+                    subheading: t('Lock your tokens'),
+                    onClickHandler: () => push('/dashboard/lock'),
+                  },
+                  {
+                    heading: t('Delegate'),
+                    subheading: t('Delegate your tokens'),
+                    onClickHandler: () => push('/dashboard/delegation'),
+                  },
+                  {
+                    heading: t('Vote'),
+                    subheading: t('Participate in governance'),
+                    onClickHandler: () => push('/dashboard/vote'),
+                  },
+                  {
+                    heading: t('Rewards'),
+                    subheading: t('View your rewards'),
+                    onClickHandler: () => push('/dashboard/rewards'),
+                  },
+                  {
+                    heading: t('Options'),
+                    subheading: t('Manage your options'),
+                    onClickHandler: () => push('/dashboard/options'),
+                  },
+                ]
+              : [
+                  {
+                    heading: t('My Assets'),
+                    subheading: t('View your assets'),
+                    onClickHandler: () => push('/dashboard'),
+                  },
+                ],
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Optimize)
@@ -384,44 +392,48 @@ function Header() {
           push('/dashboard')
         },
       },
-      {
-        label: 'Lock',
-        active: pathname === '/dashboard/lock',
-        onClickHandler: () => {
-          push('/dashboard/lock')
-        },
-      },
-      {
-        label: 'Delegate',
-        active: pathname === '/dashboard/delegation',
-        onClickHandler: () => {
-          push('/dashboard/delegation')
-        },
-      },
-      {
-        label: 'Vote',
-        active: pathname === '/dashboard/vote',
-        onClickHandler: () => {
-          push('/dashboard/vote')
-        },
-      },
-      {
-        label: 'Rewards',
-        active: pathname === '/dashboard/rewards',
-        onClickHandler: () => {
-          push('/dashboard/rewards')
-        },
-      },
-      {
-        label: 'Options',
-        active: pathname === '/dashboard/options',
-        onClickHandler: () => {
-          push('/dashboard/options')
-        },
-      },
     ]
+    if (isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive)) {
+      subs.push(
+        {
+          label: 'Lock',
+          active: pathname === '/dashboard/lock',
+          onClickHandler: () => {
+            push('/dashboard/lock')
+          },
+        },
+        {
+          label: 'Delegate',
+          active: pathname === '/dashboard/delegation',
+          onClickHandler: () => {
+            push('/dashboard/delegation')
+          },
+        },
+        {
+          label: 'Vote',
+          active: pathname === '/dashboard/vote',
+          onClickHandler: () => {
+            push('/dashboard/vote')
+          },
+        },
+        {
+          label: 'Rewards',
+          active: pathname === '/dashboard/rewards',
+          onClickHandler: () => {
+            push('/dashboard/rewards')
+          },
+        },
+        {
+          label: 'Options',
+          active: pathname === '/dashboard/options',
+          onClickHandler: () => {
+            push('/dashboard/options')
+          },
+        },
+      )
+    }
     return subs
-  }, [pathname, push])
+  }, [pathname, push, currentProject.chain.id])
 
   const onLogoClick = () => {
     push('/')

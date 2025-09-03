@@ -12,21 +12,20 @@ import CircleImage from '@/components/image/CircleImage'
 import TokenInputSelect from '@/components/input/TokenInputSelect'
 import { TextHeading } from '@/components/typography'
 import { useCurrency } from '@/hooks/integral/useCurrency'
+import { useAssets } from '@/state/assets'
 import { PoolState, useBasePoolMulticall, usePool } from '@/state/integral/pools/hooks'
 import { useDerivedMintInfo, useMintState } from '@/state/integral/pools/mintStore'
 import { Field } from '@/stateV1/fusion/actions'
 import { SwitchVerticalIcon } from '@/svgs'
 
-export default function IntegralPoolCreate({
-  showCreatePosition,
-  setShowCreatePosition,
-}: {
-  showCreatePosition: boolean | null
-  setShowCreatePosition: (show: boolean) => void | null
-}) {
+export default function IntegralPoolCreate({ fromAddress, toAddress }: { fromAddress?: Address; toAddress?: Address }) {
   const [fromAsset, setFromAsset] = useState(null)
   const [toAsset, setToAsset] = useState(null)
   const [typedValue, setTypedValue] = useState('')
+  const { data: assets } = useAssets()
+
+  const hasExternalAddresses = Boolean(fromAddress && toAddress)
+
   const onInputFieldChange = useCallback(val => {
     setTypedValue(val)
   }, [])
@@ -83,9 +82,23 @@ export default function IntegralPoolCreate({
     return NonfungiblePositionManager.createCallParameters(mintInfo.pool)
   }, [mintInfo.pool])
   const { mutateAsync: onCreateBasePool } = useBasePoolMulticall()
+
+  useEffect(() => {
+    if (assets && fromAddress && toAddress) {
+      const foundFromAsset = assets.find(asset => asset.address.toLowerCase() === fromAddress.toLowerCase())
+      const foundToAsset = assets.find(asset => asset.address.toLowerCase() === toAddress.toLowerCase())
+
+      if (foundFromAsset && foundToAsset) {
+        setFromAsset(foundFromAsset)
+        setToAsset(foundToAsset)
+      }
+    }
+  }, [assets, fromAddress, toAddress])
+
   useEffect(() => {
     typeStartPriceInput(formattedAmounts[Field.CURRENCY_B])
   }, [formattedAmounts, typeStartPriceInput])
+
   return (
     <>
       <div className=' flex flex-col items-start justify-between'>
@@ -101,12 +114,14 @@ export default function IntegralPoolCreate({
             }}
             autoFocus
             disabled
+            disableSelect={hasExternalAddresses}
           />
           <EmphasisIconButton
             className='border-smart absolute left-0 right-0 top-[84px] z-10 m-auto rounded-lg active:outline-focus disabled:cursor-not-allowed lg:h-11 lg:w-11'
             imageAlt='single icon'
             Icon={SwitchVerticalIcon}
             onClick={() => {
+              if (hasExternalAddresses) return
               setFromAsset(toAsset)
               setToAsset(fromAsset)
             }}
@@ -120,7 +135,8 @@ export default function IntegralPoolCreate({
             setAmount={val => {
               onInputFieldChange(val)
             }}
-            disabled={!toAsset}
+            disableSelect={hasExternalAddresses}
+            showCaret={!hasExternalAddresses}
           />
         </div>
       </div>
@@ -184,17 +200,6 @@ export default function IntegralPoolCreate({
             >
               Add Position to Existing Pool
             </Link>
-            {showCreatePosition && (
-              <div className='flex flex-col items-center justify-center gap-2'>
-                <span>-- or --</span>
-                <div
-                  onClick={() => setShowCreatePosition(false)}
-                  className='flex w-full cursor-pointer items-center justify-center rounded-lg border border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-neutral-800'
-                >
-                  Add Liquidity to Existing Pool
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}

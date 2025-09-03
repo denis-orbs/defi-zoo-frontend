@@ -1,17 +1,14 @@
 'use client'
 
 import { computePoolAddress } from '@cryptoalgebra/custom-pools-sdk'
-import { useTranslation } from 'react-i18next'
 import { Address } from 'viem'
 
+import IntegralPoolCreate from '@/components/integral/pools/IntegralPoolCreate'
 import IntegralPositionCreate from '@/components/integral/positions/IntegralPositionCreate'
-import Skeleton from '@/components/skeleton'
-import { Paragraph, TextHeading } from '@/components/typography'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { PoolState, useIntegralPool, usePool } from '@/state/integral/pools/hooks'
 
 export default function IntegralStrategy({ fromAddress, toAddress }: { fromAddress: Address; toAddress: Address }) {
-  const { t } = useTranslation()
   const currencyA = useCurrency(fromAddress)
   const currencyB = useCurrency(toAddress)
 
@@ -32,8 +29,13 @@ export default function IntegralStrategy({ fromAddress, toAddress }: { fromAddre
   return (
     <>
       {poolLoading ? (
-        <div className='flex flex-col gap-3'>
-          <Skeleton className='h-48 w-full' />
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+          <div className='lg:col-span-2'>
+            <div className='h-96 animate-pulse rounded-lg bg-neutral-800' />
+          </div>
+          <div className='space-y-4'>
+            <div className='h-96 animate-pulse rounded-lg bg-neutral-800' />
+          </div>
         </div>
       ) : isPoolExists && displayPool ? (
         <IntegralPositionCreate
@@ -41,12 +43,11 @@ export default function IntegralStrategy({ fromAddress, toAddress }: { fromAddre
           token0={displayPool.token0.id}
           token1={displayPool.token1.id}
           deployer={displayPool.deployer}
-          className='lg:grid-cols-1'
+          className='p-0 lg:p-0'
         />
       ) : (
         <div className='flex flex-col gap-3'>
-          <TextHeading>{t('Pool does not exist')}</TextHeading>
-          <Paragraph className='text-sm'>{t('This pool does not exist yet. You need to create it first.')}</Paragraph>
+          <IntegralPoolCreate fromAddress={fromAddress} toAddress={toAddress} />
         </div>
       )}
     </>

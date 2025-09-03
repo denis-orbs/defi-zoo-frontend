@@ -166,7 +166,7 @@ export default function IntegralPositionCreate({
   )
 
   return (
-    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-3', className)}>
+    <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
       {loading ? (
         <div className='lg:col-span-2'>
           <Box className='flex flex-col gap-3 p-4'>
@@ -176,7 +176,7 @@ export default function IntegralPositionCreate({
       ) : (
         <>
           <div className='lg:col-span-2'>
-            <Box className='flex flex-col gap-3 p-4'>
+            <Box className={cn('flex flex-col gap-3 p-4', className)}>
               <PresetRanges
                 mintInfo={mintInfo}
                 isStablecoinPair={isStablecoinPair}
@@ -238,7 +238,7 @@ export default function IntegralPositionCreate({
           </div>
 
           <div>
-            <Box className='flex flex-col gap-3 p-6'>
+            <Box className={cn('flex flex-col gap-3 p-4', className)}>
               <IntegralEnterAmounts currencyA={baseCurrency} currencyB={quoteCurrency} mintInfo={mintInfo} />
               <IntegralManualAdd mintInfo={mintInfo} isReverse={isReverse} />
             </Box>

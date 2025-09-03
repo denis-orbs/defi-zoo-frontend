@@ -259,7 +259,7 @@ export default function ChooseStrategy({
 
     if (isAlgebraIntegralEnabled) {
       selections.push({
-        label: t('Integral'),
+        label: isManualStrategyEnabled ? t('Integral') : t('Manual'),
         active: strategyMode === 'integral',
         onClickHandler: () => {
           setStrategyMode('integral')

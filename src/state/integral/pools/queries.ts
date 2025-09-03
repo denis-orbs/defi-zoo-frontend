@@ -115,9 +115,16 @@ export async function fetchIntegralPools({ chainId }: { chainId: number }): Prom
     if (!result.data?.pools) {
       return []
     }
+    const assetAddresses = new Set(assets.map(asset => asset.address.toLowerCase()))
+
+    const filteredPools = result.data.pools.filter((pool: IntegralPoolBase) => {
+      const token0Exists = assetAddresses.has(pool.token0.id.toLowerCase())
+      const token1Exists = assetAddresses.has(pool.token1.id.toLowerCase())
+      return token0Exists && token1Exists
+    })
 
     // Brand pools with integral type and enrich tokens
-    const pools: IntegralPool[] = result.data.pools.map((pool: IntegralPoolBase) =>
+    const pools: IntegralPool[] = filteredPools.map((pool: IntegralPoolBase) =>
       brandPool({
         ...pool,
         token0: enrichTokenWithLogo(pool.token0, assets),

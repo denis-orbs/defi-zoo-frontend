@@ -30,7 +30,7 @@ export default function SelectPair({
   const [isFirstSelected, setIsFirstSelected] = useState(false)
   const { t } = useTranslation()
   const chainId = useChainId()
-  const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
+  const isClassicDexEnabled = isFeatureEnabled(chainId, FeatureFlag.ClassicDex)
 
   const poolTypesData = useMemo(() => {
     const selections = [
@@ -48,7 +48,7 @@ export default function SelectPair({
       },
     ]
 
-    if (isManualStrategyEnabled) {
+    if (isClassicDexEnabled) {
       selections.push(
         {
           content: (
@@ -78,14 +78,14 @@ export default function SelectPair({
     }
 
     return selections
-  }, [pairType, setPairType, t, isManualStrategyEnabled])
+  }, [pairType, setPairType, t, isClassicDexEnabled])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
-    if (!isManualStrategyEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.CLASSIC)) {
+    if (!isClassicDexEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.CLASSIC)) {
       setPairType(PAIR_TYPES.LSD)
     }
-  }, [isManualStrategyEnabled, pairType, setPairType])
+  }, [isClassicDexEnabled, pairType, setPairType])
 
   return (
     <>
