@@ -69,9 +69,9 @@ export default function SelectPair({
               <Paragraph className='text-sm'>{t('Classic Desc')}</Paragraph>
             </div>
           ),
-          active: pairType === PAIR_TYPES.CLASSIC,
+          active: pairType === PAIR_TYPES.VOLATILE,
           onClickHandler: () => {
-            setPairType(PAIR_TYPES.CLASSIC)
+            setPairType(PAIR_TYPES.VOLATILE)
           },
         },
       )
@@ -82,7 +82,7 @@ export default function SelectPair({
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
-    if (!isClassicDexEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.CLASSIC)) {
+    if (!isClassicDexEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.VOLATILE)) {
       setPairType(PAIR_TYPES.LSD)
     }
   }, [isClassicDexEnabled, pairType, setPairType])

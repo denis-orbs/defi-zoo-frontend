@@ -296,6 +296,7 @@ export const PAIR_TYPES = {
   LSD: 'Conc Liquidity',
   STABLE: 'Stable',
   CLASSIC: 'Classic',
+  VOLATILE: 'Volatile',
 }
 
 export const FusionRangeType = {
