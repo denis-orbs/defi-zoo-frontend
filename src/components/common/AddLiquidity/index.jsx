@@ -60,7 +60,7 @@ export default function AddLiquidity({ currentStep, setCurrentStep, pool, isModa
         />
       )}
       {currentStep === 1 &&
-        (hasStrategySubpools || pairType === PAIR_TYPES.LSD ? (
+        (hasStrategySubpools || pairType === PAIR_TYPES.LSD || pairType === PAIR_TYPES.INTEGRAL ? (
           <ChooseStrategy
             pairType={pairType}
             firstAsset={firstAsset}

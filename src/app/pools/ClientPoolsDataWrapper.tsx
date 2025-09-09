@@ -34,6 +34,7 @@ enum PoolType {
   CONCENTRATED = 'Conc Liquidity',
   STABLE = 'Stable',
   CLASSIC = 'Classic',
+  INTEGRAL = 'Integral',
 }
 
 // Define strategies enum

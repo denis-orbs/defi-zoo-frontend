@@ -354,7 +354,7 @@ export default function ChooseStrategy({
             />
           ) : strategyMode === 'integral' && isAlgebraIntegralEnabled ? (
             <div className='flex flex-col gap-5'>
-              <IntegralStrategy fromAddress={firstAsset.address} toAddress={secondAsset.address} />
+              <IntegralStrategy fromAddress={firstAsset.address} toAddress={secondAsset.address} isModal={isModal} />
             </div>
           ) : null}
         </div>

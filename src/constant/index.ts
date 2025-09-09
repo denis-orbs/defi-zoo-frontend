@@ -297,6 +297,7 @@ export const PAIR_TYPES = {
   STABLE: 'Stable',
   CLASSIC: 'Classic',
   VOLATILE: 'Volatile',
+  INTEGRAL: 'Integral',
 }
 
 export const FusionRangeType = {

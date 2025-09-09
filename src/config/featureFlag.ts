@@ -117,6 +117,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.AlgebraIntegral]: true,
+    [FeatureFlag.ShowAllPoolDetails]: true,
   },
 }
 

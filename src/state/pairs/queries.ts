@@ -118,7 +118,13 @@ export async function buildPairs({
 
     return {
       ...pair,
-      type: pair.isFusion ? PAIR_TYPES.LSD : pair.isStable ? PAIR_TYPES.STABLE : 'Volatile',
+      type: pair.isFusion
+        ? PAIR_TYPES.LSD
+        : pair.isStable
+          ? PAIR_TYPES.STABLE
+          : pair.type === 'integral'
+            ? PAIR_TYPES.INTEGRAL
+            : PAIR_TYPES.VOLATILE,
       symbol: `${symbol0}/${symbol1}`,
       manager: pair.manager,
       variant: pair.variant,
