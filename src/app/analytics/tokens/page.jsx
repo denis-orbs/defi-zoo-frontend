@@ -64,7 +64,7 @@ export default function AnalyticsTokensPage() {
       <div className='flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <TextHeading className='text-xl'>{t('Assets')}</TextHeading>
-          <SearchInput val={searchText} setVal={setSearchText} />
+          <SearchInput val={searchText} setVal={setSearchText} placeholder={t('Search')} />
         </div>
         <TokensTable data={filteredTokens} />
       </div>
