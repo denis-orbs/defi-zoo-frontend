@@ -10,11 +10,12 @@ import CONTRACTS, { ContractName } from '@/config/contracts'
 import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
 import { algebraPoolAbi, integralNonfungiblePositionManagerAbi } from '@/constant/abi'
-import { PoolFeeDataFieldsFragment } from '@/graphql/generated/graphql'
+import { useNativePriceQuery, usePoolFeeDataQuery } from '@/graphql/generated/graphql'
 import { trackCollectIntegralFees } from '@/lib/tracking/tracking'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
-import { usePool } from '@/state/integral/pools/hooks'
+import { useClients } from '@/state/integral/graphql/useClients'
+import { useIntegralPool, usePool } from '@/state/integral/pools/hooks'
 
 import { createUncheckedPosition } from './createUncheckedPosition'
 import { collectIntegralFees, increaseLiquidityIntegral, removeLiquidityIntegral } from './mutations'
@@ -237,15 +238,19 @@ function isPositionInRange(position: IntegralPosition, pool: IntegralPool): bool
 /**
  * Hook to format positions with calculated values
  */
-export function useFormattedIntegralPositions(
-  pool?: IntegralPool,
-  positions?: IntegralPosition[],
-  poolId?: Address,
-  nativePrice?: string,
-  poolFeeData?: PoolFeeDataFieldsFragment[],
-): FormattedIntegralPosition[] {
+export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegralPosition[] {
   const chainId = useChainId()
-
+  const { pool } = useIntegralPool(poolId)
+  const { positions } = useIntegralPositionsByPool(poolId)
+  const { infoClient } = useClients()
+  const { data: bundles } = useNativePriceQuery({ client: infoClient })
+  const nativePrice = bundles?.bundles[0].maticPriceUSD
+  const { data: poolFeeData } = usePoolFeeDataQuery({
+    variables: {
+      poolId: poolId?.toLowerCase() as Address,
+    },
+    client: infoClient,
+  })
   const [, poolEntity] = usePool(poolId)
 
   const liquidity = useReadContract({
@@ -270,7 +275,7 @@ export function useFormattedIntegralPositions(
       )
       const liquidityUSD = formatLiquidityUSD(uncheckedPosition, pool, nativePrice)
       const feesUSD = calculateFeesUSD(position, pool)
-      const apr = getPositionAPR(uncheckedPosition, pool, poolFeeData, nativePrice, liquidity.data)
+      const apr = getPositionAPR(uncheckedPosition, pool, poolFeeData?.poolDayDatas, nativePrice, liquidity.data)
       const inRange = isPositionInRange(position, pool)
       return {
         id: position.tokenId.toString(),
@@ -290,7 +295,7 @@ export function useFormattedIntegralPositions(
         uncheckedPosition,
       }
     })
-  }, [pool, positions, poolEntity, liquidity.data, poolFeeData, nativePrice])
+  }, [pool, positions, poolEntity, liquidity.data, poolFeeData?.poolDayDatas, nativePrice])
 
   const { data: fees } = useQuery({
     queryKey: ['position-fees', chainId, basePositions.map(p => p.id)],

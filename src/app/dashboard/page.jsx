@@ -11,6 +11,7 @@ import Dropdown from '@/components/dropdown'
 import Highlight from '@/components/highlight'
 import CircleImage from '@/components/image/CircleImage'
 import SearchInput from '@/components/input/SearchInput'
+import MyIntegralPositionCard from '@/components/integral/positions/MyIntegralPositionCard'
 import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -74,7 +75,9 @@ export default function HoldingsPage() {
     data: { totalUsd },
   } = useGetAllRewards()
   const { data: pools } = usePools()
-  const userPools = useMemo(() => [...pools].filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
+
+  const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
+  const integralPools = useMemo(() => pools.filter(p => p.type === 'integral'), [pools])
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.earnedUsd?.gt(0)) ?? []
@@ -290,7 +293,7 @@ export default function HoldingsPage() {
                 />
               </div>
             </div>
-            {userPools.length > 0 || userManuals?.length > 0 ? (
+            {userPools.length > 0 || userManuals?.length > 0 || integralPools.length > 0 ? (
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (
@@ -302,6 +305,9 @@ export default function HoldingsPage() {
                     </React.Fragment>
                   ),
                 )}
+                {integralPools.map(pool => (
+                  <MyIntegralPositionCard pool={pool} key={pool.address} />
+                ))}
               </div>
             ) : (
               <div className='flex w-full flex-col items-center justify-center gap-4 px-6 py-[120px]'>

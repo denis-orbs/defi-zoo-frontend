@@ -15,11 +15,9 @@ import IntegralPositionCreate from '@/components/integral/positions/IntegralPosi
 import IntegralPositionsList from '@/components/integral/positions/IntegralPositionsList'
 import Selection from '@/components/selection'
 import { TextHeading } from '@/components/typography'
-import { useNativePriceQuery, usePoolFeeDataQuery } from '@/graphql/generated/graphql'
 import { formatAmount } from '@/lib/utils'
-import { useClients } from '@/state/integral/graphql/useClients'
 import { useIntegralPool } from '@/state/integral/pools/hooks'
-import { useFormattedIntegralPositions, useIntegralPositionsByPool } from '@/state/integral/positions/hooks'
+import { useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
 import { IntegralPool } from '@/state/integral/types'
 
 interface ClientPoolDetailWrapperProps {
@@ -36,27 +34,8 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
   const { pool, loading: poolLoading } = useIntegralPool(poolId)
   const displayPool = pool || initialPool
 
-  const { infoClient } = useClients()
-  const { data: bundles } = useNativePriceQuery({ client: infoClient })
-  const nativePrice = bundles?.bundles[0].maticPriceUSD
-  const { data: poolFeeData } = usePoolFeeDataQuery({
-    variables: {
-      poolId: poolId?.toLowerCase() as Address,
-    },
-    client: infoClient,
-  })
-
-  // Fetch user positions for this pool
-  const { positions: userPositions, loading: positionsLoading } = useIntegralPositionsByPool(poolId)
-
   // Format positions with calculated values
-  const formattedPositions = useFormattedIntegralPositions(
-    displayPool || undefined,
-    userPositions,
-    poolId,
-    nativePrice,
-    poolFeeData?.poolDayDatas,
-  )
+  const formattedPositions = useFormattedIntegralPositions(poolId)
 
   // Get selected position
   const selectedPosition =
@@ -184,16 +163,13 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
                   positions={formattedPositions}
                   selectedPositionId={selectedPositionId}
                   onPositionSelect={setSelectedPositionId}
-                  loading={positionsLoading}
                 />
               )}
             </Box>
           </div>
 
           {/* Right Column: Selected Position Card */}
-          <div>
-            {isConnected && <IntegralPositionCard position={selectedPosition || null} loading={positionsLoading} />}
-          </div>
+          <div>{isConnected && <IntegralPositionCard position={selectedPosition || null} />}</div>
         </div>
       )}
     </div>
