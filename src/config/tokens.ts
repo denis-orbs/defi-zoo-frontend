@@ -447,6 +447,7 @@ export const TRENDING_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
     '0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f',
     '0x1a51b19ce03dbe0cb44c1528e34a7edd7771e9af',
     '0x176211869ca2b568f2a7d4ee941e073a821ee1ff',
+    '0x1789e0043623282d5dcc7f213d703c6d8bafbb04',
   ],
   [zircuit.id]: [
     '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',
