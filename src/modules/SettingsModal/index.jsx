@@ -17,6 +17,7 @@ const slipageTolerance = [0.1, 0.5, 1]
 
 function TxnSettings() {
   const [popup, setPopup] = useState(false)
+  const [slippageInput, setSlippageInput] = useState('')
   const { slippage, deadline, updateSlippage, updateDeadline } = useSettings()
   const { showChart, toggleChartDisplay } = useChartSettings()
   const chainId = useChainId()
@@ -30,6 +31,7 @@ function TxnSettings() {
         active: slippage === Number(ele),
         onClickHandler: () => {
           updateSlippage(Number(ele))
+          setSlippageInput('')
         },
       })),
     [slippage, updateSlippage],
@@ -61,8 +63,19 @@ function TxnSettings() {
                   classNames={{
                     input: 'w-[110px]',
                   }}
-                  val={slippage}
-                  onChange={e => updateSlippage(Number(e.target.value) || 0)}
+                  val={slippageInput !== '' ? slippageInput : slippage === 0 ? '' : slippage.toString()}
+                  onChange={e => {
+                    const { value } = e.target
+                    setSlippageInput(value)
+                    if (value === '') {
+                      updateSlippage(0)
+                    } else {
+                      const numValue = Number(value)
+                      if (!isNaN(numValue)) {
+                        updateSlippage(numValue)
+                      }
+                    }
+                  }}
                   suffix='%'
                 />
               </div>
