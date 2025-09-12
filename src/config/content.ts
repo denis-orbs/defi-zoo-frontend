@@ -325,7 +325,7 @@ const projectContentConfig: Record<
     branding: {
       tokenLogo: '/projects/snap/tokenLogo.png',
       appUrl: '',
-      logoUri: '/projects/snap/logo.png',
+      logoUri: '/projects/snap/logocolor.png',
       favicon: '/favicon/snap/favicon.ico',
       manifest: '/favicon/snap/site.webmanifest',
       singleIcon: '/projects/snap/singleIcon.png',

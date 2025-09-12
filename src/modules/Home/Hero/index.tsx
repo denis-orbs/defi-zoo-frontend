@@ -45,9 +45,9 @@ function Hero() {
           className='absolute w-full lg:hidden'
         /> */}
       </div>
-      <div className='align-center flex w-full flex-col-reverse justify-start px-8 py-0 pt-[20px] lg:mx-auto lg:max-w-[1000px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1200px]'>
-        <div className='flex flex-col justify-center'>
-          <h1 className='z-30 mb-[24px] text-left text-4xl font-bold lg:w-[550px] lg:text-5xl'>
+      <div className='home-hero-container align-center flex w-full flex-col-reverse justify-start px-8 py-0 pt-[20px] lg:mx-auto lg:max-w-[1000px] lg:flex-row xl:max-w-[1104px] 2xl:max-w-[1200px]'>
+        <div className='home-hero-text flex flex-col justify-center'>
+          <h1 className='z-30 mb-[24px] flex text-left text-4xl font-bold lg:w-[550px] lg:text-5xl'>
             {t(currentProject.homeContent.heroTitle)}
           </h1>
           <p className='color-neutral-200 heading-[30px]  text-left text-[16px] md:text-[18px] '>
@@ -61,14 +61,14 @@ function Hero() {
         {currentProject.homeContent.heroLogo.includes('spline.design') ? (
           <Spline
             scene={currentProject.homeContent.heroLogo}
-            className='mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] md:min-w-[50%]'
+            className='home-logo mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] md:min-w-[50%]'
           />
         ) : (
           <Image
             src={currentProject.homeContent.heroLogo}
             width={100}
             height={100}
-            className='mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
+            className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
             alt='logo'
           />
         )}

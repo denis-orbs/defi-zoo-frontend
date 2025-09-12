@@ -37,9 +37,9 @@ export const ALGEBRA_FACTORY_CREATION_BLOCK: Record<number, bigint> = {
 // API endpoints
 export const INTEGRAL_API_ENDPOINTS = {
   APR: {
-    POOLS_MAX: 'https://api.algebra.finance/api/APR/pools/max?network=clamm-base',
-    POOLS_AVG: 'https://api.algebra.finance/api/APR/pools/?network=clamm-base',
-    ETERNAL_FARMINGS: 'https://api.algebra.finance/api/APR/eternalFarmings/?network=clamm-base',
+    POOLS_MAX: 'https://api.algebra.finance/api/APR/pools/max?network=snap-tac',
+    POOLS_AVG: 'https://api.algebra.finance/api/APR/pools/?network=snap-tac',
+    ETERNAL_FARMINGS: 'https://api.algebra.finance/api/APR/eternalFarmings/?network=snap-tac',
   },
 }
 

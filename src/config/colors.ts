@@ -216,7 +216,7 @@ export const snapTheme: ThemeColors = {
   neutral: {
     50: '#ECF1F7',
     100: '#D8E0EA',
-    200: '#B6C2D0',
+    200: '#E6ECFF',
     300: '#909BA9',
     400: '#7E8096',
     500: '#5B5D72',

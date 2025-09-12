@@ -70,6 +70,39 @@
     .bg-primary-950 {
       background-color: hsl(var(--twc-primary-300) / var(--twc-primary-300-opacity, var(--tw-border-opacity)));
     }
+    .home-hero-container {
+      flex-direction: column-reverse;
+      align-items: center;
+    }
+    .home-logo {
+      height: 380px !important;
+    }
+    .home-hero-text {
+      max-width: 700px;
+      align-items: center;
+      margin-top: -150px;
+    }
+    .home-hero-text p {
+      text-align: center;
+    }
+    .home-hero-text h1 {
+      justify-content: center;
+    }
+    .layout-top {
+      background-image: url(/projects/snap/homeHero.png);
+      background-size: contain;
+      background-position: top;
+      background-repeat: no-repeat;
+    }
+    .home-stats-icon {
+      display: none;
+    }
+    .home-features-container {
+      background-image: url(/projects/snap/sectionFeatures.png);
+      background-size: cover;
+      background-position: top;
+      background-repeat: no-repeat;
+    }
   }
 }
 
