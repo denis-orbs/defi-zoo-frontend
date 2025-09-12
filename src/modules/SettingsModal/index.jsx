@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
@@ -24,6 +24,11 @@ function TxnSettings() {
   const showChartSettingFlag = isFeatureEnabled(chainId, FeatureFlag.SwapChart)
   const { t } = useTranslation()
 
+  // Initialize slippageInput with current slippage value
+  useEffect(() => {
+    setSlippageInput(slippage.toString())
+  }, [slippage])
+
   const selections = useMemo(
     () =>
       slipageTolerance.map(ele => ({
@@ -31,7 +36,7 @@ function TxnSettings() {
         active: slippage === Number(ele),
         onClickHandler: () => {
           updateSlippage(Number(ele))
-          setSlippageInput('')
+          setSlippageInput(ele.toString())
         },
       })),
     [slippage, updateSlippage],
@@ -48,6 +53,10 @@ function TxnSettings() {
       <Modal
         isOpen={popup}
         closeModal={() => {
+          // Ensure slippage is not 0% when closing modal
+          if (slippageInput === '' || slippageInput === '0' || slippage === 0) {
+            updateSlippage(0.1)
+          }
           setPopup(false)
         }}
         width={480}
@@ -63,17 +72,21 @@ function TxnSettings() {
                   classNames={{
                     input: 'w-[110px]',
                   }}
-                  val={slippageInput !== '' ? slippageInput : slippage === 0 ? '' : slippage.toString()}
+                  val={slippageInput}
                   onChange={e => {
                     const { value } = e.target
                     setSlippageInput(value)
-                    if (value === '') {
-                      updateSlippage(0)
-                    } else {
+                    if (value !== '') {
                       const numValue = Number(value)
                       if (!isNaN(numValue)) {
                         updateSlippage(numValue)
                       }
+                    }
+                  }}
+                  onBlur={() => {
+                    if (slippageInput === '' || slippageInput === '0') {
+                      updateSlippage(0.1)
+                      setSlippageInput('')
                     }
                   }}
                   suffix='%'
