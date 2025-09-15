@@ -76,7 +76,10 @@ export default function V1Add({
     if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
 
     if (isFromNative) {
-      const amount = new BigNumber(firstAmount).times(10 ** firstAsset.decimals).toString()
+      const amount = new BigNumber(firstAmount)
+        .times(new BigNumber(10).pow(firstAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
@@ -86,7 +89,10 @@ export default function V1Add({
     }
 
     if (isToNative) {
-      const amount = new BigNumber(secondAmount).times(10 ** secondAsset.decimals).toString()
+      const amount = new BigNumber(secondAmount)
+        .times(new BigNumber(10).pow(secondAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {

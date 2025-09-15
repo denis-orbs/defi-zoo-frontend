@@ -94,7 +94,7 @@ export function Features() {
   }
 
   return (
-    <>
+    <div className='relative z-40 mx-auto max-w-full overflow-hidden px-10 lg:max-w-[1152px] xl:px-0'>
       {/* desktop view */}
       <div className='mt-24 hidden space-x-8 lg:flex'>
         <FeatureScroller setFeature={setFeature} currentFeatureIndex={features.findIndex(item => item === feature)} />
@@ -189,6 +189,6 @@ export function Features() {
           )
         })}
       </div>
-    </>
+    </div>
   )
 }

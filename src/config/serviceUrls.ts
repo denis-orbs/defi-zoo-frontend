@@ -70,7 +70,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-snap/0.1/gn',
     fusionGraph:
-      'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.0/gn',
+      'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
     listRepo: isProduction
       ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
       : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/snapTac',

@@ -115,7 +115,7 @@ function Footer({ isHomePage = false }) {
       <div className='relative w-full overflow-y-visible'>
         <div
           className={cn(
-            'footer relative mx-auto mt-28 max-w-[1400px] overflow-y-hidden px-10 pb-[184px] pt-10 lg:mt-36 lg:pb-[48px] lg:pt-[58px]',
+            'footer relative mx-auto max-w-[1400px] overflow-y-hidden px-10 pb-[130px] pt-10 lg:mt-28 lg:mt-36 lg:pb-[48px] lg:pt-[58px]',
             !isHomePage ? 'mt-0 lg:mt-0' : '',
           )}
         >
@@ -161,7 +161,7 @@ function Footer({ isHomePage = false }) {
                   alt={`${currentProject.title} logo`}
                   onClick={() => onLogoClick()}
                 />
-                <p className='mt-4 text-sm leading-4 text-neutral-400'>{t(currentProject.homeContent.heroText)}</p>
+                <p className='mt-4 text-sm leading-4 text-neutral-400'>{t(currentProject.footerContent.description)}</p>
                 <div className='mt-10 text-sm hover:underline'>
                   <Link href={currentProject.socials.legalDisclaimer} rel='nofollow noopener' target='_blank'>
                     {t('footer.legal_disclaimer')}

@@ -94,6 +94,11 @@
       background-position: top;
       background-repeat: no-repeat;
     }
+    .home-how-works-container {
+      background-image: url(/projects/snap/homeHero.png);
+      background-position: top;
+      background-repeat: no-repeat;
+    }
     .home-stats-icon {
       display: none;
     }

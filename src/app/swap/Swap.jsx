@@ -170,7 +170,7 @@ export default function Swap({
         throw new Error(`Token decimals missing for asset: ${symbol || 'unknown'}`)
       }
       const amount = new BigNumber(balance).times(percentage)
-      const rounded = amount.toFixed(decimals, BigNumber.ROUND_DOWN)
+      const rounded = Number(amount.toFixed(decimals, BigNumber.ROUND_DOWN)).toString()
       onInputFieldChange(rounded)
     },
     [fromAsset, onInputFieldChange],
