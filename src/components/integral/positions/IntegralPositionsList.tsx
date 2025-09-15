@@ -91,9 +91,9 @@ export default function IntegralPositionsList({
   const filteredPositions = useMemo(() => {
     switch (liquidityFilter) {
       case 'open':
-        return positions.filter(position => position.liquidityUSD > 0)
+        return positions.filter(position => position.liquidity !== '0')
       case 'closed':
-        return positions.filter(position => position.liquidityUSD <= 0)
+        return positions.filter(position => position.liquidity === '0')
       case 'all':
       default:
         return positions
