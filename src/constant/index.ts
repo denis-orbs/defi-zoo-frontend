@@ -300,6 +300,15 @@ export const PAIR_TYPES = {
   INTEGRAL: 'Integral',
 }
 
+// Define pool types enum
+export enum PoolType {
+  ALL = 'All',
+  CONCENTRATED = 'Conc Liquidity',
+  STABLE = 'Stable',
+  CLASSIC = 'Classic',
+  INTEGRAL = 'Integral',
+}
+
 export const FusionRangeType = {
   ICHI_RANGE: 'ichi',
   GAMMA_RANGE: 'gamma',

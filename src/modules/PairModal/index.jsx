@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PoolType } from '@/app/pools/ClientPoolsDataWrapper'
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
 import Modal from '@/components/modal'
@@ -9,7 +10,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 const DEFAULT_TOKEN_ICON =
   'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/question_mark_icon.png'
 
-function PairModal({ popup, setPopup, setSelected, pools }) {
+function PairModal({ popup, setPopup, setSelected, pools, existConcLiquidity }) {
   const [searchText, setSearchText] = useState('')
   const { t } = useTranslation()
 
@@ -69,7 +70,11 @@ function PairModal({ popup, setPopup, setSelected, pools }) {
                 />
                 <div className='flex flex-col'>
                   <TextHeading>{pool.symbol}</TextHeading>
-                  <Paragraph className='text-sm'>{t(pool.title)}</Paragraph>
+                  <Paragraph className='text-sm'>
+                    {pool.type.toLowerCase() === PoolType.INTEGRAL.toLowerCase() && !existConcLiquidity
+                      ? `${PoolType.CONCENTRATED} Pool`
+                      : pool.title}
+                  </Paragraph>
                 </div>
               </div>
             </div>

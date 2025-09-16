@@ -5,6 +5,7 @@ import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 
+import { PoolType } from '@/app/pools/ClientPoolsDataWrapper'
 import { Neutral } from '@/components/alert'
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
@@ -14,6 +15,7 @@ import { useGaugeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { cn } from '@/lib/utils'
 import PairModal from '@/modules/PairModal'
+import { usePairs } from '@/state/pairs'
 import { usePools } from '@/state/pools'
 import { ArrowLeftIcon, ChevronDownIcon } from '@/svgs'
 
@@ -23,8 +25,10 @@ export default function GaugePage() {
   const { account } = useWallet()
   const [selected, setSelected] = useState(null)
   const { onGaugeAdd, pending } = useGaugeAdd()
+  const { data: pairs } = usePairs()
   const { data: pools } = usePools()
   const { t } = useTranslation()
+  const existConcLiquidity = useMemo(() => pairs?.some(pair => pair?.type === PoolType.CONCENTRATED), [pairs])
 
   const poolsWithoutGauge = useMemo(() => pools.filter(pair => pair && pair.gauge.address === zeroAddress), [pools])
 
@@ -60,7 +64,11 @@ export default function GaugePage() {
                   />
                   <div className='flex items-end gap-2'>
                     <TextHeading>{selected.symbol}</TextHeading>
-                    <Paragraph className='text-sm'>{t(selected.title)}</Paragraph>
+                    <Paragraph className='text-sm'>
+                      {selected.type.toLowerCase() === PoolType.INTEGRAL.toLowerCase() && !existConcLiquidity
+                        ? `${PoolType.CONCENTRATED} Pool`
+                        : selected.title}
+                    </Paragraph>
                   </div>
                 </div>
               ) : (
@@ -94,7 +102,13 @@ export default function GaugePage() {
           <Paragraph>{t('GaugesDescription')}</Paragraph>
         </Neutral>
       </div>
-      <PairModal popup={isOpen} setPopup={setIsOpen} setSelected={setSelected} pools={poolsWithoutGauge} />
+      <PairModal
+        popup={isOpen}
+        setPopup={setIsOpen}
+        setSelected={setSelected}
+        pools={poolsWithoutGauge}
+        existConcLiquidity={existConcLiquidity}
+      />
     </div>
   )
 }

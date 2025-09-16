@@ -13,6 +13,7 @@ import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
 import { SupportedChainIds } from '@/config/chains'
 import { getIdoConfig } from '@/config/ido'
+import { PoolType } from '@/constant'
 import { usePairs } from '@/state/pairs'
 import { usePromotedPools } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
@@ -27,15 +28,6 @@ import ProjectPools from './ProjectPools'
 // t('Conc Liquidity')
 // t('Stable')
 // t('Classic')
-
-// Define pool types enum
-enum PoolType {
-  ALL = 'All',
-  CONCENTRATED = 'Conc Liquidity',
-  STABLE = 'Stable',
-  CLASSIC = 'Classic',
-  INTEGRAL = 'Integral',
-}
 
 // Define strategies enum
 enum Strategy {
@@ -83,6 +75,8 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       })),
     [strategy, setStrategy],
   )
+
+  const existConcLiquidity = useMemo(() => pairs?.some(pair => pair?.type === PoolType.CONCENTRATED), [pairs])
 
   // Filter pairs by active/inactive status, type, strategy and search
   const filteredPairs = useMemo(() => {
@@ -289,6 +283,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          existConcLiquidity={existConcLiquidity}
         />
       ) : (
         <MyPoolsPositionsTable
