@@ -13,7 +13,7 @@ function Community() {
   const { currentProject } = useProject()
 
   return (
-    <div className='home-features-container relative mx-auto flex max-h-[1152px] flex-col items-center justify-center overflow-hidden px-10 py-[80px] md:py-[138px]'>
+    <div className='relative mx-auto flex max-h-[1152px] flex-col items-center justify-center overflow-hidden px-10 py-[80px] md:py-[138px]'>
       <CommunityStars className='absolute inset-0 left-1/2 top-0 h-[179px] -translate-x-[46%] md:-top-4 md:h-[279px] md:-translate-x-1/2' />
       <Image
         width={160}

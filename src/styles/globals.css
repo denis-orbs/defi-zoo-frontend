@@ -80,13 +80,17 @@
     .home-hero-text {
       max-width: 700px;
       align-items: center;
-      margin-top: -150px;
+      margin-top: -245px;
     }
     .home-hero-text p {
       text-align: center;
     }
     .home-hero-text h1 {
       justify-content: center;
+    }
+
+    .home-hero-text [type='button'] {
+      border-radius: 9999px;
     }
     .layout-top {
       background-image: url(/projects/snap/homeHero.png);
@@ -107,6 +111,13 @@
       background-size: cover;
       background-position: top;
       background-repeat: no-repeat;
+    }
+    .text-gradient {
+      background: linear-gradient(90deg, #a6a6a9 0%, #ffffff 50%, #a6a6a9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
     }
   }
 }

@@ -17,9 +17,9 @@ function BoxText({ x, y, text }: BoxTextProps) {
   )
 }
 
-export function TokenomicsIllustration() {
+export function TokenomicsIllustration({ colorCard }: { colorCard?: string }) {
   const { currentColors, currentProject } = useProject()
-
+  const principalColorCard = colorCard || currentColors.neutral[950]
   return (
     <div className='relative'>
       <svg
@@ -355,7 +355,7 @@ export function TokenomicsIllustration() {
 
         {/* veToken Holders Box */}
         <g filter='url(#filter0_b_162_5344)'>
-          <rect x='174' width='139' height='103.363' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='174' width='139' height='103.363' rx='8' fill={principalColorCard} />
           {/* Project Logo */}
           <image href={currentProject.veNft.logoURI} x='227.818' y='20' width='31.3632' height='31.3631' />
           {/* Project Name + Holders text */}
@@ -364,7 +364,7 @@ export function TokenomicsIllustration() {
 
         {/* Traders Box */}
         <g filter='url(#filter1_b_162_5344)'>
-          <rect x='5' y='325' width='110' height='92' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='5' y='325' width='110' height='92' rx='8' fill={principalColorCard} />
           <circle cx='60' cy='355' r='18' fill={currentColors.neutral[900]} />
           <path
             d='M63.8888 362V360.444C63.8888 359.619 63.561 358.828 62.9776 358.244C62.3941 357.661 61.6028 357.333 60.7777 357.333H54.5554C53.7303 357.333 52.939 357.661 52.3556 358.244C51.7721 358.828 51.4443 359.619 51.4443 360.444V362'
@@ -399,20 +399,20 @@ export function TokenomicsIllustration() {
 
         {/* Fees Box */}
         <g filter='url(#filter2_b_162_5344)'>
-          <rect y='191' width='120' height='64' rx='8' fill={currentColors.neutral[950]} />
+          <rect y='191' width='120' height='64' rx='8' fill={principalColorCard} />
           <BoxText x={60} y={223} text='Fees' />
         </g>
 
         {/* Protocols Box */}
         <g filter='url(#filter3_b_162_5344)'>
-          <rect x='368' y='191' width='120' height='64' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='368' y='191' width='120' height='64' rx='8' fill={principalColorCard} />
           <BoxText x={428} y={213} text='Voting' />
           <BoxText x={428} y={233} text='Incentives' />
         </g>
 
         {/* LPs Box */}
         <g filter='url(#filter4_b_162_5344)'>
-          <rect x='189' y='347' width='110' height='48' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='189' y='347' width='110' height='48' rx='8' fill={principalColorCard} />
           {/* Chain Token Image */}
           <image href={NATIVE_CURRENCY[currentProject.chain.id].logoURI} x='224.5' y='361' width='24' height='24' />
           <text
@@ -430,14 +430,14 @@ export function TokenomicsIllustration() {
 
         {/* Emissions Box */}
         <g filter='url(#filter6_b_162_5344)'>
-          <rect x='184' y='183' width='120' height='64' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='184' y='183' width='120' height='64' rx='8' fill={principalColorCard} />
           <BoxText x={244} y={205} text={`$${currentProject.oToken.symbol}`} />
           <BoxText x={244} y={225} text='Emissions' />
         </g>
 
         {/* Protocol Bribes Box */}
         <g filter='url(#filter7_b_162_5344)'>
-          <rect x='371' y='325' width='110' height='92' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='371' y='325' width='110' height='92' rx='8' fill={principalColorCard} />
           <circle cx='428' cy='355' r='18' fill={currentColors.neutral[900]} />
           <path
             d='M428.365 347.703L433.592 350.69L428 353.925L422.408 350.69L427.632 347.705L427.635 347.703C427.746 347.639 427.872 347.605 428 347.605C428.128 347.605 428.254 347.639 428.365 347.703Z'

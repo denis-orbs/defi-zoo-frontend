@@ -8,6 +8,8 @@ import Hero from '@/modules/Home/Hero'
 
 import Community from './Community'
 import Ecosystem from './Ecosystem'
+import Introducing from './Introducing'
+import Promotions from './Promotions'
 import Stats from './Stats'
 import { Features } from './Stats/Features'
 import FeaturesV2 from './Stats/FeaturesV2'
@@ -19,7 +21,7 @@ function Home() {
   const defaultComponents = [Stats, Ecosystem, Features, Community]
   const componentsByChain = {
     [unichain.id]: [Ecosystem, Features, Community],
-    [tac.id]: [Features, Stats, HowWorks, Ecosystem, FeaturesV2, Community],
+    [tac.id]: [Stats, Promotions, Introducing, FeaturesV2, HowWorks, Community],
   }
   const components = componentsByChain[chainId] || defaultComponents
 
