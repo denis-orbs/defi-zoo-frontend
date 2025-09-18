@@ -27,6 +27,7 @@ export enum FeatureFlag {
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
+  MerklRewards = 'merklRewards',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -111,6 +112,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.MerklRewards]: true,
   },
 }
 

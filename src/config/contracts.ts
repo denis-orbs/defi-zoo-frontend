@@ -53,6 +53,8 @@ export enum ContractName {
   AlgebraIntegralRouter = 'algebraIntegralRouter',
   AlgebraIntegralPositionManager = 'algebraIntegralPositionManager',
   AlgebraIntegralCustomPoolDeployer = 'algebraIntegralCustomPoolDeployer',
+  // Merkl
+  MerklDistributor = 'merklDistributor',
 }
 
 // oLYNX
@@ -335,6 +337,13 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
     [tac.id]: zeroAddress,
+  },
+  [ContractName.MerklDistributor]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
+    [tac.id]: '0x3Ef3D8bA38EBe18DB133cEc108f4D14CE00Dd9Ae',
   },
 }
 

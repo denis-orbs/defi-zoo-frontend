@@ -4,7 +4,7 @@ import { INITIAL_POOL_FEE, Percent } from '@cryptoalgebra/custom-pools-sdk'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import { IntegralEnterAmounts } from '@/components/common/AddLiquidity/Integral/IntegralEnterAmounts'
 import Modal, { ModalBody } from '@/components/modal'
 import { NATIVE_CURRENCY } from '@/config'
@@ -165,13 +165,13 @@ export default function IntegralIncreaseLiquidityModal({ position }: IntegralInc
   }, [isSuccess])
   return (
     <>
-      <SecondaryButton
+      <EmphasisButton
         onClick={() => {
           onClose(true)
         }}
       >
         Increase
-      </SecondaryButton>
+      </EmphasisButton>
 
       <Modal
         isOpen={isOpen}

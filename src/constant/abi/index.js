@@ -11,6 +11,7 @@ import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
 import algebraPoolAbi from './integral/algebraPoolAbi'
 import integralNonfungiblePositionManagerAbi from './integral/nonfungiblePositionManager'
+import merklDistributorAbi from './merklDistributor'
 import merkleTreeAbi from './merkleTree.json'
 import arabicAbi from './mint/arabicNumeral.json'
 import characterSetAbi from './mint/characterSet.json'
@@ -59,6 +60,7 @@ export {
   gaugeAbi,
   hindiNumeralAbi,
   integralNonfungiblePositionManagerAbi,
+  merklDistributorAbi,
   merkleTreeAbi,
   minterAbi,
   multiCallAbi,

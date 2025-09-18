@@ -43,6 +43,13 @@ export async function fetchPairs({
   return combinedPairs
 }
 
+function getTotalApr(pool: Pool) {
+  return new BigNumber(pool.gauge?.apr || 0).plus(
+    (pool.extraRewards || [])
+      .filter(r => r.isFinished === false && r.apr > 0)
+      .reduce((sum, r) => sum.plus(r.apr), new BigNumber(0)),
+  )
+}
 export async function buildPairs({
   basePairs,
   assets,
@@ -101,10 +108,30 @@ export async function buildPairs({
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
-      .filter(pool => pool.gauge?.isAlive !== false)
-      .sort((a, b) => new BigNumber(b.gauge?.apr || 0).minus(new BigNumber(a.gauge?.apr || 0)).toNumber())
+      .filter(pool => {
+        const hasAliveGauge = pool.gauge?.isAlive !== false
 
-    const validAprs = matchingPools.map(pool => new BigNumber(pool.gauge?.apr || 0)).filter(apr => apr.gt(0))
+        const hasValidExtraReward = pool.extraRewards?.some(reward => reward.isFinished === false && reward.apr > 0)
+
+        return hasAliveGauge || hasValidExtraReward
+      })
+      .sort((a, b) => {
+        const aprA = new BigNumber(a.gauge?.apr || 0).plus(
+          (a.extraRewards || [])
+            .filter(r => r.isFinished === false && r.apr > 0)
+            .reduce((sum, r) => sum.plus(r.apr), new BigNumber(0)),
+        )
+
+        const aprB = new BigNumber(b.gauge?.apr || 0).plus(
+          (b.extraRewards || [])
+            .filter(r => r.isFinished === false && r.apr > 0)
+            .reduce((sum, r) => sum.plus(r.apr), new BigNumber(0)),
+        )
+
+        return aprB.minus(aprA).toNumber()
+      })
+
+    const validAprs = matchingPools.map(pool => getTotalApr(pool)).filter(apr => apr.gt(0))
 
     const highApr = validAprs.length > 0 ? validAprs[0].toNumber() : 0
     const lowApr = validAprs.length > 0 ? validAprs[validAprs.length - 1].toNumber() : 0

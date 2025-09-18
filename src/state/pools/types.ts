@@ -73,6 +73,7 @@ export interface ExtraReward {
   apr: number
   symbol: string
   logoURI: string
+  type?: string
 }
 
 export interface PoolAccount {

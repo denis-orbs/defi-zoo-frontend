@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
 import usePrices from '@/hooks/usePrices'
@@ -13,9 +13,23 @@ import { startTransactionGroup } from '@/state/transactions/groups'
 import { VeNFT } from '@/state/veNFT'
 import useUserVeNFTs from '@/state/veNFT/hooks'
 
-import { claimAllBribeRewards, claimAllFeeRewards, claimBribeRewards, claimFeeRewards, claimRebase } from './mutations'
+import {
+  claimAllBribeRewards,
+  claimAllFeeRewards,
+  claimBribeRewards,
+  claimFeeRewards,
+  claimRebase,
+  claimRewardMerkl,
+} from './mutations'
 import { checkNeedsEpochCatchup, fetchBribeRewards, fetchFeeRewards, fetchGetVeNFTRewards } from './queries'
-import { CatchupGauge, EpochCatchupResult, PoolWithRewards } from './types'
+import {
+  CatchupGauge,
+  ChainRewardsResponse,
+  EpochCatchupResult,
+  MerklCampaign,
+  MerklRewards,
+  PoolWithRewards,
+} from './types'
 
 // QUERIES
 export const useGetVeNFTRewards = ({ veNft }: { veNft: VeNFT | null }) => {
@@ -582,6 +596,88 @@ export const useCatchupEpochs = () => {
       queryClient.invalidateQueries({ queryKey: ['feeRewards'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTRewards'] })
       queryClient.invalidateQueries({ queryKey: ['needsEpochCatchup'] })
+    },
+  })
+}
+
+export const useGetAllRewardsMerkl = () => {
+  const { chainId, address: account } = useAccount()
+  return useQuery<MerklRewards, Error>({
+    queryKey: ['allRewardsMerkle', chainId, account],
+    queryFn: async () => {
+      const response = await fetch(
+        'https://api.merkl.xyz/v4/opportunities?creatorAddress=0xe5EdeA54596B385C3c8dFd5010C3Cf892d547Acb',
+      )
+      const campaignsListData: MerklCampaign[] = await response.json()
+      const responseRewards = await fetch(
+        `https://api.merkl.xyz/v4/users/${account}/rewards?chainId=${chainId}&claimableOnly=true`,
+      )
+      const chainRewards: ChainRewardsResponse[] = await responseRewards.json()
+      const identifiers = campaignsListData.flatMap(campaign => campaign.aprRecord.breakdowns.map(b => b.identifier))
+
+      const uniqueIdentifiers = [...new Set(identifiers)]
+      const userRewards = chainRewards.flatMap(chainReward =>
+        chainReward.rewards
+          .map(reward => {
+            const matchedBreakdowns = reward.breakdowns.filter(b => uniqueIdentifiers.includes(b.campaignId))
+
+            if (matchedBreakdowns.length > 0) {
+              return {
+                token: reward.token,
+                breakdowns: matchedBreakdowns,
+                proofs: reward.proofs,
+              }
+            }
+            return null
+          })
+          .filter(
+            (
+              item,
+            ): item is {
+              token: (typeof chainReward.rewards)[number]['token']
+              breakdowns: (typeof chainReward.rewards)[number]['breakdowns']
+              proofs: (typeof chainReward.rewards)[number]['proofs']
+            } => item !== null,
+          ),
+      )
+
+      const totalUsd = userRewards.reduce((globalAcc, reward) => {
+        const totalAmount = reward.breakdowns.reduce((acc, b) => acc + BigInt(b.amount), BigInt(0))
+
+        const normalized = Number(totalAmount) / 10 ** reward.token.decimals
+
+        return globalAcc + normalized * reward.token.price
+      }, 0)
+      return {
+        userRewards,
+        totalUsd,
+        chainRewards,
+      }
+    },
+    enabled: !!chainId && !!account,
+    placeholderData: { userRewards: [], totalUsd: 0, chainRewards: [] },
+    staleTime: 30000,
+  })
+}
+
+export function useClaimRewardMerkl() {
+  const queryClient = useQueryClient()
+  const { address: account } = useAccount()
+  const chainId = useChainId()
+
+  return useMutation({
+    mutationFn: async ({ userRewards }: { userRewards: ChainRewardsResponse[] }) => {
+      if (!account || !chainId) throw new Error('Missing account or chainId')
+      if (userRewards.length === 0) throw new Error('No user rewards')
+      const tokens = userRewards[0].rewards.map(reward => reward.token.address as Address)
+      const amounts = userRewards[0].rewards.map(reward => BigInt(reward.amount))
+      const proofs = userRewards[0].rewards.map(reward => reward.proofs as string[])
+      const recipient = userRewards[0].rewards.map(reward => reward.recipient as Address)
+      return await claimRewardMerkl(recipient, tokens, amounts, proofs)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['allRewardsMerkle', chainId, account] })
     },
   })
 }

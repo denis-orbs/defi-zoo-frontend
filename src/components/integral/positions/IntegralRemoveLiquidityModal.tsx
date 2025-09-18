@@ -4,7 +4,7 @@ import { CurrencyAmount, Percent, unwrappedToken } from '@cryptoalgebra/custom-p
 import React, { useEffect, useMemo, useState } from 'react'
 import { useChainId } from 'wagmi'
 
-import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
+import { OutlinedButton, PrimaryButton } from '@/components/buttons/Button'
 import Modal, { ModalBody } from '@/components/modal'
 import CustomSlider from '@/components/slider'
 import { formatAmount } from '@/lib/utils'
@@ -69,14 +69,14 @@ export default function IntegralRemoveLiquidityModal({ position }: IntegralRemov
   }, [isSuccess])
   return (
     <>
-      <SecondaryButton
+      <OutlinedButton
         disabled={position.liquidity === '0'}
         onClick={() => {
           onClose(true)
         }}
       >
         Remove
-      </SecondaryButton>
+      </OutlinedButton>
 
       <Modal
         isOpen={isOpen}

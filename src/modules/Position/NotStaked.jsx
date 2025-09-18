@@ -7,6 +7,8 @@ import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { ZERO_ADDRESS } from '@/constant'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { useGaugeStake } from '@/state/pools/hooks'
@@ -25,6 +27,7 @@ export default function NotStaked({ pool }) {
   const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const { t } = useTranslation()
+  const isMerklRewards = isFeatureEnabled(pool.chainId, FeatureFlag.MerklRewards)
 
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
   const token0Amount = useMemo(() => pool.account.total0.minus(pool.account.staked0), [pool])
@@ -40,7 +43,7 @@ export default function NotStaked({ pool }) {
     return fees0.plus(fees1)
   }, [pool])
 
-  const isLegacy = useMemo(() => !pool.isFusion && !pool.isGamma, [pool])
+  const isLegacy = useMemo(() => !pool.isFusion && !pool.isGamma && !isMerklRewards, [pool, isMerklRewards])
 
   return (
     <Box className='flex flex-col gap-4'>
@@ -57,7 +60,7 @@ export default function NotStaked({ pool }) {
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>
-        <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>
+        {!isMerklRewards && <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>}
       </div>
       <div className='flex flex-col gap-3'>
         <div className='flex items-center justify-between'>
@@ -105,9 +108,11 @@ export default function NotStaked({ pool }) {
         )}
       </div>
       <div className='mt-auto flex w-full gap-3'>
-        <OutlinedButton className='w-full' onClick={() => setPopup(true)}>
-          {t('Stake')}
-        </OutlinedButton>
+        {pool.gauge.address !== ZERO_ADDRESS && (
+          <OutlinedButton className='w-full' onClick={() => setPopup(true)}>
+            {t('Stake')}
+          </OutlinedButton>
+        )}
         {isLegacy ? (
           <>
             <OutlinedButton

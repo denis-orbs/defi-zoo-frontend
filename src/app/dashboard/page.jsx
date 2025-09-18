@@ -12,6 +12,7 @@ import Highlight from '@/components/highlight'
 import CircleImage from '@/components/image/CircleImage'
 import SearchInput from '@/components/input/SearchInput'
 import MyIntegralPositionCard from '@/components/integral/positions/MyIntegralPositionCard'
+import ClaimAllMerklReward from '@/components/merklReward/ClaimAllMerklReward'
 import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -268,29 +269,32 @@ export default function HoldingsPage() {
                   label={t('Staked Only')}
                 />
               </div>
-              <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
-                <SearchInput
-                  className='w-full lg:w-auto'
-                  val={searchText}
-                  setVal={setSearchText}
-                  placeholder={t('Search pools')}
-                />
-                <Dropdown
-                  className='w-full lg:w-[200px]'
-                  data={Object.values(FILTERS).map(item => ({
-                    label: item,
-                  }))}
-                  selected={filter}
-                  setSelected={ele => setFilter(ele.label)}
-                  placeHolder={t('Choose Category')}
-                />
-                <Toggle
-                  className='hidden lg:flex'
-                  checked={stakedOnly}
-                  onChange={() => setStakedOnly(!stakedOnly)}
-                  toggleId='active'
-                  label={t('Staked Only')}
-                />
+              <div className='flex w-full flex-col justify-between gap-4 lg:w-auto lg:flex-row lg:gap-2'>
+                <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
+                  <SearchInput
+                    className='w-full lg:w-auto'
+                    val={searchText}
+                    setVal={setSearchText}
+                    placeholder={t('Search pools')}
+                  />
+                  <Dropdown
+                    className='w-full lg:w-[200px]'
+                    data={Object.values(FILTERS).map(item => ({
+                      label: item,
+                    }))}
+                    selected={filter}
+                    setSelected={ele => setFilter(ele.label)}
+                    placeHolder={t('Choose Category')}
+                  />
+                  <Toggle
+                    className='hidden lg:flex'
+                    checked={stakedOnly}
+                    onChange={() => setStakedOnly(!stakedOnly)}
+                    toggleId='active'
+                    label={t('Staked Only')}
+                  />
+                </div>
+                <ClaimAllMerklReward />
               </div>
             </div>
             {userPools.length > 0 || userManuals?.length > 0 || integralPools.length > 0 ? (
