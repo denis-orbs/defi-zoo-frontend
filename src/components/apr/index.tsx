@@ -10,6 +10,7 @@ import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { AprDisplayProps, ExtraReward, SubPool } from '@/state/apr/types'
+import { useProtocolToken } from '@/state/assets'
 import { PointData } from '@/state/pools/types'
 import { RocketIcon } from '@/svgs'
 
@@ -20,7 +21,6 @@ function ExtraRewardItem({ reward }: { reward: ExtraReward }) {
   return (
     <div className='flex flex-1 items-center justify-between'>
       <div className='flex items-center gap-1'>
-        <span className='text-xs text-neutral-400'>+</span>
         <NextImage src={reward.logoURI} alt={reward.symbol} width={14} height={14} className='rounded-full' />
         <span className='text-xs text-neutral-400'>{reward.symbol}</span>
       </div>
@@ -56,8 +56,22 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
   const extraRewardsApr = (pool.extraRewards || [])
     .filter(reward => !reward.isFinished)
     .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+  const protocolToken = useProtocolToken()
   const totalApr = (Number(pool.gauge.apr) || 0) + extraRewardsApr
   const activeExtraRewards = pool.extraRewards?.filter(reward => !reward.isFinished) || []
+
+  const protocolTokenReward = {
+    symbol: protocolToken.data?.symbol,
+    logoURI: protocolToken.data?.logoURI,
+    apr: Number(pool.gauge.apr),
+    rewardPrice: protocolToken.data?.price,
+    tokenAddress: protocolToken.data?.address,
+    isFinished: false,
+    rewardPerSecondUsd: (pool.gauge.rewardPerSecond * (protocolToken.data?.price || 0)).toString(),
+    rewardPerSecond: pool.gauge.rewardPerSecond.toString(),
+  }
+
+  const allRewards = [...activeExtraRewards, protocolTokenReward]
 
   return (
     <div className='flex flex-col gap-2'>
@@ -67,8 +81,8 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
       </div>
 
       {/* Extra rewards section */}
-      {activeExtraRewards.length > 0 &&
-        activeExtraRewards.map((reward, idx) => (
+      {allRewards.length > 0 &&
+        allRewards.map((reward, idx) => (
           <div key={idx} className='flex items-center gap-2 pl-2'>
             <ExtraRewardItem reward={reward} />
           </div>
