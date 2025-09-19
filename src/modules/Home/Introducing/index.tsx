@@ -20,15 +20,15 @@ export default function Introducing() {
       <div className='flex w-full flex-col items-center justify-center gap-6 py-10'>
         <div className='flex flex-col items-center justify-center gap-3'>
           <span className='text-gradient text-4xl font-medium'>Introducing SNAP</span>
-          <span className='text-sm ' style={{ color: '#CCCCCC' }}>
+          <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
             SNAP is the TAC MetaDEX built for speed and fairness.{' '}
           </span>
         </div>
         <div className='mt-10 grid grid-cols-1 gap-3 lg:grid-cols-2'>
           <div className='flex flex-col gap-3'>
             <div className='flex flex-col gap-3 rounded-xl bg-neutral-900 px-5 py-3' style={{ minHeight: '310px' }}>
-              <span className='text-xl font-medium '>Smart routing</span>
-              <span className='text-sm ' style={{ color: '#CCCCCC' }}>
+              <span className='text-lg font-medium lg:text-xl '>Smart routing</span>
+              <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
                 Smart routing finds the best path across pools, so you trade with lower slippage and tighter prices.
                 With deep liquidity and a simple in-wallet flow, you get better swaps every time.
               </span>
@@ -100,15 +100,15 @@ export default function Introducing() {
                 style={{
                   width: '300px',
                   height: '100%',
-                  backgroundImage: 'url(/projects/snap/visual.png)',
+                  backgroundImage: 'url(/projects/snap/visual.svg)',
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
                 }}
               />
               <div className='flex flex-col gap-3'>
-                <span className='text-xl font-medium '>Set it once. We vote every epoch</span>
-                <span className='text-sm ' style={{ color: '#CCCCCC' }}>
+                <span className='text-lg font-medium lg:text-xl '>Set it once. We vote every epoch</span>
+                <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
                   Link your veNFT and choose rules: by pool, token, APR target, or bribe ROI. Override anytime with a
                   manual vote.
                 </span>
@@ -121,15 +121,15 @@ export default function Introducing() {
                 style={{
                   width: '300px',
                   height: '100%',
-                  backgroundImage: 'url(/projects/snap/container.png)',
+                  backgroundImage: 'url(/projects/snap/container.svg)',
                   backgroundSize: 'auto',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
                 }}
               />
               <div className='flex flex-col gap-3'>
-                <span className='text-xl font-medium '>Earn while you chill</span>
-                <span className='text-sm ' style={{ color: '#CCCCCC' }}>
+                <span className='text-lg font-medium lg:text-xl '>Earn while you chill</span>
+                <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
                   Deposit LP to earn emissions. Turn on Auto-Lock to roll rewards back into your NFT—no extra clicks.
                 </span>
               </div>
@@ -141,15 +141,15 @@ export default function Introducing() {
                   style={{
                     width: '100%',
                     height: '100px',
-                    backgroundImage: 'url(/projects/snap/range.png)',
+                    backgroundImage: 'url(/projects/snap/range.svg)',
                     backgroundSize: 'auto',
                     backgroundPosition: 'center',
                     backgroundRepeat: 'no-repeat',
                   }}
                 />
               </div>
-              <span className='text-xl font-medium '>Ranges without the headache</span>
-              <span className='text-sm ' style={{ color: '#CCCCCC' }}>
+              <span className='text-lg font-medium lg:text-xl '>Ranges without the headache</span>
+              <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
                 Create/adjust ranges with a visual picker, use presets, auto-rebalance around mid-price, and claim &
                 compound in one tap.
               </span>

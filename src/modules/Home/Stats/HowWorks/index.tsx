@@ -31,7 +31,15 @@ export default function HowWorks() {
           <div className='relative mt-7 flex h-full w-full max-w-[652px] items-center justify-center xl:mt-0'>
             <div className='relative z-10 rounded-2xl py-8 xl:p-10'>
               <div className='relative z-10 flex flex-col items-center justify-center px-6 xl:px-0'>
-                <TokenomicsIllustration colorCard={currentColors.neutral[900]} />
+                <TokenomicsIllustration
+                  colorCard={currentColors.neutral[900]}
+                  icons={{
+                    holders: '/svgs/holders.svg',
+                    lps: '/svgs/lps.svg',
+                    traders: '/svgs/traders.svg',
+                    protocols: '/svgs/protocols.svg',
+                  }}
+                />
               </div>
             </div>
           </div>

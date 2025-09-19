@@ -1,6 +1,8 @@
 'use client'
 
+import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Address } from 'viem'
@@ -9,6 +11,7 @@ import { useAccount } from 'wagmi'
 import Box from '@/components/box'
 import { PrimaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
+import { TextIconButton } from '@/components/buttons/IconButton'
 import CircleImage from '@/components/image/CircleImage'
 import IntegralPositionCard from '@/components/integral/positions/IntegralPositionCard'
 import IntegralPositionCreate from '@/components/integral/positions/IntegralPositionCreate'
@@ -27,6 +30,7 @@ interface ClientPoolDetailWrapperProps {
 
 export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientPoolDetailWrapperProps) {
   const { isConnected } = useAccount()
+  const { push } = useRouter()
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(null)
   const [showCreatePosition, setShowCreatePosition] = useState<boolean>(true)
   const { t } = useTranslation()
@@ -81,6 +85,7 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
       <div className='mb-6'>
         {displayPool && (
           <div className='flex items-center gap-4'>
+            <TextIconButton Icon={ArrowLeftIcon} className='mr-2' onClick={() => push('/integral/pools')} />
             <div className='flex'>
               <CircleImage
                 src={displayPool.token0.logoURI || '/images/unknown-token.png'}

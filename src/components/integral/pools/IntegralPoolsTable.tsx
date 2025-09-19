@@ -171,7 +171,7 @@ export default function IntegralPoolsTable({
   return (
     <div className='w-full'>
       <ServerTable
-        className='w-full'
+        className='w-full shadow-none'
         sortOptions={sortOptions}
         data={formattedData}
         currentSort={currentSort}

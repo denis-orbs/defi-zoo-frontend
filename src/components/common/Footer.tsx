@@ -112,10 +112,10 @@ function Footer({ isHomePage = false }) {
   }
   return (
     <>
-      <div className='relative w-full overflow-y-visible'>
+      <div className='container-footer relative w-full overflow-y-visible'>
         <div
           className={cn(
-            'footer relative mx-auto max-w-[1400px] overflow-y-hidden px-10 pb-[130px] pt-10 lg:mt-28 lg:mt-36 lg:pb-[48px] lg:pt-[58px]',
+            'footer lg:mt-26 relative mx-auto max-w-[1400px] overflow-y-hidden px-10 pb-[130px] pt-10 lg:pb-[48px] lg:pt-[58px]',
             !isHomePage ? 'mt-0 lg:mt-0' : '',
           )}
         >
@@ -125,7 +125,7 @@ function Footer({ isHomePage = false }) {
             height='2'
             viewBox='0 0 1136 2'
             fill='none'
-            className='w-full'
+            className='footer-linear w-full'
           >
             <path d='M0 1L568 1.00005L1136 1.0001' stroke='url(#paint0_linear_footer)' strokeOpacity='0.35' />
             <defs>
@@ -146,7 +146,7 @@ function Footer({ isHomePage = false }) {
           <Image
             width={500}
             height={500}
-            className='invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] object-contain pt-6 opacity-[5%] sm:visible sm:block'
+            className='footer-logo invisible absolute bottom-[-50%] right-0 hidden max-w-[400px] object-contain pt-6 opacity-[5%] sm:visible sm:block'
             src={currentProject.branding.tokenLogo}
             alt='background logo'
           />
@@ -207,7 +207,7 @@ function Footer({ isHomePage = false }) {
             </div>
           </div>
         </div>
-        <div className='absolute bottom-0 left-[50%] -z-10 hidden w-1/2 -translate-x-1/2 md:block'>
+        <div className='footer-shadow absolute bottom-0 left-[50%] -z-10 hidden w-1/2 -translate-x-1/2 md:block'>
           <svg width='100%' height='400' viewBox='0 0 800 400' fill='none' xmlns='http://www.w3.org/2000/svg'>
             <g filter='url(#filter0_f_footer)'>
               <ellipse cx='400' cy='400' rx='200' ry='100' fill={currentColors.primary[600]} fillOpacity='0.15' />
@@ -229,7 +229,7 @@ function Footer({ isHomePage = false }) {
             </defs>
           </svg>
         </div>
-        <div className='absolute bottom-0 h-full w-full md:hidden'>
+        <div className='footer-shadow absolute bottom-0 h-full w-full md:hidden'>
           <svg width='100%' height='100%' viewBox='0 0 400 400' fill='none' xmlns='http://www.w3.org/2000/svg'>
             <g filter='url(#filter0_f_footer_mobile)'>
               <ellipse cx='200' cy='400' rx='100' ry='50' fill={currentColors.primary[600]} fillOpacity='0.15' />
