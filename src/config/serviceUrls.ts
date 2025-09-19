@@ -66,7 +66,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     ],
   },
   [tac.id]: {
-    backend: isProduction ? 'https://prod-api.lynex.fi' : 'http://localhost:4001',
+    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://snap-api-staging-d77bd520253c.herokuapp.com',
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-snap/0.1/gn',
     fusionGraph:
