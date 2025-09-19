@@ -70,8 +70,16 @@
     .bg-primary-950 {
       background-color: hsl(var(--twc-primary-300) / var(--twc-primary-300-opacity, var(--tw-border-opacity)));
     }
-    .backdrop-blur-2xl {
-      backdrop-filter: blur(0px);
+    .bg-primary-800\/30 {
+      background: linear-gradient(
+        94.12deg,
+        rgba(65, 88, 208, 0.1) -57.1%,
+        rgba(203, 137, 254, 0.072) 19.77%,
+        rgba(190, 80, 200, 0.1) 96.64%
+      );
+    }
+    .fill-primary-400 {
+      fill: linear-gradient(90deg, #4158d0 0%, rgba(203, 137, 254, 0.72) 50%, #be50c8 100%);
     }
     .home-hero-container {
       flex-direction: column-reverse;
@@ -117,6 +125,13 @@
     }
     .text-gradient {
       background: linear-gradient(90deg, #a6a6a9 0%, #ffffff 50%, #a6a6a9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+    .text-gradient-numbers {
+      background: linear-gradient(94.12deg, #4158d0 -57.1%, rgba(203, 137, 254, 0.72) 19.77%, #be50c8 96.64%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;

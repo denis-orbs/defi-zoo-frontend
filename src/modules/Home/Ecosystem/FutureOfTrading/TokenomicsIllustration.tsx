@@ -442,13 +442,12 @@ export function TokenomicsIllustration({
         <g filter='url(#filter4_b_162_5344)'>
           <rect x='189' y='347' width='110' height='48' rx='8' fill={principalColorCard} />
           {/* Chain Token Image */}
-          <image
-            href={icons?.lps ? icons.lps : NATIVE_CURRENCY[currentProject.chain.id].logoURI}
-            x='224.5'
-            y='361'
-            width='24'
-            height='24'
-          />
+          {icons?.lps ? (
+            <image href={icons.lps} x='210' y='357' width='30' height='30' />
+          ) : (
+            <image href={NATIVE_CURRENCY[currentProject.chain.id].logoURI} x='224.5' y='361' width='24' height='24' />
+          )}
+
           <text
             x='259.988'
             y='374'

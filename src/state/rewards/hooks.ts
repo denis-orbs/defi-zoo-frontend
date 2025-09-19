@@ -4,6 +4,7 @@ import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { useProject } from '@/context/ProjectProvider'
 import usePrices from '@/hooks/usePrices'
 import { trackRewards } from '@/lib/tracking/tracking'
 import { formatAmount } from '@/lib/utils'
@@ -602,12 +603,11 @@ export const useCatchupEpochs = () => {
 
 export const useGetAllRewardsMerkl = () => {
   const { chainId, address: account } = useAccount()
+  const { currentProject } = useProject()
   return useQuery<MerklRewards, Error>({
     queryKey: ['allRewardsMerkle', chainId, account],
     queryFn: async () => {
-      const response = await fetch(
-        'https://api.merkl.xyz/v4/opportunities?creatorAddress=0xe5EdeA54596B385C3c8dFd5010C3Cf892d547Acb',
-      )
+      const response = await fetch(`https://api.merkl.xyz/v4/opportunities?name=${currentProject.title.toLowerCase()}`)
       const campaignsListData: MerklCampaign[] = await response.json()
       const responseRewards = await fetch(
         `https://api.merkl.xyz/v4/users/${account}/rewards?chainId=${chainId}&claimableOnly=true`,

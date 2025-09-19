@@ -95,20 +95,18 @@ export default function Introducing() {
                 </div>
               </div>
             </div>
-            <div className='flex items-center gap-3 rounded-xl bg-neutral-900 p-0 px-5' style={{ minHeight: '170px' }}>
-              <div
-                style={{
-                  width: '300px',
-                  height: '100%',
-                  backgroundImage: 'url(/projects/snap/visual.svg)',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat',
-                }}
+
+            <div className='flex min-h-[170px] items-center gap-3 rounded-xl bg-neutral-900 p-0 px-5'>
+              <Image
+                src='/projects/snap/visual.svg'
+                alt='Visual'
+                width={115}
+                height={259}
+                className='h-full w-[80px] flex-shrink-0 md:w-[115px]'
               />
               <div className='flex flex-col gap-3'>
-                <span className='text-lg font-medium lg:text-xl '>Set it once. We vote every epoch</span>
-                <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
+                <span className='text-lg font-medium lg:text-xl'>Set it once. We vote every epoch</span>
+                <span className='text-xs text-[#CCCCCC] lg:text-sm'>
                   Link your veNFT and choose rules: by pool, token, APR target, or bribe ROI. Override anytime with a
                   manual vote.
                 </span>

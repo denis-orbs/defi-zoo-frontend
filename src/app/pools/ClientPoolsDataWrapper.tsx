@@ -209,7 +209,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           <SearchInput
-            className='w-full lg:w-[220px]'
+            className='container-round w-full lg:w-[220px]'
             val={searchText}
             setVal={handleSearchChange}
             onClear={() => handleSearchChange('')}
@@ -217,7 +217,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           />
 
           <Dropdown
-            className='w-full lg:w-[220px]'
+            className='container-round w-full lg:w-[220px]'
             data={Object.values(PoolType).map(item => ({
               label: t(item),
               value: item,
@@ -264,7 +264,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
 
         <div className='flex w-full flex-col gap-2 lg:w-auto lg:flex-row'>
           {/* View selection for desktop only */}
-          <Selection className='hidden w-[250px] lg:flex' data={viewSelections} isFull />
+          <Selection className='container-round hidden w-[250px] lg:flex' data={viewSelections} isFull />
 
           {/* Action button by itself */}
           {tab === 'pools' ? (

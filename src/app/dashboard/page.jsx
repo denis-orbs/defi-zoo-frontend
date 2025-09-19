@@ -87,7 +87,7 @@ export default function HoldingsPage() {
 
   const { currentProject } = useProject()
   const isProtocolTokenLive = isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive)
-
+  const isMerklRewardsEnabled = isFeatureEnabled(currentProject.chain.id, FeatureFlag.MerklRewards)
   const veNFTholdings = useMemo(
     () => veNfts?.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
     [veNfts],
@@ -294,7 +294,7 @@ export default function HoldingsPage() {
                     label={t('Staked Only')}
                   />
                 </div>
-                <ClaimAllMerklReward />
+                {isMerklRewardsEnabled && <ClaimAllMerklReward />}
               </div>
             </div>
             {userPools.length > 0 || userManuals?.length > 0 || integralPools.length > 0 ? (
