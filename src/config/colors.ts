@@ -247,7 +247,7 @@ export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
-  [unichain.id]: snapTheme,
+  [unichain.id]: catexTheme,
   [tac.id]: snapTheme,
 }
 
