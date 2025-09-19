@@ -364,7 +364,7 @@ export function TokenomicsIllustration({
           <rect x='174' width='139' height='103.363' rx='8' fill={principalColorCard} />
           {/* Project Logo */}
           <image
-            href={icons.holders ? icons.holders : currentProject.veNft.logoURI}
+            href={icons?.holders ? icons.holders : currentProject.veNft.logoURI}
             x='227.818'
             y='20'
             width='31.3632'
@@ -378,7 +378,7 @@ export function TokenomicsIllustration({
         <g filter='url(#filter1_b_162_5344)'>
           <rect x='5' y='325' width='110' height='92' rx='8' fill={principalColorCard} />
 
-          {icons.traders ? (
+          {icons?.traders ? (
             <image
               href={icons.traders}
               width='40'
@@ -443,7 +443,7 @@ export function TokenomicsIllustration({
           <rect x='189' y='347' width='110' height='48' rx='8' fill={principalColorCard} />
           {/* Chain Token Image */}
           <image
-            href={icons.lps ? icons.lps : NATIVE_CURRENCY[currentProject.chain.id].logoURI}
+            href={icons?.lps ? icons.lps : NATIVE_CURRENCY[currentProject.chain.id].logoURI}
             x='224.5'
             y='361'
             width='24'
@@ -472,7 +472,7 @@ export function TokenomicsIllustration({
         {/* Protocol Bribes Box */}
         <g filter='url(#filter7_b_162_5344)'>
           <rect x='371' y='325' width='110' height='92' rx='8' fill={principalColorCard} />
-          {icons.protocols ? (
+          {icons?.protocols ? (
             <image
               href={icons.protocols}
               width='40'
