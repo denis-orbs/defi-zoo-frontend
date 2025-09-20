@@ -8,6 +8,7 @@ import { useChainId } from 'wagmi'
 import NextImage from '@/components/image/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { AprDisplayProps, ExtraReward, SubPool } from '@/state/apr/types'
@@ -56,7 +57,13 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
   const extraRewardsApr = (pool.extraRewards || [])
     .filter(reward => !reward.isFinished)
     .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-  const totalApr = (Number(pool.gauge.apr) || 0) + extraRewardsApr
+
+  const baseApr =
+    pool.type?.toLowerCase() === PAIR_TYPES.INTEGRAL.toLowerCase()
+      ? Number(pool.apr || pool.highApr || pool.lowApr || 0)
+      : Number(pool.gauge?.apr || 0)
+
+  const totalApr = baseApr + extraRewardsApr
   const activeExtraRewards = pool.extraRewards?.filter(reward => !reward.isFinished) || []
 
   return (
@@ -185,7 +192,13 @@ export default function AprDisplay({
         const extraRewardsApr = (pool.extraRewards || [])
           .filter(reward => !reward.isFinished)
           .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-        const totalApr = (Number(pool.gauge.apr) || 0) + extraRewardsApr
+
+        const baseApr =
+          pool.type?.toLowerCase() === PAIR_TYPES.INTEGRAL.toLowerCase()
+            ? Number(pool.apr || pool.highApr || pool.lowApr || 0)
+            : Number(pool.gauge?.apr || 0)
+
+        const totalApr = baseApr + extraRewardsApr
         return Math.max(max, totalApr)
       }, 0)
     }

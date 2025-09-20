@@ -12,6 +12,7 @@ import { checkTokenAllowance } from '@/state/assets/queries'
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
 import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData, fetchVerifiedPools } from './queries'
 import { Pool } from './types'
+import { useIntegralPools } from '../integral/pools/hooks'
 
 /**
  * Primary hook for fetching and managing pool data.
@@ -34,6 +35,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
+  const { pools: integralPools } = useIntegralPools()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
@@ -66,7 +68,6 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
 
   // Use verified pools if available, otherwise use base pools
   const currentPools = poolData ?? initialPools ?? []
-
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
     queryKey: ['pools', chainId, 'user', address, currentPools],
@@ -81,11 +82,20 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
   })
+  const mappedPools = userPoolsQuery.data ?? currentPools
 
+  const mergedPools = mappedPools.map(pool => {
+    const integralData = integralPools?.find(ip => ip.id.toLowerCase() === pool.address.toLowerCase())
+    if (!integralData) return pool
+    return {
+      ...pool,
+      apr: integralData.avgApr,
+      lowApr: integralData.avgApr,
+      highApr: integralData.poolMaxApr,
+    }
+  })
   // Return full query object with the appropriate data
-  return address
-    ? { ...userPoolsQuery, data: userPoolsQuery.data ?? currentPools }
-    : { ...basePoolsQuery, data: currentPools }
+  return address ? { ...userPoolsQuery, data: mergedPools } : { ...basePoolsQuery, data: currentPools }
 }
 
 /**

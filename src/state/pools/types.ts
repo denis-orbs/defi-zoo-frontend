@@ -130,6 +130,10 @@ export interface Pool {
   allowed0?: boolean
   allowed1?: boolean
   promoted?: boolean
+  // For integral pools
+  highApr?: number
+  lowApr?: number
+  apr?: number
 }
 
 // Response from pairAPI

@@ -43,13 +43,6 @@ export async function fetchPairs({
   return combinedPairs
 }
 
-function getTotalApr(pool: Pool) {
-  return new BigNumber(pool.gauge?.apr || 0).plus(
-    (pool.extraRewards || [])
-      .filter(r => r.isFinished === false && r.apr > 0)
-      .reduce((sum, r) => sum.plus(r.apr), new BigNumber(0)),
-  )
-}
 export async function buildPairs({
   basePairs,
   assets,
@@ -113,7 +106,11 @@ export async function buildPairs({
 
         const hasValidExtraReward = pool.extraRewards?.some(reward => reward.isFinished === false && reward.apr > 0)
 
-        return hasAliveGauge || hasValidExtraReward
+        const hasIntegralApr =
+          pool.type?.toLowerCase() === PAIR_TYPES.INTEGRAL.toLowerCase() &&
+          (pool.apr > 0 || pool.highApr > 0 || pool.lowApr > 0)
+
+        return hasAliveGauge || hasValidExtraReward || hasIntegralApr
       })
       .sort((a, b) => {
         const aprA = new BigNumber(a.gauge?.apr || 0).plus(
@@ -131,7 +128,23 @@ export async function buildPairs({
         return aprB.minus(aprA).toNumber()
       })
 
-    const validAprs = matchingPools.map(pool => getTotalApr(pool)).filter(apr => apr.gt(0))
+    const validAprs = matchingPools
+      .map(pool => {
+        let baseApr = new BigNumber(0)
+
+        if (pool.type?.toLowerCase() === PAIR_TYPES.INTEGRAL.toLowerCase()) {
+          baseApr = new BigNumber(pool.apr || pool.highApr || pool.lowApr || 0)
+        } else {
+          baseApr = new BigNumber(pool.gauge?.apr || 0)
+        }
+
+        const extraApr = (pool.extraRewards || [])
+          .filter(r => r.isFinished === false && r.apr > 0)
+          .reduce((sum, r) => sum.plus(r.apr), new BigNumber(0))
+
+        return baseApr.plus(extraApr)
+      })
+      .filter(apr => apr.gt(0))
 
     const highApr = validAprs.length > 0 ? validAprs[0].toNumber() : 0
     const lowApr = validAprs.length > 0 ? validAprs[validAprs.length - 1].toNumber() : 0

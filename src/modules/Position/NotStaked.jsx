@@ -45,6 +45,16 @@ export default function NotStaked({ pool }) {
 
   const isLegacy = useMemo(() => !pool.isFusion && !pool.isGamma && !isMerklRewards, [pool, isMerklRewards])
 
+  const totalApr = useMemo(() => {
+    const baseApr = Number(pool.gauge?.apr) || 0
+
+    const extraRewardsApr = (pool.extraRewards || [])
+      .filter(r => !r.isFinished && r.apr > 0)
+      .reduce((sum, r) => sum + (Number(r.apr) || 0), 0)
+
+    return baseApr + extraRewardsApr
+  }, [pool.gauge?.apr, pool.extraRewards])
+
   return (
     <Box className='flex flex-col gap-4'>
       <div className='flex items-start justify-between'>
@@ -65,7 +75,7 @@ export default function NotStaked({ pool }) {
       <div className='flex flex-col gap-3'>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>APR</Paragraph>
-          <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
+          <TextHeading>{formatAmount(totalApr, true)}%</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
