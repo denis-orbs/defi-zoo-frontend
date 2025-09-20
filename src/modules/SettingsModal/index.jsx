@@ -86,7 +86,7 @@ function TxnSettings() {
                   onBlur={() => {
                     if (slippageInput === '' || slippageInput === '0') {
                       updateSlippage(0.1)
-                      setSlippageInput('')
+                      setSlippageInput('0.1')
                     }
                   }}
                   suffix='%'
