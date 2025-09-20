@@ -1925,23 +1925,6 @@
     node-appwrite "^14.0.0"
     ses "^0.18.4"
 
-"@cryptoalgebra/custom-pools-sdk@npm:@cryptoalgebra/integral-sdk@1.0.0":
-  version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@cryptoalgebra/integral-sdk/-/integral-sdk-1.0.0.tgz#250047480c92df6f76e71e8f5acdafb811600742"
-  integrity sha512-HzRa0kHt8SPVZmVAgQUpQQxN13ZnQeG/4ZQ6FKmACucD6YTaYqRps6Ah9jqOZXDqb2MhJiThASMgf8mGUNPNdQ==
-  dependencies:
-    "@ethersproject/abi" "^5.7.0"
-    "@ethersproject/address" "^5.7.0"
-    "@ethersproject/solidity" "^5.7.0"
-    "@ethersproject/units" "^5.7.0"
-    big.js "^6.2.1"
-    decimal.js-light "^2.5.1"
-    jsbi "^3.2.5"
-    numeral "^2.0.6"
-    tiny-invariant "^1.3.1"
-    tiny-warning "^1.0.3"
-    toformat "^2.0.0"
-
 "@cryptoalgebra/custom-pools-sdk@npm:@cryptoalgebra/lynex-tac-sdk@1.0.0":
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/@cryptoalgebra/lynex-tac-sdk/-/lynex-tac-sdk-1.0.0.tgz#1b3041ef21bba76922329b953322ad2e61ee2859"
@@ -1975,12 +1958,12 @@
     "@openzeppelin/contracts" "4.9.3"
     "@uniswap/v2-core" "1.0.1"
 
-"@cryptoalgebra/router-custom-pools-and-sliding-fee@npm:@cryptoalgebra/router-custom-pools@2.0.2":
-  version "2.0.2"
-  resolved "https://registry.yarnpkg.com/@cryptoalgebra/router-custom-pools/-/router-custom-pools-2.0.2.tgz#eb49237b86bb0a0f996d05bb2d7610c715a988f1"
-  integrity sha512-VE8nLQeZYfPlIG3mqUKEQpoozWcN7wqfbVh5WGFutNgSDnFFWXvqR0/XHnvOEhBHYRnGdHrlR00APtLOejtbrg==
+"@cryptoalgebra/router-custom-pools-and-sliding-fee@npm:@cryptoalgebra/lynex-tac-router@1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@cryptoalgebra/lynex-tac-router/-/lynex-tac-router-1.0.0.tgz#40a152e8a6b6dbcd23c23adf0f5e16c14ac403ca"
+  integrity sha512-RGr70WctxOwJN657CLEGDpBWPMNn+yVhyC059GlPdM+5/kkvys7IJBGu8nv9FCOrsqHdV+aajx4H3iJcHATwDg==
   dependencies:
-    "@cryptoalgebra/custom-pools-sdk" "npm:@cryptoalgebra/integral-sdk@1.0.0"
+    "@cryptoalgebra/custom-pools-sdk" "npm:@cryptoalgebra/lynex-tac-sdk@1.0.0"
     "@pancakeswap/sdk" "5.7.6"
     "@pancakeswap/swap-sdk-core" "1.0.0"
     "@pancakeswap/token-lists" "0.0.9"
@@ -11211,7 +11194,7 @@ js-yaml@^4.1.0:
   dependencies:
     argparse "^2.0.1"
 
-jsbi@^3.1.4, jsbi@^3.2.5:
+jsbi@3.2.5, jsbi@^3.2.5:
   version "3.2.5"
   resolved "https://registry.yarnpkg.com/jsbi/-/jsbi-3.2.5.tgz#b37bb90e0e5c2814c1c2a1bcd8c729888a2e37d6"
   integrity sha512-aBE4n43IPvjaddScbvWRA2YlTzKEynHzu7MqOyTipdHucf/VxS63ViCjxYRg86M8Rxwbt/GfzHl1kKERkt45fQ==

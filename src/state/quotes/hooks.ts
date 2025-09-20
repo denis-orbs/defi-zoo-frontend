@@ -337,7 +337,7 @@ export const useBestQuote = (props: {
       gasPrice &&
       CHAIN_QUOTE_SOURCES[chainId]?.length > 0
     ),
-    refetchInterval: 10000,
+    refetchInterval: 30000,
   })
 }
 
