@@ -62,15 +62,15 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
 
   const allRewards = [...activeExtraRewards]
 
-  if (pool.gauge.apr > 0) {
+  if (pool.gauge.apr > 0 && rewardToken.data) {
     const protocolTokenReward = {
-      symbol: rewardToken.data?.symbol,
-      logoURI: rewardToken.data?.logoURI,
+      symbol: rewardToken.data.symbol,
+      logoURI: rewardToken.data.logoURI,
       apr: Number(pool.gauge.apr),
-      rewardPrice: rewardToken.data?.price,
-      tokenAddress: rewardToken.data?.address,
+      rewardPrice: rewardToken.data.price,
+      tokenAddress: rewardToken.data.address,
       isFinished: false,
-      rewardPerSecondUsd: (pool.gauge.rewardPerSecond * (rewardToken.data?.price || 0)).toString(),
+      rewardPerSecondUsd: (pool.gauge.rewardPerSecond * (rewardToken.data.price || 0)).toString(),
       rewardPerSecond: pool.gauge.rewardPerSecond.toString(),
     }
     allRewards.push(protocolTokenReward)
