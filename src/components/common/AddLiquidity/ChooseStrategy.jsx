@@ -224,6 +224,29 @@ export default function ChooseStrategy({
     })
   }, [pair, strategy, setStrategy, t])
 
+  useEffect(() => {
+    if (isAlgebraIntegralEnabled && !strategyData && firstAsset && secondAsset) {
+      setStrategyMode('integral')
+      dispatch(updateSelectedPreset({ preset: null }))
+      dispatch(setInitialTokenPrice({ typedValue: '' }))
+      onStartPriceInput('')
+      onLeftRangeInput('')
+      onRightRangeInput('')
+      onChangeLiquidityRangeType(FusionRangeType.MANUAL_RANGE)
+    }
+  }, [
+    strategyData,
+    isAlgebraIntegralEnabled,
+    dispatch,
+    setStrategyMode,
+    onStartPriceInput,
+    onLeftRangeInput,
+    onRightRangeInput,
+    onChangeLiquidityRangeType,
+    firstAsset,
+    secondAsset,
+  ])
+
   const autoSelections = useMemo(() => {
     const selections = [
       {
