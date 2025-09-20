@@ -39,7 +39,7 @@ function TxnSettings() {
           setSlippageInput(ele.toString())
         },
       })),
-    [slippage, updateSlippage],
+    [slippage, updateSlippage, setSlippageInput],
   )
 
   return (
