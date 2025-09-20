@@ -10,7 +10,7 @@ import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { AprDisplayProps, ExtraReward, SubPool } from '@/state/apr/types'
-import { useProtocolToken } from '@/state/assets'
+import { useOptionsToken } from '@/state/assets'
 import { PointData } from '@/state/pools/types'
 import { RocketIcon } from '@/svgs'
 
@@ -56,22 +56,25 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
   const extraRewardsApr = (pool.extraRewards || [])
     .filter(reward => !reward.isFinished)
     .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
-  const protocolToken = useProtocolToken()
+  const rewardToken = useOptionsToken()
   const totalApr = (Number(pool.gauge.apr) || 0) + extraRewardsApr
   const activeExtraRewards = pool.extraRewards?.filter(reward => !reward.isFinished) || []
 
-  const protocolTokenReward = {
-    symbol: protocolToken.data?.symbol,
-    logoURI: protocolToken.data?.logoURI,
-    apr: Number(pool.gauge.apr),
-    rewardPrice: protocolToken.data?.price,
-    tokenAddress: protocolToken.data?.address,
-    isFinished: false,
-    rewardPerSecondUsd: (pool.gauge.rewardPerSecond * (protocolToken.data?.price || 0)).toString(),
-    rewardPerSecond: pool.gauge.rewardPerSecond.toString(),
-  }
+  const allRewards = [...activeExtraRewards]
 
-  const allRewards = [...activeExtraRewards, protocolTokenReward]
+  if (pool.gauge.apr > 0) {
+    const protocolTokenReward = {
+      symbol: rewardToken.data?.symbol,
+      logoURI: rewardToken.data?.logoURI,
+      apr: Number(pool.gauge.apr),
+      rewardPrice: rewardToken.data?.price,
+      tokenAddress: rewardToken.data?.address,
+      isFinished: false,
+      rewardPerSecondUsd: (pool.gauge.rewardPerSecond * (rewardToken.data?.price || 0)).toString(),
+      rewardPerSecond: pool.gauge.rewardPerSecond.toString(),
+    }
+    allRewards.push(protocolTokenReward)
+  }
 
   return (
     <div className='flex flex-col gap-2'>
