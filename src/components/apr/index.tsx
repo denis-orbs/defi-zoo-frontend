@@ -70,8 +70,8 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
       rewardPrice: rewardToken.data.price,
       tokenAddress: rewardToken.data.address,
       isFinished: false,
-      rewardPerSecondUsd: (pool.gauge.rewardPerSecond * (rewardToken.data.price || 0)).toString(),
-      rewardPerSecond: pool.gauge.rewardPerSecond.toString(),
+      rewardPerSecondUsd: ((pool.gauge.rewardPerSecond || 0) * (rewardToken.data.price || 0)).toString(),
+      rewardPerSecond: (pool.gauge.rewardPerSecond ?? 0).toString(),
     }
     allRewards.push(protocolTokenReward)
   }
