@@ -6,7 +6,7 @@ export const UNISWAP_GRAPH_URL =
   'https://gateway.thegraph.com/api/subgraphs/id/Hnjf3ipVMCkQze3jmHp8tpSMgPmtPnXBR38iM4ix1cLt' // actually it's Thena Fusion BSC Mainnet
 
 export const INFO_GRAPH_URL = {
-  [tac.id]: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.0/gn',
+  [tac.id]: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
 }
 
 export const BLOCKS_GRAPH_URL = {

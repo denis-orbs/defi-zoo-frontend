@@ -498,6 +498,32 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       logoURI: 'https://assets.coingecko.com/coins/images/12504/large/uniswap-logo.png?1720676669',
     },
   },
+  [tac.id]: {
+    cbBTC: {
+      name: 'cbBTC',
+      symbol: 'cbBTC',
+      address: '0x7048c9e4abd0cf0219e95a17a8c6908dfc4f0ee4',
+      chainId: tac.id,
+      decimals: 18,
+      logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/cbBTC.png',
+    },
+    TON: {
+      name: 'TON',
+      symbol: 'TON',
+      address: '0xb76d91340f5ce3577f0a056d29f6e3eb4e88b140',
+      chainId: tac.id,
+      decimals: 18,
+      logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/TON.png',
+    },
+    WETH: {
+      name: 'Wrapped ETH',
+      symbol: 'WETH',
+      address: '0x61d66bc21fed820938021b06e9b2291f3fb91945',
+      chainId: tac.id,
+      decimals: 18,
+      logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WETH.png',
+    },
+  },
 }
 // End routing tokens
 

@@ -29,6 +29,7 @@ import {
   executeV1Swap,
 } from './mutations'
 import {
+  fetchIntegralLiteQuote,
   fetchIntegralQuote,
   fetchKyberQuote,
   fetchLiquidityHubQuote,
@@ -70,8 +71,13 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
       mutationFn: executeLiquidityHubSwap,
       router: CONTRACTS.liquidityHubRouter,
     },
-    [QuoteSource.INTEGRAL]: {
+    [QuoteSource.INTEGRAL_SMART_ROUTER]: {
       queryFn: fetchIntegralQuote,
+      mutationFn: executeIntegralSwap,
+      router: CONTRACTS.algebraIntegralRouter,
+    },
+    [QuoteSource.INTEGRAL]: {
+      queryFn: fetchIntegralLiteQuote,
       mutationFn: executeIntegralSwap,
       router: CONTRACTS.algebraIntegralRouter,
     },

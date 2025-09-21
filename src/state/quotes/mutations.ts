@@ -1,3 +1,4 @@
+import { Percent as AlgebraPercent, SwapRouter as AlgebraSwapRouter } from '@cryptoalgebra/custom-pools-sdk'
 import { _TypedDataEncoder } from '@ethersproject/hash'
 import { constructSDK, Quote } from '@orbs-network/liquidity-hub-sdk'
 import { getPublicClient, waitForTransactionReceipt } from '@wagmi/core'
@@ -8,9 +9,10 @@ import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AGGREGATOR_CONFIG } from '@/config/routing'
 import { TAX_ASSETS } from '@/config/tokens'
 import { routerAbi } from '@/constant/abi'
+import { fusionRouterAbi } from '@/constant/abi/fusion'
 import { signCall } from '@/lib/contractActions'
 import { isZero } from '@/lib/fusion'
-import { SwapRouter } from '@/lib/fusion/entities/swapRouter'
+import { SwapRouter as FusionSwapRouter } from '@/lib/fusion/entities/swapRouter'
 import swapErrorToUserReadableMessage from '@/lib/fusion/swapErrorToUserReadableMessage'
 import { JSBI, Percent, TradeType } from '@/lib/sdk'
 import { wagmiConfig } from '@/lib/wagmi'
@@ -41,7 +43,7 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
   // Generate swap calls
   const swapCalls = []
   swapCalls.push(
-    SwapRouter.swapCallParameters(trade.executionData, {
+    FusionSwapRouter.swapCallParameters(trade.executionData, {
       feeOnTransfer: false,
       recipient: account,
       slippageTolerance,
@@ -51,7 +53,7 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
 
   if (trade.tradeType === TradeType.EXACT_INPUT) {
     swapCalls.push(
-      SwapRouter.swapCallParameters(trade.executionData, {
+      FusionSwapRouter.swapCallParameters(trade.executionData, {
         feeOnTransfer: true,
         recipient: account,
         slippageTolerance,
@@ -126,13 +128,95 @@ export const executeFusionSwap = async ({ trade, account, allowedSlippage, deadl
  * Executes a swap using the Algebra Integral router
  * Supports SmartRouter calldata or falls back to single-hop exactInputSingle
  */
-export const executeIntegralSwap = async ({ trade, account, _allowedSlippage, deadline, chainId }) => {
+export const executeIntegralSwap = async ({ trade, account, allowedSlippage, deadline, chainId }) => {
   if (!isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)) {
     throw new Error('Integral feature disabled for this chain')
   }
 
   const routerAddress = CONTRACTS.algebraIntegralRouter[chainId]
   const timestamp = Math.floor(new Date().getTime() / 1000) + deadline * 60
+
+  // TODO: Move this to quoter
+  // New: IntegralLite path - build calldata at execution time from Algebra Trade
+  if (trade?.executionData?.kind === 'integral-lite' && trade.executionData.algebraTrade) {
+    const publicClient = getPublicClient(wagmiConfig)
+    const slippageTolerance = new AlgebraPercent(JSBI.BigInt(allowedSlippage * 100), JSBI.BigInt(10000))
+
+    // Build candidate calls (feeOnTransfer false and true for EXACT_INPUT)
+    const swapMethods = [] as { calldata: `0x${string}` | `0x${string}`[]; value?: bigint }[]
+    const baseParams = {
+      recipient: account,
+      slippageTolerance,
+      // Align with reference: pass deadline as ms timestamp
+      deadline: Date.now() + deadline * 60 * 1000,
+    }
+    swapMethods.push(
+      AlgebraSwapRouter.swapCallParameters(trade.executionData.algebraTrade, {
+        ...baseParams,
+        feeOnTransfer: false,
+      }) as any,
+    )
+    if (trade.executionData.algebraTrade.tradeType === TradeType.EXACT_INPUT) {
+      swapMethods.push(
+        AlgebraSwapRouter.swapCallParameters(trade.executionData.algebraTrade, {
+          ...baseParams,
+          feeOnTransfer: true,
+        }) as any,
+      )
+    }
+
+    // Ensure calldata is an array for multicall
+    const candidates = swapMethods.map(({ calldata, value }) => ({
+      calldataArray: (Array.isArray(calldata) ? calldata : [calldata]) as `0x${string}`[],
+      value: value ? (typeof value === 'bigint' ? value : BigInt(value as any)) : undefined,
+    }))
+    // Estimate gas for each candidate using contract multicall
+    const estimations = await Promise.all(
+      candidates.map(async c => {
+        try {
+          const gasEstimate = await publicClient.estimateContractGas({
+            address: routerAddress,
+            abi: fusionRouterAbi,
+            functionName: 'multicall',
+            args: [c.calldataArray],
+            account,
+            value: c.value && !isZero(c.value) ? c.value : undefined,
+          })
+          return { ...c, gasEstimate }
+        } catch (e) {
+          return { ...c, error: new Error(swapErrorToUserReadableMessage(e)) }
+        }
+      }),
+    )
+
+    const successful = estimations.filter(x => 'gasEstimate' in x) as Array<
+      (typeof candidates)[number] & { gasEstimate: bigint }
+    >
+    if (successful.length === 0) {
+      const errorCalls = estimations.filter(x => 'error' in x)
+      if (errorCalls.length > 0) throw (errorCalls[errorCalls.length - 1] as any).error
+      throw new Error('Unexpected error. Could not estimate gas for the swap.')
+    }
+    const best = successful.reduce((a, b) => (a.gasEstimate < b.gasEstimate ? a : b))
+
+    // Encode multicall with best candidate
+    const data = encodeFunctionData({
+      abi: fusionRouterAbi,
+      functionName: 'multicall',
+      args: [best.calldataArray],
+    })
+
+    const receipt = await sendAndWatchTransaction({
+      account,
+      to: routerAddress,
+      data,
+      value: best.value && !isZero(best.value) ? best.value : undefined,
+      title: 'Integral Swap',
+      description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
+    })
+
+    return receipt
+  }
 
   // If SmartRouter provided prepared calldata, use it directly
   if (trade?.executionData?.kind === 'integral-smart-router' && trade.executionData.calldata) {
@@ -141,7 +225,7 @@ export const executeIntegralSwap = async ({ trade, account, _allowedSlippage, de
       to: routerAddress,
       data: trade.executionData.calldata,
       value: trade.inputAmount.currency.isNative ? trade.inputAmount.quotient : undefined,
-      title: 'Integral Swap',
+      title: 'Integral Smart Swap',
       description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
     })
 
@@ -158,15 +242,7 @@ export const executeIntegralSwap = async ({ trade, account, _allowedSlippage, de
   const minOutWei = parseUnits(minAmountOut, trade.outputAmount.currency.decimals)
 
   const calldata = encodeFunctionData({
-    abi: [
-      {
-        type: 'function',
-        name: 'multicall',
-        stateMutability: 'payable',
-        inputs: [{ name: 'data', type: 'bytes[]' }],
-        outputs: [{ name: 'results', type: 'bytes[]' }],
-      },
-    ] as any,
+    abi: fusionRouterAbi,
     functionName: 'multicall',
     args: [
       [

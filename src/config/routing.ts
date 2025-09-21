@@ -13,6 +13,7 @@ export enum QuoteSource {
   ODOS = 'Odos',
   OPENOCEAN = 'OpenOcean',
   LIQUIDITY_HUB = 'LiquidityHub',
+  INTEGRAL_SMART_ROUTER = 'Integral SmartRouter',
   INTEGRAL = 'Integral',
 }
 
@@ -35,6 +36,7 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.KYBER, enabled: true },
   ],
   [tac.id]: [
+    // { source: QuoteSource.INTEGRAL, enabled: true },
     { source: QuoteSource.INTEGRAL, enabled: true },
     { source: QuoteSource.V1, enabled: true },
   ],
