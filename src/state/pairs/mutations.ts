@@ -15,6 +15,7 @@ export const claimFeeRewards = async ({ pairAddress }: { pairAddress: Address })
     args: [],
     title: 'Claim Fees',
     description: 'Claiming trading fees',
+    isChunk: true,
   })
 
   return receipt

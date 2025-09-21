@@ -8,7 +8,8 @@ import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
-import { collectExtraRewardTokens, formatAmount } from '@/lib/utils'
+import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
+import { useClaimFees } from '@/state/pairs/hooks'
 import { useClaimGaugeRewards, useGaugeUnstake } from '@/state/pools/hooks'
 import { InfoIcon } from '@/svgs'
 
@@ -20,16 +21,38 @@ export default function Staked({ pool }) {
   const [addPopup, setAddPopup] = useState(false)
   const { mutate: onGaugeUnstake, isPending: unstakePending } = useGaugeUnstake()
   const { mutate: onGaugeHarvest, isPending: harvestPending } = useClaimGaugeRewards()
+  const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const { currentProject } = useProject()
   const { t } = useTranslation()
-
+  const isLoading = harvestPending || feesPending
   const token0Percent = useMemo(() => {
     const token0InUsd = pool.account.staked0.times(pool.token0.price)
     return token0InUsd.div(pool.account.stakedUsd).times(100).toFixed(2)
   }, [pool])
+  const feesInUsd = useMemo(() => {
+    const fees0 = pool.account.token0claimable?.times(pool.token0.price) || ZERO_VALUE
+    const fees1 = pool.account.token1claimable?.times(pool.token1.price) || ZERO_VALUE
+    return fees0.plus(fees1)
+  }, [pool])
 
   const extraRewardTokens = collectExtraRewardTokens([pool])[pool.gauge.address]
-
+  const handleClaim = async () => {
+    try {
+      if (pool?.account?.earnedUsd?.gt(0)) {
+        onGaugeHarvest({
+          gaugeAddress: pool.gauge.address,
+          amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
+          amount: formatAmount(pool.account?.gaugeEarned ?? 0),
+          tokens: extraRewardTokens,
+        })
+      }
+      if (feesInUsd.gt(0)) {
+        await onClaimFees({ pair: pool })
+      }
+    } catch (error) {
+      console.error('Failed to claim rewards:', error)
+    }
+  }
   return (
     <Box className='flex flex-col gap-4'>
       <div className='flex items-start justify-between'>
@@ -96,15 +119,8 @@ export default function Staked({ pool }) {
         </OutlinedButton>
         <OutlinedButton
           className='w-full'
-          onClick={() =>
-            onGaugeHarvest({
-              gaugeAddress: pool.gauge.address,
-              amountUSD: formatAmount(pool.account?.earnedUsd ?? 0),
-              amount: formatAmount(pool.account?.gaugeEarned ?? 0),
-              tokens: extraRewardTokens,
-            })
-          }
-          disabled={harvestPending || pool.account.earnedUsd.isZero()}
+          onClick={handleClaim}
+          disabled={(!pool?.account?.earnedUsd?.gt(0) && !feesInUsd.gt(0)) || isLoading}
         >
           {t('Claim')}
         </OutlinedButton>

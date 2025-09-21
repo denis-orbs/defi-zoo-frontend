@@ -10,6 +10,8 @@ import NextImage from '@/components/image/NextImage'
 import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useOptionsToken } from '@/state/assets'
 import { Pair } from '@/state/pairs/types'
@@ -57,17 +59,21 @@ export default function MyPoolsPositionsTable({
 }: MyPoolsPositionsTableProps) {
   const { data: optionsToken } = useOptionsToken()
   const { t } = useTranslation()
+  const { currentProject } = useProject()
+  const isMerklRewardsEnabled = isFeatureEnabled(currentProject.chain.id, FeatureFlag.MerklRewards)
 
   // Filter pairs to only show those with staked positions
   const positionsWithBalance = useMemo(
     () =>
       pairs.filter(pair =>
         pair.subpools?.some(pool => {
-          const hasBalance = pool.account && pool.account.gaugeBalance?.gt(0)
-          return pool.gauge.isAlive && hasBalance
+          const hasGaugeBalance = pool.account && pool.account.gaugeBalance?.gt(0)
+          const hasLpBalance = isMerklRewardsEnabled && pool.account && Number(pool.account.lpBalance) > 0
+
+          return (pool.gauge?.isAlive && hasGaugeBalance) || hasLpBalance
         }),
       ),
-    [pairs],
+    [pairs, isMerklRewardsEnabled],
   )
 
   // Apply search filter
@@ -82,7 +88,11 @@ export default function MyPoolsPositionsTable({
       filteredPairs.flatMap(
         (pair, pairIndex) =>
           pair.subpools
-            ?.filter(pool => pool?.account && pool?.account?.gaugeBalance?.gt(0))
+            ?.filter(pool => {
+              const hasGaugeBalance = pool?.account?.gaugeBalance?.gt(0)
+              const hasLpBalance = isMerklRewardsEnabled && pool?.account && Number(pool.account.lpBalance) > 0
+              return hasGaugeBalance || hasLpBalance
+            })
             .map((pool, subIndex) => {
               // Calculate total APR including extra rewards
               const extraRewardsApr = (pool?.extraRewards || [])
@@ -208,7 +218,7 @@ export default function MyPoolsPositionsTable({
               }
             }) || [],
       ),
-    [filteredPairs, optionsToken],
+    [filteredPairs, optionsToken, isMerklRewardsEnabled],
   )
 
   // Sort the positions
