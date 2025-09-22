@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
@@ -17,11 +17,17 @@ const slipageTolerance = [0.1, 0.5, 1]
 
 function TxnSettings() {
   const [popup, setPopup] = useState(false)
+  const [slippageInput, setSlippageInput] = useState('')
   const { slippage, deadline, updateSlippage, updateDeadline } = useSettings()
   const { showChart, toggleChartDisplay } = useChartSettings()
   const chainId = useChainId()
   const showChartSettingFlag = isFeatureEnabled(chainId, FeatureFlag.SwapChart)
   const { t } = useTranslation()
+
+  // Initialize slippageInput with current slippage value
+  useEffect(() => {
+    setSlippageInput(slippage.toString())
+  }, [slippage])
 
   const selections = useMemo(
     () =>
@@ -30,9 +36,10 @@ function TxnSettings() {
         active: slippage === Number(ele),
         onClickHandler: () => {
           updateSlippage(Number(ele))
+          setSlippageInput(ele.toString())
         },
       })),
-    [slippage, updateSlippage],
+    [slippage, updateSlippage, setSlippageInput],
   )
 
   return (
@@ -46,6 +53,10 @@ function TxnSettings() {
       <Modal
         isOpen={popup}
         closeModal={() => {
+          // Ensure slippage is not 0% when closing modal
+          if (slippageInput === '' || slippageInput === '0' || slippage === 0) {
+            updateSlippage(0.1)
+          }
           setPopup(false)
         }}
         width={480}
@@ -61,8 +72,23 @@ function TxnSettings() {
                   classNames={{
                     input: 'w-[110px]',
                   }}
-                  val={slippage}
-                  onChange={e => updateSlippage(Number(e.target.value) || 0)}
+                  val={slippageInput}
+                  onChange={e => {
+                    const { value } = e.target
+                    setSlippageInput(value)
+                    if (value !== '') {
+                      const numValue = Number(value)
+                      if (!isNaN(numValue)) {
+                        updateSlippage(numValue)
+                      }
+                    }
+                  }}
+                  onBlur={() => {
+                    if (slippageInput === '' || slippageInput === '0') {
+                      updateSlippage(0.1)
+                      setSlippageInput('0.1')
+                    }
+                  }}
                   suffix='%'
                 />
               </div>

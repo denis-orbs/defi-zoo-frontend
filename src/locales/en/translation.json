@@ -295,7 +295,7 @@
   "Reward Asset": "Reward Asset",
   "Confirm Voting Incentive": "Confirm Voting Incentive",
   "What is a Voting Incentive": "What is a Voting Incentive",
-  "Voting Incentive Description": "Voting Incentive Description",
+  "Voting Incentive Description": "Voting incentives let protocols directly reward {{symbol}} voters who direct emissions toward their pools.\n\nBy adding incentives, you can:\n• Attract more votes to your gauge\n• Increase emissions and liquidity in your pool\n• Boost trading activity and fee generation\n\nIncentives are distributed proportionally to {{symbol}} voters who support your gauge, aligning liquidity providers and protocols in a win-win cycle.",
   "Protocols": "Protocols",
   "Add a Gauge": "Add a Gauge",
   "Gauge": "Gauge",
@@ -420,9 +420,7 @@
   "incentives": "incentives",
   "Claim all fees": "Claim all fees",
   "fees": "fees",
-  "Search": {
-    "": "Search..."
-  },
+  "Search": "Search...",
   "No results found": "No results found",
   "Done": "Done",
   "Next": "Next",
