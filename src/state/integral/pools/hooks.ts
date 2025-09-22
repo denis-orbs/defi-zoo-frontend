@@ -10,6 +10,7 @@ import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
 import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 import algebraPoolAbi from '@/constant/abi/integral/algebraPoolAbi'
+import { useCustomPoolDeployerQuery } from '@/graphql/generated/graphql'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
@@ -19,6 +20,7 @@ import { mintPositionAlgebraIntegral } from '@/state/integral/pools/mutations'
 import { writeAndWatchContract } from '@/state/transactions'
 
 import { enrichIntegralPoolsData, fetchIntegralPool, fetchIntegralPoolFeeData, fetchIntegralPools } from './queries'
+import { useClients } from '../graphql/useClients'
 import { IntegralPool, IntegralPoolListItem } from '../types'
 
 export const PoolState = {
@@ -274,6 +276,17 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
     chainId,
   })
 
+  const { infoClient } = useClients()
+  const {
+    data: poolDeployer,
+    loading: isPoolDeployerLoading,
+    error: isPoolDeployerError,
+  } = useCustomPoolDeployerQuery({
+    variables: {
+      poolId: address?.toLowerCase() || '',
+    },
+    client: infoClient,
+  })
   const token0 = useCurrency(token0Address.data)
   const token1 = useCurrency(token1Address.data)
 
@@ -282,17 +295,24 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
     globalState.isPending ||
     liquidity.isPending ||
     token0Address.isPending ||
-    token1Address.isPending
+    token1Address.isPending ||
+    isPoolDeployerLoading
   const isTokensLoading = !token0 || !token1
 
   const isPoolError =
-    tickSpacing.error || globalState.error || liquidity.error || token0Address.error || token1Address.error || !address
+    tickSpacing.error ||
+    globalState.error ||
+    liquidity.error ||
+    token0Address.error ||
+    token1Address.error ||
+    isPoolDeployerError ||
+    !address
   return useMemo(() => {
     if ((isContractsLoading || isTokensLoading) && !isPoolError) return [PoolState.LOADING, null]
 
     if (!tickSpacing.data || !globalState.data || liquidity.data === undefined) return [PoolState.NOT_EXISTS, null]
 
-    if (globalState.data[0] === 0n || !token0 || !token1) return [PoolState.NOT_EXISTS, null]
+    if (globalState.data[0] === 0n || !token0 || !token1 || !poolDeployer?.pool) return [PoolState.NOT_EXISTS, null]
 
     try {
       return [
@@ -302,7 +322,7 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
           token1.wrapped,
           globalState.data[2],
           globalState.data[0].toString(),
-          deployer ?? ZERO_ADDRESS,
+          poolDeployer?.pool?.deployer ?? deployer ?? ZERO_ADDRESS,
           Number(liquidity.data),
           globalState.data[1],
           Number(tickSpacing.data),
@@ -311,7 +331,18 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
     } catch {
       return [PoolState.NOT_EXISTS, null]
     }
-  }, [token0, token1, globalState, liquidity, tickSpacing, isContractsLoading, isTokensLoading, deployer, isPoolError])
+  }, [
+    token0,
+    token1,
+    globalState,
+    liquidity,
+    tickSpacing,
+    isContractsLoading,
+    isTokensLoading,
+    deployer,
+    isPoolError,
+    poolDeployer,
+  ])
 }
 
 export function useAlgebraIntegralDeposit() {
