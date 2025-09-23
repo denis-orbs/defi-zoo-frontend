@@ -74,7 +74,8 @@ export default function MyPoolsPositionsTable({
 
         const hasUserPoolBalance =
           pair.userPool &&
-          (Number(pair.userPool?.account?.lpBalance) > 0 || pair.userPool?.account?.gaugeBalance?.gt?.(0))
+          (new BigNumber(pair.userPool?.account?.lpBalance || 0).gt(0) ||
+            new BigNumber(pair.userPool?.account?.gaugeBalance || 0).gt(0))
 
         return hasSubpoolBalance || hasUserPoolBalance
       }),
@@ -92,11 +93,13 @@ export default function MyPoolsPositionsTable({
     () =>
       filteredPairs.flatMap((pair, pairIndex) => {
         const allPools = [...(pair.subpools || []), ...(pair.userPool ? [pair.userPool] : [])]
-
-        return allPools
+        const uniquePools = allPools.filter(
+          (pool, index, self) => index === self.findIndex(p => p.address.toLowerCase() === pool.address.toLowerCase()),
+        )
+        return uniquePools
           .filter(pool => {
             const hasGaugeBalance = pool?.account?.gaugeBalance?.gt(0)
-            const hasLpBalance = isMerklRewardsEnabled && pool?.account && Number(pool.account.lpBalance) > 0
+            const hasLpBalance = new BigNumber(pool?.account?.lpBalance || 0).gt(0)
             return hasGaugeBalance || hasLpBalance
           })
           .map((pool, subIndex) => {

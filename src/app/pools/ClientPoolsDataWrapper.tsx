@@ -87,13 +87,24 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
 
     return pairs
       .map(pair => {
-        const match = userPools.some(up => up.address.toLowerCase() === pair.address.toLowerCase())
+        const matchAtPair = userPools.find(up => up.address.toLowerCase() === pair.address.toLowerCase())
+
+        const matchAtSubpool = pair.subpools?.find(subpool =>
+          userPools.some(up => up.address.toLowerCase() === subpool.address.toLowerCase()),
+        )
+
+        const userPool =
+          matchAtPair ||
+          (matchAtSubpool
+            ? userPools.find(up => up.address.toLowerCase() === matchAtSubpool.address.toLowerCase())
+            : null)
+
         return {
           ...pair,
-          userPool: match ? userPools.find(up => up.address.toLowerCase() === pair.address.toLowerCase()) : null,
+          userPool,
         }
       })
-      .filter(pair => pair.userPool)
+      .filter(pair => pair.userPool) // mantener solo los que sí tienen relación
   }, [pairs, userPools])
 
   // Filter pairs by active/inactive status, type, strategy and search
