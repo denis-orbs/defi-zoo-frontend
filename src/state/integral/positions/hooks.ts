@@ -338,11 +338,12 @@ export function useCollectIntegralFees() {
     }) => {
       if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
-      return await collectIntegralFees({
+      const receipt = await collectIntegralFees({
         tokenId,
         recipient,
         chainId,
       })
+      return receipt
     },
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })

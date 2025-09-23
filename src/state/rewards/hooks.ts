@@ -673,7 +673,8 @@ export function useClaimRewardMerkl() {
       const amounts = userRewards[0].rewards.map(reward => BigInt(reward.amount))
       const proofs = userRewards[0].rewards.map(reward => reward.proofs as string[])
       const recipient = userRewards[0].rewards.map(reward => reward.recipient as Address)
-      return await claimRewardMerkl(recipient, tokens, amounts, proofs)
+      const receipt = await claimRewardMerkl(recipient, tokens, amounts, proofs)
+      return receipt
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })

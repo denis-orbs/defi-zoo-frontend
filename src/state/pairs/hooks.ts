@@ -86,12 +86,14 @@ export function useClaimFees() {
   const { address: account } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ pair }: { pair: Pair }) => {
+    mutationFn: async ({ pair }: { pair: Pool }) => {
       if (!account) throw new Error('No account connected')
 
       try {
         const receipt = await claimFeeRewards({
           pairAddress: pair.address,
+          symbol: pair.symbol,
+          title: pair.title,
         })
         return receipt
       } catch (error) {

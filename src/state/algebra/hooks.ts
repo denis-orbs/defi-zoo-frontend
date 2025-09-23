@@ -10,6 +10,7 @@ import { Currency, Percent, Token } from '@/lib/sdk'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
+import { fetchUserIntegralPositions } from '@/state/integral/positions/queries'
 
 import {
   addLiquidityToAlgebraPool,
@@ -18,7 +19,7 @@ import {
   increaseLiquidityInAlgebraPool,
   removeLiquidityFromAlgebraPool,
 } from './mutations'
-import { fetchUserIntegralPositions, fetchUserManualPositions } from './queries'
+import { fetchUserManualPositions } from './queries'
 
 /**
  * @i18n
@@ -388,7 +389,6 @@ export function useUserIntegralPositions() {
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { data: assets } = useAssets()
-
   return useQuery({
     queryKey: ['algebra', 'integralManualPositions', chainId, account],
     queryFn: () =>

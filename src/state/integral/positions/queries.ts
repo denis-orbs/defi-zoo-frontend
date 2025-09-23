@@ -1,14 +1,16 @@
 import { ApolloQueryResult } from '@apollo/client'
 import { CurrencyAmount, Pool, Position, unwrappedToken } from '@cryptoalgebra/custom-pools-sdk'
 import { simulateContract } from '@wagmi/core'
-import { Address, maxUint128 } from 'viem'
+import { Abi, Address, formatUnits, maxUint128 } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import { ContractName } from '@/config/contracts'
 import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
+import nonfungiblePositionManager from '@/constant/abi/integral/nonfungiblePositionManager'
 import { infoClient } from '@/graphql/clients'
 import { PoolFeeDataFieldsFragment } from '@/graphql/generated/graphql'
 import { wagmiConfig } from '@/lib/wagmi'
+import { Asset } from '@/state/assets/types'
 
 import { SINGLE_POSITION_QUERY, USER_POSITIONS_QUERY } from '../graphql/queries'
 import { brandPosition, IntegralPool, IntegralPosition } from '../types'
@@ -19,9 +21,11 @@ import { brandPosition, IntegralPool, IntegralPosition } from '../types'
 export async function fetchUserIntegralPositions({
   chainId,
   account,
+  assets,
 }: {
   chainId: number
   account: Address
+  assets: Asset[]
 }): Promise<IntegralPosition[]> {
   try {
     const client = infoClient[chainId]
@@ -39,10 +43,40 @@ export async function fetchUserIntegralPositions({
     if (!result.data?.positions) {
       return []
     }
-
+    const tokenIds = result.data.positions.map((position: any) => parseInt(position.id, 10))
+    const rewards = await Promise.all(
+      tokenIds.map(tokenId =>
+        simulateContract(wagmiConfig, {
+          address: CONTRACTS.algebraIntegralPositionManager[chainId],
+          abi: nonfungiblePositionManager as unknown as Abi,
+          functionName: 'collect',
+          args: [
+            {
+              tokenId,
+              recipient: account,
+              amount0Max: maxUint128,
+              amount1Max: maxUint128,
+            },
+          ],
+        }),
+      ),
+    )
     // Brand positions with integral type
-    const positions: IntegralPosition[] = result.data.positions.map((position: any) =>
-      brandPosition({
+    const positions: IntegralPosition[] = result.data.positions.map((position: any, index: number) => {
+      const rewardsData = rewards[index].result
+      const collectedFeesToken0 = rewardsData[0] || '0'
+      const collectedFeesToken1 = rewardsData[1] || '0'
+      const amount0Wei = formatUnits(collectedFeesToken0, +position.pool.token0.decimals)
+      const amount1Wei = formatUnits(collectedFeesToken1, +position.pool.token1.decimals)
+      const feesUSDToken0 =
+        Number(amount0Wei) *
+          (assets.find(asset => asset.address.toLowerCase() === position.pool.token0.id.toLowerCase())?.price || 0) ||
+        '0'
+      const feesUSDToken1 =
+        Number(amount1Wei) *
+          (assets.find(asset => asset.address.toLowerCase() === position.pool.token1.id.toLowerCase())?.price || 0) ||
+        '0'
+      return brandPosition({
         tokenId: parseInt(position.id, 10),
         owner: position.owner,
         pool: position.pool.id,
@@ -59,10 +93,12 @@ export async function fetchUserIntegralPositions({
         depositedToken1: position.depositedToken1 || '0',
         withdrawnToken0: position.withdrawnToken0 || '0',
         withdrawnToken1: position.withdrawnToken1 || '0',
-        collectedFeesToken0: position.collectedFeesToken0 || '0',
-        collectedFeesToken1: position.collectedFeesToken1 || '0',
-      }),
-    )
+        collectedFeesToken0,
+        collectedFeesToken1,
+        collectedFeesUSDToken0: feesUSDToken0.toString(),
+        collectedFeesUSDToken1: feesUSDToken1.toString(),
+      })
+    })
 
     return positions
   } catch (error) {

@@ -111,6 +111,8 @@ export interface IntegralPositionBase {
     timestamp: string
     blockNumber: string
   }
+  collectedFeesUSDToken0?: string
+  collectedFeesUSDToken1?: string
 }
 
 // Branded position type

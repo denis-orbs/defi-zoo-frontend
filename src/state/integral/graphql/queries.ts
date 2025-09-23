@@ -93,8 +93,6 @@ export const POSITION_FRAGMENT = gql`
     withdrawnToken1
     collectedFeesToken0
     collectedFeesToken1
-    feeGrowthInside0LastX128
-    feeGrowthInside1LastX128
     token0 {
       id
       symbol
