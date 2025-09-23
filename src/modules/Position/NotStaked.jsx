@@ -7,6 +7,7 @@ import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { ZERO_ADDRESS } from '@/constant'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimFees } from '@/state/pairs/hooks'
@@ -19,6 +20,7 @@ import ManagePositionModal from './ManagePositionModal'
 import RemovePositionModal from './RemovePositionModal'
 
 export default function NotStaked({ pool }) {
+  const isMerklRewards = isFeatureEnabled(pool.chainId, FeatureFlag.MerklRewards)
   const [popup, setPopup] = useState(false)
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
@@ -68,13 +70,15 @@ export default function NotStaked({ pool }) {
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>
-        <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>
+        {!isMerklRewards && <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>}
       </div>
       <div className='flex flex-col gap-3'>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>APR</Paragraph>
-          <TextHeading>{formatAmount(totalApr, true)}%</TextHeading>
-        </div>
+        {totalApr > 0 && (
+          <div className='flex items-center justify-between'>
+            <Paragraph className='text-sm'>APR</Paragraph>
+            <TextHeading>{formatAmount(totalApr, true)}%</TextHeading>
+          </div>
+        )}
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
           <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd), true)}</TextHeading>
