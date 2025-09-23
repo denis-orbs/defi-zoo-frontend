@@ -44,14 +44,14 @@ export default function Introducing() {
                     <div className='flex w-fit items-center gap-2 rounded-full bg-neutral-700 p-1 pr-1.5 md:p-2 md:pr-3'>
                       <div className='flex items-center gap-1'>
                         <Image
-                          src={currentProject.token.logoURI}
-                          alt={currentProject.token.symbol}
+                          src={currentProject.nativeToken.logoURI}
+                          alt={currentProject.nativeToken.symbol}
                           width={20}
                           height={20}
                           className='h-4 w-4 md:h-5 md:w-5'
                         />
                         <Paragraph className='text-xs font-semibold tracking-[-4%] md:text-base'>
-                          {currentProject.token.symbol}
+                          {currentProject.nativeToken.symbol}
                         </Paragraph>
                       </div>
                       <ChevronDownIcon className='h-4 w-4' />
@@ -79,14 +79,14 @@ export default function Introducing() {
                     <div className='flex w-fit items-center gap-2 rounded-full bg-neutral-700 p-1 pr-1.5 md:p-2 md:pr-3'>
                       <div className='flex items-center gap-1'>
                         <Image
-                          src={currentProject.nativeToken.logoURI}
-                          alt={currentProject.nativeToken.symbol}
+                          src={currentProject.token.logoURI}
+                          alt={currentProject.token.symbol}
                           width={20}
                           height={20}
                           className='h-4 w-4 md:h-5 md:w-5'
                         />
                         <Paragraph className='text-xs font-semibold tracking-[-4%] md:text-base'>
-                          {currentProject.nativeToken.symbol}
+                          {currentProject.token.symbol}
                         </Paragraph>
                       </div>
                       <ChevronDownIcon className='h-4 w-4' />
@@ -107,8 +107,7 @@ export default function Introducing() {
               <div className='flex flex-col gap-3'>
                 <span className='text-lg font-medium lg:text-xl'>Set it once. We vote every epoch</span>
                 <span className='text-xs text-[#CCCCCC] lg:text-sm'>
-                  Link your veNFT and choose rules: by pool, token, APR target, or bribe ROI. Override anytime with a
-                  manual vote.
+                  Delegate your veNFT and choose rules: by pool, or manager. Override anytime with a manual vote.
                 </span>
               </div>
             </div>
@@ -148,8 +147,8 @@ export default function Introducing() {
               </div>
               <span className='text-lg font-medium lg:text-xl '>Ranges without the headache</span>
               <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
-                Create/adjust ranges with a visual picker, use presets, auto-rebalance around mid-price, and claim &
-                compound in one tap.
+                Create/adjust ranges with a visual picker, use presets or choose a liquidity manager for
+                auto-rebalances.
               </span>
             </div>
           </div>

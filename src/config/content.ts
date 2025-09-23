@@ -372,9 +372,10 @@ const projectContentConfig: Record<
     <p>By working together, the SNAP community creates deeper markets and better prices for all.</p>`,
     },
     socials: {
-      twitter: '',
+      twitter: 'https://x.com/SNAPonTAC',
       discord: '',
       medium: '',
+      telegram: 'https://t.me/SNAPonTAC',
       legalDisclaimer: '',
       analyticsUrl: '',
       docs: '',
