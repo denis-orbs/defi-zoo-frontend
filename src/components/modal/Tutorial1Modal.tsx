@@ -171,7 +171,7 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
       {currentTutorial === 'earnOptions' && (
         <EarnOptionsTutorial
           onFinish={() => {
-            push('/dashboard/vote')
+            push('/dashboard/options')
             closeModal()
           }}
           onBackToStart={handleBackToStart}

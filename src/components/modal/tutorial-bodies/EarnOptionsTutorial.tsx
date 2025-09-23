@@ -24,11 +24,6 @@ export default function EarnOptionsTutorial({ onFinish, onBackToStart }: EarnOpt
         </p>
       </div>
 
-      {/* Content */}
-      <div className='flex flex-col gap-4 px-6'>
-        <p className='font-semibold text-neutral-50'>TBD</p>
-      </div>
-
       {/* Footer */}
       <div className='flex flex-col items-center gap-4 px-6 pb-6'>
         <PrimaryButton onClick={onFinish}>Explore Earn Options</PrimaryButton>
