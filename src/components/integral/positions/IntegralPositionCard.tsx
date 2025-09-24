@@ -179,7 +179,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
 
           {/* Action Buttons */}
           <div className='grid grid-cols-2 gap-3'>
-            <IntegralIncreaseLiquidityModal position={position} />
+            <IntegralIncreaseLiquidityModal position={{ ...position, id: Number(position.id) }} />
             <IntegralRemoveLiquidityModal position={position} />
           </div>
         </Box>
@@ -299,7 +299,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
               >
                 Collect Fees
               </PrimaryButton>
-              <IntegralIncreaseLiquidityModal position={position} />
+              <IntegralIncreaseLiquidityModal position={{ ...position, id: Number(position.id) }} />
               <IntegralRemoveLiquidityModal position={position} />
             </div>
           </div>

@@ -12,6 +12,8 @@ import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
 import { Manager, PoolVariant } from '@/state/pools/types'
+import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
+import { startTransactionGroup } from '@/state/transactions/groups'
 
 import AddLiquidityModal from './addLiquidityModal'
 import ManageLiquidityModal from './ManageLiquidityModal'
@@ -50,10 +52,10 @@ export function PositionActionButtons({ pool }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const chainId = useChainId()
-  const extraRewardTokens = collectExtraRewardTokens([pool])[pool.gauge.address]
+  const extraRewardTokens = collectExtraRewardTokens([pool])[pool.gauge?.address]
   const feesInUsd = useMemo(() => {
-    const fees0 = pool.account.token0claimable?.times(pool.token0.price) || ZERO_VALUE
-    const fees1 = pool.account.token1claimable?.times(pool.token1.price) || ZERO_VALUE
+    const fees0 = pool.account?.token0claimable?.times(pool.token0.price) || ZERO_VALUE
+    const fees1 = pool.account?.token1claimable?.times(pool.token1.price) || ZERO_VALUE
     return fees0.plus(fees1)
   }, [pool])
   const isLoading = gaugeRewardsPending || feesPending
@@ -61,7 +63,7 @@ export function PositionActionButtons({ pool }) {
     try {
       if (pool?.account?.earnedUsd?.gt(0)) {
         await onHarvest({
-          gaugeAddress: pool.gauge.address,
+          gaugeAddress: pool.gauge?.address,
           tokens: extraRewardTokens, // Pass extra reward tokens if they exist
         })
       }
@@ -122,8 +124,10 @@ export function AddLiquidityGlobalButton() {
 // Global Claim All button - used in header for My Positions
 export function ClaimAllButton({ positionsWithRewards }) {
   const { t } = useTranslation()
+  const { data: merklRewards } = useGetAllRewardsMerkl()
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
-
+  const { mutateAsync: claimAllMerklRewards, isPending: isClaimAllMerklPending } = useClaimRewardMerkl()
+  const totalRewardsMerkl = merklRewards?.totalUsd || 0
   const totalRewards = React.useMemo(
     () =>
       positionsWithRewards.reduce((total, pair) => {
@@ -136,28 +140,62 @@ export function ClaimAllButton({ positionsWithRewards }) {
     [positionsWithRewards],
   )
 
+  const totalAllRewards = totalRewards.plus(totalRewardsMerkl)
+  const isClaimPending = isClaimAllPending || isClaimAllMerklPending
+
   const handleClaimAll = async () => {
     try {
-      const gaugeAddresses = positionsWithRewards
-        .flatMap(pair => pair.subpools)
-        .filter(pool => pool?.account?.earnedUsd?.gt(0))
-        .map(pool => pool.gauge.address)
+      const claimSteps = []
+      const claimOperations = []
 
-      const extraRewardTokensByGauge = collectExtraRewardTokens(positionsWithRewards)
+      if (totalRewards.gt(0)) {
+        const gaugeAddresses = positionsWithRewards
+          .flatMap(pair => pair.subpools)
+          .filter(pool => pool?.account?.earnedUsd?.gt(0))
+          .map(pool => pool.gauge.address)
 
-      const amount = positionsWithRewards.reduce((total, pair) => {
-        const pairRewards = pair.subpools?.reduce(
-          (poolTotal, pool) => poolTotal.plus(pool.account?.earnedUsd || 0),
-          new BigNumber(0),
+        const extraRewardTokensByGauge = collectExtraRewardTokens(positionsWithRewards)
+
+        const amount = positionsWithRewards.reduce((total, pair) => {
+          const pairRewards = pair.subpools?.reduce(
+            (poolTotal, pool) => poolTotal.plus(pool.account?.earnedUsd || 0),
+            new BigNumber(0),
+          )
+          return total.plus(pairRewards || 0)
+        }, new BigNumber(0))
+
+        claimSteps.push({
+          title: 'Claim All Rewards',
+          description: `Claiming rewards from ${gaugeAddresses.length} gauges`,
+        })
+        claimOperations.push(() =>
+          claimAllRewards({
+            gaugeAddresses,
+            extraRewardTokensByGauge,
+            amount: formatAmount(amount),
+          }),
         )
-        return total.plus(pairRewards || 0)
-      }, new BigNumber(0))
+      }
 
-      await claimAllRewards({
-        gaugeAddresses,
-        extraRewardTokensByGauge,
-        amount: formatAmount(amount),
-      })
+      if (totalRewardsMerkl > 0) {
+        claimSteps.push({
+          title: 'Claim Reward Merkl',
+          description: 'Claiming reward Merkl',
+        })
+        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.chainRewards }))
+      }
+
+      if (claimOperations.length > 0) {
+        startTransactionGroup({
+          title: 'Claim All Rewards',
+          description: 'Claiming all rewards',
+          steps: claimSteps,
+        })
+
+        for (const operation of claimOperations) {
+          await operation()
+        }
+      }
     } catch (error) {
       console.error('Failed to claim all rewards:', error)
     }
@@ -167,9 +205,13 @@ export function ClaimAllButton({ positionsWithRewards }) {
     <PrimaryButton
       className='w-full lg:w-auto lg:min-w-[185px]'
       onClick={handleClaimAll}
-      disabled={isClaimAllPending || totalRewards.isZero()}
+      disabled={isClaimPending || totalAllRewards.isZero()}
     >
-      {isClaimAllPending ? t('Claiming...') : `${t('Claim All')} ($${formatAmount(totalRewards)})`}
+      {isClaimPending ? t('Claiming...') : `${t('Claim All')} ($${formatAmount(totalAllRewards)})`}
     </PrimaryButton>
   )
+}
+
+export function IntegralPositionActionButtons() {
+  return <EmphasisButton className='flex-1'>Manage</EmphasisButton>
 }

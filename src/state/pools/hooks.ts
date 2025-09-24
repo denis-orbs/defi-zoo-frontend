@@ -10,7 +10,13 @@ import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/asset
 import { checkTokenAllowance } from '@/state/assets/queries'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
-import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData, fetchVerifiedPools } from './queries'
+import {
+  enrichPoolsWithGaugeData,
+  fetchPools,
+  fetchUserIntegralPoolData,
+  fetchUserPoolData,
+  fetchVerifiedPools,
+} from './queries'
 import { Pool } from './types'
 import { useIntegralPools } from '../integral/pools/hooks'
 
@@ -82,18 +88,23 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
   })
+
   const mappedPools = userPoolsQuery.data ?? currentPools
 
-  const mergedPools = mappedPools.map(pool => {
-    const integralData = integralPools?.find(ip => ip.id.toLowerCase() === pool.address.toLowerCase())
-    if (!integralData) return pool
-    return {
-      ...pool,
-      apr: integralData.avgApr,
-      lowApr: integralData.avgApr,
-      highApr: integralData.poolMaxApr,
-    }
+  const userIntegralPoolsQuery = useQuery<Pool[], Error>({
+    queryKey: ['userIntegralPools', chainId, address, integralPools?.map(p => p.id).join(',')],
+    queryFn: () =>
+      fetchUserIntegralPoolData({
+        integralPools,
+        basePools: mappedPools,
+      }),
+    enabled: Boolean(integralPools) && userPoolsQuery.data?.length > 0,
+    placeholderData: prev => prev || initialPools,
+    refetchInterval: 60_000,
   })
+
+  const mergedPools = userIntegralPoolsQuery.data ?? mappedPools
+
   // Return full query object with the appropriate data
   return address ? { ...userPoolsQuery, data: mergedPools } : { ...basePoolsQuery, data: currentPools }
 }
@@ -239,11 +250,12 @@ export function useClaimAllGaugeRewards() {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
-        await claimAllGaugeRewards({
+        const receipt = await claimAllGaugeRewards({
           gaugeAddresses,
           tokensByGauge: extraRewardTokensByGauge,
           chainId,
         })
+        return receipt
       } catch (error) {
         console.error('Error claiming all gauge rewards:', error)
         throw error

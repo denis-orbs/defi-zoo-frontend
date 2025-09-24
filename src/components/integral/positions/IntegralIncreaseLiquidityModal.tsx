@@ -1,7 +1,8 @@
 'use client'
 
-import { INITIAL_POOL_FEE, Percent } from '@cryptoalgebra/custom-pools-sdk'
+import { INITIAL_POOL_FEE, Percent, Position } from '@cryptoalgebra/custom-pools-sdk'
 import React, { useEffect, useMemo, useState } from 'react'
+import { Address } from 'viem'
 import { useChainId } from 'wagmi'
 
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
@@ -14,12 +15,19 @@ import { useCurrency } from '@/hooks/integral/useCurrency'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { useDerivedMintInfo } from '@/state/integral/pools/mintStore'
 import { useIncreaseLiquidityIntegral } from '@/state/integral/positions/hooks'
-import { FormattedIntegralPosition } from '@/state/integral/types'
 import { Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 interface IntegralIncreaseLiquidityModalProps {
-  position: FormattedIntegralPosition
+  position: {
+    id: number
+    position: {
+      token0: Address
+      token1: Address
+      pool: Address
+    }
+    uncheckedPosition?: Position
+  }
 }
 
 export default function IntegralIncreaseLiquidityModal({ position }: IntegralIncreaseLiquidityModalProps) {

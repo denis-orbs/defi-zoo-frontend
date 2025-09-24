@@ -296,9 +296,10 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
       }
     })
   }, [pool, positions, poolEntity, liquidity.data, poolFeeData?.poolDayDatas, nativePrice])
+  const positionIds = useMemo(() => basePositions.map(p => p.id).sort(), [basePositions])
 
   const { data: fees } = useQuery({
-    queryKey: ['position-fees', chainId, basePositions.map(p => p.id)],
+    queryKey: ['position-fees', chainId, positionIds.join(',')],
     queryFn: async () =>
       Promise.all(
         basePositions.map(p =>
@@ -306,6 +307,7 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
         ),
       ),
     enabled: !!basePositions.length && !!nativePrice,
+    staleTime: 60_000,
   })
 
   return useMemo(() => {

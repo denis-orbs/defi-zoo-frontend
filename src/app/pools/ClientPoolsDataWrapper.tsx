@@ -9,16 +9,14 @@ import MyPoolsPositionsTable from '@/app/pools/MyPoolsPositionsTable'
 import PoolsTable from '@/app/pools/PoolsTable'
 import Dropdown from '@/components/dropdown'
 import SearchInput from '@/components/input/SearchInput'
-import ClaimAllMerklReward from '@/components/merklReward/ClaimAllMerklReward'
 import Selection from '@/components/selection'
 import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
 import { SupportedChainIds } from '@/config/chains'
-import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { getIdoConfig } from '@/config/ido'
 import { PoolType } from '@/constant'
 import { usePairs } from '@/state/pairs'
-import { usePools, usePromotedPools } from '@/state/pools/hooks'
+import { usePromotedPools } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
 
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
@@ -53,15 +51,12 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   })
   const chainId = useChainId()
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
-  const isMerklRewardsEnabled = isFeatureEnabled(chainId as SupportedChainIds, FeatureFlag.MerklRewards)
   // Move poolType and strategy to local state
   const [poolType, setPoolType] = useState(PoolType.ALL)
   const [strategy, setStrategy] = useState(Strategy.ALL)
 
   const { data: pairs } = usePairs({ initialPairs, initialPools })
-  const { data: promotedPools } = usePromotedPools({ initialPools })
-  const { data: pools } = usePools()
-  const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
+  const { data: pools } = usePromotedPools({ initialPools })
 
   // Local state - just for React's controlled inputs
   const [searchText, setSearchText] = useState(search)
@@ -81,31 +76,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   )
 
   const existConcLiquidity = useMemo(() => pairs?.some(pair => pair?.type === PoolType.CONCENTRATED), [pairs])
-
-  const pairsWithUserPools = useMemo(() => {
-    if (!pairs || !userPools) return []
-
-    return pairs
-      .map(pair => {
-        const matchAtPair = userPools.find(up => up.address.toLowerCase() === pair.address.toLowerCase())
-
-        const matchAtSubpool = pair.subpools?.find(subpool =>
-          userPools.some(up => up.address.toLowerCase() === subpool.address.toLowerCase()),
-        )
-
-        const userPool =
-          matchAtPair ||
-          (matchAtSubpool
-            ? userPools.find(up => up.address.toLowerCase() === matchAtSubpool.address.toLowerCase())
-            : null)
-
-        return {
-          ...pair,
-          userPool,
-        }
-      })
-      .filter(pair => pair.userPool) // mantener solo los que sí tienen relación
-  }, [pairs, userPools])
 
   // Filter pairs by active/inactive status, type, strategy and search
   const filteredPairs = useMemo(() => {
@@ -186,10 +156,10 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   }, [pairs, isInactive, poolType, strategy, search, chainId])
 
   const filteredUserPools = useMemo(() => {
-    if (!pairsWithUserPools) return []
-    let filtered = pairsWithUserPools
+    if (!pairs) return []
+    let filtered = pairs
     if (poolType !== PoolType.ALL) {
-      filtered = pairsWithUserPools.filter(item => item?.type.toLowerCase() === poolType.toLowerCase())
+      filtered = pairs.filter(item => item?.type.toLowerCase() === poolType.toLowerCase())
     }
     if (!search) return filtered
 
@@ -205,7 +175,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         symbol.includes(lowerSearch) || withSpace.includes(lowerSearch) || withComma.includes(lowerSearch) || typeMatch
       )
     })
-  }, [pairsWithUserPools, poolType, search])
+  }, [pairs, poolType, search])
 
   // Handle search input changes with debounce
   const handleSearchChange = useCallback(
@@ -255,7 +225,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       )}
 
       {/* Our Top Pools Section - HIDDEN ON UNICHAIN ONLY UNTIL COUNTDOWN EXPIRES */}
-      {(chainId !== unichain.id || !isCountdownActive) && promotedPools && <ProjectPools pools={promotedPools} />}
+      {(chainId !== unichain.id || !isCountdownActive) && pools && <ProjectPools pools={pools} />}
 
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
@@ -320,8 +290,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           {/* Action button by itself */}
           {tab === 'pools' ? (
             <AddLiquidityGlobalButton />
-          ) : isMerklRewardsEnabled ? (
-            <ClaimAllMerklReward />
           ) : (
             <ClaimAllButton positionsWithRewards={positionsWithRewards} />
           )}
@@ -346,6 +314,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          existConcLiquidity={existConcLiquidity}
         />
       )}
     </div>

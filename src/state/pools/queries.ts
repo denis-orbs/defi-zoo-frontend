@@ -7,6 +7,7 @@ import { gaugeAbi, pairAPIAbi } from '@/constant/abi'
 import { poolSanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
+import { IntegralPoolListItem } from '@/state/integral/types'
 
 import { PairInfo, Pool } from './types'
 
@@ -218,6 +219,67 @@ export async function fetchUserPoolData({
       },
     }
   })
+}
+
+export async function fetchUserIntegralPoolData({
+  integralPools,
+  basePools,
+}: {
+  integralPools: IntegralPoolListItem[]
+  basePools: Pool[]
+}) {
+  const mergedPools = basePools.map(pool => {
+    const integralData = integralPools?.find(ip => ip.id.toLowerCase() === pool.address.toLowerCase())
+
+    if (!integralData || !integralData.positions?.length) {
+      return {
+        ...pool,
+        positions: pool.positions ?? (pool.account ? [{ ...pool.account }] : []),
+      }
+    }
+
+    const positions = integralData.positions.map(position => {
+      const lpBalance = new BigNumber(position.liquidity || 0)
+      const totalLp = lpBalance
+
+      return {
+        lpBalance,
+        gaugeBalance: new BigNumber(0),
+        gaugeEarned: new BigNumber(0),
+        totalLp,
+        token0claimable: new BigNumber(position.collectedFeesToken0?.toString() || 0).div(
+          new BigNumber(10).pow(pool.token0.decimals),
+        ),
+        token1claimable: new BigNumber(position.collectedFeesToken1?.toString() || 0).div(
+          new BigNumber(10).pow(pool.token1.decimals),
+        ),
+        staked0: new BigNumber(position.depositedToken0 || 0),
+        staked1: new BigNumber(position.depositedToken1 || 0),
+        stakedUsd: new BigNumber(position.depositedToken0 || 0)
+          .times(pool.token0.price)
+          .plus(new BigNumber(position.depositedToken1 || 0).times(pool.token1.price)),
+        earnedUsd: new BigNumber(position.collectedFeesUSDToken0 || 0).plus(
+          new BigNumber(position.collectedFeesUSDToken1 || 0),
+        ),
+        total0: new BigNumber(position.depositedToken0 || 0),
+        total1: new BigNumber(position.depositedToken1 || 0),
+        totalUsd: new BigNumber(position.depositedToken0 || 0)
+          .times(pool.token0.price)
+          .plus(new BigNumber(position.depositedToken1 || 0).times(pool.token1.price)),
+        extraRewards: [],
+        tokenId: position.tokenId,
+      }
+    })
+
+    return {
+      ...pool,
+      apr: integralData.avgApr,
+      lowApr: integralData.avgApr,
+      highApr: integralData.poolMaxApr,
+      positions,
+    }
+  })
+  return mergedPools
 }
 
 export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): Promise<Pool[]> {

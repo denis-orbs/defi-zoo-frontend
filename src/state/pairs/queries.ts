@@ -110,7 +110,12 @@ export async function buildPairs({
           pool.type?.toLowerCase() === PAIR_TYPES.INTEGRAL.toLowerCase() &&
           (pool.apr > 0 || pool.highApr > 0 || pool.lowApr > 0)
 
-        return hasAliveGauge || hasValidExtraReward || hasIntegralApr
+        const hasUserPosition = pool.account?.totalLp && new BigNumber(pool.account.totalLp).gt(0)
+        const hasUserPositionIntegral = pool.positions?.some(
+          position => position.totalLp && new BigNumber(position.totalLp).gt(0),
+        )
+
+        return hasAliveGauge || hasValidExtraReward || hasIntegralApr || hasUserPosition || hasUserPositionIntegral
       })
       .sort((a, b) => {
         const aprA = new BigNumber(a.gauge?.apr || 0).plus(

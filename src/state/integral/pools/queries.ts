@@ -6,7 +6,14 @@ import { infoClient } from '@/graphql/clients'
 import { fetchAssets } from '@/state/assets/queries'
 
 import { POOL_FEE_DATA_QUERY, POOLS_LIST_QUERY, SINGLE_POOL_QUERY } from '../graphql/queries'
-import { brandPool, IntegralPool, IntegralPoolAPR, IntegralPoolBase, IntegralPoolListItem } from '../types'
+import {
+  brandPool,
+  IntegralPool,
+  IntegralPoolAPR,
+  IntegralPoolBase,
+  IntegralPoolListItem,
+  IntegralPosition,
+} from '../types'
 import { enrichTokenWithLogo } from '../utils'
 
 // Simple in-memory APR caches (5-minute TTL)
@@ -246,7 +253,7 @@ export async function formatIntegralPoolsForDisplay({
     const farmApr = farmingAprData[poolId] || 0
 
     // Check if user has position in this pool
-    const isMyPool = userPositions.some(position => position.pool.toLowerCase() === poolId)
+    const positions = userPositions.filter(position => position.pool.toLowerCase() === poolId)
 
     return {
       id: pool.id,
@@ -262,9 +269,10 @@ export async function formatIntegralPoolsForDisplay({
       poolAvgApr: poolApr.avgApr,
       avgApr: poolApr.avgApr + farmApr,
       farmApr: farmApr > 0 ? farmApr : undefined,
-      isMyPool,
+      isMyPool: positions.length > 0,
       hasActiveFarming: farmApr > 0,
       deployer: pool.deployer?.toLowerCase(),
+      positions,
     }
   })
 
@@ -278,20 +286,13 @@ export async function formatIntegralPoolsForDisplay({
 export async function enrichIntegralPoolsData({
   pools,
   chainId,
-  account,
+  userPositions = [],
 }: {
   pools: IntegralPool[]
   chainId: number
-  account?: Address
+  userPositions?: IntegralPosition[]
 }): Promise<IntegralPoolListItem[]> {
   try {
-    // If user is connected, fetch their positions
-    let userPositions: any[] = []
-    if (account) {
-      // This will be implemented when we add position hooks
-      userPositions = []
-    }
-
     // Format pools with all enrichment data
     const enrichedPools = await formatIntegralPoolsForDisplay({
       pools,
@@ -318,6 +319,7 @@ export async function enrichIntegralPoolsData({
       avgApr: 0,
       isMyPool: false,
       hasActiveFarming: false,
+      positions: [],
     }))
   }
 }
