@@ -6,6 +6,7 @@
  */
 
 import BigNumber from 'bignumber.js'
+import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
@@ -287,38 +288,52 @@ export default function VotePage() {
         ),
         rewards: (
           <div className='flex items-center gap-1'>
-            <Paragraph>${formatAmount(pool.gauge?.bribeUsd)}</Paragraph>
-            {pool.gauge?.bribeUsd?.gt(0) && (
-              <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`projected-${pool.gauge?.address}`} />
-            )}
-            <CustomTooltip className='min-w-[136px]' id={`projected-${pool.gauge?.address}`}>
-              <div className='flex flex-col gap-1'>
-                {pool.gauge?.bribes?.bribe && (
-                  <>
-                    <TextHeading>{t('Voting Incentives')}</TextHeading>
-                    <div className='flex flex-col'>
-                      {pool.gauge?.bribes?.bribe.map((bribe, idx) => (
-                        <Paragraph key={`bribe-${idx}`}>
-                          {formatAmount(bribe?.amount)} {bribe?.symbol}
-                        </Paragraph>
-                      ))}
-                    </div>
-                  </>
+            <div className='flex flex-col items-start gap-1'>
+              <div className='flex items-center gap-1'>
+                <Paragraph>${formatAmount(pool.gauge?.bribeUsd)}</Paragraph>
+                {pool.gauge?.bribeUsd?.gt(0) && (
+                  <InfoIcon
+                    className='h-4 w-4 stroke-neutral-400'
+                    data-tooltip-id={`projected-${pool.gauge?.address}`}
+                  />
                 )}
-                {pool.gauge?.bribes?.fee && (
-                  <>
-                    <TextHeading>{t('Projected Fees')}</TextHeading>
-                    <div className='flex flex-col'>
-                      {pool.gauge?.bribes?.fee.map((fee, idx) => (
-                        <Paragraph key={`fee-${idx}`}>
-                          {formatAmount(fee?.amount)} {fee?.symbol}
-                        </Paragraph>
-                      ))}
-                    </div>
-                  </>
-                )}
+                <CustomTooltip className='min-w-[136px]' id={`projected-${pool.gauge?.address}`}>
+                  <div className='flex flex-col gap-1'>
+                    {pool.gauge?.bribes?.bribe && (
+                      <>
+                        <TextHeading>{t('Voting Incentives')}</TextHeading>
+                        <div className='flex flex-col'>
+                          {pool.gauge?.bribes?.bribe.map((bribe, idx) => (
+                            <Paragraph key={`bribe-${idx}`}>
+                              {formatAmount(bribe?.amount)} {bribe?.symbol}
+                            </Paragraph>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {pool.gauge?.bribes?.fee && (
+                      <>
+                        <TextHeading>{t('Projected Fees')}</TextHeading>
+                        <div className='flex flex-col'>
+                          {pool.gauge?.bribes?.fee.map((fee, idx) => (
+                            <Paragraph key={`fee-${idx}`}>
+                              {formatAmount(fee?.amount)} {fee?.symbol}
+                            </Paragraph>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </CustomTooltip>
               </div>
-            </CustomTooltip>
+              {pool.gauge.bribes?.bribe && pool.gauge.bribes.bribe.length > 0 && (
+                <div className='flex items-center gap-1'>
+                  {pool.gauge.bribes.bribe.map((bribe, idx) => (
+                    <Image key={`reward-${idx}`} src={bribe?.logoURI} alt={bribe?.symbol} width={16} height={16} />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         ),
         estimate: (
