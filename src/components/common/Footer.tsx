@@ -103,7 +103,7 @@ function Footer({ isHomePage = false }) {
     },
     {
       svg: '/images/footer/telegram.svg',
-      url: 'https://t.me/ZooFelines',
+      url: currentProject.socials.telegram,
     },
   ]
 
@@ -175,16 +175,18 @@ function Footer({ isHomePage = false }) {
                 </p>
               </div>
               <div className='mt-4 hidden items-center space-x-3 lg:mt-0 lg:flex'>
-                {footerSocialLinks.map((item, idx) => (
-                  <a
-                    className='relative flex h-6 w-6 transform flex-col items-center justify-center transition-all duration-150 ease-in-out hover:scale-125'
-                    key={idx}
-                    href={item.url}
-                    target='__blank'
-                  >
-                    <NextImage alt='svg' className='absolute w-fit' src={item.svg} />
-                  </a>
-                ))}
+                {footerSocialLinks
+                  .filter(item => item.url)
+                  .map((item, idx) => (
+                    <a
+                      className='relative flex h-6 w-6 transform flex-col items-center justify-center transition-all duration-150 ease-in-out hover:scale-125'
+                      key={idx}
+                      href={item.url}
+                      target='__blank'
+                    >
+                      <NextImage alt='svg' className='absolute w-fit' src={item.svg} />
+                    </a>
+                  ))}
               </div>
             </div>
             <div className='mt-10 hidden flex-col space-y-10 lg:mt-0 lg:flex lg:flex-row lg:space-x-14 lg:space-y-0'>

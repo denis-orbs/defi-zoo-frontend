@@ -139,9 +139,9 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
   },
   [tac.id]: {
-    name: 'Tac',
-    symbol: 'WTAC',
-    eSymbol: 'eTAC',
+    name: 'SNAP',
+    symbol: 'SNAP',
+    eSymbol: 'eSNAP',
     chainId: tac.id,
     decimals: 18,
     logoURI: '/projects/snap/tokenLogo.png',

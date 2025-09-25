@@ -10,15 +10,15 @@ export default function Promotions() {
   const promotions = [
     {
       title: 'TACtical Command Centre',
-      description: 'The Coalition starts here. Claim your CP, medals, and veSNAP',
+      description: 'The Coalition starts here. Claim your CP, medals, and veSNAP. Coming soon...',
       image: '/projects/snap/promotion1.svg',
-      moreLink: '',
+      moreLink: '#',
     },
     {
       title: 'Follow on X',
       description: 'To get SNAP updates in a snap',
       image: '/projects/snap/promotion2.svg',
-      moreLink: '',
+      moreLink: 'https://x.com/SNAPonTAC',
     },
   ]
   return (
@@ -27,7 +27,7 @@ export default function Promotions() {
         <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2'>
           {promotions.map((promotion, index) => (
             <Link
-              href='https://beta.snap.club/'
+              href={promotion.moreLink}
               target='_blank'
               key={`feature-card-${index}`}
               className='rounded-xl bg-neutral-900  hover:bg-neutral-800'
@@ -49,7 +49,7 @@ export default function Promotions() {
                   </div>
                   <div className='flex items-center justify-between'>
                     <span className='text-md text-neutral-200' style={{ opacity: 0.7 }}>
-                      See more
+                      Learn more
                     </span>
 
                     <ArrowExternal className='h-3 w-3' />

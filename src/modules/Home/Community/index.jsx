@@ -30,7 +30,7 @@ function Community() {
           className='mt-4'
           onClick={() => {
             // TODO: Update to dynamic docs
-            window.open(currentProject.socials.discord, '_blank')
+            window.open(currentProject.socials.discord || currentProject.socials.telegram, '_blank')
           }}
         >
           {t('Join Discord')}
