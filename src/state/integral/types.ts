@@ -194,7 +194,7 @@ export interface IntegralPoolListItem {
   isMyPool: boolean
   hasActiveFarming: boolean
   deployer?: string
-  positions: any[]
+  positions?: any[]
 }
 
 // Query result types

@@ -14,7 +14,6 @@ import { useCustomPoolDeployerQuery } from '@/graphql/generated/graphql'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { fetchPrice } from '@/lib/helper'
 import { trackLiquidity } from '@/lib/tracking/tracking'
-import { useUserIntegralPositions } from '@/state/algebra/hooks'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { mintPositionAlgebraIntegral } from '@/state/integral/pools/mutations'
@@ -40,7 +39,6 @@ export type PoolStateType = (typeof PoolState)[keyof typeof PoolState]
 export function useIntegralPools() {
   const chainId = useChainId()
   const { address: account } = useAccount()
-  const { data: userPositions } = useUserIntegralPositions()
 
   const query = useQuery<IntegralPoolListItem[], Error>({
     queryKey: ['integralPools', chainId, account],
@@ -52,7 +50,7 @@ export function useIntegralPools() {
       const enrichedPools = await enrichIntegralPoolsData({
         pools,
         chainId,
-        userPositions,
+        account,
       })
 
       return enrichedPools

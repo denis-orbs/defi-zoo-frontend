@@ -8,6 +8,7 @@ import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
+import { useIntegralPositions } from '@/state/integral/positions/hooks'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
 import {
@@ -42,6 +43,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
   const { pools: integralPools } = useIntegralPools()
+  const { positions } = useIntegralPositions()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
@@ -93,11 +95,19 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
 
   const userIntegralPoolsQuery = useQuery<Pool[], Error>({
     queryKey: ['userIntegralPools', chainId, address, integralPools?.map(p => p.id).join(',')],
-    queryFn: () =>
-      fetchUserIntegralPoolData({
-        integralPools,
+    queryFn: () => {
+      const mappedIntegralPools = integralPools.map(pool => {
+        const pos = positions.filter(position => position.pool.toLowerCase() === pool.id.toLowerCase())
+        return {
+          ...pool,
+          positions: pos,
+        }
+      })
+      return fetchUserIntegralPoolData({
+        integralPools: mappedIntegralPools,
         basePools: mappedPools,
-      }),
+      })
+    },
     enabled: Boolean(integralPools) && userPoolsQuery.data?.length > 0,
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000,

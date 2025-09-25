@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { tac } from 'viem/chains'
+import { useChainId } from 'wagmi'
 
 import { PrimaryBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
@@ -18,7 +20,8 @@ import GaugeManageModal from './GaugeManageModal'
 import ManagePositionModal from './ManagePositionModal'
 import RemovePositionModal from './RemovePositionModal'
 
-export default function NotStaked({ pool }) {
+export default function NotStaked({ pool, pairs }) {
+  const chainId = useChainId()
   const [popup, setPopup] = useState(false)
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
@@ -26,6 +29,7 @@ export default function NotStaked({ pool }) {
   const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const { t } = useTranslation()
+  const findPair = useMemo(() => pairs.find(pair => pair.address === pool.address), [pairs, pool])
 
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
   const token0Amount = useMemo(() => pool.account.total0.minus(pool.account.staked0), [pool])
@@ -157,7 +161,11 @@ export default function NotStaked({ pool }) {
       />
       <AddPositionModal popup={addPopup} setPopup={setAddPopup} strategy={pool} />
       <RemovePositionModal popup={removePopup} setPopup={setRemovePopup} strategy={pool} />
-      <ManagePositionModal popup={managePopup} setPopup={setManagePopup} strategy={pool} />
+      <ManagePositionModal
+        popup={managePopup}
+        setPopup={setManagePopup}
+        strategy={chainId !== tac.id ? pool : { ...findPair, account: pool.account, totalSupply: pool.totalSupply }}
+      />
     </Box>
   )
 }

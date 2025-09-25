@@ -3,15 +3,20 @@
 import { BigNumber } from 'bignumber.js'
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Address } from 'viem'
 import { useChainId } from 'wagmi'
 
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
+import ManageIntegralPositionModal from '@/modules/Position/ManageIntegralPositionModal'
+import ManagePositionModal from '@/modules/Position/ManagePositionModal'
+import { useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
 import { useClaimFees } from '@/state/pairs/hooks'
+import { usePools } from '@/state/pools'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
-import { Manager, PoolVariant } from '@/state/pools/types'
+import { Manager, Pool, PoolVariant } from '@/state/pools/types'
 import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
 import { startTransactionGroup } from '@/state/transactions/groups'
 
@@ -124,9 +129,12 @@ export function AddLiquidityGlobalButton() {
 // Global Claim All button - used in header for My Positions
 export function ClaimAllButton({ positionsWithRewards }) {
   const { t } = useTranslation()
+  const { data: pools } = usePools()
+  const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
   const { data: merklRewards } = useGetAllRewardsMerkl()
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
   const { mutateAsync: claimAllMerklRewards, isPending: isClaimAllMerklPending } = useClaimRewardMerkl()
+  const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const totalRewardsMerkl = merklRewards?.totalUsd || 0
   const totalRewards = React.useMemo(
     () =>
@@ -139,9 +147,20 @@ export function ClaimAllButton({ positionsWithRewards }) {
       }, new BigNumber(0)),
     [positionsWithRewards],
   )
+  const totalFeesInUsd = useMemo(
+    () =>
+      userPools.reduce(
+        (acc, pool) =>
+          acc
+            .plus(pool.account?.token0claimable?.times(pool.token0.price) || 0)
+            .plus(pool.account?.token1claimable?.times(pool.token1.price) || 0),
+        new BigNumber(0),
+      ),
+    [userPools],
+  )
 
-  const totalAllRewards = totalRewards.plus(totalRewardsMerkl)
-  const isClaimPending = isClaimAllPending || isClaimAllMerklPending
+  const totalAllRewards = totalRewards.plus(totalRewardsMerkl).plus(totalFeesInUsd)
+  const isClaimPending = isClaimAllPending || isClaimAllMerklPending || feesPending
 
   const handleClaimAll = async () => {
     try {
@@ -175,6 +194,16 @@ export function ClaimAllButton({ positionsWithRewards }) {
             amount: formatAmount(amount),
           }),
         )
+      }
+
+      for (const pool of userPools) {
+        if (pool.account?.token0claimable?.gt(0) || pool.account?.token1claimable?.gt(0)) {
+          claimSteps.push({
+            title: 'Claim Fees',
+            description: `Claiming fees for ${pool.symbol}`,
+          })
+          claimOperations.push(() => onClaimFees({ pair: pool as any }))
+        }
       }
 
       if (totalRewardsMerkl > 0) {
@@ -212,6 +241,44 @@ export function ClaimAllButton({ positionsWithRewards }) {
   )
 }
 
-export function IntegralPositionActionButtons() {
-  return <EmphasisButton className='flex-1'>Manage</EmphasisButton>
+export function IntegralPositionActionButtons({
+  poolId,
+  tokenId,
+  pool,
+}: {
+  poolId: Address
+  tokenId: number
+  pool: Pool
+}) {
+  const [isManageOpen, setIsManageOpen] = useState(false)
+  const formattedPositions = useFormattedIntegralPositions(poolId)
+  const findPosition = formattedPositions.find(position => +position.id === tokenId)
+  return (
+    <>
+      <EmphasisButton className='flex-1' onClick={() => setIsManageOpen(true)}>
+        Manage
+      </EmphasisButton>
+      {findPosition && (
+        <ManageIntegralPositionModal
+          popup={isManageOpen}
+          setPopup={setIsManageOpen}
+          poolId={poolId}
+          findPosition={findPosition}
+          pool={pool}
+        />
+      )}
+    </>
+  )
+}
+
+export function ManagePositionButton({ pool }: { pool: any }) {
+  const [isManageOpen, setIsManageOpen] = useState(false)
+  return (
+    <>
+      <EmphasisButton className='flex-1' onClick={() => setIsManageOpen(true)}>
+        Manage
+      </EmphasisButton>
+      {isManageOpen && <ManagePositionModal popup={isManageOpen} setPopup={setIsManageOpen} strategy={pool} />}
+    </>
+  )
 }

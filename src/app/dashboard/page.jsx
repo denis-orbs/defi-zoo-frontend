@@ -26,6 +26,7 @@ import NotStaked from '@/modules/Position/NotStaked'
 import Staked from '@/modules/Position/Staked'
 import { useUserManualPositions } from '@/state/algebra/hooks'
 import { useProtocolTokens } from '@/state/assets'
+import { usePairs } from '@/state/pairs'
 import { usePools } from '@/state/pools'
 import { useClaimAllGaugeRewards } from '@/state/pools/hooks'
 import { useGetAllRewards } from '@/state/rewards'
@@ -76,6 +77,7 @@ export default function HoldingsPage() {
     data: { totalUsd },
   } = useGetAllRewards()
   const { data: pools } = usePools()
+  const { data: pairs } = usePairs()
 
   const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
   const integralPools = useMemo(() => pools.filter(p => p.type === 'integral'), [pools])
@@ -305,7 +307,7 @@ export default function HoldingsPage() {
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
                       {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}
-                      {!stakedOnly && pool.account?.lpBalance?.gt(0) && <NotStaked pool={pool} />}
+                      {!stakedOnly && pool.account?.lpBalance?.gt(0) && <NotStaked pool={pool} pairs={pairs} />}
                     </React.Fragment>
                   ),
                 )}

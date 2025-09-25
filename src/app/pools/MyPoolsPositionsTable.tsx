@@ -2,7 +2,8 @@ import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IntegralPositionActionButtons, PositionActionButtons } from '@/app/pools/ActionButtons'
+import { IntegralPositionActionButtons, ManagePositionButton } from '@/app/pools/ActionButtons'
+import IntegralSimplifiedInformation from '@/app/pools/IntegralSimplifiedInformation'
 import { manageSortOptions } from '@/app/pools/poolConstants'
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
@@ -13,7 +14,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PoolType } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
-import { formatAmount } from '@/lib/utils'
+import { formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useOptionsToken } from '@/state/assets'
 import { Pair } from '@/state/pairs/types'
 import { InfoIcon } from '@/svgs'
@@ -106,7 +107,10 @@ export default function MyPoolsPositionsTable({
 
               const totalApr = (Number(pool?.gauge?.apr) || 0) + extraRewardsApr
               const hasBoost = pool?.extraRewards?.some(reward => !reward.isFinished)
-
+              const fees0 = pool.account?.token0claimable?.times(pool.token0.price) || ZERO_VALUE
+              const fees1 = pool.account?.token1claimable?.times(pool.token1.price) || ZERO_VALUE
+              const feesInUsd = fees0.plus(fees1)
+              const earnedUsd = pos.earnedUsd.plus(feesInUsd)
               return {
                 id: `position-${pair.symbol}-${pairIndex}-${subIndex}`,
                 position: (
@@ -142,93 +146,139 @@ export default function MyPoolsPositionsTable({
                     />
                   </div>
                 ),
-                value: (
-                  <div className='flex items-center gap-1'>
-                    <Paragraph>${formatAmount(pos.totalUsd || 0)}</Paragraph>
-                    <InfoIcon
-                      className='size-4 stroke-neutral-400'
-                      data-tooltip-id={`value-${posIndex}-${pool?.address}`}
-                    />
-                    <CustomTooltip id={`value-${posIndex}-${pool?.address}`}>
-                      <div className='flex flex-col gap-1'>
-                        <div className='flex items-start justify-between gap-2'>
-                          <div className='flex items-start justify-start gap-2'>
-                            <NextImage
-                              className='size-4 rounded-full'
-                              src={pair?.token0?.logoURI}
-                              alt={pair?.token0?.symbol}
-                              width={16}
-                              height={16}
-                            />
-                            <span>{formatAmount(pos.total0 || 0)}</span>
+                value:
+                  pair.type !== PoolType.INTEGRAL ? (
+                    <div className='flex items-center gap-1'>
+                      <Paragraph>${formatAmount(pos.totalUsd || 0)}</Paragraph>
+                      <InfoIcon
+                        className='size-4 stroke-neutral-400'
+                        data-tooltip-id={`value-${posIndex}-${pool?.address}`}
+                      />
+                      <CustomTooltip id={`value-${posIndex}-${pool?.address}`}>
+                        <div className='flex flex-col gap-1'>
+                          <div className='flex items-start justify-between gap-2'>
+                            <div className='flex items-start justify-start gap-2'>
+                              <NextImage
+                                className='size-4 rounded-full'
+                                src={pair?.token0?.logoURI}
+                                alt={pair?.token0?.symbol}
+                                width={16}
+                                height={16}
+                              />
+                              <span>{formatAmount(pos.total0 || 0)}</span>
+                            </div>
+                            <Paragraph>{pair?.token0?.symbol}</Paragraph>
                           </div>
-                          <Paragraph>{pair?.token0?.symbol}</Paragraph>
-                        </div>
-                        <div className='flex items-start justify-between gap-2'>
-                          <div className='flex items-start justify-start gap-2'>
-                            <NextImage
-                              className='size-4 rounded-full'
-                              src={pair?.token1?.logoURI}
-                              alt={pair?.token1?.symbol}
-                              width={16}
-                              height={16}
-                            />
-                            <span>{formatAmount(pos.total1 || 0)}</span>
+                          <div className='flex items-start justify-between gap-2'>
+                            <div className='flex items-start justify-start gap-2'>
+                              <NextImage
+                                className='size-4 rounded-full'
+                                src={pair?.token1?.logoURI}
+                                alt={pair?.token1?.symbol}
+                                width={16}
+                                height={16}
+                              />
+                              <span>{formatAmount(pos.total1 || 0)}</span>
+                            </div>
+                            <Paragraph>{pair?.token1?.symbol}</Paragraph>
                           </div>
-                          <Paragraph>{pair?.token1?.symbol}</Paragraph>
                         </div>
-                      </div>
-                    </CustomTooltip>
-                  </div>
-                ),
-                rewards: (
-                  <div className='flex items-center gap-1'>
-                    <Paragraph>${formatAmount(pos.earnedUsd || 0)}</Paragraph>
-                    <InfoIcon
-                      className='size-4 stroke-neutral-400'
-                      data-tooltip-id={`rewards-${posIndex}-${pool?.address}`}
-                    />
-                    <CustomTooltip id={`rewards-${posIndex}-${pool?.address}`}>
-                      <div className='flex flex-col gap-1'>
-                        <div className='flex items-start justify-between gap-2'>
-                          <div className='flex items-start justify-start gap-2'>
-                            <NextImage
-                              className='size-4 rounded-full'
-                              src={optionsToken?.logoURI}
-                              alt={optionsToken?.symbol}
-                              width={16}
-                              height={16}
-                            />
-                            <span>{formatAmount(pos.gaugeEarned || 0)}</span>
+                      </CustomTooltip>
+                    </div>
+                  ) : (
+                    <IntegralSimplifiedInformation poolId={pool?.address} tokenId={+pos.tokenId} />
+                  ),
+                rewards:
+                  pair.type !== PoolType.INTEGRAL ? (
+                    <div className='flex items-center gap-1'>
+                      <Paragraph>${formatAmount(earnedUsd || 0)}</Paragraph>
+                      <InfoIcon
+                        className='size-4 stroke-neutral-400'
+                        data-tooltip-id={`rewards-${posIndex}-${pool?.address}`}
+                      />
+                      <CustomTooltip id={`rewards-${posIndex}-${pool?.address}`}>
+                        <div className='flex flex-col gap-1'>
+                          <div className='flex items-start justify-between gap-2'>
+                            <div className='flex items-start justify-start gap-2'>
+                              <NextImage
+                                className='size-4 rounded-full'
+                                src={optionsToken?.logoURI}
+                                alt={optionsToken?.symbol}
+                                width={16}
+                                height={16}
+                              />
+                              <span>{formatAmount(pos.gaugeEarned || 0)}</span>
+                            </div>
+                            <Paragraph>{optionsToken?.symbol}</Paragraph>
                           </div>
-                          <Paragraph>{optionsToken?.symbol}</Paragraph>
-                        </div>
-                        {pos.extraRewards?.map((reward, index) =>
-                          reward?.amount?.gt(0) ? (
-                            <div key={index} className='flex items-start justify-between gap-2'>
+                          {pos.token0claimable?.gt(0) && (
+                            <div className='flex items-start justify-between gap-2'>
                               <div className='flex items-start justify-start gap-2'>
                                 <NextImage
                                   className='size-4 rounded-full'
-                                  src={reward?.logoURI}
-                                  alt={reward?.symbol}
+                                  src={pool?.token0?.logoURI}
+                                  alt={pool?.token0?.symbol}
                                   width={16}
                                   height={16}
                                 />
-                                <span>{formatAmount(reward?.formattedAmount)}</span>
+                                <span>{formatAmount(pool.account?.token0claimable || 0)}</span>
                               </div>
-                              <Paragraph>{reward?.symbol}</Paragraph>
+                              <Paragraph>{pool?.token0?.symbol}</Paragraph>
                             </div>
-                          ) : null,
-                        )}
-                      </div>
-                    </CustomTooltip>
-                  </div>
-                ),
+                          )}
+                          {pos.token1claimable?.gt(0) && (
+                            <div className='flex items-start justify-between gap-2'>
+                              <div className='flex items-start justify-start gap-2'>
+                                <NextImage
+                                  className='size-4 rounded-full'
+                                  src={pool?.token1?.logoURI}
+                                  alt={pool?.token1?.symbol}
+                                  width={16}
+                                  height={16}
+                                />
+                                <span>{formatAmount(pool.account?.token1claimable || 0)}</span>
+                              </div>
+                              <Paragraph>{pool?.token1?.symbol}</Paragraph>
+                            </div>
+                          )}
+                          {pos.extraRewards?.map((reward, index) =>
+                            reward?.amount?.gt(0) ? (
+                              <div key={index} className='flex items-start justify-between gap-2'>
+                                <div className='flex items-start justify-start gap-2'>
+                                  <NextImage
+                                    className='size-4 rounded-full'
+                                    src={reward?.logoURI}
+                                    alt={reward?.symbol}
+                                    width={16}
+                                    height={16}
+                                  />
+                                  <span>{formatAmount(reward?.formattedAmount)}</span>
+                                </div>
+                                <Paragraph>{reward?.symbol}</Paragraph>
+                              </div>
+                            ) : null,
+                          )}
+                        </div>
+                      </CustomTooltip>
+                    </div>
+                  ) : (
+                    <IntegralSimplifiedInformation
+                      poolId={pool?.address}
+                      tokenId={+pos.tokenId}
+                      typeInformation='rewards'
+                    />
+                  ),
                 actions:
                   pair.type !== PoolType.INTEGRAL ? (
-                    <PositionActionButtons pool={pool.account?.gaugeBalance?.gt(0) ? pool : pair} />
+                    <ManagePositionButton
+                      pool={
+                        pool.account?.gaugeBalance?.gt(0)
+                          ? pool
+                          : { ...pair, account: pool.account, totalSupply: pool.totalSupply }
+                      }
+                    />
                   ) : (
-                    <IntegralPositionActionButtons />
+                    <IntegralPositionActionButtons poolId={pool.address} tokenId={+pos.tokenId} pool={pool} />
                   ),
                 // Add sorting fields
                 _pairSymbol: pair.symbol,
