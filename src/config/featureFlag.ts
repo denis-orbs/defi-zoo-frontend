@@ -16,6 +16,7 @@ export enum FeatureFlag {
   Optimize = 'optimize',
   ProtocolTokenIsLive = 'protocolTokenIsLive',
   Roar2EarnMainNav = 'roar2EarnMainNav',
+  Roar2EarnSubMenu = 'roar2EarnSubMenu',
   Claim = 'claim',
   Airdrop = 'airdrop',
   // Temp feature flag until we can move over everybody to v2
@@ -46,6 +47,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -62,6 +64,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: true,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -89,13 +92,13 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: true,
-    [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
     [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
+    [FeatureFlag.Roar2EarnSubMenu]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,
@@ -109,7 +112,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
-    [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: false,
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,

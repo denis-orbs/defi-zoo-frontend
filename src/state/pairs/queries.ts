@@ -167,7 +167,7 @@ export async function buildPairs({
         ? PAIR_TYPES.LSD
         : pair.isStable
           ? PAIR_TYPES.STABLE
-          : pair.type === 'integral'
+          : pair.type === PAIR_TYPES.INTEGRAL
             ? PAIR_TYPES.INTEGRAL
             : PAIR_TYPES.VOLATILE,
       symbol: `${symbol0}/${symbol1}`,

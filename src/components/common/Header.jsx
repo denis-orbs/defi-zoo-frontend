@@ -365,7 +365,7 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
-          !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
+          isFeatureEnabled(chainId, FeatureFlag.Roar2EarnSubMenu)
             ? {
                 heading: t('Roar2Earn'),
                 subheading: t('Create content, roar loud, earn rewards'),

@@ -350,7 +350,7 @@ const projectContentConfig: Record<
     },
     bridge: '',
     bridgePartners: [],
-    externalBridge: 'https://stargate.finance/bridge',
+    externalBridge: 'https://stargate.finance/bridge?dstChain=tac&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     homeContent: {
       heroTitle: 'home.heroTitle.snap',
       heroText: 'home.heroText.snap',
@@ -381,7 +381,7 @@ const projectContentConfig: Record<
       legalDisclaimer: '',
       analyticsUrl: '',
       docs: '',
-      gtag: '',
+      gtag: 'G-ZM8VNG810L',
     },
     footerContent: {
       description:
