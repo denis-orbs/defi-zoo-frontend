@@ -270,13 +270,7 @@ export default function MyPoolsPositionsTable({
                   ),
                 actions:
                   pair.type !== PoolType.INTEGRAL ? (
-                    <ManagePositionButton
-                      pool={
-                        pool.account?.gaugeBalance?.gt(0)
-                          ? pool
-                          : { ...pair, account: pool.account, totalSupply: pool.totalSupply }
-                      }
-                    />
+                    <ManagePositionButton pool={pool} />
                   ) : (
                     <IntegralPositionActionButtons poolId={pool.address} tokenId={+pos.tokenId} pool={pool} />
                   ),

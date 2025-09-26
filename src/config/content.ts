@@ -38,6 +38,7 @@ export interface ProjectConfig {
   bToken: Asset
   bridge?: string
   bridgePartners: BridgePartner[]
+  externalBridge?: string
   adroll: {
     adv_id: string
     pix_id: string
@@ -349,6 +350,7 @@ const projectContentConfig: Record<
     },
     bridge: '',
     bridgePartners: [],
+    externalBridge: 'https://stargate.finance/bridge',
     homeContent: {
       heroTitle: 'home.heroTitle.snap',
       heroText: 'home.heroText.snap',

@@ -331,7 +331,7 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
           .map(p => getPositionFees(p.pool, p.uncheckedPosition?.pool, p.owner, Number(p.id), chainId, nativePrice!)),
       ),
     enabled: !!basePositions.length && !!nativePrice,
-    staleTime: 60_000,
+    staleTime: 300_000,
   })
 
   return useMemo(() => {

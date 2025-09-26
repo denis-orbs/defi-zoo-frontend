@@ -1,8 +1,6 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { tac } from 'viem/chains'
-import { useChainId } from 'wagmi'
 
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
@@ -15,10 +13,9 @@ import PoolTitle from '../PoolTitle'
 
 export default function ManagePositionModal({ popup, setPopup, strategy }) {
   const [indexTab, setIndexTab] = useState(0)
-  const chainId = useChainId()
   const currentStep = useMemo(
-    () => (strategy.fusion || strategy.gamma || strategy.manager === Manager.CLASSIC || chainId === tac.id ? 1 : 2),
-    [strategy, chainId],
+    () => (strategy.fusion || strategy.gamma || strategy.manager === Manager.CLASSIC ? 1 : 2),
+    [strategy],
   )
   const hasGaugeBalance = useMemo(() => strategy?.account?.gaugeBalance?.gt?.(0), [strategy])
   const manageSelections = useMemo(

@@ -78,7 +78,16 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const currentPools = poolData ?? initialPools ?? []
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
-    queryKey: ['pools', chainId, 'user', address, currentPools],
+    queryKey: [
+      'pools',
+      chainId,
+      'user',
+      address,
+      currentPools
+        .map(p => p.address)
+        .sort()
+        .join(','),
+    ],
     queryFn: () =>
       fetchUserPoolData({
         chainId,

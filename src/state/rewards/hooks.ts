@@ -642,7 +642,10 @@ export const useGetAllRewardsMerkl = () => {
       )
 
       const totalUsd = userRewards.reduce((globalAcc, reward) => {
-        const totalAmount = reward.breakdowns.reduce((acc, b) => acc + BigInt(b.amount), BigInt(0))
+        const totalAmount = reward.breakdowns.reduce(
+          (acc, b) => acc + (BigInt(b.amount) - BigInt(b.claimed)),
+          BigInt(0),
+        )
 
         const normalized = Number(totalAmount) / 10 ** reward.token.decimals
 
