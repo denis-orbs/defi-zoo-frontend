@@ -59,8 +59,8 @@ export default function ManageIntegralPositionModal({
     useIntegralIncreaseLiquidity({
       id: Number(findPosition.id),
       position: {
-        token0: findPosition.pool.token0.id,
-        token1: findPosition.pool.token1.id,
+        token0: findPosition.pool.token0.address,
+        token1: findPosition.pool.token1.address,
         pool: poolId,
       },
       uncheckedPosition: findPosition.uncheckedPosition,
@@ -104,7 +104,7 @@ export default function ManageIntegralPositionModal({
               disabled={feesUSD === 0 || collectPending}
               onClick={() => {
                 collectIntegralFees({
-                  poolId: findPosition.pool.id,
+                  poolId: findPosition.pool.address,
                   tokenId: Number(findPosition.id),
                   recipient: findPosition.owner,
                   chainId,
