@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
+import MyPoolsPositionsTable from '@/app/pools/MyPoolsPositionsTable'
 import PoolsTable from '@/app/pools/PoolsTable'
 import Dropdown from '@/components/dropdown'
 import SearchInput from '@/components/input/SearchInput'
@@ -13,12 +14,12 @@ import { useTableParams } from '@/components/serverTable/useTableParams'
 import Toggle from '@/components/toggle'
 import { SupportedChainIds } from '@/config/chains'
 import { getIdoConfig } from '@/config/ido'
+import { PoolType } from '@/constant'
 import { usePairs } from '@/state/pairs'
 import { usePromotedPools } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
 
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
-import MyPoolsPositionsTable from './MyPoolsPositionsTable'
 import PoolsCountdown from './PoolsCountdown'
 import ProjectPools from './ProjectPools'
 
@@ -27,14 +28,6 @@ import ProjectPools from './ProjectPools'
 // t('Conc Liquidity')
 // t('Stable')
 // t('Classic')
-
-// Define pool types enum
-enum PoolType {
-  ALL = 'All',
-  CONCENTRATED = 'Conc Liquidity',
-  STABLE = 'Stable',
-  CLASSIC = 'Classic',
-}
 
 // Define strategies enum
 enum Strategy {
@@ -58,7 +51,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   })
   const chainId = useChainId()
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
-
   // Move poolType and strategy to local state
   const [poolType, setPoolType] = useState(PoolType.ALL)
   const [strategy, setStrategy] = useState(Strategy.ALL)
@@ -82,6 +74,8 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       })),
     [strategy, setStrategy],
   )
+
+  const existConcLiquidity = useMemo(() => pairs?.some(pair => pair?.type === PoolType.CONCENTRATED), [pairs])
 
   // Filter pairs by active/inactive status, type, strategy and search
   const filteredPairs = useMemo(() => {
@@ -161,6 +155,28 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     })
   }, [pairs, isInactive, poolType, strategy, search, chainId])
 
+  const filteredUserPools = useMemo(() => {
+    if (!pairs) return []
+    let filtered = pairs
+    if (poolType !== PoolType.ALL) {
+      filtered = pairs.filter(item => item?.type.toLowerCase() === poolType.toLowerCase())
+    }
+    if (!search) return filtered
+
+    const lowerSearch = search.toLowerCase()
+    return filtered.filter(pool => {
+      const symbol = pool.symbol?.toLowerCase() || ''
+      const withSpace = symbol.replace('/', ' ')
+      const withComma = symbol.replace('/', ',')
+
+      const typeMatch = pool?.type?.toLowerCase().includes(lowerSearch)
+
+      return (
+        symbol.includes(lowerSearch) || withSpace.includes(lowerSearch) || withComma.includes(lowerSearch) || typeMatch
+      )
+    })
+  }, [pairs, poolType, search])
+
   // Handle search input changes with debounce
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -214,7 +230,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           <SearchInput
-            className='w-full lg:w-[220px]'
+            className='container-round w-full lg:w-[220px]'
             val={searchText}
             setVal={handleSearchChange}
             onClear={() => handleSearchChange('')}
@@ -222,7 +238,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           />
 
           <Dropdown
-            className='w-full lg:w-[220px]'
+            className='container-round w-full lg:w-[220px]'
             data={Object.values(PoolType).map(item => ({
               label: t(item),
               value: item,
@@ -269,7 +285,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
 
         <div className='flex w-full flex-col gap-2 lg:w-auto lg:flex-row'>
           {/* View selection for desktop only */}
-          <Selection className='hidden w-[250px] lg:flex' data={viewSelections} isFull />
+          <Selection className='container-round hidden w-[250px] lg:flex' data={viewSelections} isFull />
 
           {/* Action button by itself */}
           {tab === 'pools' ? (
@@ -288,15 +304,17 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          existConcLiquidity={existConcLiquidity}
         />
       ) : (
         <MyPoolsPositionsTable
-          pairs={filteredPairs}
+          pairs={filteredUserPools}
           searchText={search}
           currentPage={page}
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          existConcLiquidity={existConcLiquidity}
         />
       )}
     </div>

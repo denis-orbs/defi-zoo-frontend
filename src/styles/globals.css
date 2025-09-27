@@ -30,7 +30,7 @@
   }
 
   body {
-    @apply bg-neutral-950 text-base leading-tight text-neutral-50 antialiased;
+    @apply bg-neutral-950 text-base leading-tight text-neutral-50 antialiased !important;
   }
 
   /* #endregion  /**======== Typography =========== */
@@ -49,6 +49,104 @@
 
   .layout-menu-container {
     @apply mx-4 max-w-[1440px] lg:mx-[40px] xl:mx-[120px] 2xl:mx-auto 2xl:w-[1440px];
+  }
+
+  :root {
+    --btn-bg: theme('colors.neutral-900');
+    --btn-bg-focus: theme('colors.neutral-800');
+
+    --btn-border-color: theme('colors.neutral-700');
+
+    --btn-border-gradient: linear-gradient(transparent, transparent);
+    --btn-bg-gradient: linear-gradient(theme('colors.primary-600'), theme('colors.primary-600'));
+    --btn-bg-hover-gradient: linear-gradient(theme('colors.primary-700'), theme('colors.primary-700'));
+  }
+
+  [data-theme='theme-239'] {
+    --btn-border-color: transparent;
+    --btn-border-gradient: linear-gradient(90deg, #4158d0, #8d4eaf, #be50c8);
+    --btn-bg-gradient: linear-gradient(90deg, #4158d0 0%, #cb89feb8 50%, #be50c8 100%);
+    --btn-bg-hover-gradient: linear-gradient(90deg, #be50c8 0%, #cb89feb8 50%, #4158d0 100%);
+    .bg-primary-950 {
+      background-color: hsl(var(--twc-primary-300) / var(--twc-primary-300-opacity, var(--tw-border-opacity)));
+    }
+    .bg-primary-800\/30 {
+      background: linear-gradient(
+        94.12deg,
+        rgba(65, 88, 208, 0.1) -57.1%,
+        rgba(203, 137, 254, 0.072) 19.77%,
+        rgba(190, 80, 200, 0.1) 96.64%
+      );
+    }
+    .fill-primary-400 {
+      fill: linear-gradient(90deg, #4158d0 0%, rgba(203, 137, 254, 0.72) 50%, #be50c8 100%);
+    }
+    .home-hero-container {
+      flex-direction: column-reverse;
+      align-items: center;
+    }
+    .home-logo {
+      height: 380px !important;
+    }
+    .home-hero-text {
+      max-width: 700px;
+      align-items: center;
+      margin-top: -190px;
+    }
+    .home-hero-text p {
+      text-align: center;
+    }
+    .home-hero-text h1 {
+      justify-content: center;
+    }
+
+    .container-round,
+    [type='button'] {
+      border-radius: 9999px;
+    }
+    .layout-top {
+      background-image: url(/projects/snap/homeHero.png);
+      background-size: contain;
+      background-position: top;
+      background-repeat: no-repeat;
+      margin-top: 0px;
+      padding-top: 92px;
+    }
+    .home-how-works-container {
+      background-image: url(/projects/snap/homeHero.png);
+      background-position: top;
+      background-repeat: no-repeat;
+    }
+    .home-features-container {
+      background-image: url(/projects/snap/sectionFeatures.png);
+      background-size: cover;
+      background-position: top;
+      background-repeat: no-repeat;
+    }
+    .text-gradient {
+      background: linear-gradient(90deg, #a6a6a9 0%, #ffffff 50%, #a6a6a9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+    .text-gradient-numbers {
+      background: linear-gradient(94.12deg, #4158d0 -57.1%, rgba(203, 137, 254, 0.72) 19.77%, #be50c8 96.64%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+    .footer-logo,
+    .footer-shadow,
+    .footer-linear,
+    .home-stats-icon,
+    .swap-bg {
+      display: none;
+    }
+    .container-footer {
+      background: rgb(0 0 0 / 20%);
+    }
   }
 }
 
@@ -859,4 +957,31 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   .claim-container-balance-bonus .container-title .claim-tabs-balance {
     gap: 8px;
   }
+}
+
+.focus-border-smart {
+  border: 1px solid var(--btn-border-color, transparent);
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(theme('colors.neutral-800'), theme('colors.neutral-800')) border-box;
+}
+
+.focus-border-smart:focus-within {
+  background:
+    linear-gradient(var(--btn-bg-focus), var(--btn-bg-focus)) padding-box,
+    var(--btn-border-gradient) border-box;
+}
+
+.border-smart {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--btn-bg-focus), var(--btn-bg-focus)) padding-box,
+    var(--btn-border-gradient) border-box;
+}
+
+.bg-smart {
+  background: var(--btn-bg-gradient);
+}
+.bg-smart:hover {
+  background: var(--btn-bg-hover-gradient);
 }

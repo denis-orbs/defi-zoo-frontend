@@ -11,7 +11,7 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { NATIVE_CURRENCY } from '@/config'
-import { PAIR_TYPES } from '@/constant'
+import { PAIR_TYPES, ZERO_ADDRESS } from '@/constant'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
@@ -76,7 +76,10 @@ export default function V1Add({
     if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
 
     if (isFromNative) {
-      const amount = new BigNumber(firstAmount).times(10 ** firstAsset.decimals).toString()
+      const amount = new BigNumber(firstAmount)
+        .times(new BigNumber(10).pow(firstAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
@@ -86,7 +89,10 @@ export default function V1Add({
     }
 
     if (isToNative) {
-      const amount = new BigNumber(secondAmount).times(10 ** secondAsset.decimals).toString()
+      const amount = new BigNumber(secondAmount)
+        .times(new BigNumber(10).pow(secondAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
@@ -264,34 +270,35 @@ export default function V1Add({
                 >
                   {errorMsg || (addPending ? t('Adding...') : t('Add'))}
                 </PrimaryButton>
-                {strategy && (strategy.subpools?.length > 0 || strategy?.gauge) && (
-                  <SecondaryButton
-                    className='flex-1'
-                    disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
-                    loading={stakePending}
-                    onClick={() => {
-                      addAndStake({
-                        pool: strategy,
-                        pair,
-                        firstAsset,
-                        secondAsset,
-                        firstAmount,
-                        secondAmount,
-                        isStable: pairType === PAIR_TYPES.STABLE,
-                        slippage,
-                        deadline,
-                        recipient: account,
-                        chainId,
-                        amountToWrap: amountToWrap?.toString(),
-                      })
+                {strategy &&
+                  (strategy.subpools?.length > 0 || (strategy?.gauge && strategy?.gauge?.address !== ZERO_ADDRESS)) && (
+                    <SecondaryButton
+                      className='flex-1'
+                      disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
+                      loading={stakePending}
+                      onClick={() => {
+                        addAndStake({
+                          pool: strategy,
+                          pair,
+                          firstAsset,
+                          secondAsset,
+                          firstAmount,
+                          secondAmount,
+                          isStable: pairType === PAIR_TYPES.STABLE,
+                          slippage,
+                          deadline,
+                          recipient: account,
+                          chainId,
+                          amountToWrap: amountToWrap?.toString(),
+                        })
 
-                      setFirstAmount('')
-                      setSecondAmount('')
-                    }}
-                  >
-                    {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
-                  </SecondaryButton>
-                )}
+                        setFirstAmount('')
+                        setSecondAmount('')
+                      }}
+                    >
+                      {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
+                    </SecondaryButton>
+                  )}
               </div>
             ) : (
               <ConnectButton />

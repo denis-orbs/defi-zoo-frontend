@@ -1,5 +1,5 @@
 import { createThemes } from 'tw-colors'
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -288,12 +288,57 @@ export const ionexGreenTheme: ThemeColors = {
   focus: '#00FFB3',
 }
 
+export const snapTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#200E17',
+    200: '#341925',
+    300: '#5A2D42',
+    400: '#814260',
+    500: '#A7567D',
+    600: '#CE6B9A',
+    700: '#D889AE',
+    800: '#E2A6C2',
+    900: '#EBC4D7',
+    950: '#F5E1EB',
+  },
+  neutral: {
+    50: '#ECF1F7',
+    100: '#D8E0EA',
+    200: '#E6ECFF',
+    300: '#909BA9',
+    400: '#7E8096',
+    500: '#5B5D72',
+    600: '#464963',
+    700: '#2F3146',
+    800: '#252634',
+    900: '#1D1E2A',
+    950: '#181823',
+  },
+  secondary: {
+    200: '#FABCDB',
+    400: '#D889AE',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  tertiary: {
+    200: '#FABCDB',
+    400: '#EBC4D7',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  buttonText: '#ffffff',
+  rose: '#FFE4E6',
+  focus: '#D889AE',
+}
+
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
   [unichain.id]: catexTheme,
   [plasma.id]: ionexGreenTheme,
+  [tac.id]: snapTheme,
 }
 
 export type ThemeIds = {

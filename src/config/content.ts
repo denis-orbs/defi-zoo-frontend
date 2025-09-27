@@ -1,4 +1,4 @@
-import { Chain, linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { Chain, linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -38,6 +38,7 @@ export interface ProjectConfig {
   bToken: Asset
   bridge?: string
   bridgePartners: BridgePartner[]
+  externalBridge?: string
   adroll: {
     adv_id: string
     pix_id: string
@@ -48,6 +49,7 @@ export interface ProjectConfig {
     logoUri: string
     favicon: string
     manifest: string
+    singleIcon?: string
   }
   cookie3SiteId: string
   homeContent: {
@@ -71,6 +73,7 @@ export interface ProjectConfig {
       description: string
     }
     tradeButton: string
+    howItWorks?: string
   }
   footerContent?: {
     description: string
@@ -156,6 +159,11 @@ const projectContentConfig: Record<
       tradeButton: 'home.tradeNow',
       metadataDescription:
         "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now",
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Lynex makes your capital work harder.`,
+      },
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
@@ -166,6 +174,9 @@ const projectContentConfig: Record<
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
       docs: 'https://lynex.gitbook.io/lynex-docs',
       gtag: 'G-QHZWQ6S63W',
+    },
+    footerContent: {
+      description: 'home.heroText.lynex',
     },
   },
   [zircuit.id]: {
@@ -195,6 +206,11 @@ const projectContentConfig: Record<
       tradeButton: 'home.tradeNow',
       metadataDescription:
         "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now",
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Ocelex makes your capital work harder.`,
+      },
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
@@ -204,6 +220,9 @@ const projectContentConfig: Record<
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
       gtag: 'G-SYVY2Y0NJD',
+    },
+    footerContent: {
+      description: 'home.heroText.ocelex',
     },
   },
   [polygon.id]: {
@@ -317,8 +336,63 @@ const projectContentConfig: Record<
       gtag: 'G-2106ZPYF5H',
     },
     footerContent: {
+      description: `Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+      deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Unichain.`,
+    },
+  },
+  [tac.id]: {
+    title: 'Snap',
+    chain: tac,
+    cookie3SiteId: '',
+    chatbotId: '',
+    adroll: { adv_id: '', pix_id: '' },
+    branding: {
+      tokenLogo: '/projects/snap/tokenLogo.png',
+      appUrl: '',
+      logoUri: '/projects/snap/logocolor.png',
+      favicon: '/favicon/snap/favicon.ico',
+      manifest: '/favicon/snap/site.webmanifest',
+      singleIcon: '/projects/snap/singleIcon.png',
+    },
+    bridge: '',
+    bridgePartners: [],
+    externalBridge: 'https://stargate.finance/bridge?dstChain=tac&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    homeContent: {
+      heroTitle: 'home.heroTitle.snap',
+      heroText: 'home.heroText.snap',
+      heroDesktopBackground: '/projects/snap/hero.png',
+      heroLogo: 'https://prod.spline.design/izlOZVNaJuEW6yGG/scene.splinecode',
+      tokenimicsUrl: '',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Step into the heart of TAC's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of SNAP now",
+      liquidityCard: {
+        title: 'Introdcing SNAP',
+        description:
+          'SNAP is the TAC MetaDEX built for speed and fairness. Smart routing finds the best path across pools, so you trade with lower slippage and tighter prices. With deep liquidity and a simple in-wallet flow, you get better swaps every time.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Snap makes your capital work harder.`,
+      },
+      howItWorks: `<p><span class='font-semibold'>SNAP is more than just an exchange</span> - It’s a cycle that rewards everyone.</p><br>
+    <p>Fees go back to liquidity providers and voters, emissions fuel the most active pools, and protocols can boost liquidity with targeted incentives. </p><br>
+    <p>By working together, the SNAP community creates deeper markets and better prices for all.</p>`,
+    },
+    socials: {
+      twitter: 'https://x.com/SNAPonTAC',
+      discord: '',
+      medium: '',
+      telegram: 'https://t.me/SNAPonTAC',
+      legalDisclaimer: '',
+      analyticsUrl: '',
+      docs: '',
+      gtag: 'G-ZM8VNG810L',
+    },
+    footerContent: {
       description:
-        "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+        'Snap is TAC’s MetaDEX for smarter trading, deeper liquidity, and fairer fee flow. Built by and for the TAC community.',
     },
   },
   [plasma.id]: {

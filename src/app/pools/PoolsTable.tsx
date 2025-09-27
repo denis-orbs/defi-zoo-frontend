@@ -8,6 +8,7 @@ import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import UniApr from '@/components/uniApr'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { PoolType } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
 
@@ -36,7 +37,13 @@ function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
 }
 
 // Format pair data for display
-function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDetails: boolean = true) {
+function formatPairData(
+  pair: Pair,
+  idx: number,
+  isLoading: boolean,
+  showAllDetails: boolean = true,
+  existConcLiquidity: boolean = false,
+) {
   // Use gauge TVL when showAllDetails is false, otherwise use overall pool TVL
   const totalLiquidity = showAllDetails
     ? pair.tvlUSD || 0
@@ -99,7 +106,8 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDeta
             <div className='flex flex-col gap-1 '>
               <TextHeading>{pair?.symbol}</TextHeading>
               <Paragraph className='text-sm'>
-                {pair?.manager} {pair?.type}
+                {pair?.manager}{' '}
+                {pair?.type === PoolType.INTEGRAL && !existConcLiquidity ? PoolType.CONCENTRATED : pair?.type}
               </Paragraph>
             </div>
           </>
@@ -180,6 +188,7 @@ interface PoolsTableProps {
   currentSort?: string
   isDescSort?: boolean
   currentTab?: string
+  existConcLiquidity?: boolean
 }
 
 export default function PoolsTable({
@@ -190,6 +199,7 @@ export default function PoolsTable({
   currentSort = 'liquidity',
   isDescSort = true,
   currentTab,
+  existConcLiquidity,
 }: PoolsTableProps) {
   const { t } = useTranslation()
   const chainId = useChainId()
@@ -202,7 +212,10 @@ export default function PoolsTable({
 
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
-  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false, showAllDetails))
+
+  const formattedPairs = searchFilteredPairs.map(pair =>
+    formatPairData(pair, 0, false, showAllDetails, existConcLiquidity),
+  )
 
   // Sort the pairs
   const sortedPairs = [...formattedPairs].sort((a, b) => {

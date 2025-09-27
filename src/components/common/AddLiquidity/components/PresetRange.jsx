@@ -22,12 +22,28 @@ export function PresetRanges({ mintInfo, isStablecoinPair, activePreset, handleP
     if (isStablecoinPair) {
       return [
         {
-          type: Presets.STABLE,
-          title: t('Stable'),
+          type: Presets.WIDE,
+          title: t('Wide'),
           min: 0.984,
-          max: 1.016,
+          max: 1.0206,
           risk: PresetProfits.VERY_LOW,
-          profit: PresetProfits.HIGH,
+          profit: PresetProfits.VERY_LOW,
+        },
+        {
+          type: Presets.NARROW,
+          title: t('Narrow'),
+          min: 0.99641,
+          max: 1.01,
+          risk: PresetProfits.VERY_LOW,
+          profit: PresetProfits.LOW,
+        },
+        {
+          type: Presets.TIGHT,
+          title: t('Tight'),
+          min: 0.9941,
+          max: 1.0024,
+          risk: PresetProfits.MEDIUM,
+          profit: PresetProfits.MEDIUM,
         },
       ]
     }

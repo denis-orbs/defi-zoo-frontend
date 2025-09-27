@@ -21,6 +21,7 @@ import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
 
 import {
   executeFusionSwap,
+  executeIntegralSwap,
   executeKyberSwap,
   executeLiquidityHubSwap,
   executeOdosSwap,
@@ -28,6 +29,8 @@ import {
   executeV1Swap,
 } from './mutations'
 import {
+  fetchIntegralLiteQuote,
+  fetchIntegralQuote,
   fetchKyberQuote,
   fetchLiquidityHubQuote,
   fetchOdosQuote,
@@ -67,6 +70,16 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
       queryFn: fetchLiquidityHubQuote,
       mutationFn: executeLiquidityHubSwap,
       router: CONTRACTS.liquidityHubRouter,
+    },
+    [QuoteSource.INTEGRAL_SMART_ROUTER]: {
+      queryFn: fetchIntegralQuote,
+      mutationFn: executeIntegralSwap,
+      router: CONTRACTS.algebraIntegralRouter,
+    },
+    [QuoteSource.INTEGRAL]: {
+      queryFn: fetchIntegralLiteQuote,
+      mutationFn: executeIntegralSwap,
+      router: CONTRACTS.algebraIntegralRouter,
     },
   }
 
@@ -210,7 +223,10 @@ export const useBestQuote = (props: {
     () =>
       CHAIN_QUOTE_SOURCES[chainId]?.some(
         source =>
-          (source.source === QuoteSource.FUSION || source.source === QuoteSource.LIQUIDITY_HUB) && source.enabled,
+          (source.source === QuoteSource.FUSION ||
+            source.source === QuoteSource.LIQUIDITY_HUB ||
+            source.source === QuoteSource.INTEGRAL) &&
+          source.enabled,
       ),
     [chainId],
   )
@@ -327,7 +343,7 @@ export const useBestQuote = (props: {
       gasPrice &&
       CHAIN_QUOTE_SOURCES[chainId]?.length > 0
     ),
-    refetchInterval: 10000,
+    refetchInterval: 30000,
   })
 }
 

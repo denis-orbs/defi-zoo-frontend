@@ -1,5 +1,5 @@
 import { defineChain } from 'viem'
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 
@@ -32,7 +32,7 @@ const extendedPlasma = defineChain({
 })
 
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain, extendedPlasma]
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain, extendedPlasma, tac]
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
@@ -88,6 +88,7 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [polygon.id]: '12000000',
   [unichain.id]: '12000000',
   [plasma.id]: '',
+  [tac.id]: '12000000',
 }
 
 export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
@@ -96,6 +97,7 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [polygon.id]: '',
   [unichain.id]: '',
   [plasma.id]: '',
+  [tac.id]: '',
 }
 
 export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
@@ -104,4 +106,5 @@ export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
   [polygon.id]: 0,
   [unichain.id]: 0,
   [plasma.id]: 0,
+  [tac.id]: 1735689600,
 }

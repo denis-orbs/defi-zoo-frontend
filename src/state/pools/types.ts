@@ -73,6 +73,7 @@ export interface ExtraReward {
   apr: number
   symbol: string
   logoURI: string
+  type?: string
 }
 
 export interface PoolAccount {
@@ -98,6 +99,7 @@ export interface PoolAccount {
     amountInUsd: BigNumber
     logoURI: string
   }[]
+  tokenId?: string
 }
 
 export interface Pool {
@@ -129,6 +131,11 @@ export interface Pool {
   allowed0?: boolean
   allowed1?: boolean
   promoted?: boolean
+  // For integral pools
+  highApr?: number
+  lowApr?: number
+  apr?: number
+  positions?: PoolAccount[]
 }
 
 // Response from pairAPI

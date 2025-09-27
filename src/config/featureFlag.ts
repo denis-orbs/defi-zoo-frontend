@@ -1,4 +1,4 @@
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -16,18 +16,21 @@ export enum FeatureFlag {
   Optimize = 'optimize',
   ProtocolTokenIsLive = 'protocolTokenIsLive',
   Roar2EarnMainNav = 'roar2EarnMainNav',
+  Roar2EarnSubMenu = 'roar2EarnSubMenu',
   Claim = 'claim',
   Airdrop = 'airdrop',
   // Temp feature flag until we can move over everybody to v2
   V2ManageLiquidity = 'v2ManageLiquidity',
-  // Homepage Flags
-  showHomepageBannerState = 'showHomepageBannerState',
+  AlgebraIntegral = 'algebraIntegral',
+  ClassicDex = 'classicDex',
   ManualStrategy = 'manualStrategy',
   Uniswap = 'uniswap',
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
   ShowConcLiquidity = 'showConcLiquidity',
+  MerklRewards = 'merklRewards',
+  IsFeedbackEnabled = 'isFeedbackEnabled',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -39,13 +42,14 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.Analytics]: true,
-    [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ClassicDex]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -55,14 +59,16 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.Analytics]: true,
-    [FeatureFlag.showHomepageBannerState]: true,
     [FeatureFlag.SwapChart]: true,
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ClassicDex]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.ShowConcLiquidity]: true,
+    [FeatureFlag.Roar2EarnSubMenu]: true,
+    [FeatureFlag.IsFeedbackEnabled]: true,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -72,14 +78,15 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.Analytics]: false,
     [FeatureFlag.V2ManageLiquidity]: true,
-    [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ClassicDex]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.ShowConcLiquidity]: true,
+    [FeatureFlag.IsFeedbackEnabled]: true,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -89,10 +96,8 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.Analytics]: false,
     [FeatureFlag.V2ManageLiquidity]: false,
-    [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: true,
-    [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
     [FeatureFlag.ManualStrategy]: false,
@@ -110,11 +115,30 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Uniswap]: false,
-    [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.ShowConcLiquidity]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: true,
+    [FeatureFlag.IsFeedbackEnabled]: true,
+  },
+  [tac.id]: {
+    [FeatureFlag.PreMining]: true,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.ManualStrategy]: false,
+    [FeatureFlag.ClassicDex]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.Analytics]: false,
+    [FeatureFlag.V2ManageLiquidity]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: false,
+    [FeatureFlag.AlgebraIntegral]: true,
+    [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.MerklRewards]: true,
+    [FeatureFlag.IsFeedbackEnabled]: false,
   },
 }
 

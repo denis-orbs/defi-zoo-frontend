@@ -50,7 +50,7 @@ function Input({
         onChange={onChange}
         onClick={onClick}
         className={cn(
-          'w-full rounded-lg border border-neutral-700 bg-neutral-700 py-3 text-neutral-50 placeholder-neutral-400 transition-all duration-150 ease-out focus:border-neutral-500',
+          'container-round w-full rounded-lg border border-neutral-700 bg-neutral-700 py-3 text-neutral-50 placeholder-neutral-400 transition-all duration-150 ease-out focus:border-neutral-500',
           LeadingIcon ? 'pl-12' : prefix ? 'pl-7' : 'pl-4',
           TrailingIcon || suffix ? 'pr-7' : 'pr-3',
           TrailingIcon && TrailingButton ? 'pr-20' : '',

@@ -1,4 +1,4 @@
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 import { isProduction } from './utils'
@@ -8,6 +8,7 @@ interface ProjectServiceUrls {
   docs: string
   v1Graph: string
   fusionGraph: string
+  integralSubgraph?: string
   blockGraph: string
   listRepo: string
   rpcs?: string[]
@@ -80,6 +81,20 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/plasma',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/plasma-blocks/0.1/gn',
     rpcs: ['https://rpc.plasma.to'],
+  },
+  [tac.id]: {
+    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://snap-api-staging-d77bd520253c.herokuapp.com',
+    docs: 'https://lynex.gitbook.io/lynex-docs',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-snap/0.1/gn',
+    fusionGraph:
+      'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
+    integralSubgraph:
+      'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/snapTac',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks-tac/v1.0.0/gn',
+    rpcs: ['https://rpc.ankr.com/tac', 'https://rpc.tac.build'],
   },
 }
 

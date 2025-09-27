@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'

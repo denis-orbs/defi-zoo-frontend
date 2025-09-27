@@ -30,8 +30,8 @@ export default function SelectPair({
   const [isFirstSelected, setIsFirstSelected] = useState(false)
   const { t } = useTranslation()
   const chainId = useChainId()
-  const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
   const isShowConcLiquidityEnabled = isFeatureEnabled(chainId, FeatureFlag.ShowConcLiquidity)
+  const isClassicDexEnabled = isFeatureEnabled(chainId, FeatureFlag.ClassicDex)
 
   const poolTypesData = useMemo(() => {
     const selections = []
@@ -50,7 +50,7 @@ export default function SelectPair({
       })
     }
 
-    if (isManualStrategyEnabled) {
+    if (isClassicDexEnabled) {
       selections.push(
         {
           content: (
@@ -71,23 +71,23 @@ export default function SelectPair({
               <Paragraph className='text-sm'>{t('Classic Desc')}</Paragraph>
             </div>
           ),
-          active: pairType === PAIR_TYPES.CLASSIC,
+          active: pairType === PAIR_TYPES.VOLATILE,
           onClickHandler: () => {
-            setPairType(PAIR_TYPES.CLASSIC)
+            setPairType(PAIR_TYPES.VOLATILE)
           },
         },
       )
     }
 
     return selections
-  }, [pairType, setPairType, t, isManualStrategyEnabled, isShowConcLiquidityEnabled])
+  }, [pairType, setPairType, t, isClassicDexEnabled, isShowConcLiquidityEnabled])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
-    if (!isManualStrategyEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.CLASSIC)) {
+    if (!isClassicDexEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.VOLATILE)) {
       setPairType(PAIR_TYPES.LSD)
     }
-  }, [isManualStrategyEnabled, pairType, setPairType])
+  }, [isClassicDexEnabled, pairType, setPairType])
 
   return (
     <>

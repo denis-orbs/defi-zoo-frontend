@@ -5,6 +5,7 @@ import AnalyticsIcon from '~/svgs/analytics.svg'
 import AnnouncementIcon from '~/svgs/announcement.svg'
 import ArrowBackwardIcon from '~/svgs/arrow-backward-small.svg'
 import ArrowDownIcon from '~/svgs/arrow-down.svg'
+import ArrowExternal from '~/svgs/arrow-external.svg'
 import ArrowForwardSmallIcon from '~/svgs/arrow-forward-small.svg'
 import ArrowLeftIcon from '~/svgs/arrow-left.svg'
 import ArrowRightIcon from '~/svgs/arrow-right.svg'
@@ -122,6 +123,7 @@ export {
   AnnouncementIcon,
   ArrowBackwardIcon,
   ArrowDownIcon,
+  ArrowExternal,
   ArrowForwardSmallIcon,
   ArrowLeftIcon,
   ArrowRightIcon,

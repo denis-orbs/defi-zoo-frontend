@@ -7,6 +7,8 @@ import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { ZERO_ADDRESS } from '@/constant'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { useGaugeStake } from '@/state/pools/hooks'
@@ -18,6 +20,7 @@ import ManagePositionModal from './ManagePositionModal'
 import RemovePositionModal from './RemovePositionModal'
 
 export default function NotStaked({ pool }) {
+  const isMerklRewards = isFeatureEnabled(pool.chainId, FeatureFlag.MerklRewards)
   const [popup, setPopup] = useState(false)
   const [addPopup, setAddPopup] = useState(false)
   const [removePopup, setRemovePopup] = useState(false)
@@ -25,7 +28,6 @@ export default function NotStaked({ pool }) {
   const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const { t } = useTranslation()
-
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
   const token0Amount = useMemo(() => pool.account.total0.minus(pool.account.staked0), [pool])
   const token1Amount = useMemo(() => pool.account.total1.minus(pool.account.staked1), [pool])
@@ -42,6 +44,16 @@ export default function NotStaked({ pool }) {
 
   const isLegacy = useMemo(() => !pool.isFusion && !pool.isGamma, [pool])
 
+  const totalApr = useMemo(() => {
+    const baseApr = Number(pool.gauge?.apr) || 0
+
+    const extraRewardsApr = (pool.extraRewards || [])
+      .filter(r => !r.isFinished && r.apr > 0)
+      .reduce((sum, r) => sum + (Number(r.apr) || 0), 0)
+
+    return baseApr + extraRewardsApr
+  }, [pool.gauge?.apr, pool.extraRewards])
+
   return (
     <Box className='flex flex-col gap-4'>
       <div className='flex items-start justify-between'>
@@ -57,13 +69,15 @@ export default function NotStaked({ pool }) {
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>
-        <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>
+        {!isMerklRewards && <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>}
       </div>
       <div className='flex flex-col gap-3'>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>APR</Paragraph>
-          <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
-        </div>
+        {totalApr > 0 && (
+          <div className='flex items-center justify-between'>
+            <Paragraph className='text-sm'>APR</Paragraph>
+            <TextHeading>{formatAmount(totalApr, true)}%</TextHeading>
+          </div>
+        )}
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
           <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd), true)}</TextHeading>
@@ -105,9 +119,11 @@ export default function NotStaked({ pool }) {
         )}
       </div>
       <div className='mt-auto flex w-full gap-3'>
-        <OutlinedButton className='w-full' onClick={() => setPopup(true)}>
-          {t('Stake')}
-        </OutlinedButton>
+        {pool.gauge.address !== ZERO_ADDRESS && (
+          <OutlinedButton className='w-full' onClick={() => setPopup(true)}>
+            {t('Stake')}
+          </OutlinedButton>
+        )}
         {isLegacy ? (
           <>
             <OutlinedButton

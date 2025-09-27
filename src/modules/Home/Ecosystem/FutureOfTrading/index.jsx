@@ -85,7 +85,11 @@ export function FutureOfTrading() {
       heading: t('protocols.step3'),
     },
   ]
-
+  const defaultHowItWorksDescription = t('ecosystem.futureOfTrading', {
+    title: currentProject.title,
+    chain: currentProject.chain.name.split(' ')[0],
+  })
+  const howItWorksDescription = currentProject.homeContent.howItWorks || defaultHowItWorksDescription
   return (
     <div className='mx-auto flex flex-col items-center justify-center lg:max-w-[1171px] xl:flex-row xl:items-start xl:space-x-[151px]'>
       <div className='mt-24 flex w-full max-w-[313px] flex-col items-center justify-center lg:mt-[100px] lg:max-w-[368px] xl:items-start xl:justify-start '>
@@ -95,12 +99,11 @@ export function FutureOfTrading() {
           wrapperStyles='items-center xl:items-start z-10'
           headingExtraSytles='text-center xl:text-start'
         />
-        <p className='mt-6 text-center leading-6 text-neutral-300 xl:text-start'>
-          {t('ecosystem.futureOfTrading', {
-            title: currentProject.title,
-            chain: currentProject.chain.name.split(' ')[0],
-          })}
-        </p>
+        <p
+          className='mt-6 text-center leading-6 text-neutral-300 xl:text-start'
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: howItWorksDescription }}
+        />
         <TrailingButton
           className='mt-7 lg:mt-12'
           onClick={() => {

@@ -23,6 +23,10 @@ export interface SubPool {
   }
   extraRewards?: ExtraReward[]
   points?: PointData[]
+  // For integral pools
+  highApr?: number
+  lowApr?: number
+  apr?: number
 }
 
 export interface AprDisplayProps {
