@@ -90,7 +90,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
     let filtered = []
 
     // TODO: REMOVE THIS AFTER TESTING
-    if (chainId === 130) {
+    if (chainId === 9745) {
       filtered = pairs
     } else {
       // First filter by active/inactive status
