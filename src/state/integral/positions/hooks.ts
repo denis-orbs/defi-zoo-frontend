@@ -5,7 +5,7 @@ import {
   CurrencyAmount,
   INITIAL_POOL_FEE,
   Percent,
-  Pool,
+  Pool as CustomPool,
   Position,
   Token,
   unwrappedToken,
@@ -31,6 +31,7 @@ import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useClients } from '@/state/integral/graphql/useClients'
 import { useIntegralPool, useIntegralSubgraphPool, usePool } from '@/state/integral/pools/hooks'
+import { Pool } from '@/state/pools'
 import { Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 
@@ -228,12 +229,10 @@ export function useIntegralPositionsByPool(poolId: Address | undefined) {
 }
 
 // Helper functions
-const formatLiquidityUSD = (position: Position, pool: IntegralPool, nativePrice: string) => {
+const formatLiquidityUSD = (position: Position, pool: Pool) => {
   if (!pool) return 0
-  const amount0USD =
-    Number(position.amount0.toSignificant()) * (Number(pool.token0.derivedMatic) * (Number(nativePrice) || 0))
-  const amount1USD =
-    Number(position.amount1.toSignificant()) * (Number(pool.token1.derivedMatic) * (Number(nativePrice) || 0))
+  const amount0USD = Number(position.amount0.toSignificant()) * (Number(pool.token0.price) || 0)
+  const amount1USD = Number(position.amount1.toSignificant()) * (Number(pool.token1.price) || 0)
 
   return amount0USD + amount1USD
 }
@@ -283,7 +282,7 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
         position.tickLower,
         position.tickUpper,
       )
-      const liquidityUSD = formatLiquidityUSD(uncheckedPosition, integralPool, nativePrice)
+      const liquidityUSD = formatLiquidityUSD(uncheckedPosition, pool)
       const feesUSD = calculateFeesUSD(position, integralPool)
       const apr = getPositionAPR(
         uncheckedPosition,
@@ -460,7 +459,7 @@ export function useIncreaseLiquidityIntegral() {
       chainId,
       amountToWrap,
     }: {
-      pool: Pool
+      pool: CustomPool
       tokenId: number
       amount0Desired: string
       amount1Desired: string
