@@ -343,7 +343,13 @@ function Header() {
           {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
-            onClickHandler: () => push('/bridge'),
+            onClickHandler: () => {
+              if (currentProject.externalBridge) {
+                window.open(currentProject.externalBridge, '_blank')
+              } else {
+                push('/bridge')
+              }
+            },
           },
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
             ? {
@@ -359,7 +365,7 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
-          !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
+          isFeatureEnabled(chainId, FeatureFlag.Roar2EarnSubMenu)
             ? {
                 heading: t('Roar2Earn'),
                 subheading: t('Create content, roar loud, earn rewards'),

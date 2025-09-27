@@ -1,25 +1,44 @@
-import { computeCustomPoolAddress, computePoolAddress, Pool, Position, Token } from '@cryptoalgebra/custom-pools-sdk'
+/* eslint-disable import/no-cycle */
+import {
+  computeCustomPoolAddress,
+  computePoolAddress,
+  CurrencyAmount,
+  INITIAL_POOL_FEE,
+  Percent,
+  Pool as CustomPool,
+  Position,
+  Token,
+  unwrappedToken,
+} from '@cryptoalgebra/custom-pools-sdk'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Address, parseUnits } from 'viem'
-import { useAccount, useChainId, useReadContract, useReadContracts } from 'wagmi'
+import { useAccount, useChainId, useReadContracts } from 'wagmi'
 
 import { NATIVE_CURRENCY } from '@/config'
 import CONTRACTS, { ContractName } from '@/config/contracts'
 import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
-import { algebraPoolAbi, integralNonfungiblePositionManagerAbi } from '@/constant/abi'
+import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 import { useNativePriceQuery, usePoolFeeDataQuery } from '@/graphql/generated/graphql'
+import { useCurrency as useCurrencyFusion } from '@/hooks/fusion/Tokens'
+import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
+import { useCurrency } from '@/hooks/integral/useCurrency'
+import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { trackCollectIntegralFees } from '@/lib/tracking/tracking'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useClients } from '@/state/integral/graphql/useClients'
-import { useIntegralPool, usePool } from '@/state/integral/pools/hooks'
+import { useIntegralPool, useIntegralSubgraphPool, usePool } from '@/state/integral/pools/hooks'
+import { Pool } from '@/state/pools'
+import { Field } from '@/stateV1/fusion/actions'
+import { useSettings } from '@/stateV1/settings/hooks'
 
 import { createUncheckedPosition } from './createUncheckedPosition'
 import { collectIntegralFees, increaseLiquidityIntegral, removeLiquidityIntegral } from './mutations'
 import { fetchIntegralPosition, getPositionAPR, getPositionFees } from './queries'
+import { useDerivedMintInfo } from '../pools/mintStore'
 import {
   brandPosition,
   FormattedIntegralPosition,
@@ -210,12 +229,10 @@ export function useIntegralPositionsByPool(poolId: Address | undefined) {
 }
 
 // Helper functions
-const formatLiquidityUSD = (position: Position, pool: IntegralPool, nativePrice: string) => {
+const formatLiquidityUSD = (position: Position, pool: Pool) => {
   if (!pool) return 0
-  const amount0USD =
-    Number(position.amount0.toSignificant()) * (Number(pool.token0.derivedMatic) * (Number(nativePrice) || 0))
-  const amount1USD =
-    Number(position.amount1.toSignificant()) * (Number(pool.token1.derivedMatic) * (Number(nativePrice) || 0))
+  const amount0USD = Number(position.amount0.toSignificant()) * (Number(pool.token0.price) || 0)
+  const amount1USD = Number(position.amount1.toSignificant()) * (Number(pool.token1.price) || 0)
 
   return amount0USD + amount1USD
 }
@@ -241,6 +258,7 @@ function isPositionInRange(position: IntegralPosition, pool: IntegralPool): bool
 export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegralPosition[] {
   const chainId = useChainId()
   const { pool } = useIntegralPool(poolId)
+  const { pool: integralPool } = useIntegralSubgraphPool(poolId)
   const { positions } = useIntegralPositionsByPool(poolId)
   const { infoClient } = useClients()
   const { data: bundles } = useNativePriceQuery({ client: infoClient })
@@ -253,17 +271,8 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
   })
   const [, poolEntity] = usePool(poolId)
 
-  const liquidity = useReadContract({
-    abi: algebraPoolAbi,
-    address: pool?.id,
-    functionName: 'liquidity',
-    chainId,
-    // Only attempt to read when we have a valid pool address
-    // (prevents first-render crashes when pool is undefined)
-    query: { enabled: Boolean(pool?.id) },
-  })
   const basePositions = useMemo(() => {
-    if (!pool || !positions || !poolEntity) return []
+    if (!pool || !positions || !poolEntity || !integralPool) return []
 
     return positions.map(position => {
       // Calculate position values
@@ -273,10 +282,16 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
         position.tickLower,
         position.tickUpper,
       )
-      const liquidityUSD = formatLiquidityUSD(uncheckedPosition, pool, nativePrice)
-      const feesUSD = calculateFeesUSD(position, pool)
-      const apr = getPositionAPR(uncheckedPosition, pool, poolFeeData?.poolDayDatas, nativePrice, liquidity.data)
-      const inRange = isPositionInRange(position, pool)
+      const liquidityUSD = formatLiquidityUSD(uncheckedPosition, pool)
+      const feesUSD = calculateFeesUSD(position, integralPool)
+      const apr = getPositionAPR(
+        uncheckedPosition,
+        integralPool,
+        poolFeeData?.poolDayDatas,
+        nativePrice,
+        Number(poolEntity.liquidity),
+      )
+      const inRange = isPositionInRange(position, integralPool)
       return {
         id: position.tokenId.toString(),
         owner: position.owner,
@@ -292,20 +307,32 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
         tickUpper: position.tickUpper,
         liquidity: position.liquidity,
         position,
+        subgraphPool: integralPool,
         uncheckedPosition,
       }
     })
-  }, [pool, positions, poolEntity, liquidity.data, poolFeeData?.poolDayDatas, nativePrice])
+  }, [pool, positions, poolEntity, poolFeeData?.poolDayDatas, nativePrice, integralPool])
+  const positionIds = useMemo(
+    () =>
+      basePositions
+        .filter(p => p.liquidityUSD > 0)
+        .map(p => p.id)
+        .sort(),
+    [basePositions],
+  )
 
   const { data: fees } = useQuery({
-    queryKey: ['position-fees', chainId, basePositions.map(p => p.id)],
+    queryKey: ['position-fees', chainId, positionIds.join(',')],
     queryFn: async () =>
       Promise.all(
-        basePositions.map(p =>
-          getPositionFees(p.pool, p.uncheckedPosition?.pool, p.owner, Number(p.id), chainId, nativePrice!),
-        ),
+        basePositions
+          .filter(p => p.liquidityUSD > 0)
+          .map(p =>
+            getPositionFees(p.subgraphPool, p.uncheckedPosition?.pool, p.owner, Number(p.id), chainId, nativePrice!),
+          ),
       ),
     enabled: !!basePositions.length && !!nativePrice,
+    staleTime: 300_000,
   })
 
   return useMemo(() => {
@@ -338,11 +365,12 @@ export function useCollectIntegralFees() {
     }) => {
       if (!account || !chainId) throw new Error(t('Missing account or chainId'))
 
-      return await collectIntegralFees({
+      const receipt = await collectIntegralFees({
         tokenId,
         recipient,
         chainId,
       })
+      return receipt
     },
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
@@ -431,7 +459,7 @@ export function useIncreaseLiquidityIntegral() {
       chainId,
       amountToWrap,
     }: {
-      pool: Pool
+      pool: CustomPool
       tokenId: number
       amount0Desired: string
       amount1Desired: string
@@ -504,4 +532,207 @@ export function useIncreaseLiquidityIntegral() {
       })
     },
   })
+}
+
+export function useIntegralIncreaseLiquidity(position: {
+  id: number
+  position: { token0: Address; token1: Address; pool: Address }
+  uncheckedPosition?: Position
+}) {
+  const chainId = useChainId()
+  const { deadline } = useSettings()
+  const { mutateAsync: onIncreaseLiquidity, isPending, isSuccess } = useIncreaseLiquidityIntegral()
+
+  const token0 = position.position?.token0
+  const token1 = position.position?.token1
+
+  const currencyA = useCurrency(token0)
+  const currencyB = useCurrency(token1)
+
+  const mintInfo = useDerivedMintInfo(
+    currencyA,
+    currencyB,
+    position.position?.pool,
+    INITIAL_POOL_FEE,
+    currencyA,
+    position.uncheckedPosition || undefined,
+  )
+
+  const slippageTolerance = new Percent(5, 1000) // 0.5%
+
+  const amount0Desired = mintInfo.parsedAmounts?.[Field.CURRENCY_A]?.toExact() || ''
+  const amount1Desired = mintInfo.parsedAmounts?.[Field.CURRENCY_B]?.toExact() || ''
+  const amountA = mintInfo.parsedAmounts?.[Field.CURRENCY_A]
+  const amountB = mintInfo.parsedAmounts?.[Field.CURRENCY_B]
+
+  const amount0Min = amountA ? amountA.multiply(new Percent(1, 1).subtract(slippageTolerance)).quotient.toString() : ''
+  const amount1Min = amountB ? amountB.multiply(new Percent(1, 1).subtract(slippageTolerance)).quotient.toString() : ''
+
+  // balances
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+  const nativeCurrency = useCurrencyFusion(NATIVE_CURRENCY[chainId]?.symbol)
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+
+  const isToken0Native =
+    mintInfo.pool?.token0?.isNative ||
+    mintInfo.pool?.token0?.address?.toLowerCase() === NATIVE_WRAPPED[chainId]?.address?.toLowerCase()
+  const isToken1Native =
+    mintInfo.pool?.token1?.isNative ||
+    mintInfo.pool?.token1?.address?.toLowerCase() === NATIVE_WRAPPED[chainId]?.address?.toLowerCase()
+
+  const amountToWrap = useMemo(() => {
+    if (!wrappedNativeBalance || !nativeCurrencyBalance) return '0'
+    let toWrapTotal = JSBI.BigInt(0)
+    let wrappedAvailable = wrappedNativeBalance.numerator
+    const decimals = NATIVE_CURRENCY[chainId]?.decimals || 18
+
+    const calcWrapNeeded = (requested: any) => {
+      const requestedWei = JSBI.BigInt(requested.numerator.toString())
+      if (JSBI.lessThanOrEqual(requestedWei, wrappedAvailable)) {
+        wrappedAvailable = JSBI.subtract(wrappedAvailable, requestedWei)
+        return JSBI.BigInt(0)
+      }
+      const deficit = JSBI.subtract(requestedWei, wrappedAvailable)
+      wrappedAvailable = JSBI.BigInt(0)
+      return JSBI.greaterThan(deficit, nativeCurrencyBalance.numerator) ? nativeCurrencyBalance.numerator : deficit
+    }
+
+    if (isToken0Native && amountA) toWrapTotal = JSBI.add(toWrapTotal, calcWrapNeeded(amountA))
+    if (isToken1Native && amountB) toWrapTotal = JSBI.add(toWrapTotal, calcWrapNeeded(amountB))
+
+    if (JSBI.greaterThan(toWrapTotal, JSBI.BigInt(0))) {
+      return (Number(toWrapTotal.toString()) / 10 ** decimals).toString()
+    }
+
+    return '0'
+  }, [amountA, amountB, isToken0Native, isToken1Native, wrappedNativeBalance, nativeCurrencyBalance, chainId])
+
+  const balanceToken0 = useCurrencyBalance(currencyA)
+  const balanceToken1 = useCurrencyBalance(currencyB)
+
+  const hasEnoughBalance = useMemo(() => {
+    if (!amountA && !amountB) return false
+    let ok = true
+    if (amountA) {
+      if (isToken0Native) {
+        const totalAvailable = JSBI.add(
+          wrappedNativeBalance?.numerator || JSBI.BigInt(0),
+          nativeCurrencyBalance?.numerator || JSBI.BigInt(0),
+        )
+        if (JSBI.lessThan(totalAvailable, JSBI.BigInt(amountA.numerator.toString()))) ok = false
+      } else if (balanceToken0 && JSBI.lessThan(balanceToken0.numerator, JSBI.BigInt(amountA.numerator.toString()))) {
+        ok = false
+      }
+    }
+    if (amountB) {
+      if (isToken1Native) {
+        const totalAvailable = JSBI.add(
+          wrappedNativeBalance?.numerator || JSBI.BigInt(0),
+          nativeCurrencyBalance?.numerator || JSBI.BigInt(0),
+        )
+        if (JSBI.lessThan(totalAvailable, JSBI.BigInt(amountB.numerator.toString()))) ok = false
+      } else if (balanceToken1 && JSBI.lessThan(balanceToken1.numerator, JSBI.BigInt(amountB.numerator.toString()))) {
+        ok = false
+      }
+    }
+    return ok
+  }, [
+    amountA,
+    amountB,
+    isToken0Native,
+    isToken1Native,
+    wrappedNativeBalance,
+    nativeCurrencyBalance,
+    balanceToken0,
+    balanceToken1,
+  ])
+
+  const increaseLiquidity = () =>
+    onIncreaseLiquidity({
+      pool: mintInfo.pool,
+      tokenId: Number(position.id),
+      amount0Desired,
+      amount1Desired,
+      amount0Min,
+      amount1Min,
+      deadline,
+      chainId,
+      amountToWrap,
+    })
+
+  return {
+    currencyA,
+    currencyB,
+    mintInfo,
+    hasEnoughBalance,
+    isPending,
+    isSuccess,
+    increaseLiquidity,
+  }
+}
+
+export function useIntegralRemoveLiquidity(position: FormattedIntegralPosition) {
+  const chainId = useChainId()
+  const { deadline } = useSettings()
+  const [percent, setPercent] = useState(0)
+  const { mutateAsync: onIntegralRemove, isPending, isSuccess } = useRemoveLiquidityIntegral()
+
+  const data = useMemo(() => {
+    const liquidityPercentage = new Percent(percent, 100)
+
+    const liquidity = position.uncheckedPosition?.liquidity
+      ? liquidityPercentage.multiply(position.uncheckedPosition.liquidity).quotient
+      : undefined
+
+    const discountedAmount0 = position.uncheckedPosition
+      ? liquidityPercentage.multiply(position.uncheckedPosition.amount0.quotient).quotient
+      : undefined
+    const discountedAmount1 = position.uncheckedPosition
+      ? liquidityPercentage.multiply(position.uncheckedPosition.amount1.quotient).quotient
+      : undefined
+
+    const liquidityValue0 = discountedAmount0
+      ? CurrencyAmount.fromRawAmount(unwrappedToken(position.uncheckedPosition.pool.token0), discountedAmount0)
+      : undefined
+    const liquidityValue1 = discountedAmount1
+      ? CurrencyAmount.fromRawAmount(unwrappedToken(position.uncheckedPosition.pool.token1), discountedAmount1)
+      : undefined
+
+    const slippageTolerance = new Percent(5, 1000)
+    const amount0Min = liquidityValue0
+      ? liquidityValue0.multiply(new Percent(1, 1).subtract(slippageTolerance)).quotient
+      : undefined
+    const amount1Min = liquidityValue1
+      ? liquidityValue1.multiply(new Percent(1, 1).subtract(slippageTolerance)).quotient
+      : undefined
+
+    return { liquidityPercentage, liquidityValue0, liquidityValue1, liquidity, amount0Min, amount1Min }
+  }, [percent, position.uncheckedPosition])
+
+  const removeLiquidity = () => {
+    if (data.liquidity && data.liquidityValue0 && data.liquidityValue1 && data.amount0Min && data.amount1Min) {
+      return onIntegralRemove({
+        tokenId: Number(position.id),
+        liquidity: data.liquidity.toString(),
+        amount0Min: data.amount0Min.toString(),
+        amount1Min: data.amount1Min.toString(),
+        deadline,
+        chainId,
+      })
+    }
+  }
+
+  // Reset al terminar
+  useEffect(() => {
+    if (isSuccess) setPercent(0)
+  }, [isSuccess])
+
+  return {
+    percent,
+    setPercent,
+    data,
+    removeLiquidity,
+    isPending,
+    isSuccess,
+  }
 }

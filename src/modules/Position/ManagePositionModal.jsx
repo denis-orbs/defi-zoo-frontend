@@ -8,33 +8,45 @@ import Selection from '@/components/selection'
 import { Manager } from '@/state/pools/types'
 
 import RemovePosition from './RemovePosition'
+import UnstakePosition from './UnstakePosition'
 import PoolTitle from '../PoolTitle'
 
 export default function ManagePositionModal({ popup, setPopup, strategy }) {
-  const [isRemove, setIsRemove] = useState(false)
+  const [indexTab, setIndexTab] = useState(0)
   const currentStep = useMemo(
     () => (strategy.fusion || strategy.gamma || strategy.manager === Manager.CLASSIC ? 1 : 2),
     [strategy],
   )
-
+  const hasGaugeBalance = useMemo(() => strategy?.account?.gaugeBalance?.gt?.(0), [strategy])
   const manageSelections = useMemo(
     () => [
       {
         label: 'Add',
-        active: !isRemove,
+        active: indexTab === 0,
         onClickHandler: () => {
-          setIsRemove(false)
+          setIndexTab(0)
         },
       },
       {
         label: 'Remove',
-        active: isRemove,
+        active: indexTab === 1,
         onClickHandler: () => {
-          setIsRemove(true)
+          setIndexTab(1)
         },
       },
+      ...(hasGaugeBalance
+        ? [
+            {
+              label: 'Unstake',
+              active: indexTab === 2,
+              onClickHandler: () => {
+                setIndexTab(2)
+              },
+            },
+          ]
+        : []),
     ],
-    [isRemove],
+    [indexTab, hasGaugeBalance],
   )
 
   return (
@@ -49,14 +61,14 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
         <PoolTitle strategy={strategy} />
         <Selection data={manageSelections} isFull />
       </div>
-      {isRemove ? (
-        <RemovePosition strategy={strategy} setPopup={setPopup} isManage />
-      ) : (
+      {indexTab === 0 && (
         <>
           <p className='px-3 pt-3 font-medium text-white lg:px-6'>Add Liquidity Options</p>
           <AddLiquidity pool={strategy} currentStep={currentStep} isModal isAdd />
         </>
       )}
+      {indexTab === 1 && <RemovePosition strategy={strategy} setPopup={setPopup} isManage />}
+      {indexTab === 2 && <UnstakePosition pair={strategy} />}
     </Modal>
   )
 }

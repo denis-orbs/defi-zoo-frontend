@@ -1,5 +1,8 @@
-import { Currency, CurrencyAmount, Pool, Position } from '@cryptoalgebra/custom-pools-sdk'
+/* eslint-disable import/no-cycle */
+import { Currency, CurrencyAmount, Pool as CustomPool, Position } from '@cryptoalgebra/custom-pools-sdk'
 import { Address } from 'viem'
+
+import type { Pool } from '@/state/pools/types'
 
 // Branded types for type safety
 export type IntegralBrand = { readonly _brand: 'integral' }
@@ -111,6 +114,8 @@ export interface IntegralPositionBase {
     timestamp: string
     blockNumber: string
   }
+  collectedFeesUSDToken0?: string
+  collectedFeesUSDToken1?: string
 }
 
 // Branded position type
@@ -125,7 +130,7 @@ export interface FeePosition {
 export interface FormattedIntegralPosition {
   id: string
   owner: Address
-  pool: IntegralPool
+  pool: Pool
   token0Amount: string
   token1Amount: string
   liquidityUSD: number
@@ -138,7 +143,8 @@ export interface FormattedIntegralPosition {
   position: IntegralPosition
   uncheckedPosition: Position
   calculatedFees?: any
-  integralPool: Pool
+  integralPool: CustomPool
+  subgraphPool: IntegralPool
   fees?: FeePosition
 }
 
@@ -192,6 +198,7 @@ export interface IntegralPoolListItem {
   isMyPool: boolean
   hasActiveFarming: boolean
   deployer?: string
+  positions?: any[]
 }
 
 // Query result types

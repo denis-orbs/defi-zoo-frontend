@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { useMutation } from '@tanstack/react-query'
 
 import { useGaugeStake, useGaugeUnstake } from './hooks'

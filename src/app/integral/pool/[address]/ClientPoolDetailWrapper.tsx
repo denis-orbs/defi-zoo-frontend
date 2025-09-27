@@ -19,7 +19,7 @@ import IntegralPositionsList from '@/components/integral/positions/IntegralPosit
 import Selection from '@/components/selection'
 import { TextHeading } from '@/components/typography'
 import { formatAmount } from '@/lib/utils'
-import { useIntegralPool } from '@/state/integral/pools/hooks'
+import { useIntegralSubgraphPool } from '@/state/integral/pools/hooks'
 import { useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
 import { IntegralPool } from '@/state/integral/types'
 
@@ -35,7 +35,7 @@ export default function ClientPoolDetailWrapper({ poolId, initialPool }: ClientP
   const [showCreatePosition, setShowCreatePosition] = useState<boolean>(true)
   const { t } = useTranslation()
   // Fetch pool data
-  const { pool, loading: poolLoading } = useIntegralPool(poolId)
+  const { pool, loading: poolLoading } = useIntegralSubgraphPool(poolId)
   const displayPool = pool || initialPool
 
   // Format positions with calculated values

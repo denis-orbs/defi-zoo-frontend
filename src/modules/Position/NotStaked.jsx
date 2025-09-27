@@ -28,7 +28,6 @@ export default function NotStaked({ pool }) {
   const { mutate: onGaugeStake, isPending: stakePending } = useGaugeStake()
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const { t } = useTranslation()
-
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
   const token0Amount = useMemo(() => pool.account.total0.minus(pool.account.staked0), [pool])
   const token1Amount = useMemo(() => pool.account.total1.minus(pool.account.staked1), [pool])

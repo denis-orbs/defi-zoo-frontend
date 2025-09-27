@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
+import MyPoolsPositionsTable from '@/app/pools/MyPoolsPositionsTable'
 import PoolsTable from '@/app/pools/PoolsTable'
 import Dropdown from '@/components/dropdown'
 import SearchInput from '@/components/input/SearchInput'
@@ -19,7 +20,6 @@ import { usePromotedPools } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
 
 import { AddLiquidityGlobalButton, ClaimAllButton } from './ActionButtons'
-import MyPoolsPositionsTable from './MyPoolsPositionsTable'
 import PoolsCountdown from './PoolsCountdown'
 import ProjectPools from './ProjectPools'
 
@@ -51,7 +51,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
   })
   const chainId = useChainId()
   const idoConfig = getIdoConfig(chainId as SupportedChainIds)
-
   // Move poolType and strategy to local state
   const [poolType, setPoolType] = useState(PoolType.ALL)
   const [strategy, setStrategy] = useState(Strategy.ALL)
@@ -155,6 +154,28 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       )
     })
   }, [pairs, isInactive, poolType, strategy, search, chainId])
+
+  const filteredUserPools = useMemo(() => {
+    if (!pairs) return []
+    let filtered = pairs
+    if (poolType !== PoolType.ALL) {
+      filtered = pairs.filter(item => item?.type.toLowerCase() === poolType.toLowerCase())
+    }
+    if (!search) return filtered
+
+    const lowerSearch = search.toLowerCase()
+    return filtered.filter(pool => {
+      const symbol = pool.symbol?.toLowerCase() || ''
+      const withSpace = symbol.replace('/', ' ')
+      const withComma = symbol.replace('/', ',')
+
+      const typeMatch = pool?.type?.toLowerCase().includes(lowerSearch)
+
+      return (
+        symbol.includes(lowerSearch) || withSpace.includes(lowerSearch) || withComma.includes(lowerSearch) || typeMatch
+      )
+    })
+  }, [pairs, poolType, search])
 
   // Handle search input changes with debounce
   const handleSearchChange = useCallback(
@@ -287,12 +308,13 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         />
       ) : (
         <MyPoolsPositionsTable
-          pairs={filteredPairs}
+          pairs={filteredUserPools}
           searchText={search}
           currentPage={page}
           currentSort={sort}
           isDescSort={isDesc}
           currentTab={tab}
+          existConcLiquidity={existConcLiquidity}
         />
       )}
     </div>

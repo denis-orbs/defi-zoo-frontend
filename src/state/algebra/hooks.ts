@@ -388,7 +388,6 @@ export function useUserIntegralPositions() {
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { data: assets } = useAssets()
-
   return useQuery({
     queryKey: ['algebra', 'integralManualPositions', chainId, account],
     queryFn: () =>
