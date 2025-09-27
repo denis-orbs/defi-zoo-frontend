@@ -1,9 +1,9 @@
 /* eslint-disable unused-imports/no-unused-vars, no-shadow */
 import { permit2Address } from '@orbs-network/liquidity-hub-sdk'
 import { Address, zeroAddress } from 'viem'
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { plasma, SupportedChainIds } from './chains'
 import { PROTOCOL_BRIBE_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_TOKEN, WRAPPED_NATIVE } from './tokens'
 import { createChainAddressMap } from './utils'
 

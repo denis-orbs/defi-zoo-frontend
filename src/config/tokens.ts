@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from '@/config/chains'
+import { plasma, SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
 
 // TODO: Remove redundant chainIds, but needs code refactor from previous strategies

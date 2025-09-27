@@ -1,10 +1,10 @@
 import { defineChain } from 'viem'
-import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 
 // TODO: Remove as soon as Viem adds multicall address to default plasma chain
-const extendedPlasma = defineChain({
+export const plasma = defineChain({
   id: 9745,
   name: 'Plasma',
   nativeCurrency: {
@@ -32,7 +32,7 @@ const extendedPlasma = defineChain({
 })
 
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain, extendedPlasma]
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain, plasma]
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
