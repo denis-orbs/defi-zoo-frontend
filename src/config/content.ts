@@ -358,7 +358,8 @@ const projectContentConfig: Record<
       heroLogo: 'https://prod.spline.design/izlOZVNaJuEW6yGG/scene.splinecode',
       tokenimicsUrl: '',
       tradeButton: 'home.tradeNow',
-      metadataDescription: '',
+      metadataDescription:
+        "Step into the heart of TAC's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of SNAP now",
       liquidityCard: {
         title: 'Introdcing SNAP',
         description:
