@@ -4,6 +4,7 @@ import { CONTRACTS } from '@/config'
 import {
   bribeAbi,
   ERC20Abi,
+  flashRedeemerUniswapV3Abi,
   gaugeAbi,
   minterAbi,
   multiCallAbi,
@@ -137,3 +138,9 @@ export const getTcSpotContract = address => getContract(tcSpotAbi, address)
 export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address)
 
 export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, address)
+
+/** **************************************************************************************************
+                                            Flash Redeemer
+ ************************************************************************************************** */
+
+export const getFlashRedeemerContract = () => getContract(flashRedeemerUniswapV3Abi, CONTRACTS.oTokenFlashRedeemer)

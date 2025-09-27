@@ -48,6 +48,7 @@ export enum ContractName {
   // V1
   PairInitCodeHash = 'pairInitCodeHash',
   EarlyClaim = 'earlyClaim',
+  OTokenFlashRedeemer = 'oTokenFlashRedeemer',
 }
 
 // oLYNX
@@ -235,6 +236,12 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFB5E0550ee7eE9a50e8318Be1442C1B6380bbC8b',
     [unichain.id]: '0x3150278f7FDf95F4dD3fe2905925b98CAE62DE42',
+  },
+  [ContractName.OTokenFlashRedeemer]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: '0x08FDBA4D8D2A39D4d2800Fb481242Ed69cA6160B',
   },
   // Init Hashes
   [ContractName.PoolInitCodeHash]: {

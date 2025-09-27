@@ -1,6 +1,8 @@
+import { zeroAddress } from 'viem'
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
+import CONTRACTS, { ContractName } from './contracts'
 
 export enum FeatureFlag {
   // Misc Features
@@ -27,6 +29,7 @@ export enum FeatureFlag {
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
+  FlashRedeemer = 'flashRedeemer',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -45,6 +48,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.FlashRedeemer]: false,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -61,6 +65,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.FlashRedeemer]: false,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -77,6 +82,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.FlashRedeemer]: false,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -96,10 +102,18 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
+    [FeatureFlag.FlashRedeemer]: true,
   },
 }
 
 // Helper function to safely check feature flags
 export const isFeatureEnabled = (chainId: number, feature: FeatureFlag): boolean => !!FEATURE_FLAGS[chainId]?.[feature]
+
+export const isFlashRedeemerEnabled = (chainId: number): boolean => {
+  const normalizedChainId = chainId as SupportedChainIds
+  const isEnabled = isFeatureEnabled(normalizedChainId, FeatureFlag.FlashRedeemer)
+  const contractAddress = CONTRACTS[ContractName.OTokenFlashRedeemer]?.[normalizedChainId]
+  return !!(isEnabled && contractAddress && contractAddress !== zeroAddress)
+}
 
 export default FEATURE_FLAGS

@@ -1,0 +1,116 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { maxUint256 } from 'viem'
+import { useAccount, useChainId } from 'wagmi'
+
+import { isFlashRedeemerEnabled } from '@/config'
+import CONTRACTS, { ContractName } from '@/config/contracts'
+import { trackOptions } from '@/lib/tracking/tracking'
+import { useApproveToken, useOptionsToken, useProtocolToken } from '@/state/assets/hooks'
+import { checkTokenAllowance } from '@/state/assets/queries'
+
+import { flashRedeem } from './mutations'
+import { fetchFlashRedeemerEstimation, fetchFlashRedeemerMetadata } from './queries'
+
+interface FlashRedeemVariables {
+  optionAmount: string
+  minUnderlyingOut?: string
+  optionTokenDecimals?: number
+  underlyingTokenDecimals?: number
+}
+
+export const useIsFlashRedeemerEnabled = () => {
+  const chainId = useChainId()
+  return useMemo(() => (chainId ? isFlashRedeemerEnabled(chainId) : false), [chainId])
+}
+
+export const useFlashRedeemerMetadata = () => {
+  const chainId = useChainId()
+  const enabled = useIsFlashRedeemerEnabled()
+
+  return useQuery({
+    queryKey: ['flashRedeemerMetadata', chainId],
+    queryFn: () => fetchFlashRedeemerMetadata(chainId),
+    enabled: !!chainId && enabled,
+    staleTime: 60_000,
+    gcTime: 60_000,
+  })
+}
+
+export const useFlashRedeemerEstimation = (optionAmount: string) => {
+  const chainId = useChainId()
+  const enabled = useIsFlashRedeemerEnabled()
+  const { data: optionsToken } = useOptionsToken()
+  const { data: protocolToken } = useProtocolToken()
+  const optionDecimals = optionsToken?.decimals ?? 18
+  const underlyingDecimals = protocolToken?.decimals ?? 18
+
+  return useQuery({
+    queryKey: ['flashRedeemerEstimation', chainId, optionAmount, optionDecimals, underlyingDecimals],
+    queryFn: () => fetchFlashRedeemerEstimation(chainId, optionAmount, optionDecimals, underlyingDecimals),
+    enabled: !!chainId && enabled && !!optionAmount && Number(optionAmount) > 0,
+    staleTime: 30_000,
+  })
+}
+
+export const useFlashRedeem = () => {
+  const chainId = useChainId()
+  const { address } = useAccount()
+  const { data: optionsToken } = useOptionsToken()
+  const { data: protocolToken } = useProtocolToken()
+  const queryClient = useQueryClient()
+  const { mutateAsync: approve } = useApproveToken()
+
+  return useMutation({
+    mutationFn: async ({
+      optionAmount,
+      minUnderlyingOut,
+      optionTokenDecimals,
+      underlyingTokenDecimals,
+    }: FlashRedeemVariables) => {
+      if (!chainId || !address) throw new Error('Wallet not connected')
+      if (!optionsToken?.address) throw new Error('Options token not available')
+
+      const spender = CONTRACTS[ContractName.OTokenFlashRedeemer][chainId]
+      if (!spender) throw new Error('Flash redeemer not configured on this chain')
+
+      const hasAllowance = await checkTokenAllowance({
+        tokenAddress: optionsToken.address as `0x${string}`,
+        owner: address,
+        spender,
+        amount: optionAmount,
+      })
+
+      if (!hasAllowance) {
+        await approve({
+          tokenAddress: optionsToken.address as `0x${string}`,
+          spender,
+          amount: maxUint256.toString(),
+          symbol: optionsToken.symbol,
+        })
+      }
+
+      return flashRedeem({
+        account: address,
+        chainId,
+        optionAmount,
+        optionTokenDecimals: optionTokenDecimals ?? optionsToken.decimals ?? 18,
+        minUnderlyingOut,
+        underlyingTokenDecimals: underlyingTokenDecimals ?? protocolToken?.decimals ?? 18,
+      })
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['userBalances'] })
+      queryClient.invalidateQueries({ queryKey: ['options'] })
+      queryClient.invalidateQueries({ queryKey: ['flashRedeemerEstimation'] })
+
+      trackOptions({
+        walletAddress: address,
+        fromAmount: variables.optionAmount,
+        toAmount: variables.optionAmount,
+        optionToProjectToken: true,
+        amountUSD: Number(variables.optionAmount) * (protocolToken?.price ?? 0),
+      })
+    },
+  })
+}

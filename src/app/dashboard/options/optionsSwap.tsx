@@ -27,6 +27,7 @@ import Toggle from '@/components/toggle'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useAssetsByAddresses, useProtocolTokens } from '@/state/assets'
+import { useFlashRedeem, useFlashRedeemerEstimation, useIsFlashRedeemerEnabled } from '@/state/options/flash/hooks'
 import {
   useExercise,
   useExerciseBribeVoteEscrowToken,
@@ -76,6 +77,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
   const [payAmount, setPayAmount] = useState('')
   const [mergeIntoExisting, setMergeIntoExisting] = useState(false)
   const [selectedVeNFT, setSelectedVeNFT] = useState(null)
+  const [useFlashRedeemer, setUseFlashRedeemer] = useState(true)
 
   // Reset selections when chainId changes
   useEffect(() => {
@@ -85,9 +87,15 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     setPayAmount('')
     setMergeIntoExisting(false)
     setSelectedVeNFT(null)
+    setUseFlashRedeemer(true)
   }, [chainId])
 
   const { currentTokens, handleInputChange, handleOutputChange } = useOptionsSwapState()
+  const flashEnabled = useIsFlashRedeemerEnabled()
+  const { data: flashEstimation, isFetching: isFetchingFlashEstimation } = useFlashRedeemerEstimation(
+    useFlashRedeemer && flashEnabled && selectedInputSymbol === optionsToken?.symbol ? inputAmount : '',
+  )
+  const { mutateAsync: flashRedeem, isPending: isFlashRedeeming } = useFlashRedeem()
 
   // Simplified useEffect that just handles initial state
   useEffect(() => {
@@ -97,6 +105,22 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     if (input) setSelectedInputSymbol(input)
     if (output) setSelectedOutputSymbol(output)
   }, [currentTokens, initialInputSymbol, initialOutputSymbol])
+
+  useEffect(() => {
+    if (!flashEnabled) {
+      setUseFlashRedeemer(false)
+    }
+  }, [flashEnabled])
+
+  const netFlashUnderlying = useMemo(() => {
+    if (!flashEstimation) return null
+    try {
+      return flashEstimation.underlyingReceived.minus(flashEstimation.flashLoanFee || 0)
+    } catch (error) {
+      console.error('Failed to compute net flash underlying:', error)
+      return null
+    }
+  }, [flashEstimation])
 
   // Get current tokens based on selected symbols
   const currentInputToken = useMemo(() => {
@@ -191,16 +215,26 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     }
 
     if (selectedInputSymbol === optionsToken?.symbol && selectedOutputSymbol === protocolToken?.symbol) {
-      const payBN = new BigNumber(payAmount || '0')
-      const paymentBalance = new BigNumber(selectedPaymentToken?.balance || '0')
       const optionsBalance = new BigNumber(optionsToken?.balance || '0')
       const redeemBN = new BigNumber(inputAmount)
 
+      // Check if user has enough option tokens
       if (redeemBN.gt(optionsBalance)) {
         return true
       }
-      if (payBN.gt(paymentBalance)) {
-        return true
+
+      // Flash mode: check if flash estimation is valid
+      if (useFlashRedeemer && flashEnabled) {
+        if (!netFlashUnderlying || !netFlashUnderlying.gt(0)) {
+          return true
+        }
+      } else {
+        // Legacy mode: check if user has enough payment tokens
+        const payBN = new BigNumber(payAmount || '0')
+        const paymentBalance = new BigNumber(selectedPaymentToken?.balance || '0')
+        if (payBN.gt(paymentBalance)) {
+          return true
+        }
       }
     }
 
@@ -218,6 +252,9 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     bribeToken?.symbol,
     protocolToken?.symbol,
     currentProject?.veNft?.symbol,
+    useFlashRedeemer,
+    flashEnabled,
+    netFlashUnderlying,
   ])
 
   const handleSwap = async () => {
@@ -229,11 +266,21 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
       switch (selectedInputSymbol) {
         case optionsToken?.symbol:
           if (selectedOutputSymbol === protocolToken?.symbol) {
-            await exerciseOptions({
-              principalToken: selectedPaymentToken,
-              amount: payAmount,
-              optionAmount: inputAmount,
-            })
+            if (useFlashRedeemer && flashEnabled) {
+              await flashRedeem({
+                optionAmount: inputAmount,
+                minUnderlyingOut:
+                  netFlashUnderlying && netFlashUnderlying.gt(0) ? netFlashUnderlying.toFixed() : undefined,
+                optionTokenDecimals: optionsToken?.decimals,
+                underlyingTokenDecimals: protocolToken?.decimals,
+              })
+            } else {
+              await exerciseOptions({
+                principalToken: selectedPaymentToken,
+                amount: payAmount,
+                optionAmount: inputAmount,
+              })
+            }
           } else if (selectedOutputSymbol === currentProject?.veNft?.symbol) {
             if (mergeIntoExisting && selectedVeNFT) {
               exerciseOptionToVeAndMerge({
@@ -267,9 +314,11 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     }
   }
 
-  // Only show payment token if options token is selected and output is protocol token
+  // Only show payment token if options token is selected and output is protocol token AND flash is disabled
   const showPaymentToken =
-    selectedInputSymbol === optionsToken?.symbol && selectedOutputSymbol === protocolToken?.symbol
+    selectedInputSymbol === optionsToken?.symbol &&
+    selectedOutputSymbol === protocolToken?.symbol &&
+    (!flashEnabled || !useFlashRedeemer)
 
   // Show merge options for both bribe and options token when output is veNFT
   const showMergeOptions = useMemo(() => {
@@ -299,28 +348,48 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
         <div className='flex flex-col gap-2'>
           {/* Input Token */}
           <div className='flex flex-col gap-2'>
-            <Tabs
-              className='flex justify-end'
-              itemClassName='text-xs px-2 py-1'
-              data={[
-                {
-                  label: '10%',
-                  onClickHandler: () => handlePercentageClick(0.1),
-                },
-                {
-                  label: '25%',
-                  onClickHandler: () => handlePercentageClick(0.25),
-                },
-                {
-                  label: '50%',
-                  onClickHandler: () => handlePercentageClick(0.5),
-                },
-                {
-                  label: t('Max'),
-                  onClickHandler: () => handlePercentageClick(1),
-                },
-              ]}
-            />
+            <div className='flex items-center justify-between'>
+              {/* Flash Toggle */}
+              {flashEnabled &&
+                selectedInputSymbol === optionsToken?.symbol &&
+                selectedOutputSymbol === protocolToken?.symbol && (
+                  <div className='rounded-lg border border-neutral-700 px-3 py-1.5'>
+                    <div className='flex items-center gap-2'>
+                      <span className='text-xs font-bold text-yellow-400'>⚡ Flash</span>
+                      <Toggle
+                        className=''
+                        checked={useFlashRedeemer}
+                        onChange={() => setUseFlashRedeemer(prev => !prev)}
+                        toggleId='flashToggleTop'
+                        label=''
+                      />
+                    </div>
+                  </div>
+                )}
+
+              <Tabs
+                className='flex justify-end'
+                itemClassName='text-xs px-2 py-1'
+                data={[
+                  {
+                    label: '10%',
+                    onClickHandler: () => handlePercentageClick(0.1),
+                  },
+                  {
+                    label: '25%',
+                    onClickHandler: () => handlePercentageClick(0.25),
+                  },
+                  {
+                    label: '50%',
+                    onClickHandler: () => handlePercentageClick(0.5),
+                  },
+                  {
+                    label: t('Max'),
+                    onClickHandler: () => handlePercentageClick(1),
+                  },
+                ]}
+              />
+            </div>
             <TokenInput
               asset={currentInputToken}
               setAsset={handleInputTokenChange}
@@ -345,12 +414,12 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
                 setAsset={() => {}}
                 amount={formatUnits(
                   BigInt(
-                    new BigNumber(payAmount || '0')
-                      .times(10 ** (selectedPaymentToken?.decimals || 0))
-                      .integerValue()
-                      .toString(),
+                    optionsData?.getPaymentAmountToExerciseLp
+                      ?.times(new BigNumber(inputAmount || '0'))
+                      ?.dp(0)
+                      ?.toString() || '0',
                   ),
-                  selectedPaymentToken?.decimals || 0,
+                  selectedPaymentToken?.decimals || 18,
                 )}
                 setAmount={() => {}}
                 disabled
@@ -358,6 +427,16 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
                 useFormattedAmount
               />
             </>
+          )}
+
+          {/* Payment Token Info (when flash is enabled) */}
+          {useFlashRedeemer && flashEnabled && flashEstimation && (
+            <div className='flex items-center justify-center'>
+              <div className='rounded-lg bg-neutral-800 px-3 py-2 text-xs text-neutral-400'>
+                Payment: {formatAmount(flashEstimation.paymentAmount.toString(), true, 4)}{' '}
+                {selectedPaymentToken?.symbol || 'UNI'}
+              </div>
+            </div>
           )}
 
           {/* Arrow Down */}
@@ -371,7 +450,13 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
           <TokenInput
             asset={currentOutputToken}
             setAsset={currentInputToken?.symbol === optionsToken?.symbol ? handleOutputTokenChange : () => {}}
-            amount={inputAmount}
+            amount={
+              // Flash mode: show estimated underlying
+              useFlashRedeemer && flashEnabled && netFlashUnderlying && selectedOutputSymbol === protocolToken?.symbol
+                ? netFlashUnderlying.toString()
+                : // Legacy mode: show 1:1 input amount
+                  inputAmount
+            }
             setAmount={() => {}}
             disabled
             disableSelect={currentInputToken?.symbol !== optionsToken?.symbol}
@@ -446,7 +531,8 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
               isExercisingBribe ||
               isMerging ||
               isExercisingOptionToVe ||
-              isExercisingOptionToVeAndMerge
+              isExercisingOptionToVeAndMerge ||
+              isFlashRedeeming
             }
             onClick={handleSwap}
           >
@@ -454,7 +540,8 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
             isExercisingBribe ||
             isMerging ||
             isExercisingOptionToVe ||
-            isExercisingOptionToVeAndMerge
+            isExercisingOptionToVeAndMerge ||
+            isFlashRedeeming
               ? t('Processing...')
               : t('Swap {{inputSymbol}} for {{outputSymbol}}', {
                   inputSymbol: selectedInputSymbol,
@@ -466,16 +553,26 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
         )}
       </div>
 
-      {/* Info Messages */}
-      {selectedInputSymbol === optionsToken?.symbol && selectedOutputSymbol === protocolToken?.symbol && (
-        <>
-          <div className='flex w-full items-center justify-between rounded-xl bg-neutral-900 p-4 text-sm'>
-            <span className='text-neutral-400'>{t('Discount')}</span>
-            <span>{optionsData ? (100 - optionsData.discount.toNumber()).toString() : '0'}%</span>
+      {/* Flash Loan Fee Info */}
+      {selectedInputSymbol === optionsToken?.symbol &&
+        selectedOutputSymbol === protocolToken?.symbol &&
+        useFlashRedeemer &&
+        flashEnabled && (
+          <div className='flex flex-col gap-2 rounded-xl bg-neutral-900 p-4 text-sm text-neutral-300'>
+            <div className='flex items-center justify-between text-xs text-neutral-500'>
+              <span>{t('Flash Loan Fee')}</span>
+              <span>
+                {isFetchingFlashEstimation
+                  ? '...'
+                  : flashEstimation
+                    ? formatAmount(flashEstimation.flashLoanFee?.toString() || 0, true, 4)
+                    : t('Unavailable')}
+              </span>
+            </div>
           </div>
-          <p className='text-sm italic text-neutral-400'>{t('Discount Note')}</p>
-        </>
-      )}
+        )}
+
+      <p className='text-sm italic text-neutral-400'>{t('Discount Note')}</p>
 
       {selectedInputSymbol === bribeToken?.symbol && !mergeIntoExisting && (
         <div className='w-full'>
