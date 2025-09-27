@@ -122,6 +122,14 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     }
   }, [flashEstimation])
 
+  // Calculate minimum output with slippage protection (2%)
+  // TODO: Make slippage configurable in user settings instead of hardcoding 2%
+  const minFlashOutput = useMemo(() => {
+    if (!netFlashUnderlying) return null
+    const slippageMultiplier = 0.98 // DEV NOTE: Hardcoded 2% slippage tolerance
+    return netFlashUnderlying.times(slippageMultiplier)
+  }, [netFlashUnderlying])
+
   // Get current tokens based on selected symbols
   const currentInputToken = useMemo(() => {
     switch (selectedInputSymbol) {
@@ -225,7 +233,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
 
       // Flash mode: check if flash estimation is valid
       if (useFlashRedeemer && flashEnabled) {
-        if (!netFlashUnderlying || !netFlashUnderlying.gt(0)) {
+        if (!minFlashOutput || !minFlashOutput.gt(0)) {
           return true
         }
       } else {
@@ -254,7 +262,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     currentProject?.veNft?.symbol,
     useFlashRedeemer,
     flashEnabled,
-    netFlashUnderlying,
+    minFlashOutput,
   ])
 
   const handleSwap = async () => {
@@ -269,8 +277,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
             if (useFlashRedeemer && flashEnabled) {
               await flashRedeem({
                 optionAmount: inputAmount,
-                minUnderlyingOut:
-                  netFlashUnderlying && netFlashUnderlying.gt(0) ? netFlashUnderlying.toFixed() : undefined,
+                minUnderlyingOut: minFlashOutput && minFlashOutput.gt(0) ? minFlashOutput.toFixed() : undefined,
                 optionTokenDecimals: optionsToken?.decimals,
                 underlyingTokenDecimals: protocolToken?.decimals,
               })
