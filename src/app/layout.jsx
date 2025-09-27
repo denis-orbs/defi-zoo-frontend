@@ -12,7 +12,7 @@ import 'react-toastify/dist/ReactToastify.css'
 
 import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
-import { getActiveGtag } from '@/config'
+import { FeatureFlag, getActiveGtag, isFeatureEnabled } from '@/config'
 import { siteConfig } from '@/constant/config'
 import { wagmiConfig } from '@/lib/wagmi'
 
@@ -76,6 +76,7 @@ export default function RootLayout({ children }) {
   // Try to get initial state, but handle errors gracefully
   const initialState = getInitialState()
 
+  const isFeedbackEnabled = isFeatureEnabled(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID, FeatureFlag.IsFeedbackEnabled)
   return (
     <html
       lang='en'
@@ -90,7 +91,7 @@ export default function RootLayout({ children }) {
           {children}
           <TransactionWatcher />
           <SpeedInsights />
-          <FeedbackButton />
+          {isFeedbackEnabled && <FeedbackButton />}
           <Cookie3Analytics />
         </Providers>
         <Analytics />

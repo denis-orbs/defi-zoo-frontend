@@ -29,6 +29,7 @@ export enum FeatureFlag {
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
   MerklRewards = 'merklRewards',
+  IsFeedbackEnabled = 'isFeedbackEnabled',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -65,6 +66,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.Roar2EarnSubMenu]: true,
+    [FeatureFlag.IsFeedbackEnabled]: true,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -81,6 +83,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.IsFeedbackEnabled]: true,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -99,6 +102,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
     [FeatureFlag.Roar2EarnSubMenu]: true,
+    [FeatureFlag.IsFeedbackEnabled]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,
@@ -116,6 +120,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,
+    [FeatureFlag.IsFeedbackEnabled]: false,
   },
 }
 
