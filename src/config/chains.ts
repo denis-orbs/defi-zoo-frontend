@@ -38,6 +38,15 @@ export function getOrderedChains() {
   })
 }
 
+export function isValidChainName(chainName: string): boolean {
+  return SUPPORTED_CHAINS.some(chain => chain.name.toLowerCase() === chainName.toLowerCase())
+}
+
+export function getChainIdByName(chainName: string): number | null {
+  const chainDetails = SUPPORTED_CHAINS.find(chain => chain.name.toLowerCase() === chainName.toLowerCase())
+  return chainDetails ? chainDetails.id : null
+}
+
 export function isWrongNetwork(chainId: number) {
   const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
   const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]

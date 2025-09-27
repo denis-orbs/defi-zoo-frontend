@@ -17,6 +17,7 @@ import {
   ThemeColors,
 } from '@/config'
 import FEATURE_FLAGS from '@/config/featureFlag'
+import { useChainQueryParam } from '@/hooks/useChainQueryParam'
 
 interface ProjectContextType {
   // Current colors should only be used when you cant update the color of an element with tailwind.
@@ -32,6 +33,9 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const { chainId: accountChainId } = useAccount()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const pathname = usePathname()
+
+  // Add chain query param handling
+  useChainQueryParam()
 
   const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
   const chainIdToCheck = accountChainId ?? chainId
