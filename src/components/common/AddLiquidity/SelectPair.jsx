@@ -31,10 +31,12 @@ export default function SelectPair({
   const { t } = useTranslation()
   const chainId = useChainId()
   const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
+  const isShowConcLiquidityEnabled = isFeatureEnabled(chainId, FeatureFlag.ShowConcLiquidity)
 
   const poolTypesData = useMemo(() => {
-    const selections = [
-      {
+    const selections = []
+    if (isShowConcLiquidityEnabled) {
+      selections.push({
         content: (
           <div className='flex flex-1 flex-col gap-1'>
             <TextHeading>{t('Concentrated Liquidity')}</TextHeading>
@@ -45,8 +47,8 @@ export default function SelectPair({
         onClickHandler: () => {
           setPairType(PAIR_TYPES.LSD)
         },
-      },
-    ]
+      })
+    }
 
     if (isManualStrategyEnabled) {
       selections.push(
@@ -78,7 +80,7 @@ export default function SelectPair({
     }
 
     return selections
-  }, [pairType, setPairType, t, isManualStrategyEnabled])
+  }, [pairType, setPairType, t, isManualStrategyEnabled, isShowConcLiquidityEnabled])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {

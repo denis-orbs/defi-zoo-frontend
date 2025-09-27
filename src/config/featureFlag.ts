@@ -1,4 +1,4 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 
@@ -27,6 +27,7 @@ export enum FeatureFlag {
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
+  ShowConcLiquidity = 'showConcLiquidity',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -61,6 +62,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.ShowConcLiquidity]: true,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -77,6 +79,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.ShowConcLiquidity]: true,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -96,6 +99,22 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
+    [FeatureFlag.ShowConcLiquidity]: true,
+  },
+  [plasma.id]: {
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.V2ManageLiquidity]: false,
+    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.showHomepageBannerState]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.ShowConcLiquidity]: false,
   },
 }
 

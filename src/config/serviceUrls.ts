@@ -1,4 +1,4 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
 
 import { SupportedChainIds } from './chains'
 import { isProduction } from './utils'
@@ -67,6 +67,19 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       'https://unichain.therpc.io',
       'https://mainnet.unichain.org',
     ],
+  },
+  [plasma.id]: {
+    backend: isProduction
+      ? 'https://ionex-staging-api-ca8600ed6f4e.herokuapp.com'
+      : 'https://ionex-staging-api-ca8600ed6f4e.herokuapp.com',
+    docs: 'https://ionex.gitbook.io/ionex-docs',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-ionex/0.1/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/plasma'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/plasma',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/plasma-blocks/0.1/gn',
+    rpcs: ['https://rpc.plasma.to'],
   },
 }
 

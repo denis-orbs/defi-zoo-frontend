@@ -1,4 +1,4 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
@@ -33,6 +33,7 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.ODOS, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
   ],
+  [plasma.id]: [{ source: QuoteSource.V1, enabled: true }],
 }
 
 // Simplified approach with Partial<Record>

@@ -1,0 +1,7 @@
+{
+  "name": "IONEX",
+  "short_name": "IONEX",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}

@@ -1,4 +1,4 @@
-import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { Chain, linea, plasma, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
@@ -319,6 +319,71 @@ const projectContentConfig: Record<
     footerContent: {
       description:
         "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+    },
+  },
+  [plasma.id]: {
+    title: 'Ionex',
+    chain: plasma,
+    cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
+    adroll: {
+      adv_id: 'FLUIDEX_ADV_ID_PLACEHOLDER',
+      pix_id: 'FLUIDEX_PIX_ID_PLACEHOLDER',
+    },
+    branding: {
+      tokenLogo: '/projects/ionex/tokenLogo.png',
+      appUrl: 'https://app.ionex.fi',
+      logoUri: '/projects/ionex/logo.svg',
+      favicon: '/favicon/ionex/favicon.ico',
+      manifest: '/favicon/ionex/site.webmanifest',
+    },
+    chatbotId: 'ionex-chatbot-id-placeholder',
+    bridge: 'https://app.plasma.to',
+    bridgePartners: [
+      {
+        name: 'Stargate Bridge',
+        link: 'https://stargate.finance/',
+        logo: 'stargate.svg',
+      },
+    ],
+    homeContent: {
+      heroTitle: 'Ionex is the premier stablecoin DEX on Plasma Network',
+      heroText:
+        "Experience zero-fee USDT transfers, institutional-grade DeFi infrastructure, and lightning-fast trading on the world's first stablecoin-native blockchain.",
+      heroDesktopBackground: '/projects/catex/hero.png',
+      heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
+      tokenimicsUrl: 'https://docs.ionex.fi/tokenomics/initial-token-distribution',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Ionex is the premier stablecoin DEX on Plasma Network. Experience zero-fee USDT transfers, institutional-grade DeFi infrastructure, and lightning-fast trading on the world's first stablecoin-native blockchain.",
+      tradeCard: {
+        title: 'Zero-Fee Stablecoin Trading',
+        description:
+          'Trade USDT with zero fees on Plasma Network. Lightning-fast execution with institutional-grade liquidity and security.',
+      },
+      stakeCard: {
+        title: 'Earn on Stablecoin Liquidity',
+        description:
+          'Provide liquidity to earn rewards on the most efficient stablecoin trading infrastructure in DeFi.',
+      },
+      liquidityCard: {
+        title: 'Deep Stablecoin Liquidity',
+        description:
+          'Access the deepest stablecoin liquidity pools with minimal slippage and maximum capital efficiency.',
+      },
+    },
+    footerContent: {
+      description:
+        "Ionex is Plasma's premier stablecoin DEX — built for efficient trading, deep liquidity, and institutional-grade DeFi infrastructure",
+    },
+    socials: {
+      twitter: 'https://x.com/IonexFi',
+      discord: 'https://discord.gg/ionex',
+      telegram: 'https://t.me/ionexfi',
+      medium: 'https://medium.com/@ionexfi',
+      legalDisclaimer: 'https://docs.ionex.fi/info-and-security/legal-disclaimer',
+      analyticsUrl: 'https://analytics.ionex.fi',
+      docs: 'https://docs.ionex.fi',
+      gtag: 'G-FLUIDEX12345',
     },
   },
 }
