@@ -48,7 +48,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     symbol: 'XLP',
     chainId: plasma.id,
     decimals: 18,
-    logoURI: 'https://assets.coingecko.com/coins/images/69509/standard/plasma.png',
+    logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WXPL.svg',
     address: zeroAddress,
     isNative: true,
   },
@@ -92,7 +92,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     symbol: 'WXLP',
     chainId: plasma.id,
     decimals: 18,
-    logoURI: 'https://assets.coingecko.com/coins/images/69509/standard/plasma.png',
+    logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WXPL.svg',
     address: '0x6100E367285b01F48D07953803A2d8dCA5D19873',
   },
 }
@@ -144,7 +144,7 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: plasma.id,
     decimals: 18,
     logoURI: '/projects/ionex/tokenLogo.png',
-    address: '0xa95F89ed5Aff374f02033F0Fbeae92Bd49a30409',
+    address: '0x133a09Dd6169f6F0509658a911F2a82Fc8ab6A0D',
   },
 }
 
@@ -187,7 +187,7 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: plasma.id,
     decimals: 18,
     logoURI: '/projects/ionex/veINX.png',
-    address: '0x35C93D67702d0e0a1d445dfdc2A21deAb448A3F7',
+    address: '0xA5Df3bA1e6ceacD92700AF088c565D4f85591342',
   },
 }
 
@@ -230,7 +230,7 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     chainId: plasma.id,
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/oINX.png',
-    address: '0x51284CdECCD28a49426bE275450cC2b9256dF42a',
+    address: '0xF94451F19294dA68a40E4DD52cfaC7c8bD66B93c',
   },
 }
 
@@ -273,7 +273,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     chainId: plasma.id,
     decimals: 18,
     logoURI: '/projects/ionex/veINX.png',
-    address: '0xb1A7Bb7ba4faD1Ba18e9477A0B7321D7A2f190fF',
+    address: '0xdD9C7AAD00Fed3B49C3EbF95F1e3b75c305f5580',
   },
 }
 

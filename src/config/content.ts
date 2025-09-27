@@ -350,7 +350,8 @@ const projectContentConfig: Record<
       heroText:
         "Experience zero-fee USDT transfers, institutional-grade DeFi infrastructure, and lightning-fast trading on the world's first stablecoin-native blockchain.",
       heroDesktopBackground: '/projects/catex/hero.png',
-      heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
+      // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
+      heroLogo: '/projects/ionex/tokenLogo.png',
       tokenimicsUrl: 'https://docs.ionex.fi/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
       metadataDescription:
