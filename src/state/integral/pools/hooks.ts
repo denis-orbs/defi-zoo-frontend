@@ -101,7 +101,6 @@ export function useIntegralSubgraphPool(poolId: Address | undefined) {
 export function useIntegralPool(poolId: Address | undefined) {
   const chainId = useChainId()
   const { data: integralPools } = useFormattedIntegralPools()
-  // const integralPools = []
 
   const query = useQuery<Pool | null, Error>({
     queryKey: ['integralPool', poolId],
@@ -123,6 +122,7 @@ export function useIntegralPool(poolId: Address | undefined) {
 }
 
 /**
+ * @note currently not used
  * Hook to fetch pool fee data for charts
  */
 export function useIntegralPoolFeeData(poolId: Address | undefined) {
@@ -146,6 +146,7 @@ export function useIntegralPoolFeeData(poolId: Address | undefined) {
 }
 
 /**
+ * @deprecated delete this hook
  * Hook to filter and sort pools based on criteria
  */
 export function useFilteredIntegralPools({
@@ -220,53 +221,6 @@ export function useFilteredIntegralPools({
     totalPools: pools.length,
     filteredCount: filteredAndSortedPools.length,
   }
-}
-
-/**
- * Hook to get pool by token pair
- */
-export function useIntegralPoolByTokens(token0: Address | undefined, token1: Address | undefined, fee?: number) {
-  const { pools } = useIntegralPools()
-
-  const pool = useMemo(() => {
-    if (!token0 || !token1) return null
-
-    return (
-      pools.find(p => {
-        const matchesTokens =
-          (p.pair.token0.id.toLowerCase() === token0.toLowerCase() &&
-            p.pair.token1.id.toLowerCase() === token1.toLowerCase()) ||
-          (p.pair.token0.id.toLowerCase() === token1.toLowerCase() &&
-            p.pair.token1.id.toLowerCase() === token0.toLowerCase())
-
-        if (fee !== undefined) {
-          return matchesTokens && p.fee === fee
-        }
-
-        return matchesTokens
-      }) || null
-    )
-  }, [pools, token0, token1, fee])
-
-  return pool
-}
-
-/**
- * Hook to prefetch pool data (for hover/preload)
- */
-export function usePrefetchIntegralPool() {
-  const queryClient = useQueryClient()
-  const chainId = useChainId()
-
-  const prefetchPool = async (poolId: Address) => {
-    await queryClient.prefetchQuery({
-      queryKey: ['integralPool', chainId, poolId],
-      queryFn: () => fetchIntegralPool({ chainId, poolId }),
-      staleTime: CACHE_DURATION.POOL_DETAIL * 1000,
-    })
-  }
-
-  return prefetchPool
 }
 
 export function usePool(address: Address | undefined, deployer?: Address): [PoolStateType, CustomPool | null] {

@@ -43,6 +43,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
+  // TODO: refactor as pools are currently returned by API too
   const { pools: integralPools } = useIntegralPools()
   const { positions } = useIntegralPositions()
 
