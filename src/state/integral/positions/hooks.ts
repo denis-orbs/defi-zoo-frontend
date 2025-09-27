@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import {
   computeCustomPoolAddress,
   computePoolAddress,
@@ -13,13 +14,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Address, parseUnits } from 'viem'
-import { useAccount, useChainId, useReadContract, useReadContracts } from 'wagmi'
+import { useAccount, useChainId, useReadContracts } from 'wagmi'
 
 import { NATIVE_CURRENCY } from '@/config'
 import CONTRACTS, { ContractName } from '@/config/contracts'
 import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
-import { algebraPoolAbi, integralNonfungiblePositionManagerAbi } from '@/constant/abi'
+import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
 import { useNativePriceQuery, usePoolFeeDataQuery } from '@/graphql/generated/graphql'
 import { useCurrency as useCurrencyFusion } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
@@ -29,7 +30,7 @@ import { trackCollectIntegralFees } from '@/lib/tracking/tracking'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useClients } from '@/state/integral/graphql/useClients'
-import { useIntegralPool, usePool } from '@/state/integral/pools/hooks'
+import { useIntegralPool, useIntegralSubgraphPool, usePool } from '@/state/integral/pools/hooks'
 import { Field } from '@/stateV1/fusion/actions'
 import { useSettings } from '@/stateV1/settings/hooks'
 
@@ -258,6 +259,7 @@ function isPositionInRange(position: IntegralPosition, pool: IntegralPool): bool
 export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegralPosition[] {
   const chainId = useChainId()
   const { pool } = useIntegralPool(poolId)
+  const { pool: integralPool } = useIntegralSubgraphPool(poolId)
   const { positions } = useIntegralPositionsByPool(poolId)
   const { infoClient } = useClients()
   const { data: bundles } = useNativePriceQuery({ client: infoClient })
@@ -270,17 +272,8 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
   })
   const [, poolEntity] = usePool(poolId)
 
-  const liquidity = useReadContract({
-    abi: algebraPoolAbi,
-    address: pool?.id,
-    functionName: 'liquidity',
-    chainId,
-    // Only attempt to read when we have a valid pool address
-    // (prevents first-render crashes when pool is undefined)
-    query: { enabled: Boolean(pool?.id) },
-  })
   const basePositions = useMemo(() => {
-    if (!pool || !positions || !poolEntity) return []
+    if (!pool || !positions || !poolEntity || !integralPool) return []
 
     return positions.map(position => {
       // Calculate position values
@@ -290,10 +283,16 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
         position.tickLower,
         position.tickUpper,
       )
-      const liquidityUSD = formatLiquidityUSD(uncheckedPosition, pool, nativePrice)
-      const feesUSD = calculateFeesUSD(position, pool)
-      const apr = getPositionAPR(uncheckedPosition, pool, poolFeeData?.poolDayDatas, nativePrice, liquidity.data)
-      const inRange = isPositionInRange(position, pool)
+      const liquidityUSD = formatLiquidityUSD(uncheckedPosition, integralPool, nativePrice)
+      const feesUSD = calculateFeesUSD(position, integralPool)
+      const apr = getPositionAPR(
+        uncheckedPosition,
+        integralPool,
+        poolFeeData?.poolDayDatas,
+        nativePrice,
+        Number(poolEntity.liquidity),
+      )
+      const inRange = isPositionInRange(position, integralPool)
       return {
         id: position.tokenId.toString(),
         owner: position.owner,
@@ -309,10 +308,11 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
         tickUpper: position.tickUpper,
         liquidity: position.liquidity,
         position,
+        subgraphPool: integralPool,
         uncheckedPosition,
       }
     })
-  }, [pool, positions, poolEntity, liquidity.data, poolFeeData?.poolDayDatas, nativePrice])
+  }, [pool, positions, poolEntity, poolFeeData?.poolDayDatas, nativePrice, integralPool])
   const positionIds = useMemo(
     () =>
       basePositions
@@ -328,7 +328,9 @@ export function useFormattedIntegralPositions(poolId?: Address): FormattedIntegr
       Promise.all(
         basePositions
           .filter(p => p.liquidityUSD > 0)
-          .map(p => getPositionFees(p.pool, p.uncheckedPosition?.pool, p.owner, Number(p.id), chainId, nativePrice!)),
+          .map(p =>
+            getPositionFees(p.subgraphPool, p.uncheckedPosition?.pool, p.owner, Number(p.id), chainId, nativePrice!),
+          ),
       ),
     enabled: !!basePositions.length && !!nativePrice,
     staleTime: 300_000,

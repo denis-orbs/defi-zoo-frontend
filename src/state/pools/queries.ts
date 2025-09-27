@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { readContracts } from '@wagmi/core'
 import BigNumber from 'bignumber.js'
 import { Address, formatUnits } from 'viem'

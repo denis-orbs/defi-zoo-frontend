@@ -1,9 +1,10 @@
-import { Pool, Position } from '@cryptoalgebra/custom-pools-sdk'
+/* eslint-disable import/no-cycle */
+import { Pool as CustomPool, Position } from '@cryptoalgebra/custom-pools-sdk'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Address, maxUint256, parseUnits } from 'viem'
-import { useAccount, useChainId, useReadContract } from 'wagmi'
+import { Abi, Address, maxUint256, parseUnits } from 'viem'
+import { useAccount, useChainId, useReadContracts } from 'wagmi'
 
 import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { CACHE_DURATION } from '@/config/integral/constants'
@@ -17,6 +18,8 @@ import { trackLiquidity } from '@/lib/tracking/tracking'
 import { useApproveToken, useAssets, useWrapNativeToken } from '@/state/assets'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { mintPositionAlgebraIntegral } from '@/state/integral/pools/mutations'
+import { useFormattedIntegralPools } from '@/state/pools'
+import { Pool } from '@/state/pools/types'
 import { writeAndWatchContract } from '@/state/transactions'
 
 import { enrichIntegralPoolsData, fetchIntegralPool, fetchIntegralPoolFeeData, fetchIntegralPools } from './queries'
@@ -70,7 +73,7 @@ export function useIntegralPools() {
 /**
  * Hook to fetch single Integral pool by address
  */
-export function useIntegralPool(poolId: Address | undefined) {
+export function useIntegralSubgraphPool(poolId: Address | undefined) {
   const chainId = useChainId()
 
   const query = useQuery<IntegralPool | null, Error>({
@@ -80,6 +83,33 @@ export function useIntegralPool(poolId: Address | undefined) {
       return fetchIntegralPool({ chainId, poolId })
     },
     enabled: Boolean(chainId && poolId),
+    staleTime: CACHE_DURATION.POOL_DETAIL * 1000,
+    refetchInterval: CACHE_DURATION.POOL_DETAIL * 1000,
+  })
+
+  return {
+    pool: query.data || null,
+    loading: query.isLoading,
+    error: query.error,
+    refetch: query.refetch,
+  }
+}
+
+/**
+ * Hook to fetch single Integral pool by address
+ */
+export function useIntegralPool(poolId: Address | undefined) {
+  const chainId = useChainId()
+  const { data: integralPools } = useFormattedIntegralPools()
+  // const integralPools = []
+
+  const query = useQuery<Pool | null, Error>({
+    queryKey: ['integralPool', poolId],
+    queryFn: () => {
+      if (!poolId) return null
+      return integralPools.find(pool => pool.address.toLowerCase() === poolId.toLowerCase())
+    },
+    enabled: Boolean(chainId && poolId && integralPools.length > 0),
     staleTime: CACHE_DURATION.POOL_DETAIL * 1000,
     refetchInterval: CACHE_DURATION.POOL_DETAIL * 1000,
   })
@@ -239,42 +269,46 @@ export function usePrefetchIntegralPool() {
   return prefetchPool
 }
 
-export function usePool(address: Address | undefined, deployer?: Address): [PoolStateType, Pool | null] {
+export function usePool(address: Address | undefined, deployer?: Address): [PoolStateType, CustomPool | null] {
   const chainId = useChainId()
-  const tickSpacing = useReadContract({
-    abi: algebraPoolAbi,
-    address,
-    functionName: 'tickSpacing',
-    chainId,
+  const {
+    data: poolReads,
+    isPending: isPoolReadsPending,
+    error: poolReadsError,
+  } = useReadContracts({
+    // cast as any to prevent deep type instantiation from large ABI
+    // @ts-ignore
+    contracts: [
+      { abi: algebraPoolAbi as Abi, address, functionName: 'tickSpacing', chainId },
+      { abi: algebraPoolAbi as Abi, address, functionName: 'globalState', chainId },
+      { abi: algebraPoolAbi as Abi, address, functionName: 'liquidity', chainId },
+      { abi: algebraPoolAbi as Abi, address, functionName: 'token0', chainId },
+      { abi: algebraPoolAbi as Abi, address, functionName: 'token1', chainId },
+    ] as unknown as any,
+    allowFailure: true,
+    query: { enabled: Boolean(address && chainId) },
   })
 
-  const globalState = useReadContract({
-    abi: algebraPoolAbi,
-    address,
-    functionName: 'globalState',
-    chainId,
-  })
-
-  const liquidity = useReadContract({
-    abi: algebraPoolAbi,
-    address,
-    functionName: 'liquidity',
-    chainId,
-  })
-
-  const token0Address = useReadContract({
-    abi: algebraPoolAbi,
-    address,
-    functionName: 'token0',
-    chainId,
-  })
-
-  const token1Address = useReadContract({
-    abi: algebraPoolAbi,
-    address,
-    functionName: 'token1',
-    chainId,
-  })
+  const tickSpacingData =
+    poolReads && poolReads[0] && poolReads[0].status === 'success'
+      ? (poolReads[0].result as unknown as bigint)
+      : undefined
+  const globalStateData =
+    poolReads && poolReads[1] && poolReads[1].status === 'success'
+      ? (poolReads[1].result as unknown as readonly unknown[])
+      : undefined
+  const liquidityData =
+    poolReads && poolReads[2] && poolReads[2].status === 'success'
+      ? (poolReads[2].result as unknown as bigint)
+      : undefined
+  const token0Addr =
+    poolReads && poolReads[3] && poolReads[3].status === 'success'
+      ? (poolReads[3].result as unknown as Address)
+      : undefined
+  const token1Addr =
+    poolReads && poolReads[4] && poolReads[4].status === 'success'
+      ? (poolReads[4].result as unknown as Address)
+      : undefined
 
   const { infoClient } = useClients()
   const {
@@ -287,45 +321,38 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
     },
     client: infoClient,
   })
-  const token0 = useCurrency(token0Address.data)
-  const token1 = useCurrency(token1Address.data)
+  const token0 = useCurrency(token0Addr)
+  const token1 = useCurrency(token1Addr)
 
-  const isContractsLoading =
-    tickSpacing.isPending ||
-    globalState.isPending ||
-    liquidity.isPending ||
-    token0Address.isPending ||
-    token1Address.isPending ||
-    isPoolDeployerLoading
+  const isContractsLoading = isPoolReadsPending || isPoolDeployerLoading
   const isTokensLoading = !token0 || !token1
 
   const isPoolError =
-    tickSpacing.error ||
-    globalState.error ||
-    liquidity.error ||
-    token0Address.error ||
-    token1Address.error ||
+    poolReadsError ||
+    (poolReads ? poolReads.some(r => r.status === 'failure') : false) ||
     isPoolDeployerError ||
     !address
   return useMemo(() => {
     if ((isContractsLoading || isTokensLoading) && !isPoolError) return [PoolState.LOADING, null]
 
-    if (!tickSpacing.data || !globalState.data || liquidity.data === undefined) return [PoolState.NOT_EXISTS, null]
+    if (!tickSpacingData || !globalStateData || liquidityData === undefined) return [PoolState.NOT_EXISTS, null]
 
-    if (globalState.data[0] === 0n || !token0 || !token1 || !poolDeployer?.pool) return [PoolState.NOT_EXISTS, null]
+    if ((globalStateData as any)[0] === 0n || !token0 || !token1 || !poolDeployer?.pool) {
+      return [PoolState.NOT_EXISTS, null]
+    }
 
     try {
       return [
         PoolState.EXISTS,
-        new Pool(
+        new CustomPool(
           token0.wrapped,
           token1.wrapped,
-          globalState.data[2],
-          globalState.data[0].toString(),
+          (globalStateData as any)[2],
+          (globalStateData as any)[0].toString(),
           poolDeployer?.pool?.deployer ?? deployer ?? ZERO_ADDRESS,
-          Number(liquidity.data),
-          globalState.data[1],
-          Number(tickSpacing.data),
+          Number(liquidityData),
+          (globalStateData as any)[1],
+          Number(tickSpacingData),
         ),
       ]
     } catch {
@@ -334,9 +361,9 @@ export function usePool(address: Address | undefined, deployer?: Address): [Pool
   }, [
     token0,
     token1,
-    globalState,
-    liquidity,
-    tickSpacing,
+    globalStateData,
+    liquidityData,
+    tickSpacingData,
     isContractsLoading,
     isTokensLoading,
     deployer,

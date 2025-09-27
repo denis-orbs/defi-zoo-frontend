@@ -7,7 +7,7 @@ import IntegralPoolCreate from '@/components/integral/pools/IntegralPoolCreate'
 import IntegralPositionCreate from '@/components/integral/positions/IntegralPositionCreate'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { cn } from '@/lib/utils'
-import { PoolState, useIntegralPool, usePool } from '@/state/integral/pools/hooks'
+import { PoolState, useIntegralSubgraphPool, usePool } from '@/state/integral/pools/hooks'
 
 export default function IntegralStrategy({
   fromAddress,
@@ -33,7 +33,7 @@ export default function IntegralStrategy({
       : undefined
   const [poolState] = usePool(poolAddress)
   const isPoolExists = poolState === PoolState.EXISTS
-  const { pool: displayPool, loading: poolLoading } = useIntegralPool(poolAddress)
+  const { pool: displayPool, loading: poolLoading } = useIntegralSubgraphPool(poolAddress)
 
   return (
     <>
@@ -49,8 +49,8 @@ export default function IntegralStrategy({
       ) : isPoolExists && displayPool ? (
         <IntegralPositionCreate
           poolId={poolAddress}
-          token0={displayPool.token0.id}
-          token1={displayPool.token1.id}
+          token0={displayPool.token0.address}
+          token1={displayPool.token1.address}
           deployer={displayPool.deployer}
           className='p-0 lg:p-0'
           isModal={isModal}

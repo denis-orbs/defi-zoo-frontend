@@ -104,7 +104,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
               disabled={feesUSD === 0 || isPending}
               onClick={() => {
                 collectIntegralFees({
-                  poolId: position.pool.id,
+                  poolId: position.subgraphPool.id,
                   tokenId: Number(position.id),
                   recipient: position.owner,
                   chainId,
@@ -143,7 +143,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
               <div className='mb-2 flex justify-between text-sm'>
                 <span>Current Price</span>
                 <span className='text-primary-600'>
-                  {formatAmount(parseFloat(position.pool.token0Price), false, 6)}
+                  {formatAmount(parseFloat(position.subgraphPool.token0Price), false, 6)}
                 </span>
               </div>
               <div className='mb-2 flex justify-between text-sm'>
@@ -287,7 +287,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
                 disabled={feesUSD === 0 || isPending}
                 onClick={() => {
                   collectIntegralFees({
-                    poolId: position.pool.id,
+                    poolId: position.subgraphPool.id,
                     tokenId: Number(position.id),
                     recipient: position.owner,
                     chainId,

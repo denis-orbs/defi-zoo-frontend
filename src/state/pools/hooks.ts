@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { Address } from 'viem'
@@ -122,6 +123,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     refetchInterval: 60_000,
   })
 
+  // TODO: Are results properly merged here?
   const mergedPools = userIntegralPoolsQuery.data ?? mappedPools
 
   // Return full query object with the appropriate data
@@ -167,6 +169,25 @@ export function useFusions() {
 }
 
 /**
+ * Hook to fetch and manage fusion pools.
+ * Filters pools to only those that are fusion pools.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - Fusion pools
+ * @returns {boolean} isLoading - Loading state from base pools query
+ */
+export function useFormattedIntegralPools() {
+  const { data: pools, ...rest } = usePools()
+
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.type === 'Integral') ?? [], [pools])
+
+  return {
+    ...rest,
+    data: filteredPools,
+  }
+}
+
+/**
  * Hook to fetch and manage constant product pools.
  * Filters pools to only those that are constant product pools.
  *
@@ -195,6 +216,17 @@ export function usePromotedPools({ initialPools }: { initialPools?: Pool[] } = {
     ...rest,
     data: pools?.filter(pool => pool?.promoted)?.slice(0, 5) ?? [],
   }
+}
+
+/**
+ * Lightweight selector for a pools-layer Pool by id.
+ */
+export function usePoolById(poolId: Address | undefined) {
+  const { data: pools } = usePools()
+  return useMemo(() => {
+    if (!poolId) return null
+    return pools.find(p => p.address.toLowerCase() === poolId.toLowerCase()) || null
+  }, [pools, poolId])
 }
 
 /**

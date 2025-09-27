@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { ApolloQueryResult } from '@apollo/client'
 import { CurrencyAmount, Pool, Position, unwrappedToken } from '@cryptoalgebra/custom-pools-sdk'
 import { simulateContract } from '@wagmi/core'
@@ -169,7 +170,7 @@ export function getPositionAPR(
   pool: IntegralPool | undefined | null,
   poolFeeData: PoolFeeDataFieldsFragment[] | undefined,
   nativePrice: string | undefined,
-  liquidity: bigint | undefined,
+  liquidity: bigint | number | undefined,
 ) {
   if (!pool || !poolFeeData || !nativePrice) return
 
