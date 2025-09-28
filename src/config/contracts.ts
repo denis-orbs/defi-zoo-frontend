@@ -1,9 +1,9 @@
 /* eslint-disable unused-imports/no-unused-vars, no-shadow */
 import { permit2Address } from '@orbs-network/liquidity-hub-sdk'
 import { Address, zeroAddress } from 'viem'
-import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { plasma, SupportedChainIds } from './chains'
 import { PROTOCOL_BRIBE_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_TOKEN, WRAPPED_NATIVE } from './tokens'
 import { createChainAddressMap } from './utils'
 
@@ -95,7 +95,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0xdD9C7AAD00Fed3B49C3EbF95F1e3b75c305f5580',
   },
   [ContractName.VEDistributer]: {
     [linea.id]: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
@@ -103,7 +103,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x859Bc405264e1280E0299070Fc1D22Db96dFA7BE',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0x87063e4C7121f30658C82bc75f8bab5dF75760F9',
   },
   [ContractName.Voter]: {
     [linea.id]: '0x0B2c83B6e39E32f694a86633B4d1Fe69d13b63c5',
@@ -111,7 +111,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x91Ce198D363328ae2F3C06581fb0fCd7ba2CFBC3',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0xaf66E864Eba27b1F8edc4c4c8b7074df8ac5B551',
   },
   [ContractName.Minter]: {
     [linea.id]: '0x9030ae4D0997658de58D274f79d3074B1BeB19D4',
@@ -119,7 +119,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xa3be56ea49c721770a9a31e9d50989a8234be983',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0xc51d7411E3153745613D2000CE773d95cDE4a840',
   },
   [ContractName.PairAPI]: {
     [linea.id]: '0x6c84329CC8c37376eb32db50a17F3bFc917c3665',
@@ -127,7 +127,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: '0x857b8D61b7216E906E55bb5dca2A0b04F0485334',
     [unichain.id]: '0x9D61c9FA1264300B166d0122a0006377465Bc5cF',
     [tac.id]: '0x379882DbbCd1af0dB71Ec2cA151BDf8D6608DDD0',
-    [plasma.id]: '0x6FBa83d352AE0a0DC8dFe2c24B36685b9830b932',
+    [plasma.id]: '0x6FE13f896FdE0fC8979404646f46b5e5fafecbCC',
   },
   // TODO: Add pairApiSimple for linea & zircuit
   // PairAPISimple is the same as PairApi we can remove
@@ -161,7 +161,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x6dCE7fA08404b2D5732603021b5A9B2787Eb00C5',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0xaB13d8C7c8e47d753355204AdB04549be83F7E47',
   },
   [ContractName.RewardsAPI]: {
     [linea.id]: '0x6DC1dff60096195c9d4c2B89C4Bd64C3644F8b41',
@@ -169,7 +169,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xC9eb85533F2B94a88F6639759fFE3e4F52Bb5875',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0xEF5f19fdC1D649a3150Bb1F2D23c7F61C57f264D',
   },
   // Need to add contracts for linea not zircuit
   [ContractName.OpenOceanRouter]: {
@@ -194,7 +194,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [unichain.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [tac.id]: zeroAddress,
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
   },
   // END
   [ContractName.FusionRouter]: {

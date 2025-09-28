@@ -1,9 +1,9 @@
-import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
 
-import { SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
+import { plasma, SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
 import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS, WRAPPED_NATIVE } from './tokens'
 
 export enum QuoteSource {
@@ -35,11 +35,14 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.ODOS, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
   ],
-  [plasma.id]: [{ source: QuoteSource.V1, enabled: true }],
   [tac.id]: [
     // { source: QuoteSource.INTEGRAL, enabled: true },
     { source: QuoteSource.INTEGRAL, enabled: true },
     { source: QuoteSource.V1, enabled: true },
+  ],
+  [plasma.id]: [
+    { source: QuoteSource.V1, enabled: true },
+    { source: QuoteSource.KYBER, enabled: true },
   ],
 }
 
@@ -100,6 +103,12 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
       ASSEMBLE_API: 'https://api.odos.xyz/sor/assemble',
       SOURCES: ['Uniswap V2', 'Uniswap V3', 'Uniswap V4', 'Velodrome Slipstream', 'Wrapped Ether'],
       REFERRAL_CODE: null,
+    },
+  },
+  [plasma.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/plasma/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     },
   },
 }

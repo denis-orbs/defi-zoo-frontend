@@ -1,6 +1,6 @@
-import { linea, plasma, polygon, tac, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { plasma, SupportedChainIds } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
