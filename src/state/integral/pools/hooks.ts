@@ -77,7 +77,7 @@ export function useIntegralSubgraphPool(poolId: Address | undefined) {
   const chainId = useChainId()
 
   const query = useQuery<IntegralPool | null, Error>({
-    queryKey: ['integralPool', chainId, poolId],
+    queryKey: ['integralSubgraphPool', chainId, poolId],
     queryFn: async () => {
       if (!poolId) return null
       return fetchIntegralPool({ chainId, poolId })

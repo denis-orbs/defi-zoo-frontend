@@ -49,8 +49,8 @@ export default function IntegralStrategy({
       ) : isPoolExists && displayPool ? (
         <IntegralPositionCreate
           poolId={poolAddress}
-          token0={displayPool.token0.address}
-          token1={displayPool.token1.address}
+          token0={displayPool.token0.id}
+          token1={displayPool.token1.id}
           deployer={displayPool.deployer}
           className='p-0 lg:p-0'
           isModal={isModal}
