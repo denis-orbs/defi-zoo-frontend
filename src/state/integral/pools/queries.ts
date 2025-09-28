@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { ApolloQueryResult } from '@apollo/client'
 import { Address } from 'viem'
 

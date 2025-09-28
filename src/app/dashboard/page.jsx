@@ -78,7 +78,7 @@ export default function HoldingsPage() {
   const { data: pools } = usePools()
 
   const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
-  const integralPools = useMemo(() => pools.filter(p => p.type === 'integral'), [pools])
+  const integralPools = useMemo(() => pools.filter(p => p.type === 'Integral'), [pools])
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.earnedUsd?.gt(0)) ?? []

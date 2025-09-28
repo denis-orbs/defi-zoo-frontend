@@ -13,8 +13,8 @@ export const collectIntegralFees = async ({
   tokenId: number
   recipient: Address
   chainId: number
-}) =>
-  await writeAndWatchContract({
+}) => {
+  const receipt = await writeAndWatchContract({
     address: CONTRACTS.algebraIntegralPositionManager[chainId] as Address,
     abi: integralNonfungiblePositionManagerAbi,
     functionName: 'collect',
@@ -29,6 +29,9 @@ export const collectIntegralFees = async ({
     title: 'Collect Fees',
     description: `Collect fees for position #${tokenId}`,
   })
+  return receipt
+}
+
 export const removeLiquidityIntegral = async ({
   tokenId,
   liquidity,

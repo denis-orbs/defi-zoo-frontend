@@ -198,7 +198,7 @@ export async function fetchUserIntegralPositions({
         token1Address: positionData[3],
         tickLower: Number(positionData[4]),
         tickUpper: Number(positionData[5]),
-        liquidity: positionData[6],
+        liquidity: positionData[7],
         asset0: token0,
         asset1: token1,
         type: 'Manual' as const,
@@ -209,5 +209,5 @@ export async function fetchUserIntegralPositions({
         },
       }
     })
-    .filter(position => position.asset0 && position.asset1)
+    .filter(position => position.asset0 && position.asset1 && position.liquidity.gt(0))
 }

@@ -99,6 +99,7 @@ export interface PoolAccount {
     amountInUsd: BigNumber
     logoURI: string
   }[]
+  tokenId?: string
 }
 
 export interface Pool {
@@ -134,6 +135,7 @@ export interface Pool {
   highApr?: number
   lowApr?: number
   apr?: number
+  positions?: PoolAccount[]
 }
 
 // Response from pairAPI
