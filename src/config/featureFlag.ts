@@ -119,8 +119,8 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.ShowConcLiquidity]: false,
-    [FeatureFlag.Roar2EarnSubMenu]: true,
-    [FeatureFlag.IsFeedbackEnabled]: true,
+    [FeatureFlag.Roar2EarnSubMenu]: false,
+    [FeatureFlag.IsFeedbackEnabled]: false,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,

@@ -1,12 +1,13 @@
 'use client'
 
 import Spline from '@splinetool/react-spline'
-import Image from 'next/image'
+import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
+import { ProjectCore } from '@/modules/Home/Stats/Features/ProjectCore'
 
 // import { MainHero } from './MainHero'
 
@@ -64,13 +65,21 @@ function Hero() {
             className='home-logo mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] md:min-w-[50%]'
           />
         ) : (
-          <Image
-            src={currentProject.homeContent.heroLogo}
-            width={100}
-            height={100}
+          // <Image
+          //   src={currentProject.homeContent.heroLogo}
+          //   width={100}
+          //   height={100}
+          //   className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
+          //   alt='logo'
+          // />
+          <motion.div
+            initial={{ opacity: 0, filter: 'blur(12px)' }}
+            animate={{ opacity: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 0.4, ease: 'linear' }}
             className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
-            alt='logo'
-          />
+          >
+            <ProjectCore />
+          </motion.div>
         )}
       </div>
     </>

@@ -364,6 +364,11 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
+          {
+            heading: t('Perps'),
+            subheading: `${t('Coming soon..')}`,
+            onClickHandler: () => {},
+          },
           isFeatureEnabled(chainId, FeatureFlag.Roar2EarnSubMenu)
             ? {
                 heading: t('Roar2Earn'),

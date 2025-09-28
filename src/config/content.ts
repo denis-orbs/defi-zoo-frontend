@@ -74,6 +74,16 @@ export interface ProjectConfig {
     }
     tradeButton: string
     howItWorks?: string
+    featuresV2?: {
+      title: string
+      description: string
+      features: {
+        title: string
+        description: string
+        icon: string
+        bg: string
+      }[]
+    }
   }
   footerContent?: {
     description: string
@@ -379,6 +389,53 @@ const projectContentConfig: Record<
       howItWorks: `<p><span class='font-semibold'>SNAP is more than just an exchange</span> - It’s a cycle that rewards everyone.</p><br>
     <p>Fees go back to liquidity providers and voters, emissions fuel the most active pools, and protocols can boost liquidity with targeted incentives. </p><br>
     <p>By working together, the SNAP community creates deeper markets and better prices for all.</p>`,
+
+      featuresV2: {
+        title: 'Why Snap with Us?',
+        description: 'Built to boost TAC liquidity growth & ecosystem.',
+        features: [
+          {
+            title: 'Better Prices that Snap',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Snap Insights',
+            description:
+              'Live pool metrics, rewards, and fee flows give LPs and voters clear data for quick decisions.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Liquidity on Tap',
+            description: 'Configurable gauges and incentives let each TAC project shape its own liquidity growth.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Snap-Safe Design',
+            description:
+              'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+            icon: '/svgs/safe.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Rewards that Snap Back',
+            description:
+              'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+            icon: '/svgs/reload.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Snap Support',
+            description:
+              'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+            icon: '/svgs/support.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+        ],
+      },
     },
     socials: {
       twitter: 'https://x.com/SNAPonTAC',
@@ -412,6 +469,8 @@ const projectContentConfig: Record<
     },
     chatbotId: 'ionex-chatbot-id-placeholder',
     bridge: 'https://app.plasma.to',
+    externalBridge:
+      'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     bridgePartners: [
       {
         name: 'Stargate Bridge',
@@ -431,19 +490,64 @@ const projectContentConfig: Record<
       metadataDescription:
         "Ionex is the premier stablecoin DEX on Plasma Network. Experience zero-fee USDT transfers, institutional-grade DeFi infrastructure, and lightning-fast trading on the world's first stablecoin-native blockchain.",
       tradeCard: {
-        title: 'Zero-Fee Stablecoin Trading',
+        title: 'Perps and Spot in a single hub',
         description:
-          'Trade USDT with zero fees on Plasma Network. Lightning-fast execution with institutional-grade liquidity and security.',
+          'Trade USDT with zero gas fees on Plasma Network. Lightning-fast execution with institutional-grade liquidity and security.',
       },
       stakeCard: {
-        title: 'Earn on Stablecoin Liquidity',
+        title: 'Earn with your Liquidity',
         description:
           'Provide liquidity to earn rewards on the most efficient stablecoin trading infrastructure in DeFi.',
       },
       liquidityCard: {
-        title: 'Deep Stablecoin Liquidity',
+        title: 'State of the art infrastructure',
         description:
-          'Access the deepest stablecoin liquidity pools with minimal slippage and maximum capital efficiency.',
+          "Ionex's smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.",
+      },
+
+      featuresV2: {
+        title: 'Why Ape with Us?',
+        description: 'Built to boost stablecoin liquidity & ecosystem growth.',
+        features: [
+          {
+            title: 'Better execution',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Integrated Hub',
+            description: 'Integrate your assets into Ionex Hub for seamless spot and perps trading and liquidity.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Institutional Grade',
+            description: 'Built on Plasma Network for high throughput and low latency.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          // {
+          //   title: 'Plasma-Safe Design',
+          //   description: 'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+          //   icon: '/svgs/safe.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+          // {
+          //   title: 'Rewards that Give Back',
+          //   description:
+          //     'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+          //   icon: '/svgs/reload.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+          // {
+          //   title: 'Ionex Support',
+          //   description:
+          //     'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+          //   icon: '/svgs/support.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+        ],
       },
     },
     footerContent: {

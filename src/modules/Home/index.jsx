@@ -4,6 +4,7 @@ import React from 'react'
 import { tac, unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
+import { plasma } from '@/config'
 import Hero from '@/modules/Home/Hero'
 
 import Community from './Community'
@@ -21,6 +22,7 @@ function Home() {
   const defaultComponents = [Stats, Ecosystem, Features, Community]
   const componentsByChain = {
     [unichain.id]: [Ecosystem, Features, Community],
+    [plasma.id]: [Ecosystem, Features, FeaturesV2, Community],
     [tac.id]: [Stats, Promotions, Introducing, FeaturesV2, HowWorks, Community],
   }
   const components = componentsByChain[chainId] || defaultComponents
