@@ -18,10 +18,10 @@ interface BridgePartner {
 }
 
 interface ProjectSocials {
-  twitter: string
-  discord: string
+  twitter?: string
+  discord?: string
   telegram?: string
-  medium: string
+  medium?: string
   legalDisclaimer: string
   analyticsUrl: string
   docs: string
@@ -555,10 +555,10 @@ const projectContentConfig: Record<
         "Ionex is Plasma's premier stablecoin DEX — built for efficient trading, deep liquidity, and institutional-grade DeFi infrastructure",
     },
     socials: {
-      twitter: 'https://x.com/IonexFi',
-      discord: 'https://discord.gg/ionex',
-      telegram: 'https://t.me/ionexfi',
-      medium: 'https://medium.com/@ionexfi',
+      twitter: 'https://x.com/IonexTrade',
+      // discord: 'https://discord.gg/ionex',
+      // telegram: 'https://t.me/ionexfi',
+      // medium: 'https://medium.com/@ionexfi',
       legalDisclaimer: 'https://docs.ionex.fi/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://analytics.ionex.fi',
       docs: 'https://docs.ionex.fi',
