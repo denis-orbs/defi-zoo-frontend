@@ -114,6 +114,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Dashboard]: false,
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ClassicDex]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
