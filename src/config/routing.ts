@@ -33,7 +33,10 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.ODOS, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
   ],
-  [plasma.id]: [{ source: QuoteSource.V1, enabled: true }],
+  [plasma.id]: [
+    { source: QuoteSource.V1, enabled: true },
+    { source: QuoteSource.KYBER, enabled: true },
+  ],
 }
 
 // Simplified approach with Partial<Record>
@@ -93,6 +96,12 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
       ASSEMBLE_API: 'https://api.odos.xyz/sor/assemble',
       SOURCES: ['Uniswap V2', 'Uniswap V3', 'Uniswap V4', 'Velodrome Slipstream', 'Wrapped Ether'],
       REFERRAL_CODE: null,
+    },
+  },
+  [plasma.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/plasma/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     },
   },
 }

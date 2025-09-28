@@ -171,7 +171,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [unichain.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
-    [plasma.id]: zeroAddress,
+    [plasma.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
   },
   // END
   [ContractName.FusionRouter]: {
