@@ -30,7 +30,7 @@ export enum FeatureFlag {
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
   ShowConcLiquidity = 'showConcLiquidity',
   MerklRewards = 'merklRewards',
-  IsFeedbackEnabled = 'isFeedbackEnabled',
+  IsPerpsFugazzi = 'IsPerpsFugazzi',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -68,7 +68,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.ShowConcLiquidity]: true,
     [FeatureFlag.Roar2EarnSubMenu]: true,
-    [FeatureFlag.IsFeedbackEnabled]: true,
+    [FeatureFlag.IsPerpsFugazzi]: false,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -86,7 +86,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.ShowConcLiquidity]: true,
-    [FeatureFlag.IsFeedbackEnabled]: true,
+    [FeatureFlag.IsPerpsFugazzi]: false,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -120,7 +120,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Roar2EarnMainNav]: false,
     [FeatureFlag.ShowConcLiquidity]: false,
     [FeatureFlag.Roar2EarnSubMenu]: false,
-    [FeatureFlag.IsFeedbackEnabled]: false,
+    [FeatureFlag.IsPerpsFugazzi]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,
@@ -138,7 +138,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,
-    [FeatureFlag.IsFeedbackEnabled]: false,
+    [FeatureFlag.IsPerpsFugazzi]: false,
   },
 }
 
