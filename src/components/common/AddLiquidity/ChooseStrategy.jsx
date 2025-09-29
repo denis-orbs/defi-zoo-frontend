@@ -14,7 +14,7 @@ import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config'
-import { FusionRangeType, PAIR_TYPES } from '@/constant'
+import { FusionRangeType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
@@ -181,47 +181,51 @@ export default function ChooseStrategy({
   ])
 
   const strategyData = useMemo(() => {
-    if (!pair || !pair.subpools.length || pair.type === PAIR_TYPES.INTEGRAL) return null
+    if (!pair || !pair.subpools.length || pair.subpools.filter(sub => sub.type !== 'Integral').length === 0) return null
 
-    return pair.subpools.map(sub => {
-      // Calculate total APR including extra rewards
-      const extraRewardsApr = (sub?.extraRewards || [])
-        .filter(reward => !reward.isFinished)
-        .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+    return pair.subpools
+      .filter(sub => sub.type !== 'Integral')
+      .map(sub => {
+        // Calculate total APR including extra rewards
+        const extraRewardsApr = (sub?.extraRewards || [])
+          .filter(reward => !reward.isFinished)
+          .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
 
-      const _totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
-      const hasBoost = sub.extraRewards?.some(reward => !reward.isFinished)
+        const _totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+        const hasBoost = sub.extraRewards?.some(reward => !reward.isFinished)
 
-      return {
-        content: (
-          <div className='flex flex-1 items-center justify-between'>
-            <div>
-              <TextHeading>{sub.title}</TextHeading>
-              <div className='mt-1 flex gap-2'>
-                <div className='flex items-center gap-1'>
-                  <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
-                  <AprDisplay
-                    apr={sub.gauge.apr}
-                    extraRewards={sub.extraRewards}
-                    points={sub.points}
-                    boosted={hasBoost}
-                    noClick
-                  />
-                </div>
-                <div className='flex items-center gap-1'>
-                  <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
-                  <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
+        return {
+          content: (
+            <div className='flex flex-1 items-center justify-between'>
+              <div>
+                <TextHeading>{sub.title}</TextHeading>
+                <div className='mt-1 flex gap-2'>
+                  <div className='flex items-center gap-1'>
+                    <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
+                    <AprDisplay
+                      apr={sub.gauge.apr}
+                      extraRewards={sub.extraRewards}
+                      points={sub.points}
+                      boosted={hasBoost}
+                      noClick
+                    />
+                  </div>
+                  <div className='flex items-center gap-1'>
+                    <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
+                    <Paragraph className='text-sm'>
+                      ${formatAmount(sub.gauge.tvl > 0 ? sub.gauge.tvl : sub.tvl)}
+                    </Paragraph>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ),
-        active: strategy?.address === sub.address,
-        onClickHandler: () => {
-          setStrategy(sub)
-        },
-      }
-    })
+          ),
+          active: strategy?.address === sub.address,
+          onClickHandler: () => {
+            setStrategy(sub)
+          },
+        }
+      })
   }, [pair, strategy, setStrategy, t])
 
   useEffect(() => {

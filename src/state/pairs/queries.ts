@@ -95,9 +95,11 @@ export async function buildPairs({
           pool.token0.address.toLowerCase() === pair.token1.address.toLowerCase() &&
           pool.token1.address.toLowerCase() === pair.token0.address.toLowerCase()
         const typeMatch =
-          (pair.isFusion && pool.manager !== 'Classic') ||
-          (!pair.isFusion && !pair.isStable && pool.manager === 'Classic' && pool.type === 'Volatile') ||
-          (!pair.isFusion && pair.isStable && pool.manager === 'Classic' && pool.type === 'Stable')
+          (pair.type !== 'Integral' &&
+            ((pair.isFusion && pool.manager !== 'Classic') ||
+              (!pair.isFusion && !pair.isStable && pool.manager === 'Classic' && pool.type === 'Volatile') ||
+              (!pair.isFusion && pair.isStable && pool.manager === 'Classic' && pool.type === 'Stable'))) ||
+          (pair.type === 'Integral' && pool.isFusion && pool.isGamma)
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })

@@ -3,9 +3,10 @@
 import BigNumber from 'bignumber.js'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { zeroAddress } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
-import { PrimaryButton } from '@/components/buttons/Button'
+import { PrimaryButton, SecondaryButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -14,12 +15,13 @@ import { warnToast } from '@/lib/notify'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { useUserBalances } from '@/state/assets'
-import { useIchiAddAndStake } from '@/state/ichi/hooks'
+import { useIchiAddAndStake, useIchiDeposit } from '@/state/ichi/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function IchiAdd({ strategy, isAdd, isModal }) {
   const [amount, setAmount] = useState('')
   const { mutateAsync: onIchiAddAndStake, isPending: pending } = useIchiAddAndStake()
+  const { mutateAsync: onIchiDeposit, isPending: pendingDeposit } = useIchiDeposit()
   const chainId = useChainId()
   const { address: account } = useAccount()
   const { data: assets } = useUserBalances()
@@ -70,6 +72,18 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
     }
   }, [strategy, amount, amountToWrap, slippage, errorMsg, onIchiAddAndStake])
 
+  const onAddLiquidity = useCallback(() => {
+    if (errorMsg) {
+      warnToast(errorMsg)
+    } else {
+      onIchiDeposit({
+        pool: strategy,
+        amount,
+        amountToWrap,
+        slippage,
+      })
+    }
+  }, [strategy, amount, amountToWrap, slippage, errorMsg, onIchiDeposit])
   return (
     <>
       <div className={cn('inline-flex w-full flex-col gap-5', isModal && 'p-3 lg:px-6')}>
@@ -106,10 +120,12 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
                 <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
                 <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
               </div>
-              <div className='flex items-center justify-between'>
-                <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
-              </div>
+              {strategy && strategy.gauge.address !== zeroAddress && (
+                <div className='flex items-center justify-between'>
+                  <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
+                  <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -118,15 +134,28 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
         className={cn('mt-auto flex w-full flex-col items-center gap-4 pt-5 lg:flex-row', isModal && 'px-3 lg:px-6')}
       >
         {account ? (
-          <PrimaryButton
-            disabled={pending}
-            onClick={() => {
-              onAddLiquidityAndStake()
-            }}
-            className='w-full'
-          >
-            {t('Add Liquidity & Stake')}
-          </PrimaryButton>
+          <>
+            <SecondaryButton
+              disabled={pendingDeposit}
+              onClick={() => {
+                onAddLiquidity()
+              }}
+              className='w-full'
+            >
+              {t('Add Liquidity')}
+            </SecondaryButton>
+            {strategy && strategy.gauge.address !== zeroAddress && (
+              <PrimaryButton
+                disabled={pending}
+                onClick={() => {
+                  onAddLiquidityAndStake()
+                }}
+                className='w-full'
+              >
+                {t('Add Liquidity & Stake')}
+              </PrimaryButton>
+            )}
+          </>
         ) : (
           <ConnectButton className='w-full' />
         )}

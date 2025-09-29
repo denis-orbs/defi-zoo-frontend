@@ -108,7 +108,9 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     queryKey: ['userIntegralPools', chainId, address, integralPools?.map(p => p.id).join(',')],
     queryFn: () => {
       const mappedIntegralPools = integralPools.map(pool => {
-        const pos = positions.filter(position => position.pool.toLowerCase() === pool.id.toLowerCase())
+        const pos = positions.filter(
+          position => position.pool.toLowerCase() === pool.id.toLowerCase() && Number(position.liquidity) > 0,
+        )
         return {
           ...pool,
           positions: pos,

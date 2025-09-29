@@ -16,7 +16,7 @@ import { useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { usePools } from '@/state/pools'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
-import { Manager, Pool, PoolVariant } from '@/state/pools/types'
+import { Manager, PoolVariant } from '@/state/pools/types'
 import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
 import { startTransactionGroup } from '@/state/transactions/groups'
 
@@ -248,7 +248,7 @@ export function IntegralPositionActionButtons({
 }: {
   poolId: Address
   tokenId: number
-  pool: Pool
+  pool: any
 }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
   const formattedPositions = useFormattedIntegralPositions(poolId)
