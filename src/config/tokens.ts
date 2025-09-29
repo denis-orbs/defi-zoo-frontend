@@ -259,12 +259,13 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     address: '0xeD67a6CbF4b9f3D0D818E158F5E7f4dFB3166783',
   },
   [plasma.id]: {
+    // TODO: Change once really used
     name: 'Options Ionex',
-    symbol: 'oINX',
+    symbol: 'INX',
     chainId: plasma.id,
     decimals: 18,
-    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/oINX.png',
-    address: '0xF94451F19294dA68a40E4DD52cfaC7c8bD66B93c',
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/INX.png',
+    address: '0x133a09Dd6169f6F0509658a911F2a82Fc8ab6A0D',
   },
   [tac.id]: {
     name: '',
