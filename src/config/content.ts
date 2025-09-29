@@ -557,7 +557,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/IonexTrade',
       // discord: 'https://discord.gg/ionex',
-      // telegram: 'https://t.me/ionexfi',
+      telegram: 'https://t.me/IonexTrade',
       // medium: 'https://medium.com/@ionexfi',
       legalDisclaimer: 'https://docs.ionex.trade/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://analytics.ionex.fi',

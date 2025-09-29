@@ -111,7 +111,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.SingleDeposit]: false,
     [FeatureFlag.Pools]: true,
     [FeatureFlag.Ido]: false,
-    [FeatureFlag.Dashboard]: false,
+    [FeatureFlag.Dashboard]: true,
     [FeatureFlag.V2ManageLiquidity]: false,
     [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.ClassicDex]: true,

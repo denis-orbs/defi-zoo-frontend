@@ -311,7 +311,7 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
   [plasma.id]: {
-    name: 'veIonex',
+    name: 'veINX',
     symbol: 'veINX',
     chainId: plasma.id,
     decimals: 18,

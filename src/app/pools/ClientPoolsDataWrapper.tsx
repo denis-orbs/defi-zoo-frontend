@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { unichain } from 'viem/chains'
@@ -45,7 +44,6 @@ interface Props {
 
 export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: Props) {
   const { t } = useTranslation()
-  const router = useRouter()
   // Use the hook to handle table params (without poolType and strategy)
   const { page, sort, isDesc, tab, search, setTab, setSearch } = useTableParams({
     defaultSort: 'liquidity',
@@ -85,13 +83,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
 
     let filtered = []
 
-    // TODO: REMOVE THIS AFTER TESTING
-    if (chainId === 9745) {
-      filtered = pairs
-    } else {
-      // First filter by active/inactive status
-      filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0))
-    }
+    filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0))
 
     if (poolType !== PoolType.ALL) {
       filtered = filtered.filter(item => {
@@ -199,10 +191,10 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
       {
         label: t('My Positions'),
         active: tab === 'positions',
-        onClickHandler: () => router.push('/dashboard'),
+        onClickHandler: () => setTab('positions'),
       },
     ],
-    [tab, setTab, t, router],
+    [tab, setTab, t],
   )
 
   // Calculate positions with rewards for the ClaimAllButton
