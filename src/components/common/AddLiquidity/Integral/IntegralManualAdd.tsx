@@ -9,7 +9,6 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import { NATIVE_CURRENCY } from '@/config'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
-import { warnToast } from '@/lib/notify'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { useAlgebraIntegralDeposit } from '@/state/integral/pools/hooks'
 import { Field } from '@/stateV1/fusion/actions'
@@ -17,7 +16,6 @@ import { useSettings } from '@/stateV1/settings/hooks'
 
 export default function IntegralManualAdd({ mintInfo, isReverse }) {
   const { address: account } = useAccount()
-  const { errorMessage } = mintInfo
   const amountA = mintInfo.parsedAmounts[Field.CURRENCY_A]
   const amountB = mintInfo.parsedAmounts[Field.CURRENCY_B]
   const chainId = useChainId()
@@ -96,11 +94,6 @@ export default function IntegralManualAdd({ mintInfo, isReverse }) {
   ])
 
   const onAddLiquidity = () => {
-    if (errorMessage) {
-      warnToast(errorMessage, { type: 'warn' })
-      return
-    }
-
     depositIntegral({
       pool: mintInfo.pool,
       amount0: amountA.toExact(),
