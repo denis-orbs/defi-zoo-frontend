@@ -122,6 +122,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowConcLiquidity]: false,
     [FeatureFlag.Roar2EarnSubMenu]: false,
     [FeatureFlag.IsPerpsFugazzi]: true,
+    [FeatureFlag.ShowAllPoolDetails]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,

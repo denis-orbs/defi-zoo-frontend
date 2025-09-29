@@ -74,7 +74,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       ? 'https://ionex-staging-api-ca8600ed6f4e.herokuapp.com'
       : 'https://ionex-staging-api-ca8600ed6f4e.herokuapp.com',
     docs: 'https://ionex.gitbook.io/ionex-docs',
-    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-ionex/0.1/gn',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-ionex/0.2/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
     listRepo: isProduction
       ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/plasma'
