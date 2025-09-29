@@ -127,7 +127,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [polygon.id]: '0x857b8D61b7216E906E55bb5dca2A0b04F0485334',
     [unichain.id]: '0x9D61c9FA1264300B166d0122a0006377465Bc5cF',
     [tac.id]: '0x379882DbbCd1af0dB71Ec2cA151BDf8D6608DDD0',
-    [plasma.id]: '0x6FE13f896FdE0fC8979404646f46b5e5fafecbCC',
+    [plasma.id]: '0xd8935168dFF597B486F05f283eD7A1e550ad398B',
   },
   // TODO: Add pairApiSimple for linea & zircuit
   // PairAPISimple is the same as PairApi we can remove
