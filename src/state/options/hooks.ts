@@ -10,6 +10,7 @@ import { trackOptions } from '@/lib/tracking/tracking'
 import { useProtocolTokens } from '@/state/assets'
 import { useApproveToken, useBribeToken, useOptionsToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
+import { fetchTotalNftsMinted } from '@/state/veNFT/queries'
 
 import {
   exerciseBribeVoteEscrowToken,
@@ -231,7 +232,12 @@ export const useExerciseOptionToVeNFT = () => {
         chainId,
       })
     },
-    onSuccess: (data, variables) => {
+    onMutate: async _variables => {
+      const totalNfts = await fetchTotalNftsMinted({ chainId })
+      const createdNftId = totalNfts.toNumber() + 1
+      return { createdNftId }
+    },
+    onSuccess: (data, variables, context) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
@@ -239,6 +245,7 @@ export const useExerciseOptionToVeNFT = () => {
       trackOptions({
         optionToVeNFT: true,
         walletAddress: account,
+        veNFTid: context.createdNftId.toString(),
         fromAmount: variables.optionAmount,
         toAmount: variables.optionAmount,
         amountUSD: Number(variables.optionAmount) * (optionToken?.price ?? 0),

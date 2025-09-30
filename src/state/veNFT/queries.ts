@@ -193,3 +193,14 @@ export const fetchTotalVotingPower = async ({
 
   return new BigNumber(fromWei(totalVotingPower.toString()))
 }
+
+export const fetchTotalNftsMinted = async ({ chainId }: { chainId: number }): Promise<BigNumber> => {
+  const veNFTAddress = CONTRACTS.veNFT[chainId]
+  const totalNftsMinted = await readContract(wagmiConfig, {
+    address: veNFTAddress,
+    abi: veNFTAbi,
+    functionName: 'totalNftsMinted',
+    args: [],
+  })
+  return new BigNumber(totalNftsMinted.toString())
+}

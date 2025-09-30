@@ -54,6 +54,7 @@ export type OptionParams = {
   amountUSD: string | number
   optionToProjectToken?: boolean
   optionToVeNFT?: boolean
+  veNFTid?: string
 }
 
 export type VoteParams = {
