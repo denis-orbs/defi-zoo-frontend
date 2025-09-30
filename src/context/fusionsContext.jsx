@@ -3,6 +3,7 @@ import React, { createContext, useContext } from 'react'
 import useSWR from 'swr'
 import { useChainId } from 'wagmi'
 
+import { algebraPoolAbi } from '@/constant/abi'
 import { poolAbi } from '@/constant/abi/fusion'
 import { callMulti } from '@/lib/contractActions'
 import { useFusionPairs as useFusionPairsFromState } from '@/state/pairs'
@@ -22,7 +23,7 @@ const fetchFusionInfo = async (fusionPairs, chainId) => {
   const globalStates = await callMulti(
     fusionPairs.map(pool => ({
       address: pool.address,
-      abi: poolAbi,
+      abi: pool.type === 'Integral' ? algebraPoolAbi : poolAbi,
       functionName: 'globalState',
       args: [],
       chainId,

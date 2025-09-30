@@ -57,7 +57,7 @@ export function useFusionPairs() {
   const { data: pairs, ...rest } = usePairs()
   return {
     ...rest,
-    data: pairs?.filter(pair => pair.isFusion) ?? [],
+    data: pairs?.filter(pair => pair.isFusion || pair.type === 'Integral') ?? [],
   }
 }
 

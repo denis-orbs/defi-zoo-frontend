@@ -90,8 +90,6 @@ export default function MyPoolsPositionsTable({
       pair.subpools?.map(pool => ({
         ...pool,
         pairSymbol: pair.symbol,
-        token0: pair.token0,
-        token1: pair.token1,
         pairAddress: pair.address,
       })) || [],
   )

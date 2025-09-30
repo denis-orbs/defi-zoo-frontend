@@ -117,7 +117,15 @@ export async function buildPairs({
           position => position.totalLp && new BigNumber(position.totalLp).gt(0),
         )
 
-        return hasAliveGauge || hasValidExtraReward || hasIntegralApr || hasUserPosition || hasUserPositionIntegral
+        const manager = ['Gamma', 'Ichi'].includes(pool.manager)
+        return (
+          hasAliveGauge ||
+          hasValidExtraReward ||
+          hasIntegralApr ||
+          hasUserPosition ||
+          hasUserPositionIntegral ||
+          manager
+        )
       })
       .sort((a, b) => {
         const aprA = new BigNumber(a.gauge?.apr || 0).plus(
