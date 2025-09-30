@@ -45,7 +45,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
   },
   [plasma.id]: {
     name: 'Plasma',
-    symbol: 'XLP',
+    symbol: 'XPL',
     chainId: plasma.id,
     decimals: 18,
     logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WXPL.svg',
@@ -98,7 +98,7 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
   },
   [plasma.id]: {
     name: 'Wrapped Plasma',
-    symbol: 'WXLP',
+    symbol: 'WXPL',
     chainId: plasma.id,
     decimals: 18,
     logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WXPL.svg',
