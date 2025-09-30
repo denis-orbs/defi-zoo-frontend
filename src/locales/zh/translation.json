@@ -295,7 +295,7 @@
   "Reward Asset": "奖励资产",
   "Confirm Voting Incentive": "确认投票激励",
   "What is a Voting Incentive": "什么是投票激励",
-  "Voting Incentive Description": "投票激励描述",
+  "Voting Incentive Description": "投票激励让协议直接奖励将排放量引导到其池子的{{symbol}}投票者。\n\n通过添加激励，您可以：\n• 吸引更多投票到您的计量器\n• 增加池子中的排放量和流动性\n• 提升交易活动和费用生成\n\n激励按比例分配给支持您计量器的{{symbol}}投票者，使流动性提供者和协议在双赢循环中保持一致。",
   "Protocols": "协议",
   "Add a Gauge": "添加一个Gauge",
   "Gauge": "Gauge",
@@ -420,9 +420,7 @@
   "incentives": "激励",
   "Claim all fees": "领取所有手续费",
   "fees": "手续费",
-  "Search": {
-    "": "搜索..."
-  },
+  "Search": "搜索...",
   "No results found": "没有找到结果",
   "Done": "完成",
   "Next": "下一步",
