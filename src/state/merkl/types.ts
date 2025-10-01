@@ -89,6 +89,7 @@ export interface UserRewardsMerkl {
     campaignId: string
   }[]
   proofs: string[]
+  amount?: string
 }
 
 export interface MerklRewards {

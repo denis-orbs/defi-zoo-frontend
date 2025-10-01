@@ -211,7 +211,7 @@ export function ClaimAllButton({ positionsWithRewards }) {
           title: 'Claim Reward Merkl',
           description: 'Claiming reward Merkl',
         })
-        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.chainRewards }))
+        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.userRewards }))
       }
 
       if (claimOperations.length > 0) {

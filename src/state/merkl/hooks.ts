@@ -5,7 +5,7 @@ import { useAccount, useChainId } from 'wagmi'
 import { useProject } from '@/context/ProjectProvider'
 
 import { claimRewardMerkl } from './mutations'
-import { ChainRewardsResponse, MerklCampaign, MerklRewards } from './types'
+import { ChainRewardsResponse, MerklCampaign, MerklRewards, UserRewardsMerkl } from './types'
 
 export const useGetAllRewardsMerkl = () => {
   const { chainId, address: account } = useAccount()
@@ -32,6 +32,7 @@ export const useGetAllRewardsMerkl = () => {
                 token: reward.token,
                 breakdowns: matchedBreakdowns,
                 proofs: reward.proofs,
+                amount: reward.amount,
               }
             }
             return null
@@ -43,6 +44,7 @@ export const useGetAllRewardsMerkl = () => {
               token: (typeof chainReward.rewards)[number]['token']
               breakdowns: (typeof chainReward.rewards)[number]['breakdowns']
               proofs: (typeof chainReward.rewards)[number]['proofs']
+              amount: (typeof chainReward.rewards)[number]['amount']
             } => item !== null,
           ),
       )
@@ -76,13 +78,13 @@ export function useClaimRewardMerkl() {
   const chainId = useChainId()
 
   return useMutation({
-    mutationFn: async ({ userRewards }: { userRewards: ChainRewardsResponse[] }) => {
+    mutationFn: async ({ userRewards }: { userRewards: UserRewardsMerkl[] }) => {
       if (!account || !chainId) throw new Error('Missing account or chainId')
       if (userRewards.length === 0) throw new Error('No user rewards')
-      const tokens = userRewards[0].rewards.map(reward => reward.token.address as Address)
-      const amounts = userRewards[0].rewards.map(reward => BigInt(reward.amount))
-      const proofs = userRewards[0].rewards.map(reward => reward.proofs as string[])
-      const recipient = userRewards[0].rewards.map(reward => reward.recipient as Address)
+      const tokens = userRewards.map(reward => reward.token.address as Address)
+      const amounts = userRewards.map(reward => BigInt(reward.amount))
+      const proofs = userRewards.map(reward => reward.proofs as string[])
+      const recipient = userRewards.map(() => account)
       const receipt = await claimRewardMerkl(recipient, tokens, amounts, proofs)
       return receipt
     },

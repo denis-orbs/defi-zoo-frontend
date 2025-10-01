@@ -17,7 +17,7 @@ export default function ClaimAllMerklReward() {
     <div className='flex items-center'>
       {hasClaimableRewards && (
         <PrimaryButton
-          onClick={() => claimAllMerklRewards({ userRewards: merklRewards?.chainRewards })}
+          onClick={() => claimAllMerklRewards({ userRewards: merklRewards?.userRewards })}
           disabled={!hasClaimableRewards || isPending || totalUsdValue === 0}
           isLoading={isPending}
         >
