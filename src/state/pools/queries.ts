@@ -9,6 +9,7 @@ import { poolSanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
 import { IntegralPoolListItem } from '@/state/integral/types'
+import { UserRewardsMerkl } from '@/state/merkl/types'
 
 import { PairInfo, Pool } from './types'
 
@@ -283,7 +284,11 @@ export async function fetchUserIntegralPoolData({
   return mergedPools
 }
 
-export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): Promise<Pool[]> {
+export async function enrichPoolsWithGaugeData(
+  pools: Pool[],
+  assets: Asset[],
+  merklUserRewards?: UserRewardsMerkl[],
+): Promise<Pool[]> {
   const totalWeight = pools.reduce((sum, pool) => {
     const weight = new BigNumber(pool.gauge?.weight || 0)
     return sum.plus(weight)
@@ -349,10 +354,24 @@ export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): 
     // Enrich extra rewards with token info
     const enrichedExtraRewards = pool.extraRewards?.map(reward => {
       const matchingAsset = assets.find(a => a.address.toLowerCase() === reward.tokenAddress.toLowerCase())
+      const merklReward = merklUserRewards
+        ?.find(r => r.token.address.toLowerCase() === reward.tokenAddress.toLowerCase())
+        ?.breakdowns.find(
+          b => b.campaignId === reward.campaignId || b.reason?.toLowerCase().includes(pool.address.toLowerCase()),
+        )
+      let amount = 0
+      if (merklReward) {
+        amount =
+          new BigNumber(merklReward.amount).minus(new BigNumber(merklReward.claimed)).toNumber() /
+          10 ** (matchingAsset?.decimals || 18)
+      }
       return {
         ...reward,
         symbol: matchingAsset?.symbol || '',
         logoURI: matchingAsset?.logoURI || '',
+        amount,
+        amountUsd:
+          new BigNumber(amount).times(reward.rewardPrice || 0).toNumber() / 10 ** (matchingAsset?.decimals || 18),
       }
     })
 

@@ -74,6 +74,9 @@ export interface ExtraReward {
   symbol: string
   logoURI: string
   type?: string
+  campaignId?: string
+  amount?: number
+  amountUsd?: number
 }
 
 export interface PoolAccount {

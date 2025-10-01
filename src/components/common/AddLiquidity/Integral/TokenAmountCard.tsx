@@ -12,6 +12,7 @@ import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
+import { maxAmountSpend } from '@/lib/fusion'
 import { Currency, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 import { LockIcon } from '@/svgs'
@@ -47,25 +48,28 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wrappedNattiveBalance ? Number(wrappedNattiveBalance?.toExact()) : 0) +
-        (nativeCurrencyBalance ? Number(nativeCurrencyBalance?.toExact()) : 0)
+        (wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0) +
+        (nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0)
       ).toFixed(5)
     }
     return balance?.toSignificant()
   }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
 
-  const maxAvailable = useMemo(() => {
+  const maxAmount = useMemo(() => {
     if (!balance) return undefined
+    return maxAmountSpend(balance)
+  }, [balance])
 
-    if (isDouble) {
-      return new BigNumber(
-        (wrappedNattiveBalance ? Number(wrappedNattiveBalance?.toExact()) : 0) +
-          (nativeCurrencyBalance ? Number(nativeCurrencyBalance?.toExact()) : 0),
-      )
+  const maxAvailable = useMemo(() => {
+    if (!isDouble) {
+      return maxAmount ? new BigNumber(maxAmount.toExact()) : undefined
     }
+    const wrapped = wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0
+    const native = nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0
+    const safeNative = balance ? Number(maxAmountSpend(balance).toExact()) : native
 
-    return new BigNumber(balance.toExact())
-  }, [isDouble, balance, wrappedNattiveBalance, nativeCurrencyBalance])
+    return new BigNumber(wrapped + safeNative)
+  }, [isDouble, maxAmount, balance, wrappedNattiveBalance, nativeCurrencyBalance])
   const percents = useMemo(
     () => [
       {

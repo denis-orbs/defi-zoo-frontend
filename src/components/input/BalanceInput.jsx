@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
+import { useCurrency } from '@/hooks/fusion/Tokens'
+import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
+import { maxAmountSpend } from '@/lib/fusion'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 import { useUserBalances } from '@/state/assets'
@@ -29,6 +32,9 @@ function BalanceInput({
   const { data: assets } = useUserBalances()
   const { t } = useTranslation()
   const chainId = useChainId()
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+  const maxAmount = maxAmountSpend(nativeCurrencyBalance)
 
   // Minimal fix: always use live balance from assets if available
   const max = useMemo(() => {
@@ -74,12 +80,17 @@ function BalanceInput({
       {
         label: 'Max',
         onClickHandler: () => {
-          if (!max) return
-          onAmountChange(max)
+          if (!maxAmount) return
+          if (maxBalance) {
+            const difference = new BigNumber(nativeCurrencyBalance.toExact()).minus(new BigNumber(maxAmount.toExact()))
+            onAmountChange(maxBalance.minus(difference).toFixed())
+          } else {
+            onAmountChange(maxAmount.toExact())
+          }
         },
       },
     ],
-    [max, onAmountChange],
+    [max, onAmountChange, maxAmount],
   )
 
   return (

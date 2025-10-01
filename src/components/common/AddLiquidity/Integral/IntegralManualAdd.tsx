@@ -196,8 +196,12 @@ export default function IntegralManualAdd({ mintInfo, isReverse }) {
   }
 
   return (
-    <PrimaryButton disabled={isPending || !hasEnoughBalance} onClick={onAddLiquidity} className='w-full'>
-      {!hasEnoughBalance ? 'Insufficient Balance' : t('Create Position')}
+    <PrimaryButton
+      disabled={isPending || !hasEnoughBalance || mintInfo?.errorMessage}
+      onClick={onAddLiquidity}
+      className='w-full'
+    >
+      {mintInfo?.errorMessage ?? t('Create Position')}
     </PrimaryButton>
   )
 }

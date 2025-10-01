@@ -1,4 +1,5 @@
 import { parseUnits } from 'viem'
+import { linea, tac, unichain, zircuit } from 'viem/chains'
 
 import { tickToPrice } from '@/lib/fusion-sdk'
 import { CurrencyAmount, JSBI, NATIVE, NATIVE_WRAPPED } from '@/lib/sdk'
@@ -24,18 +25,22 @@ export function tryParseAmount(value, currency) {
 // TODO: gas estimate for this
 // eslint-disable-next-line no-undef
 const MIN_NATIVE_CURRENCY_FOR_GAS = BigInt(0) // JSBI.multiply(JSBI.BigInt(5), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(15))) // .005
+const GAS_BUFFER_BY_CHAIN = {
+  [linea.id]: JSBI.multiply(JSBI.BigInt(1), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(13))), // 0.00001
+  [zircuit.id]: JSBI.multiply(JSBI.BigInt(1), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(13))), // 0.00001
+  [unichain.id]: JSBI.multiply(JSBI.BigInt(1), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(11))), // 0.0000001
+  [tac.id]: JSBI.multiply(JSBI.BigInt(150), JSBI.exponentiate(JSBI.BigInt(10), JSBI.BigInt(15))), // 0.15
+}
 /**
  * Given some token amount, return the max that can be spent of it
  * @param currencyAmount to return max of
  */
 export function maxAmountSpend(currencyAmount) {
   if (!currencyAmount) return undefined
+  const gasBuffer = GAS_BUFFER_BY_CHAIN[currencyAmount.currency.chainId] ?? MIN_NATIVE_CURRENCY_FOR_GAS
   if (currencyAmount.currency.isNative) {
-    if (JSBI.greaterThan(currencyAmount.quotient, MIN_NATIVE_CURRENCY_FOR_GAS)) {
-      return CurrencyAmount.fromRawAmount(
-        currencyAmount.currency,
-        JSBI.subtract(currencyAmount.quotient, MIN_NATIVE_CURRENCY_FOR_GAS),
-      )
+    if (JSBI.greaterThan(currencyAmount.quotient, gasBuffer)) {
+      return CurrencyAmount.fromRawAmount(currencyAmount.currency, JSBI.subtract(currencyAmount.quotient, gasBuffer))
     }
     return CurrencyAmount.fromRawAmount(currencyAmount.currency, JSBI.BigInt(0))
   }

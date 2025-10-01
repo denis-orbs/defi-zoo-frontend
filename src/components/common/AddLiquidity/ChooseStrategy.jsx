@@ -14,7 +14,7 @@ import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config'
-import { FusionRangeType } from '@/constant'
+import { FusionRangeType, PoolType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
@@ -181,10 +181,12 @@ export default function ChooseStrategy({
   ])
 
   const strategyData = useMemo(() => {
-    if (!pair || !pair.subpools.length || pair.subpools.filter(sub => sub.type !== 'Integral').length === 0) return null
+    if (!pair || !pair.subpools.length || pair.subpools.filter(sub => sub.type !== PoolType.INTEGRAL).length === 0) {
+      return null
+    }
 
     return pair.subpools
-      .filter(sub => sub.type !== 'Integral')
+      .filter(sub => sub.type !== PoolType.INTEGRAL)
       .map(sub => {
         // Calculate total APR including extra rewards
         const extraRewardsApr = (sub?.extraRewards || [])

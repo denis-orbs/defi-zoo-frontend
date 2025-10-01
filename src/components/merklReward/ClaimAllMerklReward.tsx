@@ -4,7 +4,7 @@ import React from 'react'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import { formatAmount } from '@/lib/utils'
-import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
+import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/merkl'
 
 export default function ClaimAllMerklReward() {
   const { data: merklRewards } = useGetAllRewardsMerkl()

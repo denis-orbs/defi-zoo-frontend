@@ -10,6 +10,7 @@ import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useIntegralPositions } from '@/state/integral/positions/hooks'
+import { useGetAllRewardsMerkl } from '@/state/merkl'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
 import {
@@ -46,13 +47,14 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   // TODO: refactor as pools are currently returned by API too
   const { pools: integralPools } = useIntegralPools()
   const { positions } = useIntegralPositions()
+  const { data: merklRewards } = useGetAllRewardsMerkl()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
     queryKey: ['basePools', chainId, assets],
     queryFn: async () => {
       const pools = await fetchPools({ chainId, assets })
-      return enrichPoolsWithGaugeData(pools, assets)
+      return enrichPoolsWithGaugeData(pools, assets, merklRewards?.userRewards)
     },
     enabled: Boolean(chainId && assets?.length > 0),
     placeholderData: prev => prev || initialPools,

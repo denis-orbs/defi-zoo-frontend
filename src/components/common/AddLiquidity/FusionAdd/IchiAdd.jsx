@@ -79,7 +79,7 @@ export default function IchiAdd({ strategy, isAdd, isModal }) {
       onIchiDeposit({
         pool: strategy,
         amount,
-        amountToWrap,
+        amountToWrap: amountToWrap?.toString(),
         slippage,
       })
     }
