@@ -229,15 +229,15 @@ function Header() {
             // isHighlight: true,
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi)
-        ? {
-            label: t('Perps'),
-            onClickHandler: () => {
-              window.open('https://pro.ionex.trade/trade/BTCUSDT', '_blank')
-            },
-            isHighlight: true,
-          }
-        : null,
+      // isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi)
+      //   ? {
+      //       label: t('Perps'),
+      //       onClickHandler: () => {
+      //         window.open('https://pro.ionex.trade/trade/BTCUSDT', '_blank')
+      //       },
+      //       isHighlight: true,
+      //     }
+      //   : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
