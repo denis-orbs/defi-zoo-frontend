@@ -489,7 +489,7 @@ const projectContentConfig: Record<
       tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
       metadataDescription:
-        'Ionex is Plasma’s stablecoin liquidity hub—zero‑fee USDT transfers, deep liquidity, and unified spot and perps with institutional‑grade execution.',
+        'Ionex is Plasma’s trading hub, deep liquidity, and unified spot and perps with institutional‑grade execution.',
       tradeCard: {
         title: 'Perps and Spot in a single hub',
         description:
