@@ -17,7 +17,7 @@ import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
-import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
+import { GAMMA_TYPES, PAIR_TYPES, PoolType } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
 import { cn, collectExtraRewardTokens, formatAmount } from '@/lib/utils'
@@ -78,7 +78,7 @@ export default function HoldingsPage() {
   const { data: pools } = usePools()
 
   const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
-  const integralPools = useMemo(() => pools.filter(p => p.type === 'Integral'), [pools])
+  const integralPools = useMemo(() => pools.filter(p => p.type === PoolType.INTEGRAL), [pools])
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.earnedUsd?.gt(0)) ?? []

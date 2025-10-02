@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { PoolType } from '@/constant'
 import useWallet from '@/hooks/useWallet'
 import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
@@ -184,7 +185,7 @@ export function useFusions() {
 export function useFormattedIntegralPools() {
   const { data: pools, ...rest } = usePools()
 
-  const filteredPools = useMemo(() => pools?.filter(pool => pool.type === 'Integral') ?? [], [pools])
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.type === PoolType.INTEGRAL) ?? [], [pools])
 
   return {
     ...rest,

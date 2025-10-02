@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccount, useChainId } from 'wagmi'
 
+import { PoolType } from '@/constant'
 import { useAssets } from '@/state/assets'
 import { usePools } from '@/state/pools'
 import { Manager, Pool } from '@/state/pools/types'
@@ -57,7 +58,7 @@ export function useFusionPairs() {
   const { data: pairs, ...rest } = usePairs()
   return {
     ...rest,
-    data: pairs?.filter(pair => pair.isFusion || pair.type === 'Integral') ?? [],
+    data: pairs?.filter(pair => pair.isFusion || pair.type === PoolType.INTEGRAL) ?? [],
   }
 }
 

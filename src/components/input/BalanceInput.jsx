@@ -90,7 +90,7 @@ function BalanceInput({
         },
       },
     ],
-    [max, onAmountChange, maxAmount],
+    [max, onAmountChange, maxAmount, maxBalance, nativeCurrencyBalance],
   )
 
   return (
