@@ -252,11 +252,11 @@ export const ionexGreenTheme: ThemeColors = {
     300: '#7AFFD9', // Medium electric mint
     400: '#3DFFC7', // Bright electric mint
     500: '#00FFB3', // Electric plasma green (primary)
-    600: '#00E6A0', // Deep electric mint
-    700: '#00CC8A', // Strong plasma green
-    800: '#009966', // Dark plasma green
-    900: '#006644', // Very dark green
-    950: '#003322', // Forest green depth
+    600: '#00CC8A', // Deep electric mint
+    700: '#009966', // Strong plasma green
+    800: '#006644', // Dark plasma green
+    900: '#003322', // Very dark green
+    950: '#001f14', // Forest green depth
   },
   secondary: {
     200: '#E6FFF5', // Very light mint
