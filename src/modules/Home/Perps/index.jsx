@@ -4,6 +4,8 @@ import Image from 'next/image'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { TrailingButton } from '@/components/buttons/Button'
+
 import { Grid } from '../Ecosystem/Grid'
 
 function Perps() {
@@ -31,7 +33,7 @@ function Perps() {
               <span className='text-base font-medium text-white lg:text-xl'>{t('True non custodial trading')}</span>
               <span className='text-center text-xs text-neutral-400 lg:text-sm'>
                 {t(
-                  'Your assets never leave your wallet. Trade directly from your own keys with institutional-grade security protocols. No custody risks, no counterparty exposure.',
+                  'Your assets never leave the blockchain. Trade directly from your own keys with institutional-grade security protocols. No custody risks, no counterparty exposure.',
                 )}
               </span>
             </div>
@@ -42,7 +44,7 @@ function Perps() {
               <span className='text-base font-medium text-white lg:text-xl'>{t('Deep aggregated liquidity')}</span>
               <span className='text-center text-xs text-neutral-400 lg:text-sm'>
                 {t(
-                  'Access the deepest liquidity pools across all major DEXs and protocols. Smart routing ensures optimal pricing and minimal slippage on every trade.',
+                  'Access the CEX like liquidity on-chain. Liquidity is aggregated rather than fragmented. Our Solver Network provides deep liquidity sourced from top exchanges.',
                 )}
               </span>
             </div>
@@ -67,17 +69,25 @@ function Perps() {
           <div className='flex rounded-2xl border border-primary-500/10 lg:col-span-2'>
             <div className={`${boxStyle} lg:!flex-row`}>
               <div className='flex items-end gap-2 lg:flex-col lg:items-center lg:justify-center lg:gap-0'>
-                <span className='text-2xl font-bold leading-none text-primary-900 lg:text-[50px]'>{t('Up to')}</span>
-                <span className='text-4xl font-bold leading-none text-primary-900 lg:text-[80px]'>{t('60x')}</span>
-                <span className='text-2xl font-bold leading-none text-primary-900 lg:text-[50px]'>{t('leverage')}</span>
+                <span className='text-ionex-gardient text-2xl font-bold leading-none lg:text-[50px]'>{t('Up to')}</span>
+                <span className='text-ionex-gardient text-4xl font-bold leading-none lg:text-[80px]'>{t('60x')}</span>
+                <span className='text-ionex-gardient pb-1 text-2xl font-bold leading-none lg:text-[50px]'>
+                  {t('leverage')}
+                </span>
               </div>
               <div className='flex flex-col items-start justify-start gap-3'>
-                <span className='text-base font-medium text-white lg:text-xl'>{t('Deep aggregated liquidity')}</span>
+                <span className='text-base font-medium text-white lg:text-xl'>{t('Capital Efficient')}</span>
                 <span className='text-start text-xs text-neutral-400 lg:text-sm'>
                   {t(
-                    'Your assets never leave your wallet. Trade directly from your own keys with institutional-grade security protocols. No custody risks, no counterparty exposure.',
+                    'Our architecture is highly capital-efficient. Our just-in-time secure and decentralized liquidity allows for the most liquid trading market at low costs.',
                   )}
                 </span>
+                <TrailingButton
+                  onClick={() => window.open('https://pro.ionex.trade/trade/BTCUSDT', '_blank')}
+                  className='w-full'
+                >
+                  {t('Long Now')}
+                </TrailingButton>
               </div>
             </div>
           </div>
@@ -90,10 +100,10 @@ function Perps() {
                 height={100}
                 className='h-[50px] w-[50px]'
               />
-              <span className='text-base font-medium text-white lg:text-xl'>{t('Professional trading tools')}</span>
+              <span className='text-base font-medium text-white lg:text-xl'>{t('Lightning-fast execution')}</span>
               <span className='text-center text-xs text-neutral-400 lg:text-sm'>
                 {t(
-                  'Advanced charting, real-time analytics, and portfolio management. Everything professional traders need to maximize their edge in volatile markets.',
+                  'Sub-second trade execution with minimal slippage. Professional hotkeys and advanced order types designed for high-frequency traders.',
                 )}
               </span>
             </div>
