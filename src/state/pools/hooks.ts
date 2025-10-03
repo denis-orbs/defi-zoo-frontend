@@ -60,6 +60,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     enabled: Boolean(chainId && assets?.length > 0),
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
@@ -74,6 +78,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
       }),
     placeholderData: prev => prev || { pools: initialPools, hasChanges: false },
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const hasChanges = verifiedPoolsQuery.data?.hasChanges
@@ -103,6 +111,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     enabled: !!address && currentPools.length > 0 && !!assets,
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const mappedPools = userPoolsQuery.data ?? currentPools
@@ -127,6 +139,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     enabled: Boolean(integralPools) && userPoolsQuery.data?.length > 0,
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   // TODO: Are results properly merged here?

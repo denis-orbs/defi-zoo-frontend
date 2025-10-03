@@ -85,7 +85,7 @@ function BalanceInput({
             const difference = new BigNumber(nativeCurrencyBalance.toExact()).minus(new BigNumber(maxAmount.toExact()))
             onAmountChange(maxBalance.minus(difference).toFixed())
           } else {
-            onAmountChange(maxAmount.toExact())
+            onAmountChange(max)
           }
         },
       },
