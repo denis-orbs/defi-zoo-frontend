@@ -1,0 +1,1 @@
+export { FlashSettings } from './FlashSettingsModal'

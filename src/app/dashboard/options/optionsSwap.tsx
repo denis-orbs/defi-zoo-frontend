@@ -24,8 +24,10 @@ import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import TokenInput from '@/components/input/TokenInput'
 import Tabs from '@/components/tabs'
 import Toggle from '@/components/toggle'
+import CustomTooltip from '@/components/tooltip'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
+import { FlashSettings } from '@/modules/FlashSettingsModal'
 import { useAssetsByAddresses, useProtocolTokens } from '@/state/assets'
 import { useFlashRedeem, useFlashRedeemerEstimation, useIsFlashRedeemerEnabled } from '@/state/options/flash/hooks'
 import {
@@ -38,7 +40,7 @@ import {
   useOptionsSwapState,
 } from '@/state/options/hooks'
 import useUserVeNFTs from '@/state/veNFT/hooks'
-import { ArrowDownIcon } from '@/svgs'
+import { ArrowDownIcon, InfoIcon } from '@/svgs'
 
 interface OptionsSwapProps {
   initialInputSymbol?: string
@@ -78,6 +80,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
   const [mergeIntoExisting, setMergeIntoExisting] = useState(false)
   const [selectedVeNFT, setSelectedVeNFT] = useState(null)
   const [useFlashRedeemer, setUseFlashRedeemer] = useState(true)
+  const [flashSlippage, setFlashSlippage] = useState(2) // Default 2% slippage
 
   // Reset selections when chainId changes
   useEffect(() => {
@@ -88,12 +91,14 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     setMergeIntoExisting(false)
     setSelectedVeNFT(null)
     setUseFlashRedeemer(true)
+    setFlashSlippage(2) // Reset to default 2%
   }, [chainId])
 
   const { currentTokens, handleInputChange, handleOutputChange } = useOptionsSwapState()
   const flashEnabled = useIsFlashRedeemerEnabled()
   const { data: flashEstimation, isFetching: isFetchingFlashEstimation } = useFlashRedeemerEstimation(
     useFlashRedeemer && flashEnabled && selectedInputSymbol === optionsToken?.symbol ? inputAmount : '',
+    selectedPaymentToken?.decimals,
   )
   const { mutateAsync: flashRedeem, isPending: isFlashRedeeming } = useFlashRedeem()
 
@@ -122,13 +127,12 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     }
   }, [flashEstimation])
 
-  // Calculate minimum output with slippage protection (2%)
-  // TODO: Make slippage configurable in user settings instead of hardcoding 2%
+  // Calculate minimum output with slippage protection
   const minFlashOutput = useMemo(() => {
     if (!netFlashUnderlying) return null
-    const slippageMultiplier = 0.98 // DEV NOTE: Hardcoded 2% slippage tolerance
+    const slippageMultiplier = 1 - flashSlippage / 100
     return netFlashUnderlying.times(slippageMultiplier)
-  }, [netFlashUnderlying])
+  }, [netFlashUnderlying, flashSlippage])
 
   // Get current tokens based on selected symbols
   const currentInputToken = useMemo(() => {
@@ -361,15 +365,47 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
                 selectedInputSymbol === optionsToken?.symbol &&
                 selectedOutputSymbol === protocolToken?.symbol && (
                   <div className='rounded-lg border border-neutral-700 px-3 py-1.5'>
-                    <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-3'>
                       <span className='text-xs font-bold text-yellow-400'>⚡ Flash</span>
-                      <Toggle
-                        className=''
-                        checked={useFlashRedeemer}
-                        onChange={() => setUseFlashRedeemer(prev => !prev)}
-                        toggleId='flashToggleTop'
-                        label=''
-                      />
+                      <InfoIcon className='h-3.5 w-3.5 stroke-neutral-400' data-tooltip-id='flash-redemption-tooltip' />
+                      {/* Flash Redemption Tooltip */}
+                      <CustomTooltip
+                        id='flash-redemption-tooltip'
+                        place='bottom'
+                        className='z-50 max-w-[280px] !bg-neutral-700 shadow-xl after:!bg-neutral-700'
+                      >
+                        <p className='text-xs'>
+                          Flash redemption uses a flash loan to acquire payment tokens, exercise options, and swap
+                          underlying tokens in a single transaction. This eliminates the need to hold payment tokens
+                          upfront.
+                        </p>
+                      </CustomTooltip>
+                      <button
+                        onClick={() => setUseFlashRedeemer(prev => !prev)}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
+                          useFlashRedeemer
+                            ? 'bg-primary-600 hover:bg-primary-700'
+                            : 'bg-neutral-700 hover:bg-neutral-600'
+                        }`}
+                        type='button'
+                        role='switch'
+                        aria-checked={useFlashRedeemer}
+                        aria-label='Toggle Flash Redemption'
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                            useFlashRedeemer ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+                      {/* Settings gear icon - only show when Flash is ON */}
+                      {useFlashRedeemer && (
+                        <FlashSettings
+                          slippage={flashSlippage}
+                          onSlippageChange={setFlashSlippage}
+                          className='!h-6 !w-6 lg:!h-6 lg:!w-6'
+                        />
+                      )}
                     </div>
                   </div>
                 )}
@@ -458,9 +494,9 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
             asset={currentOutputToken}
             setAsset={currentInputToken?.symbol === optionsToken?.symbol ? handleOutputTokenChange : () => {}}
             amount={
-              // Flash mode: show estimated underlying
-              useFlashRedeemer && flashEnabled && netFlashUnderlying && selectedOutputSymbol === protocolToken?.symbol
-                ? netFlashUnderlying.toString()
+              // Flash mode: show minimum output after slippage
+              useFlashRedeemer && flashEnabled && minFlashOutput && selectedOutputSymbol === protocolToken?.symbol
+                ? minFlashOutput.toString()
                 : // Legacy mode: show 1:1 input amount
                   inputAmount
             }

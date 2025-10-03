@@ -37,17 +37,19 @@ export const useFlashRedeemerMetadata = () => {
   })
 }
 
-export const useFlashRedeemerEstimation = (optionAmount: string) => {
+export const useFlashRedeemerEstimation = (optionAmount: string, paymentTokenDecimals?: number) => {
   const chainId = useChainId()
   const enabled = useIsFlashRedeemerEnabled()
   const { data: optionsToken } = useOptionsToken()
   const { data: protocolToken } = useProtocolToken()
   const optionDecimals = optionsToken?.decimals ?? 18
   const underlyingDecimals = protocolToken?.decimals ?? 18
+  const paymentDecimals = paymentTokenDecimals ?? 18
 
   return useQuery({
-    queryKey: ['flashRedeemerEstimation', chainId, optionAmount, optionDecimals, underlyingDecimals],
-    queryFn: () => fetchFlashRedeemerEstimation(chainId, optionAmount, optionDecimals, underlyingDecimals),
+    queryKey: ['flashRedeemerEstimation', chainId, optionAmount, optionDecimals, underlyingDecimals, paymentDecimals],
+    queryFn: () =>
+      fetchFlashRedeemerEstimation(chainId, optionAmount, optionDecimals, underlyingDecimals, paymentDecimals),
     enabled: !!chainId && enabled && !!optionAmount && Number(optionAmount) > 0,
     staleTime: 30_000,
   })

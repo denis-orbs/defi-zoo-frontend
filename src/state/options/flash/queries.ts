@@ -63,6 +63,7 @@ export const fetchFlashRedeemerEstimation = async (
   optionAmount: string,
   optionTokenDecimals: number,
   underlyingTokenDecimals: number,
+  paymentTokenDecimals: number = 18,
 ): Promise<FlashRedeemerEstimation | null> => {
   const contract = getFlashRedeemerContract()
   if (!contract) return null
@@ -102,14 +103,14 @@ export const fetchFlashRedeemerEstimation = async (
     return {
       optionAmount: new BigNumber(formatUnits(result.optionAmount, optionTokenDecimals)),
       optionAmountRaw: new BigNumber(result.optionAmount.toString()),
-      // TODO: Only valid for UNI, not USDC
-      paymentAmount: new BigNumber(formatUnits(result.paymentAmount, 18)), // Payment token decimals (UNI/USDC typically 18/6)
+      paymentAmount: new BigNumber(formatUnits(result.paymentAmount, paymentTokenDecimals)),
       paymentAmountRaw: new BigNumber(result.paymentAmount.toString()),
       underlyingReceived: new BigNumber(formatUnits(result.underlyingReceived, underlyingTokenDecimals)),
       underlyingReceivedRaw: new BigNumber(result.underlyingReceived.toString()),
       flashLoanFee: new BigNumber(formatUnits(result.flashLoanFee, underlyingTokenDecimals)),
       flashLoanFeeRaw: new BigNumber(result.flashLoanFee.toString()),
       optionTokenDecimals,
+      paymentTokenDecimals,
       underlyingTokenDecimals,
     }
   } catch (error) {

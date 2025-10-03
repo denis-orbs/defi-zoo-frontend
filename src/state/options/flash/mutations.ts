@@ -9,8 +9,8 @@ interface FlashRedeemArgs {
   chainId: number
   optionAmount: string
   optionTokenDecimals: number
-  minUnderlyingOut?: string
-  underlyingTokenDecimals?: number
+  minUnderlyingOut: string
+  underlyingTokenDecimals: number
 }
 
 export const flashRedeem = async ({
