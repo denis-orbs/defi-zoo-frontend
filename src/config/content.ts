@@ -479,16 +479,17 @@ const projectContentConfig: Record<
       },
     ],
     homeContent: {
-      heroTitle: 'Ionex is the premier stablecoin DEX on Plasma Network',
+      heroTitle: 'Plasma’s Trading Hub',
       heroText:
-        "Experience zero-fee USDT transfers, institutional-grade DeFi infrastructure, and lightning-fast trading on the world's first stablecoin-native blockchain.",
-      heroDesktopBackground: '/projects/catex/hero.png',
+        'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution—built for stablecoins.',
+
+      heroDesktopBackground: '/projects/ionex/hero.png',
       // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       heroLogo: '/projects/ionex/tokenLogo.png',
       tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
       metadataDescription:
-        "Ionex is the premier stablecoin DEX on Plasma Network. Experience zero-fee USDT transfers, institutional-grade DeFi infrastructure, and lightning-fast trading on the world's first stablecoin-native blockchain.",
+        'Ionex is Plasma’s trading hub, deep liquidity, and unified spot and perps with institutional‑grade execution.',
       tradeCard: {
         title: 'Perps and Spot in a single hub',
         description:
@@ -556,13 +557,13 @@ const projectContentConfig: Record<
     },
     socials: {
       twitter: 'https://x.com/IonexTrade',
-      // discord: 'https://discord.gg/ionex',
+      discord: 'https://discord.gg/QzWsSXT4JW',
       telegram: 'https://t.me/IonexTrade',
       // medium: 'https://medium.com/@ionexfi',
       legalDisclaimer: 'https://docs.ionex.trade/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://analytics.ionex.fi',
       docs: 'https://docs.ionex.trade',
-      gtag: 'G-FLUIDEX12345',
+      gtag: 'G-2SR3D54P1C',
     },
   },
 }

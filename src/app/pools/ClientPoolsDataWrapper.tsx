@@ -147,7 +147,7 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
         strategyMatch
       )
     })
-  }, [pairs, isInactive, poolType, strategy, search, chainId])
+  }, [pairs, isInactive, poolType, strategy, search])
 
   const filteredUserPools = useMemo(() => {
     if (!pairs) return []

@@ -229,6 +229,15 @@ function Header() {
             // isHighlight: true,
           }
         : null,
+      // isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi)
+      //   ? {
+      //       label: t('Perps'),
+      //       onClickHandler: () => {
+      //         window.open('https://pro.ionex.trade/trade/BTCUSDT', '_blank')
+      //       },
+      //       isHighlight: true,
+      //     }
+      //   : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
@@ -237,7 +246,7 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
-            isHighlight: true,
+            isHighlight: false,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
@@ -364,13 +373,6 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
-          isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi)
-            ? {
-                heading: t('Perps'),
-                subheading: `${t('Coming soon..')}`,
-                onClickHandler: () => {},
-              }
-            : null,
           isFeatureEnabled(chainId, FeatureFlag.Roar2EarnSubMenu)
             ? {
                 heading: t('Roar2Earn'),
