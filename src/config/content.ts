@@ -481,8 +481,7 @@ const projectContentConfig: Record<
     homeContent: {
       heroTitle: 'Plasma’s Trading Hub',
       heroText:
-        'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution—built for stablecoins.',
-
+        'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution, built for stablecoins.',
       heroDesktopBackground: '/projects/ionex/hero.png',
       // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
       heroLogo: '/projects/ionex/tokenLogo.png',
@@ -553,7 +552,7 @@ const projectContentConfig: Record<
     },
     footerContent: {
       description:
-        "Ionex is Plasma's premier stablecoin DEX — built for efficient trading, deep liquidity, and institutional-grade DeFi infrastructure",
+        "Ionex is Plasma's premier stablecoin DEX. Built for efficient trading, deep liquidity, and institutional-grade DeFi infrastructure",
     },
     socials: {
       twitter: 'https://x.com/IonexTrade',
