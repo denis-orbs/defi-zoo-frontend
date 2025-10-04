@@ -33,7 +33,6 @@ import ProjectPools from './ProjectPools'
 enum Strategy {
   ALL = 'All',
   GAMMA = 'Gamma',
-  DEFIEDGE = 'Defiedge',
   ICHI = 'Ichi',
 }
 
@@ -83,7 +82,9 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
 
     let filtered = []
 
-    filtered = pairs.filter(pair => (isInactive ? pair?.highApr === 0 : pair?.highApr > 0))
+    filtered = pairs.filter(pair =>
+      isInactive ? pair?.highApr === 0 && pair?.points?.length === 0 : pair?.highApr > 0 || pair?.points?.length > 0,
+    )
 
     if (poolType !== PoolType.ALL) {
       filtered = filtered.filter(item => {
@@ -103,8 +104,6 @@ export default function ClientPoolsDataWrapper({ initialPairs, initialPools }: P
           switch (strategy) {
             case Strategy.GAMMA:
               return sub.manager === Manager.GAMMA
-            case Strategy.DEFIEDGE:
-              return sub.manager === Manager.DEFIEDGE
             case Strategy.ICHI:
               return sub.manager === Manager.ICHI
             default:

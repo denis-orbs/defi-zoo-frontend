@@ -70,6 +70,7 @@ function formatPairData(
         .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
       return Math.max(max, subpoolExtraRewardsApr)
     }, 0) || 0
+  const noClick = pair?.highApr === 0 && pair?.points?.length === 0
   return {
     id: `pair-${pair.symbol}-${idx}`,
     symbol: pair.symbol,
@@ -125,7 +126,7 @@ function formatPairData(
               apr={maxTotalApr}
               subPools={pair.subpools}
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
-              noClick={maxTotalApr === 0}
+              noClick={noClick}
             />
           </>
         )}
