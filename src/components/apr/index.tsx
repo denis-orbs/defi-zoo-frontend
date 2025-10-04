@@ -87,9 +87,8 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
     <div className='flex flex-col gap-2'>
       <div className='flex justify-between gap-2'>
         <TextHeading className='text-xs'>{pool.title}</TextHeading>
-        <Paragraph className='text-xs'>{formatAmount(totalApr)}%</Paragraph>
+        <Paragraph className='text-xs'>{totalApr > 0 ? `${formatAmount(totalApr)}%` : '∞'}</Paragraph>
       </div>
-
       {/* Extra rewards section */}
       {allRewards.length > 0 &&
         allRewards.map((reward, idx) => (
@@ -202,6 +201,13 @@ export default function AprDisplay({
   const chainId = useChainId()
   const showExtraRewardsColumn = isFeatureEnabled(chainId, FeatureFlag.ShowExtraRewardsColumn)
 
+  const allPoints = useMemo(() => {
+    if (isPool) {
+      return Array.from(new Map(subPools.flatMap(pool => pool.points || []).map(point => [point.name, point])).values())
+    }
+    return points
+  }, [isPool, subPools, points])
+
   // Calculate maximum APR
   const maxApr = useMemo(() => {
     if (isPool) {
@@ -248,11 +254,6 @@ export default function AprDisplay({
       (reward, index, self) => index === self.findIndex(r => r.symbol === reward.symbol),
     )
 
-    // For pool display, collect and properly deduplicate points across all subpools
-    const allPoints = isPool
-      ? Array.from(new Map(subPools.flatMap(pool => pool.points || []).map(point => [point.name, point])).values())
-      : points
-
     const allItems = [...uniqueRewards, ...allPoints]
 
     return allItems.length > 0 ? (
@@ -281,7 +282,7 @@ export default function AprDisplay({
         ))}
       </div>
     ) : null
-  }, [isPool, subPools, extraRewards, points, minimal, currentColors])
+  }, [isPool, subPools, extraRewards, allPoints, minimal, currentColors])
 
   // Position dropdown
   useEffect(() => {
@@ -324,11 +325,17 @@ export default function AprDisplay({
           `}
           />
         )}
-        <span
-          className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'} text-gradient-numbers`}
-        >
-          {formatAmount(maxApr, true)}%
-        </span>
+        {maxApr > 0 ? (
+          <span
+            className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'} text-gradient-numbers`}
+          >
+            {formatAmount(maxApr, true)}%
+          </span>
+        ) : (
+          <span className={`text-xs font-bold ${!showExtraRewardsColumn && 'text-primary-500'}`}>
+            {allPoints?.length > 0 ? 'Points' : '-'}
+          </span>
+        )}
         {!minimal && !showExtraRewardsColumn && allIcons}
       </div>
 
