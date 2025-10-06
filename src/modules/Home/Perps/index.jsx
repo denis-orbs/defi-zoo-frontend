@@ -82,11 +82,7 @@ function Perps() {
                     'Our architecture is highly capital-efficient. Our just-in-time secure and decentralized liquidity allows for the most liquid trading market at low costs.',
                   )}
                 </span>
-                <OutlinedButton
-                  // onClick={() => window.open('https://pro.ionex.trade/trade/BTCUSDT', '_blank')}
-                  className='w-full'
-                  disabled
-                >
+                <OutlinedButton onClick={() => window.open('https://pro.ionex.trade', '_blank')} className='w-full'>
                   {t('Coming Soon')}
                 </OutlinedButton>
               </div>
