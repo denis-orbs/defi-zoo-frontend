@@ -2,7 +2,6 @@
 
 import Spline from '@splinetool/react-spline'
 import { motion } from 'framer-motion'
-import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
@@ -26,7 +25,6 @@ import { ProjectCore } from '@/modules/Home/Stats/Features/ProjectCore'
 // t('home.liquidityCard.description')
 
 function Hero() {
-  const { push } = useRouter()
   const { t } = useTranslation()
   const { currentProject } = useProject()
   return (
@@ -54,7 +52,10 @@ function Hero() {
           <p className='color-neutral-200 heading-[30px]  text-left text-[16px] md:text-[18px] '>
             {t(currentProject.homeContent.heroText)}
           </p>
-          <TrailingButton className='z-30 mt-8 max-w-[180px] lg:mt-10' onClick={() => push('/swap')}>
+          <TrailingButton
+            className='z-30 mt-8 max-w-[180px] lg:mt-10'
+            onClick={() => window.open('https://pro.ionex.trade', '_blank')}
+          >
             {t(currentProject.homeContent.tradeButton)}
           </TrailingButton>
           {/* <MainHero /> */}
