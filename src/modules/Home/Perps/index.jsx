@@ -4,7 +4,7 @@ import Image from 'next/image'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { OutlinedButton } from '@/components/buttons/Button'
+import { TrailingButton } from '@/components/buttons/Button'
 
 import { Grid } from '../Ecosystem/Grid'
 
@@ -82,13 +82,9 @@ function Perps() {
                     'Our architecture is highly capital-efficient. Our just-in-time secure and decentralized liquidity allows for the most liquid trading market at low costs.',
                   )}
                 </span>
-                <OutlinedButton
-                  // onClick={() => window.open('https://pro.ionex.trade/trade/BTCUSDT', '_blank')}
-                  className='w-full'
-                  disabled
-                >
-                  {t('Coming Soon')}
-                </OutlinedButton>
+                <TrailingButton onClick={() => window.open('https://pro.ionex.trade', '_blank')} className='w-full'>
+                  {t('Long Now')}
+                </TrailingButton>
               </div>
             </div>
           </div>
