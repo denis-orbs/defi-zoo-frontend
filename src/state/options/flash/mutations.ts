@@ -35,6 +35,6 @@ export const flashRedeem = async ({
     functionName: 'flashRedeem',
     args: [optionAmountWei, minUnderlyingWei],
     title: 'Flash Redeem Options',
-    description: `Flash redeem ${optionAmount} options`,
+    description: `Flash redeem ${Number(optionAmount).toFixed(2)} options`,
   })
 }
