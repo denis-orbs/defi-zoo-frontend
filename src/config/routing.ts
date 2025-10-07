@@ -36,8 +36,8 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.KYBER, enabled: true },
   ],
   [tac.id]: [
-    // { source: QuoteSource.INTEGRAL, enabled: true },
     { source: QuoteSource.INTEGRAL, enabled: true },
+    { source: QuoteSource.INTEGRAL_SMART_ROUTER, enabled: true },
     { source: QuoteSource.V1, enabled: true },
   ],
 }
