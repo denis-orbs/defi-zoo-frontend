@@ -96,4 +96,16 @@ export interface MerklRewards {
   userRewards: UserRewardsMerkl[]
   totalUsd: number
   chainRewards: ChainRewardsResponse[]
+  filteredResults: {
+    campaignId: string
+    identifiers: string[]
+    amount: number
+    token: {
+      address: string
+      chainId: number
+      symbol: string
+      decimals: number
+      price: number
+    }
+  }[]
 }

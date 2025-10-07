@@ -375,13 +375,13 @@ const projectContentConfig: Record<
     <p>By working together, the SNAP community creates deeper markets and better prices for all.</p>`,
     },
     socials: {
-      twitter: 'https://x.com/SNAPonTAC',
+      twitter: 'https://x.com/SNAP_DEX',
       discord: '',
-      medium: '',
-      telegram: 'https://t.me/SNAPonTAC',
-      legalDisclaimer: '',
+      medium: 'https://blog.snap.club/',
+      telegram: 'https://t.me/SNAP_DEX',
+      legalDisclaimer: 'https://snap-3.gitbook.io/snap-docs/info-and-security/legal-disclaimer',
       analyticsUrl: '',
-      docs: '',
+      docs: 'https://snap-3.gitbook.io/snap-docs',
       gtag: 'G-ZM8VNG810L',
     },
     footerContent: {

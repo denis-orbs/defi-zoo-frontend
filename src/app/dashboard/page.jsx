@@ -124,13 +124,13 @@ export default function HoldingsPage() {
         break
 
       case FILTERS.Manual:
-        result = userManuals
+        result = [...(userManuals ?? []), ...(integralPools ?? [])]
         break
 
       default:
         validPools = stakedOnly ? stakedPools : userPools
         validManuals = userManuals || []
-        result = [...validPools, ...validManuals]
+        result = [...(validPools ?? []), ...(validManuals ?? []), ...(integralPools ?? [])]
         break
     }
 
@@ -152,6 +152,7 @@ export default function HoldingsPage() {
   }, [
     userPools,
     userManuals,
+    integralPools,
     filter,
     searchText,
     stakedOnly,
@@ -297,11 +298,13 @@ export default function HoldingsPage() {
                 {isMerklRewardsEnabled && <ClaimAllMerklReward />}
               </div>
             </div>
-            {userPools.length > 0 || userManuals?.length > 0 || integralPools.length > 0 ? (
+            {userPools.length > 0 || userManuals?.length > 0 || integralPools?.length > 0 ? (
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (
                     <ManualPosition pool={pool} key={`pool-${idx}`} />
+                  ) : pool.type === 'Integral' ? (
+                    <MyIntegralPositionCard pool={pool} key={`pool-${idx}`} />
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
                       {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}
@@ -309,9 +312,6 @@ export default function HoldingsPage() {
                     </React.Fragment>
                   ),
                 )}
-                {integralPools.map(pool => (
-                  <MyIntegralPositionCard pool={pool} key={pool.address} />
-                ))}
               </div>
             ) : (
               <div className='flex w-full flex-col items-center justify-center gap-4 px-6 py-[120px]'>

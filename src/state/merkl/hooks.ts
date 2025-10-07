@@ -15,13 +15,66 @@ export const useGetAllRewardsMerkl = () => {
     queryFn: async () => {
       const response = await fetch(`https://api.merkl.xyz/v4/opportunities?name=${currentProject.title.toLowerCase()}`)
       const campaignsListData: MerklCampaign[] = await response.json()
+
+      const identifiers = campaignsListData.flatMap(campaign => campaign.aprRecord.breakdowns.map(b => b.identifier))
+
+      const uniqueIdentifiers = [...new Set(identifiers)]
+
       const responseRewards = await fetch(
         `https://api.merkl.xyz/v4/users/${account}/rewards?chainId=${chainId}&claimableOnly=true`,
       )
       const chainRewards: ChainRewardsResponse[] = await responseRewards.json()
-      const identifiers = campaignsListData.flatMap(campaign => campaign.aprRecord.breakdowns.map(b => b.identifier))
 
-      const uniqueIdentifiers = [...new Set(identifiers)]
+      const validBreakdowns = chainRewards.flatMap(chainReward =>
+        chainReward.rewards.flatMap(reward =>
+          reward.breakdowns
+            .filter(b => {
+              const amount = Number(b.amount)
+              const claimed = Number(b.claimed)
+              return amount - claimed > 0
+            })
+            .map(b => ({
+              ...b,
+              token: reward.token,
+            })),
+        ),
+      )
+
+      const validCampaignIds = [...new Set(validBreakdowns.map(b => b.campaignId))]
+
+      const promiseCampaignsList = await Promise.all(
+        validCampaignIds.map(async campaignId => {
+          try {
+            const res = await fetch(`https://api.merkl.xyz/v4/opportunities/campaigns?campaignId=${campaignId}`)
+            if (!res.ok) return []
+            const data = await res.json()
+            return data.map((c: any) => ({ ...c, campaignId }))
+          } catch {
+            return []
+          }
+        }),
+      )
+
+      const flattenedCampaigns = promiseCampaignsList.flat()
+
+      const combinedResults = validBreakdowns.map(breakdown => {
+        const relatedCampaign = flattenedCampaigns.find(c => c.campaignId === breakdown.campaignId)
+        const breakdownsIdentifiers = relatedCampaign?.aprRecord?.breakdowns?.map((b: any) => b.identifier) ?? []
+
+        return {
+          campaignId: breakdown.campaignId,
+          identifiers: breakdownsIdentifiers,
+          amount: Number(breakdown.amount) - Number(breakdown.claimed),
+          token: breakdown.token,
+        }
+      })
+      const filteredResults = combinedResults
+        .map(result => {
+          const filteredIdentifiers = result.identifiers.filter(id => uniqueIdentifiers.includes(id))
+          return { ...result, identifiers: filteredIdentifiers }
+        })
+        .filter(result => result.identifiers.length > 0)
+
       const userRewards = chainRewards.flatMap(chainReward =>
         chainReward.rewards
           .map(reward => {
@@ -49,24 +102,20 @@ export const useGetAllRewardsMerkl = () => {
           ),
       )
 
-      const totalUsd = userRewards.reduce((globalAcc, reward) => {
-        const totalAmount = reward.breakdowns.reduce(
-          (acc, b) => acc + (BigInt(b.amount) - BigInt(b.claimed)),
-          BigInt(0),
-        )
-
-        const normalized = Number(totalAmount) / 10 ** reward.token.decimals
-
-        return globalAcc + normalized * reward.token.price
+      const totalUsd = filteredResults.reduce((acc, item) => {
+        const amount = item.amount / 10 ** item.token.decimals
+        const price = item.token?.price ?? 0
+        return acc + amount * price
       }, 0)
       return {
         userRewards,
         totalUsd,
         chainRewards,
+        filteredResults,
       }
     },
     enabled: !!chainId && !!account,
-    placeholderData: { userRewards: [], totalUsd: 0, chainRewards: [] },
+    placeholderData: { userRewards: [], totalUsd: 0, chainRewards: [], filteredResults: [] },
     staleTime: 30000,
     refetchInterval: 600_000, // 10 minutes
   })

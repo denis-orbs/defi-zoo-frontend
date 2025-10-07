@@ -55,7 +55,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     queryKey: ['basePools', chainId, assets],
     queryFn: async () => {
       const pools = await fetchPools({ chainId, assets })
-      return enrichPoolsWithGaugeData(pools, assets, merklRewards?.userRewards)
+      return enrichPoolsWithGaugeData(pools, assets, merklRewards)
     },
     enabled: Boolean(chainId && assets?.length > 0),
     placeholderData: prev => prev || initialPools,

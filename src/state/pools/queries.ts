@@ -9,7 +9,7 @@ import { poolSanityCheck } from '@/lib/sanityCheck'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
 import { IntegralPoolListItem } from '@/state/integral/types'
-import { UserRewardsMerkl } from '@/state/merkl/types'
+import { MerklRewards } from '@/state/merkl/types'
 
 import { PairInfo, Pool } from './types'
 
@@ -287,7 +287,7 @@ export async function fetchUserIntegralPoolData({
 export async function enrichPoolsWithGaugeData(
   pools: Pool[],
   assets: Asset[],
-  merklUserRewards?: UserRewardsMerkl[],
+  merklUserRewards?: MerklRewards,
 ): Promise<Pool[]> {
   const totalWeight = pools.reduce((sum, pool) => {
     const weight = new BigNumber(pool.gauge?.weight || 0)
@@ -354,24 +354,36 @@ export async function enrichPoolsWithGaugeData(
     // Enrich extra rewards with token info
     const enrichedExtraRewards = pool.extraRewards?.map(reward => {
       const matchingAsset = assets.find(a => a.address.toLowerCase() === reward.tokenAddress.toLowerCase())
-      const merklReward = merklUserRewards
-        ?.find(r => r.token.address.toLowerCase() === reward.tokenAddress.toLowerCase())
-        ?.breakdowns.find(
-          b => b.campaignId === reward.campaignId || b.reason?.toLowerCase().includes(pool.address.toLowerCase()),
+
+      const merklReward = merklUserRewards?.filteredResults?.find(r => {
+        const campaignMatch = r.campaignId?.toLowerCase() === reward.campaignId?.toLowerCase()
+
+        const identifierMatch = r.identifiers.some(
+          id =>
+            id.toLowerCase() === reward.campaignId?.toLowerCase() ||
+            id.toLowerCase().includes(reward.campaignId?.toLowerCase()),
         )
+
+        return campaignMatch || identifierMatch
+      })
+
       let amount = 0
       if (merklReward) {
         amount =
-          new BigNumber(merklReward.amount).minus(new BigNumber(merklReward.claimed)).toNumber() /
-          10 ** (matchingAsset?.decimals || 18)
+          new BigNumber(merklReward.amount).toNumber() /
+          10 ** (matchingAsset?.decimals || merklReward.token.decimals || 18)
       }
+
+      const price = reward.rewardPrice || merklReward?.token.price || matchingAsset?.price || 0
+
+      const amountUsd = new BigNumber(amount).times(price).toNumber()
+
       return {
         ...reward,
-        symbol: matchingAsset?.symbol || '',
+        symbol: matchingAsset?.symbol || merklReward?.token.symbol || '',
         logoURI: matchingAsset?.logoURI || '',
         amount,
-        amountUsd:
-          new BigNumber(amount).times(reward.rewardPrice || 0).toNumber() / 10 ** (matchingAsset?.decimals || 18),
+        amountUsd,
       }
     })
 
