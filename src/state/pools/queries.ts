@@ -369,9 +369,9 @@ export async function enrichPoolsWithGaugeData(
 
       let amount = 0
       if (merklReward) {
-        amount =
-          new BigNumber(merklReward.amount).toNumber() /
-          10 ** (matchingAsset?.decimals || merklReward.token.decimals || 18)
+        amount = new BigNumber(merklReward.amount)
+          .div(new BigNumber(10).pow(matchingAsset?.decimals || merklReward.token.decimals || 18))
+          .toNumber()
       }
 
       const price = reward.rewardPrice || merklReward?.token.price || matchingAsset?.price || 0

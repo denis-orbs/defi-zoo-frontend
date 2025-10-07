@@ -29,7 +29,7 @@ export function TokenAmountCard({
   const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
   const balance = useCurrencyBalance(currency)
   const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
-  const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const { t } = useTranslation()
@@ -49,12 +49,12 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wrappedNattiveBalance ? Number(wrappedNattiveBalance?.toExact()) : 0) +
+        (wrappedNativeBalance ? Number(wrappedNativeBalance?.toExact()) : 0) +
         (nativeCurrencyBalance ? Number(nativeCurrencyBalance?.toExact()) : 0)
       ).toFixed(5)
     }
     return balance?.toSignificant()
-  }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
+  }, [balance, isDouble, wrappedNativeBalance, nativeCurrencyBalance])
 
   const percents = useMemo(
     () => [

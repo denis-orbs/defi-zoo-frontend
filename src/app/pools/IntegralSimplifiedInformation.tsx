@@ -72,14 +72,12 @@ export default function IntegralSimplifiedInformation({
               />
 
               {mergeRewards(extraRewards).map(reward => (
-                <div key={`extra-reward-${reward.tokenAddress}`} className='flex items-start justify-between gap-2'>
-                  <TokenAmountRow
-                    key={`extra-reward-${reward.tokenAddress}`}
-                    logoURI={reward?.logoURI}
-                    symbol={reward?.symbol}
-                    amount={reward?.amount}
-                  />
-                </div>
+                <TokenAmountRow
+                  key={`extra-reward-${reward.tokenAddress}`}
+                  logoURI={reward?.logoURI}
+                  symbol={reward?.symbol}
+                  amount={reward?.amount}
+                />
               ))}
             </div>
           </CustomTooltip>

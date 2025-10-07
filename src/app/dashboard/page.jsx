@@ -303,7 +303,7 @@ export default function HoldingsPage() {
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (
                     <ManualPosition pool={pool} key={`pool-${idx}`} />
-                  ) : pool.type === 'Integral' ? (
+                  ) : pool.type === PoolType.INTEGRAL ? (
                     <MyIntegralPositionCard pool={pool} key={`pool-${idx}`} />
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>

@@ -103,7 +103,11 @@ export default function MyPoolsPositionsTable({
       uniqueSubpools.flatMap((pool, subIndex) => {
         const positions = pool.positions?.length ? pool.positions : pool.account ? [pool.account] : []
         return positions
-          .filter(pos => pos?.gaugeBalance?.gt(0) || pos?.lpBalance?.gt(0))
+          .filter(
+            pos =>
+              (pos?.gaugeBalance instanceof BigNumber && pos.gaugeBalance.gt(0)) ||
+              (pos?.lpBalance instanceof BigNumber && pos.lpBalance.gt(0)),
+          )
           .map((pos, posIndex) => {
             const extraRewardsApr = (pool?.extraRewards || [])
               .filter(reward => !reward.isFinished)
@@ -191,9 +195,9 @@ export default function MyPoolsPositionsTable({
                             amount={pos.gaugeEarned.toNumber()}
                           />
                         )}
-                        {pos.extraRewards.map(reward => (
+                        {pos.extraRewards.map((reward, index) => (
                           <TokenAmountRow
-                            key={`pos-extrareward-${reward.address}`}
+                            key={`pos-extrareward-${reward.address}-${index}`}
                             logoURI={reward?.logoURI}
                             symbol={reward?.symbol}
                             amount={reward?.formattedAmount}

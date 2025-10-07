@@ -33,7 +33,7 @@ export function TokenAmountCard({
   const chainId = useChainId()
   const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
   const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
-  const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const balance = useCurrencyBalance(currency)
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
@@ -48,12 +48,12 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0) +
+        (wrappedNativeBalance ? Number(wrappedNativeBalance.toExact()) : 0) +
         (nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0)
       ).toFixed(5)
     }
     return balance?.toSignificant()
-  }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
+  }, [balance, isDouble, wrappedNativeBalance, nativeCurrencyBalance])
 
   const maxAmount = useMemo(() => {
     if (!balance) return undefined
@@ -64,12 +64,12 @@ export function TokenAmountCard({
     if (!isDouble) {
       return maxAmount ? new BigNumber(maxAmount.toExact()) : undefined
     }
-    const wrapped = wrappedNattiveBalance ? Number(wrappedNattiveBalance.toExact()) : 0
+    const wrapped = wrappedNativeBalance ? Number(wrappedNativeBalance.toExact()) : 0
     const native = nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0
-    const safeNative = balance ? Number(maxAmountSpend(balance).toExact()) : native
+    const safeNative = balance && maxAmountSpend(balance) ? Number(maxAmountSpend(balance).toExact()) : native
 
     return new BigNumber(wrapped + safeNative)
-  }, [isDouble, maxAmount, balance, wrappedNattiveBalance, nativeCurrencyBalance])
+  }, [isDouble, maxAmount, balance, wrappedNativeBalance, nativeCurrencyBalance])
   const percents = useMemo(
     () => [
       {
