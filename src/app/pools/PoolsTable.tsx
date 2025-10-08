@@ -54,7 +54,7 @@ function formatPairData(
 
   const volume24h = pair.dayVolume || 0
   const feesGenerated = pair.dayFees || 0
-  const apr = pair.apr || 0
+  const apr = Number(pair.apr) || 0
 
   // Fixed unsafe optional chaining - added null check for subpools array
   const maxTotalApr =
@@ -70,6 +70,7 @@ function formatPairData(
         .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
       return Math.max(max, subpoolExtraRewardsApr)
     }, 0) || 0
+  const noClick = pair?.highApr === 0 && pair?.points?.length === 0
   return {
     id: `pair-${pair.symbol}-${idx}`,
     symbol: pair.symbol,
@@ -125,6 +126,7 @@ function formatPairData(
               apr={maxTotalApr}
               subPools={pair.subpools}
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
+              noClick={noClick}
             />
           </>
         )}

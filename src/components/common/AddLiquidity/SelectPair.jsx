@@ -30,11 +30,13 @@ export default function SelectPair({
   const [isFirstSelected, setIsFirstSelected] = useState(false)
   const { t } = useTranslation()
   const chainId = useChainId()
+  const isShowConcLiquidityEnabled = isFeatureEnabled(chainId, FeatureFlag.ShowConcLiquidity)
   const isClassicDexEnabled = isFeatureEnabled(chainId, FeatureFlag.ClassicDex)
 
   const poolTypesData = useMemo(() => {
-    const selections = [
-      {
+    const selections = []
+    if (isShowConcLiquidityEnabled) {
+      selections.push({
         content: (
           <div className='flex flex-1 flex-col gap-1'>
             <TextHeading>{t('Concentrated Liquidity')}</TextHeading>
@@ -45,8 +47,8 @@ export default function SelectPair({
         onClickHandler: () => {
           setPairType(PAIR_TYPES.LSD)
         },
-      },
-    ]
+      })
+    }
 
     if (isClassicDexEnabled) {
       selections.push(
@@ -78,7 +80,7 @@ export default function SelectPair({
     }
 
     return selections
-  }, [pairType, setPairType, t, isClassicDexEnabled])
+  }, [pairType, setPairType, t, isClassicDexEnabled, isShowConcLiquidityEnabled])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {

@@ -169,6 +169,7 @@ export async function buildPairs({
 
     const highApr = validAprs.length > 0 ? validAprs[0].toNumber() : 0
     const lowApr = validAprs.length > 0 ? validAprs[validAprs.length - 1].toNumber() : 0
+    const points = matchingPools.find(pool => pool.points?.length > 0)
 
     const apr =
       validAprs.length === 0
@@ -189,7 +190,8 @@ export async function buildPairs({
       symbol: `${symbol0}/${symbol1}`,
       manager: pair.manager,
       variant: pair.variant,
-      points: pair.points,
+      points: pair.points ? pair.points : points ? points.points : [],
+      hasPoints: points ? points.points.length > 0 : false,
       token0,
       token1,
       apr,

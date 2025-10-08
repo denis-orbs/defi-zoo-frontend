@@ -21,6 +21,7 @@ export interface SubPool {
   type: string
   gauge: {
     apr: number
+    rewardPerSecond: number
   }
   extraRewards?: ExtraReward[]
   points?: PointData[]

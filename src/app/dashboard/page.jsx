@@ -301,7 +301,7 @@ export default function HoldingsPage() {
                 {isMerklRewardsEnabled && <ClaimAllMerklReward />}
               </div>
             </div>
-            {userPools.length > 0 || userManuals?.length > 0 || integralPools?.length > 0 ? (
+            {filteredPools?.length > 0 || integralPools.length > 0 ? (
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (

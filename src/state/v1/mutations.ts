@@ -125,13 +125,13 @@ export const removeLiquidityFromV1Pool = async ({
   ]
 
   if (pair.token0.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
-    func = TAX_ASSETS[chainId].includes(pair.token1.address.toLowerCase())
+    func = TAX_ASSETS[chainId]?.includes(pair.token1.address.toLowerCase())
       ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
       : 'removeLiquidityETH'
     params = [pair.token1.address, isStable, sendAmount, sendAmount1Min, sendAmount0Min, recipient, deadlineVal]
   }
   if (pair.token1.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
-    func = TAX_ASSETS[chainId].includes(pair.token0.address.toLowerCase())
+    func = TAX_ASSETS[chainId]?.includes(pair.token0.address.toLowerCase())
       ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
       : 'removeLiquidityETH'
     params = [pair.token0.address, isStable, sendAmount, sendAmount0Min, sendAmount1Min, recipient, deadlineVal]
