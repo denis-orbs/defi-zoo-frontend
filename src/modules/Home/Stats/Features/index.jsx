@@ -58,9 +58,9 @@ export function Features() {
 
   const featuresInfo = {
     introduction: {
-      heading: currentProject.homeContent.tradeCard.title,
+      heading: currentProject.homeContent.tradeCard?.title || 'Trade Smarter',
       title: t('features.introducing', { project: currentProject.title }),
-      description: currentProject.homeContent.tradeCard.description,
+      description: currentProject.homeContent.tradeCard?.description,
       buttonAction: '',
       background: '',
       label: t('features.tradeNow'),
@@ -69,7 +69,7 @@ export function Features() {
       },
     },
     stake_and_earn: {
-      heading: currentProject.homeContent.stakeCard.title,
+      heading: currentProject.homeContent.stakeCard?.title,
       title: t('features.passiveIncome'),
       description: currentProject.homeContent.stakeCard?.description || 'Stake Description',
       buttonAction: '',
@@ -80,8 +80,8 @@ export function Features() {
       },
     },
     project_core: {
-      heading: currentProject.homeContent.liquidityCard.title,
-      title: currentProject.homeContent.liquidityCard.title,
+      heading: currentProject.homeContent.liquidityCard?.title,
+      title: currentProject.homeContent.liquidityCard?.title,
       description:
         currentProject.homeContent.liquidityCard?.description ||
         `${currentProject.title}'s smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high return when swapping one cryptocurrency for another.`,
