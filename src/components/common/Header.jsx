@@ -317,6 +317,13 @@ function Header() {
             isHighlight: chainId !== unichain.id,
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Blog) && currentProject.socials.medium !== ''
+        ? {
+            label: t('Blog'),
+            active: pathname.includes('/blog'),
+            onClickHandler: () => window.open(currentProject.socials.medium, '_blank'),
+          }
+        : null,
       {
         label: t('More'),
         active:
@@ -384,13 +391,6 @@ function Header() {
             : null,
         ].filter(Boolean),
       },
-      isFeatureEnabled(chainId, FeatureFlag.Blog) && currentProject.socials.medium !== ''
-        ? {
-            label: t('Blog'),
-            active: pathname.includes('/blog'),
-            onClickHandler: () => window.open(currentProject.socials.medium, '_blank'),
-          }
-        : null,
     ].filter(Boolean)
   }, [t, pathname, currentProject, push, router])
 
