@@ -16,6 +16,7 @@ import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
+import { useUserBalances } from '@/state/assets'
 import { usePairs } from '@/state/pairs'
 import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
@@ -39,6 +40,8 @@ export default function V1Add({
   const { mutate: addAndStake, isPending: stakePending } = useV1AddAndStake()
   const { data: pairs } = usePairs()
   const { t } = useTranslation()
+  const { data: assets } = useUserBalances()
+  const nativeFormattedBalance = assets?.find(ele => ele.isNative).formattedBalance
 
   const pair = useMemo(
     () =>
@@ -54,6 +57,19 @@ export default function V1Add({
       ),
     [pairs, firstAsset, secondAsset, pairType],
   )
+
+  const getBalance = (asset, nativeBalance) => {
+    if (!asset?.formattedBalance) {
+      return new BigNumber(0)
+    }
+
+    const balance =
+      asset?.isNative || asset?.symbol === NATIVE_WRAPPED[chainId].symbol
+        ? new BigNumber(asset.formattedBalance).plus(nativeBalance || 0)
+        : new BigNumber(asset.formattedBalance)
+
+    return balance
+  }
 
   const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
   const isToNative = secondAsset?.isNative || secondAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
@@ -71,6 +87,17 @@ export default function V1Add({
 
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
+  const firstBalance = useMemo(
+    () => getBalance(firstAsset, nativeFormattedBalance),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [firstAsset, nativeFormattedBalance],
+  )
+
+  const secondBalance = useMemo(
+    () => getBalance(secondAsset, nativeFormattedBalance),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [secondAsset, nativeFormattedBalance],
+  )
   /* eslint-disable */
   const amountToWrap = useMemo(() => {
     if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
@@ -149,14 +176,17 @@ export default function V1Add({
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
       return 'Invalid Amount'
     }
-    if (firstAsset?.balance?.lt(firstAmount)) {
-      return `Insufficient ${firstAsset.symbol} balance`
+
+    if (new BigNumber(firstAmount || 0).gt(firstBalance)) {
+      return `Insufficient ${firstAsset?.symbol} balance`
     }
-    if (secondAsset?.balance?.lt(secondAmount)) {
-      return `Insufficient ${secondAsset.symbol} balance`
+
+    if (new BigNumber(secondAmount || 0).gt(secondBalance)) {
+      return `Insufficient ${secondAsset?.symbol} balance`
     }
+
     return null
-  }, [firstAmount, secondAmount, firstAsset, secondAsset])
+  }, [firstAmount, secondAmount, firstBalance, secondBalance, firstAsset, secondAsset])
 
   const onAddLiquidity = useCallback(() => {
     addLiquidity({
@@ -194,17 +224,17 @@ export default function V1Add({
             <BalanceInput
               title={`${t('Asset')} 1`}
               asset={firstAsset}
-              setAsset={isFromNative ? setFirstAddress : null}
               amount={firstAmount}
               onAmountChange={onFirstChange}
+              maxBalance={isFromNative ? firstBalance : null}
             />
             <PlusCircleIcon className='h-8 w-8 self-center stroke-primary-800' />
             <BalanceInput
               title={`${t('Asset')} 2`}
               asset={secondAsset}
-              setAsset={isToNative ? setSecondAddress : null}
               amount={secondAmount}
               onAmountChange={onSecondChange}
+              maxBalance={isToNative ? secondBalance : null}
             />
           </div>
           {strategy ? (
@@ -294,6 +324,8 @@ export default function V1Add({
 
                         setFirstAmount('')
                         setSecondAmount('')
+                        setFirstAddress(null)
+                        setSecondAddress(null)
                       }}
                     >
                       {stakePending ? t('Adding & Staking...') : t('Add & Stake')}

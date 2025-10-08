@@ -1,6 +1,6 @@
 import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { plasma, SupportedChainIds } from './chains'
 
 export enum FeatureFlag {
   // Misc Features
@@ -29,8 +29,9 @@ export enum FeatureFlag {
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
+  ShowConcLiquidity = 'showConcLiquidity',
   MerklRewards = 'merklRewards',
-  IsFeedbackEnabled = 'isFeedbackEnabled',
+  IsPerpsFugazzi = 'IsPerpsFugazzi',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -66,8 +67,9 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.ShowConcLiquidity]: true,
     [FeatureFlag.Roar2EarnSubMenu]: true,
-    [FeatureFlag.IsFeedbackEnabled]: true,
+    [FeatureFlag.IsPerpsFugazzi]: false,
   },
   [polygon.id]: {
     [FeatureFlag.PreMining]: true,
@@ -84,7 +86,8 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
-    [FeatureFlag.IsFeedbackEnabled]: true,
+    [FeatureFlag.ShowConcLiquidity]: true,
+    [FeatureFlag.IsPerpsFugazzi]: false,
   },
   [unichain.id]: {
     [FeatureFlag.PreMining]: true,
@@ -102,8 +105,25 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
-    [FeatureFlag.Roar2EarnSubMenu]: true,
-    [FeatureFlag.IsFeedbackEnabled]: true,
+    [FeatureFlag.ShowConcLiquidity]: true,
+  },
+  [plasma.id]: {
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.V2ManageLiquidity]: false,
+    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ClassicDex]: true,
+    [FeatureFlag.Uniswap]: false,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.Roar2EarnMainNav]: false,
+    [FeatureFlag.ShowConcLiquidity]: false,
+    [FeatureFlag.Roar2EarnSubMenu]: false,
+    [FeatureFlag.IsPerpsFugazzi]: true,
+    [FeatureFlag.ShowAllPoolDetails]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,
@@ -121,8 +141,8 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,
-    [FeatureFlag.IsFeedbackEnabled]: false,
     [FeatureFlag.Blog]: true,
+    [FeatureFlag.IsPerpsFugazzi]: false,
   },
 }
 

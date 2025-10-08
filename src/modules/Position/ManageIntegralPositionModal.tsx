@@ -114,7 +114,7 @@ export default function ManageIntegralPositionModal({
                 })
               }}
             >
-              Collect Fees(${formatAmount(feesUSD, false, 2)})
+              <span className='text-xs'>Collect Fees(${formatAmount(feesUSD, false, 2)})</span>
             </PrimaryButton>
           </div>
         </div>

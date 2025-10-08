@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
 import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from '@/config/chains'
+import { plasma, SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
 
 // TODO: Remove redundant chainIds, but needs code refactor from previous strategies
@@ -40,6 +40,15 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     chainId: unichain.id,
     decimals: 18,
     logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    address: zeroAddress,
+    isNative: true,
+  },
+  [plasma.id]: {
+    name: 'Plasma',
+    symbol: 'XPL',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WXPL.svg',
     address: zeroAddress,
     isNative: true,
   },
@@ -86,6 +95,14 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
+  },
+  [plasma.id]: {
+    name: 'Wrapped Plasma',
+    symbol: 'WXPL',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/WXPL.svg',
+    address: '0x6100E367285b01F48D07953803A2d8dCA5D19873',
   },
   [tac.id]: {
     name: 'Wrapped Tac',
@@ -138,6 +155,14 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     // This needs to be updated
     address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
   },
+  [plasma.id]: {
+    name: 'Ionex Token',
+    symbol: 'INX',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: '/projects/ionex/tokenLogo.png',
+    address: '0x133a09Dd6169f6F0509658a911F2a82Fc8ab6A0D',
+  },
   [tac.id]: {
     name: 'SNAP',
     symbol: 'SNAP',
@@ -182,6 +207,14 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/bribeToken.png',
     address: '0x7169a1874d4716094bdcE1b86a5cd00212CA1319',
   },
+  [plasma.id]: {
+    name: 'Bribe Vote Escrow Ionex',
+    symbol: 'bveINX',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: '/projects/ionex/veINX.png',
+    address: '0xA5Df3bA1e6ceacD92700AF088c565D4f85591342',
+  },
   [tac.id]: {
     name: '',
     symbol: '',
@@ -224,6 +257,15 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     decimals: 18,
     logoURI: '/projects/catex/optionsToken.png',
     address: '0xeD67a6CbF4b9f3D0D818E158F5E7f4dFB3166783',
+  },
+  [plasma.id]: {
+    // TODO: Change once really used
+    name: 'Options Ionex',
+    symbol: 'INX',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/INX.png',
+    address: '0x133a09Dd6169f6F0509658a911F2a82Fc8ab6A0D',
   },
   [tac.id]: {
     name: '',
@@ -268,6 +310,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/veNft.png',
     address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
+  [plasma.id]: {
+    name: 'veINX',
+    symbol: 'veINX',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: '/projects/ionex/veINX.png',
+    address: '0xdD9C7AAD00Fed3B49C3EbF95F1e3b75c305f5580',
+  },
   [tac.id]: {
     name: '',
     symbol: '',
@@ -311,6 +361,14 @@ export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
     price: 0.04,
     logoURI: '/projects/catex/tokenLogo.png',
     address: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
+  },
+  [plasma.id]: {
+    name: 'Early Ionex',
+    symbol: 'eINX',
+    chainId: plasma.id,
+    decimals: 18,
+    logoURI: '/projects/ionex/earlyToken.png',
+    address: zeroAddress,
   },
   [tac.id]: {
     name: 'Early Catex',
@@ -429,6 +487,24 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
   },
+  [plasma.id]: {
+    USDe: {
+      name: 'USDe',
+      symbol: 'USDe',
+      address: '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34',
+      chainId: plasma.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/USDe.png',
+    },
+    USDT: {
+      name: 'USDT',
+      symbol: 'USDT',
+      address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+      chainId: plasma.id,
+      decimals: 6,
+      logoURI: 'https://cdn.thena.fi/assets/USDT.png',
+    },
+  },
   [tac.id]: {
     USDT: {
       name: 'USDT',
@@ -498,6 +574,16 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       logoURI: 'https://assets.coingecko.com/coins/images/12504/large/uniswap-logo.png?1720676669',
     },
   },
+  [plasma.id]: {
+    ETH: {
+      name: 'ETH',
+      symbol: 'ETH',
+      address: '0x9895D81bB462A195b4922ED7De0e3ACD007c32CB',
+      chainId: plasma.id,
+      decimals: 18,
+      logoURI: 'https://cdn.thena.fi/assets/ETH.png',
+    },
+  },
   [tac.id]: {
     cbBTC: {
       name: 'cbBTC',
@@ -550,6 +636,7 @@ export const TRENDING_ASSETS: Partial<Record<SupportedChainIds, string[]>> = {
     '0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f',
     '0x1a51b19ce03dbe0cb44c1528e34a7edd7771e9af',
     '0x176211869ca2b568f2a7d4ee941e073a821ee1ff',
+    '0x1789e0043623282d5dcc7f213d703c6d8bafbb04',
   ],
   [zircuit.id]: [
     '0x58024021fe3ef613fa76e2f36a3da97eb1454c36',

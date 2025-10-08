@@ -2,7 +2,7 @@ import { Chain, linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { SupportedChainIds } from './chains'
+import { plasma, SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -18,10 +18,10 @@ interface BridgePartner {
 }
 
 interface ProjectSocials {
-  twitter: string
-  discord: string
+  twitter?: string
+  discord?: string
   telegram?: string
-  medium: string
+  medium?: string
   legalDisclaimer: string
   analyticsUrl: string
   docs: string
@@ -74,11 +74,22 @@ export interface ProjectConfig {
     }
     tradeButton: string
     howItWorks?: string
+    featuresV2?: {
+      title: string
+      description: string
+      features: {
+        title: string
+        description: string
+        icon: string
+        bg: string
+      }[]
+    }
   }
   footerContent?: {
     description: string
   }
   socials: ProjectSocials
+  chatbotId: string
 }
 
 // Define chain-specific content without tokens
@@ -101,6 +112,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/lynex/favicon.ico',
       manifest: '/favicon/lynex/site.webmanifest',
     },
+    chatbotId: 'c220075d-6e61-4abd-b6e4-d9f09751cfce',
     bridgePartners: [
       {
         name: 'Linea Bridge',
@@ -192,6 +204,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/ocelex/favicon.ico',
       manifest: '/favicon/ocelex/site.webmanifest',
     },
+    chatbotId: 'e9af7d83-b2a5-4563-98c2-49dc078bea3f',
     bridge: 'https://bridge.zircuit.com/',
     bridgePartners: [],
     homeContent: {
@@ -230,6 +243,7 @@ const projectContentConfig: Record<
       adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
       pix_id: '547YRGUKQRDZVD6RTUFWB7',
     },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/catex/tokenLogo.png',
@@ -284,6 +298,7 @@ const projectContentConfig: Record<
       adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
       pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     bridgePartners: [],
     bridge:
@@ -339,6 +354,7 @@ const projectContentConfig: Record<
     title: 'Snap',
     chain: tac,
     cookie3SiteId: '',
+    chatbotId: '',
     adroll: { adv_id: '', pix_id: '' },
     branding: {
       tokenLogo: '/projects/snap/tokenLogo.png',
@@ -373,6 +389,53 @@ const projectContentConfig: Record<
       howItWorks: `<p><span class='font-semibold'>SNAP is more than just an exchange</span> - It’s a cycle that rewards everyone.</p><br>
     <p>Fees go back to liquidity providers and voters, emissions fuel the most active pools, and protocols can boost liquidity with targeted incentives. </p><br>
     <p>By working together, the SNAP community creates deeper markets and better prices for all.</p>`,
+
+      featuresV2: {
+        title: 'Why Snap with Us?',
+        description: 'Built to boost TAC liquidity growth & ecosystem.',
+        features: [
+          {
+            title: 'Better Prices that Snap',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Snap Insights',
+            description:
+              'Live pool metrics, rewards, and fee flows give LPs and voters clear data for quick decisions.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Liquidity on Tap',
+            description: 'Configurable gauges and incentives let each TAC project shape its own liquidity growth.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Snap-Safe Design',
+            description:
+              'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+            icon: '/svgs/safe.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Rewards that Snap Back',
+            description:
+              'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+            icon: '/svgs/reload.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Snap Support',
+            description:
+              'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+            icon: '/svgs/support.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+        ],
+      },
     },
     socials: {
       twitter: 'https://x.com/SNAP_DEX',
@@ -387,6 +450,119 @@ const projectContentConfig: Record<
     footerContent: {
       description:
         'Snap is TAC’s MetaDEX for smarter trading, deeper liquidity, and fairer fee flow. Built by and for the TAC community.',
+    },
+  },
+  [plasma.id]: {
+    title: 'Ionex',
+    chain: plasma,
+    cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
+    adroll: {
+      adv_id: 'FLUIDEX_ADV_ID_PLACEHOLDER',
+      pix_id: 'FLUIDEX_PIX_ID_PLACEHOLDER',
+    },
+    branding: {
+      tokenLogo: '/projects/ionex/tokenLogo.png',
+      appUrl: 'https://app.ionex.fi',
+      logoUri: '/projects/ionex/logo.svg',
+      favicon: '/favicon/ionex/favicon.ico',
+      manifest: '/favicon/ionex/site.webmanifest',
+    },
+    chatbotId: 'ionex-chatbot-id-placeholder',
+    bridge: 'https://app.plasma.to',
+    externalBridge:
+      'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    bridgePartners: [
+      {
+        name: 'Stargate Bridge',
+        link: 'https://stargate.finance/',
+        logo: 'stargate.svg',
+      },
+    ],
+    homeContent: {
+      heroTitle: 'Plasma’s Trading Hub',
+      heroText:
+        'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution, built for stablecoins.',
+      heroDesktopBackground: '/projects/ionex/hero.png',
+      // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
+      heroLogo: '/projects/ionex/tokenLogo.png',
+      tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Ionex is Plasma’s trading hub, deep liquidity, and unified spot and perps with institutional‑grade execution.',
+      tradeCard: {
+        title: 'Perps and Spot in a single hub',
+        description:
+          'Trade USDT with zero gas fees on Plasma Network. Lightning-fast execution with institutional-grade liquidity and security.',
+      },
+      stakeCard: {
+        title: 'Earn with your Liquidity',
+        description:
+          'Provide liquidity to earn rewards on the most efficient stablecoin trading infrastructure in DeFi.',
+      },
+      liquidityCard: {
+        title: 'State of the art infrastructure',
+        description:
+          "Ionex's smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.",
+      },
+
+      featuresV2: {
+        title: 'Why Ape with Us?',
+        description: 'Built to boost stablecoin liquidity & ecosystem growth.',
+        features: [
+          {
+            title: 'Better execution',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Integrated Hub',
+            description: 'Integrate your assets into Ionex Hub for seamless spot and perps trading and liquidity.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Institutional Grade',
+            description: 'Built on Plasma Network for high throughput and low latency.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          // {
+          //   title: 'Plasma-Safe Design',
+          //   description: 'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+          //   icon: '/svgs/safe.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+          // {
+          //   title: 'Rewards that Give Back',
+          //   description:
+          //     'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+          //   icon: '/svgs/reload.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+          // {
+          //   title: 'Ionex Support',
+          //   description:
+          //     'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+          //   icon: '/svgs/support.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+        ],
+      },
+    },
+    footerContent: {
+      description:
+        "Ionex is Plasma's premier stablecoin DEX. Built for efficient trading, deep liquidity, and institutional-grade DeFi infrastructure",
+    },
+    socials: {
+      twitter: 'https://x.com/IonexTrade',
+      discord: 'https://discord.gg/QzWsSXT4JW',
+      telegram: 'https://t.me/IonexTrade',
+      // medium: 'https://medium.com/@ionexfi',
+      legalDisclaimer: 'https://docs.ionex.trade/info-and-security/legal-disclaimer',
+      analyticsUrl: 'https://analytics.ionex.fi',
+      docs: 'https://docs.ionex.trade',
+      gtag: 'G-2SR3D54P1C',
     },
   },
 }

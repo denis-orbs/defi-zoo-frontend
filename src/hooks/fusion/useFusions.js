@@ -1,8 +1,10 @@
+import { computePoolAddress as computeIntegralPoolAddress } from '@cryptoalgebra/custom-pools-sdk'
 import { useMemo } from 'react'
 import { zeroAddress } from 'viem'
 import { useChainId } from 'wagmi'
 
 import { CONTRACTS } from '@/config'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { computePoolAddress, Pool } from '@/lib/fusion-sdk'
 
@@ -18,6 +20,7 @@ export const PoolState = {
 export function useFusions(poolKeys) {
   const chainId = useChainId()
   const fusionPairs = useFusionPairs()
+  const isAlgebraIntegral = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
   const transformed = useMemo(
     () =>
       poolKeys.map(([currencyA, currencyB]) => {
@@ -41,15 +44,20 @@ export function useFusions(poolKeys) {
           initHash && initHash !== zeroAddress && typeof initHash === 'string' && initHash.length === 66
         if (!canCompute) return undefined
         try {
-          return computePoolAddress({
-            tokenA: value[0],
-            tokenB: value[1],
-          })
+          return isAlgebraIntegral
+            ? computeIntegralPoolAddress({
+                tokenA: value[0],
+                tokenB: value[1],
+              })
+            : computePoolAddress({
+                tokenA: value[0],
+                tokenB: value[1],
+              })
         } catch {
           return undefined
         }
       }),
-    [transformed, chainId],
+    [transformed, chainId, isAlgebraIntegral],
   )
 
   return useMemo(

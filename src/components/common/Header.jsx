@@ -26,7 +26,6 @@ import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
-import { NotifyBanner } from './NotifyBanner'
 // import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
@@ -230,6 +229,15 @@ function Header() {
             // isHighlight: true,
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi)
+        ? {
+            label: t('Perps'),
+            onClickHandler: () => {
+              window.open('https://pro.ionex.trade/', '_blank')
+            },
+            isHighlight: true,
+          }
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
@@ -238,7 +246,7 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
-            isHighlight: true,
+            isHighlight: false,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
@@ -309,6 +317,13 @@ function Header() {
             isHighlight: chainId !== unichain.id,
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Blog) && currentProject.socials.medium !== ''
+        ? {
+            label: t('Blog'),
+            active: pathname.includes('/blog'),
+            onClickHandler: () => window.open(currentProject.socials.medium, '_blank'),
+          }
+        : null,
       {
         label: t('More'),
         active:
@@ -376,13 +391,6 @@ function Header() {
             : null,
         ].filter(Boolean),
       },
-      isFeatureEnabled(chainId, FeatureFlag.Blog) && currentProject.socials.medium !== ''
-        ? {
-            label: t('Blog'),
-            active: pathname.includes('/blog'),
-            onClickHandler: () => window.open(currentProject.socials.medium, '_blank'),
-          }
-        : null,
     ].filter(Boolean)
   }, [t, pathname, currentProject, push, router])
 
@@ -464,6 +472,7 @@ function Header() {
   return (
     <div>
       <header className='fixed top-0 z-50 inline-flex w-full flex-col items-start justify-start'>
+        {/*
         <NotifyBanner
           text='Catex Pre-Mining is Complete -'
           linkText='Claim and convert now!'
@@ -471,6 +480,7 @@ function Header() {
           storageKey='hide-catex-premining-banner'
           showOnChains={[unichain.id]}
         />
+        */}
         <div
           className={cn(
             'flex items-center justify-between self-stretch bg-opacity-20 p-4 transition-colors duration-300 lg:px-10 lg:pb-5',

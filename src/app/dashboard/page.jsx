@@ -17,7 +17,7 @@ import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
-import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
+import { GAMMA_TYPES, PAIR_TYPES, PoolType } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
 import { cn, collectExtraRewardTokens, formatAmount } from '@/lib/utils'
@@ -78,7 +78,10 @@ export default function HoldingsPage() {
   const { data: pools } = usePools()
 
   const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
-  const integralPools = useMemo(() => pools.filter(p => p.type === 'Integral'), [pools])
+  const integralPools = useMemo(
+    () => pools.filter(p => p.type === PoolType.INTEGRAL && p.positions?.length > 0),
+    [pools],
+  )
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.earnedUsd?.gt(0)) ?? []
@@ -124,13 +127,13 @@ export default function HoldingsPage() {
         break
 
       case FILTERS.Manual:
-        result = userManuals
+        result = [...(userManuals ?? []), ...(integralPools ?? [])]
         break
 
       default:
         validPools = stakedOnly ? stakedPools : userPools
         validManuals = userManuals || []
-        result = [...validPools, ...validManuals]
+        result = [...(validPools ?? []), ...(validManuals ?? []), ...(integralPools ?? [])]
         break
     }
 
@@ -152,6 +155,7 @@ export default function HoldingsPage() {
   }, [
     userPools,
     userManuals,
+    integralPools,
     filter,
     searchText,
     stakedOnly,
@@ -297,11 +301,13 @@ export default function HoldingsPage() {
                 {isMerklRewardsEnabled && <ClaimAllMerklReward />}
               </div>
             </div>
-            {userPools.length > 0 || userManuals?.length > 0 || integralPools.length > 0 ? (
+            {filteredPools?.length > 0 || integralPools.length > 0 ? (
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (
                     <ManualPosition pool={pool} key={`pool-${idx}`} />
+                  ) : pool.type === PoolType.INTEGRAL ? (
+                    <MyIntegralPositionCard pool={pool} key={`pool-${idx}`} />
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
                       {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}
@@ -309,9 +315,6 @@ export default function HoldingsPage() {
                     </React.Fragment>
                   ),
                 )}
-                {integralPools.map(pool => (
-                  <MyIntegralPositionCard pool={pool} key={pool.address} />
-                ))}
               </div>
             ) : (
               <div className='flex w-full flex-col items-center justify-center gap-4 px-6 py-[120px]'>

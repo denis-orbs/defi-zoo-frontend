@@ -10,9 +10,8 @@ import '@/styles/globals.css'
 import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 
-import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
-import { FeatureFlag, getActiveGtag, isFeatureEnabled } from '@/config'
+import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
 import { wagmiConfig } from '@/lib/wagmi'
 
@@ -27,6 +26,7 @@ const montserrat = Montserrat({
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 const Cookie3Analytics = dynamic(() => import('@/components/analytics/Cookie3Analytics'), { ssr: false })
 const AdRollPixel = dynamic(() => import('@/components/adRollPixel'), { ssr: false })
+const ChatbotWidget = dynamic(() => import('@/components/ChatbotWidget'), { ssr: false })
 
 export const metadata = {
   // metadataBase: new URL(siteConfig.url),
@@ -76,7 +76,6 @@ export default function RootLayout({ children }) {
   // Try to get initial state, but handle errors gracefully
   const initialState = getInitialState()
 
-  const isFeedbackEnabled = isFeatureEnabled(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID, FeatureFlag.IsFeedbackEnabled)
   return (
     <html
       lang='en'
@@ -91,8 +90,8 @@ export default function RootLayout({ children }) {
           {children}
           <TransactionWatcher />
           <SpeedInsights />
-          {isFeedbackEnabled && <FeedbackButton />}
           <Cookie3Analytics />
+          <ChatbotWidget />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />

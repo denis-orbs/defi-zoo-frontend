@@ -29,7 +29,7 @@ export function BribeDistributor() {
 
   // Add filtered assets logic
   const filteredTokens = useMemo(() => {
-    const symbolRegex = /^(WETH|WBTC|USDC|USDT)$|bve/i
+    const symbolRegex = /^(WETH|WBTC|USDC|USDT|LINEA)$|bve/i
     return baseAssets.filter(asset => symbolRegex.test(asset.symbol))
   }, [baseAssets])
 

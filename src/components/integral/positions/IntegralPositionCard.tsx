@@ -1,6 +1,5 @@
 'use client'
 
-import { tickToPrice } from '@cryptoalgebra/custom-pools-sdk'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
@@ -11,7 +10,7 @@ import { PrimaryButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
 import IntegralRemoveLiquidityModal from '@/components/integral/positions/IntegralRemoveLiquidityModal'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { cn, formatAmount } from '@/lib/utils'
+import { cn, formatAmount, formatMaxMinPrice } from '@/lib/utils'
 import { useCollectIntegralFees } from '@/state/integral/positions/hooks'
 import { FormattedIntegralPosition } from '@/state/integral/types'
 
@@ -54,9 +53,6 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
     position.fees && position.fees.feesUSD && position.fees.feesUSD.length > 0
       ? position.fees.feesUSD[0] + position.fees.feesUSD[1]
       : 0
-
-  const isFullRange =
-    position.uncheckedPosition?.tickLower === -887220 && position.uncheckedPosition?.tickUpper === 887220
 
   return (
     <>
@@ -148,31 +144,11 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
               </div>
               <div className='mb-2 flex justify-between text-sm'>
                 <span>Min Price</span>
-                <span>
-                  {isFullRange
-                    ? '0'
-                    : formatAmount(
-                        tickToPrice(
-                          position.uncheckedPosition.pool.token0,
-                          position.uncheckedPosition.pool.token1,
-                          position.uncheckedPosition.tickLower,
-                        ).toSignificant(),
-                      )}
-                </span>
+                <span>{formatMaxMinPrice(position.uncheckedPosition.token0PriceLower.toFixed(6))}</span>
               </div>
               <div className='flex justify-between text-sm'>
                 <span>Max Price</span>
-                <span>
-                  {isFullRange
-                    ? '∞'
-                    : formatAmount(
-                        tickToPrice(
-                          position.uncheckedPosition.pool.token0,
-                          position.uncheckedPosition.pool.token1,
-                          position.uncheckedPosition.tickUpper,
-                        ).toSignificant(),
-                      )}
-                </span>
+                <span>{formatMaxMinPrice(position.uncheckedPosition.token0PriceUpper.toFixed(6))}</span>
               </div>
             </div>
           </div>
@@ -242,17 +218,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
             <div className='grid grid-cols-2 gap-4'>
               <div className='flex flex-col items-center gap-1.5 rounded-xl border border-neutral-700 px-3 py-2'>
                 <TextSubHeading className='text-xs'>{t('Min Price')}</TextSubHeading>
-                <TextHeading>
-                  {isFullRange
-                    ? '0'
-                    : formatAmount(
-                        tickToPrice(
-                          position.uncheckedPosition.pool.token0,
-                          position.uncheckedPosition.pool.token1,
-                          position.uncheckedPosition.tickLower,
-                        ).toSignificant(),
-                      )}
-                </TextHeading>
+                <TextHeading>{formatMaxMinPrice(position.uncheckedPosition.token0PriceLower.toFixed(6))}</TextHeading>
                 <Paragraph className='text-[10px]'>
                   {t('[symbolA] per [symbolB]', {
                     symbolA: position.pool.token1.symbol,
@@ -262,17 +228,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
               </div>
               <div className='flex flex-col items-center gap-1.5 rounded-xl border border-neutral-700 px-3 py-2'>
                 <TextSubHeading className='text-xs'>{t('Max Price')}</TextSubHeading>
-                <TextHeading>
-                  {isFullRange
-                    ? '∞'
-                    : formatAmount(
-                        tickToPrice(
-                          position.uncheckedPosition.pool.token0,
-                          position.uncheckedPosition.pool.token1,
-                          position.uncheckedPosition.tickUpper,
-                        ).toSignificant(),
-                      )}
-                </TextHeading>
+                <TextHeading>{formatMaxMinPrice(position.uncheckedPosition.token0PriceUpper.toFixed(6))}</TextHeading>
                 <Paragraph className='text-[10px]'>
                   {t('[symbolA] per [symbolB]', {
                     symbolA: position.pool.token1.symbol,

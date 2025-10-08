@@ -4,7 +4,7 @@ import { NATIVE_CURRENCY, serviceUrls, WRAPPED_NATIVE } from '@/config'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { Asset } from '@/state/assets'
-import { Pool } from '@/state/pools'
+import { Manager, Pool } from '@/state/pools/types'
 
 import { BasePair, Pair } from './types'
 
@@ -95,9 +95,17 @@ export async function buildPairs({
           pool.token0.address.toLowerCase() === pair.token1.address.toLowerCase() &&
           pool.token1.address.toLowerCase() === pair.token0.address.toLowerCase()
         const typeMatch =
-          (pair.isFusion && pool.manager !== 'Classic') ||
-          (!pair.isFusion && !pair.isStable && pool.manager === 'Classic' && pool.type === 'Volatile') ||
-          (!pair.isFusion && pair.isStable && pool.manager === 'Classic' && pool.type === 'Stable')
+          (pair.type !== PAIR_TYPES.INTEGRAL &&
+            ((pair.isFusion && pool.manager !== Manager.CLASSIC) ||
+              (!pair.isFusion &&
+                !pair.isStable &&
+                pool.manager === Manager.CLASSIC &&
+                pool.type === PAIR_TYPES.VOLATILE) ||
+              (!pair.isFusion &&
+                pair.isStable &&
+                pool.manager === Manager.CLASSIC &&
+                pool.type === PAIR_TYPES.STABLE))) ||
+          (pair.type === PAIR_TYPES.INTEGRAL && pool.isFusion && pool.isGamma)
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
@@ -115,7 +123,15 @@ export async function buildPairs({
           position => position.totalLp && new BigNumber(position.totalLp).gt(0),
         )
 
-        return hasAliveGauge || hasValidExtraReward || hasIntegralApr || hasUserPosition || hasUserPositionIntegral
+        const manager = ['Gamma', 'Ichi'].includes(pool.manager)
+        return (
+          hasAliveGauge ||
+          hasValidExtraReward ||
+          hasIntegralApr ||
+          hasUserPosition ||
+          hasUserPositionIntegral ||
+          manager
+        )
       })
       .sort((a, b) => {
         const aprA = new BigNumber(a.gauge?.apr || 0).plus(
@@ -153,6 +169,7 @@ export async function buildPairs({
 
     const highApr = validAprs.length > 0 ? validAprs[0].toNumber() : 0
     const lowApr = validAprs.length > 0 ? validAprs[validAprs.length - 1].toNumber() : 0
+    const points = matchingPools.find(pool => pool.points?.length > 0)
 
     const apr =
       validAprs.length === 0
@@ -173,7 +190,8 @@ export async function buildPairs({
       symbol: `${symbol0}/${symbol1}`,
       manager: pair.manager,
       variant: pair.variant,
-      points: pair.points,
+      points: pair.points ? pair.points : points ? points.points : [],
+      hasPoints: points ? points.points.length > 0 : false,
       token0,
       token1,
       apr,
