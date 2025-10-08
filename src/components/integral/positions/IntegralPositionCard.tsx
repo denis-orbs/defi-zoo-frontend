@@ -54,6 +54,12 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
       ? position.fees.feesUSD[0] + position.fees.feesUSD[1]
       : 0
 
+  const totalApr =
+    position.apr +
+    (position.pool.extraRewards || [])
+      .filter(r => !r.isFinished && r.apr > 0)
+      .reduce((sum, r) => sum + (Number(r.apr) || 0), 0)
+
   return (
     <>
       {!isSingleCard ? (
@@ -85,7 +91,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
             </div>
             <div>
               <p className='text-sm text-neutral-400'>APR</p>
-              <p className='text-2xl font-bold text-fuchsia-400'>{formatAmount(position.apr, false, 2)}%</p>
+              <p className='text-2xl font-bold text-fuchsia-400'>{formatAmount(totalApr, false, 2)}%</p>
             </div>
           </div>
 
@@ -187,7 +193,11 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
               {position.inRange ? 'In Range' : 'Out of Range'}
             </span>
           </div>
-          <div className='flex flex-col gap-3'>
+          <div className='flex flex-col gap-3 pt-4'>
+            <div className='flex items-center justify-between'>
+              <Paragraph className='text-sm'>APR</Paragraph>
+              <TextHeading>${formatAmount(totalApr, false, 2)}%</TextHeading>
+            </div>
             <div className='flex items-center justify-between'>
               <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
               <TextHeading>${formatAmount(position.liquidityUSD, true)}</TextHeading>
