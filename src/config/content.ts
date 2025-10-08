@@ -342,7 +342,7 @@ const projectContentConfig: Record<
     adroll: { adv_id: '', pix_id: '' },
     branding: {
       tokenLogo: '/projects/snap/tokenLogo.png',
-      appUrl: '',
+      appUrl: 'https://www.snap.club/',
       logoUri: '/projects/snap/logocolor.png',
       favicon: '/favicon/snap/favicon.ico',
       manifest: '/favicon/snap/site.webmanifest',
