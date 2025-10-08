@@ -70,26 +70,28 @@ export function TokenAmountCard({
 
     return new BigNumber(wrapped + safeNative)
   }, [isDouble, maxAmount, balance, wrappedNativeBalance, nativeCurrencyBalance])
+  const decimals = currency?.decimals ?? 18
+
   const percents = useMemo(
     () => [
       {
         label: '10%',
-        onClickHandler: () => handleInput(maxAvailable?.times(0.1).toFixed() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.times(0.1).toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
       {
         label: '25%',
-        onClickHandler: () => handleInput(maxAvailable?.times(0.25).toFixed() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.times(0.25).toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
       {
         label: '50%',
-        onClickHandler: () => handleInput(maxAvailable?.times(0.5).toFixed() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.times(0.5).toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
       {
         label: 'Max',
-        onClickHandler: () => handleInput(maxAvailable?.toFixed() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
     ],
-    [maxAvailable, handleInput],
+    [maxAvailable, handleInput, decimals],
   )
 
   return (
