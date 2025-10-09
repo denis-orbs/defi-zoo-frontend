@@ -556,3 +556,67 @@ export const executeLiquidityHubSwap = async ({ trade, chainId }) => {
     throw error
   }
 }
+
+/**
+ * Executes a swap using the GlueX router
+ * Uses two-phase approach: get quote with calldata, then execute
+ * @param trade Trade details including execution data
+ * @param account User's address
+ * @param allowedSlippage Slippage tolerance in percentage
+ * @param deadline Transaction deadline in minutes
+ * @param chainId Current chain ID
+ */
+export const executeGluexSwap = async ({
+  trade,
+  account,
+  chainId,
+}: {
+  trade: any
+  account: Address
+  chainId: number
+}) => {
+  const config = AGGREGATOR_CONFIG[chainId]?.GLUEX
+  if (!config) {
+    throw new Error(`GlueX not configured for chain ${chainId}`)
+  }
+
+  const quoteRequestBody = {
+    ...trade.executionData,
+    computeEstimate: true,
+  }
+
+  const response = await fetch(`${config.API}/quote`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': config.API_KEY,
+    },
+    body: JSON.stringify(quoteRequestBody),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to get GlueX quote: ${response.status}`)
+  }
+
+  const responseData = await response.json()
+  const quoteData = responseData.result
+
+  if (quoteData.revert) {
+    throw new Error('GlueX swap would revert')
+  }
+
+  if (!quoteData.calldata) {
+    throw new Error('No calldata received from GlueX')
+  }
+
+  const receipt = await sendAndWatchTransaction({
+    account,
+    to: CONTRACTS.gluexRouter[chainId],
+    data: quoteData.calldata,
+    value: quoteData.value && !isZero(quoteData.value) ? quoteData.value : undefined,
+    title: 'GlueX Swap',
+    description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
+  })
+
+  return receipt
+}

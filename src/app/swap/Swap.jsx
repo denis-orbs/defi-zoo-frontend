@@ -508,7 +508,7 @@ function RouteDetails({ isWrap, isUnwrap, bestQuote, loadingQuote, formattedAmou
       <div className='flex justify-between' onClick={() => refetch()}>
         <div className='flex items-center gap-2'>
           {loadingQuote && <Skeleton className='h-6 w-16' />}
-          <TextHeading className='text-xl'>
+          <TextHeading className='text-sm lg:text-xl'>
             {isWrap
               ? t('Wrap Native')
               : isUnwrap

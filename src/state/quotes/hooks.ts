@@ -21,6 +21,7 @@ import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
 
 import {
   executeFusionSwap,
+  executeGluexSwap,
   executeIntegralSwap,
   executeKyberSwap,
   executeLiquidityHubSwap,
@@ -29,6 +30,7 @@ import {
   executeV1Swap,
 } from './mutations'
 import {
+  fetchGluexQuote,
   fetchIntegralLiteQuote,
   fetchIntegralQuote,
   fetchKyberQuote,
@@ -80,6 +82,11 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
       queryFn: fetchIntegralLiteQuote,
       mutationFn: executeIntegralSwap,
       router: CONTRACTS.algebraIntegralRouter,
+    },
+    [QuoteSource.GLUEX]: {
+      queryFn: fetchGluexQuote,
+      mutationFn: executeGluexSwap,
+      router: CONTRACTS.gluexRouter,
     },
   }
 
