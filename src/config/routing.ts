@@ -120,7 +120,7 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
     },
     GLUEX: {
       API: 'https://router.gluex.xyz/v1',
-      API_KEY: process.env.NEXT_PUBLIC_GLUEX_API_KEY,
+      API_KEY: 'NsTQCpICiuJDdk2wkGN1Ky74AdxgvawI',
       PARTNER_ID: '927bd1a14c1477ec2cbc6a31a71818141f1596e1bd7d79022ffb1b15401b2a1c',
       NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     },
