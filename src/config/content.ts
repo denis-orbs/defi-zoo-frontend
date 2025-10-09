@@ -178,7 +178,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/LynexFi',
       discord: 'https://discord.gg/Q46N9U7CQb',
-      telegram: 'https://t.me/lynexfi',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://medium.com/@lynexfi',
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',

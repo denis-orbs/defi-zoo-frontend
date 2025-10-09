@@ -98,7 +98,7 @@ export default function ManageIntegralPositionModal({
       <div className='inline-flex w-full flex-col gap-5 p-3 lg:px-6'>
         <div className='flex items-center justify-between rounded-lg bg-neutral-800'>
           <PoolTitle strategy={pool} />
-          <div className='flex items-center'>
+          <div className='flex items-center pr-3'>
             <PrimaryButton
               className='w-full'
               disabled={feesUSD === 0 || collectPending}

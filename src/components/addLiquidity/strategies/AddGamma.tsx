@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import BigNumber from 'bignumber.js'
+import { useEffect, useMemo, useState } from 'react'
 import { useAccount } from 'wagmi'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import BalanceInput from '@/components/input/BalanceInput'
 import { LoadingIndicator } from '@/components/loadingIndicator'
 import { TextHeading } from '@/components/typography'
+import { useUserBalances } from '@/state/assets'
 import { useGammaAddAndStake, useGammaDepositAmount } from '@/state/gamma/hooks'
 import { Pool } from '@/state/pools/types'
 
@@ -27,6 +29,7 @@ export default function AddGamma({
   // const { data: gammaPoolRange } = useGammaPoolRange(pool)
   const { mutate: addAndStake, isPending } = useGammaAddAndStake()
   const { isConnected } = useAccount()
+  const { data: assets } = useUserBalances()
 
   // Get optimal deposit amount
   const {
@@ -34,6 +37,31 @@ export default function AddGamma({
     // isLoading: isDepositAmountLoading,
     // isPending: isDepositAmountPending,
   } = useGammaDepositAmount(pool, inputToken === 'token0' ? token0Amount : token1Amount, inputToken)
+
+  const token0Balance = useMemo(() => {
+    if (!assets || !pool?.token0) return '0'
+    const balance = assets.find(
+      a => a.address?.toLowerCase() === pool.token0?.address?.toLowerCase() && a.chainId === pool.token0?.chainId,
+    )
+    return balance?.formattedBalance || pool.token0?.formattedBalance || '0'
+  }, [assets, pool?.token0])
+
+  const token1Balance = useMemo(() => {
+    if (!assets || !pool?.token1) return '0'
+    const balance = assets.find(
+      a => a.address?.toLowerCase() === pool.token1?.address?.toLowerCase() && a.chainId === pool.token1?.chainId,
+    )
+    return balance?.formattedBalance || pool.token1?.formattedBalance || '0'
+  }, [assets, pool?.token1])
+
+  const hasInsufficientBalance = useMemo(() => {
+    if (!token0Amount && !token1Amount) return false
+
+    const token0Insufficient = token0Amount && new BigNumber(token0Amount).isGreaterThan(token0Balance)
+    const token1Insufficient = token1Amount && new BigNumber(token1Amount).isGreaterThan(token1Balance)
+
+    return token0Insufficient || token1Insufficient
+  }, [token0Amount, token1Amount, token0Balance, token1Balance])
 
   // Update the other token amount when one changes
   useEffect(() => {
@@ -135,7 +163,7 @@ export default function AddGamma({
       {/* Add liquidity button */}
       <PrimaryButton
         onClick={handleDeposit}
-        disabled={isPending || !token0Amount || !token1Amount || !isConnected}
+        disabled={isPending || !token0Amount || !token1Amount || !isConnected || hasInsufficientBalance}
         className='mt-4 w-full'
       >
         {isPending ? (
@@ -145,6 +173,8 @@ export default function AddGamma({
           </div>
         ) : !isConnected ? (
           'Connect Wallet'
+        ) : hasInsufficientBalance ? (
+          'Insufficient Balance'
         ) : (
           'Add Liquidity and Stake'
         )}

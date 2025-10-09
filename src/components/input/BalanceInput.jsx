@@ -54,27 +54,29 @@ function BalanceInput({
     [assets],
   )
 
+  const decimals = asset?.decimals ?? 18
+
   const percents = useMemo(
     () => [
       {
         label: '10%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.1).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.1).toFixed(decimals, BigNumber.ROUND_DOWN))
         },
       },
       {
         label: '25%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.25).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.25).toFixed(decimals, BigNumber.ROUND_DOWN))
         },
       },
       {
         label: '50%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.5).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.5).toFixed(decimals, BigNumber.ROUND_DOWN))
         },
       },
       {
@@ -83,14 +85,14 @@ function BalanceInput({
           if (!maxAmount) return
           if (maxBalance) {
             const difference = new BigNumber(nativeCurrencyBalance.toExact()).minus(new BigNumber(maxAmount.toExact()))
-            onAmountChange(new BigNumber(maxBalance).minus(difference).toFixed())
+            onAmountChange(new BigNumber(maxBalance).minus(difference).toFixed(decimals, BigNumber.ROUND_DOWN))
           } else {
             onAmountChange(max)
           }
         },
       },
     ],
-    [max, onAmountChange, maxAmount, maxBalance, nativeCurrencyBalance],
+    [max, onAmountChange, maxAmount, maxBalance, nativeCurrencyBalance, decimals],
   )
 
   return (
