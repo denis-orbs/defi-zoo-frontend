@@ -27,7 +27,7 @@ import Toggle from '@/components/toggle'
 import CustomTooltip from '@/components/tooltip'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
-import { FlashSettings } from '@/modules/FlashSettingsModal'
+import { DEFAULT_FLASH_SLIPPAGE_PERCENT, FlashSettings } from '@/modules/FlashSettingsModal'
 import { useAssetsByAddresses, useProtocolTokens } from '@/state/assets'
 import { useFlashRedeem, useFlashRedeemerEstimation, useIsFlashRedeemerEnabled } from '@/state/options/flash/hooks'
 import {
@@ -80,7 +80,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
   const [mergeIntoExisting, setMergeIntoExisting] = useState(false)
   const [selectedVeNFT, setSelectedVeNFT] = useState(null)
   const [useFlashRedeemer, setUseFlashRedeemer] = useState(true)
-  const [flashSlippage, setFlashSlippage] = useState(2) // Default 2% slippage
+  const [flashSlippage, setFlashSlippage] = useState(DEFAULT_FLASH_SLIPPAGE_PERCENT)
 
   // Reset selections when chainId changes
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
     setMergeIntoExisting(false)
     setSelectedVeNFT(null)
     setUseFlashRedeemer(true)
-    setFlashSlippage(2) // Reset to default 2%
+    setFlashSlippage(DEFAULT_FLASH_SLIPPAGE_PERCENT)
   }, [chainId])
 
   const { currentTokens, handleInputChange, handleOutputChange } = useOptionsSwapState()
@@ -284,6 +284,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
                 minUnderlyingOut: minFlashOutput && minFlashOutput.gt(0) ? minFlashOutput.toFixed() : undefined,
                 optionTokenDecimals: optionsToken?.decimals,
                 underlyingTokenDecimals: protocolToken?.decimals,
+                underlyingAmount: flashEstimation?.underlyingReceived?.toString(),
               })
             } else {
               await exerciseOptions({
@@ -477,7 +478,7 @@ export default function OptionsSwap({ initialInputSymbol, initialOutputSymbol }:
             <div className='flex items-center justify-center'>
               <div className='rounded-lg bg-neutral-800 px-3 py-2 text-xs text-neutral-400'>
                 Payment: {formatAmount(flashEstimation.paymentAmount.toString(), true, 4)}{' '}
-                {selectedPaymentToken?.symbol || 'UNI'}
+                {selectedPaymentToken?.symbol || 'tokens'}
               </div>
             </div>
           )}

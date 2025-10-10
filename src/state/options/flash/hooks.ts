@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { maxUint256 } from 'viem'
+import { parseUnits } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { isFlashRedeemerEnabled } from '@/config'
@@ -17,6 +17,7 @@ interface FlashRedeemVariables {
   minUnderlyingOut?: string
   optionTokenDecimals?: number
   underlyingTokenDecimals?: number
+  underlyingAmount?: string // Actual underlying tokens received for tracking
 }
 
 export const useIsFlashRedeemerEnabled = () => {
@@ -84,11 +85,15 @@ export const useFlashRedeem = () => {
       })
 
       if (!hasAllowance) {
+        // Convert amount to wei and approve only the exact amount needed for security (not infinite, no buffer)
+        const optionAmountWei = parseUnits(optionAmount, optionTokenDecimals ?? optionsToken.decimals ?? 18)
         await approve({
           tokenAddress: optionsToken.address as `0x${string}`,
           spender,
-          amount: maxUint256.toString(),
+          amount: optionAmountWei.toString(),
           symbol: optionsToken.symbol,
+          useInfiniteApproval: false,
+          addBuffer: false, // No buffer - approve exact amount only for security
         })
       }
 
@@ -109,9 +114,9 @@ export const useFlashRedeem = () => {
       trackOptions({
         walletAddress: address,
         fromAmount: variables.optionAmount,
-        toAmount: variables.optionAmount,
+        toAmount: variables.underlyingAmount ?? variables.optionAmount,
         optionToProjectToken: true,
-        amountUSD: Number(variables.optionAmount) * (protocolToken?.price ?? 0),
+        amountUSD: Number(variables.underlyingAmount ?? variables.optionAmount) * (protocolToken?.price ?? 0),
       })
     },
   })

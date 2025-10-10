@@ -9,6 +9,7 @@ import Modal, { ModalBody } from '@/components/modal'
 import Selection from '@/components/selection'
 import { SettingsIcon } from '@/svgs'
 
+export const DEFAULT_FLASH_SLIPPAGE_PERCENT = 2
 const slippagePresets = [0.5, 1, 2, 3]
 
 interface FlashSettingsProps {
@@ -56,7 +57,7 @@ export function FlashSettings({ slippage, onSlippageChange, className = '' }: Fl
         closeModal={() => {
           // Ensure slippage is not 0% when closing modal
           if (slippageInput === '' || slippageInput === '0' || slippage === 0) {
-            onSlippageChange(2)
+            onSlippageChange(DEFAULT_FLASH_SLIPPAGE_PERCENT)
           }
           setPopup(false)
         }}
@@ -86,7 +87,7 @@ export function FlashSettings({ slippage, onSlippageChange, className = '' }: Fl
                         onSlippageChange(numValue)
                       }
                     } else {
-                      onSlippageChange(2)
+                      onSlippageChange(DEFAULT_FLASH_SLIPPAGE_PERCENT)
                     }
                   }}
                   suffix='%'

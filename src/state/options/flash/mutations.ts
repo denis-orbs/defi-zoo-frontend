@@ -27,7 +27,14 @@ export const flashRedeem = async ({
   }
 
   const optionAmountWei = parseUnits(optionAmount, optionTokenDecimals)
-  const minUnderlyingWei = minUnderlyingOut ? parseUnits(minUnderlyingOut, underlyingTokenDecimals) : 0n
+
+  let minUnderlyingWei = 0n
+  if (minUnderlyingOut) {
+    if (underlyingTokenDecimals === undefined) {
+      throw new Error('underlyingTokenDecimals must be provided when minUnderlyingOut is specified')
+    }
+    minUnderlyingWei = parseUnits(minUnderlyingOut, underlyingTokenDecimals)
+  }
 
   return writeAndWatchContract({
     address: CONTRACTS[ContractName.OTokenFlashRedeemer][chainId],

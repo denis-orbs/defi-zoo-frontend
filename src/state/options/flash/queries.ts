@@ -8,7 +8,7 @@ import { wagmiConfig } from '@/lib/wagmi'
 import { FlashRedeemerEstimation, FlashRedeemerMetadata } from './types'
 
 export const fetchFlashRedeemerMetadata = async (chainId: number): Promise<FlashRedeemerMetadata | null> => {
-  const contract = getFlashRedeemerContract()
+  const contract = getFlashRedeemerContract(chainId)
   if (!contract) return null
 
   const { address, abi } = contract
@@ -58,6 +58,11 @@ export const fetchFlashRedeemerMetadata = async (chainId: number): Promise<Flash
   }
 }
 
+/**
+ * Fetches flash redeemer estimation for a given option amount.
+ * @param paymentTokenDecimals - Defaults to 18. Callers should provide the actual decimals for accurate formatting,
+ *                                especially for tokens like USDC (6 decimals)
+ */
 export const fetchFlashRedeemerEstimation = async (
   chainId: number,
   optionAmount: string,
@@ -65,7 +70,7 @@ export const fetchFlashRedeemerEstimation = async (
   underlyingTokenDecimals: number,
   paymentTokenDecimals: number = 18,
 ): Promise<FlashRedeemerEstimation | null> => {
-  const contract = getFlashRedeemerContract()
+  const contract = getFlashRedeemerContract(chainId)
   if (!contract) return null
 
   const { address, abi } = contract
