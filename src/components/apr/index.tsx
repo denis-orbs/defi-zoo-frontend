@@ -325,7 +325,7 @@ export default function AprDisplay({
           `}
           />
         )}
-        {maxApr > 0 ? (
+        {maxApr > 0 || allPoints?.length === 0 ? (
           <span
             className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'} text-gradient-numbers`}
           >
