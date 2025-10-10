@@ -1,9 +1,11 @@
 import { getChainId } from '@wagmi/core'
+import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
 import {
   bribeAbi,
   ERC20Abi,
+  flashRedeemerUniswapV3Abi,
   gaugeAbi,
   minterAbi,
   multiCallAbi,
@@ -137,3 +139,19 @@ export const getTcSpotContract = address => getContract(tcSpotAbi, address)
 export const getOldTcSpotContract = address => getContract(oldTcSpotAbi, address)
 
 export const getTcPerpetualContract = address => getContract(tcPerpetualAbi, address)
+
+/** **************************************************************************************************
+                                            Flash Redeemer
+ ************************************************************************************************** */
+
+export const getFlashRedeemerContract = (
+  chainId?: number,
+): { address: Address; abi: typeof flashRedeemerUniswapV3Abi } | null => {
+  const addressMap = CONTRACTS.oTokenFlashRedeemer
+  if (chainId) {
+    const address = addressMap[chainId]
+    if (!address || address === '0x0') return null
+    return { address, abi: flashRedeemerUniswapV3Abi }
+  }
+  return getContract(flashRedeemerUniswapV3Abi, addressMap)
+}

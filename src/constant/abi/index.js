@@ -21,6 +21,7 @@ import multiCallAbi from './multiCall.json'
 import muonAbi from './muon.json'
 import optionsAbi from './options'
 import optionTokenClaimAbi from './optionTokenClaim'
+import flashRedeemerUniswapV3Abi from './oTokenFlashRedeemerUniswapV3'
 import pairAbi from './pair'
 import pairAPIAbi from './pairAPI'
 import pointsListAbi from './pointsList'
@@ -52,6 +53,7 @@ export {
   ERC20Abi,
   extraRewarderAbi,
   factoryAbi,
+  flashRedeemerUniswapV3Abi,
   gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
