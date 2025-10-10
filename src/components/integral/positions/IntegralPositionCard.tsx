@@ -196,7 +196,7 @@ export default function IntegralPositionCard({ position, loading, isSingleCard }
           <div className='flex flex-col gap-3 pt-4'>
             <div className='flex items-center justify-between'>
               <Paragraph className='text-sm'>APR</Paragraph>
-              <TextHeading>${formatAmount(totalApr, false, 2)}%</TextHeading>
+              <TextHeading>{formatAmount(totalApr, false, 2)}%</TextHeading>
             </div>
             <div className='flex items-center justify-between'>
               <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>

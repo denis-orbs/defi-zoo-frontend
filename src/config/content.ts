@@ -89,6 +89,10 @@ export interface ProjectConfig {
     description: string
   }
   socials: ProjectSocials
+  docs?: {
+    lock?: string
+    delegation?: string
+  }
   chatbotId: string
 }
 
@@ -188,6 +192,10 @@ const projectContentConfig: Record<
     footerContent: {
       description: 'home.heroText.lynex',
     },
+    docs: {
+      lock: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
+    },
   },
   [zircuit.id]: {
     title: 'Ocelex',
@@ -233,6 +241,10 @@ const projectContentConfig: Record<
     },
     footerContent: {
       description: 'home.heroText.ocelex',
+    },
+    docs: {
+      lock: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [polygon.id]: {
@@ -348,6 +360,10 @@ const projectContentConfig: Record<
     footerContent: {
       description: `Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Unichain.`,
+    },
+    docs: {
+      lock: 'https://catex.gitbook.io/catex/core-functions/lock',
+      delegation: 'https://catex.gitbook.io/catex/core-functions/voting/vote-delgation',
     },
   },
   [tac.id]: {

@@ -174,7 +174,7 @@ export default function V1Add({
 
   const errorMsg = useMemo(() => {
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
-      return 'Invalid Amount'
+      return 'Enter Token amount'
     }
 
     if (new BigNumber(firstAmount || 0).gt(firstBalance)) {

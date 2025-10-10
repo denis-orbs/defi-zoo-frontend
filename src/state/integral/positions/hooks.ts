@@ -647,6 +647,14 @@ export function useIntegralIncreaseLiquidity(position: {
     balanceToken1,
   ])
 
+  const hasEnteredAmounts = useMemo(() => Boolean(amountA || amountB), [amountA, amountB])
+
+  const validationMessage = useMemo(() => {
+    if (!hasEnteredAmounts) return 'Enter token amount'
+    if (!hasEnoughBalance) return 'Insufficient Balance'
+    return ''
+  }, [hasEnteredAmounts, hasEnoughBalance])
+
   const increaseLiquidity = () =>
     onIncreaseLiquidity({
       pool: mintInfo.pool,
@@ -665,6 +673,8 @@ export function useIntegralIncreaseLiquidity(position: {
     currencyB,
     mintInfo,
     hasEnoughBalance,
+    hasEnteredAmounts,
+    validationMessage,
     isPending,
     isSuccess,
     increaseLiquidity,

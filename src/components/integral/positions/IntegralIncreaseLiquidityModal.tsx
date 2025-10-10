@@ -23,8 +23,16 @@ interface IntegralIncreaseLiquidityModalProps {
 
 export default function IntegralIncreaseLiquidityModal({ position }: IntegralIncreaseLiquidityModalProps) {
   const [isOpen, onClose] = useState<boolean>(false)
-  const { currencyA, currencyB, mintInfo, hasEnoughBalance, isPending, isSuccess, increaseLiquidity } =
-    useIntegralIncreaseLiquidity(position)
+  const {
+    currencyA,
+    currencyB,
+    mintInfo,
+    hasEnoughBalance,
+    validationMessage,
+    isPending,
+    isSuccess,
+    increaseLiquidity,
+  } = useIntegralIncreaseLiquidity(position)
   useEffect(() => {
     if (isSuccess) {
       onClose(false)
@@ -51,7 +59,7 @@ export default function IntegralIncreaseLiquidityModal({ position }: IntegralInc
         <ModalBody className=''>
           <IntegralEnterAmounts currencyA={currencyA} currencyB={currencyB} mintInfo={mintInfo} />
           <PrimaryButton className='w-full' disabled={isPending || !hasEnoughBalance} onClick={increaseLiquidity}>
-            {!hasEnoughBalance ? 'Insufficient Balance' : 'Increase Liquidity'}
+            {validationMessage || 'Increase Liquidity'}
           </PrimaryButton>
         </ModalBody>
       </Modal>
