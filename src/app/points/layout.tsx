@@ -19,7 +19,7 @@ export default function PointsLayout({ children }: { children: React.ReactNode }
         alt='Points'
         width={1600}
         height={1600}
-        className='absolute left-0 top-0 z-0 h-full w-full'
+        className='absolute left-0 top-0 -z-10 h-full w-full'
       />
       <main className='desktop-bg flex min-h-screen flex-col'>
         <section className='layout-container mt-[92px] lg:mt-[108px]'>
