@@ -306,6 +306,14 @@ function Header() {
                 ],
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Points)
+        ? {
+            label: t('Points'),
+            active: pathname.includes('/points'),
+            onClickHandler: () => push('/points'),
+            onMouseEnter: () => router.prefetch('/points'),
+          }
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Optimize)
         ? {
             label: t('Optimize'),

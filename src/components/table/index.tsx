@@ -54,7 +54,7 @@ interface TableCellProps {
 function TableCell({ children, className, onClick, ...rest }: TableCellProps) {
   return (
     <div
-      className={cn('flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5', className)}
+      className={cn('flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-4', className)}
       onClick={onClick}
       {...rest}
     >
