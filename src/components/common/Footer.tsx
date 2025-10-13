@@ -103,7 +103,10 @@ function Footer({ isHomePage = false }) {
     },
     {
       svg: '/images/footer/telegram.svg',
-      url: currentProject.socials.telegram,
+      url:
+        currentProject.socials.telegram && currentProject.socials.telegram !== ''
+          ? currentProject.socials.telegram
+          : 'https://t.me/ZooFelines',
     },
   ]
 
@@ -282,7 +285,9 @@ function Footer({ isHomePage = false }) {
           )}
           <AnimatedIcon
             externalLink={
-              currentProject.socials.telegram !== '' ? currentProject.socials.telegram : 'https://t.me/ZooFelines'
+              currentProject.socials.telegram && currentProject.socials.telegram !== ''
+                ? currentProject.socials.telegram
+                : 'https://t.me/ZooFelines'
             }
             hoverData='Telegram'
             icon='/images/footer/telegrammb.svg'

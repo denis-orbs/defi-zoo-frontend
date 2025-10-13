@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
@@ -56,26 +57,40 @@ export function TokenAmountCard({
     return balance?.toSignificant()
   }, [balance, isDouble, wrappedNativeBalance, nativeCurrencyBalance])
 
+  const decimals = currency?.decimals ?? 18
+
   const percents = useMemo(
     () => [
       {
         label: '10%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(10)?.toExact() ?? ''),
+        onClickHandler: () => {
+          const amount = maxAmount?.divide('100')?.multiply(10)?.toExact()
+          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
+        },
       },
       {
         label: '25%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(25)?.toExact() ?? ''),
+        onClickHandler: () => {
+          const amount = maxAmount?.divide('100')?.multiply(25)?.toExact()
+          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
+        },
       },
       {
         label: '50%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(50)?.toExact() ?? ''),
+        onClickHandler: () => {
+          const amount = maxAmount?.divide('100')?.multiply(50)?.toExact()
+          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
+        },
       },
       {
         label: 'Max',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(100)?.toExact() ?? ''),
+        onClickHandler: () => {
+          const amount = maxAmount?.divide('100')?.multiply(100)?.toExact()
+          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
+        },
       },
     ],
-    [maxAmount, handleInput],
+    [maxAmount, handleInput, decimals],
   )
 
   return (

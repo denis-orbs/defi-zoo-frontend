@@ -174,7 +174,7 @@ export default function V1Add({
 
   const errorMsg = useMemo(() => {
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
-      return 'Invalid Amount'
+      return 'Enter Token amount'
     }
 
     if (new BigNumber(firstAmount || 0).gt(firstBalance)) {
@@ -225,6 +225,7 @@ export default function V1Add({
               title={`${t('Asset')} 1`}
               asset={firstAsset}
               amount={firstAmount}
+              setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
               maxBalance={isFromNative ? firstBalance : null}
             />
@@ -233,6 +234,7 @@ export default function V1Add({
               title={`${t('Asset')} 2`}
               asset={secondAsset}
               amount={secondAmount}
+              setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
               maxBalance={isToNative ? secondBalance : null}
             />
@@ -321,11 +323,6 @@ export default function V1Add({
                           chainId,
                           amountToWrap: amountToWrap?.toString(),
                         })
-
-                        setFirstAmount('')
-                        setSecondAmount('')
-                        setFirstAddress(null)
-                        setSecondAddress(null)
                       }}
                     >
                       {stakePending ? t('Adding & Staking...') : t('Add & Stake')}

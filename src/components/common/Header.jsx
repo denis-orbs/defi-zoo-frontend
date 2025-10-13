@@ -246,7 +246,7 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
-            isHighlight: false,
+            isHighlight: !isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi),
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)

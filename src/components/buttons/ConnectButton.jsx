@@ -48,7 +48,7 @@ export default function ConnectButton({ className }) {
     const displayAddress = address
     return (
       <>
-        <EmphasisButton className={cn(className, 'bg-smart')} onClick={openModal}>
+        <EmphasisButton className={cn(className, 'smart-bg')} onClick={openModal}>
           {formatAddress(displayAddress)}
         </EmphasisButton>
         <WalletModal isOpen={isModalOpen} closeModal={closeModal} />

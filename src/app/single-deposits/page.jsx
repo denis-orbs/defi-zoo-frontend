@@ -298,7 +298,7 @@ export default function SingleDepositsPage() {
             <div className='flex h-full w-full flex-col justify-center gap-2 pt-3'>
               <EmphasisButton
                 className='w-full p-2 text-sm lg:text-base'
-                disabled={claimingPoolAddress === pool.gauge.address || (!pending && pool.account?.earnedUsd?.isZero())}
+                disabled={claimingPoolAddress !== null || pool.account?.earnedUsd?.isZero()}
                 onClick={() => handleClaim(pool)}
               >
                 {t('Claim')}
