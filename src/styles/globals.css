@@ -359,7 +359,7 @@ input[type='radio']:checked:after {
 .rc-slider .rc-slider-rail {
   padding-top: 8px;
   height: 8px !important;
-  background-color: theme('colors.neutral-900') !important;
+  background-color: theme('colors.neutral-800') !important;
 }
 
 .rc-slider .rc-slider-track {

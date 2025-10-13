@@ -51,6 +51,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.Roar2EarnSubMenu]: true,
+    [FeatureFlag.ShowConcLiquidity]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -143,6 +144,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.MerklRewards]: true,
     [FeatureFlag.Blog]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
+    [FeatureFlag.ShowConcLiquidity]: true,
   },
 }
 
