@@ -9,6 +9,7 @@ import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
 import { NATIVE_CURRENCY, STABLECOINS } from '@/config/tokens'
 import { isFeatureEnabled, FeatureFlag } from '@/config/featureFlag'
+import { plasma } from '@/config/chains'
 import UniswapIFrame from './uniswap/UniswapIFrame'
 import Swap from './Swap'
 
@@ -43,6 +44,16 @@ export default function SwapPage() {
 
     // Only set defaults if both parameters are missing
     if (!inputCurrency && !outputCurrency) {
+      if (chainId === plasma.id) {
+        const usdt = STABLECOINS[chainId]?.USDT?.address
+        const inx = CONTRACTS.protocolToken[chainId]
+        if (usdt && inx) {
+          setFromAddress(usdt)
+          setToAddress(inx)
+          push(`/swap?inputCurrency=${usdt}&outputCurrency=${inx}&swapType=${swapType}`)
+          return
+        }
+      }
       const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
 
       if (protocolTokenIsLive) {
@@ -135,6 +146,16 @@ export default function SwapPage() {
     } else {
       // Set default pair based on protocol token availability
       const protocolTokenIsLive = isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+      // Ionex (Plasma) default when neither token is resolved (e.g., after chain change)
+      if (chainId === plasma.id) {
+        const usdt = STABLECOINS[chainId]?.USDT?.address
+        const inx = CONTRACTS.protocolToken[chainId]
+        if (usdt && inx) {
+          setFromAddress(usdt)
+          setToAddress(inx)
+          return
+        }
+      }
       if (protocolTokenIsLive) {
         setFromAddress(NATIVE_CURRENCY[chainId].symbol)
         setToAddress(CONTRACTS.protocolToken[chainId])
