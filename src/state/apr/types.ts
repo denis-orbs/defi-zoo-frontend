@@ -11,6 +11,8 @@ export interface ExtraReward {
   apr: number
   symbol: string
   logoURI: string
+  amount?: number
+  amountUsd?: number
 }
 
 export interface SubPool {
@@ -19,6 +21,7 @@ export interface SubPool {
   type: string
   gauge: {
     apr: number
+    rewardPerSecond: number
   }
   extraRewards?: ExtraReward[]
   points?: PointData[]

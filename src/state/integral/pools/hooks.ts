@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Abi, Address, maxUint256, parseUnits } from 'viem'
 import { useAccount, useChainId, useReadContracts } from 'wagmi'
 
-import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
+import { CONTRACTS, FeatureFlag, isFeatureEnabled, NATIVE_CURRENCY } from '@/config'
 import { CACHE_DURATION } from '@/config/integral/constants'
 import { ZERO_ADDRESS } from '@/constant'
 import { integralNonfungiblePositionManagerAbi } from '@/constant/abi'
@@ -42,10 +42,12 @@ export type PoolStateType = (typeof PoolState)[keyof typeof PoolState]
 export function useIntegralPools() {
   const chainId = useChainId()
   const { address: account } = useAccount()
+  const integralEnabled = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
 
   const query = useQuery<IntegralPoolListItem[], Error>({
     queryKey: ['integralPools', chainId, account],
     queryFn: async () => {
+      if (!integralEnabled) return []
       // Fetch pools from GraphQL
       const pools = await fetchIntegralPools({ chainId })
 

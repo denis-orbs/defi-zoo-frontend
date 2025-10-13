@@ -373,7 +373,6 @@ export const fetchV1Quote = async ({
       functionName: 'getAmountsOut',
       args: [amountIn.quotient, route],
     }))
-
     // @ts-ignore
     const results = await readContracts(wagmiConfig, { batchSize: 200_052, contracts: contractCalls })
 

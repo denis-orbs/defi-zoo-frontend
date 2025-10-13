@@ -9,6 +9,7 @@ import '@blockend/widget/dist/style.css'
 
 import Footer from '@/components/common/Footer'
 import { useProject } from '@/context/ProjectProvider'
+import { ArrowExternal } from '@/svgs'
 
 const Blockend = dynamic(() => import('@blockend/widget'), {
   ssr: false,
@@ -89,7 +90,10 @@ function Bridge() {
       <section>
         <div className='swap-bg fixed left-0 right-0 mx-auto' />
         <div className='layout'>
-          <div className='flex w-full flex-col'>
+          <div
+            className='flex w-full flex-col'
+            style={{ height: `${currentProject.externalBridge ? '60vh' : 'auto'}` }}
+          >
             <h1 className='mb-6 text-center text-3xl font-semibold'>{t('Bridge')}</h1>
             {/* Main content container */}
             <div className='flex w-full flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center'>
@@ -100,7 +104,22 @@ function Bridge() {
                     <h2 className='mb-2 text-xl font-semibold'>{t('Cross-Chain Swap')}</h2>
                     <p className='text-neutral-400'>{t('Seamlessly bridge your assets with our cross-chain swap')}</p>
                   </div>
-                  <Blockend configuration={configuration} />
+                  {currentProject.externalBridge ? (
+                    <a
+                      href={currentProject.externalBridge}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='flex items-center gap-2'
+                    >
+                      <span className='text-md text-neutral-200' style={{ opacity: 0.7 }}>
+                        Go to the bridge
+                      </span>
+
+                      <ArrowExternal className='h-3 w-3' />
+                    </a>
+                  ) : (
+                    <Blockend configuration={configuration} />
+                  )}
                 </div>
               </div>
               {/* Right column - Bridge Partners - Only show if there are partners */}

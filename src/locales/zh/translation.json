@@ -295,7 +295,7 @@
   "Reward Asset": "奖励资产",
   "Confirm Voting Incentive": "确认投票激励",
   "What is a Voting Incentive": "什么是投票激励",
-  "Voting Incentive Description": "投票激励描述",
+  "Voting Incentive Description": "投票激励让协议直接奖励将排放量引导到其池子的{{symbol}}投票者。\n\n通过添加激励，您可以：\n• 吸引更多投票到您的计量器\n• 增加池子中的排放量和流动性\n• 提升交易活动和费用生成\n\n激励按比例分配给支持您计量器的{{symbol}}投票者，使流动性提供者和协议在双赢循环中保持一致。",
   "Protocols": "协议",
   "Add a Gauge": "添加一个Gauge",
   "Gauge": "Gauge",
@@ -478,8 +478,8 @@
   "Seconds": "秒",
   "Build with THENA": "使用THENA构建",
   "ROADMAP": "路线图",
-  "Connect on Discord": "在Discord上连接",
-  "Join Discord": "加入Discord",
+  "Connect on Discord": "准备好了吗？加入我们的社区",
+  "Join Discord": "加入我们的社区",
   "ecosystem": {
     "futureOfTrading": "{{title}} 是一个社区驱动的去中心化交易所，由一个自我优化的 ve3,3  模型提供动力，滿足 {{chain}} 项目的流动性需求。",
     "tokenomicsButton": "{{token}} 代币经济学"

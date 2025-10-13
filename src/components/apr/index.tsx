@@ -12,6 +12,7 @@ import { PAIR_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { AprDisplayProps, ExtraReward, SubPool } from '@/state/apr/types'
+import { useOptionsToken } from '@/state/assets'
 import { PointData } from '@/state/pools/types'
 
 /**
@@ -21,7 +22,6 @@ function ExtraRewardItem({ reward }: { reward: ExtraReward }) {
   return (
     <div className='flex flex-1 items-center justify-between'>
       <div className='flex items-center gap-1'>
-        <span className='text-xs text-neutral-400'>+</span>
         <NextImage src={reward.logoURI} alt={reward.symbol} width={14} height={14} className='rounded-full' />
         <span className='text-xs text-neutral-400'>{reward.symbol}</span>
       </div>
@@ -57,6 +57,7 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
   const extraRewardsApr = (pool.extraRewards || [])
     .filter(reward => !reward.isFinished)
     .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+  const rewardToken = useOptionsToken()
 
   const baseApr =
     pool.type?.toLowerCase() === PAIR_TYPES.INTEGRAL.toLowerCase()
@@ -66,16 +67,33 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
   const totalApr = baseApr + extraRewardsApr
   const activeExtraRewards = pool.extraRewards?.filter(reward => !reward.isFinished) || []
 
+  const allRewards = [...activeExtraRewards]
+
+  if (pool.gauge.apr > 0 && rewardToken.data) {
+    const protocolTokenReward = {
+      symbol: rewardToken.data.symbol,
+      logoURI: rewardToken.data.logoURI,
+      apr: Number(pool.gauge.apr),
+      rewardPrice: rewardToken.data.price,
+      tokenAddress: rewardToken.data.address,
+      isFinished: false,
+      rewardPerSecondUsd: ((pool.gauge.rewardPerSecond || 0) * (rewardToken.data.price || 0)).toString(),
+      rewardPerSecond: (pool.gauge.rewardPerSecond ?? 0).toString(),
+    }
+    allRewards.push(protocolTokenReward)
+  }
+
   return (
     <div className='flex flex-col gap-2'>
       <div className='flex justify-between gap-2'>
         <TextHeading className='text-xs'>{pool.title}</TextHeading>
-        <Paragraph className='text-xs'>{formatAmount(totalApr)}%</Paragraph>
+        <Paragraph className='text-xs'>
+          {totalApr > 0 || pool.points?.length === 0 ? `${formatAmount(totalApr)}%` : '∞'}
+        </Paragraph>
       </div>
-
       {/* Extra rewards section */}
-      {activeExtraRewards.length > 0 &&
-        activeExtraRewards.map((reward, idx) => (
+      {allRewards.length > 0 &&
+        allRewards.map((reward, idx) => (
           <div key={idx} className='flex items-center gap-2 pl-2'>
             <ExtraRewardItem reward={reward} />
           </div>
@@ -185,6 +203,13 @@ export default function AprDisplay({
   const chainId = useChainId()
   const showExtraRewardsColumn = isFeatureEnabled(chainId, FeatureFlag.ShowExtraRewardsColumn)
 
+  const allPoints = useMemo(() => {
+    if (isPool) {
+      return Array.from(new Map(subPools.flatMap(pool => pool.points || []).map(point => [point.name, point])).values())
+    }
+    return points
+  }, [isPool, subPools, points])
+
   // Calculate maximum APR
   const maxApr = useMemo(() => {
     if (isPool) {
@@ -231,11 +256,6 @@ export default function AprDisplay({
       (reward, index, self) => index === self.findIndex(r => r.symbol === reward.symbol),
     )
 
-    // For pool display, collect and properly deduplicate points across all subpools
-    const allPoints = isPool
-      ? Array.from(new Map(subPools.flatMap(pool => pool.points || []).map(point => [point.name, point])).values())
-      : points
-
     const allItems = [...uniqueRewards, ...allPoints]
 
     return allItems.length > 0 ? (
@@ -264,7 +284,7 @@ export default function AprDisplay({
         ))}
       </div>
     ) : null
-  }, [isPool, subPools, extraRewards, points, minimal, currentColors])
+  }, [isPool, subPools, extraRewards, allPoints, minimal, currentColors])
 
   // Position dropdown
   useEffect(() => {
@@ -307,11 +327,17 @@ export default function AprDisplay({
           `}
           />
         )}
-        <span
-          className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'} text-gradient-numbers`}
-        >
-          {formatAmount(maxApr, true)}%
-        </span>
+        {maxApr > 0 ? (
+          <span
+            className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'} text-gradient-numbers`}
+          >
+            {formatAmount(maxApr, true)}%
+          </span>
+        ) : (
+          <span className={`text-xs font-bold ${!showExtraRewardsColumn && 'text-primary-500'}`}>
+            {allPoints?.length > 0 ? 'Points' : '-'}
+          </span>
+        )}
         {!minimal && !showExtraRewardsColumn && allIcons}
       </div>
 

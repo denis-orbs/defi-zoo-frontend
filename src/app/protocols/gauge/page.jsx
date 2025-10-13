@@ -5,12 +5,12 @@ import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
 
-import { PoolType } from '@/app/pools/ClientPoolsDataWrapper'
 import { Neutral } from '@/components/alert'
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import IconGroup from '@/components/icongroup'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { PoolType } from '@/constant'
 import { useGaugeAdd } from '@/hooks/useProtocols'
 import useWallet from '@/hooks/useWallet'
 import { cn } from '@/lib/utils'
@@ -65,7 +65,7 @@ export default function GaugePage() {
                   <div className='flex items-end gap-2'>
                     <TextHeading>{selected.symbol}</TextHeading>
                     <Paragraph className='text-sm'>
-                      {selected.type.toLowerCase() === PoolType.INTEGRAL.toLowerCase() && !existConcLiquidity
+                      {selected.type.toLowerCase() === PoolType.INTEGRAL && !existConcLiquidity
                         ? `${PoolType.CONCENTRATED} Pool`
                         : selected.title}
                     </Paragraph>

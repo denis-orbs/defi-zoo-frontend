@@ -54,7 +54,7 @@ function formatPairData(
 
   const volume24h = pair.dayVolume || 0
   const feesGenerated = pair.dayFees || 0
-  const apr = pair.apr || 0
+  const apr = Number(pair.apr) || 0
 
   // Fixed unsafe optional chaining - added null check for subpools array
   const maxTotalApr =
@@ -70,6 +70,7 @@ function formatPairData(
         .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
       return Math.max(max, subpoolExtraRewardsApr)
     }, 0) || 0
+  const noClick = pair?.highApr === 0 && pair?.points?.length === 0
   return {
     id: `pair-${pair.symbol}-${idx}`,
     symbol: pair.symbol,
@@ -125,6 +126,7 @@ function formatPairData(
               apr={maxTotalApr}
               subPools={pair.subpools}
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
+              noClick={noClick}
             />
           </>
         )}
@@ -289,19 +291,19 @@ export default function PoolsTable({
       // Only volume/fees are hidden, extra rewards is shown - redistribute 30% total
       switch (option.value) {
         case 'pool':
-          adjustedWidth = 'lg:w-[25%] w-full' // was 22.5%, now +2.5%
+          adjustedWidth = 'lg:w-[30%] w-full' // was 22.5%, now +2.5%
           break
         case 'apr':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 17.5%, now +2.5%
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // was 17.5%, now +2.5%
           break
         case 'extraApr':
-          adjustedWidth = 'lg:w-[15%] w-1/2' // unchanged
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // unchanged
           break
         case 'liquidity':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[15%] w-1/2' // was 15%, now +5%
           break
         case 'actions':
-          adjustedWidth = 'lg:w-[20%] w-full' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[10%] w-full' // was 15%, now +5%
           break
         default:
           adjustedWidth = option.width
