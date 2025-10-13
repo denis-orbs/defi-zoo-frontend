@@ -87,7 +87,9 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
     <div className='flex flex-col gap-2'>
       <div className='flex justify-between gap-2'>
         <TextHeading className='text-xs'>{pool.title}</TextHeading>
-        <Paragraph className='text-xs'>{totalApr > 0 ? `${formatAmount(totalApr)}%` : '∞'}</Paragraph>
+        <Paragraph className='text-xs'>
+          {totalApr > 0 || pool.points?.length === 0 ? `${formatAmount(totalApr)}%` : '∞'}
+        </Paragraph>
       </div>
       {/* Extra rewards section */}
       {allRewards.length > 0 &&
