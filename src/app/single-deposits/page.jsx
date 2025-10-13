@@ -34,7 +34,7 @@ export default function SingleDepositsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { t } = useTranslation()
   const { data: ichiPools } = useIchiPairs()
-  const { mutateAsync: claimRewards, isPending: pending } = useClaimGaugeRewards()
+  const { mutateAsync: claimRewards } = useClaimGaugeRewards()
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const [claimingPoolAddress, setClaimingPoolAddress] = useState(null)
@@ -316,7 +316,7 @@ export default function SingleDepositsPage() {
           ),
         }
       }),
-    [sortedData, t, currentProject.oToken.symbol, handleClaim, claimingPoolAddress, pending],
+    [sortedData, t, currentProject.oToken.symbol, handleClaim, claimingPoolAddress],
   )
 
   useEffect(() => {

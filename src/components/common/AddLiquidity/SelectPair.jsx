@@ -32,10 +32,11 @@ export default function SelectPair({
   const chainId = useChainId()
   const isShowConcLiquidityEnabled = isFeatureEnabled(chainId, FeatureFlag.ShowConcLiquidity)
   const isClassicDexEnabled = isFeatureEnabled(chainId, FeatureFlag.ClassicDex)
+  const isAlgebraIntegralEnabled = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
 
   const poolTypesData = useMemo(() => {
     const selections = []
-    if (isShowConcLiquidityEnabled) {
+    if (isShowConcLiquidityEnabled || isAlgebraIntegralEnabled) {
       selections.push({
         content: (
           <div className='flex flex-1 flex-col gap-1'>
@@ -43,9 +44,9 @@ export default function SelectPair({
             <Paragraph className='text-sm'>{t('Conc Desc')}</Paragraph>
           </div>
         ),
-        active: pairType === PAIR_TYPES.LSD,
+        active: pairType === PAIR_TYPES.LSD || pairType === PAIR_TYPES.INTEGRAL,
         onClickHandler: () => {
-          setPairType(PAIR_TYPES.LSD)
+          setPairType(isAlgebraIntegralEnabled ? PAIR_TYPES.INTEGRAL : PAIR_TYPES.LSD)
         },
       })
     }
@@ -80,7 +81,7 @@ export default function SelectPair({
     }
 
     return selections
-  }, [pairType, setPairType, t, isClassicDexEnabled, isShowConcLiquidityEnabled])
+  }, [pairType, setPairType, t, isClassicDexEnabled, isShowConcLiquidityEnabled, isAlgebraIntegralEnabled])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {

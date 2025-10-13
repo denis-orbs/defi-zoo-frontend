@@ -144,7 +144,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.MerklRewards]: true,
     [FeatureFlag.Blog]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
-    [FeatureFlag.ShowConcLiquidity]: true,
   },
 }
 
