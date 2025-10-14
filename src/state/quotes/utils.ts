@@ -139,3 +139,31 @@ export const getV1Routes = (route: V1Route[]): Route[] | null => {
     return null
   }
 }
+
+export const getGluexRoutes = (
+  liquidityModules: string[],
+  inputTokenAddress: string,
+  outputTokenAddress: string,
+): Route[] | null => {
+  try {
+    if (!liquidityModules?.length) return null
+    console.log('GlueX liquidityModules:', liquidityModules)
+
+    // GlueX does not provide intermediate token addresses
+    return [
+      {
+        percentage: 100,
+        path: [
+          {
+            tokenIn: inputTokenAddress,
+            tokenOut: outputTokenAddress,
+            percentage: 100,
+          },
+        ],
+      },
+    ]
+  } catch (error) {
+    console.error('Error in getGluexRoutes:', error)
+    return null
+  }
+}

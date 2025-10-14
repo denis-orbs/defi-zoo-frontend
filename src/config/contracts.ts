@@ -53,6 +53,7 @@ export enum ContractName {
   AlgebraIntegralRouter = 'algebraIntegralRouter',
   AlgebraIntegralPositionManager = 'algebraIntegralPositionManager',
   AlgebraIntegralCustomPoolDeployer = 'algebraIntegralCustomPoolDeployer',
+  GluexRouter = 'gluexRouter',
   // Merkl
   MerklDistributor = 'merklDistributor',
 }
@@ -195,6 +196,14 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [unichain.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [tac.id]: zeroAddress,
     [plasma.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
+  },
+  [ContractName.GluexRouter]: {
+    [linea.id]: zeroAddress,
+    [zircuit.id]: zeroAddress,
+    [polygon.id]: zeroAddress,
+    [unichain.id]: zeroAddress,
+    [tac.id]: zeroAddress,
+    [plasma.id]: '0xe95F6EAeaE1E4d650576Af600b33D9F7e5f9f7fd',
   },
   // END
   [ContractName.FusionRouter]: {
