@@ -147,6 +147,13 @@
     .container-footer {
       background: rgb(0 0 0 / 20%);
     }
+
+    .smart-bg {
+      background: var(--btn-bg-gradient);
+    }
+    .smart-bg:hover {
+      background: var(--btn-bg-hover-gradient);
+    }
   }
 }
 
@@ -352,7 +359,7 @@ input[type='radio']:checked:after {
 .rc-slider .rc-slider-rail {
   padding-top: 8px;
   height: 8px !important;
-  background-color: theme('colors.neutral-900') !important;
+  background-color: theme('colors.neutral-800') !important;
 }
 
 .rc-slider .rc-slider-track {
@@ -977,13 +984,6 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   background:
     linear-gradient(var(--btn-bg-focus), var(--btn-bg-focus)) padding-box,
     var(--btn-border-gradient) border-box;
-}
-
-.bg-smart {
-  background: var(--btn-bg-gradient);
-}
-.bg-smart:hover {
-  background: var(--btn-bg-hover-gradient);
 }
 
 .text-ionex-gardient {

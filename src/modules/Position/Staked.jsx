@@ -102,7 +102,7 @@ export default function Staked({ pool }) {
           <div className='flex items-center gap-1'>
             <TextHeading>${formatAmount(pool.account.earnedUsd, true)}</TextHeading>
             <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`net-${pool.address}`} />
-            <CustomTooltip id={`net-${pool.address}`}>
+            <CustomTooltip id={`net-${pool.address}`} key={`net-${pool.address}`}>
               {pool.account.gaugeEarned && (
                 <p>{`${formatAmount(pool.account.gaugeEarned)} ${currentProject.oToken.symbol}`}</p>
               )}

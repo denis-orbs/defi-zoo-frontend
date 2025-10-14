@@ -118,7 +118,7 @@ export default function DelegationPage() {
           <button
             type='button'
             className='text-primary-600 hover:underline'
-            onClick={() => goToDoc(currentProject?.socials?.docs)}
+            onClick={() => goToDoc(currentProject?.docs?.delegation ?? currentProject?.socials?.docs)}
           >
             {t('Learn more')}
           </button>

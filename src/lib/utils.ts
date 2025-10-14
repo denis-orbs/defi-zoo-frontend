@@ -311,3 +311,34 @@ export const collectExtraRewardTokens = (positionsWithRewards: any[]): ExtraRewa
 
   return extraRewardTokensByGauge
 }
+
+export function formatMaxMinPrice(amount: string | number, decimals = 3): string {
+  const amountNum = Number(amount)
+  const isNegative = amountNum < 0
+  const absAmount = Math.abs(amountNum)
+  const minAmount = 1 / 10 ** decimals
+
+  if (absAmount === 0) return '0'
+  if (absAmount < minAmount) return `${isNegative ? '-<' : '<'} ${minAmount}`
+  if (absAmount < 1) {
+    return `${isNegative ? '-' : ''}${Number((Math.floor(absAmount / minAmount) * minAmount).toFixed(decimals)).toString()}`
+  }
+  if (absAmount < 1_000) {
+    return `${isNegative ? '-' : ''}${(Math.floor(absAmount * 100) / 100).toLocaleString('en-us', {
+      maximumFractionDigits: 2,
+    })}`
+  }
+  if (absAmount < 1_000_000_000) {
+    return `${isNegative ? '-' : ''}${Math.floor(absAmount).toLocaleString('en-us', {
+      maximumFractionDigits: 0,
+    })}`
+  }
+  if (absAmount < 1 * 10 ** 18) {
+    return `${isNegative ? '-' : ''}${Math.floor(absAmount).toLocaleString('en-us', {
+      notation: 'compact',
+      maximumFractionDigits: 0,
+    })}`
+  }
+
+  return isNegative ? '-∞' : '∞'
+}

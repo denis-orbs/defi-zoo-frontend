@@ -1,6 +1,7 @@
 'use client'
 
 import { computePoolAddress } from '@cryptoalgebra/custom-pools-sdk'
+import { useMemo } from 'react'
 import { Address } from 'viem'
 
 import IntegralPoolCreate from '@/components/integral/pools/IntegralPoolCreate'
@@ -24,13 +25,15 @@ export default function IntegralStrategy({
   const areCurrenciesSelected = currencyA && currencyB
   const isSameToken = areCurrenciesSelected && currencyA.wrapped.equals(currencyB.wrapped)
 
-  const poolAddress =
-    areCurrenciesSelected && !isSameToken
-      ? (computePoolAddress({
-          tokenA: currencyA.wrapped,
-          tokenB: currencyB.wrapped,
-        }) as Address)
-      : undefined
+  const poolAddress = useMemo(() => {
+    if (!areCurrenciesSelected || isSameToken) return undefined
+
+    return computePoolAddress({
+      tokenA: currencyA.wrapped,
+      tokenB: currencyB.wrapped,
+    }) as Address
+  }, [areCurrenciesSelected, isSameToken, currencyA, currencyB])
+
   const [poolState] = usePool(poolAddress)
   const isPoolExists = poolState === PoolState.EXISTS
   const { pool: displayPool, loading: poolLoading } = useIntegralSubgraphPool(poolAddress)

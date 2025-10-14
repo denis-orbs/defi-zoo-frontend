@@ -1,12 +1,12 @@
 'use client'
 
 import Spline from '@splinetool/react-spline'
-import { motion } from 'framer-motion'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
-import { ProjectCore } from '@/modules/Home/Stats/Features/ProjectCore'
 
 // import { MainHero } from './MainHero'
 
@@ -25,6 +25,7 @@ import { ProjectCore } from '@/modules/Home/Stats/Features/ProjectCore'
 // t('home.liquidityCard.description')
 
 function Hero() {
+  const { push } = useRouter()
   const { t } = useTranslation()
   const { currentProject } = useProject()
   return (
@@ -52,10 +53,7 @@ function Hero() {
           <p className='color-neutral-200 heading-[30px]  text-left text-[16px] md:text-[18px] '>
             {t(currentProject.homeContent.heroText)}
           </p>
-          <TrailingButton
-            className='z-30 mt-8 max-w-[180px] lg:mt-10'
-            onClick={() => window.open('https://pro.ionex.trade', '_blank')}
-          >
+          <TrailingButton className='z-30 mt-8 max-w-[180px] lg:mt-10' onClick={() => push('/swap')}>
             {t(currentProject.homeContent.tradeButton)}
           </TrailingButton>
           {/* <MainHero /> */}
@@ -66,21 +64,13 @@ function Hero() {
             className='home-logo mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] md:min-w-[50%]'
           />
         ) : (
-          // <Image
-          //   src={currentProject.homeContent.heroLogo}
-          //   width={100}
-          //   height={100}
-          //   className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
-          //   alt='logo'
-          // />
-          <motion.div
-            initial={{ opacity: 0, filter: 'blur(12px)' }}
-            animate={{ opacity: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.4, ease: 'linear' }}
+          <Image
+            src={currentProject.homeContent.heroLogo}
+            width={100}
+            height={100}
             className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
-          >
-            <ProjectCore />
-          </motion.div>
+            alt='logo'
+          />
         )}
       </div>
     </>

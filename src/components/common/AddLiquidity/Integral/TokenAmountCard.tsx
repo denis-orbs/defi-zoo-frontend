@@ -1,14 +1,19 @@
+import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useChainId } from 'wagmi'
 
 import Highlight from '@/components/highlight'
+import IconGroup from '@/components/icongroup'
 import CircleImage from '@/components/image/CircleImage'
 import Tabs from '@/components/tabs'
 import { Paragraph, TextSubHeading } from '@/components/typography'
+import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
+import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { useCurrencyLogo, useCurrencyPrice } from '@/hooks/fusion/useCurrencyLogo'
 import { maxAmountSpend } from '@/lib/fusion'
-import { Currency } from '@/lib/sdk'
+import { Currency, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 import { LockIcon } from '@/svgs'
 
@@ -25,38 +30,68 @@ export function TokenAmountCard({
   locked: boolean
   title: string
 }) {
+  const chainId = useChainId()
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const balance = useCurrencyBalance(currency)
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const { t } = useTranslation()
 
-  const maxAmount = useMemo(() => (balance ? maxAmountSpend(balance) : undefined), [balance])
-
-  const balanceString = useMemo(() => {
+  const isDouble = useMemo(
+    () => chainId && currency?.wrapped?.address?.toLowerCase() === NATIVE_WRAPPED[chainId]?.address?.toLowerCase(),
+    [currency, chainId],
+  )
+  const totalBalance = useMemo(() => {
     if (!balance) return 'Loading'
+
+    if (isDouble) {
+      return (
+        (wrappedNativeBalance ? Number(wrappedNativeBalance.toExact()) : 0) +
+        (nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0)
+      ).toFixed(5)
+    }
     return balance?.toSignificant()
+  }, [balance, isDouble, wrappedNativeBalance, nativeCurrencyBalance])
+
+  const maxAmount = useMemo(() => {
+    if (!balance) return undefined
+    return maxAmountSpend(balance)
   }, [balance])
+
+  const maxAvailable = useMemo(() => {
+    if (!isDouble) {
+      return maxAmount ? new BigNumber(maxAmount.toExact()) : undefined
+    }
+    const wrapped = wrappedNativeBalance ? Number(wrappedNativeBalance.toExact()) : 0
+    const native = nativeCurrencyBalance ? Number(nativeCurrencyBalance.toExact()) : 0
+    const safeNative = balance && maxAmountSpend(balance) ? Number(maxAmountSpend(balance).toExact()) : native
+
+    return new BigNumber(wrapped + safeNative)
+  }, [isDouble, maxAmount, balance, wrappedNativeBalance, nativeCurrencyBalance])
+  const decimals = currency?.decimals ?? 18
 
   const percents = useMemo(
     () => [
       {
         label: '10%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(10)?.toExact() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.times(0.1).toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
       {
         label: '25%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(25)?.toExact() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.times(0.25).toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
       {
         label: '50%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(50)?.toExact() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.times(0.5).toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
       {
         label: 'Max',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(100)?.toExact() ?? ''),
+        onClickHandler: () => handleInput(maxAvailable?.toFixed(decimals, BigNumber.ROUND_DOWN) ?? ''),
       },
     ],
-    [maxAmount, handleInput],
+    [maxAvailable, handleInput, decimals],
   )
 
   return (
@@ -96,14 +131,31 @@ export function TokenAmountCard({
                   'py-1.5 pl-1.5 pr-2',
                 )}
               >
-                {logoURI && <CircleImage alt='' className='h-6 w-6' src={logoURI} />}
-                <span className='text-nowrap'>{currency && 'symbol' in currency ? currency.symbol : ''}</span>
+                {isDouble ? (
+                  <IconGroup
+                    className='-space-x-2'
+                    classNames={{
+                      image: 'outline-2 w-6 h-6',
+                    }}
+                    logo1={NATIVE_CURRENCY[chainId]?.logoURI ?? ''}
+                    logo2={WRAPPED_NATIVE[chainId]?.logoURI ?? ''}
+                  />
+                ) : (
+                  logoURI && <CircleImage alt='' className='h-6 w-6' src={logoURI} />
+                )}
+                <span className='text-nowrap'>
+                  {isDouble
+                    ? `${NATIVE_CURRENCY[chainId]?.symbol} + ${WRAPPED_NATIVE[chainId]?.symbol}`
+                    : currency && 'symbol' in currency
+                      ? currency.symbol
+                      : ''}
+                </span>
               </div>
             </div>
             <div className='flex items-center justify-between gap-2'>
               <TextSubHeading>${formatAmount(Number(value ?? 0) * (price ?? 0))}</TextSubHeading>
               <TextSubHeading>
-                {t('Balance')}: {balanceString ?? '0'}
+                {t('Balance')}: {totalBalance ?? '0'}
               </TextSubHeading>
             </div>
           </div>

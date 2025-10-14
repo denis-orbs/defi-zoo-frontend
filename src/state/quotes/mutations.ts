@@ -7,7 +7,7 @@ import { Address, encodeFunctionData, parseUnits, zeroAddress } from 'viem'
 import { CONTRACTS } from '@/config'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AGGREGATOR_CONFIG } from '@/config/routing'
-import { TAX_ASSETS } from '@/config/tokens'
+import { TAX_ASSETS, WRAPPED_NATIVE } from '@/config/tokens'
 import { routerAbi } from '@/constant/abi'
 import { fusionRouterAbi } from '@/constant/abi/fusion'
 import { signCall } from '@/lib/contractActions'
@@ -142,10 +142,23 @@ export const executeIntegralSwap = async ({ trade, account, allowedSlippage, dea
     const publicClient = getPublicClient(wagmiConfig)
     const slippageTolerance = new AlgebraPercent(JSBI.BigInt(allowedSlippage * 100), JSBI.BigInt(10000))
 
+    const wrappedNativeAddress = WRAPPED_NATIVE[chainId]?.address?.toLowerCase()
+    const inputCurrency = trade.inputAmount.currency
+    const outputCurrency = trade.outputAmount.currency
+
+    const isInputNative =
+      inputCurrency.isNative && (!inputCurrency.address || inputCurrency.address.toLowerCase() !== wrappedNativeAddress)
+
+    const isOutputNative =
+      outputCurrency.isNative &&
+      (!outputCurrency.address || outputCurrency.address.toLowerCase() !== wrappedNativeAddress)
+
+    const ethValue = isInputNative ? BigInt(trade.inputAmount.quotient.toString()) : undefined
+
     // Build candidate calls (feeOnTransfer false and true for EXACT_INPUT)
     const swapMethods = [] as { calldata: `0x${string}` | `0x${string}`[]; value?: bigint }[]
     const baseParams = {
-      recipient: account,
+      recipient: isOutputNative ? routerAddress : account,
       slippageTolerance,
       // Align with reference: pass deadline as ms timestamp
       deadline: Date.now() + deadline * 60 * 1000,
@@ -166,10 +179,41 @@ export const executeIntegralSwap = async ({ trade, account, allowedSlippage, dea
     }
 
     // Ensure calldata is an array for multicall
-    const candidates = swapMethods.map(({ calldata, value }) => ({
-      calldataArray: (Array.isArray(calldata) ? calldata : [calldata]) as `0x${string}`[],
-      value: value ? (typeof value === 'bigint' ? value : BigInt(value as any)) : undefined,
-    }))
+    const candidates = swapMethods.map(({ calldata, value }) => {
+      let calldataArray = (Array.isArray(calldata) ? calldata : [calldata]) as `0x${string}`[]
+
+      if (isOutputNative) {
+        const unwrapCalldata = encodeFunctionData({
+          abi: [
+            {
+              type: 'function',
+              name: 'unwrapWNativeToken',
+              stateMutability: 'payable',
+              inputs: [
+                { name: 'amountMinimum', type: 'uint256' },
+                { name: 'recipient', type: 'address' },
+              ],
+              outputs: [],
+            },
+          ] as any,
+          functionName: 'unwrapWNativeToken',
+          args: [0n, account],
+        })
+        calldataArray = [...calldataArray, unwrapCalldata]
+      }
+
+      return {
+        calldataArray,
+        value:
+          ethValue !== undefined
+            ? ethValue
+            : value
+              ? typeof value === 'bigint'
+                ? value
+                : BigInt(value as any)
+              : undefined,
+      }
+    })
     // Estimate gas for each candidate using contract multicall
     const estimations = await Promise.all(
       candidates.map(async c => {
@@ -210,7 +254,7 @@ export const executeIntegralSwap = async ({ trade, account, allowedSlippage, dea
       account,
       to: routerAddress,
       data,
-      value: best.value && !isZero(best.value) ? best.value : undefined,
+      value: ethValue !== undefined ? ethValue : best.value && !isZero(best.value) ? best.value : undefined,
       title: 'Integral Swap',
       description: `Swapping ${trade.inputAmount.toSignificant()} ${trade.inputAmount.currency.symbol} for ${trade.outputAmount.toSignificant()} ${trade.outputAmount.currency.symbol}`,
     })

@@ -4,7 +4,7 @@ import React from 'react'
 
 import { PrimaryButton } from '@/components/buttons/Button'
 import { formatAmount } from '@/lib/utils'
-import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
+import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/merkl'
 
 export default function ClaimAllMerklReward() {
   const { data: merklRewards } = useGetAllRewardsMerkl()
@@ -17,7 +17,7 @@ export default function ClaimAllMerklReward() {
     <div className='flex items-center'>
       {hasClaimableRewards && (
         <PrimaryButton
-          onClick={() => claimAllMerklRewards({ userRewards: merklRewards?.chainRewards })}
+          onClick={() => claimAllMerklRewards({ userRewards: merklRewards?.userRewards })}
           disabled={!hasClaimableRewards || isPending || totalUsdValue === 0}
           isLoading={isPending}
         >

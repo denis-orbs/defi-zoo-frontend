@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { NATIVE_CURRENCY, WRAPPED_NATIVE } from '@/config/tokens'
+import { useCurrency } from '@/hooks/fusion/Tokens'
+import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
+import { maxAmountSpend } from '@/lib/fusion'
 import { NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount } from '@/lib/utils'
 import { useUserBalances } from '@/state/assets'
@@ -29,6 +32,9 @@ function BalanceInput({
   const { data: assets } = useUserBalances()
   const { t } = useTranslation()
   const chainId = useChainId()
+  const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
+  const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
+  const maxAmount = maxAmountSpend(nativeCurrencyBalance)
 
   // Minimal fix: always use live balance from assets if available
   const max = useMemo(() => {
@@ -48,38 +54,45 @@ function BalanceInput({
     [assets],
   )
 
+  const decimals = asset?.decimals ?? 18
+
   const percents = useMemo(
     () => [
       {
         label: '10%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.1).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.1).toFixed(decimals, BigNumber.ROUND_DOWN))
         },
       },
       {
         label: '25%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.25).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.25).toFixed(decimals, BigNumber.ROUND_DOWN))
         },
       },
       {
         label: '50%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.5).toString())
+          onAmountChange(new BigNumber(max).multipliedBy(0.5).toFixed(decimals, BigNumber.ROUND_DOWN))
         },
       },
       {
         label: 'Max',
         onClickHandler: () => {
-          if (!max) return
-          onAmountChange(max)
+          if (!maxAmount) return
+          if (maxBalance) {
+            const difference = new BigNumber(nativeCurrencyBalance.toExact()).minus(new BigNumber(maxAmount.toExact()))
+            onAmountChange(new BigNumber(maxBalance).minus(difference).toFixed(decimals, BigNumber.ROUND_DOWN))
+          } else {
+            onAmountChange(max)
+          }
         },
       },
     ],
-    [max, onAmountChange],
+    [max, onAmountChange, maxAmount, maxBalance, nativeCurrencyBalance, decimals],
   )
 
   return (
