@@ -246,7 +246,7 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
-            isHighlight: false,
+            isHighlight: !isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi),
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
@@ -315,6 +315,13 @@ function Header() {
             },
             onMouseEnter: () => router.prefetch('/optimize'),
             isHighlight: chainId !== unichain.id,
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Blog) && currentProject.socials.medium !== ''
+        ? {
+            label: t('Blog'),
+            active: pathname.includes('/blog'),
+            onClickHandler: () => window.open(currentProject.socials.medium, '_blank'),
           }
         : null,
       {

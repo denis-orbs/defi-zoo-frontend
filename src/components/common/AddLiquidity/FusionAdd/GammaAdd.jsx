@@ -248,17 +248,17 @@ export default function GammaAdd({ strategy, isModal, isAdd }) {
         {account ? (
           <>
             <SecondaryButton
-              disabled={pending}
+              disabled={pending || errorMessage}
               onClick={() => {
                 onAddLiquidity()
               }}
               className='w-full'
             >
-              {t('Add Liquidity')}
+              {errorMessage || t('Add Liquidity')}
             </SecondaryButton>
             {strategy && strategy.gauge.address !== zeroAddress && (
               <PrimaryButton
-                disabled={pendingStake}
+                disabled={pendingStake || errorMessage}
                 onClick={() => {
                   onAddLiquidityAndStake()
                 }}

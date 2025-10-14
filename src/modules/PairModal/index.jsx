@@ -71,7 +71,7 @@ function PairModal({ popup, setPopup, setSelected, pools, existConcLiquidity }) 
                 <div className='flex flex-col'>
                   <TextHeading>{pool.symbol}</TextHeading>
                   <Paragraph className='text-sm'>
-                    {pool.type.toLowerCase() === PoolType.INTEGRAL.toLowerCase() && !existConcLiquidity
+                    {pool.type === PoolType.INTEGRAL && !existConcLiquidity
                       ? `${PoolType.CONCENTRATED} Pool`
                       : pool.title}
                   </Paragraph>

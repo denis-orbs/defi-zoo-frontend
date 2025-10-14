@@ -6,6 +6,7 @@ export enum FeatureFlag {
   // Misc Features
   Twap = 'twap',
   SwapChart = 'swapChart',
+  Blog = 'blog',
   // Core Features
   PreMining = 'preMining',
   SingleDeposit = 'singleDeposit',
@@ -50,6 +51,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
     [FeatureFlag.Roar2EarnSubMenu]: true,
+    [FeatureFlag.ShowConcLiquidity]: true,
   },
   [zircuit.id]: {
     [FeatureFlag.Twap]: false,
@@ -140,6 +142,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,
+    [FeatureFlag.Blog]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
 }

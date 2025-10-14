@@ -13,11 +13,11 @@ import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
 import ManageIntegralPositionModal from '@/modules/Position/ManageIntegralPositionModal'
 import ManagePositionModal from '@/modules/Position/ManagePositionModal'
 import { useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
+import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/merkl'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { usePools } from '@/state/pools'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
 import { Manager, Pool, PoolVariant } from '@/state/pools/types'
-import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
 import { startTransactionGroup } from '@/state/transactions/groups'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -211,7 +211,7 @@ export function ClaimAllButton({ positionsWithRewards }) {
           title: 'Claim Reward Merkl',
           description: 'Claiming reward Merkl',
         })
-        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.chainRewards }))
+        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.userRewards }))
       }
 
       if (claimOperations.length > 0) {
@@ -271,7 +271,7 @@ export function IntegralPositionActionButtons({
   )
 }
 
-export function ManagePositionButton({ pool }: { pool: any }) {
+export function ManagePositionButton({ pool }: { pool: Pool }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
   return (
     <>

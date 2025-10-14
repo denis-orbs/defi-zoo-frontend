@@ -83,32 +83,36 @@ function TokenModal({
           placeholder={t('Search by Name, Symbol or Address')}
           autoFocus
         />
-        <Paragraph>{t('Trending Assets')}</Paragraph>
-        <div className='flex flex-wrap gap-2'>
-          {trendingAssets.map((item, idx) => (
-            <div
-              key={idx}
-              className='flex cursor-pointer items-center gap-1 rounded-lg bg-neutral-800 p-2'
-              onClick={() => {
-                if (otherAsset && otherAsset.address === item.address) {
-                  const temp = selectedAsset
-                  setSelectedAsset(otherAsset)
-                  setOtherAsset(temp)
-                } else {
-                  setSelectedAsset(item)
-                }
-                onAssetSelect()
-                setPopup(false)
-              }}
-            >
-              <CircleImage src={item.logoURI} className='h-6 w-6' alt='token' />
-              <div>
-                <TextHeading className='text-sm'>{item.symbol}</TextHeading>
-                {/* <TextSubHeading>{formatAmount(item.balance)}</TextSubHeading> */}
-              </div>
+        {trendingAssets.length > 0 && (
+          <>
+            <Paragraph>{t('Trending Assets')}</Paragraph>
+            <div className='flex flex-wrap gap-2'>
+              {trendingAssets.map((item, idx) => (
+                <div
+                  key={idx}
+                  className='flex cursor-pointer items-center gap-1 rounded-lg bg-neutral-800 p-2'
+                  onClick={() => {
+                    if (otherAsset && otherAsset.address === item.address) {
+                      const temp = selectedAsset
+                      setSelectedAsset(otherAsset)
+                      setOtherAsset(temp)
+                    } else {
+                      setSelectedAsset(item)
+                    }
+                    onAssetSelect()
+                    setPopup(false)
+                  }}
+                >
+                  <CircleImage src={item.logoURI} className='h-6 w-6' alt='token' />
+                  <div>
+                    <TextHeading className='text-sm'>{item.symbol}</TextHeading>
+                    {/* <TextSubHeading>{formatAmount(item.balance)}</TextSubHeading> */}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        )}
       </div>
       <div className='h-px w-full border border-neutral-700' />
       <div className='flex flex-col gap-2 p-3'>

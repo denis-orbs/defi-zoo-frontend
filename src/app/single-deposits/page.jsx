@@ -34,7 +34,7 @@ export default function SingleDepositsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { t } = useTranslation()
   const { data: ichiPools } = useIchiPairs()
-  const { mutateAsync: claimRewards, isPending: pending } = useClaimGaugeRewards()
+  const { mutateAsync: claimRewards } = useClaimGaugeRewards()
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const [claimingPoolAddress, setClaimingPoolAddress] = useState(null)
@@ -298,7 +298,7 @@ export default function SingleDepositsPage() {
             <div className='flex h-full w-full flex-col justify-center gap-2 pt-3'>
               <EmphasisButton
                 className='w-full p-2 text-sm lg:text-base'
-                disabled={claimingPoolAddress === pool.gauge.address || (!pending && pool.account?.earnedUsd?.isZero())}
+                disabled={claimingPoolAddress !== null || pool.account?.earnedUsd?.isZero()}
                 onClick={() => handleClaim(pool)}
               >
                 {t('Claim')}
@@ -316,7 +316,7 @@ export default function SingleDepositsPage() {
           ),
         }
       }),
-    [sortedData, t, currentProject.oToken.symbol, handleClaim, claimingPoolAddress, pending],
+    [sortedData, t, currentProject.oToken.symbol, handleClaim, claimingPoolAddress],
   )
 
   useEffect(() => {
