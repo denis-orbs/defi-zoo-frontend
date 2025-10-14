@@ -30,13 +30,14 @@ export default function SelectPair({
   const [isFirstSelected, setIsFirstSelected] = useState(false)
   const { t } = useTranslation()
   const chainId = useChainId()
-  const isShowConcLiquidityEnabled = isFeatureEnabled(chainId, FeatureFlag.ShowConcLiquidity)
+  const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
   const isClassicDexEnabled = isFeatureEnabled(chainId, FeatureFlag.ClassicDex)
   const isAlgebraIntegralEnabled = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
+  const integralAndManualStrategyEnabled = isManualStrategyEnabled && isAlgebraIntegralEnabled
 
   const poolTypesData = useMemo(() => {
     const selections = []
-    if (isShowConcLiquidityEnabled || isAlgebraIntegralEnabled) {
+    if (isManualStrategyEnabled) {
       selections.push({
         content: (
           <div className='flex flex-1 flex-col gap-1'>
@@ -44,9 +45,26 @@ export default function SelectPair({
             <Paragraph className='text-sm'>{t('Conc Desc')}</Paragraph>
           </div>
         ),
-        active: pairType === PAIR_TYPES.LSD || pairType === PAIR_TYPES.INTEGRAL,
+        active: pairType === PAIR_TYPES.LSD,
         onClickHandler: () => {
-          setPairType(isAlgebraIntegralEnabled ? PAIR_TYPES.INTEGRAL : PAIR_TYPES.LSD)
+          setPairType(PAIR_TYPES.LSD)
+        },
+      })
+    }
+
+    if (isAlgebraIntegralEnabled) {
+      selections.push({
+        content: (
+          <div className='flex flex-1 flex-col gap-1'>
+            <TextHeading>
+              {integralAndManualStrategyEnabled ? t('Integral Liquidity') : t('Concentrated Liquidity')}
+            </TextHeading>
+            <Paragraph className='text-sm'>{t('Conc Desc')}</Paragraph>
+          </div>
+        ),
+        active: pairType === PAIR_TYPES.INTEGRAL,
+        onClickHandler: () => {
+          setPairType(PAIR_TYPES.INTEGRAL)
         },
       })
     }
@@ -81,7 +99,15 @@ export default function SelectPair({
     }
 
     return selections
-  }, [pairType, setPairType, t, isClassicDexEnabled, isShowConcLiquidityEnabled, isAlgebraIntegralEnabled])
+  }, [
+    pairType,
+    setPairType,
+    t,
+    isClassicDexEnabled,
+    isManualStrategyEnabled,
+    isAlgebraIntegralEnabled,
+    integralAndManualStrategyEnabled,
+  ])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
