@@ -29,16 +29,14 @@ export default function LeaderboardTable() {
       {
         label: '#',
         value: 'rank',
-        width: 'w-[8%]',
+        width: 'w-[20%] md:w-[8%]',
         justify: 'justify-start',
-        minWidth: 'min-w-16',
       },
       {
         label: 'Account',
         value: 'address',
-        width: 'w-[30%]',
+        width: 'w-[50%] md:w-[30%]',
         justify: 'justify-start',
-        minWidth: 'min-w-40',
         disabled: true,
       },
       {
@@ -46,21 +44,20 @@ export default function LeaderboardTable() {
         value: 'activeTraders',
         width: 'w-[20%]',
         justify: 'justify-start',
-        minWidth: 'min-w-32',
+        hiddenMobile: true,
       },
       {
         label: 'Volume Generated',
         value: 'volumeGenerated',
         width: 'w-[22%]',
         justify: 'justify-start',
-        minWidth: 'min-w-36',
+        hiddenMobile: true,
       },
       {
         label: 'Points',
         value: 'points',
-        width: 'w-[20%]',
+        width: 'w-[30%] md:w-[20%]',
         justify: 'justify-center',
-        minWidth: 'min-w-32',
       },
     ],
     [],
@@ -100,15 +97,15 @@ export default function LeaderboardTable() {
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-2'>
+        <div className='flex items-center gap-1 md:gap-2'>
           <Image src='/projects/ionex/star.svg' alt='Leaderboard' width={20} height={20} />
-          <TextHeading className='text-2xl'>Points Leaderboard</TextHeading>
+          <TextHeading className='text-xl md:text-2xl'>Points Leaderboard</TextHeading>
         </div>
         <Link
           href={currentProject.socials.docs}
           target='_blank'
           rel='noopener noreferrer'
-          className='text-sm text-neutral-100 transition-colors hover:text-primary-400'
+          className='text-xs text-neutral-100 underline transition-colors hover:text-primary-400 md:text-sm'
         >
           How to earn points →
         </Link>
@@ -123,7 +120,6 @@ export default function LeaderboardTable() {
         setCurrentPage={setCurrentPage}
         loading={isLoading}
         pageSize={10}
-        tableBasic
       />
     </div>
   )

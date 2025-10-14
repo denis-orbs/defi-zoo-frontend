@@ -44,7 +44,12 @@ export default function PointsNavigation() {
 
   return (
     <div className='flex items-center justify-start'>
-      <Tabs data={tabData} size={SizeTypes.Small} className='gap-1/2 rounded-xl bg-primary-950 p-1' />
+      <Tabs
+        data={tabData}
+        size={SizeTypes.Small}
+        className='gap-4 rounded-xl bg-neutral-900 p-1'
+        itemClassName='rounded-xl text-[11px]'
+      />
     </div>
   )
 }

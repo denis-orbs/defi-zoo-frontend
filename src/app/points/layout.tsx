@@ -22,7 +22,7 @@ export default function PointsLayout({ children }: { children: React.ReactNode }
         className='absolute left-0 top-0 -z-10 h-full w-full'
       />
       <main className='desktop-bg flex min-h-screen flex-col'>
-        <section className='layout-container mt-[92px] lg:mt-[108px]'>
+        <section className='layout mt-[92px] lg:mt-[108px]'>
           <div className='mb-4 flex flex-col'>
             <PointsNavigation />
           </div>

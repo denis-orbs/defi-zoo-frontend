@@ -329,7 +329,7 @@ function Table({
                     }}
                   >
                     <TableCell className={cn('flex text-nowrap', option.justify)}>
-                      <TextHeading className='text-sm'>
+                      <TextHeading className='text-sm text-neutral-500'>
                         {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
                       </TextHeading>
                       {sort.value === option.value && !option.disabled && (
@@ -416,7 +416,13 @@ function Table({
             <div className='hidden w-full min-w-max items-center border-b border-neutral-700 lg:flex'>
               {sortOptions.map((option, idx) => (
                 <TableCell
-                  className={cn('gap-1', !option.disabled && 'cursor-pointer', option.width, option.justify)}
+                  className={cn(
+                    'gap-1',
+                    !option.disabled && 'cursor-pointer',
+                    option.width,
+                    option.justify,
+                    option.hiddenMobile && 'hidden lg:block',
+                  )}
                   key={`header-${idx}`}
                   onClick={() => {
                     if (!option.disabled) {
@@ -430,7 +436,7 @@ function Table({
                     }
                   }}
                 >
-                  <TextHeading className='text-sm'>
+                  <TextHeading className={cn('text-sm', option.hiddenMobile && 'hidden lg:block')}>
                     {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
                   </TextHeading>
                   {sort.value === option.value && (
@@ -470,7 +476,7 @@ function Table({
                       className={cn(
                         'flex w-full',
                         sortOptions[0].width,
-                        sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
+                        sortOptions[0].hiddenMobile ? 'hidden lg:flex' : 'flex',
                       )}
                     >
                       {ele[sortOptions[0].value]}
@@ -478,18 +484,26 @@ function Table({
                     {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
                       <TableCell
                         className={cn(
-                          'flex w-1/2 flex-col lg:flex-row',
+                          'w-1/2 flex-col lg:flex-row',
                           cell.width,
-                          !cell.hiddenMobile ? 'lg:flex-row' : 'hidden',
+                          cell.hiddenMobile ? 'hidden lg:flex' : 'flex',
                         )}
                         key={`${cell.value}-${cellIdx}`}
                       >
-                        <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
+                        <TextHeading className={cn('block text-sm lg:hidden', cell.hiddenMobile && 'hidden')}>
+                          {t(cell.label)}
+                        </TextHeading>
                         {ele[cell.value]}
                       </TableCell>
                     ))}
                     {!notAction && (
-                      <TableCell className={cn('flex w-full flex-col', sortOptions[sortOptions.length - 1].width)}>
+                      <TableCell
+                        className={cn(
+                          'flex w-full flex-col',
+                          sortOptions[sortOptions.length - 1].width,
+                          sortOptions[sortOptions.length - 1].hiddenMobile && 'hidden lg:flex',
+                        )}
+                      >
                         {ele[sortOptions[sortOptions.length - 1].value]}
                       </TableCell>
                     )}
