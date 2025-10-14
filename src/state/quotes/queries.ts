@@ -765,7 +765,7 @@ export const fetchGluexQuote = async ({
     if (amountInWei.eq(0)) return null
 
     // Convert chain ID to string format expected by GlueX
-    const chainIdString = 'plasma'
+    const chainIdString = config.CHAIN_ID_STRING
 
     const priceRequestBody = {
       chainID: chainIdString,
