@@ -147,7 +147,6 @@ export const getGluexRoutes = (
 ): Route[] | null => {
   try {
     if (!liquidityModules?.length) return null
-    console.log('GlueX liquidityModules:', liquidityModules)
 
     // GlueX does not provide intermediate token addresses
     return [

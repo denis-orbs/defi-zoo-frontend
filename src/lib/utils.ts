@@ -312,6 +312,16 @@ export const collectExtraRewardTokens = (positionsWithRewards: any[]): ExtraRewa
   return extraRewardTokensByGauge
 }
 
+/**
+ * Formats a numeric value for display, handling very small, large, and negative values.
+ * - For values close to zero, displays as '< minAmount'.
+ * - For small values, displays with specified decimal places.
+ * - For large values, uses compact notation or infinity symbol.
+ *
+ * @param {string | number} amount - The value to format.
+ * @param {number} [decimals=3] - Number of decimal places for small values.
+ * @returns {string} The formatted string representation of the value.
+ */
 export function formatMaxMinPrice(amount: string | number, decimals = 3): string {
   const amountNum = Number(amount)
   const isNegative = amountNum < 0
