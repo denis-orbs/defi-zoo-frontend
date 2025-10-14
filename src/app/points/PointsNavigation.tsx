@@ -43,7 +43,7 @@ export default function PointsNavigation() {
   )
 
   return (
-    <div className='flex items-center justify-start'>
+    <div className='mb-4 flex items-center justify-start'>
       <Tabs
         data={tabData}
         size={SizeTypes.Small}
