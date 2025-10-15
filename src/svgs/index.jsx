@@ -103,6 +103,9 @@ import TelegramIcon from '~/svgs/telegram.svg'
 import THETokenIcon from '~/svgs/THE-token.svg'
 import RoundedTHETokenIcon from '~/svgs/THE-token-rounded.svg'
 import ThirdPrizeIcon from '~/svgs/third-prize.svg'
+import BronzeTrophyIcon from '~/svgs/trophy-bronze.svg'
+import GoldTrophyIcon from '~/svgs/trophy-gold.svg'
+import SilverTrophyIcon from '~/svgs/trophy-silver.svg'
 import TwitterIcon from '~/svgs/twiiter.svg'
 import UniswapIcon from '~/svgs/uniswap-logo.svg'
 import UpRank from '~/svgs/up-rank.svg'
@@ -131,6 +134,7 @@ export {
   AwardIcon,
   BankIcon,
   BellIcon,
+  BronzeTrophyIcon,
   CalendarIcon,
   CalendarWhiteIcon,
   Champion,
@@ -170,6 +174,7 @@ export {
   FirstPrizeIcon,
   GiftArenaIcon,
   GiftIcon,
+  GoldTrophyIcon,
   HamburgerIcon,
   InfoCircleGradient,
   InfoCirclePrimary,
@@ -207,6 +212,7 @@ export {
   ShadowIcon,
   ShareIcon,
   ShareProfileIcon,
+  SilverTrophyIcon,
   SoundOffIcon,
   SoundOnIcon,
   SplitIcon,

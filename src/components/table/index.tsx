@@ -54,7 +54,7 @@ interface TableCellProps {
 function TableCell({ children, className, onClick, ...rest }: TableCellProps) {
   return (
     <div
-      className={cn('flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-4', className)}
+      className={cn('flex items-start gap-1 self-stretch p-2 lg:items-center', className)}
       onClick={onClick}
       {...rest}
     >
@@ -169,6 +169,8 @@ interface TableProps {
   showPopoverPagination?: boolean
   bgHightLight?: string
   defaultHead?: { [key: string]: string | number | React.ReactNode }
+  zebraStripe?: boolean
+  compact?: boolean
 }
 
 function Table({
@@ -194,6 +196,8 @@ function Table({
   showPopoverPagination = false,
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
+  zebraStripe = false,
+  compact = false,
 }: TableProps) {
   const { t } = useTranslation()
   const pathname = usePathname()
@@ -292,7 +296,14 @@ function Table({
   }, [hightLightIndex, searchParams])
 
   return (
-    <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
+    <div
+      className={cn(
+        'relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4',
+        compact && 'py-1 lg:py-1',
+        zebraStripe && 'px-0 lg:px-0',
+        className,
+      )}
+    >
       <div className='overflow-visible'>
         {tableBasic ? (
           <table className={`w-full ${loading ? 'min-h-[500px]' : ''}`}>
@@ -360,7 +371,13 @@ function Table({
                     <tr className={bgHightLight}>
                       {sortOptions.map((cell, cellIdx) => (
                         <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                          <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                          <TableCell
+                            className={cn(
+                              'flex flex-col text-nowrap lg:flex-row',
+                              cell.justify,
+                              compact && 'p-2 lg:p-2',
+                            )}
+                          >
                             {defaultHead[cell.value]}
                           </TableCell>
                         </td>
@@ -374,11 +391,25 @@ function Table({
                           <tr
                             key={`table-row-${eleIdx}`}
                             id={`table-row-${eleIdx}`}
-                            className={ele.id === hightLightById ? bgHightLight : ''}
+                            className={
+                              ele.id === hightLightById
+                                ? bgHightLight
+                                : zebraStripe
+                                  ? eleIdx % 2 === 0
+                                    ? 'bg-neutral-800'
+                                    : 'bg-neutral-900'
+                                  : ''
+                            }
                           >
                             {sortOptions.map((cell, cellIdx) => (
                               <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                                <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                                <TableCell
+                                  className={cn(
+                                    'flex flex-col text-nowrap lg:flex-row',
+                                    cell.justify,
+                                    compact && 'p-2 lg:p-2',
+                                  )}
+                                >
                                   {ele[cell.value]}
                                 </TableCell>
                               </td>
@@ -393,12 +424,22 @@ function Table({
                           className={
                             eleIdx === hightLightIndex
                               ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
-                              : ''
+                              : zebraStripe
+                                ? eleIdx % 2 === 0
+                                  ? 'bg-neutral-800'
+                                  : 'bg-neutral-900'
+                                : ''
                           }
                         >
                           {sortOptions.map((cell, cellIdx) => (
                             <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                              <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                              <TableCell
+                                className={cn(
+                                  'flex flex-col text-nowrap lg:flex-row',
+                                  cell.justify,
+                                  compact && 'p-2 lg:p-2',
+                                )}
+                              >
                                 {ele[cell.value]}
                               </TableCell>
                             </td>
@@ -468,6 +509,7 @@ function Table({
                       'lg:flex-nowrap lg:items-center',
                       'rounded-sm lg:rounded-none',
                       ele.onRowClick && 'cursor-pointer',
+                      zebraStripe && 'px-0 py-0',
                     )}
                     onClick={() => ele.onRowClick && ele.onRowClick()}
                     key={`table-row-${eleIdx}`}
@@ -477,6 +519,9 @@ function Table({
                         'flex w-full',
                         sortOptions[0].width,
                         sortOptions[0].hiddenMobile ? 'hidden lg:flex' : 'flex',
+                        zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',
+                        zebraStripe && eleIdx === 0 && 'rounded-tl-lg md:rounded-none',
+                        compact && 'p-1 lg:p-2',
                       )}
                     >
                       {ele[sortOptions[0].value]}
@@ -487,6 +532,8 @@ function Table({
                           'w-1/2 flex-col lg:flex-row',
                           cell.width,
                           cell.hiddenMobile ? 'hidden lg:flex' : 'flex',
+                          zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',
+                          compact && 'p-1 lg:p-2',
                         )}
                         key={`${cell.value}-${cellIdx}`}
                       >
@@ -499,9 +546,12 @@ function Table({
                     {!notAction && (
                       <TableCell
                         className={cn(
-                          'flex w-full flex-col',
+                          'flex w-full flex-col justify-center',
                           sortOptions[sortOptions.length - 1].width,
                           sortOptions[sortOptions.length - 1].hiddenMobile && 'hidden lg:flex',
+                          zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',
+                          compact && 'p-1 lg:p-2',
+                          zebraStripe && eleIdx === 0 && 'rounded-tr-lg md:rounded-none',
                         )}
                       >
                         {ele[sortOptions[sortOptions.length - 1].value]}

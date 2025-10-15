@@ -47,8 +47,8 @@ export default function PointsNavigation() {
       <Tabs
         data={tabData}
         size={SizeTypes.Small}
-        className='gap-4 rounded-xl bg-neutral-900 p-1'
-        itemClassName='rounded-xl text-[11px]'
+        className='gap-0 rounded-sm bg-neutral-900 p-0'
+        itemClassName='rounded-md text-[11px] md:text-sm px-6'
       />
     </div>
   )

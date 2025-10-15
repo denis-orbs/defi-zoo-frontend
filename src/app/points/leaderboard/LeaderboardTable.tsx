@@ -1,21 +1,16 @@
 'use client'
 
-import Image from 'next/image'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
 // import { useTranslation } from 'react-i18next'
 import RankIndicator from '@/components/points/RankIndicator'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
-import { TextHeading } from '@/components/typography'
-import { useProject } from '@/context/ProjectProvider'
 import { LeaderboardEntry, usePointsLeaderboard } from '@/hooks/usePoints'
 import { formatPoints } from '@/lib/utils'
 
 export default function LeaderboardTable() {
   // const { t } = useTranslation()
-  const { currentProject } = useProject()
   const { data: leaderboardData, isLoading } = usePointsLeaderboard()
   const [currentPage, setCurrentPage] = useState(1)
   const [sort, setSort] = useState<SortOption>({
@@ -66,7 +61,7 @@ export default function LeaderboardTable() {
   const tableData = useMemo(() => {
     if (!leaderboardData) return []
 
-    const sortedData = [...leaderboardData]
+    const sortedData = [...leaderboardData].slice(3, leaderboardData.length)
 
     // Apply sorting
     if (sort.value === 'rank') {
@@ -95,32 +90,18 @@ export default function LeaderboardTable() {
   }, [leaderboardData, sort])
 
   return (
-    <div className='flex flex-col gap-4'>
-      <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-1 md:gap-2'>
-          <Image src='/projects/ionex/star.svg' alt='Leaderboard' width={20} height={20} />
-          <TextHeading className='text-xl md:text-2xl'>Points Leaderboard</TextHeading>
-        </div>
-        <Link
-          href={currentProject.socials.docs}
-          target='_blank'
-          rel='noopener noreferrer'
-          className='text-xs text-neutral-100 underline transition-colors hover:text-primary-400 md:text-sm'
-        >
-          How to earn points →
-        </Link>
-      </div>
-      <Table
-        className=''
-        sortOptions={sortOptions}
-        data={tableData}
-        sort={sort}
-        setSort={setSort}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        loading={isLoading}
-        pageSize={10}
-      />
-    </div>
+    <Table
+      className='text-sm'
+      sortOptions={sortOptions}
+      data={tableData}
+      sort={sort}
+      setSort={setSort}
+      currentPage={currentPage}
+      setCurrentPage={setCurrentPage}
+      loading={isLoading}
+      pageSize={50}
+      zebraStripe
+      compact
+    />
   )
 }
