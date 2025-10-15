@@ -22,8 +22,10 @@ import {
 } from '@cryptoalgebra/custom-pools-sdk'
 import { useCallback, useMemo } from 'react'
 import { Address } from 'viem'
-import { useAccount, useBalance } from 'wagmi'
+import { useAccount } from 'wagmi'
 import { create } from 'zustand'
+
+import { useCombinedCurrencyBalances } from '@/hooks/integral/useCombinedCurrencyBalances'
 
 import { PoolState, PoolStateType, usePool } from './hooks'
 import { PresetsType } from './presets'
@@ -224,46 +226,11 @@ export function useDerivedMintInfo(
     [tokenA, tokenB],
   )
 
-  // Get balances directly for currencyA and currencyB
-  const { data: balanceA } = useBalance({
-    address: account,
-    token: currencyA?.isNative ? undefined : (currencyA?.wrapped?.address as Address),
+  const currencyBalances: { [field in Field]?: CurrencyAmount<Currency> } = useCombinedCurrencyBalances({
+    account,
+    currencyA,
+    currencyB,
   })
-  const { data: balanceB } = useBalance({
-    address: account,
-    token: currencyB?.isNative ? undefined : (currencyB?.wrapped?.address as Address),
-  })
-
-  const { data: wrappedBalanceA } = useBalance({
-    address: account,
-    token: currencyA?.isNative ? (currencyA?.wrapped?.address as Address) : undefined,
-  })
-  const { data: wrappedBalanceB } = useBalance({
-    address: account,
-    token: currencyB?.isNative ? (currencyB?.wrapped?.address as Address) : undefined,
-  })
-
-  const currencyBalances: { [field in Field]?: CurrencyAmount<Currency> } = useMemo(() => {
-    const balanceACurrency =
-      currencyA && balanceA ? CurrencyAmount.fromRawAmount(currencyA, balanceA.value.toString()) : undefined
-    const balanceBCurrency =
-      currencyB && balanceB ? CurrencyAmount.fromRawAmount(currencyB, balanceB.value.toString()) : undefined
-
-    const totalBalanceA =
-      currencyA?.isNative && wrappedBalanceA && balanceACurrency
-        ? balanceACurrency.add(CurrencyAmount.fromRawAmount(currencyA, wrappedBalanceA.value.toString()))
-        : balanceACurrency
-
-    const totalBalanceB =
-      currencyB?.isNative && wrappedBalanceB && balanceBCurrency
-        ? balanceBCurrency.add(CurrencyAmount.fromRawAmount(currencyB, wrappedBalanceB.value.toString()))
-        : balanceBCurrency
-
-    return {
-      [Field.CURRENCY_A]: totalBalanceA,
-      [Field.CURRENCY_B]: totalBalanceB,
-    }
-  }, [currencyA, currencyB, balanceA, balanceB, wrappedBalanceA, wrappedBalanceB])
 
   const [poolState, pool] = usePool(poolAddress as Address, deployer)
 
