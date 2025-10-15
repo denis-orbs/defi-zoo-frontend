@@ -83,7 +83,7 @@ function BalanceInput({
         label: 'Max',
         onClickHandler: () => {
           if (!maxAmount) return
-          if (maxBalance) {
+          if (maxBalance && nativeCurrencyBalance && maxAmount) {
             const difference = new BigNumber(nativeCurrencyBalance.toExact()).minus(new BigNumber(maxAmount.toExact()))
             onAmountChange(new BigNumber(maxBalance).minus(difference).toFixed(decimals, BigNumber.ROUND_DOWN))
           } else {
