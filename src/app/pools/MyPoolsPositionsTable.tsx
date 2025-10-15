@@ -52,6 +52,33 @@ interface MyPoolsPositionsTableProps {
   existConcLiquidity?: boolean
 }
 
+function PoolValueCell({ pool, pos, tooltipId }: { pool: any; pos: any; tooltipId: string }) {
+  if (pool?.type === PoolType.INTEGRAL) {
+    return <IntegralSimplifiedInformation poolId={pool?.address} tokenId={+pos.tokenId} />
+  }
+
+  return (
+    <div className='flex items-center gap-1'>
+      <Paragraph>${formatAmount(pos.totalUsd || 0)}</Paragraph>
+      <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={tooltipId} />
+      <CustomTooltip id={tooltipId}>
+        <div className='flex flex-col gap-1'>
+          <TokenAmountRow
+            logoURI={pool?.token0?.logoURI}
+            symbol={pool?.token0?.symbol}
+            amount={pos.total0.toNumber()}
+          />
+          <TokenAmountRow
+            logoURI={pool?.token1?.logoURI}
+            symbol={pool?.token1?.symbol}
+            amount={pos.total1.toNumber()}
+          />
+        </div>
+      </CustomTooltip>
+    </div>
+  )
+}
+
 export default function MyPoolsPositionsTable({
   pairs = [],
   searchText = '',
@@ -152,32 +179,7 @@ export default function MyPoolsPositionsTable({
                   />
                 </div>
               ),
-              value:
-                pool.type !== PoolType.INTEGRAL ? (
-                  <div className='flex items-center gap-1'>
-                    <Paragraph>${formatAmount(pos.totalUsd || 0)}</Paragraph>
-                    <InfoIcon
-                      className='size-4 stroke-neutral-400'
-                      data-tooltip-id={`value-${posIndex}-${pool?.address}`}
-                    />
-                    <CustomTooltip id={`value-${posIndex}-${pool?.address}`}>
-                      <div className='flex flex-col gap-1'>
-                        <TokenAmountRow
-                          logoURI={pool?.token0?.logoURI}
-                          symbol={pool?.token0?.symbol}
-                          amount={pos.total0.toNumber()}
-                        />
-                        <TokenAmountRow
-                          logoURI={pool?.token1?.logoURI}
-                          symbol={pool?.token1?.symbol}
-                          amount={pos.total1.toNumber()}
-                        />
-                      </div>
-                    </CustomTooltip>
-                  </div>
-                ) : (
-                  <IntegralSimplifiedInformation poolId={pool?.address} tokenId={+pos.tokenId} />
-                ),
+              value: <PoolValueCell pool={pool} pos={pos} tooltipId={`value-${posIndex}-${pool?.address}`} />,
               rewards:
                 pool.type !== PoolType.INTEGRAL ? (
                   <div className='flex items-center gap-1'>

@@ -770,7 +770,9 @@ export const fetchGluexQuote = async ({
     const priceRequestBody = {
       chainID: chainIdString,
       inputToken: (currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address.toLowerCase()) as Address,
-      outputToken: (currencyOut instanceof NATIVE ? config.NATIVE_ADDRESS : currencyOut.address) as Address,
+      outputToken: (currencyOut instanceof NATIVE
+        ? config.NATIVE_ADDRESS
+        : currencyOut.address.toLowerCase()) as Address,
       inputAmount: amountInWei.toString(),
       userAddress: account,
       outputReceiver: account,

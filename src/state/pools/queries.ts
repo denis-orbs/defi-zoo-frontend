@@ -353,15 +353,14 @@ export async function enrichPoolsWithGaugeData(
 
     // Enrich extra rewards with token info
     const enrichedExtraRewards = pool.extraRewards?.map(reward => {
+      const campaignId = reward.campaignId?.toLowerCase()
       const matchingAsset = assets.find(a => a.address.toLowerCase() === reward.tokenAddress.toLowerCase())
 
       const merklReward = merklUserRewards?.filteredResults?.find(r => {
-        const campaignMatch = r.campaignId?.toLowerCase() === reward.campaignId?.toLowerCase()
+        const campaignMatch = r.campaignId?.toLowerCase() === campaignId
 
         const identifierMatch = r.identifiers.some(
-          id =>
-            id.toLowerCase() === reward.campaignId?.toLowerCase() ||
-            id.toLowerCase().includes(reward.campaignId?.toLowerCase()),
+          id => id.toLowerCase() === campaignId || id.toLowerCase().includes(campaignId),
         )
 
         return campaignMatch || identifierMatch
