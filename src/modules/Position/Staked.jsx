@@ -71,10 +71,12 @@ export default function Staked({ pool }) {
         <GreenBadge>{t('Staked')}</GreenBadge>
       </div>
       <div className='flex flex-col gap-3'>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>{t('APR')}</Paragraph>
-          <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
-        </div>
+        {pool.gauge.apr > 0 && (
+          <div className='flex items-center justify-between'>
+            <Paragraph className='text-sm'>{t('APR')}</Paragraph>
+            <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
+          </div>
+        )}
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
           <TextHeading>${formatAmount(pool.account.stakedUsd, true)}</TextHeading>

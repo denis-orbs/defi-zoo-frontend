@@ -72,11 +72,12 @@ export default function NotStaked({ pool }) {
         {!isMerklRewards && <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>}
       </div>
       <div className='flex flex-col gap-3'>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>APR</Paragraph>
-          <TextHeading>{formatAmount(totalApr, true)}%</TextHeading>
-        </div>
-
+        {totalApr > 0 && (
+          <div className='flex items-center justify-between'>
+            <Paragraph className='text-sm'>APR</Paragraph>
+            <TextHeading>{formatAmount(totalApr, true)}%</TextHeading>
+          </div>
+        )}
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
           <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd), true)}</TextHeading>
