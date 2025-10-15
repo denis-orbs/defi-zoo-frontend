@@ -94,6 +94,16 @@ export function TokenAmountCard({
     [maxAvailable, handleInput, decimals],
   )
 
+  const tokenLabel = useMemo(() => {
+    if (isDouble) {
+      return `${NATIVE_CURRENCY[chainId]?.symbol} + ${WRAPPED_NATIVE[chainId]?.symbol}`
+    }
+    if (currency && 'symbol' in currency) {
+      return currency.symbol ?? ''
+    }
+    return ''
+  }, [isDouble, chainId, currency])
+
   return (
     <div className='w-full'>
       {locked ? (
@@ -143,13 +153,7 @@ export function TokenAmountCard({
                 ) : (
                   logoURI && <CircleImage alt='' className='h-6 w-6' src={logoURI} />
                 )}
-                <span className='text-nowrap'>
-                  {isDouble
-                    ? `${NATIVE_CURRENCY[chainId]?.symbol} + ${WRAPPED_NATIVE[chainId]?.symbol}`
-                    : currency && 'symbol' in currency
-                      ? currency.symbol
-                      : ''}
-                </span>
+                <span className='text-nowrap'>{tokenLabel}</span>
               </div>
             </div>
             <div className='flex items-center justify-between gap-2'>

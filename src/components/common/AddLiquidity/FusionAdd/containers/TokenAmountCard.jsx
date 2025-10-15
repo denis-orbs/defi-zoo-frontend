@@ -1,5 +1,5 @@
 import BigNumber from 'bignumber.js'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
@@ -59,38 +59,35 @@ export function TokenAmountCard({
 
   const decimals = currency?.decimals ?? 18
 
+  // Memoize handlers to avoid recreating functions on every render
+  const handlePercentClick = useCallback(
+    percent => {
+      const amount = maxAmount?.divide('100')?.multiply(percent)?.toExact()
+      handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
+    },
+    [maxAmount, handleInput, decimals],
+  )
+
   const percents = useMemo(
     () => [
       {
         label: '10%',
-        onClickHandler: () => {
-          const amount = maxAmount?.divide('100')?.multiply(10)?.toExact()
-          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
-        },
+        onClickHandler: () => handlePercentClick(10),
       },
       {
         label: '25%',
-        onClickHandler: () => {
-          const amount = maxAmount?.divide('100')?.multiply(25)?.toExact()
-          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
-        },
+        onClickHandler: () => handlePercentClick(25),
       },
       {
         label: '50%',
-        onClickHandler: () => {
-          const amount = maxAmount?.divide('100')?.multiply(50)?.toExact()
-          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
-        },
+        onClickHandler: () => handlePercentClick(50),
       },
       {
         label: 'Max',
-        onClickHandler: () => {
-          const amount = maxAmount?.divide('100')?.multiply(100)?.toExact()
-          handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
-        },
+        onClickHandler: () => handlePercentClick(100),
       },
     ],
-    [maxAmount, handleInput, decimals],
+    [handlePercentClick],
   )
 
   return (
