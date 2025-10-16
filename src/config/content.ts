@@ -483,7 +483,7 @@ const projectContentConfig: Record<
       favicon: '/favicon/ionex/favicon.ico',
       manifest: '/favicon/ionex/site.webmanifest',
     },
-    chatbotId: 'ionex-chatbot-id-placeholder',
+    chatbotId: 'b635eb8e-7a80-4fdd-ad74-82cbdfe145f8',
     bridge: 'https://app.plasma.to',
     externalBridge:
       'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
