@@ -1,25 +1,36 @@
 import { useQuery } from '@tanstack/react-query'
 import { useChainId } from 'wagmi'
 
+import { serviceUrls } from '@/config'
+
 export interface PointsResult {
   headTimestamp: number
   blockNumber: number
-  pointsShareOnly: number
-  pointsShareTVL: number
-  pointsAmountLP: number
-  normalizedPoints?: number
-  breakdownByGauge: Record<string, any>
+  pointsPoolShare: number
+  pointsPoolShareEffective: number
+  normalizedPointsEffective?: number
+  totalPerpsPoints: number
+  breakdownByCampaign: Record<string, any>
 }
 
 export interface LeaderboardEntry {
-  address: string
-  points: number
+  user: string
+  chainId: number
   rank: number
-  activeTraders: number
-  volumeGenerated: number
+  combinedScore: number
+  totalPerpsPoints: number
+  breakdownByCampaign: Record<string, any>
+  fetchedAt: string | Date
+  // Optional v2 cache fields (may be absent depending on schema persistence)
+  headTimestamp?: number
+  blockNumber?: number
+  pointsPoolShare?: number
+  pointsPoolShareEffective?: number
+  normalizedPointsEffective?: number
 }
 
 // Mock data for leaderboard
+/*
 const MOCK_LEADERBOARD_DATA: LeaderboardEntry[] = [
   { address: '0x602C...bD81', points: 10567, rank: 1, activeTraders: 7, volumeGenerated: 5575.17 },
   { address: '0x981F...4C7B', points: 6022, rank: 2, activeTraders: 5, volumeGenerated: 3965.72 },
@@ -42,57 +53,68 @@ const MOCK_LEADERBOARD_DATA: LeaderboardEntry[] = [
   { address: '0xccdd...eeff', points: 176, rank: 19, activeTraders: 1, volumeGenerated: 334.89 },
   { address: '0x0011...2233', points: 100, rank: 20, activeTraders: 1, volumeGenerated: 267.45 },
 ]
+*/
 
-export function usePointsLeaderboard() {
+export function usePointsLeaderboard(
+  limit: number = 50,
+  offset: number = 0,
+  sortBy: 'combinedScore' | 'totalPerpsPoints' | 'normalizedPoints' | 'pointsShareOnly' = 'combinedScore',
+) {
   const chainId = useChainId()
 
   return useQuery<LeaderboardEntry[]>({
-    queryKey: ['points-leaderboard', chainId],
-    queryFn: async () =>
-      // In real implementation, this would be:
-      // const response = await fetch(`${serviceUrls[chainId].backend}/points/bulk`, {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ users: [], options: { variant: 'share' } })
-      // })
-      // return response.json()
+    queryKey: ['points-leaderboard', chainId, limit, offset, sortBy],
+    queryFn: async () => {
+      try {
+        const params = new URLSearchParams({
+          chainId: chainId.toString(),
+          limit: limit.toString(),
+          offset: offset.toString(),
+          sortBy,
+        })
 
-      // For now, return mock data
-      new Promise(resolve => {
-        setTimeout(() => resolve(MOCK_LEADERBOARD_DATA), 500)
-      }),
+        const response = await fetch(`${serviceUrls[chainId].backend}/points/leaderboard?${params}`)
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
+        const data = await response.json()
+        return data.results
+      } catch (error) {
+        console.error('Failed to fetch leaderboard:', error)
+        throw error
+      }
+    },
     refetchInterval: 60000, // Refetch every minute
     staleTime: 30000, // Consider data stale after 30 seconds
   })
 }
 
-export function useUserPoints(address: string) {
+export function useUserPoints(address: string, normalize: boolean = true, includePerps: boolean = true) {
   const chainId = useChainId()
 
   return useQuery<PointsResult>({
-    queryKey: ['user-points', chainId, address],
+    queryKey: ['user-points', chainId, address, normalize, includePerps],
     queryFn: async () => {
-      // In real implementation, this would be:
-      // const response = await fetch(`${serviceUrls[chainId].backend}/points/${address}?normalize=true&variant=share`)
-      // return response.json()
+      try {
+        const params = new URLSearchParams({
+          chainId: chainId.toString(),
+          normalize: normalize.toString(),
+          includePerps: includePerps.toString(),
+        })
 
-      // For now, return mock data
-      const userEntry = MOCK_LEADERBOARD_DATA.find(entry => entry.address === address)
-      return new Promise(resolve => {
-        setTimeout(
-          () =>
-            resolve({
-              headTimestamp: Math.floor(Date.now() / 1000),
-              blockNumber: 12345678,
-              pointsShareOnly: userEntry?.points || 0,
-              pointsShareTVL: 0,
-              pointsAmountLP: 0,
-              normalizedPoints: userEntry?.points || 0,
-              breakdownByGauge: {},
-            }),
-          300,
-        )
-      })
+        const response = await fetch(`${serviceUrls[chainId].backend}/points/${address}?${params}`)
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
+        return response.json()
+      } catch (error) {
+        console.error('Failed to fetch user points:', error)
+        throw error
+      }
     },
     enabled: !!address,
     refetchInterval: 60000,

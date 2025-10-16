@@ -3,11 +3,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import Userboard from '@/app/points/leaderboard/Userboard'
 import { TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 
 import LeaderboardTable from './leaderboard/LeaderboardTable'
-import Podium from './leaderboard/podium'
+import Podium from './leaderboard/Podium'
 
 export default function PointsPage() {
   const { currentProject } = useProject()
@@ -27,6 +28,7 @@ export default function PointsPage() {
           How to earn points →
         </Link>
       </div>
+      <Userboard />
       <Podium />
       <LeaderboardTable />
     </div>

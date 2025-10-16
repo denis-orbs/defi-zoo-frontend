@@ -28,29 +28,29 @@ export default function LeaderboardTable() {
         justify: 'justify-start',
       },
       {
-        label: 'Account',
-        value: 'address',
+        label: 'User',
+        value: 'user',
         width: 'w-[50%] md:w-[30%]',
         justify: 'justify-start',
         disabled: true,
       },
       {
-        label: 'Active Traders',
-        value: 'activeTraders',
+        label: 'Perps Points',
+        value: 'perpsPoints',
         width: 'w-[20%]',
         justify: 'justify-start',
         hiddenMobile: true,
       },
       {
-        label: 'Volume Generated',
-        value: 'volumeGenerated',
+        label: 'LP Points',
+        value: 'lpPoints',
         width: 'w-[22%]',
         justify: 'justify-start',
         hiddenMobile: true,
       },
       {
-        label: 'Points',
-        value: 'points',
+        label: 'Total Points',
+        value: 'combinedScore',
         width: 'w-[30%] md:w-[20%]',
         justify: 'justify-center',
       },
@@ -61,18 +61,23 @@ export default function LeaderboardTable() {
   const tableData = useMemo(() => {
     if (!leaderboardData) return []
 
-    const sortedData = [...leaderboardData].slice(3, leaderboardData.length)
+    const sortedData =
+      leaderboardData.length > 3 ? [...leaderboardData].slice(3, leaderboardData.length) : [...leaderboardData]
 
     // Apply sorting
     if (sort.value === 'rank') {
       sortedData.sort((a, b) => (sort.isDesc ? b.rank - a.rank : a.rank - b.rank))
     } else if (sort.value === 'points') {
-      sortedData.sort((a, b) => (sort.isDesc ? b.points - a.points : a.points - b.points))
-    } else if (sort.value === 'activeTraders') {
-      sortedData.sort((a, b) => (sort.isDesc ? b.activeTraders - a.activeTraders : a.activeTraders - b.activeTraders))
-    } else if (sort.value === 'volumeGenerated') {
+      sortedData.sort((a, b) => (sort.isDesc ? b.combinedScore - a.combinedScore : a.combinedScore - b.combinedScore))
+    } else if (sort.value === 'perpsPoints') {
       sortedData.sort((a, b) =>
-        sort.isDesc ? b.volumeGenerated - a.volumeGenerated : a.volumeGenerated - b.volumeGenerated,
+        sort.isDesc ? b.totalPerpsPoints - a.totalPerpsPoints : a.totalPerpsPoints - b.totalPerpsPoints,
+      )
+    } else if (sort.value === 'lpPoints') {
+      sortedData.sort((a, b) =>
+        sort.isDesc
+          ? b.pointsPoolShareEffective - a.pointsPoolShareEffective
+          : a.pointsPoolShareEffective - b.pointsPoolShareEffective,
       )
     }
 
@@ -82,10 +87,14 @@ export default function LeaderboardTable() {
           <RankIndicator rank={entry.rank} />
         </div>
       ),
-      address: <div>{entry.address}</div>,
-      activeTraders: <div className='text-center font-medium'>{entry.activeTraders}</div>,
-      volumeGenerated: <div className='text-right font-medium'>${formatPoints(entry.volumeGenerated)}</div>,
-      points: <div className='text-right font-medium'>{formatPoints(entry.points)}</div>,
+      user: <div>{entry.user}</div>,
+      perpsPoints: <div className='text-center font-medium'>{entry.totalPerpsPoints}</div>,
+      lpPoints: (
+        <div className='text-right font-medium'>
+          {entry.pointsPoolShareEffective ? `${formatPoints(entry.pointsPoolShareEffective)}` : 'N/A'}
+        </div>
+      ),
+      totalPoints: <div className='text-right font-medium'>{formatPoints(entry.combinedScore)}</div>,
     }))
   }, [leaderboardData, sort])
 

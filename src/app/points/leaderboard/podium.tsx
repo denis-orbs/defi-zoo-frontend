@@ -28,7 +28,7 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
           <div className='h-12 w-12 rounded-full border-2 border-neutral-500 bg-neutral-600 md:h-16 md:w-16' />
         </div>
 
-        <TextHeading className='text-center text-sm md:text-base'>{formatAddress(entry.address)}</TextHeading>
+        <TextHeading className='text-center text-sm md:text-base'>{formatAddress(entry.user)}</TextHeading>
 
         <div className={cn('flex items-center justify-center')}>
           {rank === 1 ? (
@@ -41,7 +41,7 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
         </div>
 
         <div className='text-center text-xs font-medium text-neutral-300 md:text-sm'>
-          {formatPoints(entry.points)} points
+          {formatPoints(entry.combinedScore)} points
         </div>
 
         <div className='mt-2 flex flex-col items-center gap-1 md:mt-8'>
@@ -50,7 +50,7 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
             <Image src='/projects/ionex/tokenLogo.png' alt='coin' width={24} height={24} />
             <div className='text-lg font-bold text-white md:text-xl'>{prizeAmount}</div>
           </div>
-          <div className='text-xs text-neutral-400'>{formatAddress(entry.address)}</div>
+          <div className='text-xs text-neutral-400'>{formatAddress(entry.user)}</div>
         </div>
       </div>
 
@@ -126,17 +126,23 @@ export default function Podium({ className }: PodiumProps) {
   ]
 
   return (
-    <div className={cn('mt-10 flex items-end justify-center gap-8 md:gap-48', className)}>
-      {podiumConfig.map(config => (
-        <PodiumPosition
-          key={config.rank}
-          entry={config.entry}
-          rank={config.rank}
-          stanceHeight={config.stanceHeight}
-          prizeAmount={config.prizeAmount}
-          userHeight={config.userHeight}
-        />
-      ))}
-    </div>
+    <>
+      {topThree.length < 3 ? (
+        <div />
+      ) : (
+        <div className={cn('mt-10 flex items-end justify-center gap-8 md:gap-48', className)}>
+          {podiumConfig.map(config => (
+            <PodiumPosition
+              key={config.rank}
+              entry={config.entry}
+              rank={config.rank}
+              stanceHeight={config.stanceHeight}
+              prizeAmount={config.prizeAmount}
+              userHeight={config.userHeight}
+            />
+          ))}
+        </div>
+      )}
+    </>
   )
 }
