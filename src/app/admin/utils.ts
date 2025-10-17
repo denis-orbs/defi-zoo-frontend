@@ -21,3 +21,17 @@ export interface LastBribeTx {
   }>
   timestamp: number
 }
+
+export interface VoteDistribution {
+  address: string
+  percentage: string
+}
+
+export interface LastVoteTx {
+  hash: string
+  votes: Array<{
+    address: string
+    percentage: string
+  }>
+  timestamp: number
+}
