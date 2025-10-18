@@ -2,11 +2,12 @@
 
 import { useSearchParams } from 'next/navigation'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
-import Tutorial1Modal from '@/components/modal/Tutorial1Modal'
-import Tutorial2Modal from '@/components/modal/Tutorial2Modal'
-import { FeatureFlag, isFeatureEnabled } from '@/config'
+import CatexTutorialModal from '@/components/modal/CatexTutorial'
+import IonexTutorialModal from '@/components/modal/IonexTutorial'
+import { FeatureFlag, isFeatureEnabled, plasma } from '@/config'
 
 interface OnboardingContextType {
   // we can add more onboarding-related state here if needed
@@ -17,34 +18,31 @@ const OnboardingContext = createContext<OnboardingContextType | undefined>(undef
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams()
   const chainId = useChainId()
-  const [tutorial1Open, setTutorial1Open] = useState(false)
-  const [tutorial2Open, setTutorial2Open] = useState(false)
+  const [ionexTutorialOpen, setIonexTutorialOpen] = useState(false)
+  const [catexTutorialOpen, setCatexTutorialOpen] = useState(false)
 
   useEffect(() => {
     const onboardingParam = searchParams?.get('onboarding')
     const isOnboardingEnabled = isFeatureEnabled(chainId, FeatureFlag.Onboarding)
 
     if (isOnboardingEnabled && onboardingParam === 'tutorial') {
-      setTutorial1Open(true)
-      setTutorial2Open(false)
-    } /* else if (isOnboardingEnabled && onboardingParam === 'tutorial2') {
-      setTutorial1Open(false)
-      setTutorial2Open(true)
-    } else {
-      setTutorial1Open(false)
-      setTutorial2Open(false)
-    } */
+      if (chainId === plasma.id) {
+        setIonexTutorialOpen(true)
+      } else if (chainId === unichain.id) {
+        setCatexTutorialOpen(true)
+      }
+    }
   }, [searchParams, chainId])
 
-  const closeTutorial1 = () => setTutorial1Open(false)
-  const closeTutorial2 = () => setTutorial2Open(false)
+  const closeIonexTutorial = () => setIonexTutorialOpen(false)
+  const closeCatexTutorial = () => setCatexTutorialOpen(false)
 
   const contextValue = useMemo(() => ({}), [])
 
   return (
     <OnboardingContext.Provider value={contextValue}>
-      <Tutorial1Modal isOpen={tutorial1Open} closeModal={closeTutorial1} />
-      <Tutorial2Modal isOpen={tutorial2Open} closeModal={closeTutorial2} />
+      <IonexTutorialModal isOpen={ionexTutorialOpen} closeModal={closeIonexTutorial} />
+      <CatexTutorialModal isOpen={catexTutorialOpen} closeModal={closeCatexTutorial} />
       {children}
     </OnboardingContext.Provider>
   )

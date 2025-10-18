@@ -14,19 +14,27 @@ import {
   EarnOptionsTutorial,
   IntroductionTutorial,
   LockAndVoteTutorial,
+  PerpsTradingTutorial,
   ProvideLiquidityTutorial,
   SwappingTutorial,
   TutorialHome,
-} from './tutorial-bodies/index'
+} from './ionex-tutorial-bodies/index'
 
-interface Tutorial1ModalProps {
+interface IonexTutorialModalProps {
   isOpen: boolean
   closeModal: () => void
 }
 
-type TutorialType = 'home' | 'introduction' | 'provideLiquidity' | 'lockAndVote' | 'swapping' | 'earnOptions'
+type TutorialType =
+  | 'home'
+  | 'introduction'
+  | 'perpsTrading'
+  | 'provideLiquidity'
+  | 'swapping'
+  | 'lockAndVote'
+  | 'earnOptions'
 
-export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalProps) {
+export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorialModalProps) {
   const { currentColors } = useProject()
   const [currentTutorial, setCurrentTutorial] = useState<TutorialType>('home')
   const [currentStep, setCurrentStep] = useState(1)
@@ -114,13 +122,17 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
     >
       <div className='relative'>
         <Image
-          src='/images/tutorial/top-banner.svg'
+          src='/images/tutorial/ionex-banner.png'
           alt='Tutorial'
           width={540}
           height={100}
           className='w-full lg:max-w-[540px]'
         />
-        <TextIconButton className='absolute right-0 top-0 hover:bg-transparent' Icon={XIcon} onClick={closeModal} />
+        <TextIconButton
+          className='absolute right-0 top-0 hover:bg-transparent active:!outline-none'
+          Icon={XIcon}
+          onClick={closeModal}
+        />
       </div>
       {currentTutorial === 'home' && (
         <>
@@ -138,6 +150,16 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
         />
       )}
 
+      {currentTutorial === 'perpsTrading' && (
+        <PerpsTradingTutorial
+          onFinish={() => {
+            push('/perps')
+            closeModal()
+          }}
+          onBackToStart={handleBackToStart}
+        />
+      )}
+
       {currentTutorial === 'provideLiquidity' && (
         <ProvideLiquidityTutorial
           onFinish={() => {
@@ -148,20 +170,20 @@ export default function Tutorial1Modal({ isOpen, closeModal }: Tutorial1ModalPro
         />
       )}
 
-      {currentTutorial === 'lockAndVote' && (
-        <LockAndVoteTutorial
+      {currentTutorial === 'swapping' && (
+        <SwappingTutorial
           onFinish={() => {
-            push('/dashboard/lock')
+            push('/swap')
             closeModal()
           }}
           onBackToStart={handleBackToStart}
         />
       )}
 
-      {currentTutorial === 'swapping' && (
-        <SwappingTutorial
+      {currentTutorial === 'lockAndVote' && (
+        <LockAndVoteTutorial
           onFinish={() => {
-            push('/swap')
+            push('/dashboard/lock')
             closeModal()
           }}
           onBackToStart={handleBackToStart}

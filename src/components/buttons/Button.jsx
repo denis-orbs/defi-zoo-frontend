@@ -12,9 +12,22 @@ function Button({
   children,
   disabled,
   leading = null,
+  externalLink = false,
+  externalLinkUrl = '',
+  externalLinkTarget = '_blank',
+  externalLinkRel = 'noopener noreferrer',
   onClick = () => {},
   ...rest
 }) {
+  const handleClick = e => {
+    if (externalLink) {
+      window.open(externalLinkUrl, externalLinkTarget, externalLinkRel)
+      return
+    }
+
+    onClick(e)
+  }
+
   return (
     <button
       type='button'
@@ -73,7 +86,7 @@ function Button({
         isLoading && [],
         className,
       )}
-      onClick={e => !disabled && onClick(e)}
+      onClick={e => !disabled && handleClick(e)}
       {...rest}
     >
       {LeadingIcon && (

@@ -10,7 +10,7 @@ interface TutorialHomeProps {
 
 export default function TutorialHome({ onSelectTutorial }: TutorialHomeProps) {
   return (
-    <div className='flex flex-col gap-6 p-6'>
+    <div className='flex flex-col gap-4 p-6'>
       <div className='mb-4 flex flex-col items-start gap-2'>
         <h2 className='mb-4 text-xl font-semibold text-neutral-50'>What is Catex?</h2>
         <h3 className='text-base font-semibold text-neutral-50'>Catex is the Liquidity MetaLayer on Unichain</h3>
@@ -22,23 +22,23 @@ export default function TutorialHome({ onSelectTutorial }: TutorialHomeProps) {
       <p className='text-base font-semibold text-neutral-50'>Pick a topic, start learning:</p>
 
       <div className='grid grid-cols-2 gap-4'>
-        <SecondaryButton onClick={() => onSelectTutorial('provideLiquidity')} className='px-1 text-sm lg:text-base'>
+        <SecondaryButton onClick={() => onSelectTutorial('provideLiquidity')} className='p-2 text-sm'>
           Provide Liquidity
         </SecondaryButton>
-        <SecondaryButton onClick={() => onSelectTutorial('lockAndVote')} className='px-1 text-sm lg:text-base'>
+        <SecondaryButton onClick={() => onSelectTutorial('lockAndVote')} className='p-2 text-sm'>
           Lock & Vote
         </SecondaryButton>
-        <SecondaryButton onClick={() => onSelectTutorial('swapping')} className='px-1 text-sm lg:text-base'>
+        <SecondaryButton onClick={() => onSelectTutorial('swapping')} className='p-2 text-sm'>
           Swapping
         </SecondaryButton>
-        <SecondaryButton onClick={() => onSelectTutorial('earnOptions')} className='px-1 text-sm lg:text-base'>
+        <SecondaryButton onClick={() => onSelectTutorial('earnOptions')} className='p-2 text-sm'>
           Earn Options
         </SecondaryButton>
       </div>
 
       <div className='flex flex-col items-center gap-4'>
         <span className='text-sm font-semibold text-neutral-50'>OR</span>
-        <PrimaryButton onClick={() => onSelectTutorial('introduction')} className='text-sm lg:text-base'>
+        <PrimaryButton onClick={() => onSelectTutorial('introduction')} className='p-2 text-sm'>
           Explore the basics
         </PrimaryButton>
       </div>
