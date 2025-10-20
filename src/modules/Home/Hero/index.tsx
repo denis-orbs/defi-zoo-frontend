@@ -1,33 +1,29 @@
 'use client'
 
 import Spline from '@splinetool/react-spline'
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { useProject } from '@/context/ProjectProvider'
-
-// import { MainHero } from './MainHero'
-
-// t('home.heroTitle.lynex')
-// t('home.heroTitle.ocelex')
-// t('home.heroTitle.catex')
-// t('home.heroText.lynex')
-// t('home.heroText.ocelex')
-// t('home.heroText.catex')
-// t('home.tradeNow')
-// t('home.tradeCard.title')
-// t('home.tradeCard.description')
-// t('home.stakeCard.title')
-// t('home.stakeCard.description')
-// t('home.liquidityCard.title')
-// t('home.liquidityCard.description')
+import { ProjectCore } from '@/modules/Home/Stats/Features/ProjectCore'
 
 function Hero() {
-  const { push } = useRouter()
   const { t } = useTranslation()
   const { currentProject } = useProject()
+  const { push } = useRouter()
+  const isPerpsFugazzi = isFeatureEnabled(currentProject.chain.id, FeatureFlag.IsPerpsFugazzi)
+
+  const handleTradeNow = () => {
+    if (isPerpsFugazzi) {
+      window.open(currentProject.perpsUrl, '_blank')
+    } else {
+      push('/swap')
+    }
+  }
   return (
     <>
       <div className='absolute w-full lg:-mt-[92px]'>
@@ -53,17 +49,16 @@ function Hero() {
           <p className='color-neutral-200 heading-[30px]  text-left text-[16px] md:text-[18px] '>
             {t(currentProject.homeContent.heroText)}
           </p>
-          <TrailingButton className='z-30 mt-8 max-w-[180px] lg:mt-10' onClick={() => push('/swap')}>
+          <TrailingButton className='z-30 mt-8 max-w-[180px] lg:mt-10' onClick={handleTradeNow}>
             {t(currentProject.homeContent.tradeButton)}
           </TrailingButton>
-          {/* <MainHero /> */}
         </div>
         {currentProject.homeContent.heroLogo.includes('spline.design') ? (
           <Spline
             scene={currentProject.homeContent.heroLogo}
             className='home-logo mx-auto -mb-[32px] mt-0 min-h-[475px] min-w-[80%] md:min-w-[50%]'
           />
-        ) : (
+        ) : currentProject.homeContent.heroLogo !== '' ? (
           <Image
             src={currentProject.homeContent.heroLogo}
             width={100}
@@ -71,6 +66,15 @@ function Hero() {
             className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
             alt='logo'
           />
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, filter: 'blur(12px)' }}
+            animate={{ opacity: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 0.4, ease: 'linear' }}
+            className='home-logo mx-auto -mb-[32px] mt-0 h-[475px] w-[80%] object-scale-down md:w-[50%]'
+          >
+            <ProjectCore />
+          </motion.div>
         )}
       </div>
     </>
