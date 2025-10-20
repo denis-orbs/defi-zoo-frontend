@@ -36,11 +36,11 @@
   /* #endregion  /**======== Typography =========== */
 
   .layout {
-    @apply mx-4 mt-[64px] max-w-[1440px] pb-[150px] pt-6 lg:mx-[40px] lg:mt-[92px] lg:pb-20 lg:pt-10 xl:mx-[120px] 2xl:mx-auto 2xl:w-[1440px];
+    @apply mx-4 mt-[84px] max-w-[1440px] pb-[150px] pt-6 lg:mx-[40px] lg:mt-[92px] lg:pb-20 lg:pt-10 xl:mx-[120px] 2xl:mx-auto 2xl:w-[1440px];
   }
 
   .layout-top {
-    @apply mt-[64px] lg:mt-[92px];
+    @apply mt-[84px] lg:mt-[92px];
   }
 
   .layout-container {
@@ -799,4 +799,64 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   filter: blur(2px);
   transform: rotate(270deg);
   transform-origin: right center;
+}
+
+/* TODO: Delete this */
+.blablabla999 {
+  background-color: transparent;
+}
+
+.bg-gradient {
+  background:
+    radial-gradient(47.17% 37.58% at 47.77% 87.74%, rgba(254, 113, 244, 0.4) 28%, #ff74ca 54%, #eb3dc2 100%),
+    linear-gradient(
+      87.71deg,
+      rgba(248, 66, 86, 0.6) 26.11%,
+      rgba(248, 66, 143, 0) 84.34%,
+      rgba(243, 79, 116, 0.6) 140.14%,
+      rgba(248, 66, 86, 0.6) 198.37%
+    ),
+    linear-gradient(0deg, #d9d9d9, #d9d9d9), linear-gradient(0deg, #f3f3f1, #f3f3f1),
+    linear-gradient(0deg, #efefef, #efefef), linear-gradient(0deg, #ffffff, #ffffff);
+}
+.claim-container-balance-bonus {
+  border: 1px solid theme('colors.primary-500');
+  border-radius: 0.75rem;
+}
+.claim-container-balance-bonus .container-input,
+.claim-container-balance .container-input {
+  border: none !important;
+}
+.claim-container-balance-bonus .simple-token-badge,
+.claim-container-balance .simple-token-badge {
+  border: 2px solid theme('colors.primary-500');
+  background-color: theme('colors.primary-950');
+}
+.claim-container-balance-bonus .container-title,
+.claim-container-balance .container-title {
+  padding: 1rem 1rem 0rem 1rem;
+}
+
+.claim-container-balance-bonus .container-title .claim-tabs-balance {
+  gap: 12px;
+}
+.claim-container-balance-bonus .container-title .claim-tabs-balance button {
+  border: 2px solid theme('colors.primary-500');
+  background-color: theme('colors.primary-950');
+  border-radius: 6px;
+}
+.claim-container-balance {
+  border: 1px solid theme('colors.neutral-800');
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 400px) {
+  .claim-container-balance-bonus .container-title,
+  .claim-container-balance .container-title {
+    padding: 5px;
+  }
+
+  .claim-container-balance-bonus .container-title .claim-tabs-balance {
+    gap: 8px;
+  }
 }

@@ -1,16 +1,23 @@
 'use client'
 
+/**
+ * @i18n
+ * Claim Description
+ * Loading {{symbol}}...
+ * No {{symbol}} found
+ * Select {{symbol}}
+ */
+
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { linea } from 'viem/chains'
 import { useAccount } from 'wagmi'
 
 import { Info } from '@/components/alert'
 import { TertiaryButton } from '@/components/buttons/Button'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import Spinner from '@/components/spinner'
-import { Paragraph } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { useProtocolToken } from '@/state/assets'
@@ -29,7 +36,7 @@ export default function RewardsPage() {
   const { address: account, chainId } = useAccount()
   const { currentProject } = useProject()
   const { mutate: claimAll, isPending: isClaimAllPending } = useClaimAllVeNFTRewards()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { data: protocolToken } = useProtocolToken()
   const { data: userVeNFTs, isLoading: veNFTsLoading } = useUserVeNFTs()
   const { data: veNFTRewards, isLoading: rewardsIsLoading, isFetching } = useGetVeNFTRewards({ veNft })
@@ -38,7 +45,6 @@ export default function RewardsPage() {
     () => userVeNFTs?.sort((a, b) => b.amount?.minus(a.amount).toNumber()) || [],
     [userVeNFTs],
   )
-
   // Reset veNft when changing chains
   useEffect(() => {
     setVeNft(null)
@@ -73,10 +79,12 @@ export default function RewardsPage() {
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
-        <div className='flex flex-col gap-2'>
+      <div className='flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
+        <div className='flex flex-col space-y-2'>
           <h2>{t('Rewards')}</h2>
-          <Paragraph>Claim your voting incentives, fees and {currentProject.veNft.symbol} rebases here.</Paragraph>
+          <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
+            {t('Claim Description', { symbol: currentProject.veNft.symbol })}
+          </p>
         </div>
         {account && (
           <Info className='relative flex w-full justify-between bg-opacity-30 p-5 lg:w-[550px] lg:p-8'>
@@ -86,7 +94,7 @@ export default function RewardsPage() {
                 onClick={() => setShowSettings(true)}
                 className='absolute left-0 top-0 p-2 transition-opacity hover:opacity-70'
               >
-                <SettingsIcon className='h-3 w-3 stroke-primary-600 lg:h-4 lg:w-4' />
+                <SettingsIcon className='h-4 w-4 stroke-primary-600' />
               </button>
             )}
             <div className='flex items-center gap-4'>
@@ -117,7 +125,7 @@ export default function RewardsPage() {
       {account && (
         <>
           <div className='flex items-center gap-3'>
-            <VeTheDropdown
+            <VeNFTDropdown
               key={dropdownKey}
               className='w-full lg:w-[250px]'
               data={
@@ -136,10 +144,10 @@ export default function RewardsPage() {
               }}
               placeHolder={
                 veNFTsLoading
-                  ? `Loading ${currentProject.veNft.symbol}...`
+                  ? t('Loading {{symbol}}...', { symbol: currentProject.veNft.symbol })
                   : filteredVeNFTs.length === 0
-                    ? `No ${currentProject.veNft.symbol} found`
-                    : `Select ${currentProject.veNft.symbol}`
+                    ? t('No {{symbol}} found', { symbol: currentProject.veNft.symbol })
+                    : t('Select {{symbol}}', { symbol: currentProject.veNft.symbol })
               }
               isLocale={false}
             />

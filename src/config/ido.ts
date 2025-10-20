@@ -1,9 +1,10 @@
-import { polygon } from 'viem/chains'
+import { zeroAddress } from 'viem'
+import { linea, polygon, unichain } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
 import { SupportedChainIds } from './chains'
-import { PROTOCOL_TOKEN, STABLECOINS } from './tokens'
+import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS } from './tokens'
 
 export enum IdoSaleType {
   PUBLIC = 'PUBLIC',
@@ -15,6 +16,7 @@ export enum IdoSaleType {
 
 export interface IdoConfig {
   enabled: boolean
+  startDate?: Date
   title?: string
   description?: string
   saleType?: IdoSaleType
@@ -30,9 +32,44 @@ const idoConfig: Partial<Record<SupportedChainIds, IdoConfig>> = {
     title: 'Catex Token Sale',
     description: 'Join the Catex token sale to get early access to the native liquidity layer of Polygon.',
     saleType: IdoSaleType.PUBLIC,
-    // bannerImage: '/projects/catex/ido-banner.png',
+    bannerImage: '/projects/catex/idoBanner.png',
     offeringToken: PROTOCOL_TOKEN[polygon.id],
-    fundraisingToken: STABLECOINS[polygon.id]?.DAI,
+    fundraisingToken: STABLECOINS[polygon.id]?.USDT,
+  },
+  [linea.id]: {
+    enabled: true,
+    title: 'Bravea ($BRV) Public Sale ',
+    description:
+      'Bravea is pioneering the synthetic DeFi revolution. Secure your $BRV tokens today and gain access to exclusive rewards, staking power, and governance from day one. Be part of the future of DeFi join the movement today.',
+    startDate: new Date('2025-10-10T15:00:00Z'),
+    saleType: IdoSaleType.PUBLIC,
+    bannerImage: '/images/bravea-banner.png',
+    offeringToken: {
+      address: zeroAddress,
+      chainId: linea.id,
+      decimals: 18,
+      logoURI: '/images/bravea-token.png',
+      name: 'Bravea',
+      symbol: 'BRV',
+    },
+    fundraisingToken: STABLECOINS[linea.id]?.USDT,
+  },
+  [unichain.id]: {
+    enabled: true,
+    title: 'Catex Public Sale',
+    description: 'Join the CATX token sale to get early access to the native liquidity layer of Unichain.',
+    startDate: new Date('2025-07-14T13:00:00Z'),
+    saleType: IdoSaleType.PUBLIC,
+    bannerImage: '/images/catex-sale-banner.png',
+    offeringToken: {
+      address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
+      chainId: unichain.id,
+      decimals: 18,
+      logoURI: '/images/catx-logo.png',
+      name: 'CATEX',
+      symbol: 'CATX',
+    },
+    fundraisingToken: BLUECHIPS[unichain.id]?.UNI,
   },
 }
 

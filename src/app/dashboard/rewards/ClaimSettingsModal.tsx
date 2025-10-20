@@ -1,5 +1,5 @@
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { Info } from '@/components/alert'
@@ -13,37 +13,37 @@ interface ClaimSettingsModalProps {
   onClose: () => void
 }
 
-const CLAIM_SETTINGS = {
-  EXTREME: {
-    key: 'EXTREME',
-    multiplier: '0.33333', // divide by 3
-    label: 'Extreme',
-    description: 'Most Reliable',
-  },
-  AGGRESSIVE: {
-    key: 'AGGRESSIVE',
-    multiplier: '0.66667', // divide by 1.5
-    label: 'Aggressive',
-    description: 'More Reliable',
-  },
-  DEFAULT: {
-    key: 'DEFAULT',
-    multiplier: '1',
-    label: 'Default',
-    description: 'Recommended',
-  },
-  RELAXED: {
-    key: 'RELAXED',
-    multiplier: '1.5', // multiply by 1.5
-    label: 'Relaxed',
-    description: 'Fewer Transactions',
-  },
-} as const
-
 export default function ClaimSettingsModal({ isOpen, onClose }: ClaimSettingsModalProps) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const chainId = useChainId()
   const { claimGas, updateClaimGas } = useClaimGasSettings()
+
+  const CLAIM_SETTINGS = {
+    EXTREME: {
+      key: 'EXTREME',
+      multiplier: '0.33333', // divide by 3
+      label: t('Extreme'),
+      description: t('Most Reliable'),
+    },
+    AGGRESSIVE: {
+      key: 'AGGRESSIVE',
+      multiplier: '0.66667', // divide by 1.5
+      label: t('Aggressive'),
+      description: t('More Reliable'),
+    },
+    DEFAULT: {
+      key: 'DEFAULT',
+      multiplier: '1',
+      label: t('Default'),
+      description: t('Recommended'),
+    },
+    RELAXED: {
+      key: 'RELAXED',
+      multiplier: '1.5', // multiply by 1.5
+      label: t('Relaxed'),
+      description: t('Fewer Transactions'),
+    },
+  } as const
 
   const calculateGasForSetting = (multiplier: string) => {
     const baseGas = new BigNumber(CHAIN_CLAIM_GAS[chainId].toString())
@@ -69,20 +69,18 @@ export default function ClaimSettingsModal({ isOpen, onClose }: ClaimSettingsMod
     const currentGas = new BigNumber(claimGas)
 
     if (currentGas.isEqualTo(calculateGasForSetting(CLAIM_SETTINGS.EXTREME.multiplier))) {
-      return t(
-        'Using very small batches. This requires the most transactions but is the most reliable. Try this if you are having trouble claiming your rewards.',
-      )
+      return t('batchDescription.verySmall')
     }
     if (currentGas.isEqualTo(calculateGasForSetting(CLAIM_SETTINGS.AGGRESSIVE.multiplier))) {
-      return t('Using smaller batches. This requires more transactions but is less likely to fail.')
+      return t('batchDescription.small')
     }
     if (currentGas.isEqualTo(calculateGasForSetting(CLAIM_SETTINGS.DEFAULT.multiplier))) {
-      return t('Using default batch sizes. A balanced approach between transaction count and reliability.')
+      return t('batchDescription.default')
     }
     if (currentGas.isEqualTo(calculateGasForSetting(CLAIM_SETTINGS.RELAXED.multiplier))) {
-      return t('Using larger batches. This will require fewer transactions but has a higher chance of failing.')
+      return t('batchDescription.large')
     }
-    return t('Select how to batch your claims. Smaller batches are more reliable but require more transactions.')
+    return t('batchDescription.select')
   }
 
   return (
@@ -99,11 +97,7 @@ export default function ClaimSettingsModal({ isOpen, onClose }: ClaimSettingsMod
     >
       <div className='flex flex-col gap-2 p-4 px-4 py-2'>
         <Info className=' flex flex-col gap-2 rounded-lg p-3'>
-          <Paragraph className='text-sm'>
-            {t(
-              'If your claim transaction fails, try using a more aggressive strategy. This will split your claims into smaller batches, requiring more transactions but increasing the likelihood of success.',
-            )}
-          </Paragraph>
+          <Paragraph className='text-sm'>{t('Claim Settings Description')}</Paragraph>
         </Info>
 
         <div className='flex flex-col gap-2'>

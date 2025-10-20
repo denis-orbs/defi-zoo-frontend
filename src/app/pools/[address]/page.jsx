@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { Suspense, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { NeutralBadge } from '@/components/badges/Badge'
@@ -22,7 +22,7 @@ import { AnalyticsIcon, ArrowLeftIcon, ExternalIcon, InfoCircleWhite } from '@/s
 
 export default function SpecificPoolPage({ params }) {
   const [currentStep, setCurrentStep] = useState(1)
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { address } = params
   const { push } = useRouter()
   const { data: pairs } = usePairs()

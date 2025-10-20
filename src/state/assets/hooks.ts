@@ -3,6 +3,7 @@ import BigNumber from 'bignumber.js'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { getCorrectChainId } from '@/config'
 import CONTRACTS from '@/config/contracts'
 import { findTokenBalance } from '@/state/assets/utils'
 
@@ -10,11 +11,13 @@ import { approveToken, unwrapNativeToken, wrapNativeToken } from './mutations'
 import {
   checkTokenAllowance,
   fetchAssets,
+  fetchTokenByAddress,
   fetchUserAssets,
   fetchUserNativeBalance,
   fetchVerifiedAssets,
   // fetchVerifiedAssets,
 } from './queries'
+import { getImportedTokens } from './storage'
 import { Asset } from './types'
 
 /**
@@ -58,13 +61,16 @@ export function useAssets() {
     enabled: !!baseAssetsQuery.data && !baseAssetsIsLoading,
   })
 
+  // Get imported tokens
+  const importedTokens = chainId ? getImportedTokens(chainId) : []
   const hasChanges = verifiedAssetsQuery.data?.hasChanges
   const assetData = hasChanges ? verifiedAssetsQuery.data?.assets : baseAssetsQuery.data
 
   // Return combined query result with verified data taking precedence
   return {
     ...baseAssetsQuery,
-    data: assetData ?? [],
+    data: [...(assetData ?? []), ...importedTokens],
+    queryKey: ['assets', chainId, importedTokens.length],
   }
 }
 
@@ -200,17 +206,23 @@ export function useApproveToken() {
       spender,
       amount,
       symbol,
+      useInfiniteApproval,
+      addBuffer,
     }: {
       tokenAddress: Address
       spender: Address
       amount: string
       symbol: string
+      useInfiniteApproval?: boolean
+      addBuffer?: boolean
     }) =>
       approveToken({
         tokenAddress,
         spender,
         amount,
         symbol,
+        useInfiniteApproval,
+        addBuffer,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['checkTokenAllowance'] })
@@ -229,10 +241,11 @@ export function useApproveToken() {
 export function useProtocolToken() {
   const chainId = useChainId()
   const { data: userBalances } = useUserBalances()
+  const correctChainId = getCorrectChainId(chainId)
 
   if (!chainId || !userBalances) return { data: undefined, isLoading: !userBalances }
   return {
-    data: findTokenBalance(userBalances, CONTRACTS.protocolToken[chainId]),
+    data: findTokenBalance(userBalances, CONTRACTS.protocolToken[correctChainId]),
     isLoading: false,
   }
 }
@@ -341,5 +354,24 @@ export function useUnwrapNativeToken() {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
     },
+  })
+}
+
+/**
+ * Hook to fetch token data by address.
+ *
+ * @param {Object} params - Hook parameters
+ * @param {Address} params.address - The token contract address
+ * @returns {Object} Query object containing:
+ * @returns {Asset} data - The token data if found
+ * @returns {boolean} isLoading - Loading state of the query
+ * @returns {Error} error - Any errors from the query
+ */
+export function useTokenByAddress({ address }: { address: Address }) {
+  const chainId = useChainId()
+  return useQuery<Asset, Error>({
+    queryKey: ['tokenByAddress', chainId, address],
+    queryFn: () => fetchTokenByAddress({ address, chainId }),
+    enabled: !!chainId && !!address,
   })
 }

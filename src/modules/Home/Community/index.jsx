@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useTranslation } from 'react-i18next'
 
 import { TrailingButton } from '@/components/buttons/Button'
 import { useProject } from '@/context/ProjectProvider'
@@ -9,7 +9,7 @@ import { useProject } from '@/context/ProjectProvider'
 import { CommunityStars } from './CommunityStars'
 
 function Community() {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
 
   return (

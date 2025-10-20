@@ -5,10 +5,11 @@ export const getSiteConfig = () => {
 
   return {
     title: project.title,
-    description: project.homeContent.heroText,
+    description: project.homeContent.metadataDescription,
     url: project.branding.appUrl,
     branding: project.branding,
     gtag: project.socials.gtag,
+    adroll: project.adroll,
   }
 }
 

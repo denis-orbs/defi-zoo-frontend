@@ -3,13 +3,16 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { unichain } from 'viem/chains'
 import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
 import { TextIconButton } from '@/components/buttons/IconButton'
 import Faucet from '@/components/Faucet'
+// import { Notification } from './Notification'
+import { LanguageMobileSelect, LanguageSelect } from '@/components/language/LanguageSelect'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
 import { injectiveEvmTestnet } from '@/config/chains'
@@ -25,7 +28,7 @@ import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
-// import { Notification } from './Notification'
+// import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
@@ -37,11 +40,6 @@ const chains = SUPPORTED_CHAINS.map(chain => ({
   chainId: chain.id,
   label: chain.name,
 }))
-
-/* const langs = [
-  { img: '/images/en.png', lang: LOCALES.en, label: 'English' },
-  { img: '/images/zh.png', lang: LOCALES.zh, label: '中文' },
-] */
 
 function ChainSelect({ t }) {
   const [open, setOpen] = useState(false)
@@ -193,79 +191,19 @@ function ChainMobileSelect({ t }) {
   )
 }
 
-/* function LanguageSelect() {
-  const [open, setOpen] = useState(false)
-  const wrapperRef = useRef(null)
-  const { locale, updateLanguage } = useLocaleSettings()
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [wrapperRef])
-
-  const selected = useMemo(() => langs.find(ele => ele.lang === locale), [locale])
-
-  return (
-    <div className={cn('relative')} ref={wrapperRef}>
-      <CircleImage
-        alt='lang'
-        className='mx-2 h-5 w-5 cursor-pointer'
-        src={selected.img}
-        onClick={() => setOpen(!open)}
-      />
-      <div
-        className={cn(
-          'visible absolute right-0 z-10 mt-2 flex-col items-start justify-start gap-1',
-          'rounded-xl border border-neutral-600 bg-neutral-800 p-2 opacity-100 shadow',
-          'transition-all duration-150 ease-out',
-          !open && 'invisible opacity-0',
-        )}
-      >
-        {langs.map((item, idx) => (
-          <div
-            className={cn(
-              'inline-flex w-full cursor-pointer flex-col items-start justify-center gap-1',
-              'rounded-md p-3 text-neutral-300 transition-all duration-150 ease-out hover:bg-neutral-700 hover:text-neutral-50',
-            )}
-            key={`dropdown-${idx}`}
-            onClick={async () => {
-              if (locale !== item.lang) {
-                updateLanguage(item.lang)
-              }
-              setOpen(false)
-            }}
-          >
-            <div className='flex items-center gap-2'>
-              <CircleImage src={item.img} alt={item.lang} className='h-5 w-5' />
-              <TextHeading className='text-nowrap'>{item.label}</TextHeading>
-              {locale === item.lang && <div className='h-2 w-2 rounded-full bg-primary-600' />}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-} */
-
 function Header() {
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
-  const { currentProject, currentFeatures } = useProject()
+  const { currentProject } = useProject()
 
   const router = useRouter()
   const { push } = router
   const pathname = usePathname()
   const { account } = useWallet()
   const { data: protocolToken } = useProtocolToken()
-  const t = useTranslations()
+
+  const { t } = useTranslation()
   const { signWallet } = useSignWallet()
 
   useEffect(() => {
@@ -282,26 +220,16 @@ function Header() {
         active: pathname.includes('/swap'),
         onClickHandler: () => push('/swap'),
       },
-      isFeatureEnabled(chainId, FeatureFlag.PreMining)
+      isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
         ? {
-            label: t('Pre Mining'),
-            active: pathname.includes('/mining'),
+            label: t('Single Deposits'),
+            active: pathname.includes('/single-deposits'),
             onClickHandler: () => {
-              push('/mining')
+              push('/single-deposits')
             },
-            onMouseEnter: () => router.prefetch('/mining'),
-            isHighlight: true,
+            // isHighlight: true,
           }
-        : isFeatureEnabled(chainId, FeatureFlag.SingleDeposit)
-          ? {
-              label: t('Single Deposits'),
-              active: pathname.includes('/single-deposits'),
-              onClickHandler: () => {
-                push('/single-deposits')
-              },
-              isHighlight: true,
-            }
-          : null,
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
@@ -310,23 +238,24 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
+            isHighlight: true,
           }
         : null,
-      isFeatureEnabled(chainId, FeatureFlag.Ido)
+      isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
         ? {
-            label: t('IDO'),
-            active: pathname.includes('/ido'),
+            label: t('Roar2Earn'),
+            active: false,
             onClickHandler: () => {
-              push('/ido')
+              window.open('https://roar2earn.defizoo.fi/', '_blank')
             },
-            onMouseEnter: () => router.prefetch('/ido'),
-            isHighlight: true,
+            isHighlight: chainId !== unichain.id,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Dashboard)
         ? {
             label: t('Dashboard'),
             active: pathname.includes('/dashboard'),
+            onClickHandler: () => push('/dashboard'),
             sub: [
               {
                 heading: t('My Assets'),
@@ -361,11 +290,42 @@ function Header() {
             ],
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.Optimize)
+        ? {
+            label: t('Optimize'),
+            active: pathname.includes('/optimize'),
+            onClickHandler: () => {
+              push('/optimize')
+            },
+            onMouseEnter: () => router.prefetch('/optimize'),
+            isHighlight: chainId !== unichain.id,
+          }
+        : null,
       {
-        label: 'More',
-        active: pathname.includes('/analytics') || pathname.includes('/protocols') || pathname.includes('/bridge'),
+        label: t('More'),
+        active:
+          pathname.includes('/analytics') ||
+          pathname.includes('/protocols') ||
+          pathname.includes('/bridge') ||
+          pathname.includes('/ido') ||
+          pathname.includes('/airdrop'),
         sub: [
-          isFeatureEnabled(chainId, FeatureFlag.Dashboard)
+          chainId === unichain.id && isFeatureEnabled(chainId, FeatureFlag.PreMining)
+            ? {
+                heading: t('Pre-Mining'),
+                subheading: t('Stake LP tokens and earn rewards'),
+                onClickHandler: () => push('/mining'),
+              }
+            : null,
+
+          isFeatureEnabled(chainId, FeatureFlag.Airdrop)
+            ? {
+                heading: t('Airdrop'),
+                subheading: t('Claim your veCATX airdrop'),
+                onClickHandler: () => push('/airdrop'),
+              }
+            : null,
+          isFeatureEnabled(chainId, FeatureFlag.Analytics)
             ? {
                 heading: t('Analytics'),
                 subheading: t('See platform data'),
@@ -375,12 +335,12 @@ function Header() {
           {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
-            onClickHandler: () => (currentFeatures?.squidBridge ? push('/bridge') : goToDoc(currentProject?.bridge)),
+            onClickHandler: () => push('/bridge'),
           },
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
             ? {
                 heading: t('Incentives'),
-                subheading: `${t('Add Bribes & Gauges to')} ${currentProject.title}`,
+                subheading: t('Add Bribes & Gauges to {{project}}', { project: currentProject.title }),
                 onClickHandler: () => push('/protocols'),
               }
             : null,
@@ -391,10 +351,19 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
+          !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
+            ? {
+                heading: t('Roar2Earn'),
+                subheading: t('Create content, roar loud, earn rewards'),
+                onClickHandler: () => {
+                  window.open('https://roar2earn.defizoo.fi/', '_blank')
+                },
+              }
+            : null,
         ].filter(Boolean),
       },
     ].filter(Boolean)
-  }, [t, pathname, currentProject, push, currentFeatures?.squidBridge, router])
+  }, [t, pathname, currentProject, push, router])
 
   const submenus = useMemo(() => {
     const subs = [
@@ -461,8 +430,17 @@ function Header() {
 
   return (
     <div>
-      <header className='fixed top-0 z-50 inline-flex h-[64px] w-full flex-col items-start justify-start bg-opacity-20 backdrop-blur-2xl lg:h-[92px]'>
-        <div className='flex items-center justify-between self-stretch p-4 backdrop-blur-xl lg:px-10 lg:pb-6 lg:pt-3'>
+      <header className='fixed top-0 z-50 inline-flex w-full flex-col items-start justify-start'>
+        {/*
+        <NotifyBanner
+          text='Catex Pre-Mining is Complete -'
+          linkText='Claim and convert now!'
+          href='/mining'
+          storageKey='hide-catex-premining-banner'
+          showOnChains={[unichain.id]}
+        />
+        */}
+        <div className='flex items-center justify-between self-stretch bg-opacity-20 p-4 backdrop-blur-2xl lg:px-10 lg:pb-5'>
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Image
               width={106}
@@ -477,7 +455,7 @@ function Header() {
               {menus.map((item, idx) => (
                 <div key={`tab-${idx}`}>
                   <div
-                    className='flex items-center justify-center py-3'
+                    className='flex items-center justify-center py-1'
                     onMouseEnter={() => {
                       setOpenMenu(item.label)
                       if (item.onMouseEnter) {
@@ -549,27 +527,28 @@ function Header() {
               ))}
             </div>
           </div>
-          <div className='inline-flex items-center gap-2'>
-            <div className='flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 p-2 lg:py-2.5 xl:px-3'>
+          <div className='inline-flex items-center gap-1.5 lg:gap-2'>
+            {/* <StatsDisplay here if gets aproval /> */}
+            <div className='flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
               <CircleImage
                 src={currentProject.branding.tokenLogo}
                 alt={`${currentProject.title} token logo`}
-                className='h-4 w-4 lg:h-5 lg:w-5'
+                className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
               />
               {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
                 protocolToken?.price > 0 ? (
-                  <Paragraph className='text-xs font-medium lg:text-base'>
+                  <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
                     ${formatAmount(protocolToken?.price ?? 0)}
                   </Paragraph>
                 ) : (
-                  <Skeleton className='h-5 w-10' />
+                  <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
                 )
               ) : (
                 <></>
               )}
             </div>
             {isDefiZoo && <ChainSelect t={t} />}
-            {/* <LanguageSelect /> */}
+            <LanguageSelect />
             {!isSmallScreen() && (
               <>
                 {currentProject.chain.id === injectiveEvmTestnet.id && <Faucet />}
@@ -651,6 +630,7 @@ function Header() {
               </div>
               <ModalFooter className='flex flex-col gap-2'>
                 {isDefiZoo && <ChainMobileSelect t={t} />}
+                <LanguageMobileSelect />
                 {currentProject.chain.id === injectiveEvmTestnet.id && <Faucet />}
                 <ConnectButton className='w-full' />
               </ModalFooter>
@@ -660,7 +640,7 @@ function Header() {
         <TxnModal />
       </header>
       {pathname.startsWith('/dashboard') && (
-        <div className='fixed top-[64px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[92px] lg:flex lg:px-60 lg:py-5'>
+        <div className='relative top-[108px] z-[45] w-full bg-neutral-900 p-4 backdrop-blur-2xl lg:top-[128px] lg:flex lg:px-60 lg:py-5'>
           <Tabs data={submenus} size={SizeTypes.Medium} />
         </div>
       )}

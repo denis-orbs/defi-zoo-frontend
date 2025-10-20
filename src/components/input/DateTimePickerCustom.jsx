@@ -2,10 +2,10 @@ import { TimeClock } from '@mui/x-date-pickers'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import dayjs from 'dayjs'
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useState } from 'react'
 import ReactDatePicker from 'react-datepicker'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 
 import { ArrowLeftIcon, CalendarIcon } from '@/svgs'
 
@@ -33,7 +33,7 @@ function formatAMPM(date, type = 'hours') {
 }
 
 function DateTimePickerModal({ onChange, value, isOpen, closeModal, title, minDate, maxDate, ...rest }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const [step, setStep] = useState(STEP.DATE)
   const [dateValue, setDateValue] = useState(value)
   const [typeTime, setTypeTime] = useState('am')

@@ -1,13 +1,15 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useChainId } from 'wagmi'
 
 import { EmphasisButton } from '@/components/buttons/Button'
 import CircleImage from '@/components/image/CircleImage'
 import Input from '@/components/input'
 import Selector from '@/components/selector'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { PAIR_TYPES } from '@/constant'
 import { warnToast } from '@/lib/notify'
 import { cn } from '@/lib/utils'
@@ -26,10 +28,12 @@ export default function SelectPair({
 }) {
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false)
   const [isFirstSelected, setIsFirstSelected] = useState(false)
-  const t = useTranslations()
+  const { t } = useTranslation()
+  const chainId = useChainId()
+  const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
 
-  const poolTypesData = useMemo(
-    () => [
+  const poolTypesData = useMemo(() => {
+    const selections = [
       {
         content: (
           <div className='flex flex-1 flex-col gap-1'>
@@ -42,33 +46,46 @@ export default function SelectPair({
           setPairType(PAIR_TYPES.LSD)
         },
       },
-      {
-        content: (
-          <div className='flex flex-1 flex-col gap-1'>
-            <TextHeading>{t('Stable')}</TextHeading>
-            <Paragraph className='text-sm'>{t('Stable Desc')}</Paragraph>
-          </div>
-        ),
-        active: pairType === PAIR_TYPES.STABLE,
-        onClickHandler: () => {
-          setPairType(PAIR_TYPES.STABLE)
+    ]
+
+    if (isManualStrategyEnabled) {
+      selections.push(
+        {
+          content: (
+            <div className='flex flex-1 flex-col gap-1'>
+              <TextHeading>{t('Stable')}</TextHeading>
+              <Paragraph className='text-sm'>{t('Stable Desc')}</Paragraph>
+            </div>
+          ),
+          active: pairType === PAIR_TYPES.STABLE,
+          onClickHandler: () => {
+            setPairType(PAIR_TYPES.STABLE)
+          },
         },
-      },
-      {
-        content: (
-          <div className='flex flex-1 flex-col gap-1'>
-            <TextHeading>{t('Classic')}</TextHeading>
-            <Paragraph className='text-sm'>{t('Classic Desc')}</Paragraph>
-          </div>
-        ),
-        active: pairType === PAIR_TYPES.CLASSIC,
-        onClickHandler: () => {
-          setPairType(PAIR_TYPES.CLASSIC)
+        {
+          content: (
+            <div className='flex flex-1 flex-col gap-1'>
+              <TextHeading>{t('Classic')}</TextHeading>
+              <Paragraph className='text-sm'>{t('Classic Desc')}</Paragraph>
+            </div>
+          ),
+          active: pairType === PAIR_TYPES.CLASSIC,
+          onClickHandler: () => {
+            setPairType(PAIR_TYPES.CLASSIC)
+          },
         },
-      },
-    ],
-    [pairType, setPairType, t],
-  )
+      )
+    }
+
+    return selections
+  }, [pairType, setPairType, t, isManualStrategyEnabled])
+
+  // Handle automatic state transition when manual is disabled
+  useEffect(() => {
+    if (!isManualStrategyEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.CLASSIC)) {
+      setPairType(PAIR_TYPES.LSD)
+    }
+  }, [isManualStrategyEnabled, pairType, setPairType])
 
   return (
     <>

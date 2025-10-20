@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { useTranslation } from 'react-i18next'
 import { useConnect } from 'wagmi'
 
 import Spinner from '@/components/spinner'
@@ -12,6 +13,7 @@ interface DetectedWalletsProps {
 }
 
 export default function DetectedWallets({ onConnectWallet, isPending, selectedConnectorId }: DetectedWalletsProps) {
+  const { t } = useTranslation()
   const { connectors } = useConnect()
 
   // Filter for detected wallets (typically those with isAuthorized() capability)
@@ -21,7 +23,7 @@ export default function DetectedWallets({ onConnectWallet, isPending, selectedCo
 
   return (
     <div className='mb-4'>
-      <p className='mx-5 mb-2 text-xs font-medium text-neutral-400'>Detected Wallets</p>
+      <p className='mx-5 mb-2 text-xs font-medium text-neutral-400'>{t('Detected Wallets')}</p>
       <div className='flex flex-col gap-2'>
         {detectedWallets.map(wallet => {
           const isConnecting = isPending && selectedConnectorId === wallet.id
@@ -55,7 +57,7 @@ export default function DetectedWallets({ onConnectWallet, isPending, selectedCo
                   <span className='font-medium text-neutral-50 transition-colors group-hover:text-primary-100'>
                     {wallet.name}
                   </span>
-                  <span className='text-xs text-neutral-400'>Detected in your browser</span>
+                  <span className='text-xs text-neutral-400'>{t('Detected in your browser')}</span>
                 </div>
               </span>
               {isConnecting && <Spinner className='absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2' />}

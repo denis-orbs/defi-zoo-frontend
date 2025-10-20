@@ -16,5 +16,13 @@ export function middleware(request) {
 }
 
 export const config = {
-  matcher: '/arena/:path*',
+  matcher: [
+    '/arena/:path*',
+    '/',
+    '/pools/:path*',
+    '/swap/:path*',
+    '/bridge/:path*',
+    '/mining/:path*',
+    '/dashboard/:path*',
+  ],
 }

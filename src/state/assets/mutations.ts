@@ -10,23 +10,33 @@ export async function approveToken({
   spender,
   amount,
   symbol,
+  // TODO: Pull from state.settings.infiniteApprovals
+  useInfiniteApproval = true, // Default to true to preserve existing behavior
+  addBuffer = true, // Add 5% buffer when using exact amounts (default true for backward compatibility)
 }: {
   tokenAddress: Address
   spender: Address
   amount: string
   symbol: string
+  useInfiniteApproval?: boolean
+  addBuffer?: boolean
 }) {
   // TODO: Fix issue later
   // const state = store.getState()
   // const { infiniteApprovals } = state.settings
-  const infiniteApprovals = true
+  const infiniteApprovals = useInfiniteApproval
   let approvalAmount: bigint
   if (infiniteApprovals) {
     approvalAmount = maxUint256
   } else {
+    // Amount is expected to be in wei already
     const baseAmount = BigInt(amount)
-    const bufferedAmount = (baseAmount * 105n) / 100n
-    approvalAmount = bufferedAmount > maxUint256 ? baseAmount : bufferedAmount
+    if (addBuffer) {
+      const bufferedAmount = (baseAmount * 105n) / 100n
+      approvalAmount = bufferedAmount > maxUint256 ? baseAmount : bufferedAmount
+    } else {
+      approvalAmount = baseAmount
+    }
   }
 
   // @ts-ignore

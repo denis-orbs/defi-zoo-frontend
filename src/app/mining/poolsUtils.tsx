@@ -13,7 +13,7 @@ export function calculateApr(pool: PreMiningPool, protocolTokenPrice: number) {
     : new BigNumber(0)
 
   // Calculate this pool's rewards per second
-  const poolRewardsPerSecond = pool.rewardsPerSecond.multipliedBy(poolShare).dividedBy(1e18)
+  const poolRewardsPerSecond = pool?.rewardsPerSecond?.multipliedBy(poolShare).dividedBy(1e18) || new BigNumber(0)
   const rewardsPerSecond = poolRewardsPerSecond.toNumber()
 
   const rewardsPerYear = rewardsPerSecond * SECONDS_PER_YEAR

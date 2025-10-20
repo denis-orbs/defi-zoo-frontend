@@ -1,11 +1,11 @@
-import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import dayjs from '@/lib/arenaDayjs'
 import { EVENT_TYPES } from '@/lib/tradingCompetition/utils'
 
 export const useCountdown = (eventType, timeInput, onlyTime = false) => {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const [text, setText] = useState()
 

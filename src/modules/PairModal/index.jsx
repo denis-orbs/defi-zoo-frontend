@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import IconGroup from '@/components/icongroup'
 import SearchInput from '@/components/input/SearchInput'
@@ -11,7 +11,7 @@ const DEFAULT_TOKEN_ICON =
 
 function PairModal({ popup, setPopup, setSelected, pools }) {
   const [searchText, setSearchText] = useState('')
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredPools = useMemo(() => {
     const filtered = searchText

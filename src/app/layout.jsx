@@ -4,14 +4,12 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import dynamic from 'next/dynamic'
 import { Montserrat } from 'next/font/google'
 import { headers } from 'next/headers'
-import React from 'react'
 import { cookieToInitialState } from 'wagmi'
 
 import '@/styles/globals.css'
 import 'react-datepicker/dist/react-datepicker.css'
 import 'react-toastify/dist/ReactToastify.css'
 
-import FeedbackButton from '@/components/feedback'
 import { TransactionWatcher } from '@/components/transactionWatcher'
 import { getActiveGtag } from '@/config'
 import { siteConfig } from '@/constant/config'
@@ -27,6 +25,8 @@ const montserrat = Montserrat({
 
 const Header = dynamic(() => import('@/components/common/Header'), { ssr: false })
 const Cookie3Analytics = dynamic(() => import('@/components/analytics/Cookie3Analytics'), { ssr: false })
+const AdRollPixel = dynamic(() => import('@/components/adRollPixel'), { ssr: false })
+const ChatbotWidget = dynamic(() => import('@/components/ChatbotWidget'), { ssr: false })
 
 export const metadata = {
   // metadataBase: new URL(siteConfig.url),
@@ -80,13 +80,14 @@ export default function RootLayout({ children }) {
     <html lang='en' className={`${montserrat.variable} theme-${process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID}`}>
       <head />
       <body suppressHydrationWarning className={montserrat.className}>
+        {siteConfig.adroll && <AdRollPixel advId={siteConfig.adroll.adv_id} pixId={siteConfig.adroll.pix_id} />}
         <Providers initialState={initialState}>
           <Header />
           {children}
           <TransactionWatcher />
           <SpeedInsights />
-          <FeedbackButton />
           <Cookie3Analytics />
+          <ChatbotWidget />
         </Providers>
         <Analytics />
         <div id='widget-dom-id' />

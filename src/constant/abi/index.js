@@ -9,6 +9,7 @@ import extraRewarderAbi from './extraRewarder.json'
 import factoryAbi from './factory.json'
 import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
+import merkleTreeAbi from './merkleTree.json'
 import arabicAbi from './mint/arabicNumeral.json'
 import characterSetAbi from './mint/characterSet.json'
 import emojiClubAbi from './mint/emojiClub.json'
@@ -19,6 +20,8 @@ import minterAbi from './minter'
 import multiCallAbi from './multiCall.json'
 import muonAbi from './muon.json'
 import optionsAbi from './options'
+import optionTokenClaimAbi from './optionTokenClaim'
+import flashRedeemerUniswapV3Abi from './oTokenFlashRedeemerUniswapV3'
 import pairAbi from './pair'
 import pairAPIAbi from './pairAPI'
 import pointsListAbi from './pointsList'
@@ -50,14 +53,17 @@ export {
   ERC20Abi,
   extraRewarderAbi,
   factoryAbi,
+  flashRedeemerUniswapV3Abi,
   gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
+  merkleTreeAbi,
   minterAbi,
   multiCallAbi,
   muonAbi,
   numeralAbi,
   optionsAbi,
+  optionTokenClaimAbi,
   pairAbi,
   pairAPIAbi,
   pointsListAbi,

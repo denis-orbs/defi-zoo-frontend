@@ -1,10 +1,16 @@
 'use client'
 
+/**
+ * @i18n
+ * Insufficient {{symbol}} balance
+ * {{symbolA}} per {{symbolB}}
+ */
+
 import BigNumber from 'bignumber.js'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import { Alert } from '@/components/alert'
@@ -29,10 +35,11 @@ import { tryParseAmount } from '@/lib/fusion'
 import { formatAmount } from '@/lib/utils'
 import TxnSettings from '@/modules/SettingsModal'
 import SwapChart from '@/modules/SwapChart'
+import { isImportedToken } from '@/state/assets/storage'
 import { useBestQuote, useSwap } from '@/state/quotes/hooks'
 import { Field } from '@/stateV1/fusion/actions'
 import { useChartSettings, useSettings } from '@/stateV1/settings/hooks'
-import { InfoIcon, RefreshIcon, SwitchVerticalIcon } from '@/svgs'
+import { InfoIcon, RefreshIcon, SwitchVerticalIcon, WarningIcon } from '@/svgs'
 
 import WarningModal from './WarningModal'
 
@@ -62,10 +69,15 @@ export default function Swap({
   const currencyIn = useCurrency(fromAsset ? fromAsset.address : undefined)
   const currencyOut = useCurrency(toAsset ? toAsset.address : undefined)
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { showChart } = useChartSettings()
 
   const showWrap = useMemo(() => isWrap || isUnwrap, [isWrap, isUnwrap])
+
+  const hasImportedToken = useMemo(() => {
+    if (!fromAsset || !toAsset) return false
+    return isImportedToken(fromAsset) || isImportedToken(toAsset)
+  }, [fromAsset, toAsset])
 
   const parsedAmount = tryParseAmount(typedValue, currencyIn ?? undefined)
 
@@ -87,10 +99,7 @@ export default function Swap({
   const parsedAmounts = useMemo(
     () =>
       showWrap
-        ? {
-            [Field.CURRENCY_A]: parsedAmount,
-            [Field.CURRENCY_B]: parsedAmount,
-          }
+        ? { [Field.CURRENCY_A]: parsedAmount, [Field.CURRENCY_B]: parsedAmount }
         : {
             [Field.CURRENCY_A]: parsedAmount,
             [Field.CURRENCY_B]: bestQuote?.outputAmount
@@ -112,69 +121,42 @@ export default function Swap({
 
   const btnMsg = useMemo(() => {
     if (!fromAsset || !toAsset) {
-      return {
-        isError: true,
-        label: 'Select a token',
-      }
+      return { isError: true, label: t('Select a token') }
     }
 
     if (!parsedAmount) {
-      return {
-        isError: true,
-        label: 'Enter an amount',
-      }
+      return { isError: true, label: t('Enter an amount') }
     }
 
     if (
       fromAsset.balance &&
       new BigNumber(parsedAmounts[Field.CURRENCY_A]?.toExact()).times(10 ** fromAsset.decimals).gt(fromAsset.balance)
     ) {
-      return {
-        isError: true,
-        label: `Insufficient ${fromAsset.symbol} balance`,
-      }
+      return { isError: true, label: t('Insufficient {{symbol}} balance', { symbol: fromAsset.symbol }) }
     }
 
     if (isWrap) {
-      return {
-        isError: false,
-        label: 'Wrap',
-      }
+      return { isError: false, label: t('Wrap') }
     }
 
     if (isUnwrap) {
-      return {
-        isError: false,
-        label: 'Unwrap',
-      }
+      return { isError: false, label: t('Unwrap') }
     }
 
     if (loadingQuote) {
-      return {
-        isError: false,
-        label: 'Fetching Quote...',
-      }
+      return { isError: false, label: t('Fetching Quote...') }
     }
 
     if (!bestQuote) {
-      return {
-        isError: true,
-        label: 'Insufficient liquidity for this trade',
-      }
+      return { isError: true, label: t('Insufficient liquidity for this trade') }
     }
 
     if (isSwapPending) {
-      return {
-        isError: false,
-        label: 'Swapping...',
-      }
+      return { isError: false, label: t('Swapping...') }
     }
 
-    return {
-      isError: false,
-      label: 'Swap',
-    }
-  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isSwapPending, loadingQuote, isWrap, isUnwrap])
+    return { isError: false, label: t('Swap') }
+  }, [fromAsset, toAsset, parsedAmount, parsedAmounts, bestQuote, isSwapPending, loadingQuote, isWrap, isUnwrap, t])
 
   const onInputFieldChange = useCallback(val => {
     setTypedValue(val)
@@ -183,32 +165,25 @@ export default function Swap({
   const handlePercentageClick = useCallback(
     percentage => {
       const balance = fromAsset?.formattedBalance || '0'
+      const { decimals, symbol } = fromAsset || {}
+      if (decimals == null) {
+        throw new Error(`Token decimals missing for asset: ${symbol || 'unknown'}`)
+      }
       const amount = new BigNumber(balance).times(percentage)
-      onInputFieldChange(amount.toString())
+      const rounded = amount.toFixed(decimals, BigNumber.ROUND_DOWN)
+      onInputFieldChange(rounded)
     },
-    [fromAsset?.formattedBalance, onInputFieldChange],
+    [fromAsset, onInputFieldChange],
   )
 
   const inputPercents = useMemo(
     () => [
-      {
-        label: '10%',
-        onClickHandler: () => handlePercentageClick(0.1),
-      },
-      {
-        label: '25%',
-        onClickHandler: () => handlePercentageClick(0.25),
-      },
-      {
-        label: '50%',
-        onClickHandler: () => handlePercentageClick(0.5),
-      },
-      {
-        label: 'Max',
-        onClickHandler: () => handlePercentageClick(1),
-      },
+      { label: '10%', onClickHandler: () => handlePercentageClick(0.1), disabled: fromAsset?.decimals == null },
+      { label: '25%', onClickHandler: () => handlePercentageClick(0.25), disabled: fromAsset?.decimals == null },
+      { label: '50%', onClickHandler: () => handlePercentageClick(0.5), disabled: fromAsset?.decimals == null },
+      { label: 'Max', onClickHandler: () => handlePercentageClick(1), disabled: fromAsset?.decimals == null },
     ],
-    [handlePercentageClick],
+    [handlePercentageClick, fromAsset?.decimals],
   )
 
   const handleSwap = useCallback(async () => {
@@ -240,14 +215,14 @@ export default function Swap({
   }, [bestQuote, isWrap, isUnwrap, onWrap, onUnwrap, parsedAmount, handleSwap, chainId])
 
   const SWAP_TYPES_ITEMS = useMemo(() => {
-    const items = [{ key: SWAP_TYPES.SWAP, label: 'Swap' }]
+    const items = [{ key: SWAP_TYPES.SWAP, label: t('Swap') }]
 
     if (currentFeatures?.twap) {
-      items.push({ key: SWAP_TYPES.TWAP, label: 'TWAP' }, { key: SWAP_TYPES.LIMIT, label: 'Limit' })
+      items.push({ key: SWAP_TYPES.TWAP, label: t('TWAP') }, { key: SWAP_TYPES.LIMIT, label: t('Limit') })
     }
 
     return items
-  }, [currentFeatures])
+  }, [currentFeatures, t])
 
   const title = useMemo(() => {
     switch (swapType) {
@@ -307,6 +282,7 @@ export default function Swap({
         wrapPending={wrapPending}
         isSwapPending={isSwapPending}
         loadingQuote={loadingQuote}
+        hasImportedToken={hasImportedToken}
         t={t}
       />
     )
@@ -331,18 +307,20 @@ export default function Swap({
           {/* Right side - Chart and Route */}
           <div className='w-full lg:min-w-[500px] lg:flex-1'>
             <SwapChart assetIn={fromAsset} assetOut={toAsset} />
-            <Box className='mt-4 w-full'>
-              <RouteDetails
-                isWrap={isWrap}
-                isUnwrap={isUnwrap}
-                bestQuote={bestQuote}
-                loadingQuote={loadingQuote}
-                formattedAmounts={formattedAmounts}
-                fromAsset={fromAsset}
-                toAsset={toAsset}
-                refetch={refetch}
-              />
-            </Box>
+            {!isTwap && (
+              <Box className='mt-4 w-full'>
+                <RouteDetails
+                  isWrap={isWrap}
+                  isUnwrap={isUnwrap}
+                  bestQuote={bestQuote}
+                  loadingQuote={loadingQuote}
+                  formattedAmounts={formattedAmounts}
+                  fromAsset={fromAsset}
+                  toAsset={toAsset}
+                  refetch={refetch}
+                />
+              </Box>
+            )}
           </div>
         </div>
       ) : (
@@ -391,7 +369,7 @@ export default function Swap({
 function SwapControls({ children, title, swapTypeSelections, showTypeSelection, t }) {
   return (
     <>
-      {showTypeSelection && <Selection className='mb-5 w-full' isFull data={swapTypeSelections} />}
+      {showTypeSelection && <Selection className='mb-5 mt-5 w-full' isFull data={swapTypeSelections} />}
       <Box className='w-full'>
         <div className='mb-3 flex items-center justify-between'>
           <h2 className='z-10'>{t(title)}</h2>
@@ -421,6 +399,7 @@ function SwapForm({
   wrapPending,
   isSwapPending,
   loadingQuote,
+  hasImportedToken,
   t,
 }) {
   return (
@@ -461,7 +440,12 @@ function SwapForm({
           {loadingQuote && <Skeleton className='mt-4 h-[76px] w-full' />}
         </div>
       </div>
-
+      {hasImportedToken && (
+        <Alert className='mb-3'>
+          <WarningIcon className='h-6 w-6' />
+          <p className='text-sm'>{t('WARNING! Token imported; trade at your own risk.')}</p>
+        </Alert>
+      )}
       {bestQuote && !showWrap && <QuoteDetails bestQuote={bestQuote} fromAsset={fromAsset} toAsset={toAsset} t={t} />}
 
       {account ? (
@@ -493,14 +477,14 @@ function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
         </Paragraph>
       </div>
       <div className='flex items-center justify-between'>
-        <TextHeading>Minimum Received</TextHeading>
+        <TextHeading>{t('Minimum Received')}</TextHeading>
         <Paragraph>{new BigNumber(bestQuote?.minimumAmountOut ?? 0).toFixed(6)}</Paragraph>
       </div>
       {bestQuote?.priceImpact && (
         <>
           <div className='flex items-center justify-between'>
             <TextHeading>{t('Price Impact')}</TextHeading>
-            <Paragraph>{bestQuote?.priceImpact}%</Paragraph>
+            <Paragraph>{isNaN(bestQuote?.priceImpact) ? '0' : bestQuote?.priceImpact}%</Paragraph>
           </div>
           {parseFloat(bestQuote?.priceImpact) > 5 && (
             <Alert>
@@ -515,18 +499,23 @@ function QuoteDetails({ bestQuote, fromAsset, toAsset, t }) {
 }
 
 function RouteDetails({ isWrap, isUnwrap, bestQuote, loadingQuote, formattedAmounts, fromAsset, toAsset, refetch }) {
+  const { t } = useTranslation()
   return (
     <>
       <div className='flex justify-between' onClick={() => refetch()}>
         <div className='flex items-center gap-2'>
           {loadingQuote && <Skeleton className='h-6 w-16' />}
           <TextHeading className='text-xl'>
-            {isWrap ? 'Wrap Native' : isUnwrap ? 'Unwrap Native' : `${bestQuote?.quoteSource ?? ''} Routing`}
+            {isWrap
+              ? t('Wrap Native')
+              : isUnwrap
+                ? t('Unwrap Native')
+                : `${bestQuote?.quoteSource ?? ''} ${t('Routing')}`}
           </TextHeading>
         </div>
 
         <TextButton className='text-xs' iconClassName='lg:h-4 lg:w-4' LeadingIcon={RefreshIcon}>
-          Refresh Quote
+          {t('Refresh Quote')}
         </TextButton>
       </div>
       {!isWrap && !isUnwrap && (

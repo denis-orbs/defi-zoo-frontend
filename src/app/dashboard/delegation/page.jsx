@@ -1,10 +1,10 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import InfoBox from '@/components/infobox'
 import Selection from '@/components/selection'
 import { useProject } from '@/context/ProjectProvider'
@@ -16,13 +16,13 @@ import { useAutoVoters, useManagers } from '@/state/managers/hooks'
 import { usePools } from '@/state/pools'
 import useUserVeNFTs, { useDelegate } from '@/state/veNFT/hooks'
 
-import DelegationTable, { autoVoterSortOptions, managerSortOptions } from './DelegationTable'
+import DelegationTable from './DelegationTable'
 
 export default function DelegationPage() {
   const [veNftId, setVeNftId] = useState(null)
   const { account, chainId } = useWallet()
-  const [managerSort, setManagerSort] = useState(managerSortOptions[4])
-  const [autoVoterSort, setAutoVoterSort] = useState(autoVoterSortOptions[4])
+  const [managerSort, setManagerSort] = useState({ value: 'activeVotes' })
+  const [autoVoterSort, setAutoVoterSort] = useState({ value: 'activeVotes' })
   const [managerCurrentPage, setManagerCurrentPage] = useState(1)
   const [autoVoterCurrentPage, setAutoVoterCurrentPage] = useState(1)
   const [view, setView] = useState('managers')
@@ -35,7 +35,7 @@ export default function DelegationPage() {
   const { days, hours, mins, epoch } = useEpochTimer()
   const { voteEmissions } = useVoteEmissions()
   const { mutateAsync: onDelegate, isPending: delegationPending } = useDelegate()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredVeNFTs = useMemo(
     () =>
@@ -82,38 +82,38 @@ export default function DelegationPage() {
         data: `$${formatAmount(voteEmissions)}`,
       },
       {
-        title: 'Average Voting APR',
+        title: t('Average Voting APR'),
         data: `${formatAmount(avgApr)}%`,
       },
       {
-        title: `Epoch ${epoch} Ends In`,
+        title: t('Epoch {{epoch}} Ends In', { epoch: epoch.toString() }),
         data: `${days}d ${hours}h ${mins}m`,
       },
     ],
-    [t, currentProject?.veNft?.name, veNft, voteEmissions, avgApr, epoch, days, hours, mins],
+    [currentProject?.veNft?.name, veNft, voteEmissions, avgApr, epoch, days, hours, mins, t],
   )
 
   const viewSelections = useMemo(
     () => [
       {
-        label: 'Managers',
+        label: t('Managers'),
         active: view === 'managers',
         onClickHandler: () => setView('managers'),
       },
       {
-        label: 'Auto-voters',
+        label: t('Auto-voters'),
         active: view === 'autovoters',
         onClickHandler: () => setView('autovoters'),
       },
     ],
-    [view],
+    [view, t],
   )
 
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-2'>
         <h2>{t('Delegate')}</h2>
-        <p className='flex-1 text-neutral-400'>
+        <p className='flex-1 text-xs text-neutral-400 lg:text-base'>
           {t('Delegation description', { symbol: currentProject?.veNft?.symbol || 'veNFT' })}{' '}
           <button
             type='button'
@@ -128,7 +128,7 @@ export default function DelegationPage() {
       {/* Dashboard Header */}
       <div className='flex flex-col-reverse items-center gap-y-3 lg:flex-row lg:justify-between lg:gap-2'>
         <div className='flex w-full flex-col items-start gap-3 lg:max-w-[520px] lg:flex-row lg:items-center lg:gap-2'>
-          <VeTheDropdown
+          <VeNFTDropdown
             className='w-full lg:w-[220px]'
             data={
               filteredVeNFTs.length > 0

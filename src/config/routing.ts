@@ -1,4 +1,4 @@
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
@@ -22,13 +22,17 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.KYBER, enabled: true },
     { source: QuoteSource.FUSION, enabled: true },
     { source: QuoteSource.V1, enabled: true },
-    { source: QuoteSource.LIQUIDITY_HUB, enabled: true },
+    { source: QuoteSource.LIQUIDITY_HUB, enabled: false },
   ],
   [zircuit.id]: [
     { source: QuoteSource.FUSION, enabled: true },
     { source: QuoteSource.V1, enabled: true },
   ],
   [polygon.id]: [{ source: QuoteSource.KYBER, enabled: true }],
+  [unichain.id]: [
+    { source: QuoteSource.ODOS, enabled: true },
+    { source: QuoteSource.KYBER, enabled: true },
+  ],
   [injectiveEvmTestnet.id]: [{ source: QuoteSource.V1, enabled: true }],
 }
 
@@ -77,6 +81,18 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
     KYBER: {
       API: 'https://aggregator-api.kyberswap.com/polygon/api/v1',
       NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+  },
+  [unichain.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/unichain/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+    ODOS: {
+      API: 'https://api.odos.xyz/sor/quote/v2',
+      ASSEMBLE_API: 'https://api.odos.xyz/sor/assemble',
+      SOURCES: ['Uniswap V2', 'Uniswap V3', 'Uniswap V4', 'Velodrome Slipstream', 'Wrapped Ether'],
+      REFERRAL_CODE: null,
     },
   },
 }

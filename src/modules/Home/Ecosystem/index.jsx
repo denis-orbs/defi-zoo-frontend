@@ -1,7 +1,6 @@
 'use client'
 
-// import { useTranslations } from 'next-intl'
-import React from 'react'
+// import { useTranslation } from 'react-i18next'
 
 import { FutureOfTrading } from './FutureOfTrading'
 import { Grid } from './Grid'
@@ -28,7 +27,7 @@ import { Grid } from './Grid'
 
 function Ecosystem() {
   // const [ecosystem, setEcoSystem] = useState(data[0])
-  // const t = useTranslations()
+  // const { t } = useTranslation()
   // const logos = useMemo(() => {
   //   let arr = []
   //   switch (ecosystem) {

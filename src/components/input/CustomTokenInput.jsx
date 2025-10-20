@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { formatAmount } from '@/lib/utils'
 import CustomTokenModal from '@/modules/TokenModal/CustomTokenModal'
@@ -21,7 +21,7 @@ function CustomTokenInput({
   assets = [],
 }) {
   const [tokenPopup, setTokenPopup] = useState(false)
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const percents = useMemo(
     () => [

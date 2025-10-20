@@ -1,5 +1,5 @@
 import { defineChain } from 'viem'
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 // Define Injective EVM Chains
 export const injectiveEvmTestnet = defineChain({
@@ -56,12 +56,21 @@ export const injectiveEvmTestnet = defineChain({
 //   },
 // })
 
+export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injectiveEvmTestnet] as const
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injectiveEvmTestnet, unichain]
+
+export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
 
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
-export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
+export const CHAIN_QUERY_PARAM_NAMES: Record<SupportedChainIds, string> = {
+  [linea.id]: 'linea',
+  [zircuit.id]: 'zircuit',
+  [polygon.id]: 'polygon',
+  [unichain.id]: 'unichain',
+  [injectiveEvmTestnet.id]: 'injectiveEvmTestnet',
+}
 
 // Helper functions for chains
 export function getSupportedChainById(chainId: SupportedChainIds) {
@@ -93,12 +102,50 @@ export function getOrderedChains() {
   })
 }
 
+export function isValidChainName(chainName: string): boolean {
+  const normalizedName = chainName.toLowerCase()
+  return (
+    SUPPORTED_CHAINS.some(chain => chain.name.toLowerCase() === normalizedName) ||
+    Object.values(CHAIN_QUERY_PARAM_NAMES).some(queryName => queryName === normalizedName)
+  )
+}
+
+export function getChainIdByName(chainName: string): SupportedChainIds | null {
+  const normalizedName = chainName.toLowerCase()
+
+  for (const [chainKey, queryName] of Object.entries(CHAIN_QUERY_PARAM_NAMES)) {
+    if (queryName === normalizedName) {
+      return Number(chainKey) as SupportedChainIds
+    }
+  }
+
+  const chainDetails = SUPPORTED_CHAINS.find(chain => chain.name.toLowerCase() === normalizedName)
+  return chainDetails ? (chainDetails.id as SupportedChainIds) : null
+}
+
+export function getChainQueryName(chainId: SupportedChainIds): string {
+  return CHAIN_QUERY_PARAM_NAMES[chainId] ?? getSupportedChainById(chainId).name.toLowerCase()
+}
+
+export function isWrongNetwork(chainId: number) {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  return !allowedChains.includes(chainId)
+}
+
+export function getCorrectChainId(chainId: number) {
+  const defaultChainId = Number(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID)
+  const allowedChains = isDefiZoo ? SUPPORTED_CHAIN_IDS : [defaultChainId]
+  return allowedChains.includes(chainId) ? chainId : defaultChainId
+}
+
 // const DEFAULT_CLAIM_GAS = '12000000'
 
 export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [linea.id]: '4500000',
   [zircuit.id]: '8000000',
   [polygon.id]: '12000000',
+  [unichain.id]: '12000000',
   [injectiveEvmTestnet.id]: '8000000',
 }
 
@@ -106,13 +153,14 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [linea.id]: 'onlyIsAlive=true&tvlGt=35000',
   [zircuit.id]: 'onlyIsAlive=true',
   [polygon.id]: '',
+  [unichain.id]: '',
   [injectiveEvmTestnet.id]: 'onlyIsAlive=true',
 }
 
-// Start time for the protocol. Used for the epoch timer.
 export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
   [linea.id]: 1707955200,
   [zircuit.id]: 1733961600,
   [polygon.id]: 0,
+  [unichain.id]: 0,
   [injectiveEvmTestnet.id]: 0,
 }

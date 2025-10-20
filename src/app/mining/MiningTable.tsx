@@ -5,6 +5,7 @@ import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
+import usePrices from '@/hooks/usePrices'
 import { formatAmount } from '@/lib/utils'
 import { Manager } from '@/state/pools'
 import { PreMiningPool } from '@/state/preMining/types'
@@ -29,7 +30,7 @@ function filterPoolsBySearch(pools, searchText) {
 }
 
 // Format pool data for display
-function formatPoolData(pool: PreMiningPool, index: number) {
+function formatPoolData(pool: PreMiningPool, index: number, protocolTokenPrice: number) {
   const totalStakedBN = pool.totalStaked || 0
   const totalStakedNum = totalStakedBN ? Number(totalStakedBN.dividedBy?.(1e18).toString() || 0) : 0
   const totalStakedUsdNum = totalStakedBN
@@ -42,7 +43,7 @@ function formatPoolData(pool: PreMiningPool, index: number) {
     : 0
 
   const allocPoint = pool.allocPoint !== null ? Number(pool.allocPoint || 0) : 0
-  const aprValue = pool.allocPoint !== null ? parseFloat(calculateApr(pool, pool.rewardToken?.price) || '0') : 0
+  const aprValue = pool.allocPoint !== null ? parseFloat(calculateApr(pool, protocolTokenPrice) || '0') : 0
   const aprDisplayValue = isNaN(aprValue) ? '0' : aprValue.toString()
   const aprSortValue = isNaN(aprValue) ? 0 : aprValue // Use this for sorting
   const isSingleSide = pool.manager === Manager.ICHI
@@ -138,9 +139,11 @@ export default function ServerPoolsTable({
   isDescSort = true,
   currentTab,
 }) {
+  const prices = usePrices()
+
   // Filter, format, and sort pools
   const searchFilteredPools = filterPoolsBySearch(pools, searchText)
-  const formattedPools = searchFilteredPools.map(formatPoolData)
+  const formattedPools = searchFilteredPools.map((pool, index) => formatPoolData(pool, index, prices.PROJECT_TOKEN))
 
   // Sort the pools
   const sortedPools = [...formattedPools].sort((a, b) => {

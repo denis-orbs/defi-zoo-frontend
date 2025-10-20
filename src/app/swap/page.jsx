@@ -9,6 +9,7 @@ import { useChainId } from 'wagmi'
 import { CONTRACTS } from '@/config'
 import { NATIVE_CURRENCY, STABLECOINS } from '@/config/tokens'
 import { isFeatureEnabled, FeatureFlag } from '@/config/featureFlag'
+import UniswapIFrame from './uniswap/UniswapIFrame'
 import Swap from './Swap'
 
 export default function SwapPage() {
@@ -23,6 +24,8 @@ export default function SwapPage() {
   const { data: assets } = useUserBalances()
   const { mutate: onWrap, isPending: wrapPending } = useWrapNativeToken()
   const { mutate: onUnwrap, isPending: unwrapPending } = useUnwrapNativeToken()
+
+  const uniswapEnabled = isFeatureEnabled(chainId, FeatureFlag.Uniswap)
 
   // // Move all browser API usage into useEffect
   useEffect(() => {
@@ -162,6 +165,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       fromAsset.address === NATIVE_CURRENCY[chainId].symbol &&
+      CONTRACTS.wrappedNative[fromAsset.chainId] &&
       toAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
@@ -174,6 +178,7 @@ export default function SwapPage() {
       fromAsset &&
       toAsset &&
       toAsset.address === NATIVE_CURRENCY[chainId].symbol &&
+      CONTRACTS.wrappedNative[fromAsset.chainId] &&
       fromAsset.address.toLowerCase() === CONTRACTS.wrappedNative[fromAsset.chainId].toLowerCase()
     ) {
       return true
@@ -191,19 +196,23 @@ export default function SwapPage() {
 
   return (
     <div className='flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start 2xl:gap-10'>
-      <Swap
-        fromAsset={fromAsset}
-        toAsset={toAsset}
-        setFromAsset={handleFromAddressChange}
-        setToAsset={handleToAddressChange}
-        isWrap={isWrap}
-        isUnwrap={isUnwrap}
-        onWrap={onWrap}
-        onUnwrap={onUnwrap}
-        wrapPending={wrapPending || unwrapPending}
-        setSwapType={setSwapType}
-        swapType={swapType}
-      />
+      {uniswapEnabled ? (
+        <UniswapIFrame />
+      ) : (
+        <Swap
+          fromAsset={fromAsset}
+          toAsset={toAsset}
+          setFromAsset={handleFromAddressChange}
+          setToAsset={handleToAddressChange}
+          isWrap={isWrap}
+          isUnwrap={isUnwrap}
+          onWrap={onWrap}
+          onUnwrap={onUnwrap}
+          wrapPending={wrapPending || unwrapPending}
+          setSwapType={setSwapType}
+          swapType={swapType}
+        />
+      )}
     </div>
   )
 }

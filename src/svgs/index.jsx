@@ -103,12 +103,14 @@ import THETokenIcon from '~/svgs/THE-token.svg'
 import RoundedTHETokenIcon from '~/svgs/THE-token-rounded.svg'
 import ThirdPrizeIcon from '~/svgs/third-prize.svg'
 import TwitterIcon from '~/svgs/twiiter.svg'
+import UniswapIcon from '~/svgs/uniswap-logo.svg'
 import UpRank from '~/svgs/up-rank.svg'
 import UploadIcon from '~/svgs/upload.svg'
 import User from '~/svgs/user.svg'
 import UserIcon from '~/svgs/user-icon.svg'
 import Verified from '~/svgs/verified-tick.svg'
 import WalletIcon from '~/svgs/wallet.svg'
+import WarningIcon from '~/svgs/warning.svg'
 import XIcon from '~/svgs/x-close.svg'
 import ZoomInIcon from '~/svgs/zoom-in.svg'
 import ZoomOutIcon from '~/svgs/zoom-out.svg'
@@ -219,12 +221,14 @@ export {
   ThirdPrizeIcon,
   TransferIcon,
   TwitterIcon,
+  UniswapIcon,
   UploadIcon,
   UpRank,
   User,
   UserIcon,
   Verified,
   WalletIcon,
+  WarningIcon,
   XIcon,
   ZoomInIcon,
   ZoomOutIcon,

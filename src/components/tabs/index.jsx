@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { SizeTypes } from '@/constant/type'
 import { cn } from '@/lib/utils'
 
 function TabItem({ className, item, size, disabled }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const searchParams = useSearchParams()
   const queryString = useMemo(() => (searchParams.get('q') ? `?q=${searchParams.get('q')}` : ''), [searchParams])
 

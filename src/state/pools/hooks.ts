@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { Address, parseUnits } from 'viem'
+import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import useWallet from '@/hooks/useWallet'
-import { getAlm } from '@/lib/helper'
+import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
@@ -217,15 +217,23 @@ export function useClaimAllGaugeRewards() {
 
   return useMutation({
     // eslint-disable-next-line unused-imports/no-unused-vars
-    mutationFn: async ({ gaugeAddresses, amount }: { gaugeAddresses: Address[]; amount?: string }) => {
+    mutationFn: async ({
+      gaugeAddresses,
+      extraRewardTokensByGauge = {},
+      amount: _amount,
+    }: {
+      gaugeAddresses: Address[]
+      extraRewardTokensByGauge?: Record<Address, Address[]>
+      amount?: string
+    }) => {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
-        const receipt = await claimAllGaugeRewards({
+        await claimAllGaugeRewards({
           gaugeAddresses,
+          tokensByGauge: extraRewardTokensByGauge,
           chainId,
         })
-        return receipt
       } catch (error) {
         console.error('Error claiming all gauge rewards:', error)
         throw error
@@ -259,9 +267,7 @@ export function useGaugeStake() {
   return useMutation({
     mutationFn: async ({ pool, amount }: { pool: Pool; amount: string | number }) => {
       if (!account) throw new Error('No account connected')
-
-      const amountWei = parseUnits(amount.toString(), 18).toString()
-
+      const amountWei = safeParseUnits(amount, 18)
       // Check allowance first
       const hasAllowance = await checkTokenAllowance({
         tokenAddress: pool.address,

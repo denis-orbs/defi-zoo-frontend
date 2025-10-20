@@ -1,5 +1,5 @@
 import { createThemes } from 'tw-colors'
-import { linea, polygon, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { injectiveEvmTestnet, SupportedChainIds } from './chains'
 
@@ -247,6 +247,7 @@ export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
+  [unichain.id]: catexTheme,
   [injectiveEvmTestnet.id]: injectiveTheme,
 }
 

@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
 import Highlight from '@/components/highlight'
@@ -8,7 +8,7 @@ import { Paragraph } from '@/components/typography'
 import { InfoCircleWhite } from '@/svgs'
 
 function WarningModal({ popup, setPopup, handleSwap }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   return (
     <Modal

@@ -47,16 +47,21 @@ export const commitTokens = async ({ crowdsaleAddress, amount }: { crowdsaleAddr
 /**
  * Claims tokens from the crowdsale
  */
-export const claimTokens = async ({ crowdsaleAddress }: { crowdsaleAddress: Address }) => {
+export const claimTokens = async ({
+  crowdsaleAddress,
+  withBonus = false,
+}: {
+  crowdsaleAddress: Address
+  withBonus?: boolean
+}) => {
   const receipt = await writeAndWatchContract({
     address: crowdsaleAddress,
     abi: crowdsaleAbi,
-    functionName: 'claim',
-    args: [],
-    title: 'Claim Tokens',
+    functionName: 'withdrawTokens',
+    args: [withBonus],
+    title: withBonus ? 'Claim Tokens with Bonus' : 'Claim Tokens',
     description: 'Claiming tokens from the crowdsale',
   })
-
   return receipt
 }
 

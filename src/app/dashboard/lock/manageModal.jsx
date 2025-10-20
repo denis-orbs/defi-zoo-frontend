@@ -1,7 +1,15 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+/**
+ * @i18n
+ * Increase Voting Power Description
+ * Merge Description
+ * Split Description
+ * Transfer Description
+ */
+
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Highlight from '@/components/highlight'
 import Modal, { ModalBody } from '@/components/modal'
@@ -27,7 +35,7 @@ const ManageTypes = {
 
 export default function ManageModal({ veNFT, popup, setPopup }) {
   const [type, setType] = useState(null)
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentProject } = useProject()
   const { data: protocolToken } = useProtocolToken()
 
@@ -42,10 +50,9 @@ export default function ManageModal({ veNFT, popup, setPopup }) {
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Lock')}</TextHeading>
               <Paragraph className='text-sm'>
-                {t(
-                  `You can increase your voting power by extending your lock duration (once per epoch) or
-                  adding more $${currentProject.token.symbol} to your locked position.`,
-                )}
+                {t('Increase Voting Power Description', {
+                  symbol: currentProject.token.symbol,
+                })}
               </Paragraph>
             </div>
           </div>
@@ -62,12 +69,7 @@ export default function ManageModal({ veNFT, popup, setPopup }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Merge')}</TextHeading>
-              <Paragraph className='text-sm'>
-                {t(
-                  `Use this option if you would like to merge two locked positions into one.
-                  Since voting rewards are tied to your wallet, you will not lose them after the merge.`,
-                )}
-              </Paragraph>
+              <Paragraph className='text-sm'>{t('Merge Description')}</Paragraph>
             </div>
           </div>
         ),
@@ -84,10 +86,9 @@ export default function ManageModal({ veNFT, popup, setPopup }) {
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Split')}</TextHeading>
               <Paragraph className='text-sm'>
-                {t(
-                  `You can split your ${currentProject.veNft.symbol} into smaller locked positions.
-                  Only whole numbers are accepted when entering the amounts. Since voting rewards are tied to your wallet, you will not lose them after the split.`,
-                )}
+                {t('Split Description', {
+                  symbol: currentProject.veNft.symbol,
+                })}
               </Paragraph>
             </div>
           </div>
@@ -105,9 +106,9 @@ export default function ManageModal({ veNFT, popup, setPopup }) {
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Transfer')}</TextHeading>
               <Paragraph className='text-sm'>
-                {t(
-                  `You can transfer your ${currentProject.veNft.symbol} to another wallet here. Since voting rewards are tied to your wallet, you will not lose them after the transfer.`,
-                )}
+                {t('Transfer Description', {
+                  symbol: currentProject.veNft.symbol,
+                })}
               </Paragraph>
             </div>
           </div>
@@ -124,9 +125,7 @@ export default function ManageModal({ veNFT, popup, setPopup }) {
             </Highlight>
             <div className='flex flex-col gap-1'>
               <TextHeading>{t('Delegate')}</TextHeading>
-              <Paragraph className='text-sm'>
-                {t('Delegate voting power to another wallet while retaining ownership and rewards.')}
-              </Paragraph>
+              <Paragraph className='text-sm'>{t('Delegate Description')}</Paragraph>
             </div>
           </div>
         ),

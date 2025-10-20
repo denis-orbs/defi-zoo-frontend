@@ -5,9 +5,11 @@ import { useAccount } from 'wagmi'
 
 import { useProtocolTokens } from '@/state/assets/hooks'
 
+import { BatchVoter } from './BatchVoter'
 import { BribeDistributor } from './BribeDistributor'
 import { LoginForm } from './LoginForm'
 import { TokenConverter } from './TokenConverter'
+import { VoteOptimizer } from './VoteOptimizer'
 
 export default function AdminPage() {
   const { isConnected } = useAccount()
@@ -41,6 +43,8 @@ export default function AdminPage() {
       <div className='space-y-8'>
         <TokenConverter protocolToken={protocolToken} optionsToken={optionsToken} bribeToken={bribeToken} />
         <BribeDistributor />
+        <BatchVoter />
+        <VoteOptimizer />
       </div>
     </div>
   )

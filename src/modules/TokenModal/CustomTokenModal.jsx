@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
 import CircleImage from '@/components/image/CircleImage'
@@ -13,7 +13,7 @@ import { ExternalIcon } from '@/svgs'
 function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
   const [searchText, setSearchText] = useState('')
   const chainId = useChainId()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredAssets = useMemo(
     () =>
@@ -42,7 +42,7 @@ function CustomTokenModal({ popup, setPopup, setSelectedAsset, assets }) {
           className='w-full'
           val={searchText}
           setVal={setSearchText}
-          placeholder='Search by Name, Symbol or Address'
+          placeholder={t('Search by Name, Symbol or Address')}
           autoFocus
         />
       </div>

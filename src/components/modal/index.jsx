@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import ReactModal from 'react-modal'
 
 import { useProject } from '@/context/ProjectProvider'
@@ -36,7 +36,7 @@ function Modal({
   background,
   ...rest
 }) {
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { currentColors } = useProject()
 
   const customStyles = useMemo(

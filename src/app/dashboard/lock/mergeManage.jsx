@@ -1,11 +1,19 @@
+/**
+ * @i18n
+ * Merge {{symbol}}
+ * Select {{symbol}} to merge with
+ * {{symbol}} #{{id}} Balance Will Be:
+ * You cannot merge a permanently locked {{symbol}} into a date locked {{symbol}}
+ */
+
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PrimaryButton } from '@/components/buttons/Button'
-import VeTheDropdown from '@/components/dropdown/VeTheDropdown'
+import VeNFTDropdown from '@/components/dropdown/VeNFTDropdown'
 import Input from '@/components/input'
 import { ModalBody, ModalFooter } from '@/components/modal'
 import { Paragraph, TextHeading } from '@/components/typography'
@@ -19,7 +27,7 @@ export default function MergeManage({ selected }) {
   const [mergeTo, setMergeTo] = useState(null)
   const { data: veNfts } = useUserVeNFTs()
   const { currentProject } = useProject()
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { mutate: merge, isPending } = useMergeVeNFT()
   const veNFTsymbol = currentProject.veNft.symbol
 
@@ -62,7 +70,7 @@ export default function MergeManage({ selected }) {
                 {currentProject.veNft.symbol} {t('Balance')}: {formatAmount(selected.voting_amount)}
               </Paragraph>
             </div>
-            <Input type='text' val={`Token #${selected.id}`} readOnly />
+            <Input type='text' val={`${veNFTsymbol} #${selected.id}`} readOnly />
           </div>
           <div className='flex items-center justify-center'>
             <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-600 bg-neutral-800'>
@@ -76,12 +84,12 @@ export default function MergeManage({ selected }) {
                 {currentProject.veNft.symbol} {t('Balance')}: {mergeTo ? formatAmount(mergeTo.voting_amount) : '-'}
               </Paragraph>
             </div>
-            <VeTheDropdown
+            <VeNFTDropdown
               className='w-full'
               data={filtered}
-              selected={mergeTo ? `Token #${mergeTo.id}` : ''}
+              selected={mergeTo ? `${veNFTsymbol} #${mergeTo.id}` : ''}
               setSelected={setMergeTo}
-              placeHolder='Select'
+              placeHolder={t('Select')}
               isLocale={false}
               searchable
             />
@@ -90,12 +98,17 @@ export default function MergeManage({ selected }) {
             <>
               <div className='flex flex-col gap-2 rounded-lg bg-neutral-800 p-4'>
                 <div className='flex items-center justify-between'>
-                  <Paragraph>{t(`${currentProject.veNft.symbol} #${mergeTo.id} Balance Will Be:`)}</Paragraph>
+                  <Paragraph>
+                    {t('{{symbol}} #{{id}} Balance Will Be:', {
+                      symbol: currentProject.veNft.symbol,
+                      id: mergeTo.id,
+                    })}
+                  </Paragraph>
                   <TextHeading>{formatAmount(selected.voting_amount.plus(mergeTo.voting_amount))}</TextHeading>
                 </div>
                 <div className='flex justify-end'>
                   <span className='text-sm text-neutral-400'>
-                    (+{formatAmount(votingPower.minus(mergeTo.voting_amount))} voting power)
+                    (+{formatAmount(votingPower.minus(mergeTo.voting_amount))} {t('Voting Power')})
                   </span>
                 </div>
               </div>
@@ -103,9 +116,9 @@ export default function MergeManage({ selected }) {
                 <div className='flex items-center gap-2 rounded-lg bg-error-900/20 p-4'>
                   <AlertTriangleIcon className='h-5 w-5 min-w-5 text-error-600' />
                   <Paragraph className='text-error-600'>
-                    {t(
-                      `You cannot merge a permanently locked ${currentProject.veNft.symbol} into a date locked ${currentProject.veNft.symbol}`,
-                    )}
+                    {t('You cannot merge a permanently locked {{symbol}} into a date locked {{symbol}}', {
+                      symbol: currentProject.veNft.symbol,
+                    })}
                   </Paragraph>
                 </div>
               )}
@@ -113,11 +126,7 @@ export default function MergeManage({ selected }) {
           )}
           <div className='flex items-center gap-2 rounded-lg bg-neutral-800 p-4'>
             <InfoCircleWhite className='h-5 w-5 min-w-5' />
-            <Paragraph className='text-neutral-300'>
-              {t(
-                'Merging/splitting will cause a loss of unclaimed and pending rewards, make sure to claim everything beforehand.',
-              )}
-            </Paragraph>
+            <Paragraph className='text-neutral-300'>{t('Merge Split Warning')}</Paragraph>
           </div>
         </div>
       </ModalBody>

@@ -1,12 +1,16 @@
 'use client'
 
 import { JSX, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useChainId } from 'wagmi'
 
 import NextImage from '@/components/image/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { useProject } from '@/context/ProjectProvider'
 import { formatAmount } from '@/lib/utils'
 import { AprDisplayProps, ExtraReward, SubPool } from '@/state/apr/types'
+import { useOptionsToken } from '@/state/assets'
 import { PointData } from '@/state/pools/types'
 import { RocketIcon } from '@/svgs'
 
@@ -17,7 +21,6 @@ function ExtraRewardItem({ reward }: { reward: ExtraReward }) {
   return (
     <div className='flex flex-1 items-center justify-between'>
       <div className='flex items-center gap-1'>
-        <span className='text-xs text-neutral-400'>+</span>
         <NextImage src={reward.logoURI} alt={reward.symbol} width={14} height={14} className='rounded-full' />
         <span className='text-xs text-neutral-400'>{reward.symbol}</span>
       </div>
@@ -53,8 +56,25 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
   const extraRewardsApr = (pool.extraRewards || [])
     .filter(reward => !reward.isFinished)
     .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+  const rewardToken = useOptionsToken()
   const totalApr = (Number(pool.gauge.apr) || 0) + extraRewardsApr
   const activeExtraRewards = pool.extraRewards?.filter(reward => !reward.isFinished) || []
+
+  const allRewards = [...activeExtraRewards]
+
+  if (pool.gauge.apr > 0 && rewardToken.data) {
+    const protocolTokenReward = {
+      symbol: rewardToken.data.symbol,
+      logoURI: rewardToken.data.logoURI,
+      apr: Number(pool.gauge.apr),
+      rewardPrice: rewardToken.data.price,
+      tokenAddress: rewardToken.data.address,
+      isFinished: false,
+      rewardPerSecondUsd: ((pool.gauge.rewardPerSecond || 0) * (rewardToken.data.price || 0)).toString(),
+      rewardPerSecond: (pool.gauge.rewardPerSecond ?? 0).toString(),
+    }
+    allRewards.push(protocolTokenReward)
+  }
 
   return (
     <div className='flex flex-col gap-2'>
@@ -64,8 +84,8 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
       </div>
 
       {/* Extra rewards section */}
-      {activeExtraRewards.length > 0 &&
-        activeExtraRewards.map((reward, idx) => (
+      {allRewards.length > 0 &&
+        allRewards.map((reward, idx) => (
           <div key={idx} className='flex items-center gap-2 pl-2'>
             <ExtraRewardItem reward={reward} />
           </div>
@@ -86,11 +106,12 @@ function PoolAprBreakdown({ pool }: { pool: SubPool }) {
  * Component to display a list of subpools in the dropdown
  */
 function MultiPoolDisplay({ subPools }: { subPools: SubPool[] }) {
+  const { t } = useTranslation()
   return (
     <div className='flex flex-col gap-2'>
       <div className='mb-2 flex justify-between border-b border-neutral-600 pb-1'>
-        <TextHeading className='text-xs'>Strategy</TextHeading>
-        <TextHeading className='text-xs'>APR</TextHeading>
+        <TextHeading className='text-xs'>{t('Strategy')}</TextHeading>
+        <TextHeading className='text-xs'>{t('APR')}</TextHeading>
       </div>
       {subPools.map((pool, idx) => (
         <PoolAprBreakdown key={idx} pool={pool} />
@@ -111,6 +132,7 @@ function StandardAprDisplay({
   extraRewards?: ExtraReward[]
   points?: PointData[]
 }) {
+  const { t } = useTranslation()
   // Parse APR value to handle both numeric and string formats
   const parseApr = (aprValue: string | number): number => {
     if (typeof aprValue === 'number') return aprValue
@@ -123,7 +145,7 @@ function StandardAprDisplay({
   return (
     <div className='flex flex-col gap-2'>
       <div className='flex justify-between gap-2'>
-        <TextHeading className='text-xs'>Base APR</TextHeading>
+        <TextHeading className='text-xs'>{t('Base APR')}</TextHeading>
         <Paragraph className='text-xs'>{formatAmount(baseApr)}%</Paragraph>
       </div>
 
@@ -170,6 +192,8 @@ export default function AprDisplay({
   const [position, setPosition] = useState<'left' | 'right'>('left')
   const containerRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const chainId = useChainId()
+  const showExtraRewardsColumn = isFeatureEnabled(chainId, FeatureFlag.ShowExtraRewardsColumn)
 
   // Calculate maximum APR
   const maxApr = useMemo(() => {
@@ -276,12 +300,14 @@ export default function AprDisplay({
   return (
     <div className={`relative ${className}`} ref={containerRef}>
       <div
-        className={`flex items-center gap-2 rounded-full bg-primary-800/30 px-2 py-1 ${!minimal && !noClick ? 'cursor-pointer' : ''}`}
+        className={`flex items-center gap-2 ${!showExtraRewardsColumn && 'rounded-full bg-primary-800/30'} px-2 py-1 ${!minimal && !noClick ? 'cursor-pointer' : ''}`}
         onClick={() => !minimal && !noClick && setIsOpen(!isOpen)}
       >
         {(boosted || hasExtraRewards) && <RocketIcon className='h-4 w-4 fill-primary-400' />}
-        <span className={`${small ? 'text-sm' : ''} font-bold text-primary-500`}>{formatAmount(maxApr, true)}%</span>
-        {!minimal && allIcons}
+        <span className={`${small ? 'text-sm' : ''} font-bold ${!showExtraRewardsColumn && 'text-primary-500'}`}>
+          {formatAmount(maxApr, true)}%
+        </span>
+        {!minimal && !showExtraRewardsColumn && allIcons}
       </div>
 
       {isOpen && !minimal && !noClick && (

@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import PercentBadge from '@/components/badges/PercentBadge'
 import Box from '@/components/box'
@@ -21,7 +21,7 @@ export default function AnalyticsTokensPage() {
   const [searchText, setSearchText] = useState('')
   const { push } = useRouter()
   const { tokens, isLoading } = useTokens()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const filteredTokens = useMemo(
     () => (tokens ? tokens.filter(token => token.symbol.toLowerCase().includes(searchText.toLowerCase())) : []),
@@ -64,7 +64,7 @@ export default function AnalyticsTokensPage() {
       <div className='flex flex-col gap-4'>
         <div className='flex items-center justify-between'>
           <TextHeading className='text-xl'>{t('Assets')}</TextHeading>
-          <SearchInput val={searchText} setVal={setSearchText} />
+          <SearchInput val={searchText} setVal={setSearchText} placeholder={t('Search')} />
         </div>
         <TokensTable data={filteredTokens} />
       </div>

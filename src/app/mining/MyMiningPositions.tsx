@@ -1,12 +1,13 @@
 import BigNumber from 'bignumber.js'
 import Image from 'next/image'
-import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AprDisplay from '@/components/apr'
 import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import usePrices from '@/hooks/usePrices'
 import { formatAmount } from '@/lib/utils'
 import { Manager } from '@/state/pools'
 import { PreMiningPool } from '@/state/preMining/types'
@@ -33,7 +34,7 @@ function filterPoolsBySearch(pools, searchText) {
 }
 
 // Format pool data for display
-function formatPositionData(pool: PreMiningPool, index: number) {
+function formatPositionData(pool: PreMiningPool, index: number, protocolTokenPrice: number) {
   const totalStakedBN = pool.account?.stakedBalance || new BigNumber(0)
   const totalStakedNum = Number(totalStakedBN.dividedBy(1e18).toString())
   const totalStakedUsdNum = Number(
@@ -45,14 +46,14 @@ function formatPositionData(pool: PreMiningPool, index: number) {
 
   const earnedAmount = pool.account?.earnings || new BigNumber(0)
   const earnedNum = Number(earnedAmount.dividedBy(1e18).toString())
-  const earnedUsdNum = earnedNum * (pool.rewardToken?.price || 0)
+  const earnedUsdNum = earnedNum * protocolTokenPrice
 
   // Match APR calculation with ServerPoolsTable
   const allocPoint = pool.allocPoint !== null ? Number(pool.allocPoint || 0) : 0
   // Ensure we always get a number for APR
   let aprValue = 0
   if (pool.allocPoint !== null) {
-    const calculatedApr = calculateApr(pool, pool.rewardToken.price)
+    const calculatedApr = calculateApr(pool, protocolTokenPrice)
     aprValue = parseFloat(calculatedApr || '0')
   }
 
@@ -156,12 +157,14 @@ export default function MyMiningPositionsTable({
   pools = [],
   searchText = '',
   pageSize = 10,
-  isInactive = false,
   currentPage = 1,
   currentSort = 'value',
   isDescSort = true,
   currentTab,
 }) {
+  const { t } = useTranslation()
+  const prices = usePrices()
+
   // Filter pools to only show those with staked positions
   const stakedPools = pools.filter(pool => pool.account?.stakedBalance && pool.account.stakedBalance.gt(0))
 
@@ -169,7 +172,7 @@ export default function MyMiningPositionsTable({
   const filteredPools = filterPoolsBySearch(stakedPools, searchText)
 
   // Format position data
-  const formattedPositions = filteredPools.map(formatPositionData)
+  const formattedPositions = filteredPools.map((pool, index) => formatPositionData(pool, index, prices.PROJECT_TOKEN))
 
   // Sort the positions - no need for NaN handling since we prevent NaN values
   const sortedPositions = [...formattedPositions].sort((a, b) => {
@@ -210,10 +213,8 @@ export default function MyMiningPositionsTable({
     if (stakedPools.length > 0 && searchText) {
       return (
         <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
-          <TextHeading className='mb-2 text-xl'>No Matching Positions</TextHeading>
-          <Paragraph className='max-w-md text-neutral-400'>
-            No positions match your search. Try a different search term.
-          </Paragraph>
+          <TextHeading className='mb-2 text-xl'>{t('noMatchingPositions')}</TextHeading>
+          <Paragraph className='max-w-md text-neutral-400'>{t('noMatchingPositionsDescription')}</Paragraph>
         </div>
       )
     }
@@ -221,14 +222,8 @@ export default function MyMiningPositionsTable({
     // Default no positions message
     return (
       <div className='flex flex-col items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 p-8 text-center'>
-        <TextHeading className='mb-2 text-xl'>
-          {isInactive ? 'No Inactive Positions' : 'No Active Positions'}
-        </TextHeading>
-        <Paragraph className='max-w-md text-neutral-400'>
-          {isInactive
-            ? "You don't have any inactive staked positions."
-            : "You don't have any active staked positions. Stake your LP tokens to earn mining rewards."}
-        </Paragraph>
+        <TextHeading className='mb-2 text-xl'>{t('noActivePositions')}</TextHeading>
+        <Paragraph className='max-w-md text-neutral-400'>{t('noActivePositionsDescription')}</Paragraph>
       </div>
     )
   }

@@ -22,10 +22,17 @@ export function useCrowdsaleInfo() {
   return useQuery({
     queryKey: ['crowdsale', 'info', chainId, assets],
     queryFn: () => fetchCrowdsaleInfo({ chainId, assets }),
-    enabled: Boolean(chainId) && Boolean(assets),
-    staleTime: 60 * 1000, // 1 minute
+    enabled: Boolean(chainId),
+    refetchInterval: 60 * 1000, // 1 minute
     refetchOnMount: true, // Refetch when component mounts
     refetchOnWindowFocus: true, // Refetch when window regains focus
+    retry: (failureCount, error) => {
+      // Don't retry if we're dealing with no contract scenario
+      if (error?.message?.includes('No crowdsale contract available')) {
+        return false
+      }
+      return failureCount < 3
+    },
   })
 }
 
@@ -126,7 +133,7 @@ export function useCommit() {
         commit: true,
         walletAddress: account as string,
         amount: variables.amount,
-        currency: variables.crowdsale.paymentToken || STABLECOINS[chainId]?.USDC,
+        currency: variables.crowdsale.paymentToken.symbol || STABLECOINS[chainId]?.USDC.symbol,
         contractAddress: variables.crowdsale.address,
         amountUSD: variables.crowdsale.paymentToken?.price
           ? Number(variables.amount) * variables.crowdsale.paymentToken.price
@@ -191,7 +198,7 @@ export function useCommitTokens() {
         commit: true,
         walletAddress: account as string,
         amount: variables.amount,
-        currency: variables.crowdsale.paymentToken || STABLECOINS[chainId]?.USDC,
+        currency: variables.crowdsale.paymentToken.symbol || STABLECOINS[chainId]?.USDC.symbol,
         contractAddress: variables.crowdsale.address,
         amountUSD: variables.crowdsale.paymentToken?.price
           ? Number(variables.amount) * variables.crowdsale.paymentToken.price
@@ -209,11 +216,11 @@ export function useClaimTokens() {
   const { address: account } = useAccount()
 
   return useMutation({
-    mutationFn: async ({ crowdsale }: { crowdsale: Crowdsale }) => {
+    mutationFn: async ({ crowdsale, withBonus = false }: { crowdsale: Crowdsale; withBonus?: boolean }) => {
       if (!account) throw new Error('No account connected')
-
       return claimTokens({
         crowdsaleAddress: crowdsale.address,
+        withBonus,
       })
     },
     onSuccess: (_data, variables) => {
@@ -230,6 +237,8 @@ export function useClaimTokens() {
           variables.crowdsale.offeringToken?.price && variables.crowdsale.account?.tokenAmount
             ? Number(variables.crowdsale.account.tokenAmount) * variables.crowdsale.offeringToken.price
             : undefined,
+        withBonus: variables.withBonus,
+        isWhitelisted: variables.crowdsale.account?.isWhitelisted,
       })
     },
   })

@@ -1,8 +1,8 @@
 'use client'
 
 import BigNumber from 'bignumber.js'
-import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import AprDisplay from '@/components/apr'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
@@ -24,45 +24,6 @@ import ManageLiquidityModal from '../pools/ManageLiquidityModal'
 
 const BIG_ZERO = new BigNumber(0)
 
-const sortOptions = [
-  {
-    label: 'Pair',
-    value: 'pair',
-    width: 'lg:w-[30%]',
-    isDesc: true,
-  },
-  {
-    label: 'APR',
-    value: 'apr',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'TVL',
-    value: 'tvl',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'My Stake',
-    value: 'mystake',
-    width: 'lg:w-[15%]',
-    isDesc: true,
-  },
-  {
-    label: 'Earnings',
-    value: 'earnings',
-    width: 'lg:w-[calc(25%-135px)]',
-    isDesc: true,
-  },
-  {
-    label: '',
-    value: 'action',
-    width: 'lg:w-[135px]',
-    disabled: true,
-  },
-]
-
 export default function SingleDepositsPage() {
   const { currentProject } = useProject()
   const [searchText, setSearchText] = useState('')
@@ -70,14 +31,54 @@ export default function SingleDepositsPage() {
   const [isAddLiquidityOpen, setIsAddLiquidityOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
   const [selectedPool, setSelectedPool] = useState(null)
-  const [sort, setSort] = useState(sortOptions[1])
   const [currentPage, setCurrentPage] = useState(1)
-  const t = useTranslations()
+  const { t } = useTranslation()
   const { data: ichiPools } = useIchiPairs()
   const { mutateAsync: claimRewards, isPending: pending } = useClaimGaugeRewards()
   const { mutate: onGaugeAllHarvest, isPending: pendingAll } = useClaimAllGaugeRewards()
   const farmedPools = ichiPools.filter(item => item?.account?.gaugeEarned?.gt(0) ?? false)
   const [claimingPoolAddress, setClaimingPoolAddress] = useState(null)
+
+  const sortOptions = [
+    {
+      label: t('Pair'),
+      value: 'pair',
+      width: 'lg:w-[30%]',
+      isDesc: true,
+    },
+    {
+      label: t('APR'),
+      value: 'apr',
+      width: 'lg:w-[15%]',
+      isDesc: true,
+    },
+    {
+      label: t('TVL'),
+      value: 'tvl',
+      width: 'lg:w-[15%]',
+      isDesc: true,
+    },
+    {
+      label: t('My Stake'),
+      value: 'mystake',
+      width: 'lg:w-[15%]',
+      isDesc: true,
+    },
+    {
+      label: t('Earnings'),
+      value: 'earnings',
+      width: 'lg:w-[calc(25%-135px)]',
+      isDesc: true,
+    },
+    {
+      label: '',
+      value: 'action',
+      width: 'lg:w-[135px]',
+      disabled: true,
+    },
+  ]
+
+  const [sort, setSort] = useState(sortOptions[1])
 
   const filteredPools = useMemo(() => {
     let result = ichiPools
@@ -192,11 +193,11 @@ export default function SingleDepositsPage() {
                   <div className='ml-2 hidden flex-col space-y-1.5 lg:flex xl:flex-row xl:space-x-1.5 xl:space-y-0'>
                     {STABLECOINS[pool.chainId]?.[depositToken.symbol] ? (
                       <div className='whitespace-nowrap rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
-                        Stable Input
+                        {t('Stable Input')}
                       </div>
                     ) : (
                       <div className='rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-medium shadow-sm transition-colors hover:bg-neutral-700'>
-                        Bluechip
+                        {t('Bluechip')}
                       </div>
                     )}
                   </div>
@@ -348,17 +349,16 @@ export default function SingleDepositsPage() {
         <div className='w-full max-w-[480px]'>
           <h1 className='text-[34px] font-semibold md:text-[42px]'>{t('Single token deposits')}</h1>
           <div className='mt-4 flex flex-col gap-2'>
-            <p className='text-lg font-medium text-neutral-50'>Deposit one token and let ICHI handle the rest!</p>
+            <p className='text-lg font-medium text-neutral-50'>{t('singleDeposits.intro')}</p>
             <p className='text-base text-neutral-400'>
-              Our strategies aim to maintain 70%+ exposure to your deposited token through lopsided concentrated
-              liquidity positions, reducing impermanent loss risk.{' '}
+              {t('singleDeposits.strategyInfo')}{' '}
               <a
                 href={`${currentProject.socials.docs}/protocol-overview/automated-liquidity-management/ichi`}
                 target='_blank'
                 rel='noopener noreferrer'
                 className='text-primary-600 hover:text-primary-500'
               >
-                Learn More
+                {t('Learn More')}
               </a>
             </p>
           </div>
@@ -367,19 +367,19 @@ export default function SingleDepositsPage() {
         <div className='mt-6 flex flex-col justify-between lg:mt-0 lg:flex-row'>
           <div className='flex w-full items-center justify-between space-x-6'>
             <div className='flex flex-col items-center'>
-              <p className='text-xs'>My Staked</p>
+              <p className='text-xs'>{t('My Staked')}</p>
               <p className='text-xl'>${formatAmount(stats.myStake, 2)}</p>
             </div>
             <div className='flex flex-col items-center'>
-              <p className='text-xs'>My Unstaked</p>
+              <p className='text-xs'>{t('My Unstaked')}</p>
               <p className='text-xl'>${formatAmount(stats.myUnstaked, 2)}</p>
             </div>
             <div className='flex flex-col items-center'>
-              <p className='text-xs'>My Earnings</p>
+              <p className='text-xs'>{t('My Earnings')}</p>
               <p className='text-xl'>${formatAmount(stats.earnings, 2)}</p>
             </div>
             <div className='flex flex-col items-center'>
-              <p className='text-xs'>Total TVL</p>
+              <p className='text-xs'>{t('Total TVL')}</p>
               <p className='text-xl'>${formatAmount(stats.tvl, true, 2)}</p>
             </div>
           </div>
@@ -388,7 +388,12 @@ export default function SingleDepositsPage() {
       <div className='mt-6 flex flex-col gap-4'>
         <div className='flex flex-col items-center justify-between gap-4 lg:flex-row'>
           <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
-            <SearchInput className='w-full lg:w-[220px]' val={searchText} setVal={setSearchText} />
+            <SearchInput
+              className='w-full lg:w-[220px]'
+              val={searchText}
+              setVal={setSearchText}
+              placeholder={t('Search pools')}
+            />
             <div className='flex items-center justify-between gap-2 lg:hidden'>
               <Paragraph>{t('Sort By')}</Paragraph>
               <Dropdown
@@ -402,7 +407,7 @@ export default function SingleDepositsPage() {
               checked={stakedOnly}
               onChange={() => setStakedOnly(!stakedOnly)}
               toggleId='active'
-              label='Staked Only'
+              label={t('Staked Only')}
             />
           </div>
           <div className='align-center flex w-full justify-end gap-2'>

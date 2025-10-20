@@ -1,13 +1,9 @@
 import { sortOptions } from '@/app/pools/poolConstants'
 import SkeletonServerTable from '@/components/serverTable/SkeletonServerTable'
 
-import ProjectPools from './ProjectPools'
-
 export default function SkeletonPoolsDataWrapper() {
   return (
     <div className='flex flex-col gap-4'>
-      <ProjectPools pools={[]} isLoading />
-
       <div className='flex flex-col items-center justify-between gap-3 sm:gap-4 lg:flex-row'>
         <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
           {/* Static skeleton for search input */}

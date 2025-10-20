@@ -413,32 +413,23 @@ export const fetchLiquidityHubQuote = async ({
   slippage,
   currencyInUsdPrice,
   currencyOutUsdPrice,
-  bestQuote,
   signal,
 }: AggregatorQuoteParams & { bestQuote?: QuoteReponse; signal: AbortSignal }): Promise<QuoteReponse | null> => {
   try {
     const sdk = constructSDK({ partner: 'lynex', chainId })
     const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
-    const bestQuoteMinimumAmountOut = bestQuote
-      ? parseUnits(bestQuote.minimumAmountOut.toString(), currencyOut.decimals).toString()
-      : '-1'
-
     if (amountInWei.eq(0)) return null
 
     const quote = await sdk.getQuote({
       fromToken: currencyIn?.wrapped.address,
       toToken: currencyOut.isNative ? zeroAddress : currencyOut?.wrapped.address,
       inAmount: amountInWei.toString(),
-      dexMinAmountOut: bestQuoteMinimumAmountOut,
+      dexMinAmountOut: '-1',
       account,
       slippage,
       timeout: 4_000, // 4 seconds timeout
       signal,
     })
-
-    if (new BigNumber(quote.userMinOutAmountWithGas).lte(bestQuoteMinimumAmountOut)) {
-      return null
-    }
 
     const outputAmountFormatted = fromWei(quote.outAmountWS, currencyOut.decimals).toString()
     const quoteDetails = {

@@ -1,7 +1,7 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import React, { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { GreenBadge, PrimaryBadge } from '@/components/badges/Badge'
 import { PrimaryButton, TextButton } from '@/components/buttons/Button'
@@ -27,7 +27,7 @@ export default function AddManualModal({ popup, setPopup, pool, position, outOfR
   const [independentField, setIndependentField] = useState(Field.CURRENCY_A)
   const { asset0, asset1, tickLower, tickUpper, tokenId } = pool
   const { slippage, deadline } = useSettings()
-  const t = useTranslations()
+  const { t } = useTranslation()
 
   const tokenA = useToken(asset0.address)
   const tokenB = useToken(asset1.address)
@@ -191,7 +191,12 @@ export default function AddManualModal({ popup, setPopup, pool, position, outOfR
       tokenId: tokenId.toString(),
       slippage,
       deadline,
-      useNative: depositADisabled ? currencyB : depositBDisabled ? currencyA : undefined,
+      useNative:
+        currencyA?.isNative && !depositADisabled
+          ? currencyA
+          : currencyB?.isNative && !depositBDisabled
+            ? currencyB
+            : undefined,
     }).then(() => {
       setPopup(false)
       setTypedValue('')
