@@ -15,6 +15,7 @@ export enum QuoteSource {
   LIQUIDITY_HUB = 'LiquidityHub',
   INTEGRAL_SMART_ROUTER = 'Integral SmartRouter',
   INTEGRAL = 'Integral',
+  GLUEX = 'GlueX',
 }
 
 export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSource; enabled: boolean }[]> = {
@@ -43,6 +44,7 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
   [plasma.id]: [
     { source: QuoteSource.V1, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
+    { source: QuoteSource.GLUEX, enabled: true },
   ],
 }
 
@@ -63,6 +65,13 @@ export type AggregatorConfig = {
     ENABLED_DEX_IDS: string
     CONNECTORS: string
     REFERRER: string
+  }
+  GLUEX?: {
+    API: string
+    CHAIN_ID_STRING: string
+    API_KEY: string
+    PARTNER_ID: string
+    NATIVE_ADDRESS: string
   }
 }
 
@@ -108,6 +117,13 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
   [plasma.id]: {
     KYBER: {
       API: 'https://aggregator-api.kyberswap.com/plasma/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+    GLUEX: {
+      API: 'https://router.gluex.xyz/v1',
+      CHAIN_ID_STRING: 'plasma',
+      API_KEY: 'NsTQCpICiuJDdk2wkGN1Ky74AdxgvawI',
+      PARTNER_ID: '927bd1a14c1477ec2cbc6a31a71818141f1596e1bd7d79022ffb1b15401b2a1c',
       NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     },
   },

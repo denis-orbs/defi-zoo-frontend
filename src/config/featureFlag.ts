@@ -6,6 +6,7 @@ export enum FeatureFlag {
   // Misc Features
   Twap = 'twap',
   SwapChart = 'swapChart',
+  Blog = 'blog',
   // Core Features
   PreMining = 'preMining',
   SingleDeposit = 'singleDeposit',
@@ -28,7 +29,6 @@ export enum FeatureFlag {
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
-  ShowConcLiquidity = 'showConcLiquidity',
   MerklRewards = 'merklRewards',
   IsPerpsFugazzi = 'IsPerpsFugazzi',
   Points = 'points',
@@ -67,7 +67,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
-    [FeatureFlag.ShowConcLiquidity]: true,
     [FeatureFlag.Roar2EarnSubMenu]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
@@ -86,7 +85,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
-    [FeatureFlag.ShowConcLiquidity]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
   [unichain.id]: {
@@ -105,7 +103,6 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
-    [FeatureFlag.ShowConcLiquidity]: true,
   },
   [plasma.id]: {
     [FeatureFlag.PreMining]: false,
@@ -114,13 +111,12 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.V2ManageLiquidity]: false,
-    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.ClassicDex]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
-    [FeatureFlag.ShowConcLiquidity]: false,
     [FeatureFlag.Roar2EarnSubMenu]: false,
     [FeatureFlag.IsPerpsFugazzi]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
@@ -142,6 +138,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,
+    [FeatureFlag.Blog]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
 }

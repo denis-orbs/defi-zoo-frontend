@@ -244,7 +244,7 @@ export default function LockPage() {
           <button
             type='button'
             className='text-primary-600 hover:underline'
-            onClick={() => goToDoc(currentProject.socials.docs)}
+            onClick={() => goToDoc(currentProject?.docs?.lock ?? currentProject.socials.docs)}
           >
             {t('Learn more')}
           </button>

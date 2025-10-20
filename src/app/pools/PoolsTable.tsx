@@ -291,19 +291,19 @@ export default function PoolsTable({
       // Only volume/fees are hidden, extra rewards is shown - redistribute 30% total
       switch (option.value) {
         case 'pool':
-          adjustedWidth = 'lg:w-[25%] w-full' // was 22.5%, now +2.5%
+          adjustedWidth = 'lg:w-[30%] w-full' // was 22.5%, now +2.5%
           break
         case 'apr':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 17.5%, now +2.5%
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // was 17.5%, now +2.5%
           break
         case 'extraApr':
-          adjustedWidth = 'lg:w-[15%] w-1/2' // unchanged
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // unchanged
           break
         case 'liquidity':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[15%] w-1/2' // was 15%, now +5%
           break
         case 'actions':
-          adjustedWidth = 'lg:w-[20%] w-full' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[10%] w-full' // was 15%, now +5%
           break
         default:
           adjustedWidth = option.width

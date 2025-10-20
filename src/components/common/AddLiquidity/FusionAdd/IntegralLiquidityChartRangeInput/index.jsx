@@ -16,6 +16,7 @@ export default function IntegralLiquidityChartRangeInput({
   onRightRangeInput,
   interactive,
   handleShow = true,
+  isModal = false,
 }) {
   return (
     <div className='flex min-h-[200px] w-full items-center justify-center'>
@@ -26,6 +27,7 @@ export default function IntegralLiquidityChartRangeInput({
         currentPrice={price ? parseFloat(price) : undefined}
         priceLower={priceLower}
         priceUpper={priceUpper}
+        isModal={isModal}
       />
     </div>
   )

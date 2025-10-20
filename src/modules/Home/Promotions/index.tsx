@@ -18,7 +18,7 @@ export default function Promotions() {
       title: 'Follow on X',
       description: 'To get SNAP updates in a snap',
       image: '/projects/snap/promotion2.svg',
-      moreLink: 'https://x.com/SNAPonTAC',
+      moreLink: 'https://x.com/SNAP_DEX',
     },
   ]
   return (

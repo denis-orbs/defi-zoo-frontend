@@ -11,6 +11,8 @@ export interface ExtraReward {
   apr: number
   symbol: string
   logoURI: string
+  amount?: number
+  amountUsd?: number
 }
 
 export interface SubPool {

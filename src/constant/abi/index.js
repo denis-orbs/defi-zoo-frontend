@@ -10,6 +10,7 @@ import factoryAbi from './factory.json'
 import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
 import algebraPoolAbi from './integral/algebraPoolAbi'
+import gammaIntegralUniProxyAbi from './integral/gammaIntegralUniProxy'
 import integralNonfungiblePositionManagerAbi from './integral/nonfungiblePositionManager'
 import merklDistributorAbi from './merklDistributor'
 import merkleTreeAbi from './merkleTree.json'
@@ -56,6 +57,7 @@ export {
   ERC20Abi,
   extraRewarderAbi,
   factoryAbi,
+  gammaIntegralUniProxyAbi,
   gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
