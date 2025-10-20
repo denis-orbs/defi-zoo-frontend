@@ -2,7 +2,7 @@ import { getChainId } from '@wagmi/core'
 import { Address } from 'viem'
 
 import { CONTRACTS } from '@/config'
-import { bribeAbi, merklDistributorAbi, veDistAbi, voterAbi } from '@/constant/abi'
+import { bribeAbi, veDistAbi, voterAbi } from '@/constant/abi'
 import { wagmiConfig } from '@/lib/wagmi'
 import { writeAndWatchContract } from '@/state/transactions/index'
 import { VeNFT } from '@/state/veNFT'
@@ -108,23 +108,5 @@ export const claimRebase = async ({ veNft }: { veNft: VeNFT }) => {
     description: `Claiming rebases for veNFT #${veNft.id}`,
   })
 
-  return receipt
-}
-
-export const claimRewardMerkl = async (
-  address: Address[],
-  tokens: Address[],
-  amounts: bigint[],
-  proofs: string[][],
-) => {
-  const chainId = getChainId(wagmiConfig)
-  const receipt = await writeAndWatchContract({
-    address: CONTRACTS.merklDistributor[chainId],
-    abi: merklDistributorAbi,
-    functionName: 'claim',
-    args: [address, tokens, amounts, proofs],
-    title: 'Claim Reward Merkl',
-    description: 'Claiming reward Merkl',
-  })
   return receipt
 }

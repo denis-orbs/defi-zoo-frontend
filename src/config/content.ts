@@ -37,6 +37,7 @@ export interface ProjectConfig {
   oToken: Asset
   bToken: Asset
   bridge?: string
+  perpsUrl?: string
   bridgePartners: BridgePartner[]
   externalBridge?: string
   adroll: {
@@ -89,6 +90,10 @@ export interface ProjectConfig {
     description: string
   }
   socials: ProjectSocials
+  docs?: {
+    lock?: string
+    delegation?: string
+  }
   chatbotId: string
 }
 
@@ -178,7 +183,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/LynexFi',
       discord: 'https://discord.gg/Q46N9U7CQb',
-      telegram: 'https://t.me/lynexfi',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://medium.com/@lynexfi',
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
@@ -187,6 +192,10 @@ const projectContentConfig: Record<
     },
     footerContent: {
       description: 'home.heroText.lynex',
+    },
+    docs: {
+      lock: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [zircuit.id]: {
@@ -225,6 +234,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/ocelexfi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/ocelex.eth',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
@@ -233,6 +243,10 @@ const projectContentConfig: Record<
     },
     footerContent: {
       description: 'home.heroText.ocelex',
+    },
+    docs: {
+      lock: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [polygon.id]: {
@@ -280,6 +294,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -339,6 +354,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -349,6 +365,10 @@ const projectContentConfig: Record<
       description: `Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Unichain.`,
     },
+    docs: {
+      lock: 'https://catex.gitbook.io/catex/core-functions/lock',
+      delegation: 'https://catex.gitbook.io/catex/core-functions/voting/vote-delgation',
+    },
   },
   [tac.id]: {
     title: 'Snap',
@@ -358,7 +378,7 @@ const projectContentConfig: Record<
     adroll: { adv_id: '', pix_id: '' },
     branding: {
       tokenLogo: '/projects/snap/tokenLogo.png',
-      appUrl: '',
+      appUrl: 'https://www.snap.club/',
       logoUri: '/projects/snap/logocolor.png',
       favicon: '/favicon/snap/favicon.ico',
       manifest: '/favicon/snap/site.webmanifest',
@@ -438,13 +458,13 @@ const projectContentConfig: Record<
       },
     },
     socials: {
-      twitter: 'https://x.com/SNAPonTAC',
+      twitter: 'https://x.com/SNAP_DEX',
       discord: '',
-      medium: '',
-      telegram: 'https://t.me/SNAPonTAC',
-      legalDisclaimer: '',
+      medium: 'https://blog.snap.club/',
+      telegram: 'https://t.me/SNAP_DEX',
+      legalDisclaimer: 'https://snap-3.gitbook.io/snap-docs/info-and-security/legal-disclaimer',
       analyticsUrl: '',
-      docs: '',
+      docs: 'https://snap-3.gitbook.io/snap-docs',
       gtag: 'G-ZM8VNG810L',
     },
     footerContent: {
@@ -457,18 +477,19 @@ const projectContentConfig: Record<
     chain: plasma,
     cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
     adroll: {
-      adv_id: 'FLUIDEX_ADV_ID_PLACEHOLDER',
-      pix_id: 'FLUIDEX_PIX_ID_PLACEHOLDER',
+      adv_id: 'IONEX_ADV_ID_PLACEHOLDER',
+      pix_id: 'IONEX_PIX_ID_PLACEHOLDER',
     },
     branding: {
       tokenLogo: '/projects/ionex/tokenLogo.png',
-      appUrl: 'https://app.ionex.fi',
+      appUrl: 'https://ionex.trade',
       logoUri: '/projects/ionex/logo.svg',
       favicon: '/favicon/ionex/favicon.ico',
       manifest: '/favicon/ionex/site.webmanifest',
     },
-    chatbotId: 'ionex-chatbot-id-placeholder',
+    chatbotId: 'b635eb8e-7a80-4fdd-ad74-82cbdfe145f8',
     bridge: 'https://app.plasma.to',
+    perpsUrl: 'https://pro.ionex.trade',
     externalBridge:
       'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     bridgePartners: [
@@ -484,7 +505,7 @@ const projectContentConfig: Record<
         'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution, built for stablecoins.',
       heroDesktopBackground: '/projects/ionex/hero.png',
       // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
-      heroLogo: '/projects/ionex/tokenLogo.png',
+      heroLogo: '',
       tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
       metadataDescription:

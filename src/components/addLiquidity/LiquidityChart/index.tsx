@@ -26,6 +26,7 @@ interface LiquidityChartProps {
   currentPrice: number | undefined
   priceLower: Price<Token, Token> | undefined
   priceUpper: Price<Token, Token> | undefined
+  isModal?: boolean
 }
 
 function LiquidityChartLoader() {
@@ -48,7 +49,15 @@ function LiquidityChartLoader() {
   )
 }
 
-function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, priceUpper }: LiquidityChartProps) {
+function LiquidityChart({
+  currencyA,
+  currencyB,
+  pool,
+  currentPrice,
+  priceLower,
+  priceUpper,
+  isModal = false,
+}: LiquidityChartProps) {
   const { preset } = useMintState()
 
   const [processedData, setProcessedData] = useState<any>(null)
@@ -144,25 +153,25 @@ function LiquidityChart({ currencyA, currencyB, pool, currentPrice, priceLower, 
     if (preset === null) return
     switch (preset) {
       case Presets.FULL:
-        setZoom(10)
+        setZoom(isModal ? 15 : 10)
         break
       case Presets.NORMAL:
-        setZoom(25)
+        setZoom(isModal ? 37 : 25)
         break
       case Presets.RISK:
-        setZoom(30)
+        setZoom(isModal ? 45 : 30)
         break
       case Presets.SAFE:
-        setZoom(15)
+        setZoom(isModal ? 22 : 15)
         break
       case Presets.STABLE:
-        setZoom(40)
+        setZoom(isModal ? 60 : 40)
         break
       default:
-        setZoom(10)
+        setZoom(isModal ? 15 : 10)
         break
     }
-  }, [preset])
+  }, [preset, isModal])
 
   const formattedData = useMemo(() => {
     if (!processedData) return undefined

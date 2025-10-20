@@ -65,7 +65,7 @@ export default function GaugePage() {
                   <div className='flex items-end gap-2'>
                     <TextHeading>{selected.symbol}</TextHeading>
                     <Paragraph className='text-sm'>
-                      {selected.type.toLowerCase() === PoolType.INTEGRAL.toLowerCase() && !existConcLiquidity
+                      {selected.type.toLowerCase() === PoolType.INTEGRAL && !existConcLiquidity
                         ? `${PoolType.CONCENTRATED} Pool`
                         : selected.title}
                     </Paragraph>

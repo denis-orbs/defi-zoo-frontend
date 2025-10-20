@@ -4,12 +4,14 @@ import { useMemo } from 'react'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { PoolType } from '@/constant'
 import useWallet from '@/hooks/useWallet'
 import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
 import { useIntegralPositions } from '@/state/integral/positions/hooks'
+import { useGetAllRewardsMerkl } from '@/state/merkl'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
 import {
@@ -46,17 +48,22 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   // TODO: refactor as pools are currently returned by API too
   const { pools: integralPools } = useIntegralPools()
   const { positions } = useIntegralPositions()
+  const { data: merklRewards } = useGetAllRewardsMerkl()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
     queryKey: ['basePools', chainId, assets],
     queryFn: async () => {
       const pools = await fetchPools({ chainId, assets })
-      return enrichPoolsWithGaugeData(pools, assets)
+      return enrichPoolsWithGaugeData(pools, assets, merklRewards)
     },
     enabled: Boolean(chainId && assets?.length > 0),
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
@@ -71,6 +78,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
       }),
     placeholderData: prev => prev || { pools: initialPools, hasChanges: false },
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const hasChanges = verifiedPoolsQuery.data?.hasChanges
@@ -100,6 +111,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     enabled: !!address && currentPools.length > 0 && !!assets,
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const mappedPools = userPoolsQuery.data ?? currentPools
@@ -108,7 +123,9 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     queryKey: ['userIntegralPools', chainId, address, integralPools?.map(p => p.id).join(',')],
     queryFn: () => {
       const mappedIntegralPools = integralPools.map(pool => {
-        const pos = positions.filter(position => position.pool.toLowerCase() === pool.id.toLowerCase())
+        const pos = positions.filter(
+          position => position.pool.toLowerCase() === pool.id.toLowerCase() && Number(position.liquidity) > 0,
+        )
         return {
           ...pool,
           positions: pos,
@@ -122,6 +139,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     enabled: Boolean(integralPools) && userPoolsQuery.data?.length > 0,
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   // TODO: Are results properly merged here?
@@ -180,7 +201,7 @@ export function useFusions() {
 export function useFormattedIntegralPools() {
   const { data: pools, ...rest } = usePools()
 
-  const filteredPools = useMemo(() => pools?.filter(pool => pool.type === 'Integral') ?? [], [pools])
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.type === PoolType.INTEGRAL) ?? [], [pools])
 
   return {
     ...rest,
