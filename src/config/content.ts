@@ -325,6 +325,11 @@ const projectContentConfig: Record<
     title: 'Pumex',
     chain: injectiveEvmTestnet,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: '',
+      pix_id: '',
+    },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/pumex/tokenLogo.png',
@@ -340,6 +345,9 @@ const projectContentConfig: Record<
       heroDesktopBackground: '/projects/pumex/hero.png',
       heroLogo: '/projects/pumex/hero.png',
       tokenimicsUrl: 'https://pumex.gitbook.io/pumex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
       tradeCard: {
         title: 'Trade Smarter',
         description:

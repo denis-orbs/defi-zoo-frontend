@@ -270,6 +270,14 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/veNft.png',
     address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
+  [injectiveEvmTestnet.id]: {
+    name: 'vePUMX',
+    symbol: 'vePUMX',
+    chainId: injectiveEvmTestnet.id,
+    decimals: 18,
+    logoURI: '/projects/pumex/veNft.png',
+    address: '0x3AeC8e6cae07D536b495Ad3Aaa82356612804408',
+  },
 }
 
 export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
