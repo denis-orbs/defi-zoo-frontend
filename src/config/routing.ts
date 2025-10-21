@@ -1,9 +1,9 @@
-import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
 
-import { SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
+import { injective, SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
 import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS, WRAPPED_NATIVE } from './tokens'
 
 export enum QuoteSource {

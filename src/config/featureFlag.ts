@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
-import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { injective, SupportedChainIds } from './chains'
 import CONTRACTS, { ContractName } from './contracts'
 
 export enum FeatureFlag {

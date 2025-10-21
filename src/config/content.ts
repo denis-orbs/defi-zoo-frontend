@@ -1,8 +1,8 @@
-import { Chain, injective, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { SupportedChainIds } from './chains'
+import { injective, SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,

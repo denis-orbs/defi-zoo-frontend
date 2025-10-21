@@ -1,6 +1,6 @@
-import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { injective, SupportedChainIds } from './chains'
 import { isProduction } from './utils'
 
 interface ProjectServiceUrls {

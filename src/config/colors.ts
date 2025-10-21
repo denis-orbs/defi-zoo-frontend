@@ -1,7 +1,7 @@
 import { createThemes } from 'tw-colors'
-import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { injective, SupportedChainIds } from './chains'
 
 type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string

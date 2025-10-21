@@ -1,4 +1,60 @@
-import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { defineChain } from 'viem'
+import { linea, polygon, unichain, zircuit } from 'viem/chains'
+
+// Define Injective EVM Chains
+export const injectiveEvmTestnet = defineChain({
+  id: 1439,
+  name: 'Injective EVM Testnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Injective',
+    symbol: 'INJ',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://k8s.testnet.json-rpc.injective.network'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Blockscout',
+      url: 'https://testnet.blockscout.injective.network',
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 80292147,
+    },
+  },
+})
+
+export const injective = defineChain({
+  id: 1776,
+  name: 'Injective',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Injective',
+    symbol: 'INJ',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://sentry.evm-rpc.injective.network'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Blockscout',
+      url: 'https://blockscout.injective.network',
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 127255206,
+    },
+  },
+})
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
