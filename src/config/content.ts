@@ -37,6 +37,7 @@ export interface ProjectConfig {
   oToken: Asset
   bToken: Asset
   bridge?: string
+  perpsUrl?: string
   bridgePartners: BridgePartner[]
   externalBridge?: string
   adroll: {
@@ -233,6 +234,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/ocelexfi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/ocelex.eth',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
@@ -292,6 +294,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -351,6 +354,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -473,18 +477,19 @@ const projectContentConfig: Record<
     chain: plasma,
     cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
     adroll: {
-      adv_id: 'FLUIDEX_ADV_ID_PLACEHOLDER',
-      pix_id: 'FLUIDEX_PIX_ID_PLACEHOLDER',
+      adv_id: 'IONEX_ADV_ID_PLACEHOLDER',
+      pix_id: 'IONEX_PIX_ID_PLACEHOLDER',
     },
     branding: {
       tokenLogo: '/projects/ionex/tokenLogo.png',
-      appUrl: 'https://app.ionex.fi',
+      appUrl: 'https://ionex.trade',
       logoUri: '/projects/ionex/logo.svg',
       favicon: '/favicon/ionex/favicon.ico',
       manifest: '/favicon/ionex/site.webmanifest',
     },
     chatbotId: 'b635eb8e-7a80-4fdd-ad74-82cbdfe145f8',
     bridge: 'https://app.plasma.to',
+    perpsUrl: 'https://pro.ionex.trade',
     externalBridge:
       'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     bridgePartners: [
@@ -500,7 +505,7 @@ const projectContentConfig: Record<
         'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution, built for stablecoins.',
       heroDesktopBackground: '/projects/ionex/hero.png',
       // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
-      heroLogo: '/projects/ionex/tokenLogo.png',
+      heroLogo: '',
       tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
       metadataDescription:
