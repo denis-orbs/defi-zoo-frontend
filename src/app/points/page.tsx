@@ -7,8 +7,8 @@ import Userboard from '@/app/points/leaderboard/Userboard'
 import { TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 
+import Podium from './leaderboard/LeaderBoardPodium'
 import LeaderboardTable from './leaderboard/LeaderboardTable'
-import Podium from './leaderboard/podium'
 
 export default function PointsPage() {
   const { currentProject } = useProject()
