@@ -10,12 +10,10 @@ import { useChainId, useSwitchChain } from 'wagmi'
 
 import AnimatedBorderBox from '@/components/animatedBorderBox'
 import { TextIconButton } from '@/components/buttons/IconButton'
-import Faucet from '@/components/Faucet'
 // import { Notification } from './Notification'
 import { LanguageMobileSelect, LanguageSelect } from '@/components/language/LanguageSelect'
 import Modal, { ModalFooter } from '@/components/modal'
 import { isDefiZoo, projectContent, SUPPORTED_CHAINS } from '@/config'
-import { injectiveEvmTestnet } from '@/config/chains'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
@@ -549,12 +547,7 @@ function Header() {
             </div>
             {isDefiZoo && <ChainSelect t={t} />}
             <LanguageSelect />
-            {!isSmallScreen() && (
-              <>
-                {currentProject.chain.id === injectiveEvmTestnet.id && <Faucet />}
-                <ConnectButton className='flex' />
-              </>
-            )}
+            {!isSmallScreen() && <ConnectButton className='flex' />}
             {/* <Notification /> */}
             <TextIconButton className='lg:hidden' Icon={HamburgerIcon} onClick={() => setIsOpen(true)} />
           </div>
@@ -631,7 +624,6 @@ function Header() {
               <ModalFooter className='flex flex-col gap-2'>
                 {isDefiZoo && <ChainMobileSelect t={t} />}
                 <LanguageMobileSelect />
-                {currentProject.chain.id === injectiveEvmTestnet.id && <Faucet />}
                 <ConnectButton className='w-full' />
               </ModalFooter>
             </>

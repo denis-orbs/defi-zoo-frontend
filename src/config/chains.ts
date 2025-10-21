@@ -1,64 +1,8 @@
-import { defineChain } from 'viem'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
-
-// Define Injective EVM Chains
-export const injectiveEvmTestnet = defineChain({
-  id: 1439,
-  name: 'Injective EVM Testnet',
-  nativeCurrency: {
-    decimals: 18,
-    name: 'Injective',
-    symbol: 'INJ',
-  },
-  rpcUrls: {
-    default: {
-      http: ['https://k8s.testnet.json-rpc.injective.network'],
-    },
-  },
-  blockExplorers: {
-    default: {
-      name: 'Blockscout',
-      url: 'https://testnet.blockscout.injective.network',
-    },
-  },
-  contracts: {
-    multicall3: {
-      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-      blockCreated: 80292147,
-    },
-  },
-})
-
-// export const injectiveEvm = defineChain({
-//   id: 2525,
-//   name: 'Injective EVM',
-//   nativeCurrency: {
-//     decimals: 18,
-//     name: 'Injective',
-//     symbol: 'INJ',
-//   },
-//   rpcUrls: {
-//     default: {
-//       http: ['https://mainnet.rpc.inevm.com/http'],
-//     },
-//   },
-//   blockExplorers: {
-//     default: {
-//       name: 'Blockscout',
-//       url: 'https://explorer.inevm.com',
-//     },
-//   },
-//   contracts: {
-//     multicall3: {
-//       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
-//       blockCreated: 7336830, // Using same value as testnet for now
-//     },
-//   },
-// })
+import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injectiveEvmTestnet, unichain]
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injective, unichain]
 
 export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
 
@@ -69,7 +13,7 @@ export const CHAIN_QUERY_PARAM_NAMES: Record<SupportedChainIds, string> = {
   [zircuit.id]: 'zircuit',
   [polygon.id]: 'polygon',
   [unichain.id]: 'unichain',
-  [injectiveEvmTestnet.id]: 'injectiveEvmTestnet',
+  [injective.id]: 'injective',
 }
 
 // Helper functions for chains
@@ -146,7 +90,7 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [zircuit.id]: '8000000',
   [polygon.id]: '12000000',
   [unichain.id]: '12000000',
-  [injectiveEvmTestnet.id]: '8000000',
+  [injective.id]: '8000000',
 }
 
 export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
@@ -154,7 +98,7 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [zircuit.id]: 'onlyIsAlive=true',
   [polygon.id]: '',
   [unichain.id]: '',
-  [injectiveEvmTestnet.id]: 'onlyIsAlive=true',
+  [injective.id]: 'onlyIsAlive=true',
 }
 
 export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
@@ -162,5 +106,5 @@ export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
   [zircuit.id]: 1733961600,
   [polygon.id]: 0,
   [unichain.id]: 0,
-  [injectiveEvmTestnet.id]: 0,
+  [injective.id]: 0,
 }

@@ -1,8 +1,8 @@
-import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { Chain, injective, linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { injectiveEvmTestnet, SupportedChainIds } from './chains'
+import { SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -321,9 +321,9 @@ const projectContentConfig: Record<
         "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     title: 'Pumex',
-    chain: injectiveEvmTestnet,
+    chain: injective,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     adroll: {
       adv_id: '',

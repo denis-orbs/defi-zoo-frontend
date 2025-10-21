@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { injectiveEvmTestnet, SupportedChainIds } from './chains'
+import { SupportedChainIds } from './chains'
 import CONTRACTS, { ContractName } from './contracts'
 
 export enum FeatureFlag {
@@ -104,7 +104,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ShowExtraRewardsColumn]: true,
     [FeatureFlag.FlashRedeemer]: true,
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     [FeatureFlag.Twap]: false,
     [FeatureFlag.PreMining]: false,
     [FeatureFlag.SingleDeposit]: false,
@@ -114,6 +114,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.showHomepageBannerState]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ManualStrategy]: true,
   },
 }
 

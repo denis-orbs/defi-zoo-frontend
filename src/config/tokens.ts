@@ -1,7 +1,7 @@
 import { zeroAddress } from 'viem'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { injectiveEvmTestnet, SupportedChainIds } from '@/config/chains'
+import { SupportedChainIds } from '@/config/chains'
 import { Asset } from '@/state/assets/types'
 
 // TODO: Remove redundant chainIds, but needs code refactor from previous strategies
@@ -43,10 +43,10 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     address: zeroAddress,
     isNative: true,
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     name: 'Injective',
     symbol: 'INJ',
-    chainId: injectiveEvmTestnet.id,
+    chainId: injective.id,
     decimals: 18,
     logoURI: 'https://coin-images.coingecko.com/coins/images/12882/large/Other_200x200.png?1738782212',
     address: zeroAddress,
@@ -87,13 +87,13 @@ export const WRAPPED_NATIVE: Record<SupportedChainIds, Asset> = {
     logoURI: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main/tokens/assets/WETH.png',
     address: '0x4200000000000000000000000000000000000006',
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     name: 'Wrapped Injective',
     symbol: 'wINJ',
-    chainId: injectiveEvmTestnet.id,
+    chainId: injective.id,
     decimals: 18,
     logoURI: 'https://coin-images.coingecko.com/coins/images/12882/large/Other_200x200.png?1738782212',
-    address: '0x5Ae9B425f58B78e0d5e7e5a7A75c5f5B45d143B7',
+    address: '0x0000000088827d2d103ee2d9A6b781773AE03FfB',
   },
 }
 
@@ -138,16 +138,15 @@ export const PROTOCOL_TOKEN: Record<SupportedChainIds, Asset> = {
     // This needs to be updated
     address: '0x756ee6857F915A2b5366F2Ef56d8D13857aef8ad',
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     name: 'Pumex',
-    symbol: 'PUMX',
-    eSymbol: 'ePUMX',
-    chainId: injectiveEvmTestnet.id,
+    symbol: 'PMX',
+    eSymbol: 'ePMX',
+    chainId: injective.id,
     decimals: 18,
     logoURI: '/projects/pumex/tokenLogo.png',
     price: 0.15,
-    // This needs to be updated
-    address: '0xeD0094eE59492cB08A5602Eb8275acb00FFb627d',
+    address: '0x5d5D7Cb09d84024733A9433F54ceDe312ae52832',
   },
 }
 
@@ -184,13 +183,13 @@ export const PROTOCOL_BRIBE_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/bribeToken.png',
     address: '0x7169a1874d4716094bdcE1b86a5cd00212CA1319',
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     name: 'Bribe Vote Escrow Pumex',
-    symbol: 'bvePUMX',
-    chainId: injectiveEvmTestnet.id,
+    symbol: 'bvePMX',
+    chainId: injective.id,
     decimals: 18,
     logoURI: '/projects/pumex/bribeToken.png',
-    address: '0x239a769681Aa0D14eF8349F999800E819dDBdA63',
+    address: zeroAddress,
   },
 }
 
@@ -227,13 +226,13 @@ export const PROTOCOL_OPTIONS_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/optionsToken.png',
     address: '0xeD67a6CbF4b9f3D0D818E158F5E7f4dFB3166783',
   },
-  [injectiveEvmTestnet.id]: {
+  [injective.id]: {
     name: 'Option Pumex',
-    symbol: 'oPUMX',
-    chainId: injectiveEvmTestnet.id,
+    symbol: 'oPMX',
+    chainId: injective.id,
     decimals: 18,
     logoURI: '/projects/pumex/optionsToken.png',
-    address: '0xCe5e886C7456FcBc55E9F0C67C9aE741e56D70e3',
+    address: zeroAddress,
   },
 }
 
@@ -270,13 +269,13 @@ export const PROTOCOL_VE_NFT: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/veNft.png',
     address: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
   },
-  [injectiveEvmTestnet.id]: {
-    name: 'vePUMX',
-    symbol: 'vePUMX',
-    chainId: injectiveEvmTestnet.id,
+  [injective.id]: {
+    name: 'vePMX',
+    symbol: 'vePMX',
+    chainId: injective.id,
     decimals: 18,
     logoURI: '/projects/pumex/veNft.png',
-    address: '0x3AeC8e6cae07D536b495Ad3Aaa82356612804408',
+    address: '0xB0993DC4A04E71712f32D3D22B25EBFB25031680',
   },
 }
 
@@ -314,13 +313,13 @@ export const PROTOCOL_EARLY_TOKEN: Record<SupportedChainIds, Asset> = {
     logoURI: '/projects/catex/tokenLogo.png',
     address: '0x2222C569387b2A98fE1A9350F2caCDe918910EE4',
   },
-  [injectiveEvmTestnet.id]: {
-    name: 'vePUMX',
-    symbol: 'vePUMX',
-    chainId: injectiveEvmTestnet.id,
+  [injective.id]: {
+    name: 'ePMX',
+    symbol: 'ePMX',
+    chainId: injective.id,
     decimals: 18,
     logoURI: '/projects/pumex/veNft.png',
-    address: '0x3AeC8e6cae07D536b495Ad3Aaa82356612804408',
+    address: zeroAddress,
   },
 }
 // TOKENS FOR ROUTING. All tokens defined in routing will be generated in base routes
@@ -431,28 +430,12 @@ export const STABLECOINS: Partial<Record<SupportedChainIds, Record<string, Asset
       logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
   },
-  [injectiveEvmTestnet.id]: {
-    USDC: {
-      name: 'USDC',
-      symbol: 'USDC',
-      address: '0x1d4403F5Ac128dAF548C5ba707D1047b475fDAd2',
-      chainId: injectiveEvmTestnet.id,
-      decimals: 6,
-      logoURI: 'https://cdn.thena.fi/assets/USDC.png',
-    },
-    DAI: {
-      name: 'DAI',
-      symbol: 'DAI',
-      address: '0x510B9d0E74480aF149737482884b4aAa82C1A714',
-      chainId: injectiveEvmTestnet.id,
-      decimals: 18,
-      logoURI: 'https://cdn.thena.fi/assets/DAI.png',
-    },
+  [injective.id]: {
     USDT: {
       name: 'USDT',
       symbol: 'USDT',
-      address: '0xE83c1acd1c9cc3780D0a560E36DCCAA236B86412',
-      chainId: injectiveEvmTestnet.id,
+      address: '0x88f7F2b685F9692caf8c478f5BADF09eE9B1Cc13',
+      chainId: injective.id,
       decimals: 6,
       logoURI: 'https://cdn.thena.fi/assets/USDT.png',
     },
@@ -497,16 +480,7 @@ export const BLUECHIPS: Partial<Record<SupportedChainIds, Record<string, Asset>>
       logoURI: 'https://cdn.thena.fi/assets/ZRC.png',
     },
   },
-  [injectiveEvmTestnet.id]: {
-    WBTC: {
-      name: 'WBTC',
-      symbol: 'WBTC',
-      address: '0x2933E59C3BC8defC709BC3995C4887D0f1083483',
-      chainId: injectiveEvmTestnet.id,
-      decimals: 8,
-      logoURI: 'https://cdn.thena.fi/assets/WBTC.png',
-    },
-  },
+  [injective.id]: {},
   [unichain.id]: {
     UNI: {
       name: 'Uniswap',

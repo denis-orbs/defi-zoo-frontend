@@ -1,7 +1,7 @@
 import { createThemes } from 'tw-colors'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { injective, linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { injectiveEvmTestnet, SupportedChainIds } from './chains'
+import { SupportedChainIds } from './chains'
 
 type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
@@ -248,7 +248,7 @@ export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [zircuit.id]: ocelexTheme,
   [polygon.id]: catexTheme,
   [unichain.id]: catexTheme,
-  [injectiveEvmTestnet.id]: injectiveTheme,
+  [injective.id]: injectiveTheme,
 }
 
 export type ThemeIds = {
