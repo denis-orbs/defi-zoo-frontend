@@ -58,7 +58,7 @@ export const injective = defineChain({
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injective, unichain]
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injective, unichain, injectiveEvmTestnet]
 
 export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
 
@@ -70,6 +70,7 @@ export const CHAIN_QUERY_PARAM_NAMES: Record<SupportedChainIds, string> = {
   [polygon.id]: 'polygon',
   [unichain.id]: 'unichain',
   [injective.id]: 'injective',
+  [injectiveEvmTestnet.id]: 'injective-evm-testnet',
 }
 
 // Helper functions for chains
@@ -147,6 +148,7 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [polygon.id]: '12000000',
   [unichain.id]: '12000000',
   [injective.id]: '8000000',
+  [injectiveEvmTestnet.id]: '8000000',
 }
 
 export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
@@ -155,6 +157,7 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [polygon.id]: '',
   [unichain.id]: '',
   [injective.id]: 'onlyIsAlive=true',
+  [injectiveEvmTestnet.id]: 'onlyIsAlive=true',
 }
 
 export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
@@ -163,4 +166,5 @@ export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
   [polygon.id]: 0,
   [unichain.id]: 0,
   [injective.id]: 0,
+  [injectiveEvmTestnet.id]: 0,
 }

@@ -2,7 +2,7 @@ import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { injective, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -319,6 +319,63 @@ const projectContentConfig: Record<
     footerContent: {
       description:
         "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+    },
+  },
+  [injectiveEvmTestnet.id]: {
+    title: 'Pumex',
+    chain: injectiveEvmTestnet,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: '',
+      pix_id: '',
+    },
+    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
+    bridgePartners: [],
+    branding: {
+      tokenLogo: '/projects/pumex/tokenLogo.png',
+      appUrl: 'https://app.pumex.fi',
+      logoUri: '/projects/pumex/logo.png',
+      favicon: '/favicon/pumex/favicon.ico',
+      manifest: '/favicon/pumex/site.webmanifest',
+    },
+    homeContent: {
+      heroTitle: 'The MetaDEX Built for Injective',
+      heroText: `Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.`,
+      heroDesktopBackground: '/projects/pumex/hero.png',
+      heroLogo: '/projects/pumex/hero.png',
+      tokenimicsUrl: 'https://pumex.gitbook.io/pumex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Pumex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Pumex makes your capital work harder.`,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Pumex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/PumexFi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
+      legalDisclaimer: 'https://pumex.gitbook.io/pumex/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://pumex.gitbook.io/pumex',
+      gtag: 'G-NKXG8PEJDN',
+    },
+    footerContent: {
+      description:
+        "Pumex is Injective's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
   [injective.id]: {

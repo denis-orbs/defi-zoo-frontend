@@ -3,7 +3,7 @@ import { permit2Address } from '@orbs-network/liquidity-hub-sdk'
 import { Address, zeroAddress } from 'viem'
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { injective, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, SupportedChainIds } from './chains'
 import { PROTOCOL_BRIBE_TOKEN, PROTOCOL_OPTIONS_TOKEN, PROTOCOL_TOKEN, WRAPPED_NATIVE } from './tokens'
 import { createChainAddressMap } from './utils'
 
@@ -64,6 +64,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
     [injective.id]: '0xcA11bde05977b3631167028862bE2a173976CA11',
   },
   [ContractName.SolidlyRouter]: {
@@ -71,6 +72,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xF163C8bE86FeE865D909CF2620a39f10000750Df',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x3104423870C008661aa137dE21db86Af3C51c5c9',
+    [injectiveEvmTestnet.id]: '0xC7247df0e97353D676d78f1cc55D3CE39eE32bE1',
     [injective.id]: '0xC7247df0e97353D676d78f1cc55D3CE39eE32bE1',
   },
   [ContractName.Factory]: {
@@ -78,6 +80,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xDd018347C29a27088eb2d0BF0637d9A05b30666c',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x71235387c6fE012D999cC2fE17C6750F92B0358F',
+    [injectiveEvmTestnet.id]: '0xE43EE1DFf10c718898fdC0b9bAb74cc6C434A38c',
     [injective.id]: '0x105A0A9c1D9e29e0D68B746538895c94468108d2',
   },
   // TODO: Check where these are used. We can remove since its defined above
@@ -86,6 +89,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x652DD05bBD9c7FBF6faF3aE0fCa0F75a1cb233C8',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xED2Da3D07E1dB61672cb6d74d9aA0bf4A89c8038',
+    [injectiveEvmTestnet.id]: '0x3AeC8e6cae07D536b495Ad3Aaa82356612804408',
     [injective.id]: '0x5d5D7Cb09d84024733A9433F54ceDe312ae52832',
   },
   [ContractName.VEDistributer]: {
@@ -93,6 +97,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xcc40c2359B62Ce6ae501176da3198A0Cd170c407',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x859Bc405264e1280E0299070Fc1D22Db96dFA7BE',
+    [injectiveEvmTestnet.id]: '0x292Cf5dEfFFEE6A1CF28E610a2Cf8f1a922D95c0',
     [injective.id]: '0x8Dce2c8A8bb1e7b18D39C9b9a7a5243641d8a4Df',
   },
   [ContractName.Voter]: {
@@ -100,6 +105,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x426bD5345B024a7E70CdEc62886417Ec715e78B5',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x91Ce198D363328ae2F3C06581fb0fCd7ba2CFBC3',
+    [injectiveEvmTestnet.id]: '0x50834cc1Cd6b42C87d358fd30b681F423C638012',
     [injective.id]: '0x0CC11A3F25870404f9481EEdCDcf1AFf90904BA9',
   },
   [ContractName.Minter]: {
@@ -107,6 +113,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x4257EbC433872aFf46D9fc85920B6A373fc56B97',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xa3be56ea49c721770a9a31e9d50989a8234be983',
+    [injectiveEvmTestnet.id]: '0xB2a4882ADBa4e99B1f994abaCab7319acA39d3d1',
     [injective.id]: '0xd85f8d357999D4a027c5359cD26812e3819b6a70',
   },
   [ContractName.PairAPI]: {
@@ -114,6 +121,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x0b4158e310AE236042203322f618Cde047289b3F',
     [polygon.id]: '0x857b8D61b7216E906E55bb5dca2A0b04F0485334',
     [unichain.id]: '0x9D61c9FA1264300B166d0122a0006377465Bc5cF',
+    [injectiveEvmTestnet.id]: '0x7b8a1A199E1Ada9165CcF81F11Ed888f31cFC53c',
     [injective.id]: '0xbdf0e8F9F50b80c4914Ac023866b4180a045ce14',
   },
   // TODO: Add pairApiSimple for linea & zircuit
@@ -123,6 +131,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.MerkleTreeKey]: {
@@ -130,6 +139,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x9E2b34DC0A40cF0c365deC917a67C4D48cfEcD34',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.AirdropClaim]: {
@@ -137,6 +147,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x2c61F1BE8D340EC6B9FF3F77D24DB7527A4aff5D',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.VENFTAPI]: {
@@ -144,6 +155,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x9D6676023e4566A5E600fCC998AF6c2439b95B03',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x6dCE7fA08404b2D5732603021b5A9B2787Eb00C5',
+    [injectiveEvmTestnet.id]: '0xc66b8426A7D9AC8D26f4a0CAee3429aE9f22C057',
     [injective.id]: '0x83Fe8E6c1Fbd87309a473b85892815Fe35356DdE',
   },
   [ContractName.RewardsAPI]: {
@@ -151,6 +163,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x361936e61585DeaE3D7888D1CAec0EfA6F80588a',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xC9eb85533F2B94a88F6639759fFE3e4F52Bb5875',
+    [injectiveEvmTestnet.id]: '0x5FC14c2AC06934F92991E596cAF9bC5c33DF56B9',
     [injective.id]: '0x6A67c158e306524ECE49566C2758fC2dBB9b52EA',
   },
   // Need to add contracts for linea not zircuit
@@ -159,6 +172,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.OdosRouter]: {
@@ -166,6 +180,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x6409722F3a1C4486A3b1FE566cBDd5e9D946A1f3',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.KyberRouter]: {
@@ -173,6 +188,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
     [unichain.id]: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   // END
@@ -181,6 +197,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xf7dBA3A7270E5f2133608a927260593d0F71ea12',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.FusionQuoter]: {
@@ -188,6 +205,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xAc817700aDf3D5CE136186C173C8E0B2bfF566C1',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.NonfungiblePositionManager]: {
@@ -195,6 +213,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x4AB74F39f260C31059F679A69F726C75cF3c2fea',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.GammaUniProxy]: {
@@ -202,6 +221,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x41Be49Fb2eB229722E40626E2D92A490979c53D9',
     [polygon.id]: '0x0ddE95c42f4621080909492e679333eBd722C0b4',
     [unichain.id]: '0x3150278f7FDf95F4dD3fe2905925b98CAE62DE42',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.VaultDepositGuard]: {
@@ -209,6 +229,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x259743Ff627313D55b6a15735bD40Aa9aC4D6aDE',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xEb6EA277d7b0a876444dab30eEF0f154F406CfB4',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.VaultDeployer]: {
@@ -216,6 +237,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x8fC4aFAA9B4C3cbE97F08e040e945411EFb18993',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xf0d92E5F6Ccd4E095C4097c1635c7A75D7226114',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.PoolDeployer]: {
@@ -223,6 +245,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xaCe08222DDC8e57a8c86c6229901405d4EEE6673',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xF9fe90051FD5C50143fC8aC17d619B6049613444',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.SteerPeriphery]: {
@@ -230,6 +253,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xd90c8970708ffdfc403bdb56636621e3e9cce921',
     [polygon.id]: zeroAddress,
     [unichain.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.PreMining]: {
@@ -237,6 +261,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x87063e4C7121f30658C82bc75f8bab5dF75760F9',
     [polygon.id]: '0xdEFEa90479b164E80F75a8c70C8f4cf87BAa067e',
     [unichain.id]: '0xCcccC16649EA1772c4F286ECEceDCcCd7A98dC29',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.LiquidityHubRouter]: {
@@ -244,13 +269,15 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: permit2Address,
     [polygon.id]: permit2Address,
     [unichain.id]: permit2Address,
-    [injective.id]: zeroAddress,
+    [injectiveEvmTestnet.id]: permit2Address,
+    [injective.id]: permit2Address,
   },
   [ContractName.Crowdsale]: {
     [linea.id]: zeroAddress,
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0xc0f97839871d0694824a69a5359ba0e1fa9502e3',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.PointsList]: {
@@ -258,6 +285,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFfd1A0EE83C2cCE900C1a3A163c778F7fdF77570',
     [unichain.id]: '0xFf2429729AEeEceAB5acE1c89527909e0AE56db3',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.GammaUniProxyV2]: {
@@ -265,6 +293,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: '0xFB5E0550ee7eE9a50e8318Be1442C1B6380bbC8b',
     [unichain.id]: '0x3150278f7FDf95F4dD3fe2905925b98CAE62DE42',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.OTokenFlashRedeemer]: {
@@ -272,6 +301,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x08FDBA4D8D2A39D4d2800Fb481242Ed69cA6160B',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   // Init Hashes
@@ -281,6 +311,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xc65e01e65f37c1ec2735556a24a9c10e4c33b2613ad486dd8209d465524bc3f4',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x77ea9d2be50eb3e82b62db928a1bcc573064dd2a14f5026847e755518c8659c9',
+    [injectiveEvmTestnet.id]: '0x4ab476877684030784ca4979f0565ada4f739d078067b21eb41944d23bcce5f3',
     [injective.id]: '0xe499de6694c62c4be03085ab3979be707810e962cdc593830a637fa1af9d9e4f',
   },
   // V3
@@ -289,6 +320,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xf206c05263bc9c6e871952d25765d40c8f80f8b8b8e0336e5ea33068092eedc8',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x77ea9d2be50eb3e82b62db928a1bcc573064dd2a14f5026847e755518c8659c9',
+    [injectiveEvmTestnet.id]: '0x4ab476877684030784ca4979f0565ada4f739d078067b21eb41944d23bcce5f3',
     [injective.id]: '0xe499de6694c62c4be03085ab3979be707810e962cdc593830a637fa1af9d9e4f',
   },
 
@@ -298,6 +330,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0x6aDEB1c65CabcCFfd2A562dC9542a2D6FDD6E0d4',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x44AB7fec4e179b8021524C9D40Acd71835F78bE6',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
   [ContractName.EarlyClaim]: {
@@ -305,6 +338,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: zeroAddress,
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x590D6A579798c44ED4754E0f158933376678F627',
+    [injectiveEvmTestnet.id]: zeroAddress,
     [injective.id]: zeroAddress,
   },
 }

@@ -3,7 +3,7 @@ import { linea, polygon, unichain, zircuit } from 'viem/chains'
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
 
-import { injective, SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
 import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS, WRAPPED_NATIVE } from './tokens'
 
 export enum QuoteSource {
@@ -33,6 +33,7 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.ODOS, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
   ],
+  [injectiveEvmTestnet.id]: [{ source: QuoteSource.V1, enabled: true }],
   [injective.id]: [{ source: QuoteSource.V1, enabled: true }],
 }
 

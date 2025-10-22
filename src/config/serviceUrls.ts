@@ -1,6 +1,6 @@
 import { linea, polygon, unichain, zircuit } from 'viem/chains'
 
-import { injective, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, SupportedChainIds } from './chains'
 import { isProduction } from './utils'
 
 interface ProjectServiceUrls {
@@ -67,6 +67,17 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       'https://unichain.therpc.io',
       'https://mainnet.unichain.org',
     ],
+  },
+  [injectiveEvmTestnet.id]: {
+    backend: isProduction
+      ? 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com'
+      : 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com',
+    docs: 'https://catex.gitbook.io/catex',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
+    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/pumex-testnet',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+    rpcs: ['https://k8s.testnet.json-rpc.injective.network'],
   },
   [injective.id]: {
     backend: isProduction ? 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com' : 'http://localhost:4001',
