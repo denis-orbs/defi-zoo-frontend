@@ -81,8 +81,8 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
   },
   [injective.id]: {
     backend: isProduction
-      ? 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com'
-      : 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com',
+      ? 'https://pumex-api-staging-6532687c7cd7.herokuapp.com'
+      : 'https://pumex-api-staging-6532687c7cd7.herokuapp.com',
     docs: 'https://pumex.gitbook.io/pumex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
