@@ -72,7 +72,7 @@ const CONTRACTS: Record<ContractName, Record<SupportedChainIds, Address>> = {
     [zircuit.id]: '0xF163C8bE86FeE865D909CF2620a39f10000750Df',
     [polygon.id]: zeroAddress,
     [unichain.id]: '0x3104423870C008661aa137dE21db86Af3C51c5c9',
-    [injectiveEvmTestnet.id]: '0xC7247df0e97353D676d78f1cc55D3CE39eE32bE1',
+    [injectiveEvmTestnet.id]: '0x4069f8Ada1a4d3B705e6a82F9A3EB8624Cd4Cb1E',
     [injective.id]: '0xC7247df0e97353D676d78f1cc55D3CE39eE32bE1',
   },
   [ContractName.Factory]: {
