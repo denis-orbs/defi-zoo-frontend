@@ -103,6 +103,43 @@ export default function HoldingsPage() {
     [pools],
   )
 
+  const userTotalTvl = useMemo(() => {
+    // Calculate TVL from regular pools
+    const poolsTvl =
+      pools?.reduce((sum, pool) => {
+        if (pool?.account?.totalUsd) {
+          return sum.plus(pool.account.totalUsd)
+        }
+        return sum
+      }, new BigNumber(0)) ?? new BigNumber(0)
+
+    // Calculate TVL from manual positions
+    const manualTvl =
+      userManuals?.reduce((sum, manual) => {
+        if (manual?.totalUsd) {
+          return sum.plus(manual.totalUsd)
+        }
+        return sum
+      }, new BigNumber(0)) ?? new BigNumber(0)
+
+    // Calculate TVL from integral pools
+    const integralTvl =
+      integralPools?.reduce((sum, pool) => {
+        if (pool?.positions?.length > 0) {
+          const poolTvl = pool.positions.reduce((posSum, position) => {
+            if (position?.totalUsd) {
+              return posSum.plus(position.totalUsd)
+            }
+            return posSum
+          }, new BigNumber(0))
+          return sum.plus(poolTvl)
+        }
+        return sum
+      }, new BigNumber(0)) ?? new BigNumber(0)
+
+    return poolsTvl.plus(manualTvl).plus(integralTvl)
+  }, [pools, userManuals, integralPools])
+
   const filteredPools = useMemo(() => {
     let result = []
     const stakedPools = userPools?.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
@@ -181,7 +218,7 @@ export default function HoldingsPage() {
     <div className='flex flex-col gap-4'>
       {account ? (
         <div className='flex flex-col gap-10'>
-          {isPerpsFugazziEnabled && <PerpsDashboard />}
+          {isPerpsFugazziEnabled && <PerpsDashboard userTvl={userTotalTvl} />}
           {isProtocolTokenLive && (
             <>
               <h2>{t('Assets')}</h2>
