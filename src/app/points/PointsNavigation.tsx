@@ -26,18 +26,19 @@ export default function PointsNavigation() {
         active: pathname === '/points/referral',
       },
       {
-        label: 'Badges',
+        label: 'Badges (soon)',
         href: '/points/badges',
         isLink: true,
         active: pathname === '/points/badges',
-      },
-      {
-        label: 'Airdrop (soon)',
-        href: '/points/airdrop',
-        isLink: true,
-        active: pathname === '/points/airdrop',
         disabled: true,
       },
+      // {
+      //   label: 'Airdrop (soon)',
+      //   href: '/points/airdrop',
+      //   isLink: true,
+      //   active: pathname === '/points/airdrop',
+      //   disabled: true,
+      // },
     ],
     [pathname],
   )

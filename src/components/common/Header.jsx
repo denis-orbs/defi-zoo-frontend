@@ -235,7 +235,7 @@ function Header() {
         ? {
             label: t('Perps'),
             onClickHandler: () => {
-              window.open('https://pro.ionex.trade/', '_blank')
+              window.open(currentProject.perpsUrl, '_blank')
             },
             isHighlight: true,
           }
