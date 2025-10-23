@@ -105,7 +105,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     rpcs: ['https://rpc.plasma.to'],
   },
   [tac.id]: {
-    backend: isProduction ? 'https://api.snap.club/' : 'https://staging-api.snap.club/',
+    backend: isProduction ? 'https://api.snap.club/' : 'https://staging-api.snap.club',
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-snap/0.1/gn',
     fusionGraph:
