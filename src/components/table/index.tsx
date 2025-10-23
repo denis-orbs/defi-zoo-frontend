@@ -516,7 +516,7 @@ function Table({
                   >
                     <TableCell
                       className={cn(
-                        'flex w-full',
+                        'flex w-full flex-col justify-center md:flex-row md:justify-start',
                         sortOptions[0].width,
                         sortOptions[0].hiddenMobile ? 'hidden lg:flex' : 'flex',
                         zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',

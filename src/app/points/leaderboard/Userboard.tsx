@@ -14,15 +14,7 @@ export default function Userboard({ className }: UserboardProps) {
   const { address } = useAccount()
   const { data: leaderboardData, isLoading, error } = usePointsLeaderboard()
 
-  if (!address) {
-    return null
-  }
-
-  if (isLoading) {
-    return null
-  }
-
-  if (error || !leaderboardData) {
+  if (!address || isLoading || error || !leaderboardData) {
     return null
   }
 

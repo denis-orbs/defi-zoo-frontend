@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { SizeTypes } from '@/constant/type'
 import { cn } from '@/lib/utils'
 
-function TabItem({ className, item, size, disabled }) {
+function TabItem({ className, individualClassName, item, size, disabled }) {
   const { t } = useTranslation()
   const searchParams = useSearchParams()
   const queryString = useMemo(() => (searchParams.get('q') ? `?q=${searchParams.get('q')}` : ''), [searchParams])
@@ -41,6 +41,7 @@ function TabItem({ className, item, size, disabled }) {
             'hover:bg-neutral-800 hover:text-neutral-100 active:outline-focus',
             item.active && 'bg-neutral-800',
             className,
+            individualClassName,
           )}
           onClick={item.onClickHandler}
         >
@@ -62,6 +63,7 @@ function TabItem({ className, item, size, disabled }) {
         item.active && 'bg-neutral-800',
         disabled && 'cursor-not-allowed bg-neutral-700 text-neutral-500',
         className,
+        individualClassName,
       )}
       onClick={item.onClickHandler}
       disabled={disabled}
@@ -75,7 +77,14 @@ function Tabs({ className = '', data, size = SizeTypes.Small, itemClassName = ''
   return (
     <div className={cn('flex items-center justify-center gap-1', className)}>
       {data.map(item => (
-        <TabItem item={item} key={item.label} size={size} className={itemClassName} disabled={item.disabled || false} />
+        <TabItem
+          item={item}
+          key={item.label}
+          size={size}
+          className={itemClassName}
+          individualClassName={item.itemClassName}
+          disabled={item.disabled || false}
+        />
       ))}
     </div>
   )

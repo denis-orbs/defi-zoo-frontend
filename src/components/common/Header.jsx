@@ -301,8 +301,8 @@ function Header() {
                 ]
               : [
                   {
-                    heading: t('My Assets'),
-                    subheading: t('View your assets'),
+                    heading: t('Dashboard'),
+                    subheading: t('View your dashboard'),
                     onClickHandler: () => push('/dashboard'),
                   },
                 ],
@@ -405,17 +405,16 @@ function Header() {
   }, [t, pathname, currentProject, push, router])
 
   const submenus = useMemo(() => {
-    const subs = [
-      {
-        label: 'My Assets',
-        active: pathname === '/dashboard',
-        onClickHandler: () => {
-          push('/dashboard')
-        },
-      },
-    ]
+    const subs = []
     if (isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive)) {
       subs.push(
+        {
+          label: 'My Assets',
+          active: pathname === '/dashboard',
+          onClickHandler: () => {
+            push('/dashboard')
+          },
+        },
         {
           label: 'Lock',
           active: pathname === '/dashboard/lock',
@@ -450,6 +449,22 @@ function Header() {
           onClickHandler: () => {
             push('/dashboard/options')
           },
+        },
+      )
+    } else {
+      subs.push(
+        {
+          label: 'Overview',
+          active: pathname === '/dashboard',
+          onClickHandler: () => {
+            push('/dashboard')
+          },
+        },
+        {
+          label: 'Lock (soon)',
+          active: pathname === '/dashboard/lock',
+          disabled: true,
+          itemClassName: '!bg-transparent !text-neutral-400 focus:border-none',
         },
       )
     }

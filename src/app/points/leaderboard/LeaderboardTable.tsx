@@ -7,7 +7,7 @@ import RankIndicator from '@/components/points/RankIndicator'
 import Table from '@/components/table'
 import { SortOption } from '@/components/table/SortOption'
 import { LeaderboardEntry, usePointsLeaderboard } from '@/hooks/usePoints'
-import { formatPoints } from '@/lib/utils'
+import { formatAddress, formatPoints } from '@/lib/utils'
 
 export default function LeaderboardTable() {
   // const { t } = useTranslation()
@@ -87,14 +87,18 @@ export default function LeaderboardTable() {
           <RankIndicator rank={entry.rank} />
         </div>
       ),
-      user: <div>{entry.user}</div>,
-      perpsPoints: <div className='text-center font-medium'>{formatPoints(entry.totalPerpsPoints)}</div>,
-      lpPoints: (
-        <div className='text-right font-medium'>
-          {entry.pointsPoolShareEffective ? formatPoints(entry.pointsPoolShareEffective) : 'N/A'}
+      user: <div className='font-medium'>{formatAddress(entry.user)}</div>,
+      perpsPoints: (
+        <div className='text-center font-medium'>
+          {entry.totalPerpsPoints ? formatPoints(entry.totalPerpsPoints) : 0}
         </div>
       ),
-      totalPoints: <div className='text-right font-medium'>{formatPoints(entry.combinedScore ?? 0)}</div>,
+      lpPoints: (
+        <div className='text-right font-medium'>
+          {entry.pointsPoolShareEffective ? `${formatPoints(entry.pointsPoolShareEffective)}` : 0}
+        </div>
+      ),
+      totalPoints: <div className='text-right font-medium'>{formatPoints(entry.combinedScore || 0)}</div>,
     }))
   }, [leaderboardData, sort])
 
