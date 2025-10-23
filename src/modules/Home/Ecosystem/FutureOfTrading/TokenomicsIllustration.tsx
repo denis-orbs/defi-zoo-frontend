@@ -17,9 +17,15 @@ function BoxText({ x, y, text }: BoxTextProps) {
   )
 }
 
-export function TokenomicsIllustration() {
+export function TokenomicsIllustration({
+  colorCard,
+  icons,
+}: {
+  colorCard?: string
+  icons?: { holders?: string; lps?: string; traders?: string; protocols?: string }
+}) {
   const { currentColors, currentProject } = useProject()
-
+  const principalColorCard = colorCard || currentColors.neutral[950]
   return (
     <div className='relative'>
       <svg
@@ -355,15 +361,14 @@ export function TokenomicsIllustration() {
 
         {/* veToken Holders Box */}
         <g filter='url(#filter0_b_162_5344)'>
-          <rect x='174' width='139' height='103.363' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='174' width='139' height='103.363' rx='8' fill={principalColorCard} />
           {/* Project Logo */}
           <image
-            href={currentProject.veNft.logoURI}
+            href={icons?.holders ? icons.holders : currentProject.veNft.logoURI}
             x='227.818'
             y='20'
             width='31.3632'
             height='31.3631'
-            className='rounded-full'
           />
           {/* Project Name + Holders text */}
           <BoxText x={243.5} y={77.363} text={`${currentProject.veNft.symbol} Holders`} />
@@ -371,69 +376,77 @@ export function TokenomicsIllustration() {
 
         {/* Traders Box */}
         <g filter='url(#filter1_b_162_5344)'>
-          <rect x='5' y='325' width='110' height='92' rx='8' fill={currentColors.neutral[950]} />
-          <circle cx='60' cy='355' r='18' fill={currentColors.neutral[900]} />
-          <path
-            d='M63.8888 362V360.444C63.8888 359.619 63.561 358.828 62.9776 358.244C62.3941 357.661 61.6028 357.333 60.7777 357.333H54.5554C53.7303 357.333 52.939 357.661 52.3556 358.244C51.7721 358.828 51.4443 359.619 51.4443 360.444V362'
-            stroke={currentColors.primary[600]}
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
-          <path
-            d='M57.6667 354.222C59.3849 354.222 60.7778 352.829 60.7778 351.111C60.7778 349.393 59.3849 348 57.6667 348C55.9484 348 54.5555 349.393 54.5555 351.111C54.5555 352.829 55.9484 354.222 57.6667 354.222Z'
-            stroke={currentColors.primary[600]}
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
-          <path
-            d='M68.5556 362V360.444C68.5551 359.755 68.3257 359.085 67.9034 358.541C67.481 357.996 66.8897 357.607 66.2223 357.434'
-            stroke={currentColors.primary[600]}
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
-          <path
-            d='M63.111 348.101C63.7802 348.272 64.3733 348.662 64.7969 349.207C65.2205 349.753 65.4504 350.424 65.4504 351.115C65.4504 351.806 65.2205 352.477 64.7969 353.023C64.3733 353.568 63.7802 353.958 63.111 354.129'
-            stroke={currentColors.primary[600]}
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
+          <rect x='5' y='325' width='110' height='92' rx='8' fill={principalColorCard} />
+
+          {icons?.traders ? (
+            <image
+              href={icons.traders}
+              width='40'
+              height='35'
+              x={60}
+              y={355}
+              transform='translate(-20, -10.5)'
+              preserveAspectRatio='xMidYMid meet'
+            />
+          ) : (
+            <>
+              <circle cx='60' cy='355' r='18' fill={currentColors.neutral[900]} />
+              <path
+                d='M63.8888 362V360.444C63.8888 359.619 63.561 358.828 62.9776 358.244C62.3941 357.661 61.6028 357.333 60.7777 357.333H54.5554C53.7303 357.333 52.939 357.661 52.3556 358.244C51.7721 358.828 51.4443 359.619 51.4443 360.444V362'
+                stroke={currentColors.primary[600]}
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+              <path
+                d='M57.6667 354.222C59.3849 354.222 60.7778 352.829 60.7778 351.111C60.7778 349.393 59.3849 348 57.6667 348C55.9484 348 54.5555 349.393 54.5555 351.111C54.5555 352.829 55.9484 354.222 57.6667 354.222Z'
+                stroke={currentColors.primary[600]}
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+              <path
+                d='M68.5556 362V360.444C68.5551 359.755 68.3257 359.085 67.9034 358.541C67.481 357.996 66.8897 357.607 66.2223 357.434'
+                stroke={currentColors.primary[600]}
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+              <path
+                d='M63.111 348.101C63.7802 348.272 64.3733 348.662 64.7969 349.207C65.2205 349.753 65.4504 350.424 65.4504 351.115C65.4504 351.806 65.2205 352.477 64.7969 353.023C64.3733 353.568 63.7802 353.958 63.111 354.129'
+                stroke={currentColors.primary[600]}
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </>
+          )}
+
           <BoxText x={60} y={399} text='Traders' />
         </g>
 
         {/* Fees Box */}
         <g filter='url(#filter2_b_162_5344)'>
-          <rect y='191' width='120' height='64' rx='8' fill={currentColors.neutral[950]} />
+          <rect y='191' width='120' height='64' rx='8' fill={principalColorCard} />
           <BoxText x={60} y={223} text='Fees' />
         </g>
 
         {/* Protocols Box */}
         <g filter='url(#filter3_b_162_5344)'>
-          <rect x='368' y='191' width='120' height='64' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='368' y='191' width='120' height='64' rx='8' fill={principalColorCard} />
           <BoxText x={428} y={213} text='Voting' />
           <BoxText x={428} y={233} text='Incentives' />
         </g>
 
         {/* LPs Box */}
         <g filter='url(#filter4_b_162_5344)'>
-          <rect x='189' y='347' width='110' height='48' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='189' y='347' width='110' height='48' rx='8' fill={principalColorCard} />
           {/* Chain Token Image */}
-          <image
-            href={NATIVE_CURRENCY[currentProject.chain.id].logoURI}
-            x='224.5'
-            y='361'
-            width='24'
-            height='24'
-            clipPath='url(#imageClip)'
-          />
-          <defs>
-            <clipPath id='imageClip'>
-              <circle cx='236.5' cy='373' r='12' />
-            </clipPath>
-          </defs>
+          {icons?.lps ? (
+            <image href={icons.lps} x='210' y='357' width='30' height='30' />
+          ) : (
+            <image href={NATIVE_CURRENCY[currentProject.chain.id].logoURI} x='224.5' y='361' width='24' height='24' />
+          )}
           <text
             x='259.988'
             y='374'
@@ -449,32 +462,46 @@ export function TokenomicsIllustration() {
 
         {/* Emissions Box */}
         <g filter='url(#filter6_b_162_5344)'>
-          <rect x='184' y='183' width='120' height='64' rx='8' fill={currentColors.neutral[950]} />
+          <rect x='184' y='183' width='120' height='64' rx='8' fill={principalColorCard} />
           <BoxText x={244} y={205} text={`$${currentProject.oToken.symbol}`} />
           <BoxText x={244} y={225} text='Emissions' />
         </g>
 
         {/* Protocol Bribes Box */}
         <g filter='url(#filter7_b_162_5344)'>
-          <rect x='371' y='325' width='110' height='92' rx='8' fill={currentColors.neutral[950]} />
-          <circle cx='428' cy='355' r='18' fill={currentColors.neutral[900]} />
-          <path
-            d='M428.365 347.703L433.592 350.69L428 353.925L422.408 350.69L427.632 347.705L427.635 347.703C427.746 347.639 427.872 347.605 428 347.605C428.128 347.605 428.254 347.639 428.365 347.703Z'
-            fill={currentColors.primary[600]}
-          />
-          <path
-            d='M427.062 355.549V361.969L421.802 358.963L421.801 358.962C421.691 358.898 421.599 358.806 421.535 358.696C421.471 358.586 421.438 358.46 421.438 358.332V352.295L427.062 355.549Z'
-            fill={currentColors.primary[600]}
-          />
-          <path
-            d='M428.938 361.969L434.198 358.963L434.199 358.962C434.309 358.898 434.401 358.806 434.465 358.696C434.528 358.586 434.562 358.46 434.562 358.333L434.563 352.295L428.938 355.549V361.969Z'
-            fill={currentColors.primary[600]}
-          />
-          <path
-            d='M426.7 346.078C427.095 345.85 427.544 345.73 428 345.73C428.456 345.73 428.905 345.85 429.3 346.078L429.302 346.079L435.135 349.413C435.455 349.597 435.731 349.847 435.945 350.144C435.999 350.199 436.046 350.261 436.087 350.331C436.121 350.39 436.148 350.452 436.168 350.515C436.345 350.872 436.437 351.266 436.438 351.665V358.333C436.437 358.79 436.316 359.239 436.088 359.634C435.859 360.03 435.531 360.358 435.135 360.586L435.132 360.589L429.302 363.92L429.3 363.921C429.03 364.076 428.736 364.182 428.431 364.233C428.302 364.3 428.155 364.337 428 364.337C427.845 364.337 427.698 364.3 427.569 364.233C427.264 364.182 426.97 364.076 426.7 363.921L426.698 363.92L420.868 360.589L420.865 360.586C420.469 360.358 420.141 360.03 419.912 359.634C419.684 359.239 419.563 358.791 419.562 358.334V351.666C419.563 351.266 419.655 350.872 419.832 350.514C419.852 350.452 419.879 350.39 419.914 350.331C419.954 350.262 420.001 350.2 420.054 350.145C420.269 349.847 420.545 349.597 420.865 349.413L420.868 349.411L426.7 346.078Z'
-            stroke={currentColors.primary[600]}
-            strokeWidth='1'
-          />
+          <rect x='371' y='325' width='110' height='92' rx='8' fill={principalColorCard} />
+          {icons?.protocols ? (
+            <image
+              href={icons.protocols}
+              width='40'
+              height='35'
+              x={428}
+              y={355}
+              transform='translate(-20, -10.5)'
+              preserveAspectRatio='xMidYMid meet'
+            />
+          ) : (
+            <>
+              <circle cx='428' cy='355' r='18' fill={currentColors.neutral[900]} />
+              <path
+                d='M428.365 347.703L433.592 350.69L428 353.925L422.408 350.69L427.632 347.705L427.635 347.703C427.746 347.639 427.872 347.605 428 347.605C428.128 347.605 428.254 347.639 428.365 347.703Z'
+                fill={currentColors.primary[600]}
+              />
+              <path
+                d='M427.062 355.549V361.969L421.802 358.963L421.801 358.962C421.691 358.898 421.599 358.806 421.535 358.696C421.471 358.586 421.438 358.46 421.438 358.332V352.295L427.062 355.549Z'
+                fill={currentColors.primary[600]}
+              />
+              <path
+                d='M428.938 361.969L434.198 358.963L434.199 358.962C434.309 358.898 434.401 358.806 434.465 358.696C434.528 358.586 434.562 358.46 434.562 358.333L434.563 352.295L428.938 355.549V361.969Z'
+                fill={currentColors.primary[600]}
+              />
+              <path
+                d='M426.7 346.078C427.095 345.85 427.544 345.73 428 345.73C428.456 345.73 428.905 345.85 429.3 346.078L429.302 346.079L435.135 349.413C435.455 349.597 435.731 349.847 435.945 350.144C435.999 350.199 436.046 350.261 436.087 350.331C436.121 350.39 436.148 350.452 436.168 350.515C436.345 350.872 436.437 351.266 436.438 351.665V358.333C436.437 358.79 436.316 359.239 436.088 359.634C435.859 360.03 435.531 360.358 435.135 360.586L435.132 360.589L429.302 363.92L429.3 363.921C429.03 364.076 428.736 364.182 428.431 364.233C428.302 364.3 428.155 364.337 428 364.337C427.845 364.337 427.698 364.3 427.569 364.233C427.264 364.182 426.97 364.076 426.7 363.921L426.698 363.92L420.868 360.589L420.865 360.586C420.469 360.358 420.141 360.03 419.912 359.634C419.684 359.239 419.563 358.791 419.562 358.334V351.666C419.563 351.266 419.655 350.872 419.832 350.514C419.852 350.452 419.879 350.39 419.914 350.331C419.954 350.262 420.001 350.2 420.054 350.145C420.269 349.847 420.545 349.597 420.865 349.413L420.868 349.411L426.7 346.078Z'
+                stroke={currentColors.primary[600]}
+                strokeWidth='1'
+              />
+            </>
+          )}
           <BoxText x={428} y={399} text='Protocols' />
         </g>
 

@@ -9,6 +9,10 @@ import extraRewarderAbi from './extraRewarder.json'
 import factoryAbi from './factory.json'
 import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
+import algebraPoolAbi from './integral/algebraPoolAbi'
+import gammaIntegralUniProxyAbi from './integral/gammaIntegralUniProxy'
+import integralNonfungiblePositionManagerAbi from './integral/nonfungiblePositionManager'
+import merklDistributorAbi from './merklDistributor'
 import merkleTreeAbi from './merkleTree.json'
 import arabicAbi from './mint/arabicNumeral.json'
 import characterSetAbi from './mint/characterSet.json'
@@ -40,6 +44,7 @@ import voterAbi from './voter'
 import wbnbAbi from './wbnb.json'
 
 export {
+  algebraPoolAbi,
   arabicAbi,
   bribeAbi,
   bribeTokenAbi,
@@ -54,9 +59,12 @@ export {
   extraRewarderAbi,
   factoryAbi,
   flashRedeemerUniswapV3Abi,
+  gammaIntegralUniProxyAbi,
   gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
+  integralNonfungiblePositionManagerAbi,
+  merklDistributorAbi,
   merkleTreeAbi,
   minterAbi,
   multiCallAbi,

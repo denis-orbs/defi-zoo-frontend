@@ -31,10 +31,14 @@ export default function SelectPair({
   const { t } = useTranslation()
   const chainId = useChainId()
   const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
+  const isClassicDexEnabled = isFeatureEnabled(chainId, FeatureFlag.ClassicDex)
+  const isAlgebraIntegralEnabled = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
+  const integralAndManualStrategyEnabled = isManualStrategyEnabled && isAlgebraIntegralEnabled
 
   const poolTypesData = useMemo(() => {
-    const selections = [
-      {
+    const selections = []
+    if (isManualStrategyEnabled) {
+      selections.push({
         content: (
           <div className='flex flex-1 flex-col gap-1'>
             <TextHeading>{t('Concentrated Liquidity')}</TextHeading>
@@ -45,10 +49,27 @@ export default function SelectPair({
         onClickHandler: () => {
           setPairType(PAIR_TYPES.LSD)
         },
-      },
-    ]
+      })
+    }
 
-    if (isManualStrategyEnabled) {
+    if (isAlgebraIntegralEnabled) {
+      selections.push({
+        content: (
+          <div className='flex flex-1 flex-col gap-1'>
+            <TextHeading>
+              {integralAndManualStrategyEnabled ? t('Integral Liquidity') : t('Concentrated Liquidity')}
+            </TextHeading>
+            <Paragraph className='text-sm'>{t('Conc Desc')}</Paragraph>
+          </div>
+        ),
+        active: pairType === PAIR_TYPES.INTEGRAL,
+        onClickHandler: () => {
+          setPairType(PAIR_TYPES.INTEGRAL)
+        },
+      })
+    }
+
+    if (isClassicDexEnabled) {
       selections.push(
         {
           content: (
@@ -69,23 +90,31 @@ export default function SelectPair({
               <Paragraph className='text-sm'>{t('Classic Desc')}</Paragraph>
             </div>
           ),
-          active: pairType === PAIR_TYPES.CLASSIC,
+          active: pairType === PAIR_TYPES.VOLATILE,
           onClickHandler: () => {
-            setPairType(PAIR_TYPES.CLASSIC)
+            setPairType(PAIR_TYPES.VOLATILE)
           },
         },
       )
     }
 
     return selections
-  }, [pairType, setPairType, t, isManualStrategyEnabled])
+  }, [
+    pairType,
+    setPairType,
+    t,
+    isClassicDexEnabled,
+    isManualStrategyEnabled,
+    isAlgebraIntegralEnabled,
+    integralAndManualStrategyEnabled,
+  ])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
-    if (!isManualStrategyEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.CLASSIC)) {
+    if (!isClassicDexEnabled && (pairType === PAIR_TYPES.STABLE || pairType === PAIR_TYPES.VOLATILE)) {
       setPairType(PAIR_TYPES.LSD)
     }
-  }, [isManualStrategyEnabled, pairType, setPairType])
+  }, [isClassicDexEnabled, pairType, setPairType])
 
   return (
     <>

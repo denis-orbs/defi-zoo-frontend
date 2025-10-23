@@ -8,6 +8,7 @@ import ServerTable from '@/components/serverTable'
 import { Paragraph, TextHeading } from '@/components/typography'
 import UniApr from '@/components/uniApr'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { PoolType } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { Pair } from '@/state/pairs/types'
 
@@ -36,7 +37,13 @@ function filterPairsBySearch(pairs: Pair[], searchText: string): Pair[] {
 }
 
 // Format pair data for display
-function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDetails: boolean = true) {
+function formatPairData(
+  pair: Pair,
+  idx: number,
+  isLoading: boolean,
+  showAllDetails: boolean = true,
+  existConcLiquidity: boolean = false,
+) {
   // Use gauge TVL when showAllDetails is false, otherwise use overall pool TVL
   const totalLiquidity = showAllDetails
     ? pair.tvlUSD || 0
@@ -63,6 +70,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDeta
         .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
       return Math.max(max, subpoolExtraRewardsApr)
     }, 0) || 0
+  const noClick = pair?.highApr === 0 && pair?.points?.length === 0
   return {
     id: `pair-${pair.symbol}-${idx}`,
     symbol: pair.symbol,
@@ -99,7 +107,8 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDeta
             <div className='flex flex-col gap-1 '>
               <TextHeading>{pair?.symbol}</TextHeading>
               <Paragraph className='text-sm'>
-                {pair?.manager} {pair?.type}
+                {pair?.manager}{' '}
+                {pair?.type === PoolType.INTEGRAL && !existConcLiquidity ? PoolType.CONCENTRATED : pair?.type}
               </Paragraph>
             </div>
           </>
@@ -117,7 +126,7 @@ function formatPairData(pair: Pair, idx: number, isLoading: boolean, showAllDeta
               apr={maxTotalApr}
               subPools={pair.subpools}
               boosted={pair?.subpools?.some(sub => (sub?.extraRewards || []).some(reward => !reward.isFinished))}
-              noClick={maxTotalApr === 0}
+              noClick={noClick}
             />
           </>
         )}
@@ -180,6 +189,7 @@ interface PoolsTableProps {
   currentSort?: string
   isDescSort?: boolean
   currentTab?: string
+  existConcLiquidity?: boolean
 }
 
 export default function PoolsTable({
@@ -190,6 +200,7 @@ export default function PoolsTable({
   currentSort = 'liquidity',
   isDescSort = true,
   currentTab,
+  existConcLiquidity,
 }: PoolsTableProps) {
   const { t } = useTranslation()
   const chainId = useChainId()
@@ -202,7 +213,10 @@ export default function PoolsTable({
 
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
-  const formattedPairs = searchFilteredPairs.map(pair => formatPairData(pair, 0, false, showAllDetails))
+
+  const formattedPairs = searchFilteredPairs.map(pair =>
+    formatPairData(pair, 0, false, showAllDetails, existConcLiquidity),
+  )
 
   // Sort the pairs
   const sortedPairs = [...formattedPairs].sort((a, b) => {
@@ -277,19 +291,19 @@ export default function PoolsTable({
       // Only volume/fees are hidden, extra rewards is shown - redistribute 30% total
       switch (option.value) {
         case 'pool':
-          adjustedWidth = 'lg:w-[25%] w-full' // was 22.5%, now +2.5%
+          adjustedWidth = 'lg:w-[30%] w-full' // was 22.5%, now +2.5%
           break
         case 'apr':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 17.5%, now +2.5%
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // was 17.5%, now +2.5%
           break
         case 'extraApr':
-          adjustedWidth = 'lg:w-[15%] w-1/2' // unchanged
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // unchanged
           break
         case 'liquidity':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[15%] w-1/2' // was 15%, now +5%
           break
         case 'actions':
-          adjustedWidth = 'lg:w-[20%] w-full' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[10%] w-full' // was 15%, now +5%
           break
         default:
           adjustedWidth = option.width

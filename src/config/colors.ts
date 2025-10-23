@@ -1,7 +1,7 @@
 import { createThemes } from 'tw-colors'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { injective, injectiveEvmTestnet, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, plasma, SupportedChainIds } from './chains'
 
 type ColorScale = {
   [_key in 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950]?: string
@@ -242,6 +242,138 @@ export const injectiveTheme: ThemeColors = {
   rose: '#FFE4E6',
   focus: '#79B1F9',
 }
+export const ionexTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#E0F7FF', // Very light plasma blue
+    200: '#B3EFFF', // Light plasma blue
+    300: '#7AE0FF', // Medium plasma blue
+    400: '#3CCFFF', // Bright plasma blue
+    500: '#00BFFF', // Deep sky blue (primary)
+    600: '#00A8E6', // Deeper plasma blue
+    700: '#0088CC', // Strong plasma blue
+    800: '#0066A3', // Dark plasma blue
+    900: '#004477', // Very dark plasma blue
+    950: '#002244', // Nearly navy plasma
+  },
+  secondary: {
+    200: '#E6F3FF', // Very light electric blue
+    400: '#66C2FF', // Light electric blue
+    600: '#0099FF', // Electric blue
+    800: '#003D66', // Dark navy
+  },
+  tertiary: {
+    200: '#F0F8FF', // Alice blue (clean, professional)
+    400: '#87CEEB', // Sky blue (friendly)
+    600: '#4169E1', // Royal blue (premium)
+    800: '#191970', // Midnight blue (depth)
+  },
+  neutral: {
+    50: '#F8FAFC', // Almost white with blue hint
+    100: '#F1F5F9', // Light cool gray
+    200: '#E2E8F0', // Cool light gray
+    300: '#CBD5E1', // Medium cool gray
+    400: '#94A3B8', // Medium gray with blue tint
+    500: '#64748B', // Balanced cool gray
+    600: '#475569', // Dark cool gray
+    700: '#334155', // Darker cool gray
+    800: '#1E293B', // Very dark blue-gray
+    900: '#0F172A', // Almost black with blue
+    950: '#020617', // Nearly black
+  },
+  buttonText: '#FFFFFF', // Pure white for contrast
+  rose: '#FFE4E6', // Keep standard rose for success
+  focus: '#00BFFF', // Plasma blue for focus states
+}
+
+// Alternative green theme option
+export const ionexGreenTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#E6FFFA', // Very light electric mint
+    200: '#B3FFF0', // Light electric mint
+    300: '#7AFFD9', // Medium electric mint
+    400: '#3DFFC7', // Bright electric mint
+    500: '#00FFB3', // Electric plasma green (primary)
+    600: '#00CC8A', // Deep electric mint
+    700: '#009966', // Strong plasma green
+    800: '#006644', // Dark plasma green
+    900: '#003322', // Very dark green
+    950: '#001f14', // Forest green depth
+  },
+  secondary: {
+    200: '#E6FFF5', // Very light mint
+    400: '#66FF99', // Light electric green
+    600: '#00FF66', // Pure electric green
+    800: '#003318', // Dark forest
+  },
+  tertiary: {
+    200: '#F0FFF4', // Honeydew (clean)
+    400: '#90EE90', // Light green (friendly)
+    600: '#32CD32', // Lime green (vibrant)
+    800: '#228B22', // Forest green (stable)
+  },
+  neutral: {
+    50: '#F8FDF8', // Very light with green hint
+    100: '#F1FBF1', // Light with green tint
+    200: '#E8F5E8', // Light gray-green
+    300: '#D1E7D1', // Medium light gray-green
+    400: '#9CA89C', // Medium gray-green
+    500: '#6B7B6B', // Balanced gray-green
+    600: '#4A5A4A', // Dark gray-green
+    700: '#3A4A3A', // Darker gray-green
+    800: '#2A3A2A', // Very dark gray-green
+    900: '#1A251A', // Almost black-green
+    950: '#0F1A0F', // Nearly black-green
+  },
+  buttonText: '#FFFFFF',
+  rose: '#FFE4E6',
+  focus: '#00FFB3',
+}
+
+export const snapTheme: ThemeColors = {
+  ...sharedColors,
+  primary: {
+    100: '#200E17',
+    200: '#341925',
+    300: '#5A2D42',
+    400: '#814260',
+    500: '#A7567D',
+    600: '#CE6B9A',
+    700: '#D889AE',
+    800: '#E2A6C2',
+    900: '#EBC4D7',
+    950: '#F5E1EB',
+  },
+  neutral: {
+    50: '#ECF1F7',
+    100: '#D8E0EA',
+    200: '#E6ECFF',
+    300: '#909BA9',
+    400: '#7E8096',
+    500: '#5B5D72',
+    600: '#464963',
+    700: '#2F3146',
+    800: '#252634',
+    900: '#1D1E2A',
+    950: '#181823',
+  },
+  secondary: {
+    200: '#FABCDB',
+    400: '#D889AE',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  tertiary: {
+    200: '#FABCDB',
+    400: '#EBC4D7',
+    600: '#DD4A8B',
+    800: '#7D204C',
+  },
+  buttonText: '#ffffff',
+  rose: '#FFE4E6',
+  focus: '#D889AE',
+}
 
 export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [linea.id]: lynexColors,
@@ -250,6 +382,8 @@ export const colorThemes: Record<SupportedChainIds, ThemeColors> = {
   [unichain.id]: catexTheme,
   [injective.id]: injectiveTheme,
   [injectiveEvmTestnet.id]: injectiveTheme,
+  [plasma.id]: ionexGreenTheme,
+  [tac.id]: snapTheme,
 }
 
 export type ThemeIds = {

@@ -1,5 +1,5 @@
 import { defineChain } from 'viem'
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 // Define Injective EVM Chains
 export const injectiveEvmTestnet = defineChain({
@@ -57,8 +57,37 @@ export const injective = defineChain({
 })
 
 export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
+
+// TODO: Remove as soon as Viem adds multicall address to default plasma chain
+export const plasma = defineChain({
+  id: 9745,
+  name: 'Plasma',
+  nativeCurrency: {
+    name: 'Plasma',
+    symbol: 'XPL',
+    decimals: 18,
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://rpc.plasma.to'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'PlasmaScan',
+      url: 'https://plasmascan.to',
+    },
+  },
+  contracts: {
+    multicall3: {
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+      blockCreated: 42,
+    },
+  },
+})
+
 // Add supported chains here
-export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injective, unichain, injectiveEvmTestnet]
+export const SUPPORTED_CHAINS = [linea, zircuit, polygon, injective, unichain, injectiveEvmTestnet, plasma, tac]
 
 export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
 
@@ -71,6 +100,8 @@ export const CHAIN_QUERY_PARAM_NAMES: Record<SupportedChainIds, string> = {
   [unichain.id]: 'unichain',
   [injective.id]: 'injective',
   [injectiveEvmTestnet.id]: 'injective-evm-testnet',
+  [plasma.id]: 'plasma',
+  [tac.id]: 'tac',
 }
 
 // Helper functions for chains
@@ -149,6 +180,8 @@ export const CHAIN_CLAIM_GAS: Record<SupportedChainIds, string> = {
   [unichain.id]: '12000000',
   [injective.id]: '8000000',
   [injectiveEvmTestnet.id]: '8000000',
+  [plasma.id]: '12000000',
+  [tac.id]: '12000000',
 }
 
 export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
@@ -158,6 +191,8 @@ export const CHAIN_POOL_LIMIT_THRESHOLD: Record<SupportedChainIds, string> = {
   [unichain.id]: '',
   [injective.id]: 'onlyIsAlive=true',
   [injectiveEvmTestnet.id]: 'onlyIsAlive=true',
+  [plasma.id]: '',
+  [tac.id]: '',
 }
 
 export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
@@ -167,4 +202,6 @@ export const V1_MULTI_CHAIN_START_TIME: Record<SupportedChainIds, number> = {
   [unichain.id]: 0,
   [injective.id]: 0,
   [injectiveEvmTestnet.id]: 0,
+  [plasma.id]: 0,
+  [tac.id]: 1735689600,
 }

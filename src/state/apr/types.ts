@@ -11,6 +11,8 @@ export interface ExtraReward {
   apr: number
   symbol: string
   logoURI: string
+  amount?: number
+  amountUsd?: number
 }
 
 export interface SubPool {
@@ -23,6 +25,10 @@ export interface SubPool {
   }
   extraRewards?: ExtraReward[]
   points?: PointData[]
+  // For integral pools
+  highApr?: number
+  lowApr?: number
+  apr?: number
 }
 
 export interface AprDisplayProps {

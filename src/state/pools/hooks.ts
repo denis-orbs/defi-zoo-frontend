@@ -1,17 +1,28 @@
+/* eslint-disable import/no-cycle */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { PoolType } from '@/constant'
 import useWallet from '@/hooks/useWallet'
 import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
 import { useApproveToken, useOptionsToken, useUserBalances } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
+import { useIntegralPositions } from '@/state/integral/positions/hooks'
+import { useGetAllRewardsMerkl } from '@/state/merkl'
 
 import { claimAllGaugeRewards, claimGaugeRewards, stakeInGauge, unstakeFromGauge } from './mutations'
-import { enrichPoolsWithGaugeData, fetchPools, fetchUserPoolData, fetchVerifiedPools } from './queries'
+import {
+  enrichPoolsWithGaugeData,
+  fetchPools,
+  fetchUserIntegralPoolData,
+  fetchUserPoolData,
+  fetchVerifiedPools,
+} from './queries'
 import { Pool } from './types'
+import { useIntegralPools } from '../integral/pools/hooks'
 
 /**
  * Primary hook for fetching and managing pool data.
@@ -34,17 +45,25 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const chainId = useChainId()
   const { address } = useAccount()
   const { data: assets } = useUserBalances()
+  // TODO: refactor as pools are currently returned by API too
+  const { pools: integralPools } = useIntegralPools()
+  const { positions } = useIntegralPositions()
+  const { data: merklRewards } = useGetAllRewardsMerkl()
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
     queryKey: ['basePools', chainId, assets],
     queryFn: async () => {
       const pools = await fetchPools({ chainId, assets })
-      return enrichPoolsWithGaugeData(pools, assets)
+      return enrichPoolsWithGaugeData(pools, assets, merklRewards)
     },
     enabled: Boolean(chainId && assets?.length > 0),
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const basePoolsIsLoading = basePoolsQuery.isLoading || basePoolsQuery.isFetching || basePoolsQuery.isRefetching
@@ -59,6 +78,10 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
       }),
     placeholderData: prev => prev || { pools: initialPools, hasChanges: false },
     enabled: !!basePoolsQuery.data && !basePoolsIsLoading,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
   const hasChanges = verifiedPoolsQuery.data?.hasChanges
@@ -66,10 +89,18 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
 
   // Use verified pools if available, otherwise use base pools
   const currentPools = poolData ?? initialPools ?? []
-
   // Step 3: Add user-specific data if wallet is connected
   const userPoolsQuery = useQuery<Pool[], Error>({
-    queryKey: ['pools', chainId, 'user', address, currentPools],
+    queryKey: [
+      'pools',
+      chainId,
+      'user',
+      address,
+      currentPools
+        .map(p => p.address)
+        .sort()
+        .join(','),
+    ],
     queryFn: () =>
       fetchUserPoolData({
         chainId,
@@ -80,12 +111,45 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
     enabled: !!address && currentPools.length > 0 && !!assets,
     placeholderData: prev => prev || initialPools,
     refetchInterval: 60_000, // refetch every 1 minute
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   })
 
+  const mappedPools = userPoolsQuery.data ?? currentPools
+
+  const userIntegralPoolsQuery = useQuery<Pool[], Error>({
+    queryKey: ['userIntegralPools', chainId, address, integralPools?.map(p => p.id).join(',')],
+    queryFn: () => {
+      const mappedIntegralPools = integralPools.map(pool => {
+        const pos = positions.filter(
+          position => position.pool.toLowerCase() === pool.id.toLowerCase() && Number(position.liquidity) > 0,
+        )
+        return {
+          ...pool,
+          positions: pos,
+        }
+      })
+      return fetchUserIntegralPoolData({
+        integralPools: mappedIntegralPools,
+        basePools: mappedPools,
+      })
+    },
+    enabled: Boolean(integralPools) && userPoolsQuery.data?.length > 0,
+    placeholderData: prev => prev || initialPools,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
+  })
+
+  // TODO: Are results properly merged here?
+  const mergedPools = userIntegralPoolsQuery.data ?? mappedPools
+
   // Return full query object with the appropriate data
-  return address
-    ? { ...userPoolsQuery, data: userPoolsQuery.data ?? currentPools }
-    : { ...basePoolsQuery, data: currentPools }
+  return address ? { ...userPoolsQuery, data: mergedPools } : { ...basePoolsQuery, data: currentPools }
 }
 
 /**
@@ -127,6 +191,25 @@ export function useFusions() {
 }
 
 /**
+ * Hook to fetch and manage fusion pools.
+ * Filters pools to only those that are fusion pools.
+ *
+ * @returns {Object} Query object containing:
+ * @returns {Pool[]} data - Fusion pools
+ * @returns {boolean} isLoading - Loading state from base pools query
+ */
+export function useFormattedIntegralPools() {
+  const { data: pools, ...rest } = usePools()
+
+  const filteredPools = useMemo(() => pools?.filter(pool => pool.type === PoolType.INTEGRAL) ?? [], [pools])
+
+  return {
+    ...rest,
+    data: filteredPools,
+  }
+}
+
+/**
  * Hook to fetch and manage constant product pools.
  * Filters pools to only those that are constant product pools.
  *
@@ -155,6 +238,17 @@ export function usePromotedPools({ initialPools }: { initialPools?: Pool[] } = {
     ...rest,
     data: pools?.filter(pool => pool?.promoted)?.slice(0, 5) ?? [],
   }
+}
+
+/**
+ * Lightweight selector for a pools-layer Pool by id.
+ */
+export function usePoolById(poolId: Address | undefined) {
+  const { data: pools } = usePools()
+  return useMemo(() => {
+    if (!poolId) return null
+    return pools.find(p => p.address.toLowerCase() === poolId.toLowerCase()) || null
+  }, [pools, poolId])
 }
 
 /**
@@ -229,11 +323,12 @@ export function useClaimAllGaugeRewards() {
       if (!chainId) throw new Error('Missing chainId')
 
       try {
-        await claimAllGaugeRewards({
+        const receipt = await claimAllGaugeRewards({
           gaugeAddresses,
           tokensByGauge: extraRewardTokensByGauge,
           chainId,
         })
+        return receipt
       } catch (error) {
         console.error('Error claiming all gauge rewards:', error)
         throw error

@@ -11,11 +11,12 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { NATIVE_CURRENCY } from '@/config'
-import { PAIR_TYPES } from '@/constant'
+import { PAIR_TYPES, ZERO_ADDRESS } from '@/constant'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
+import { useUserBalances } from '@/state/assets'
 import { usePairs } from '@/state/pairs'
 import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
@@ -39,6 +40,8 @@ export default function V1Add({
   const { mutate: addAndStake, isPending: stakePending } = useV1AddAndStake()
   const { data: pairs } = usePairs()
   const { t } = useTranslation()
+  const { data: assets } = useUserBalances()
+  const nativeFormattedBalance = assets?.find(ele => ele.isNative).formattedBalance
 
   const pair = useMemo(() => {
     const foundPair = (pairs ?? []).find(
@@ -53,6 +56,19 @@ export default function V1Add({
     )
     return foundPair
   }, [pairs, firstAsset, secondAsset, pairType])
+
+  const getBalance = (asset, nativeBalance) => {
+    if (!asset?.formattedBalance) {
+      return new BigNumber(0)
+    }
+
+    const balance =
+      asset?.isNative || asset?.symbol === NATIVE_WRAPPED[chainId].symbol
+        ? new BigNumber(asset.formattedBalance).plus(nativeBalance || 0)
+        : new BigNumber(asset.formattedBalance)
+
+    return balance
+  }
 
   const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
   const isToNative = secondAsset?.isNative || secondAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
@@ -73,6 +89,17 @@ export default function V1Add({
 
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
+  const firstBalance = useMemo(
+    () => getBalance(firstAsset, nativeFormattedBalance),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [firstAsset, nativeFormattedBalance],
+  )
+
+  const secondBalance = useMemo(
+    () => getBalance(secondAsset, nativeFormattedBalance),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [secondAsset, nativeFormattedBalance],
+  )
   /* eslint-disable */
   const amountToWrap = useMemo(() => {
     if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) {
@@ -81,7 +108,10 @@ export default function V1Add({
 
     let result
     if (isFromNative) {
-      const amount = new BigNumber(firstAmount).times(10 ** firstAsset.decimals).toString()
+      const amount = new BigNumber(firstAmount)
+        .times(new BigNumber(10).pow(firstAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
@@ -91,7 +121,10 @@ export default function V1Add({
     }
 
     if (isToNative) {
-      const amount = new BigNumber(secondAmount).times(10 ** secondAsset.decimals).toString()
+      const amount = new BigNumber(secondAmount)
+        .times(new BigNumber(10).pow(secondAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
@@ -149,18 +182,20 @@ export default function V1Add({
   )
 
   const errorMsg = useMemo(() => {
-    let error = null
-
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
-      error = 'Invalid Amount'
-    } else if (firstAsset?.balance?.lt(firstAmount)) {
-      error = `Insufficient ${firstAsset.symbol} balance`
-    } else if (secondAsset?.balance?.lt(secondAmount)) {
-      error = `Insufficient ${secondAsset.symbol} balance`
+      return 'Enter Token amount'
     }
 
-    return error
-  }, [firstAmount, secondAmount, firstAsset, secondAsset])
+    if (new BigNumber(firstAmount || 0).gt(firstBalance)) {
+      return `Insufficient ${firstAsset?.symbol} balance`
+    }
+
+    if (new BigNumber(secondAmount || 0).gt(secondBalance)) {
+      return `Insufficient ${secondAsset?.symbol} balance`
+    }
+
+    return null
+  }, [firstAmount, secondAmount, firstBalance, secondBalance, firstAsset, secondAsset])
 
   const onAddLiquidity = useCallback(() => {
     addLiquidity({
@@ -198,17 +233,19 @@ export default function V1Add({
             <BalanceInput
               title={`${t('Asset')} 1`}
               asset={firstAsset}
-              setAsset={isFromNative ? setFirstAddress : null}
               amount={firstAmount}
+              setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
+              maxBalance={isFromNative ? firstBalance : null}
             />
             <PlusCircleIcon className='h-8 w-8 self-center stroke-primary-800' />
             <BalanceInput
               title={`${t('Asset')} 2`}
               asset={secondAsset}
-              setAsset={isToNative ? setSecondAddress : null}
               amount={secondAmount}
+              setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
+              maxBalance={isToNative ? secondBalance : null}
             />
           </div>
           {strategy ? (
@@ -274,34 +311,32 @@ export default function V1Add({
                 >
                   {errorMsg || (addPending ? t('Adding...') : t('Add'))}
                 </PrimaryButton>
-                {strategy && (strategy.subpools?.length > 0 || strategy?.gauge) && (
-                  <SecondaryButton
-                    className='flex-1'
-                    disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
-                    loading={stakePending}
-                    onClick={() => {
-                      addAndStake({
-                        pool: strategy,
-                        pair,
-                        firstAsset,
-                        secondAsset,
-                        firstAmount,
-                        secondAmount,
-                        isStable: pairType === PAIR_TYPES.STABLE,
-                        slippage,
-                        deadline,
-                        recipient: account,
-                        chainId,
-                        amountToWrap: amountToWrap?.toString(),
-                      }).then(() => {
-                        setFirstAmount('')
-                        setSecondAmount('')
-                      })
-                    }}
-                  >
-                    {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
-                  </SecondaryButton>
-                )}
+                {strategy &&
+                  (strategy.subpools?.length > 0 || (strategy?.gauge && strategy?.gauge?.address !== ZERO_ADDRESS)) && (
+                    <SecondaryButton
+                      className='flex-1'
+                      disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
+                      loading={stakePending}
+                      onClick={() => {
+                        addAndStake({
+                          pool: strategy,
+                          pair,
+                          firstAsset,
+                          secondAsset,
+                          firstAmount,
+                          secondAmount,
+                          isStable: pairType === PAIR_TYPES.STABLE,
+                          slippage,
+                          deadline,
+                          recipient: account,
+                          chainId,
+                          amountToWrap: amountToWrap?.toString(),
+                        })
+                      }}
+                    >
+                      {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
+                    </SecondaryButton>
+                  )}
               </div>
             ) : (
               <ConnectButton />

@@ -14,7 +14,7 @@ import Selector from '@/components/selector'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config'
-import { FusionRangeType } from '@/constant'
+import { FusionRangeType, PoolType } from '@/constant'
 import { ichiVaultAbi } from '@/constant/abi/fusion'
 import { useFusionPairs } from '@/context/fusionsContext'
 import { useCurrency } from '@/hooks/fusion/Tokens'
@@ -29,6 +29,7 @@ import { InfoCircleWhite, InfoIcon } from '@/svgs'
 import { fetchDefiedgeInfo } from './FusionAdd/DefiedgeAdd'
 import { fetchGammaInfo } from './FusionAdd/GammaAdd'
 import ManualStrategy from './FusionAdd/ManualStrategy'
+import IntegralStrategy from './Integral/IntegralStrategy'
 
 const feeAmount = 3000
 
@@ -93,8 +94,8 @@ export default function ChooseStrategy({
   setCurrentStep,
   strategy,
   setStrategy,
-  isAutomatic,
-  setIsAutomatic,
+  strategyMode,
+  setStrategyMode,
   isReverse,
   setIsReverse,
   isModal,
@@ -105,6 +106,7 @@ export default function ChooseStrategy({
   const { t } = useTranslation()
   const chainId = useChainId()
   const isManualStrategyEnabled = isFeatureEnabled(chainId, FeatureFlag.ManualStrategy)
+  const isAlgebraIntegralEnabled = isFeatureEnabled(chainId, FeatureFlag.AlgebraIntegral)
 
   const pair = useMemo(() => {
     const found = (pairs ?? []).find(ele => {
@@ -179,56 +181,85 @@ export default function ChooseStrategy({
   ])
 
   const strategyData = useMemo(() => {
-    if (!pair || !pair.subpools.length) return null
+    if (!pair || !pair.subpools.length || pair.subpools.filter(sub => sub.type !== PoolType.INTEGRAL).length === 0) {
+      return null
+    }
 
-    return pair.subpools.map(sub => {
-      // Calculate total APR including extra rewards
-      const extraRewardsApr = (sub?.extraRewards || [])
-        .filter(reward => !reward.isFinished)
-        .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
+    return pair.subpools
+      .filter(sub => sub.type !== PoolType.INTEGRAL)
+      .map(sub => {
+        // Calculate total APR including extra rewards
+        const extraRewardsApr = (sub?.extraRewards || [])
+          .filter(reward => !reward.isFinished)
+          .reduce((sum, reward) => sum + (Number(reward.apr) || 0), 0)
 
-      const _totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
-      const hasBoost = sub.extraRewards?.some(reward => !reward.isFinished)
+        const _totalApr = (Number(sub.gauge.apr) || 0) + extraRewardsApr
+        const hasBoost = sub.extraRewards?.some(reward => !reward.isFinished)
 
-      return {
-        content: (
-          <div className='flex flex-1 items-center justify-between'>
-            <div>
-              <TextHeading>{sub.title}</TextHeading>
-              <div className='mt-1 flex gap-2'>
-                <div className='flex items-center gap-1'>
-                  <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
-                  <AprDisplay
-                    apr={sub.gauge.apr}
-                    extraRewards={sub.extraRewards}
-                    points={sub.points}
-                    boosted={hasBoost}
-                    noClick
-                  />
-                </div>
-                <div className='flex items-center gap-1'>
-                  <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
-                  <Paragraph className='text-sm'>${formatAmount(sub.gauge.tvl)}</Paragraph>
+        return {
+          content: (
+            <div className='flex flex-1 items-center justify-between'>
+              <div>
+                <TextHeading>{sub.title}</TextHeading>
+                <div className='mt-1 flex gap-2'>
+                  <div className='flex items-center gap-1'>
+                    <TextHeading className='text-sm'>{t('APR')}:</TextHeading>
+                    <AprDisplay
+                      apr={sub.gauge.apr}
+                      extraRewards={sub.extraRewards}
+                      points={sub.points}
+                      boosted={hasBoost}
+                      noClick
+                    />
+                  </div>
+                  <div className='flex items-center gap-1'>
+                    <TextHeading className='text-sm'>{t('TVL')}:</TextHeading>
+                    <Paragraph className='text-sm'>
+                      ${formatAmount(sub.gauge.tvl > 0 ? sub.gauge.tvl : sub.tvl)}
+                    </Paragraph>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ),
-        active: strategy?.address === sub.address,
-        onClickHandler: () => {
-          setStrategy(sub)
-        },
-      }
-    })
+          ),
+          active: strategy?.address === sub.address,
+          onClickHandler: () => {
+            setStrategy(sub)
+          },
+        }
+      })
   }, [pair, strategy, setStrategy, t])
+
+  useEffect(() => {
+    if (isAlgebraIntegralEnabled && !strategyData && firstAsset && secondAsset) {
+      setStrategyMode('integral')
+      dispatch(updateSelectedPreset({ preset: null }))
+      dispatch(setInitialTokenPrice({ typedValue: '' }))
+      onStartPriceInput('')
+      onLeftRangeInput('')
+      onRightRangeInput('')
+      onChangeLiquidityRangeType(FusionRangeType.MANUAL_RANGE)
+    }
+  }, [
+    strategyData,
+    isAlgebraIntegralEnabled,
+    dispatch,
+    setStrategyMode,
+    onStartPriceInput,
+    onLeftRangeInput,
+    onRightRangeInput,
+    onChangeLiquidityRangeType,
+    firstAsset,
+    secondAsset,
+  ])
 
   const autoSelections = useMemo(() => {
     const selections = [
       {
         label: t('Automatic'),
-        active: isAutomatic,
+        active: strategyMode === 'automatic',
         onClickHandler: () => {
-          setIsAutomatic(true)
+          setStrategyMode('automatic')
           setStrategy(null)
           dispatch(updateSelectedPreset({ preset: null }))
           dispatch(setInitialTokenPrice({ typedValue: '' }))
@@ -242,9 +273,25 @@ export default function ChooseStrategy({
     if (isManualStrategyEnabled) {
       selections.push({
         label: t('Manual'),
-        active: !isAutomatic,
+        active: strategyMode === 'manual',
         onClickHandler: () => {
-          setIsAutomatic(false)
+          setStrategyMode('manual')
+          dispatch(updateSelectedPreset({ preset: null }))
+          dispatch(setInitialTokenPrice({ typedValue: '' }))
+          onStartPriceInput('')
+          onLeftRangeInput('')
+          onRightRangeInput('')
+          onChangeLiquidityRangeType(FusionRangeType.MANUAL_RANGE)
+        },
+      })
+    }
+
+    if (isAlgebraIntegralEnabled) {
+      selections.push({
+        label: isManualStrategyEnabled ? t('Integral') : t('Manual'),
+        active: strategyMode === 'integral',
+        onClickHandler: () => {
+          setStrategyMode('integral')
           dispatch(updateSelectedPreset({ preset: null }))
           dispatch(setInitialTokenPrice({ typedValue: '' }))
           onStartPriceInput('')
@@ -257,8 +304,8 @@ export default function ChooseStrategy({
 
     return selections
   }, [
-    isAutomatic,
-    setIsAutomatic,
+    strategyMode,
+    setStrategyMode,
     dispatch,
     onLeftRangeInput,
     onRightRangeInput,
@@ -267,12 +314,16 @@ export default function ChooseStrategy({
     setStrategy,
     t,
     isManualStrategyEnabled,
+    isAlgebraIntegralEnabled,
   ])
 
   // Handle automatic state transition when manual is disabled
   useEffect(() => {
-    if (!isManualStrategyEnabled && !isAutomatic) {
-      setIsAutomatic(true)
+    if (
+      (!isManualStrategyEnabled && strategyMode === 'manual') ||
+      (!isAlgebraIntegralEnabled && strategyMode === 'integral')
+    ) {
+      setStrategyMode('automatic')
       setStrategy(null)
       dispatch(updateSelectedPreset({ preset: null }))
       dispatch(setInitialTokenPrice({ typedValue: '' }))
@@ -282,8 +333,9 @@ export default function ChooseStrategy({
     }
   }, [
     isManualStrategyEnabled,
-    isAutomatic,
-    setIsAutomatic,
+    isAlgebraIntegralEnabled,
+    strategyMode,
+    setStrategyMode,
     setStrategy,
     dispatch,
     onStartPriceInput,
@@ -304,7 +356,7 @@ export default function ChooseStrategy({
             </div>
             <Selection data={autoSelections} isFull />
           </div>
-          {isAutomatic ? (
+          {strategyMode === 'automatic' ? (
             <div className='flex flex-col gap-5'>
               <div className='flex flex-col gap-3'>
                 <TextHeading>{t('Strategy')}</TextHeading>
@@ -322,17 +374,21 @@ export default function ChooseStrategy({
                 )}
               </div>
             </div>
-          ) : isManualStrategyEnabled ? (
+          ) : strategyMode === 'manual' && isManualStrategyEnabled ? (
             <ManualStrategy
               firstAsset={firstAsset}
               secondAsset={secondAsset}
               isReverse={isReverse}
               setIsReverse={setIsReverse}
             />
+          ) : strategyMode === 'integral' && isAlgebraIntegralEnabled ? (
+            <div className='flex flex-col gap-5'>
+              <IntegralStrategy fromAddress={firstAsset.address} toAddress={secondAsset.address} isModal={isModal} />
+            </div>
           ) : null}
         </div>
       </div>
-      {isAutomatic && (
+      {strategyMode === 'automatic' && (
         <div className={cn('mt-auto inline-flex w-full flex-col pt-5', isModal && 'px-3 pt-3 lg:px-6')}>
           <EmphasisButton
             disabled={!strategy}

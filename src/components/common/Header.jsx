@@ -190,6 +190,7 @@ function ChainMobileSelect({ t }) {
 }
 
 function Header() {
+  const [scrolled, setScrolled] = useState(false)
   const [selected, setSelected] = useState(null)
   const [openMenu, setOpenMenu] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -228,6 +229,15 @@ function Header() {
             // isHighlight: true,
           }
         : null,
+      isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi)
+        ? {
+            label: t('Perps'),
+            onClickHandler: () => {
+              window.open('https://pro.ionex.trade/', '_blank')
+            },
+            isHighlight: true,
+          }
+        : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
             label: t('Pools'),
@@ -236,7 +246,7 @@ function Header() {
               push('/pools')
             },
             onMouseEnter: () => router.prefetch('/pools'),
-            isHighlight: true,
+            isHighlight: !isFeatureEnabled(chainId, FeatureFlag.IsPerpsFugazzi),
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
@@ -254,38 +264,46 @@ function Header() {
             label: t('Dashboard'),
             active: pathname.includes('/dashboard'),
             onClickHandler: () => push('/dashboard'),
-            sub: [
-              {
-                heading: t('My Assets'),
-                subheading: t('View your assets'),
-                onClickHandler: () => push('/dashboard'),
-              },
-              {
-                heading: t('Lock'),
-                subheading: t('Lock your tokens'),
-                onClickHandler: () => push('/dashboard/lock'),
-              },
-              {
-                heading: t('Delegate'),
-                subheading: t('Delegate your tokens'),
-                onClickHandler: () => push('/dashboard/delegation'),
-              },
-              {
-                heading: t('Vote'),
-                subheading: t('Participate in governance'),
-                onClickHandler: () => push('/dashboard/vote'),
-              },
-              {
-                heading: t('Rewards'),
-                subheading: t('View your rewards'),
-                onClickHandler: () => push('/dashboard/rewards'),
-              },
-              {
-                heading: t('Options'),
-                subheading: t('Manage your options'),
-                onClickHandler: () => push('/dashboard/options'),
-              },
-            ],
+            sub: isFeatureEnabled(chainId, FeatureFlag.ProtocolTokenIsLive)
+              ? [
+                  {
+                    heading: t('My Assets'),
+                    subheading: t('View your assets'),
+                    onClickHandler: () => push('/dashboard'),
+                  },
+                  {
+                    heading: t('Lock'),
+                    subheading: t('Lock your tokens'),
+                    onClickHandler: () => push('/dashboard/lock'),
+                  },
+                  {
+                    heading: t('Delegate'),
+                    subheading: t('Delegate your tokens'),
+                    onClickHandler: () => push('/dashboard/delegation'),
+                  },
+                  {
+                    heading: t('Vote'),
+                    subheading: t('Participate in governance'),
+                    onClickHandler: () => push('/dashboard/vote'),
+                  },
+                  {
+                    heading: t('Rewards'),
+                    subheading: t('View your rewards'),
+                    onClickHandler: () => push('/dashboard/rewards'),
+                  },
+                  {
+                    heading: t('Options'),
+                    subheading: t('Manage your options'),
+                    onClickHandler: () => push('/dashboard/options'),
+                  },
+                ]
+              : [
+                  {
+                    heading: t('My Assets'),
+                    subheading: t('View your assets'),
+                    onClickHandler: () => push('/dashboard'),
+                  },
+                ],
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Optimize)
@@ -297,6 +315,13 @@ function Header() {
             },
             onMouseEnter: () => router.prefetch('/optimize'),
             isHighlight: chainId !== unichain.id,
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Blog) && currentProject.socials.medium !== ''
+        ? {
+            label: t('Blog'),
+            active: pathname.includes('/blog'),
+            onClickHandler: () => window.open(currentProject.socials.medium, '_blank'),
           }
         : null,
       {
@@ -333,7 +358,13 @@ function Header() {
           {
             heading: t('Bridge'),
             subheading: `${t('Bridge to')} ${currentProject.chain.name}`,
-            onClickHandler: () => push('/bridge'),
+            onClickHandler: () => {
+              if (currentProject.externalBridge) {
+                window.open(currentProject.externalBridge, '_blank')
+              } else {
+                push('/bridge')
+              }
+            },
           },
           isFeatureEnabled(chainId, FeatureFlag.Dashboard)
             ? {
@@ -349,7 +380,7 @@ function Header() {
               goToDoc(currentProject.socials.docs)
             },
           },
-          !isFeatureEnabled(chainId, FeatureFlag.Roar2EarnMainNav)
+          isFeatureEnabled(chainId, FeatureFlag.Roar2EarnSubMenu)
             ? {
                 heading: t('Roar2Earn'),
                 subheading: t('Create content, roar loud, earn rewards'),
@@ -372,44 +403,48 @@ function Header() {
           push('/dashboard')
         },
       },
-      {
-        label: 'Lock',
-        active: pathname === '/dashboard/lock',
-        onClickHandler: () => {
-          push('/dashboard/lock')
-        },
-      },
-      {
-        label: 'Delegate',
-        active: pathname === '/dashboard/delegation',
-        onClickHandler: () => {
-          push('/dashboard/delegation')
-        },
-      },
-      {
-        label: 'Vote',
-        active: pathname === '/dashboard/vote',
-        onClickHandler: () => {
-          push('/dashboard/vote')
-        },
-      },
-      {
-        label: 'Rewards',
-        active: pathname === '/dashboard/rewards',
-        onClickHandler: () => {
-          push('/dashboard/rewards')
-        },
-      },
-      {
-        label: 'Options',
-        active: pathname === '/dashboard/options',
-        onClickHandler: () => {
-          push('/dashboard/options')
-        },
-      },
     ]
+    if (isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive)) {
+      subs.push(
+        {
+          label: 'Lock',
+          active: pathname === '/dashboard/lock',
+          onClickHandler: () => {
+            push('/dashboard/lock')
+          },
+        },
+        {
+          label: 'Delegate',
+          active: pathname === '/dashboard/delegation',
+          onClickHandler: () => {
+            push('/dashboard/delegation')
+          },
+        },
+        {
+          label: 'Vote',
+          active: pathname === '/dashboard/vote',
+          onClickHandler: () => {
+            push('/dashboard/vote')
+          },
+        },
+        {
+          label: 'Rewards',
+          active: pathname === '/dashboard/rewards',
+          onClickHandler: () => {
+            push('/dashboard/rewards')
+          },
+        },
+        {
+          label: 'Options',
+          active: pathname === '/dashboard/options',
+          onClickHandler: () => {
+            push('/dashboard/options')
+          },
+        },
+      )
+    }
     return subs
-  }, [pathname, push])
+  }, [pathname, push, currentProject.chain.id])
 
   const onLogoClick = () => {
     push('/')
@@ -426,6 +461,14 @@ function Header() {
     router.prefetch('/protocols')
   }, [router])
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10) // cambia al bajar 10px
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   return (
     <div>
       <header className='fixed top-0 z-50 inline-flex w-full flex-col items-start justify-start'>
@@ -438,7 +481,12 @@ function Header() {
           showOnChains={[unichain.id]}
         />
         */}
-        <div className='flex items-center justify-between self-stretch bg-opacity-20 p-4 backdrop-blur-2xl lg:px-10 lg:pb-5'>
+        <div
+          className={cn(
+            'flex items-center justify-between self-stretch bg-opacity-20 p-4 transition-colors duration-300 lg:px-10 lg:pb-5',
+            scrolled && 'backdrop-blur-2xl',
+          )}
+        >
           <div className='relative inline-flex items-center gap-6 xl:gap-12 2xl:gap-24'>
             <Image
               width={106}
@@ -527,7 +575,7 @@ function Header() {
           </div>
           <div className='inline-flex items-center gap-1.5 lg:gap-2'>
             {/* <StatsDisplay here if gets aproval /> */}
-            <div className='flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
+            <div className='container-round flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
               <CircleImage
                 src={currentProject.branding.tokenLogo}
                 alt={`${currentProject.title} token logo`}

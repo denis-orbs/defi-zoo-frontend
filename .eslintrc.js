@@ -1,6 +1,7 @@
 module.exports = {
   plugins: ['simple-import-sort', 'unused-imports', 'prettier'],
   extends: ['eslint:recommended', 'next', 'next/core-web-vitals', 'prettier', 'airbnb'],
+  ignorePatterns: ['src/**/generated/**'],
   rules: {
     semi: [2, 'never'],
     'no-unused-vars': 'off',

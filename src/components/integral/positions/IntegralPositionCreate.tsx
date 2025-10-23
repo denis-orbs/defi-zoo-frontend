@@ -1,0 +1,253 @@
+import { Bound, INITIAL_POOL_FEE } from '@cryptoalgebra/custom-pools-sdk'
+import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Address } from 'viem'
+
+import { Warning } from '@/components/alert'
+import Box from '@/components/box'
+import { PresetRanges } from '@/components/common/AddLiquidity/components/PresetRange'
+import { RangeSelector } from '@/components/common/AddLiquidity/components/RangeSelector'
+import IntegralLiquidityChartRangeInput from '@/components/common/AddLiquidity/FusionAdd/IntegralLiquidityChartRangeInput'
+import { IntegralEnterAmounts } from '@/components/common/AddLiquidity/Integral/IntegralEnterAmounts'
+import IntegralManualAdd from '@/components/common/AddLiquidity/Integral/IntegralManualAdd'
+import Selection from '@/components/selection'
+import Skeleton from '@/components/skeleton'
+import { TextHeading } from '@/components/typography'
+import { useStableTokens } from '@/hooks/fusion/Tokens'
+import { useCurrency } from '@/hooks/integral/useCurrency'
+import { cn, unwrappedSymbol } from '@/lib/utils'
+import {
+  useActivePreset,
+  useDerivedMintInfo,
+  useMintActionHandlers,
+  useMintState,
+  useRangeHopCallbacks,
+} from '@/state/integral/pools/mintStore'
+import { Presets } from '@/state/integral/pools/presets'
+
+export default function IntegralPositionCreate({
+  poolId,
+  token0,
+  token1,
+  deployer,
+  className,
+  isModal,
+}: {
+  poolId: Address
+  token0: Address
+  token1: Address
+  deployer: Address
+  className?: string
+  isModal?: boolean
+}) {
+  const { t } = useTranslation()
+
+  const currencyA = useCurrency(token0 ?? undefined)
+  const currencyB = useCurrency(token1 ?? undefined)
+  const [isReverse, setIsReverse] = useState<boolean>(true)
+  const baseCurrency = useMemo(() => (isReverse ? currencyB : currencyA), [isReverse, currencyA, currencyB])
+  const quoteCurrency = useMemo(() => (isReverse ? currencyA : currencyB), [isReverse, currencyA, currencyB])
+
+  const [fullRangeWarningShown, setFullRangeWarningShown] = useState<boolean>(true)
+  const stableAssets = useStableTokens()
+  const activePreset = useActivePreset()
+  const mintInfo = useDerivedMintInfo(
+    baseCurrency ?? undefined,
+    quoteCurrency ?? undefined,
+    poolId ?? undefined,
+    INITIAL_POOL_FEE,
+    baseCurrency ?? undefined,
+    undefined,
+    deployer,
+  )
+  const { ticksAtLimit, invertPrice } = mintInfo
+  const { onLeftRangeInput, onRightRangeInput, onFieldAInput, onFieldBInput } = useMintActionHandlers(
+    mintInfo.noLiquidity,
+  )
+  const { [Bound.LOWER]: tickLower, [Bound.UPPER]: tickUpper } = useMemo(() => mintInfo.ticks, [mintInfo])
+
+  const { [Bound.LOWER]: priceLower, [Bound.UPPER]: priceUpper } = useMemo(() => mintInfo.pricesAtTicks, [mintInfo])
+  const { startPriceTypedValue } = useMintState()
+  const { getSetFullRange, getDecrementLower, getIncrementLower, getDecrementUpper, getIncrementUpper } =
+    useRangeHopCallbacks(
+      baseCurrency ?? undefined,
+      quoteCurrency ?? undefined,
+      mintInfo?.tickSpacing ?? 0,
+      tickLower,
+      tickUpper,
+      mintInfo.pool,
+    )
+  const loading = !mintInfo?.poolState
+
+  const isStablecoinPair = useMemo(() => {
+    const stablecoins = stableAssets.map(token => token.wrapped?.address ?? token.address)
+    const baseAddress = baseCurrency?.wrapped?.address ?? (baseCurrency as any)?.address
+    const quoteAddress = quoteCurrency?.wrapped?.address ?? (quoteCurrency as any)?.address
+
+    return !!baseAddress && !!quoteAddress && stablecoins.includes(baseAddress) && stablecoins.includes(quoteAddress)
+  }, [baseCurrency, quoteCurrency, stableAssets])
+  const price = useMemo(() => {
+    if (!mintInfo?.price) return
+
+    return mintInfo.invertPrice ? mintInfo.price?.invert()?.toSignificant(5) : mintInfo.price?.toSignificant(5)
+  }, [mintInfo])
+  const handlePresetRangeSelection = useCallback(
+    preset => {
+      if (!price) return
+
+      const { actions } = useMintState.getState()
+      actions.updateSelectedPreset(preset ? preset.type : null)
+
+      if (preset && preset.type === Presets.FULL) {
+        setFullRangeWarningShown(true)
+        getSetFullRange()
+      } else {
+        setFullRangeWarningShown(false)
+        onLeftRangeInput(preset ? String(+price * preset.min) : '')
+        onRightRangeInput(preset ? String(+price * preset.max) : '')
+      }
+    },
+    [getSetFullRange, onLeftRangeInput, onRightRangeInput, price],
+  )
+
+  const currentPrice = useMemo(() => {
+    if (!mintInfo?.price) return
+
+    const _price = mintInfo.invertPrice
+      ? parseFloat(mintInfo.price?.invert()?.toSignificant(5))
+      : parseFloat(mintInfo.price?.toSignificant(5))
+
+    if (Number(_price) <= 0.0001) {
+      return '< 0.0001'
+    }
+    return `${_price}`
+  }, [mintInfo])
+  const assetSelections = useMemo(
+    () => [
+      {
+        label: unwrappedSymbol(currencyA),
+        active: !isReverse,
+        onClickHandler: () => {
+          setIsReverse(false)
+          if (!ticksAtLimit[Bound.LOWER] && !ticksAtLimit[Bound.UPPER]) {
+            onLeftRangeInput((invertPrice ? priceLower : priceUpper?.invert())?.toSignificant(6) ?? '')
+            onRightRangeInput((invertPrice ? priceUpper : priceLower?.invert())?.toSignificant(6) ?? '')
+          }
+          onFieldAInput('')
+          onFieldBInput('')
+        },
+      },
+      {
+        label: unwrappedSymbol(currencyB),
+        active: isReverse,
+        onClickHandler: () => {
+          setIsReverse(true)
+          if (!ticksAtLimit[Bound.LOWER] && !ticksAtLimit[Bound.UPPER]) {
+            onLeftRangeInput((invertPrice ? priceLower : priceUpper?.invert())?.toSignificant(6) ?? '')
+            onRightRangeInput((invertPrice ? priceUpper : priceLower?.invert())?.toSignificant(6) ?? '')
+          }
+          onFieldAInput('')
+          onFieldBInput('')
+        },
+      },
+    ],
+    [
+      isReverse,
+      setIsReverse,
+      currencyA,
+      currencyB,
+      invertPrice,
+      onFieldAInput,
+      onFieldBInput,
+      onLeftRangeInput,
+      onRightRangeInput,
+      priceLower,
+      priceUpper,
+      ticksAtLimit,
+    ],
+  )
+
+  return (
+    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-3', isModal && 'lg:grid-cols-1')}>
+      {loading ? (
+        <div className='lg:col-span-2'>
+          <Box className='flex flex-col gap-3 p-4'>
+            <Skeleton className='h-48 w-full' />
+          </Box>
+        </div>
+      ) : (
+        <>
+          <div className='lg:col-span-2'>
+            <Box className={cn('flex flex-col gap-3 p-4', className)}>
+              <PresetRanges
+                mintInfo={mintInfo}
+                isStablecoinPair={isStablecoinPair}
+                activePreset={activePreset}
+                handlePresetRangeSelection={handlePresetRangeSelection}
+              />
+              <div className='flex items-center justify-between'>
+                <TextHeading>{t('Price Range')}</TextHeading>
+                <Selection data={assetSelections} isSmall />
+              </div>
+              <RangeSelector
+                priceLower={priceLower}
+                priceUpper={priceUpper}
+                getDecrementLower={getDecrementLower}
+                getIncrementLower={getIncrementLower}
+                getDecrementUpper={getDecrementUpper}
+                getIncrementUpper={getIncrementUpper}
+                onLeftRangeInput={onLeftRangeInput}
+                onRightRangeInput={onRightRangeInput}
+                currencyA={baseCurrency}
+                currencyB={quoteCurrency}
+                mintInfo={mintInfo}
+                disabled={!startPriceTypedValue && !mintInfo.price}
+              />
+              {activePreset === Presets.FULL && fullRangeWarningShown && (
+                <Warning className='text-sm'>{t('Full range position')}</Warning>
+              )}
+              {mintInfo.outOfRange && <Warning className='text-sm'>{t('Out range warning')}</Warning>}
+              {mintInfo.invalidRange && <Warning className='text-sm'>{t('Invalid range warning')}</Warning>}
+              {!mintInfo.noLiquidity && (
+                <div className='-mb-2 flex items-center justify-center'>
+                  <TextHeading className='text-sm'>
+                    {t('Current Price: [price] [symbolA] per [symbolB]', {
+                      price: currentPrice,
+                      symbolA: unwrappedSymbol(quoteCurrency),
+                      symbolB: unwrappedSymbol(baseCurrency),
+                    })}
+                  </TextHeading>
+                </div>
+              )}
+              {!mintInfo.noLiquidity && mintInfo.pool && (
+                <div className='mt-0'>
+                  <IntegralLiquidityChartRangeInput
+                    currencyA={baseCurrency ?? undefined}
+                    currencyB={quoteCurrency ?? undefined}
+                    feeAmount={mintInfo.dynamicFee}
+                    ticksAtLimit={mintInfo.ticksAtLimit}
+                    pool={mintInfo.pool}
+                    price={price ? parseFloat(price) : undefined}
+                    priceLower={priceLower}
+                    priceUpper={priceUpper}
+                    onLeftRangeInput={onLeftRangeInput}
+                    onRightRangeInput={onRightRangeInput}
+                    interactive
+                    isModal={isModal}
+                  />
+                </div>
+              )}
+            </Box>
+          </div>
+
+          <div>
+            <Box className={cn('flex flex-col gap-3 p-4', className)}>
+              <IntegralEnterAmounts currencyA={baseCurrency} currencyB={quoteCurrency} mintInfo={mintInfo} />
+              <IntegralManualAdd mintInfo={mintInfo} isReverse={isReverse} />
+            </Box>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

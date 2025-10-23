@@ -490,9 +490,9 @@ export default function VotePage() {
           </Box>
           <Box className='flex w-full flex-col gap-2'>
             <TextHeading className='text-xl'>
-              {days}d {hours}h {mins}m
+              {isNaN(epoch) ? 'First epoch' : `${days}d ${hours}h ${mins}m`}
             </TextHeading>
-            <Paragraph className='text-xs'>{t('Epoch Ends in', { epoch })}</Paragraph>
+            <Paragraph className='text-xs'>{isNaN(epoch) ? 'Coming Soon...' : t('Epoch Ends in', { epoch })}</Paragraph>
           </Box>
         </div>
 

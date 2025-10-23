@@ -4,6 +4,7 @@ import { PROTOCOL_TOKEN } from '@/config'
 import {
   AirdropParams,
   ClaimOptionTokenParams,
+  CollectIntegralFeesParams,
   IdoParams,
   LiquidityParams,
   LockParams,
@@ -375,5 +376,30 @@ export const trackAirdrop = ({ walletAddress, amount, currency }: AirdropParams)
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to claim airdrop:', error)
+  }
+}
+
+export const trackCollectIntegralFees = ({
+  walletAddress,
+  amount0,
+  amount1,
+  poolId,
+  contractAddress,
+  amountUSD,
+}: CollectIntegralFeesParams) => {
+  const eventType = 'collect'
+  const eventName = 'collect-integral-fees'
+  try {
+    trackEvent(eventType, eventName, {
+      walletAddress: walletAddress.substring(2),
+      amount0,
+      amount1,
+      poolId,
+      contractAddress: contractAddress.substring(2),
+      amountUSD,
+    })
+  } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to track collect integral fees:', error)
   }
 }

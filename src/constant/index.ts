@@ -298,6 +298,17 @@ export const PAIR_TYPES = {
   LSD: 'Conc Liquidity',
   STABLE: 'Stable',
   CLASSIC: 'Classic',
+  VOLATILE: 'Volatile',
+  INTEGRAL: 'Integral',
+}
+
+// Define pool types enum
+export enum PoolType {
+  ALL = 'All',
+  CONCENTRATED = 'Conc Liquidity',
+  STABLE = 'Stable',
+  CLASSIC = 'Classic',
+  INTEGRAL = 'Integral',
 }
 
 export const FusionRangeType = {

@@ -1,3 +1,14 @@
+import {
+  computePoolAddress,
+  Currency as AlgebraCurrency,
+  CurrencyAmount as AlgebraCurrencyAmount,
+  DEFAULT_TICK_SPACING,
+  encodeRouteToPath as encodeAlgebraRouteToPath,
+  Pool as AlgebraPool,
+  Route as AlgebraRoute,
+  Token as AlgebraToken,
+  Trade as AlgebraTrade,
+} from '@cryptoalgebra/custom-pools-sdk'
 import { parseUnits } from '@ethersproject/units'
 import { constructSDK } from '@orbs-network/liquidity-hub-sdk'
 import { readContracts } from '@wagmi/core'
@@ -5,15 +16,19 @@ import { BigNumber } from 'bignumber.js'
 import { Address, zeroAddress } from 'viem'
 
 import { colorThemes, CONTRACTS } from '@/config'
-import { AGGREGATOR_CONFIG, QuoteSource } from '@/config/routing'
+import { AGGREGATOR_CONFIG, BASES_TO_CHECK_TRADES_AGAINST, QuoteSource } from '@/config/routing'
 import { ZERO_ADDRESS } from '@/constant'
 import { routerAbi } from '@/constant/abi'
 import { fusionQuoterAbi } from '@/constant/abi/fusion'
+import integralQuoterV2Abi from '@/constant/abi/integral/quoterV2'
+import { infoClient } from '@/graphql/clients'
+import { MultiplePoolsDocument } from '@/graphql/generated/graphql'
 import { computeRealizedLPFeePercent } from '@/lib/fusion/computeRealizedLPFeePercent'
 import { encodeRouteToPath, Trade } from '@/lib/fusion-sdk'
 import { CurrencyAmount, JSBI, NATIVE, TradeType } from '@/lib/sdk'
 import { fromWei } from '@/lib/utils'
 import { wagmiConfig } from '@/lib/wagmi'
+import { fetchIntegralQuoteOptimized } from '@/state/algebra/integralQuote'
 import {
   AggregatorQuoteParams,
   BaseQuoteParams,
@@ -25,6 +40,7 @@ import {
 import {
   calculateQuoteDetails,
   getFusionRoutes,
+  getGluexRoutes,
   getKyberRoutes,
   getOpenOceanRoutes,
   getV1Routes,
@@ -358,11 +374,8 @@ export const fetchV1Quote = async ({
       functionName: 'getAmountsOut',
       args: [amountIn.quotient, route],
     }))
-
-    console.log('contractCalls', contractCalls)
-
     // @ts-ignore
-    const results = await readContracts(wagmiConfig, { contracts: contractCalls })
+    const results = await readContracts(wagmiConfig, { batchSize: 200_052, contracts: contractCalls })
 
     console.log('results', results)
 
@@ -455,6 +468,378 @@ export const fetchLiquidityHubQuote = async ({
       },
     }
   } catch {
+    return null
+  }
+}
+
+// Algebra Integral quote fetching
+export const fetchIntegralQuote = async ({
+  currencyIn,
+  currencyOut,
+  fromAmount,
+  slippage,
+  account,
+  chainId,
+  currencyInUsdPrice,
+  currencyOutUsdPrice,
+}: AggregatorQuoteParams & { chainId: number }): Promise<QuoteReponse | null> =>
+  // Use optimized version with pooling caching
+  fetchIntegralQuoteOptimized({
+    currencyIn,
+    currencyOut,
+    fromAmount,
+    slippage,
+    account,
+    chainId,
+    currencyInUsdPrice,
+    currencyOutUsdPrice,
+  })
+
+// Lightweight Algebra Integral quote using subgraph routes and QuoterV2 (exact-in only)
+export const fetchIntegralLiteQuote = async ({
+  amountIn,
+  currencyIn,
+  currencyOut,
+  fromAmount,
+  slippage,
+  chainId,
+  currencyInUsdPrice,
+  currencyOutUsdPrice,
+}: V3QuoteParams & AggregatorQuoteParams): Promise<QuoteReponse | null> => {
+  try {
+    // Preconditions
+    if (!amountIn || !currencyIn || !currencyOut) return null
+    const isExactIn = true
+
+    // Token wrapping
+    const tokenInAddr =
+      currencyIn instanceof NATIVE ? (CONTRACTS.wrappedNative[chainId] as Address) : (currencyIn.address as Address)
+    const tokenOutAddr =
+      currencyOut instanceof NATIVE ? (CONTRACTS.wrappedNative[chainId] as Address) : (currencyOut.address as Address)
+
+    // Algebra Token types
+    const algebraTokenIn = new AlgebraToken(
+      chainId,
+      tokenInAddr,
+      currencyIn.decimals,
+      currencyIn.symbol,
+      currencyIn?.name || currencyIn.symbol,
+    ) as AlgebraCurrency
+
+    const algebraTokenOut = new AlgebraToken(
+      chainId,
+      tokenOutAddr,
+      currencyOut.decimals,
+      currencyOut.symbol,
+      currencyOut?.name || currencyOut.symbol,
+    ) as AlgebraCurrency
+
+    // Build base pairs and compute pool IDs for base deployer only
+    const bases = BASES_TO_CHECK_TRADES_AGAINST[chainId] ?? []
+    const tokenA = algebraTokenIn.wrapped as AlgebraToken
+    const tokenB = algebraTokenOut.wrapped as AlgebraToken
+
+    const basePairs: [AlgebraToken, AlgebraToken][] = bases
+      .flatMap(base => bases.map(other => [base as unknown as AlgebraToken, other as unknown as AlgebraToken]))
+      .filter(([t0, t1]) => !t0.equals(t1))
+
+    const tokenPairs: [AlgebraToken, AlgebraToken][] = (
+      tokenA && tokenB
+        ? ([
+            [tokenA, tokenB],
+            ...bases.map(base => [tokenA, base as unknown as AlgebraToken]),
+            ...bases.map(base => [tokenB, base as unknown as AlgebraToken]),
+            ...basePairs,
+          ] as [AlgebraToken, AlgebraToken][])
+        : []
+    )
+      .filter(([t0, t1]) => !t0.equals(t1))
+      .filter(
+        ([t0, t1], i, arr) =>
+          arr.findIndex(([a, b]) => (t0.equals(a) && t1.equals(b)) || (t0.equals(b) && t1.equals(a))) === i,
+      )
+
+    // Compute base pool addresses (base deployer)
+    const poolIds = tokenPairs.map(([a, b]) => computePoolAddress({ tokenA: a, tokenB: b }))
+
+    // Query subgraph pools
+    const client = infoClient[chainId]
+    if (!client) return null
+    const { data } = await client.query({
+      query: MultiplePoolsDocument,
+      variables: { poolIds: poolIds.map(p => p.toLowerCase()) },
+    })
+    const poolsData = (data?.pools ?? []) as Array<any>
+    if (!poolsData.length) return null
+
+    // Construct Algebra Pool instances
+    const algebraPools: { tokens: [AlgebraToken, AlgebraToken]; pool: any }[] = poolsData.map(pool => {
+      const t0 = new AlgebraToken(
+        chainId,
+        pool.token0.id,
+        Number(pool.token0.decimals),
+        pool.token0.symbol,
+        pool.token0.name,
+      )
+      const t1 = new AlgebraToken(
+        chainId,
+        pool.token1.id,
+        Number(pool.token1.decimals),
+        pool.token1.symbol,
+        pool.token1.name,
+      )
+      return { tokens: [t0, t1] as [AlgebraToken, AlgebraToken], pool }
+    })
+
+    const poolEquals = (poolA: AlgebraPool, poolB: AlgebraPool): boolean =>
+      poolA === poolB || (poolA.token0.equals(poolB.token0) && poolA.token1.equals(poolB.token1))
+
+    const computeAllRoutes = (
+      cIn: AlgebraCurrency,
+      cOut: AlgebraCurrency,
+      pools: { tokens: [AlgebraToken, AlgebraToken]; pool: any }[],
+      _cid: number,
+      currentPath: AlgebraPool[] = [],
+      allPaths: AlgebraRoute<AlgebraCurrency, AlgebraCurrency>[] = [],
+      startCurrencyIn: AlgebraCurrency = cIn,
+      maxHops = 3,
+    ): AlgebraRoute<AlgebraCurrency, AlgebraCurrency>[] => {
+      const tokenIn = (cIn as any)?.wrapped
+      const tokenOut = (cOut as any)?.wrapped
+      if (!tokenIn || !tokenOut) throw new Error('Missing tokenIn/tokenOut')
+
+      for (const p of pools) {
+        try {
+          const [tknA, tknB] = p.tokens
+          const { liquidity, sqrtPrice: price, tick, fee, deployer } = p.pool
+          const newPool = new AlgebraPool(
+            tknA,
+            tknB,
+            +fee,
+            price,
+            deployer,
+            liquidity,
+            Number(tick),
+            DEFAULT_TICK_SPACING,
+          )
+          const involves = newPool.involvesToken(tokenIn)
+          const seen = currentPath.find(pathPool => poolEquals(newPool, pathPool))
+          if (!involves || seen) {
+            // skip
+          } else {
+            const outputToken = newPool.token0.equals(tokenIn) ? newPool.token1 : newPool.token0
+            if (outputToken.equals(tokenOut)) {
+              allPaths.push(new AlgebraRoute([...currentPath, newPool], startCurrencyIn, cOut))
+            } else if (maxHops > 1) {
+              computeAllRoutes(
+                outputToken,
+                cOut,
+                pools,
+                _cid,
+                [...currentPath, newPool],
+                allPaths,
+                startCurrencyIn,
+                maxHops - 1,
+              )
+            }
+          }
+        } catch {
+          // ignore bad pool
+        }
+      }
+      return allPaths
+    }
+
+    const routes = computeAllRoutes(algebraTokenIn, algebraTokenOut, algebraPools, chainId, [], [], algebraTokenIn, 3)
+    if (!routes.length) return null
+
+    // Build quote inputs
+    const quoteInputs = routes.map(route => [
+      encodeAlgebraRouteToPath(route, !isExactIn),
+      `0x${amountIn.quotient.toString(16)}`,
+    ])
+
+    const quoteCalls = quoteInputs.map(params => ({
+      address: CONTRACTS.algebraIntegralQuoter[chainId],
+      abi: integralQuoterV2Abi,
+      functionName: isExactIn ? 'quoteExactInput' : 'quoteExactOutput',
+      args: params,
+    }))
+
+    // QuoterV2 quoteExactInput for each route
+    // @ts-ignore
+    const quotesResults = await readContracts(wagmiConfig, { contracts: quoteCalls })
+
+    if (!quotesResults?.length) return null
+
+    // Pick best route by amountOut (last element of amountOutList)
+    const { bestRoute, bestAmountOut, _feeList, _priceAfterSwap } = quotesResults.reduce(
+      (currentBest: any, quote: any, i: number) => {
+        const { result } = quote
+        if (!result) return currentBest
+        const amountOutList = result[0]
+        const lastOut = amountOutList?.[amountOutList.length - 1]
+        if (lastOut == null) return currentBest
+        if (currentBest.bestAmountOut === null || currentBest.bestAmountOut < lastOut) {
+          return { bestRoute: routes[i], bestAmountOut: lastOut, _feeList: result[5], _priceAfterSwap: result[2] }
+        }
+        return currentBest
+      },
+      { bestRoute: null, bestAmountOut: null, _feeList: null, _priceAfterSwap: null },
+    )
+
+    if (!bestRoute || !bestAmountOut) return null
+
+    // Build Algebra Trade (use Algebra CurrencyAmounts)
+    const algebraInputAmount = AlgebraCurrencyAmount.fromRawAmount(algebraTokenIn, amountIn.quotient.toString())
+    const algebraOutputAmount = AlgebraCurrencyAmount.fromRawAmount(algebraTokenOut, bestAmountOut.toString())
+
+    const algebraTrade = AlgebraTrade.createUncheckedTrade({
+      route: bestRoute as any,
+      tradeType: TradeType.EXACT_INPUT,
+      inputAmount: algebraInputAmount as any,
+      outputAmount: algebraOutputAmount as any,
+    })
+    if (!algebraTrade) return null
+
+    const realizedLpFeePercent = computeRealizedLPFeePercent(algebraTrade as any)
+    const realizedLPFee = algebraTrade.inputAmount.multiply(realizedLpFeePercent)
+
+    const quoteDetails = calculateQuoteDetails(
+      algebraTrade.outputAmount.toExact(),
+      fromAmount,
+      currencyOut,
+      slippage,
+      currencyInUsdPrice,
+      currencyOutUsdPrice,
+    )
+
+    // Routes for UI
+    const uiRoutes = (bestRoute as any)?.tokenPath?.slice(0, -1).map((t: any, i: number, arr: any[]) => ({
+      tokenIn: t?.wrapped?.address || t?.address,
+      tokenOut: arr?.[i + 1]?.wrapped?.address || arr?.[i + 1]?.address,
+      percentage: 100,
+    }))
+
+    return {
+      quoteSource: QuoteSource.INTEGRAL,
+      ...quoteDetails,
+      fee: realizedLPFee.toSignificant(6),
+      routes: uiRoutes ? [{ percentage: 100, path: uiRoutes }] : undefined,
+      trade: {
+        // Use UI CurrencyAmount for display
+        inputAmount: CurrencyAmount.fromRawAmount(currencyIn, amountIn.quotient),
+        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(bestAmountOut.toString())),
+        minimumAmountOut: quoteDetails.minimumAmountOut,
+        executionData: {
+          kind: 'integral-lite',
+          algebraTrade,
+        },
+      },
+    }
+  } catch (e) {
+    console.error('IntegralLite quote error:', e)
+    return null
+  }
+}
+
+// GlueX quote fetching
+export const fetchGluexQuote = async ({
+  currencyIn,
+  currencyOut,
+  fromAmount,
+  slippage,
+  account,
+  chainId,
+  currencyInUsdPrice,
+  currencyOutUsdPrice,
+}: AggregatorQuoteParams & { chainId: number }): Promise<QuoteReponse | null> => {
+  try {
+    const config = AGGREGATOR_CONFIG[chainId]?.GLUEX
+    if (!config) {
+      console.debug('GlueX not configured for this chain')
+      return null
+    }
+
+    if (!currencyIn || !currencyOut) return null
+
+    const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
+    if (amountInWei.eq(0)) return null
+
+    // Convert chain ID to string format expected by GlueX
+    const chainIdString = config.CHAIN_ID_STRING
+
+    const priceRequestBody = {
+      chainID: chainIdString,
+      inputToken: (currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address.toLowerCase()) as Address,
+      outputToken: (currencyOut instanceof NATIVE
+        ? config.NATIVE_ADDRESS
+        : currencyOut.address.toLowerCase()) as Address,
+      inputAmount: amountInWei.toString(),
+      userAddress: account,
+      outputReceiver: account,
+      uniquePID: config.PARTNER_ID,
+    }
+
+    const response = await fetch(`${config.API}/price`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Api-Key': config.API_KEY,
+      },
+      body: JSON.stringify(priceRequestBody),
+    })
+
+    if (!response.ok) {
+      console.debug(`GlueX price request failed: ${response.status}`)
+      return null
+    }
+
+    const responseData = await response.json()
+    const data = responseData.result
+    if (!data || !data.outputAmount) return null
+
+    const outputAmountFormatted = fromWei(data.outputAmount, currencyOut.decimals).toString()
+    const quoteDetails = calculateQuoteDetails(
+      outputAmountFormatted,
+      fromAmount,
+      currencyOut,
+      slippage,
+      currencyInUsdPrice,
+      currencyOutUsdPrice,
+    )
+
+    // Use GlueX's pre-calculated minimum amount instead of our calculation
+    const minimumAmountOut = fromWei(data.minOutputAmount, currencyOut.decimals).toString()
+
+    return {
+      quoteSource: QuoteSource.GLUEX,
+      ...quoteDetails,
+      minimumAmountOut,
+      routes: getGluexRoutes(
+        data.liquidityModules || [],
+        currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address,
+        currencyOut instanceof NATIVE ? config.NATIVE_ADDRESS : currencyOut.address,
+      ),
+      trade: {
+        inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
+        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(data.outputAmount)),
+        minimumAmountOut,
+        executionData: {
+          priceData: data,
+          chainID: chainIdString,
+          inputToken: currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address,
+          outputToken: currencyOut instanceof NATIVE ? config.NATIVE_ADDRESS : currencyOut.address,
+          inputAmount: amountInWei.toString(),
+          userAddress: account,
+          outputReceiver: account,
+          uniquePID: config.PARTNER_ID,
+          slippage: Math.floor(slippage * 100),
+        },
+      },
+    }
+  } catch (error) {
+    console.error('GlueX quote error:', error)
     return null
   }
 }

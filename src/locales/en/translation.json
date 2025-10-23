@@ -478,8 +478,8 @@
   "Seconds": "Seconds",
   "Build with THENA": "Build with THENA",
   "ROADMAP": "ROADMAP",
-  "Connect on Discord": "Connect on Discord",
-  "Join Discord": "Join Discord",
+  "Connect on Discord": "Ready? Join Our Community",
+  "Join Discord": "Join Our Community",
   "ecosystem": {
     "futureOfTrading": "{{title}} is a community-driven decentralized exchange, powered by a self-optimizing ve3,3 model, serving {{chain}} projects with their liquidity needs.",
     "tokenomicsButton": "{{token}} Tokenomics"
@@ -501,12 +501,14 @@
     "heroTitle": {
       "lynex": "The Native Liquidity Layer Of Linea",
       "ocelex": "The Native Liquidity Layer Of Zircuit",
-      "catex": "The MetaDEX Built for Polygon"
+      "catex": "The MetaDEX Built for Polygon",
+      "snap": "The TAC MetaDEX"
     },
     "heroText": {
       "lynex": "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now",
       "ocelex": "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now",
-      "catex": "Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon."
+      "catex": "Catex is the next-gen MetaDEX on Polygon, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Polygon.",
+      "snap": "Better prices, deeper pools, and rewards you can steer. Made for TAC traders and builders who want to swap in a SNAP."
     },
     "tradeNow": "Trade Now",
     "tradeCard": {
