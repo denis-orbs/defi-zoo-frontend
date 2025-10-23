@@ -32,6 +32,7 @@ import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
+import { useUserPoints } from '@/hooks/usePoints'
 
 const chains = SUPPORTED_CHAINS.map(chain => ({
   img: projectContent[chain.id].branding.tokenLogo,
@@ -201,6 +202,7 @@ function Header() {
   const pathname = usePathname()
   const { account } = useWallet()
   const { data: protocolToken } = useProtocolToken()
+  const userPoints = useUserPoints(account)
 
   const { t } = useTranslation()
   const { signWallet } = useSignWallet()
@@ -584,21 +586,34 @@ function Header() {
           <div className='inline-flex items-center gap-1.5 lg:gap-2'>
             {/* <StatsDisplay here if gets aproval /> */}
             <div className='container-round flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage
-                src={currentProject.branding.tokenLogo}
-                alt={`${currentProject.title} token logo`}
-                className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
-              />
-              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
-                protocolToken?.price > 0 ? (
+              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) && (
+                <>
+                  <CircleImage
+                    src={currentProject.branding.tokenLogo}
+                    alt={`${currentProject.title} token logo`}
+                    className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
+                  />
+                  {protocolToken?.price > 0 ? (
+                    <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
+                      ${formatAmount(protocolToken?.price ?? 0)}
+                    </Paragraph>
+                  ) : (
+                    <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
+                  )}
+                </>
+              )}
+
+              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.Points) && userPoints?.data && (
+                <>
+                  <CircleImage
+                    src={currentProject.branding.pointsLogo}
+                    alt={`${currentProject.title} points logo`}
+                    className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
+                  />
                   <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                    ${formatAmount(protocolToken?.price ?? 0)}
+                    {formatAmount(userPoints?.data?.totalPoints ?? 0)}
                   </Paragraph>
-                ) : (
-                  <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
-                )
-              ) : (
-                <></>
+                </>
               )}
             </div>
             {isDefiZoo && <ChainSelect t={t} />}

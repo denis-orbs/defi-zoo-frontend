@@ -20,7 +20,7 @@ export default function PointsPage() {
           <TextHeading className='text-xl md:text-2xl'>Points Leaderboard</TextHeading>
         </div>
         <Link
-          href={currentProject.socials.docs}
+          href={currentProject.pointsDocs || currentProject.socials.docs}
           target='_blank'
           rel='noopener noreferrer'
           className='text-xs text-primary-500 transition-colors hover:underline md:text-sm'

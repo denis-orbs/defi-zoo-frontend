@@ -50,7 +50,7 @@ export default function LeaderboardTable() {
       },
       {
         label: 'Total Points',
-        value: 'combinedScore',
+        value: 'totalPoints',
         width: 'w-[30%] md:w-[20%]',
         justify: 'justify-center',
       },
@@ -67,7 +67,7 @@ export default function LeaderboardTable() {
     // Apply sorting
     if (sort.value === 'rank') {
       sortedData.sort((a, b) => (sort.isDesc ? b.rank - a.rank : a.rank - b.rank))
-    } else if (sort.value === 'points') {
+    } else if (sort.value === 'totalPoints') {
       sortedData.sort((a, b) => (sort.isDesc ? b.combinedScore - a.combinedScore : a.combinedScore - b.combinedScore))
     } else if (sort.value === 'perpsPoints') {
       sortedData.sort((a, b) =>
@@ -88,13 +88,13 @@ export default function LeaderboardTable() {
         </div>
       ),
       user: <div>{entry.user}</div>,
-      perpsPoints: <div className='text-center font-medium'>{entry.totalPerpsPoints}</div>,
+      perpsPoints: <div className='text-center font-medium'>{formatPoints(entry.totalPerpsPoints)}</div>,
       lpPoints: (
         <div className='text-right font-medium'>
-          {entry.pointsPoolShareEffective ? `${formatPoints(entry.pointsPoolShareEffective)}` : 'N/A'}
+          {entry.pointsPoolShareEffective ? formatPoints(entry.pointsPoolShareEffective) : 'N/A'}
         </div>
       ),
-      totalPoints: <div className='text-right font-medium'>{formatPoints(entry.combinedScore)}</div>,
+      totalPoints: <div className='text-right font-medium'>{formatPoints(entry.combinedScore ?? 0)}</div>,
     }))
   }, [leaderboardData, sort])
 

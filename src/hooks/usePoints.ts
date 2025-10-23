@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useChainId } from 'wagmi'
 
-import { serviceUrls } from '@/config'
+import { FeatureFlag, isFeatureEnabled, serviceUrls } from '@/config'
 
 export interface PointsResult {
   headTimestamp: number
@@ -93,6 +93,7 @@ export function usePointsLeaderboard(
 
 export function useUserPoints(address: string, normalize: boolean = true, includePerps: boolean = true) {
   const chainId = useChainId()
+  const pointsEnabled = isFeatureEnabled(chainId, FeatureFlag.Points)
 
   return useQuery<PointsResult>({
     queryKey: ['user-points', chainId, address, normalize, includePerps],
@@ -110,13 +111,14 @@ export function useUserPoints(address: string, normalize: boolean = true, includ
           throw new Error(`HTTP error! status: ${response.status}`)
         }
 
-        return response.json()
+        const data = await response.json()
+        return data
       } catch (error) {
         console.error('Failed to fetch user points:', error)
         throw error
       }
     },
-    enabled: !!address,
+    enabled: !!address && pointsEnabled,
     refetchInterval: 60000,
     staleTime: 30000,
   })

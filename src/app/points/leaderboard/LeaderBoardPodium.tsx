@@ -4,6 +4,7 @@ import Image from 'next/image'
 import React from 'react'
 
 import { TextHeading } from '@/components/typography'
+import { useProject } from '@/context/ProjectProvider'
 import { LeaderboardEntry, usePointsLeaderboard } from '@/hooks/usePoints'
 import { cn, formatAddress, formatPoints } from '@/lib/utils'
 import { BronzeTrophyIcon, GoldTrophyIcon, SilverTrophyIcon } from '@/svgs'
@@ -21,11 +22,20 @@ interface PodiumPositionProps {
 }
 
 function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: PodiumPositionProps) {
+  const { currentProject } = useProject()
   return (
     <div className='relative'>
       <div className={cn('relative flex flex-col items-center gap-2', userHeight)}>
         <div className='relative'>
-          <div className='h-12 w-12 rounded-full border-2 border-neutral-500 bg-neutral-600 md:h-16 md:w-16' />
+          <div>
+            <Image
+              src={`/projects/${currentProject.title.toLowerCase()}/${rank}Badge.png`}
+              alt='coin'
+              width={24}
+              height={24}
+              className='h-12 w-12 rounded-full border-2 border-neutral-500 bg-neutral-600 md:h-16 md:w-16'
+            />
+          </div>
         </div>
 
         <TextHeading className='text-center text-sm md:text-base'>{formatAddress(entry.user)}</TextHeading>
@@ -47,7 +57,7 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
         <div className='mt-2 flex flex-col items-center gap-1 md:mt-8'>
           <div className='text-xs text-neutral-400'>Prize</div>
           <div className='flex items-center gap-1'>
-            <Image src='/projects/ionex/tokenLogo.png' alt='coin' width={24} height={24} />
+            <Image src={currentProject.branding.pointsLogo} alt='coin' width={24} height={24} />
             <div className='text-lg font-bold text-white md:text-xl'>{prizeAmount}</div>
           </div>
           <div className='text-xs text-neutral-400'>{formatAddress(entry.user)}</div>
