@@ -258,7 +258,6 @@ export const useBestQuote = (props: {
 
   const { enabledSources } = useQuoteSourceSettings()
   const quoteSources = enabledSources ?? CHAIN_QUOTE_SOURCES[chainId].filter(s => s.enabled).map(s => s.source)
-  console.log('quoteSources', quoteSources)
 
   return useQuery<QuoteReponse | null>({
     queryKey: [
@@ -269,7 +268,6 @@ export const useBestQuote = (props: {
       currencyOut?.wrapped?.address ?? 'NATIVE',
     ],
     queryFn: async ({ signal }) => {
-      console.log('quoteSources', quoteSources)
       // Helper function to create a promise with timeout
       const withTimeout = (promise: Promise<any>, timeout: number) =>
         Promise.race([
@@ -285,7 +283,6 @@ export const useBestQuote = (props: {
       const needsLiquidityHub = sourcesToQuery.includes(QuoteSource.LIQUIDITY_HUB)
 
       console.log('needsLiquidityHub', needsLiquidityHub)
-      console.log('sourcesToQuery', sourcesToQuery)
 
       // Remove LH from the standard query process if it's enabled
       const filteredSources = needsLiquidityHub
