@@ -60,7 +60,6 @@ export function useV1Routes(
       })
     }
 
-
     return allRoutes
   }, [amountIn, currencyOut, chainId, useMultihop])
 }

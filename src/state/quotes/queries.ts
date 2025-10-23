@@ -377,7 +377,6 @@ export const fetchV1Quote = async ({
     // @ts-ignore
     const results = await readContracts(wagmiConfig, { batchSize: 200_052, contracts: contractCalls })
 
-
     const bestRoute = results.reduce(
       (best, result, index) => {
         if (result.status !== 'success') return best
