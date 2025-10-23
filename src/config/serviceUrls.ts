@@ -83,7 +83,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     rpcs: ['https://k8s.testnet.json-rpc.injective.network'],
   },
   [injective.id]: {
-    backend: isProduction ? 'https://api-pumex.fi' : 'https://staging-api-pumex.fi',
+    backend: isProduction ? 'https://api.pumex.fi' : 'https://staging-api.pumex.fi',
     docs: 'https://pumex.gitbook.io/pumex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
