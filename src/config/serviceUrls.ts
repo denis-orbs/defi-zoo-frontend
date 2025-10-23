@@ -76,36 +76,36 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
     docs: 'https://catex.gitbook.io/catex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
-    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/pumex-testnet',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
     rpcs: ['https://k8s.testnet.json-rpc.injective.network'],
   },
   [injective.id]: {
-    backend: isProduction
-      ? 'https://pumex-api-staging-6532687c7cd7.herokuapp.com'
-      : 'https://pumex-api-staging-6532687c7cd7.herokuapp.com',
+    backend: isProduction ? 'https://api-pumex.fi' : 'https://staging-api-pumex.fi',
     docs: 'https://pumex.gitbook.io/pumex',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
-    listRepo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/pumex-mainnet',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
     rpcs: ['https://sentry.evm-rpc.injective.network'],
   },
   [plasma.id]: {
-    backend: isProduction
-      ? 'https://ionex-staging-api-ca8600ed6f4e.herokuapp.com'
-      : 'https://ionex-staging-api-ca8600ed6f4e.herokuapp.com',
+    backend: isProduction ? 'https://staging-api.ionex.trade' : 'https://staging-api.ionex.trade',
     docs: 'https://ionex.gitbook.io/ionex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-ionex/0.2/gn',
     fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
     listRepo: isProduction
-      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/plasma'
-      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/plasma',
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/plasma-blocks/0.1/gn',
     rpcs: ['https://rpc.plasma.to'],
   },
   [tac.id]: {
-    backend: isProduction ? 'https://prod-api.lynex.fi' : 'https://snap-api-staging-d77bd520253c.herokuapp.com',
+    backend: isProduction ? 'https://api.snap.club/' : 'https://staging-api.snap.club/',
     docs: 'https://lynex.gitbook.io/lynex-docs',
     v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-snap/0.1/gn',
     fusionGraph:
@@ -114,7 +114,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
     listRepo: isProduction
       ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
-      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/feat/snapTac',
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks-tac/v1.0.0/gn',
     rpcs: ['https://rpc.ankr.com/tac', 'https://rpc.tac.build'],
   },
