@@ -129,7 +129,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.SwapChart]: false,
-    [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.ManualStrategy]: true,
   },
   [plasma.id]: {
