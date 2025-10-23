@@ -18,6 +18,7 @@ import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
+import { useUserPoints } from '@/hooks/usePoints'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
@@ -32,7 +33,6 @@ import CircleImage from '../image/CircleImage'
 import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
-import { useUserPoints } from '@/hooks/usePoints'
 
 const chains = SUPPORTED_CHAINS.map(chain => ({
   img: projectContent[chain.id].branding.tokenLogo,
