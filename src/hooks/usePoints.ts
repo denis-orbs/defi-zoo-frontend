@@ -73,7 +73,7 @@ export function usePointsLeaderboard(
   })
 }
 
-export function useUserPoints(address: string, normalize: boolean = true, includePerps: boolean = true) {
+export function useUserPoints(address: string, normalize: boolean = false, includePerps: boolean = true) {
   const chainId = useChainId()
   const pointsEnabled = isFeatureEnabled(chainId, FeatureFlag.Points)
 
