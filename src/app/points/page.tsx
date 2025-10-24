@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 
 import Userboard from '@/app/points/leaderboard/Userboard'
 import { TextHeading } from '@/components/typography'
@@ -9,9 +10,12 @@ import { useProject } from '@/context/ProjectProvider'
 
 import Podium from './leaderboard/LeaderBoardPodium'
 import LeaderboardTable from './leaderboard/LeaderboardTable'
+import SubLeaderboardTabs, { getModeFromSearchParams } from './SubLeaderboardTabs'
 
 export default function PointsPage() {
   const { currentProject } = useProject()
+  const searchParams = useSearchParams()
+  const mode = getModeFromSearchParams(searchParams)
   return (
     <div className='flex flex-col gap-6'>
       <div className='flex items-center justify-between'>
@@ -28,9 +32,10 @@ export default function PointsPage() {
           How to earn points →
         </Link>
       </div>
-      <Userboard />
-      <Podium />
-      <LeaderboardTable />
+      <SubLeaderboardTabs />
+      <Userboard mode={mode} />
+      <Podium mode={mode} />
+      <LeaderboardTable mode={mode} />
     </div>
   )
 }

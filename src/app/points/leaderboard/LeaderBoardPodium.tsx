@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import React from 'react'
 
+import { type LeaderboardMode, modeToSortBy } from '@/app/points/SubLeaderboardTabs'
 import { TextHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
 import { LeaderboardEntry, usePointsLeaderboard } from '@/hooks/usePoints'
@@ -11,6 +12,7 @@ import { BronzeTrophyIcon, GoldTrophyIcon, SilverTrophyIcon } from '@/svgs'
 
 interface PodiumProps {
   className?: string
+  mode?: LeaderboardMode
 }
 
 interface PodiumPositionProps {
@@ -77,8 +79,8 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
   )
 }
 
-export default function Podium({ className }: PodiumProps) {
-  const { data: leaderboardData, isLoading, error } = usePointsLeaderboard()
+export default function Podium({ className, mode = 'global' }: PodiumProps) {
+  const { data: leaderboardData, isLoading, error } = usePointsLeaderboard(50, 0, modeToSortBy(mode))
 
   const extractTopThree = (data: LeaderboardEntry[] | undefined) => {
     if (!data || data.length === 0) return []
@@ -117,21 +119,21 @@ export default function Podium({ className }: PodiumProps) {
       rank: 2,
       stanceHeight: 'h-24 md:h-36',
       userHeight: 'bottom-0 md:bottom-2',
-      prizeAmount: '50,000',
+      prizeAmount: 'Second',
     },
     {
       entry: topThree[0], // 1st place (center)
       rank: 1,
       stanceHeight: 'h-32 md:h-44',
       userHeight: 'bottom-6 md:bottom-10',
-      prizeAmount: '100,000',
+      prizeAmount: 'First',
     },
     {
-      entry: topThree[2], // 3rd place (right)
+      entry: topThree[2],
       rank: 3,
       stanceHeight: 'h-24 md:h-36',
       userHeight: 'bottom-0 md:bottom-2',
-      prizeAmount: '20,000',
+      prizeAmount: 'Third',
     },
   ]
 
@@ -142,14 +144,15 @@ export default function Podium({ className }: PodiumProps) {
       ) : (
         <div className={cn('mt-10 flex items-end justify-center gap-8 md:gap-48', className)}>
           {podiumConfig.map(config => (
-            <PodiumPosition
-              key={config.rank}
-              entry={config.entry}
-              rank={config.rank}
-              stanceHeight={config.stanceHeight}
-              prizeAmount={config.prizeAmount}
-              userHeight={config.userHeight}
-            />
+            <div key={config.rank} className='flex flex-col items-center'>
+              <PodiumPosition
+                entry={config.entry}
+                rank={config.rank}
+                stanceHeight={config.stanceHeight}
+                prizeAmount={config.prizeAmount}
+                userHeight={config.userHeight}
+              />
+            </div>
           ))}
         </div>
       )}

@@ -2,17 +2,19 @@
 
 import { useAccount } from 'wagmi'
 
+import { type LeaderboardMode, getPointsForMode, modeToSortBy } from '@/app/points/SubLeaderboardTabs'
 import RankIndicator from '@/components/points/RankIndicator'
 import { usePointsLeaderboard } from '@/hooks/usePoints'
 import { cn, formatAddress, formatPoints } from '@/lib/utils'
 
 interface UserboardProps {
   className?: string
+  mode?: LeaderboardMode
 }
 
-export default function Userboard({ className }: UserboardProps) {
+export default function Userboard({ className, mode = 'global' }: UserboardProps) {
   const { address } = useAccount()
-  const { data: leaderboardData, isLoading, error } = usePointsLeaderboard()
+  const { data: leaderboardData, isLoading, error } = usePointsLeaderboard(50, 0, modeToSortBy(mode))
 
   if (!address || isLoading || error || !leaderboardData) {
     return null
@@ -25,7 +27,7 @@ export default function Userboard({ className }: UserboardProps) {
   }
 
   const formattedAddress = formatAddress(userEntry.user)
-  const formattedPoints = formatPoints(userEntry.combinedScore)
+  const formattedPoints = formatPoints(getPointsForMode(userEntry, mode))
 
   return (
     <div className={cn('flex w-full items-center justify-between rounded-xl bg-neutral-900 px-4 py-3', className)}>

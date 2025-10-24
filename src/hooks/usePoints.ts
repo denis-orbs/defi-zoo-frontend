@@ -17,8 +17,11 @@ export interface LeaderboardEntry {
   user: string
   chainId: number
   rank: number
+  // Prefer totalPoints; keep combinedScore for backward compatibility during transition
+  totalPoints: number
   combinedScore: number
   totalPerpsPoints: number
+  totalSubmissionPoints?: number
   breakdownByCampaign: Record<string, any>
   fetchedAt: string | Date
   // Optional v2 cache fields (may be absent depending on schema persistence)
@@ -58,7 +61,12 @@ const MOCK_LEADERBOARD_DATA: LeaderboardEntry[] = [
 export function usePointsLeaderboard(
   limit: number = 50,
   offset: number = 0,
-  sortBy: 'combinedScore' | 'totalPerpsPoints' | 'normalizedPoints' | 'pointsShareOnly' = 'combinedScore',
+  sortBy:
+    | 'combinedScore'
+    | 'totalSubmissionPoints'
+    | 'totalPerpsPoints'
+    | 'pointsPoolShareEffective'
+    | 'totalPoints' = 'totalPoints',
 ) {
   const chainId = useChainId()
 
