@@ -178,6 +178,18 @@ export async function buildPairs({
           ? `${formatAmount(highApr)}%`
           : `${formatAmount(lowApr)} ~ ${formatAmount(highApr)}%`
 
+    const maxMultiplier = matchingPools.reduce(
+      (max, pool) =>
+        Math.max(
+          max,
+          pool.points && pool.points.length > 0
+            ? pool.points.reduce((maxPointsMultiplier, point) => Math.max(maxPointsMultiplier, point.multiplier), 0) ||
+                0
+            : 0,
+        ),
+      0,
+    )
+
     return {
       ...pair,
       type: pair.isFusion
@@ -197,6 +209,7 @@ export async function buildPairs({
       apr,
       lowApr,
       highApr,
+      maxMultiplier,
       subpools: matchingPools,
     }
   })

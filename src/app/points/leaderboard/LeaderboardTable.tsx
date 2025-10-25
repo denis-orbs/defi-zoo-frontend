@@ -112,18 +112,20 @@ export default function LeaderboardTable({ mode = 'global' }: LeaderboardTablePr
   }, [leaderboardData, sort, mode])
 
   return (
-    <Table
-      className='text-sm'
-      sortOptions={sortOptions}
-      data={tableData}
-      sort={sort}
-      setSort={setSort}
-      currentPage={currentPage}
-      setCurrentPage={setCurrentPage}
-      loading={isLoading}
-      pageSize={50}
-      zebraStripe
-      compact
-    />
+    <div className='mx-4 lg:mx-20'>
+      <Table
+        className='text-sm'
+        sortOptions={sortOptions}
+        data={tableData}
+        sort={sort}
+        setSort={setSort}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        loading={isLoading}
+        pageSize={50}
+        zebraStripe
+        compact
+      />
+    </div>
   )
 }

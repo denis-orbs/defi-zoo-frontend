@@ -57,10 +57,10 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
         </div>
 
         <div className='mt-2 flex flex-col items-center gap-1 md:mt-8'>
-          <div className='text-xs text-neutral-400'>Prize</div>
+          {/* <div className='text-xs text-neutral-400'>Prize</div> */}
           <div className='flex items-center gap-1'>
             <Image src={currentProject.branding.pointsLogo} alt='coin' width={24} height={24} />
-            <div className='text-lg font-bold text-white md:text-xl'>{prizeAmount}</div>
+            <div className='text-base font-bold text-white md:text-xl'>{prizeAmount}</div>
           </div>
           <div className='text-xs text-neutral-400'>{formatAddress(entry.user)}</div>
         </div>

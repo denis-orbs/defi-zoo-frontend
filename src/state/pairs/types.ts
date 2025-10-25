@@ -42,4 +42,5 @@ export interface Pair extends BasePair {
   subpools: (Pool & { manager: Manager })[]
   variant: PoolVariant
   userPool?: Pool
+  maxMultiplier?: number
 }

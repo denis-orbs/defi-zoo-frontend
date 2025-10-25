@@ -7,6 +7,7 @@ export interface PointData {
   name: string
   logoUrl: string
   infoUrl: string
+  multiplier: number
 }
 
 export enum Manager {
