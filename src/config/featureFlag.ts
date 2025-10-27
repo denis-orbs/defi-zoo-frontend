@@ -129,6 +129,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.ClassicDex]: true,

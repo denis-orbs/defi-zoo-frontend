@@ -46,11 +46,14 @@ async function fetchPoolsData() {
     }
     queryClient.setQueryData([ASSETS_QUERY_KEY, chainId], assets)
 
-    // Fetch pairs and pools in parallel since they both depend on assets but not on each other
-    const [pairs, basePools] = await Promise.all([
+    // Fetch pairs and pools concurrently and independently
+    const [pairsResult, poolsResult] = await Promise.allSettled([
       fetchPairs({ chainId, assets, query: 'limit=12&sortBy=tvlUSD' }),
       fetchPools({ chainId, assets, query: CHAIN_POOL_LIMIT_THRESHOLD[chainId] }),
     ])
+
+    const pairs: any[] = pairsResult.status === 'fulfilled' ? pairsResult.value : []
+    const basePools: any[] = poolsResult.status === 'fulfilled' ? poolsResult.value : []
 
     // Set cache data
     queryClient.setQueryData([PAIRS_QUERY_KEY, chainId], pairs)
@@ -61,12 +64,9 @@ async function fetchPoolsData() {
     return { dehydratedState, pairs, basePools }
   } catch (error) {
     console.error('Error fetching pool data:', error)
-    // Return empty data to avoid breaking the page
-    return {
-      dehydratedState: null,
-      pairs: [],
-      basePools: [],
-    }
+    // Return minimal dehydrated state if possible
+    const dehydratedState = serializeData(dehydrate(queryClient))
+    return { dehydratedState, pairs: [], basePools: [] }
   }
 }
 export default async function PoolsPage() {

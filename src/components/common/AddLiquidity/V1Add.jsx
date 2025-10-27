@@ -17,7 +17,8 @@ import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import { useUserBalances } from '@/state/assets'
-import { usePairs } from '@/state/pairs'
+import { usePools } from '@/state/pools'
+import { selectClassicPoolForAssets } from '@/state/pools/selectors'
 import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { PlusCircleIcon } from '@/svgs'
@@ -38,24 +39,21 @@ export default function V1Add({
   const { slippage, deadline } = useSettings()
   const { mutate: addLiquidity, isPending: addPending } = useV1Add()
   const { mutate: addAndStake, isPending: stakePending } = useV1AddAndStake()
-  const { data: pairs } = usePairs()
+  const { data: pools } = usePools()
   const { t } = useTranslation()
   const { data: assets } = useUserBalances()
   const nativeFormattedBalance = assets?.find(ele => ele.isNative).formattedBalance
 
-  const pair = useMemo(() => {
-    const foundPair = (pairs ?? []).find(
-      ele =>
-        [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
-          wrappedAddress(firstAsset)?.toLowerCase(),
-        ) &&
-        [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
-          wrappedAddress(secondAsset)?.toLowerCase(),
-        ) &&
-        pairType === ele.type,
-    )
-    return foundPair
-  }, [pairs, firstAsset, secondAsset, pairType])
+  const strategy = useMemo(
+    () =>
+      selectClassicPoolForAssets({
+        pools: pools || [],
+        firstAddress: wrappedAddress(firstAsset),
+        secondAddress: wrappedAddress(secondAsset),
+        pairType,
+      }),
+    [pools, firstAsset, secondAsset, pairType],
+  )
 
   const getBalance = (asset, nativeBalance) => {
     if (!asset?.formattedBalance) {
@@ -72,20 +70,6 @@ export default function V1Add({
 
   const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
   const isToNative = secondAsset?.isNative || secondAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
-
-  const strategy = useMemo(() => {
-    if (!pair) return undefined
-
-    let result
-    if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
-      result = pair
-    } else {
-      // For subpools, find the first non-Fusion, non-Gamma pool
-      result = pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
-    }
-
-    return result
-  }, [pair])
 
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
@@ -267,22 +251,19 @@ export default function V1Add({
                   </div>
                 </div>
               </div>
-              {strategy.subpools?.length > 0 ||
-                (strategy?.gauge && (
-                  <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
-                    <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
-                    <div className='flex flex-col gap-3'>
-                      <div className='flex items-center justify-between'>
-                        <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
-                        <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
-                      </div>
-                      <div className='flex items-center justify-between'>
-                        <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                        <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
-                      </div>
-                    </div>
+              <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
+                <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
+                <div className='flex flex-col gap-3'>
+                  <div className='flex items-center justify-between'>
+                    <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
+                    <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
                   </div>
-                ))}
+                  <div className='flex items-center justify-between'>
+                    <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
+                    <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
+                  </div>
+                </div>
+              </div>
             </>
           ) : (
             <div className='flex flex-col gap-4'>
@@ -312,7 +293,9 @@ export default function V1Add({
                   {errorMsg || (addPending ? t('Adding...') : t('Add'))}
                 </PrimaryButton>
                 {strategy &&
-                  (strategy.subpools?.length > 0 || (strategy?.gauge && strategy?.gauge?.address !== ZERO_ADDRESS)) && (
+                  strategy?.gauge &&
+                  strategy?.gauge?.address !== ZERO_ADDRESS &&
+                  strategy?.gauge?.isAlive && (
                     <SecondaryButton
                       className='flex-1'
                       disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
@@ -320,7 +303,6 @@ export default function V1Add({
                       onClick={() => {
                         addAndStake({
                           pool: strategy,
-                          pair,
                           firstAsset,
                           secondAsset,
                           firstAmount,

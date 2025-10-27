@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { useProject } from '@/context/ProjectProvider'
 
 import { claimRewardMerkl } from './mutations'
@@ -10,9 +11,11 @@ import { ChainRewardsResponse, MerklCampaign, MerklRewards, UserRewardsMerkl } f
 export const useGetAllRewardsMerkl = () => {
   const { chainId, address: account } = useAccount()
   const { currentProject } = useProject()
+  const isMerklRewardsEnabled = isFeatureEnabled(currentProject.chain.id, FeatureFlag.MerklRewards)
   return useQuery<MerklRewards, Error>({
     queryKey: ['allRewardsMerkle', chainId, account],
     queryFn: async () => {
+      if (!isMerklRewardsEnabled) return { userRewards: [], totalUsd: 0, chainRewards: [], filteredResults: [] }
       const response = await fetch(`https://api.merkl.xyz/v4/opportunities?name=${currentProject.title.toLowerCase()}`)
       const campaignsListData: MerklCampaign[] = await response.json()
 

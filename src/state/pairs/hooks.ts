@@ -7,7 +7,7 @@ import { usePools } from '@/state/pools'
 import { Manager, Pool } from '@/state/pools/types'
 
 import { claimFeeRewards } from './mutations'
-import { buildPairs, fetchPairs } from './queries'
+import { buildPairs, fetchPairs, synthesizeBasePairsFromPools } from './queries'
 import { BasePair, Pair } from './types'
 
 export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]; initialPools?: Pool[] } = {}) {
@@ -18,7 +18,19 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
   // Base pairs: stays fresh for 10 minutes
   const { data: basePairs, isLoading: isBaseLoading } = useQuery<BasePair[], Error>({
     queryKey: ['basePairs', chainId],
-    queryFn: () => fetchPairs({ chainId, assets }),
+    queryFn: async () => {
+      try {
+        const fetched = await fetchPairs({ chainId, assets })
+        // If endpoint is available but returns empty, synthesize from pools
+        if (!fetched || fetched.length === 0) {
+          return synthesizeBasePairsFromPools({ pools: pools || [], assets }) as BasePair[]
+        }
+        return fetched
+      } catch {
+        // Fallback: synthesize from pools if topPairs are unavailable
+        return synthesizeBasePairsFromPools({ pools: pools || [], assets }) as BasePair[]
+      }
+    },
     enabled: Boolean(chainId && assets.length > 0),
     refetchInterval: 60_000, // 1 minute
     refetchOnWindowFocus: true,
@@ -32,14 +44,22 @@ export function usePairs({ initialPairs, initialPools }: { initialPairs?: Pair[]
   // Enriched pairs with additional data
   const { data: enrichedPairs, isLoading: isEnrichLoading } = useQuery<Pair[], Error>({
     queryKey: ['pairs', chainId, 'enriched', pools],
-    queryFn: () =>
-      buildPairs({
-        basePairs: basePairs || initialPairs || [],
+    queryFn: () => {
+      const synthesized = synthesizeBasePairsFromPools({ pools: pools || [], assets }) as BasePair[]
+      const baseForBuild =
+        (basePairs && basePairs.length > 0
+          ? basePairs
+          : initialPairs && initialPairs.length > 0
+            ? (initialPairs as unknown as BasePair[])
+            : synthesized) || []
+      return buildPairs({
+        basePairs: baseForBuild as BasePair[],
         assets,
         pools,
         chainId,
-      }),
-    enabled: Boolean((basePairs?.length > 0 || initialPairs?.length > 0) && assets.length > 0 && pools.length > 0),
+      })
+    },
+    enabled: Boolean(assets.length > 0 && pools.length > 0),
     placeholderData: prev => {
       if (prev) return prev
       return initialPairs
