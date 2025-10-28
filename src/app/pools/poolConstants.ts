@@ -15,5 +15,6 @@ export const manageSortOptions = [
   { value: 'apr', label: 'APR', width: 'lg:w-[20%] w-1/2' },
   { value: 'value', label: 'Value', width: 'lg:w-[20%] w-1/2' },
   { value: 'rewards', label: 'Rewards', width: 'lg:w-[20%]', mobileDropdown: true },
+  { value: 'points', label: 'Points', width: 'lg:w-[15%] w-1/2' },
   { value: 'actions', label: '', width: 'lg:w-[15%] w-full', disabled: true },
 ]

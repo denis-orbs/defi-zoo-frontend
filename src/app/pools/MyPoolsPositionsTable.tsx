@@ -15,7 +15,7 @@ import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PoolType } from '@/constant'
 import { mergeRewards } from '@/lib/rewards'
-import { formatAmount, ZERO_VALUE } from '@/lib/utils'
+import { formatAmount, formatPoints, ZERO_VALUE } from '@/lib/utils'
 import { useOptionsToken } from '@/state/assets'
 import { Pair } from '@/state/pairs/types'
 import { InfoIcon } from '@/svgs'
@@ -203,14 +203,6 @@ export default function MyPoolsPositionsTable({
                     />
                     <CustomTooltip id={`rewards-${posIndex}-${pool?.address}`}>
                       <div className='flex flex-col gap-1'>
-                        {pool.account?.pointsReward && (
-                          <TokenAmountRow
-                            key={`pos-pointsreward-${pool.account?.pointsReward?.symbol}`}
-                            logoURI={pool.account?.pointsReward?.logoURI}
-                            symbol={pool.account?.pointsReward?.symbol}
-                            amount={pool.account?.pointsReward?.amount.toString()}
-                          />
-                        )}
                         {pool.gauge?.address !== zeroAddress && (
                           <TokenAmountRow
                             logoURI={optionsToken?.logoURI}
@@ -255,6 +247,9 @@ export default function MyPoolsPositionsTable({
                     extraRewards={pool.extraRewards}
                   />
                 ),
+              ...(showMultiplierColumn && {
+                points: <Paragraph>{formatPoints(pool.account?.pointsReward?.amount.toNumber() || 0)}</Paragraph>,
+              }),
               actions:
                 pool.type !== PoolType.INTEGRAL ? (
                   <ManagePositionButton pool={pool} />
@@ -266,6 +261,7 @@ export default function MyPoolsPositionsTable({
               _aprValue: totalApr,
               _valueUsd: new BigNumber(pos.totalUsd || 0),
               _rewardsUsd: new BigNumber(pos.earnedUsd || 0),
+              _pointsReward: new BigNumber(pool.account?.pointsReward?.amount || 0),
             }
           })
       }),
@@ -286,6 +282,11 @@ export default function MyPoolsPositionsTable({
           return isDescSort
             ? b._rewardsUsd.minus(a._rewardsUsd).toNumber()
             : a._rewardsUsd.minus(b._rewardsUsd).toNumber()
+        }
+        if (currentSort === 'points') {
+          return isDescSort
+            ? b._pointsReward.minus(a._pointsReward).toNumber()
+            : a._pointsReward.minus(b._pointsReward).toNumber()
         }
         if (currentSort === 'position') {
           return isDescSort
@@ -309,6 +310,10 @@ export default function MyPoolsPositionsTable({
     if (!showMultiplierColumn && option.value === 'multiplier') {
       return false
     }
+    // Hide points if showMultiplierColumn is false
+    if (!showMultiplierColumn && option.value === 'points') {
+      return false
+    }
     return true
   })
 
@@ -326,7 +331,10 @@ export default function MyPoolsPositionsTable({
   const cleanedPaginatedPositions = paginatedPositions.map(
     ({ id, position, apr, value, rewards, actions, ...rest }) => {
       const baseRow = { id, position, apr, value, rewards, actions }
-      return showMultiplierColumn ? { ...baseRow, multiplier: rest.multiplier } : baseRow
+      const conditionalRow = showMultiplierColumn
+        ? { ...baseRow, multiplier: rest.multiplier, points: rest.points }
+        : baseRow
+      return conditionalRow
     },
   )
 
