@@ -188,7 +188,7 @@ export default function MyPoolsPositionsTable({
               ...(showMultiplierColumn && {
                 multiplier: (
                   <div className='relative flex h-8 w-8 items-center justify-center rounded-full border border-primary-800/50 bg-primary-600/10 text-sm font-medium text-primary-400'>
-                    <p>x{pool?.points?.[0]?.multiplier}</p>
+                    <p>x{pool?.maxMultiplier}</p>
                   </div>
                 ),
               }),
@@ -203,6 +203,14 @@ export default function MyPoolsPositionsTable({
                     />
                     <CustomTooltip id={`rewards-${posIndex}-${pool?.address}`}>
                       <div className='flex flex-col gap-1'>
+                        {pool.account?.pointsReward && (
+                          <TokenAmountRow
+                            key={`pos-pointsreward-${pool.account?.pointsReward?.symbol}`}
+                            logoURI={pool.account?.pointsReward?.logoURI}
+                            symbol={pool.account?.pointsReward?.symbol}
+                            amount={pool.account?.pointsReward?.amount.toString()}
+                          />
+                        )}
                         {pool.gauge?.address !== zeroAddress && (
                           <TokenAmountRow
                             logoURI={optionsToken?.logoURI}

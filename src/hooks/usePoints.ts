@@ -8,8 +8,9 @@ export interface PointsResult {
   blockNumber: number
   pointsPoolShare: number
   pointsPoolShareEffective: number
-  normalizedPointsEffective?: number
+  totalPoints: number
   totalPerpsPoints: number
+  totalSubmissionPoints: number
   breakdownByCampaign: Record<string, any>
 }
 

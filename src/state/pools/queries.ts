@@ -6,6 +6,7 @@ import { Address, formatUnits } from 'viem'
 import { CONTRACTS, FeatureFlag, isFeatureEnabled, serviceUrls } from '@/config'
 import { gaugeAbi, pairAPIAbi } from '@/constant/abi'
 import { poolSanityCheck } from '@/lib/sanityCheck'
+import { formatAmount } from '@/lib/utils'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
 import { IntegralPoolListItem } from '@/state/integral/types'
@@ -110,11 +111,19 @@ export async function fetchUserPoolData({
   address,
   pools,
   assets,
+  userPoints,
 }: {
   chainId: number
   address: string
   pools: Pool[]
   assets: Asset[]
+  userPoints?: {
+    breakdownByCampaign?: {
+      liquidity?: {
+        byGauge?: Record<string, { pointsPoolShareEffective?: string; pointsPoolShare?: string }>
+      }
+    }
+  }
 }) {
   const contractCalls = [
     // Pair API calls
@@ -181,6 +190,17 @@ export async function fetchUserPoolData({
         }
       }) ?? []
 
+    // Get user's points earned for this pool
+    let pointsEarned = new BigNumber(0)
+    const gaugeAddress = pool.gauge.address.toLowerCase()
+    const liquidityBreakdown = userPoints?.breakdownByCampaign?.liquidity?.byGauge?.[gaugeAddress]
+
+    if (liquidityBreakdown?.pointsPoolShareEffective) {
+      const pointsValue = liquidityBreakdown.pointsPoolShareEffective
+
+      pointsEarned = new BigNumber(pointsValue || 0)
+    }
+
     const lpBalance = new BigNumber(userInfo.account_lp_balance.toString())
     const gaugeBalance = new BigNumber(userInfo.account_gauge_balance.toString())
     const totalLp = lpBalance.plus(gaugeBalance)
@@ -192,6 +212,15 @@ export async function fetchUserPoolData({
       .div(new BigNumber(10).pow(18))
       .times(projectTokenAsset?.price || 0)
     const totalEarnedUsd = baseEarnedUsd.plus(extraRewardsUsd)
+
+    // Add points earned as an extra reward if available
+    const pointsReward = pointsEarned.gt(0)
+      ? {
+          amount: pointsEarned,
+          formattedAmount: formatAmount(pointsEarned.toString()),
+          symbol: 'Points',
+        }
+      : undefined
 
     return {
       ...pool,
@@ -218,6 +247,7 @@ export async function fetchUserPoolData({
           : new BigNumber(0),
         totalUsd: totalLp.times(lpPrice).div(new BigNumber(10).pow(18)),
         extraRewards: poolExtraRewards,
+        pointsReward,
       },
     }
   })
@@ -386,6 +416,8 @@ export async function enrichPoolsWithGaugeData(
       }
     })
 
+    const maxMultiplier = pool.points?.reduce((max, point) => Math.max(max, point.multiplier), 0) || 0
+
     return {
       ...pool,
       gauge: {
@@ -400,6 +432,7 @@ export async function enrichPoolsWithGaugeData(
         bribes: enrichedBribes,
       },
       extraRewards: enrichedExtraRewards,
+      maxMultiplier,
     }
   })
 }
