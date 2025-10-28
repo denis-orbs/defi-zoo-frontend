@@ -330,7 +330,6 @@ export default function PoolsTable({
           adjustedWidth = option.width
       }
     } else if (showAllDetails && showMultiplierColumn) {
-      console.log('showMultiplierColumn & all details', showMultiplierColumn && showAllDetails)
       // Only multiplier is shown, volume/fees are shown - redistribute 15% total
       switch (option.value) {
         case 'pool':

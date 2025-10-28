@@ -11,6 +11,7 @@ export const sortOptions = [
 
 export const manageSortOptions = [
   { value: 'position', label: 'Pool', width: 'lg:w-[25%] w-full' },
+  { value: 'multiplier', label: 'Multiplier', width: 'lg:w-[15%] w-1/2' },
   { value: 'apr', label: 'APR', width: 'lg:w-[20%] w-1/2' },
   { value: 'value', label: 'Value', width: 'lg:w-[20%] w-1/2' },
   { value: 'rewards', label: 'Rewards', width: 'lg:w-[20%]', mobileDropdown: true },

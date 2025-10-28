@@ -2,6 +2,7 @@ import BigNumber from 'bignumber.js'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zeroAddress } from 'viem'
+import { useChainId } from 'wagmi'
 
 import { IntegralPositionActionButtons, ManagePositionButton } from '@/app/pools/ActionButtons'
 import IntegralSimplifiedInformation from '@/app/pools/IntegralSimplifiedInformation'
@@ -11,6 +12,7 @@ import IconGroup from '@/components/icongroup'
 import ServerTable from '@/components/serverTable'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading } from '@/components/typography'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { PoolType } from '@/constant'
 import { mergeRewards } from '@/lib/rewards'
 import { formatAmount, ZERO_VALUE } from '@/lib/utils'
@@ -91,6 +93,10 @@ export default function MyPoolsPositionsTable({
 }: MyPoolsPositionsTableProps) {
   const { data: optionsToken } = useOptionsToken()
   const { t } = useTranslation()
+  const chainId = useChainId()
+
+  // Check if multiplier column should be shown
+  const showMultiplierColumn = isFeatureEnabled(chainId, FeatureFlag.Points)
 
   // Filter pairs to only show those with staked positions
   const positionsWithBalance = useMemo(
@@ -179,6 +185,13 @@ export default function MyPoolsPositionsTable({
                   />
                 </div>
               ),
+              ...(showMultiplierColumn && {
+                multiplier: (
+                  <div className='relative flex h-8 w-8 items-center justify-center rounded-full border border-primary-800/50 bg-primary-600/10 text-sm font-medium text-primary-400'>
+                    <p>x{pool?.points?.[0]?.multiplier}</p>
+                  </div>
+                ),
+              }),
               value: <PoolValueCell pool={pool} pos={pos} tooltipId={`value-${posIndex}-${pool?.address}`} />,
               rewards:
                 pool.type !== PoolType.INTEGRAL ? (
@@ -248,8 +261,7 @@ export default function MyPoolsPositionsTable({
             }
           })
       }),
-    // ),
-    [uniqueSubpools, optionsToken, existConcLiquidity],
+    [uniqueSubpools, optionsToken, existConcLiquidity, showMultiplierColumn],
   )
 
   // Sort the positions
@@ -283,8 +295,17 @@ export default function MyPoolsPositionsTable({
   const validPage = Math.min(Math.max(1, currentPage), totalPages)
   const paginatedPositions = sortedPositions.slice((validPage - 1) * pageSize, validPage * pageSize)
 
+  // Filter sort options based on feature flags
+  const filteredSortOptions = manageSortOptions.filter(option => {
+    // Hide multiplier if showMultiplierColumn is false
+    if (!showMultiplierColumn && option.value === 'multiplier') {
+      return false
+    }
+    return true
+  })
+
   // Prepare sort options for the table
-  const tableSortOptions = manageSortOptions.map(option => ({
+  const tableSortOptions = filteredSortOptions.map(option => ({
     value: option.value,
     label: option.label ? t(option.label) : '',
     width: option.width,
@@ -294,14 +315,12 @@ export default function MyPoolsPositionsTable({
   }))
 
   // Clean the data for ServerTable by removing non-ReactNode properties
-  const cleanedPaginatedPositions = paginatedPositions.map(({ id, position, apr, value, rewards, actions }) => ({
-    id,
-    position,
-    apr,
-    value,
-    rewards,
-    actions,
-  }))
+  const cleanedPaginatedPositions = paginatedPositions.map(
+    ({ id, position, apr, value, rewards, actions, ...rest }) => {
+      const baseRow = { id, position, apr, value, rewards, actions }
+      return showMultiplierColumn ? { ...baseRow, multiplier: rest.multiplier } : baseRow
+    },
+  )
 
   // Show a message if no positions are found
   if (!filteredPairs || filteredPairs.length === 0) {
