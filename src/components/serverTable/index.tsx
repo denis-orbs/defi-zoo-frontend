@@ -255,6 +255,8 @@ function ServerTable({
   // Translate function
   const t = (key: string) => translations[key] || key
 
+  const hasNoData = !initialLoad && paginatedData.length === 0
+
   // Calculate placeholder rows only if needed
   const needsPlaceholders = initialLoad || paginatedData.length < rowsToReserveSpaceFor
   const placeholderCount = needsPlaceholders ? Math.max(0, rowsToReserveSpaceFor - paginatedData.length) : 0
@@ -321,6 +323,16 @@ function ServerTable({
               </tr>
             </thead>
             <tbody className='relative'>
+              {hasNoData && (
+                <tr>
+                  <td colSpan={sortOptions.length} className='py-12 text-center'>
+                    <div className='flex flex-col items-center justify-center gap-2'>
+                      <p className='text-base text-neutral-400'>No pools for this selection</p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+
               {/* Default header row (optional) */}
               {defaultHead && (
                 <tr className={bgHightLight}>
@@ -335,22 +347,40 @@ function ServerTable({
               )}
 
               {/* Data rows */}
-              {paginatedData.map((ele, eleIdx) => {
-                const rowClassName = cn(
-                  onRowClick && 'cursor-pointer hover:bg-neutral-800/50',
-                  ele.id === hightLightById ? bgHightLight : '',
-                  eleIdx === hightLightIndex
-                    ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
-                    : '',
-                )
+              {!hasNoData &&
+                paginatedData.map((ele, eleIdx) => {
+                  const rowClassName = cn(
+                    onRowClick && 'cursor-pointer hover:bg-neutral-800/50',
+                    ele.id === hightLightById ? bgHightLight : '',
+                    eleIdx === hightLightIndex
+                      ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
+                      : '',
+                  )
 
-                const handleRowClick = () => {
-                  if (onRowClick) {
-                    onRowClick(ele, eleIdx)
+                  const handleRowClick = () => {
+                    if (onRowClick) {
+                      onRowClick(ele, eleIdx)
+                    }
                   }
-                }
 
-                if (hightLightById) {
+                  if (hightLightById) {
+                    return (
+                      <tr
+                        key={`table-row-${eleIdx}`}
+                        id={`table-row-${eleIdx}`}
+                        className={rowClassName}
+                        onClick={handleRowClick}
+                      >
+                        {sortOptions.map((cell, cellIdx) => (
+                          <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                            <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                              {ele[cell.value]}
+                            </TableCell>
+                          </td>
+                        ))}
+                      </tr>
+                    )
+                  }
                   return (
                     <tr
                       key={`table-row-${eleIdx}`}
@@ -367,43 +397,27 @@ function ServerTable({
                       ))}
                     </tr>
                   )
-                }
-                return (
+                })}
+
+              {/* Add placeholder rows with proper heights */}
+              {!hasNoData &&
+                placeholderRows.map((row, idx) => (
                   <tr
-                    key={`table-row-${eleIdx}`}
-                    id={`table-row-${eleIdx}`}
-                    className={rowClassName}
-                    onClick={handleRowClick}
+                    key={`placeholder-row-${idx}`}
+                    className={cn(
+                      'transition-opacity duration-300',
+                      initialLoad ? 'opacity-0' : 'h-0 overflow-hidden opacity-0',
+                    )}
                   >
                     {sortOptions.map((cell, cellIdx) => (
-                      <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
+                      <td key={`placeholder-${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
                         <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
-                          {ele[cell.value]}
+                          {row[cell.value]}
                         </TableCell>
                       </td>
                     ))}
                   </tr>
-                )
-              })}
-
-              {/* Add placeholder rows with proper heights */}
-              {placeholderRows.map((row, idx) => (
-                <tr
-                  key={`placeholder-row-${idx}`}
-                  className={cn(
-                    'transition-opacity duration-300',
-                    initialLoad ? 'opacity-0' : 'h-0 overflow-hidden opacity-0',
-                  )}
-                >
-                  {sortOptions.map((cell, cellIdx) => (
-                    <td key={`placeholder-${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                      <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
-                        {row[cell.value]}
-                      </TableCell>
-                    </td>
-                  ))}
-                </tr>
-              ))}
+                ))}
             </tbody>
           </table>
         ) : (
@@ -440,145 +454,154 @@ function ServerTable({
             </div>
 
             {/* Table Rows - responsive layout */}
-            {paginatedData.map((ele, eleIdx) => {
-              // Check if there are any columns that should be in the mobile dropdown
-              const hasMobileDropdownColumns = sortOptions.some(option => option.mobileDropdown === true)
+            {hasNoData ? (
+              <div className='flex w-full items-center justify-center py-12'>
+                <div className='flex flex-col items-center justify-center gap-2'>
+                  <p className='text-base text-neutral-400'>No pools for this selection</p>
+                </div>
+              </div>
+            ) : (
+              paginatedData.map((ele, eleIdx) => {
+                // Check if there are any columns that should be in the mobile dropdown
+                const hasMobileDropdownColumns = sortOptions.some(option => option.mobileDropdown === true)
 
-              const handleRowClick = () => {
-                if (onRowClick) {
-                  onRowClick(ele, eleIdx)
+                const handleRowClick = () => {
+                  if (onRowClick) {
+                    onRowClick(ele, eleIdx)
+                  }
                 }
-              }
 
-              return (
-                <div
-                  className={cn(
-                    'flex w-full flex-wrap items-start rounded border-b border-neutral-800/70 lg:flex-nowrap lg:items-center lg:border-0',
-                    'mb-1 bg-neutral-900 lg:mb-0 lg:pb-0',
-                    onRowClick && 'cursor-pointer hover:bg-neutral-800/50',
-                  )}
-                  key={`table-row-${eleIdx}`}
-                  onClick={handleRowClick}
-                >
-                  {/* First column (always visible) */}
-                  <TableCell
+                return (
+                  <div
                     className={cn(
-                      'flex',
-                      sortOptions[0].width || 'w-full',
-                      sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
-                      'py-2 font-medium',
+                      'flex w-full flex-wrap items-start rounded border-b border-neutral-800/70 lg:flex-nowrap lg:items-center lg:border-0',
+                      'mb-1 bg-neutral-900 lg:mb-0 lg:pb-0',
+                      onRowClick && 'cursor-pointer hover:bg-neutral-800/50',
                     )}
+                    key={`table-row-${eleIdx}`}
+                    onClick={handleRowClick}
                   >
-                    {ele[sortOptions[0].value]}
-                  </TableCell>
-
-                  {/* Mobile columns (2-column layout) */}
-                  <div className='flex w-full flex-wrap px-3 lg:hidden'>
-                    {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => {
-                      if (cell.mobileDropdown) return null
-                      if (cell.hiddenMobile) return null
-                      return (
-                        <TableCell
-                          className={cn('flex flex-col', cell.width || 'w-1/2', 'px-0 py-1')}
-                          key={`${cell.value}-${cellIdx}`}
-                        >
-                          <TextHeading className='text-xs uppercase text-neutral-500'>{t(cell.label)}</TextHeading>
-                          {ele[cell.value]}
-                        </TableCell>
-                      )
-                    })}
-                  </div>
-
-                  {/* Desktop middle columns */}
-                  {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
-                    <TableCell
-                      className={cn('hidden flex-row lg:flex', cell.width ? cell.width : '', 'gap-1 py-1.5')}
-                      key={`desktop-${cell.value}-${cellIdx}`}
-                    >
-                      {ele[cell.value]}
-                    </TableCell>
-                  ))}
-
-                  {/* Action/last column (always visible) */}
-                  {!notAction && (
+                    {/* First column (always visible) */}
                     <TableCell
                       className={cn(
-                        'flex flex-col',
-                        sortOptions[sortOptions.length - 1].width || 'w-full',
-                        'px-3 py-2 lg:mt-0 lg:justify-start',
+                        'flex',
+                        sortOptions[0].width || 'w-full',
+                        sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
+                        'py-2 font-medium',
                       )}
                     >
-                      {ele[sortOptions[sortOptions.length - 1].value]}
+                      {ele[sortOptions[0].value]}
                     </TableCell>
-                  )}
 
-                  {/* Mobile dropdown toggle if needed - integrated with card */}
-                  {showMobileDropdowns && hasMobileDropdownColumns && (
-                    <div className='flex w-full border-t border-neutral-800/50 lg:hidden'>
-                      <button
-                        type='button'
-                        onClick={() => toggleRowExpansion(eleIdx)}
-                        className='flex w-full items-center justify-center gap-1 py-1.5 text-xs text-neutral-500 transition-colors hover:text-neutral-400'
-                      >
-                        {expandedRows[eleIdx] ? 'Less info' : 'More info'}
-                        <ArrowDownIcon
-                          className={cn(
-                            'h-3 w-3 stroke-current transition-transform duration-200',
-                            expandedRows[eleIdx] ? 'rotate-180' : '',
-                          )}
-                        />
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Mobile dropdown content */}
-                  {showMobileDropdowns && (
-                    <div
-                      className={cn(
-                        'w-full overflow-hidden border-t border-neutral-800/40 bg-neutral-900 lg:hidden',
-                        'transition-all duration-200 ease-in-out',
-                        expandedRows[eleIdx]
-                          ? 'max-h-96 opacity-100'
-                          : 'pointer-events-none max-h-0 border-t-0 opacity-0',
-                      )}
-                    >
-                      {sortOptions
-                        .filter(option => option.mobileDropdown === true)
-                        .map((cell, cellIdx) => (
-                          <div
-                            key={`dropdown-${cell.value}-${cellIdx}`}
-                            className='flex items-center justify-between px-4 py-2'
+                    {/* Mobile columns (2-column layout) */}
+                    <div className='flex w-full flex-wrap px-3 lg:hidden'>
+                      {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => {
+                        if (cell.mobileDropdown) return null
+                        if (cell.hiddenMobile) return null
+                        return (
+                          <TableCell
+                            className={cn('flex flex-col', cell.width || 'w-1/2', 'px-0 py-1')}
+                            key={`${cell.value}-${cellIdx}`}
                           >
                             <TextHeading className='text-xs uppercase text-neutral-500'>{t(cell.label)}</TextHeading>
-                            <div>{ele[cell.value]}</div>
-                          </div>
-                        ))}
+                            {ele[cell.value]}
+                          </TableCell>
+                        )
+                      })}
                     </div>
-                  )}
-                </div>
-              )
-            })}
+
+                    {/* Desktop middle columns */}
+                    {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
+                      <TableCell
+                        className={cn('hidden flex-row lg:flex', cell.width ? cell.width : '', 'gap-1 py-1.5')}
+                        key={`desktop-${cell.value}-${cellIdx}`}
+                      >
+                        {ele[cell.value]}
+                      </TableCell>
+                    ))}
+
+                    {/* Action/last column (always visible) */}
+                    {!notAction && (
+                      <TableCell
+                        className={cn(
+                          'flex flex-col',
+                          sortOptions[sortOptions.length - 1].width || 'w-full',
+                          'px-3 py-2 lg:mt-0 lg:justify-start',
+                        )}
+                      >
+                        {ele[sortOptions[sortOptions.length - 1].value]}
+                      </TableCell>
+                    )}
+
+                    {/* Mobile dropdown toggle if needed - integrated with card */}
+                    {showMobileDropdowns && hasMobileDropdownColumns && (
+                      <div className='flex w-full border-t border-neutral-800/50 lg:hidden'>
+                        <button
+                          type='button'
+                          onClick={() => toggleRowExpansion(eleIdx)}
+                          className='flex w-full items-center justify-center gap-1 py-1.5 text-xs text-neutral-500 transition-colors hover:text-neutral-400'
+                        >
+                          {expandedRows[eleIdx] ? 'Less info' : 'More info'}
+                          <ArrowDownIcon
+                            className={cn(
+                              'h-3 w-3 stroke-current transition-transform duration-200',
+                              expandedRows[eleIdx] ? 'rotate-180' : '',
+                            )}
+                          />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Mobile dropdown content */}
+                    {showMobileDropdowns && (
+                      <div
+                        className={cn(
+                          'w-full overflow-hidden border-t border-neutral-800/40 bg-neutral-900 lg:hidden',
+                          'transition-all duration-200 ease-in-out',
+                          expandedRows[eleIdx]
+                            ? 'max-h-96 opacity-100'
+                            : 'pointer-events-none max-h-0 border-t-0 opacity-0',
+                        )}
+                      >
+                        {sortOptions
+                          .filter(option => option.mobileDropdown === true)
+                          .map((cell, cellIdx) => (
+                            <div
+                              key={`dropdown-${cell.value}-${cellIdx}`}
+                              className='flex items-center justify-between px-4 py-2'
+                            >
+                              <TextHeading className='text-xs uppercase text-neutral-500'>{t(cell.label)}</TextHeading>
+                              <div>{ele[cell.value]}</div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })
+            )}
 
             {/* Placeholder rows with custom height */}
-            {placeholderRows.map((row, idx) => (
-              <div
-                className={cn(
-                  'flex w-full flex-wrap items-start rounded-lg border-transparent lg:flex-nowrap lg:items-center',
-                  'transition-all duration-300',
-                  initialLoad ? 'opacity-0' : 'h-0 overflow-hidden opacity-0',
-                )}
-                key={`placeholder-row-${idx}`}
-              >
-                {sortOptions.map((cell, cellIdx) => (
-                  <TableCell
-                    className={cn('flex', cell.width, cellIdx === 0 ? 'w-full' : 'w-1/2')}
-                    key={`placeholder-${cell.value}-${cellIdx}`}
-                  >
-                    {row[cell.value]}
-                  </TableCell>
-                ))}
-              </div>
-            ))}
+            {!hasNoData &&
+              placeholderRows.map((row, idx) => (
+                <div
+                  className={cn(
+                    'flex w-full flex-wrap items-start rounded-lg border-transparent lg:flex-nowrap lg:items-center',
+                    'transition-all duration-300',
+                    initialLoad ? 'opacity-0' : 'h-0 overflow-hidden opacity-0',
+                  )}
+                  key={`placeholder-row-${idx}`}
+                >
+                  {sortOptions.map((cell, cellIdx) => (
+                    <TableCell
+                      className={cn('flex', cell.width, cellIdx === 0 ? 'w-full' : 'w-1/2')}
+                      key={`placeholder-${cell.value}-${cellIdx}`}
+                    >
+                      {row[cell.value]}
+                    </TableCell>
+                  ))}
+                </div>
+              ))}
           </>
         )}
       </div>

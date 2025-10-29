@@ -62,21 +62,24 @@ function BalanceInput({
         label: '10%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.1).toFixed(decimals, BigNumber.ROUND_DOWN))
+          const val = new BigNumber(max).multipliedBy(0.1)
+          onAmountChange(val.decimalPlaces(decimals, BigNumber.ROUND_DOWN).toString())
         },
       },
       {
         label: '25%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.25).toFixed(decimals, BigNumber.ROUND_DOWN))
+          const val = new BigNumber(max).multipliedBy(0.25)
+          onAmountChange(val.decimalPlaces(decimals, BigNumber.ROUND_DOWN).toString())
         },
       },
       {
         label: '50%',
         onClickHandler: () => {
           if (!max) return
-          onAmountChange(new BigNumber(max).multipliedBy(0.5).toFixed(decimals, BigNumber.ROUND_DOWN))
+          const val = new BigNumber(max).multipliedBy(0.5)
+          onAmountChange(val.decimalPlaces(decimals, BigNumber.ROUND_DOWN).toString())
         },
       },
       {
@@ -85,7 +88,8 @@ function BalanceInput({
           if (!maxAmount) return
           if (maxBalance && nativeCurrencyBalance && maxAmount) {
             const difference = new BigNumber(nativeCurrencyBalance.toExact()).minus(new BigNumber(maxAmount.toExact()))
-            onAmountChange(new BigNumber(maxBalance).minus(difference).toFixed(decimals, BigNumber.ROUND_DOWN))
+            const val = new BigNumber(maxBalance).minus(difference)
+            onAmountChange(val.decimalPlaces(decimals, BigNumber.ROUND_DOWN).toString())
           } else {
             onAmountChange(max)
           }

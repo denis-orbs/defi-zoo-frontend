@@ -59,7 +59,6 @@ export default function HoldingsPage() {
     All: t('All Positions'),
     ICHI: 'ICHI',
     Gamma: 'Gamma',
-    DefiEdge: 'DefiEdge',
     Manual: t('Manual'),
     Legacy: 'V1',
   }

@@ -23,15 +23,7 @@ import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { PlusCircleIcon } from '@/svgs'
 
-export default function V1Add({
-  pairType,
-  isModal,
-  isAdd,
-  firstAsset,
-  setFirstAddress,
-  secondAsset,
-  setSecondAddress,
-}) {
+export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsset }) {
   const [firstAmount, setFirstAmount] = useState('')
   const [secondAmount, setSecondAmount] = useState('')
   const { address: account } = useAccount()
@@ -59,9 +51,8 @@ export default function V1Add({
     if (!asset?.formattedBalance) {
       return new BigNumber(0)
     }
-
     const balance =
-      asset?.isNative || asset?.symbol === NATIVE_WRAPPED[chainId].symbol
+      asset?.isNative || asset?.symbol?.toLowerCase() === NATIVE_WRAPPED[chainId].symbol?.toLowerCase()
         ? new BigNumber(asset.formattedBalance).plus(nativeBalance || 0)
         : new BigNumber(asset.formattedBalance)
 
@@ -128,16 +119,17 @@ export default function V1Add({
         const isReverse = wrappedAddress(secondAsset) === strategy.token0.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
-
-        const newSecondAmount = val
-          ? token1Reserve
-              .times(val)
-              .div(token0Reserve)
-              .dp(secondAsset?.decimals || 0)
-              .toString(10)
-          : ''
-
-        setSecondAmount(newSecondAmount)
+        const isEmpty = token0Reserve.eq(0) && token1Reserve.eq(0)
+        if (!isEmpty) {
+          const newSecondAmount = val
+            ? token1Reserve
+                .times(val)
+                .div(token0Reserve)
+                .dp(secondAsset?.decimals || 0)
+                .toString(10)
+            : ''
+          setSecondAmount(newSecondAmount)
+        }
       }
     },
     [strategy, secondAsset],
@@ -150,16 +142,18 @@ export default function V1Add({
         const isReverse = wrappedAddress(firstAsset) === strategy.token1.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
+        const isEmpty = token0Reserve.eq(0) && token1Reserve.eq(0)
+        if (!isEmpty) {
+          const newFirstAmount = val
+            ? token0Reserve
+                .times(val)
+                .div(token1Reserve)
+                .dp(firstAsset?.decimals || 0)
+                .toString(10)
+            : ''
 
-        const newFirstAmount = val
-          ? token0Reserve
-              .times(val)
-              .div(token1Reserve)
-              .dp(firstAsset?.decimals || 0)
-              .toString(10)
-          : ''
-
-        setFirstAmount(newFirstAmount)
+          setFirstAmount(newFirstAmount)
+        }
       }
     },
     [strategy, firstAsset],
@@ -218,7 +212,6 @@ export default function V1Add({
               title={`${t('Asset')} 1`}
               asset={firstAsset}
               amount={firstAmount}
-              setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
               maxBalance={isFromNative ? firstBalance : null}
             />
@@ -227,7 +220,6 @@ export default function V1Add({
               title={`${t('Asset')} 2`}
               asset={secondAsset}
               amount={secondAmount}
-              setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
               maxBalance={isToNative ? secondBalance : null}
             />

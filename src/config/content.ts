@@ -594,7 +594,7 @@ const projectContentConfig: Record<
       adv_id: '',
       pix_id: '',
     },
-    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
+    chatbotId: '',
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/pumex/tokenLogo.png',
@@ -651,7 +651,7 @@ const projectContentConfig: Record<
       adv_id: '',
       pix_id: '',
     },
-    chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
+    chatbotId: '',
     bridgePartners: [],
     branding: {
       tokenLogo: '/projects/pumex/tokenLogo.png',
@@ -666,7 +666,7 @@ const projectContentConfig: Record<
        deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.`,
       heroDesktopBackground: '/projects/pumex/hero.png',
       heroLogo: '/projects/pumex/hero.png',
-      tokenimicsUrl: 'https://pumex.gitbook.io/pumex/tokenomics/tokens',
+      tokenimicsUrl: 'https://pumex.gitbook.io/pumex-docs/tokenomics/tokens',
       tradeButton: 'home.tradeNow',
       metadataDescription:
         'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
@@ -690,9 +690,9 @@ const projectContentConfig: Record<
       twitter: 'https://x.com/PumexFi',
       discord: 'https://discord.gg/Q46N9U7CQb',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
-      legalDisclaimer: 'https://pumex.gitbook.io/pumex/info-and-security/legal-disclaimer',
+      legalDisclaimer: 'https://pumex.gitbook.io/pumex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: '',
-      docs: 'https://pumex.gitbook.io/pumex',
+      docs: 'https://pumex.gitbook.io/pumex-docs',
       gtag: 'G-NKXG8PEJDN',
     },
     footerContent: {

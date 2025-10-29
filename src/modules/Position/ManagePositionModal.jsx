@@ -7,7 +7,7 @@ import { PrimaryButton } from '@/components/buttons/Button'
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
 import Selection from '@/components/selection'
-import { collectExtraRewardTokens, ZERO_VALUE } from '@/lib/utils'
+import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { useClaimGaugeRewards } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
@@ -62,6 +62,10 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
     return fees0.plus(fees1)
   }, [strategy])
   const extraRewardTokens = collectExtraRewardTokens([strategy])[strategy.gauge?.address]
+  const totalClaimable = useMemo(
+    () => strategy?.account?.earnedUsd?.plus(feesInUsd),
+    [strategy?.account?.earnedUsd, feesInUsd],
+  )
   const handleClaim = async () => {
     try {
       if (strategy?.account?.earnedUsd?.gt(0)) {
@@ -94,9 +98,11 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
               className='w-full'
               onClick={handleClaim}
               isLoading={isLoading}
-              disabled={(!strategy?.account?.earnedUsd?.gt(0) && !feesInUsd.gt(0)) || isLoading}
+              disabled={totalClaimable.lte(0) || isLoading}
             >
-              <span className='text-xs'>{isLoading ? t('Claiming') : t('Claim')}</span>
+              <span className='text-xs'>
+                {isLoading ? t('Claiming') : `${t('Claim')} (${formatAmount(totalClaimable)})`}
+              </span>
             </PrimaryButton>
           </div>
         </div>

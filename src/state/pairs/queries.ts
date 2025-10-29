@@ -198,13 +198,15 @@ export async function buildPairs({
         )
 
         const manager = ['Gamma', 'Ichi'].includes(pool.manager)
+        const hasPoints = pool.points?.length > 0
         return (
           hasAliveGauge ||
           hasValidExtraReward ||
           hasIntegralApr ||
           hasUserPosition ||
           hasUserPositionIntegral ||
-          manager
+          manager ||
+          hasPoints
         )
       })
       .sort((a, b) => {
