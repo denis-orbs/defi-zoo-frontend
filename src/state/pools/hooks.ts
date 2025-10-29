@@ -50,7 +50,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const { pools: integralPools } = useIntegralPools()
   const { positions } = useIntegralPositions()
   const { data: merklRewards } = useGetAllRewardsMerkl()
-  const { data: userPoints } = useUserPoints(address || '', false, false)
+  const { data: userPoints } = useUserPoints(address || '', false, true)
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
