@@ -689,6 +689,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/PumexFi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://paragraph.com/@pumex',
       legalDisclaimer: 'https://pumex.gitbook.io/pumex-docs/info-and-security/legal-disclaimer',
       telegram: 'https://t.me/zoofelines',
       analyticsUrl: '',
