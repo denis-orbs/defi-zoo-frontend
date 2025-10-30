@@ -22,11 +22,11 @@ export default function TokenRatioBar({ token0, token1, token0Percent, className
     <div className={cn('relative flex h-[28px] w-full rounded-full border border-neutral-700', className)}>
       {/* Token 0 Segment */}
       <div
-        className='relative flex h-full items-center rounded-l-full bg-primary-800'
+        className='relative flex h-full items-center rounded-l-full border-r-2 border-primary-700 bg-primary-800'
         style={{ width: `${token0PercentNum}%` }}
       >
         <CircleImage src={token0.logoURI} alt={token0.symbol} className='mx-1 h-5 w-5' />
-        <span className='text-xs font-medium text-white'>
+        <span className='whitespace-nowrap text-xs font-semibold text-white'>
           {token0.symbol} ({Math.round(token0PercentNum)}%)
         </span>
       </div>
@@ -36,7 +36,7 @@ export default function TokenRatioBar({ token0, token1, token0Percent, className
         className='relative flex h-full items-center justify-end rounded-r-full bg-neutral-800'
         style={{ width: `${token1Percent}%` }}
       >
-        <span className='text-xs font-medium text-white'>
+        <span className='whitespace-nowrap text-xs font-semibold text-white'>
           {token1.symbol} ({Math.round(token1Percent)}%)
         </span>
         <CircleImage src={token1.logoURI} alt={token1.symbol} className='mx-1 h-5 w-5' />
