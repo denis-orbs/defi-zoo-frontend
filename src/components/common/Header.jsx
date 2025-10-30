@@ -18,6 +18,7 @@ import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
 import { AuthToken } from '@/constant'
 import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
+import { useUserPoints } from '@/hooks/usePoints'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
@@ -201,6 +202,7 @@ function Header() {
   const pathname = usePathname()
   const { account } = useWallet()
   const { data: protocolToken } = useProtocolToken()
+  const userPoints = useUserPoints(account)
 
   const { t } = useTranslation()
   const { signWallet } = useSignWallet()
@@ -233,7 +235,7 @@ function Header() {
         ? {
             label: t('Perps'),
             onClickHandler: () => {
-              window.open('https://pro.ionex.trade/', '_blank')
+              window.open(currentProject.perpsUrl, '_blank')
             },
             isHighlight: true,
           }
@@ -299,11 +301,19 @@ function Header() {
                 ]
               : [
                   {
-                    heading: t('My Assets'),
-                    subheading: t('View your assets'),
+                    heading: t('Dashboard'),
+                    subheading: t('View your dashboard'),
                     onClickHandler: () => push('/dashboard'),
                   },
                 ],
+          }
+        : null,
+      isFeatureEnabled(chainId, FeatureFlag.Points)
+        ? {
+            label: t('Points'),
+            active: pathname.includes('/points'),
+            onClickHandler: () => push('/points'),
+            onMouseEnter: () => router.prefetch('/points'),
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Optimize)
@@ -395,17 +405,16 @@ function Header() {
   }, [t, pathname, currentProject, push, router])
 
   const submenus = useMemo(() => {
-    const subs = [
-      {
-        label: 'My Assets',
-        active: pathname === '/dashboard',
-        onClickHandler: () => {
-          push('/dashboard')
-        },
-      },
-    ]
+    const subs = []
     if (isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive)) {
       subs.push(
+        {
+          label: 'My Assets',
+          active: pathname === '/dashboard',
+          onClickHandler: () => {
+            push('/dashboard')
+          },
+        },
         {
           label: 'Lock',
           active: pathname === '/dashboard/lock',
@@ -440,6 +449,22 @@ function Header() {
           onClickHandler: () => {
             push('/dashboard/options')
           },
+        },
+      )
+    } else {
+      subs.push(
+        {
+          label: 'Overview',
+          active: pathname === '/dashboard',
+          onClickHandler: () => {
+            push('/dashboard')
+          },
+        },
+        {
+          label: 'Lock (soon)',
+          active: pathname === '/dashboard/lock',
+          disabled: true,
+          itemClassName: '!bg-transparent !text-neutral-400 focus:border-none',
         },
       )
     }
@@ -576,21 +601,42 @@ function Header() {
           <div className='inline-flex items-center gap-1.5 lg:gap-2'>
             {/* <StatsDisplay here if gets aproval /> */}
             <div className='container-round flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage
-                src={currentProject.branding.tokenLogo}
-                alt={`${currentProject.title} token logo`}
-                className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
-              />
-              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
-                protocolToken?.price > 0 ? (
-                  <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                    ${formatAmount(protocolToken?.price ?? 0)}
-                  </Paragraph>
-                ) : (
-                  <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
+              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) && (
+                <>
+                  <CircleImage
+                    src={currentProject.branding.tokenLogo}
+                    alt={`${currentProject.title} token logo`}
+                    className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
+                  />
+                  {protocolToken?.price > 0 ? (
+                    <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
+                      ${formatAmount(protocolToken?.price ?? 0)}
+                    </Paragraph>
+                  ) : (
+                    <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
+                  )}
+                </>
+              )}
+              {account ? (
+                isFeatureEnabled(currentProject.chain.id, FeatureFlag.Points) &&
+                userPoints?.data && (
+                  <>
+                    <CircleImage
+                      src={currentProject.branding.pointsLogo}
+                      alt={`${currentProject.title} points logo`}
+                      className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
+                    />
+                    <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
+                      {formatAmount(userPoints?.data?.totalPoints ?? 0)}
+                    </Paragraph>
+                  </>
                 )
               ) : (
-                <></>
+                <CircleImage
+                  src={currentProject.branding.pointsLogo}
+                  alt={`${currentProject.title} points logo`}
+                  className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
+                />
               )}
             </div>
             {isDefiZoo && <ChainSelect t={t} />}
