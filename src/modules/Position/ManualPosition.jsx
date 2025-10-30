@@ -6,6 +6,7 @@ import { GreenBadge, PrimaryBadge, YellowBadge } from '@/components/badges/Badge
 import Box from '@/components/box'
 import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
+import TokenRatioBar from '@/components/TokenRatioBar'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useCurrency, useToken } from '@/hooks/fusion/Tokens'
@@ -134,24 +135,6 @@ export default function ManualPosition({ pool }) {
           <TextHeading>${formatAmount(fiatValueOfLiquidity, true)}</TextHeading>
         </div>
         <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>
-            {unwrappedSymbol(asset0)} {t('Deposit')}
-          </Paragraph>
-          <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(amount0, true)}`}</TextHeading>
-            {Number(liquidity) > 0 && <TextSubHeading>{`(${formatAmount(firstPercent)}%)`}</TextSubHeading>}
-          </div>
-        </div>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>
-            {unwrappedSymbol(asset1)} {t('Deposit')}
-          </Paragraph>
-          <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(amount1, true)}`}</TextHeading>
-            {Number(liquidity) > 0 && <TextSubHeading>({formatAmount(100 - firstPercent)}%)</TextSubHeading>}
-          </div>
-        </div>
-        <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Claimable Fees')}</Paragraph>
           <div className='flex items-center gap-1'>
             <TextHeading>${formatAmount(feesInUsd)}</TextHeading>
@@ -162,6 +145,7 @@ export default function ManualPosition({ pool }) {
             </CustomTooltip>
           </div>
         </div>
+        <TokenRatioBar token0={asset0} token1={asset1} token0Percent={firstPercent} />
         <Paragraph className='text-sm'>{t('Price Range')}</Paragraph>
         <div className='grid grid-cols-2 gap-4'>
           <div className='flex flex-col items-center gap-1.5 rounded-xl border border-neutral-700 px-3 py-2'>

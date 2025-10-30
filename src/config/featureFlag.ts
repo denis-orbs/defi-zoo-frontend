@@ -31,6 +31,7 @@ export enum FeatureFlag {
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
   MerklRewards = 'merklRewards',
   IsPerpsFugazzi = 'IsPerpsFugazzi',
+  Points = 'points',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -119,6 +120,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Roar2EarnSubMenu]: false,
     [FeatureFlag.IsPerpsFugazzi]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.Points]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,

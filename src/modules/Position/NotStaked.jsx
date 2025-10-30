@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PrimaryBadge } from '@/components/badges/Badge'
+import { YellowBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
 import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
+import TokenRatioBar from '@/components/TokenRatioBar'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
@@ -29,12 +30,10 @@ export default function NotStaked({ pool }) {
   const { mutate: onClaimFees, isPending: feesPending } = useClaimFees()
   const { t } = useTranslation()
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
-  const token0Amount = useMemo(() => pool.account.total0.minus(pool.account.staked0), [pool])
-  const token1Amount = useMemo(() => pool.account.total1.minus(pool.account.staked1), [pool])
   const token0Percent = useMemo(() => {
-    const token0InUsd = token0Amount.times(pool.token0.price)
+    const token0InUsd = pool.account.total0.times(pool.token0.price)
     return token0InUsd.div(walletUsd).times(100).toFixed(2)
-  }, [walletUsd, token0Amount, pool])
+  }, [walletUsd, pool])
 
   const feesInUsd = useMemo(() => {
     const fees0 = pool.account.token0claimable?.times(pool.token0.price) || ZERO_VALUE
@@ -69,7 +68,7 @@ export default function NotStaked({ pool }) {
             <TextSubHeading>{pool.title}</TextSubHeading>
           </div>
         </div>
-        {!isMerklRewards && <PrimaryBadge>{t('Not Staked')}</PrimaryBadge>}
+        {!isMerklRewards && <YellowBadge>{t('Not Staked')}</YellowBadge>}
       </div>
       <div className='flex flex-col gap-3'>
         {totalApr > 0 && (
@@ -81,24 +80,6 @@ export default function NotStaked({ pool }) {
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
           <TextHeading>${formatAmount(pool.account.totalUsd.minus(pool.account.stakedUsd), true)}</TextHeading>
-        </div>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>
-            {pool.token0.symbol} {t('Deposit')}
-          </Paragraph>
-          <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(token0Amount, true)}`}</TextHeading>
-            <TextSubHeading>{`(${formatAmount(token0Percent, true)}%)`}</TextSubHeading>
-          </div>
-        </div>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>
-            {pool.token1.symbol} {t('Deposit')}
-          </Paragraph>
-          <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(token1Amount, true)}`}</TextHeading>
-            <TextSubHeading>({formatAmount(100 - token0Percent, true)}%)</TextSubHeading>
-          </div>
         </div>
         {isLegacy && (
           <div className='flex items-center justify-between'>
@@ -117,6 +98,7 @@ export default function NotStaked({ pool }) {
             </div>
           </div>
         )}
+        <TokenRatioBar token0={pool.token0} token1={pool.token1} token0Percent={token0Percent} />
       </div>
       <div className='mt-auto flex w-full gap-3'>
         {pool.gauge.address !== ZERO_ADDRESS && (
