@@ -16,7 +16,7 @@ interface TokenRatioBarProps {
 
 export default function TokenRatioBar({ token0, token1, token0Percent, className }: TokenRatioBarProps) {
   const token0PercentNum = Math.min(Math.max(Number(token0Percent), 0), 100)
-  const token1Percent = 100 - token0PercentNum - 0.01
+  const token1Percent = 100 - token0PercentNum
 
   return (
     <div className={cn('relative flex h-[28px] w-full rounded-full border border-neutral-700', className)}>
