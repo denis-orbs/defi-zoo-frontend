@@ -73,7 +73,12 @@ function PodiumPosition({ entry, rank, stanceHeight, userHeight, prizeAmount }: 
           stanceHeight,
         )}
       >
-        <Image src={`/projects/${currentProject.title.toLowerCase()}/podium-stance.svg`} alt='podium' width={250} height={200} />
+        <Image
+          src={`/projects/${currentProject.title.toLowerCase()}/podium-stance.svg`}
+          alt='podium'
+          width={250}
+          height={200}
+        />
       </div>
     </div>
   )
