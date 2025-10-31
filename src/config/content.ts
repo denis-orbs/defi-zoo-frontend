@@ -596,6 +596,7 @@ const projectContentConfig: Record<
     },
     chatbotId: '',
     bridgePartners: [],
+    externalBridge: 'https://bridge.injective.network/',
     branding: {
       tokenLogo: '/projects/pumex/tokenLogo.png',
       appUrl: 'https://app.pumex.fi',
