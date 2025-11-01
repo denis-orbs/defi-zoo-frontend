@@ -256,7 +256,7 @@ function Footer({ isHomePage = false }) {
       </div>
       {isHomePage && (
         <div className='fixed bottom-[20px] left-[50%] z-[100] flex translate-x-[-50%] transform items-center space-x-5 rounded-full border border-neutral-200/[0.04] bg-primary-900/20 px-4 py-[11px] backdrop-blur-[20px] lg:hidden'>
-          {currentProject.socials.twitter !== '' && (
+          {currentProject.socials.twitter && (
             <AnimatedIcon
               externalLink={currentProject.socials.twitter}
               hoverData='X'
@@ -264,7 +264,7 @@ function Footer({ isHomePage = false }) {
               iconColored='/images/footer/xcolored.svg'
             />
           )}
-          {currentProject.socials.discord !== '' && (
+          {currentProject.socials.discord && (
             <AnimatedIcon
               externalLink={currentProject.socials.discord}
               hoverData='Discord'
@@ -272,7 +272,7 @@ function Footer({ isHomePage = false }) {
               iconColored='/images/footer/discordcolored.svg'
             />
           )}
-          {currentProject.socials.medium !== '' && (
+          {currentProject.socials.medium && (
             <AnimatedIcon
               externalLink={currentProject.socials.medium}
               hoverData='Medium'
@@ -280,7 +280,7 @@ function Footer({ isHomePage = false }) {
               iconColored='/images/footer/vectorcolored.svg'
             />
           )}
-          {currentProject.socials.telegram !== '' && (
+          {currentProject.socials.telegram && (
             <AnimatedIcon
               externalLink={currentProject.socials.telegram}
               hoverData='Telegram'

@@ -5,8 +5,6 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from 'wagmi'
 
-import '@blockend/widget/dist/style.css'
-
 import Footer from '@/components/common/Footer'
 import { useProject } from '@/context/ProjectProvider'
 import { ArrowExternal } from '@/svgs'
@@ -24,6 +22,19 @@ function Bridge() {
   useEffect(() => {
     setFromChainId(accountChainId ?? 1)
   }, [accountChainId])
+
+  useEffect(() => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = 'https://unpkg.com/@blockend/widget/dist/style.css'
+    document.head.appendChild(link)
+
+    return () => {
+      if (document.head.contains(link)) {
+        document.head.removeChild(link)
+      }
+    }
+  }, [])
 
   // Dynamically build the Blockend widget configuration
   const configuration = {

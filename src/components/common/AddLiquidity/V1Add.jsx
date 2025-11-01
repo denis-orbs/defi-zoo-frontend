@@ -59,9 +59,8 @@ export default function V1Add({
     if (!asset?.formattedBalance) {
       return new BigNumber(0)
     }
-
     const balance =
-      asset?.isNative || asset?.symbol === NATIVE_WRAPPED[chainId].symbol
+      asset?.isNative || asset?.symbol?.toLowerCase() === NATIVE_WRAPPED[chainId].symbol?.toLowerCase()
         ? new BigNumber(asset.formattedBalance).plus(nativeBalance || 0)
         : new BigNumber(asset.formattedBalance)
 
@@ -128,16 +127,17 @@ export default function V1Add({
         const isReverse = wrappedAddress(secondAsset) === strategy.token0.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
-
-        const newSecondAmount = val
-          ? token1Reserve
-              .times(val)
-              .div(token0Reserve)
-              .dp(secondAsset?.decimals || 0)
-              .toString(10)
-          : ''
-
-        setSecondAmount(newSecondAmount)
+        const isEmpty = token0Reserve.eq(0) && token1Reserve.eq(0)
+        if (!isEmpty) {
+          const newSecondAmount = val
+            ? token1Reserve
+                .times(val)
+                .div(token0Reserve)
+                .dp(secondAsset?.decimals || 0)
+                .toString(10)
+            : ''
+          setSecondAmount(newSecondAmount)
+        }
       }
     },
     [strategy, secondAsset],
@@ -150,16 +150,18 @@ export default function V1Add({
         const isReverse = wrappedAddress(firstAsset) === strategy.token1.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
+        const isEmpty = token0Reserve.eq(0) && token1Reserve.eq(0)
+        if (!isEmpty) {
+          const newFirstAmount = val
+            ? token0Reserve
+                .times(val)
+                .div(token1Reserve)
+                .dp(firstAsset?.decimals || 0)
+                .toString(10)
+            : ''
 
-        const newFirstAmount = val
-          ? token0Reserve
-              .times(val)
-              .div(token1Reserve)
-              .dp(firstAsset?.decimals || 0)
-              .toString(10)
-          : ''
-
-        setFirstAmount(newFirstAmount)
+          setFirstAmount(newFirstAmount)
+        }
       }
     },
     [strategy, firstAsset],
@@ -170,16 +172,39 @@ export default function V1Add({
       return 'Enter Token amount'
     }
 
+    if (isFromNative && amountToWrap) {
+      const balanceToCheck = new BigNumber(nativeFormattedBalance || 0)
+      if (new BigNumber(amountToWrap).gt(balanceToCheck)) {
+        return `Insufficient ${firstAsset?.symbol} balance`
+      }
+    }
     if (new BigNumber(firstAmount || 0).gt(firstBalance)) {
       return `Insufficient ${firstAsset?.symbol} balance`
     }
 
+    if (isToNative && amountToWrap) {
+      const balanceToCheck = new BigNumber(nativeFormattedBalance || 0)
+      if (new BigNumber(amountToWrap).gt(balanceToCheck)) {
+        return `Insufficient ${secondAsset?.symbol} balance`
+      }
+    }
     if (new BigNumber(secondAmount || 0).gt(secondBalance)) {
       return `Insufficient ${secondAsset?.symbol} balance`
     }
 
     return null
-  }, [firstAmount, secondAmount, firstBalance, secondBalance, firstAsset, secondAsset])
+  }, [
+    firstAmount,
+    secondAmount,
+    firstBalance,
+    secondBalance,
+    firstAsset,
+    secondAsset,
+    isFromNative,
+    isToNative,
+    amountToWrap,
+    nativeFormattedBalance,
+  ])
 
   const onAddLiquidity = useCallback(() => {
     addLiquidity({
@@ -220,7 +245,6 @@ export default function V1Add({
               amount={firstAmount}
               setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
-              maxBalance={isFromNative ? firstBalance : null}
             />
             <PlusCircleIcon className='h-8 w-8 self-center stroke-primary-800' />
             <BalanceInput
@@ -229,7 +253,6 @@ export default function V1Add({
               amount={secondAmount}
               setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
-              maxBalance={isToNative ? secondBalance : null}
             />
           </div>
           {strategy ? (

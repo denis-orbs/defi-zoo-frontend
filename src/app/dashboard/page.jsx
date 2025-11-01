@@ -59,7 +59,6 @@ export default function HoldingsPage() {
     All: t('All Positions'),
     ICHI: 'ICHI',
     Gamma: 'Gamma',
-    DefiEdge: 'DefiEdge',
     Manual: t('Manual'),
     Legacy: 'V1',
   }
@@ -104,8 +103,6 @@ export default function HoldingsPage() {
   const filteredPools = useMemo(() => {
     let result = []
     const stakedPools = userPools?.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
-    let validPools
-    let validManuals
 
     switch (filter) {
       case FILTERS.ICHI:
@@ -131,9 +128,11 @@ export default function HoldingsPage() {
         break
 
       default:
-        validPools = stakedOnly ? stakedPools : userPools
-        validManuals = userManuals || []
-        result = [...(validPools ?? []), ...(validManuals ?? []), ...(integralPools ?? [])]
+        if (stakedOnly) {
+          result = stakedPools
+        } else {
+          result = [...(userPools ?? []), ...(userManuals ?? []), ...(integralPools ?? [])]
+        }
         break
     }
 
