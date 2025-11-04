@@ -25,6 +25,7 @@ function TokenModal({
   setOtherAsset,
   onAssetSelect = () => {},
   baseAssets: providedBaseAssets,
+  allowNativeWrappedPair = true,
 }) {
   const [searchText, setSearchText] = useState('')
   const { account } = useWallet()
@@ -48,12 +49,12 @@ function TokenModal({
       const isAsset2Wrapped = wrappedNative && asset2.address?.toLowerCase() === wrappedNative.address?.toLowerCase()
 
       if ((isAsset1Native && isAsset2Wrapped) || (isAsset1Wrapped && isAsset2Native)) {
-        return true
+        return !allowNativeWrappedPair
       }
 
       return false
     },
-    [wrappedNative],
+    [wrappedNative, allowNativeWrappedPair],
   )
 
   // Token address search
