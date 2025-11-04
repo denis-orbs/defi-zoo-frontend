@@ -237,8 +237,7 @@ export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsse
     chainId,
     addLiquidity,
   ])
-  console.log('firstBalance', firstBalance)
-  console.log('secondBalance', secondBalance)
+
   return (
     <>
       <div className={cn('inline-flex w-full flex-col gap-5', isModal && 'p-3 lg:px-6')}>
