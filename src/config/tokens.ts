@@ -35,7 +35,7 @@ export const NATIVE_CURRENCY: Record<SupportedChainIds, Asset> = {
     isNative: true,
   },
   [unichain.id]: {
-    name: 'Unichain',
+    name: 'Ethereum',
     symbol: 'ETH',
     chainId: unichain.id,
     decimals: 18,

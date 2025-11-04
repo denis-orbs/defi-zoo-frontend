@@ -979,6 +979,10 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
     var(--btn-border-gradient) border-box;
 }
 
+.focus-border-smart:focus-within.no-focus-bg {
+  background: transparent !important;
+}
+
 .border-smart {
   border: 1px solid transparent;
   background:

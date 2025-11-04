@@ -104,7 +104,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: true,
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
-    [FeatureFlag.ManualStrategy]: false,
+    [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,

@@ -20,7 +20,7 @@ import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
-import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
+import { cn, formatPrice, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
 import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
@@ -584,7 +584,7 @@ function Header() {
               {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
                 protocolToken?.price > 0 ? (
                   <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                    ${formatAmount(protocolToken?.price ?? 0)}
+                    ${formatPrice(protocolToken?.price ?? 0)}
                   </Paragraph>
                 ) : (
                   <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />

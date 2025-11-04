@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
@@ -7,7 +7,7 @@ import SearchInput from '@/components/input/SearchInput'
 import Modal from '@/components/modal'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
-import { TRENDING_ASSETS } from '@/config/tokens'
+import { TRENDING_ASSETS, WRAPPED_NATIVE } from '@/config/tokens'
 import useWallet from '@/hooks/useWallet'
 import { addToken, formatAmount, goScan, isValidAddress } from '@/lib/utils'
 import { useTokenByAddress, useUserBalances } from '@/state/assets'
@@ -17,9 +17,11 @@ import { ExternalIcon, InfoCirclePrimary, PlusCircleIcon } from '@/svgs'
 function TokenModal({
   popup,
   setPopup,
+  // eslint-disable-next-line unused-imports/no-unused-vars
   selectedAsset,
   setSelectedAsset,
   otherAsset,
+  // eslint-disable-next-line unused-imports/no-unused-vars
   setOtherAsset,
   onAssetSelect = () => {},
   baseAssets: providedBaseAssets,
@@ -30,6 +32,29 @@ function TokenModal({
   const baseAssets = providedBaseAssets || defaultBaseAssets
   const chainId = useChainId()
   const { t } = useTranslation()
+  const wrappedNative = WRAPPED_NATIVE[chainId]
+
+  const isSameToken = useCallback(
+    (asset1, asset2) => {
+      if (!asset1 || !asset2) return false
+
+      if (asset1.address?.toLowerCase() === asset2.address?.toLowerCase()) {
+        return true
+      }
+
+      const isAsset1Native = asset1.isNative
+      const isAsset2Native = asset2.isNative
+      const isAsset1Wrapped = wrappedNative && asset1.address?.toLowerCase() === wrappedNative.address?.toLowerCase()
+      const isAsset2Wrapped = wrappedNative && asset2.address?.toLowerCase() === wrappedNative.address?.toLowerCase()
+
+      if ((isAsset1Native && isAsset2Wrapped) || (isAsset1Wrapped && isAsset2Native)) {
+        return true
+      }
+
+      return false
+    },
+    [wrappedNative],
+  )
 
   // Token address search
   const { data: searchedToken } = useTokenByAddress({
@@ -38,7 +63,8 @@ function TokenModal({
 
   const filteredAssets = useMemo(() => {
     if (isValidAddress(searchText)) {
-      return searchedToken ? [searchedToken] : []
+      const result = searchedToken ? [searchedToken] : []
+      return otherAsset ? result.filter(asset => !isSameToken(asset, otherAsset)) : result
     }
 
     const filtered = searchText
@@ -49,22 +75,26 @@ function TokenModal({
         )
       : baseAssets
 
-    return filtered.sort((a, b) => {
+    const filteredWithoutOther = otherAsset ? filtered.filter(asset => !isSameToken(asset, otherAsset)) : filtered
+
+    return filteredWithoutOther.sort((a, b) => {
       const aValue = Number(a?.formattedBalance || 0) * (a?.price || 0)
       const bValue = Number(b?.formattedBalance || 0) * (b?.price || 0)
       return bValue - aValue // Sort in descending order
     })
-  }, [baseAssets, searchText, searchedToken])
+  }, [baseAssets, searchText, searchedToken, otherAsset, isSameToken])
 
   const isImportableToken = useMemo(() => {
     if (!searchedToken) return false
     return !baseAssets.some(asset => asset.address?.toLowerCase() === searchedToken.address?.toLowerCase())
   }, [searchedToken, baseAssets])
 
-  const trendingAssets = useMemo(
-    () => baseAssets.filter(asset => TRENDING_ASSETS?.[chainId]?.includes(asset.address?.toLowerCase() || '')),
-    [baseAssets, chainId],
-  )
+  const trendingAssets = useMemo(() => {
+    const trending = baseAssets.filter(asset =>
+      TRENDING_ASSETS?.[chainId]?.includes(asset.address?.toLowerCase() || ''),
+    )
+    return otherAsset ? trending.filter(asset => !isSameToken(asset, otherAsset)) : trending
+  }, [baseAssets, chainId, otherAsset, isSameToken])
 
   return (
     <Modal
@@ -92,13 +122,7 @@ function TokenModal({
                   key={idx}
                   className='flex cursor-pointer items-center gap-1 rounded-lg bg-neutral-800 p-2'
                   onClick={() => {
-                    if (otherAsset && otherAsset.address === item.address) {
-                      const temp = selectedAsset
-                      setSelectedAsset(otherAsset)
-                      setOtherAsset(temp)
-                    } else {
-                      setSelectedAsset(item)
-                    }
+                    setSelectedAsset(item)
                     onAssetSelect()
                     setPopup(false)
                   }}
@@ -123,13 +147,7 @@ function TokenModal({
               className={`flex items-center justify-between rounded-lg px-6 py-3 ${!isImportableToken ? 'cursor-pointer hover:bg-neutral-800' : ''}`}
               onClick={() => {
                 if (isImportableToken) return // Prevent selection if it's an importable token
-                if (otherAsset && otherAsset.address === item.address) {
-                  const temp = selectedAsset
-                  setSelectedAsset(otherAsset)
-                  setOtherAsset(temp)
-                } else {
-                  setSelectedAsset(item)
-                }
+                setSelectedAsset(item)
                 onAssetSelect()
                 setPopup(false)
               }}

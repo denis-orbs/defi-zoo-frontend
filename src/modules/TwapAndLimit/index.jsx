@@ -521,7 +521,7 @@ function LimitPrice() {
         amount={input.value}
         setAmount={input.onChange}
         setAsset={isInverted ? setFromAsset : setToAsset}
-        className='!border-none p-0'
+        className='no-focus-bg !border-none p-0'
         showBalance={false}
       />
       <Tabs data={tabs} className='ml-auto' />
