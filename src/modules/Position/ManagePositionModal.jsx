@@ -2,15 +2,21 @@
 
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { zeroAddress } from 'viem'
 
+import TokenAmountRow from '@/app/pools/TokenAmountRow'
 import { PrimaryButton } from '@/components/buttons/Button'
 import AddLiquidity from '@/components/common/AddLiquidity'
 import Modal from '@/components/modal'
 import Selection from '@/components/selection'
+import CustomTooltip from '@/components/tooltip'
+import { mergeRewards } from '@/lib/rewards'
 import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
+import { useOptionsToken } from '@/state/assets'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { useClaimGaugeRewards } from '@/state/pools/hooks'
 import { Manager } from '@/state/pools/types'
+import { InfoIcon } from '@/svgs'
 
 import RemovePosition from './RemovePosition'
 import UnstakePosition from './UnstakePosition'
@@ -18,6 +24,7 @@ import PoolTitle from '../PoolTitle'
 
 export default function ManagePositionModal({ popup, setPopup, strategy }) {
   const { t } = useTranslation()
+  const { data: optionsToken } = useOptionsToken()
   const [indexTab, setIndexTab] = useState(0)
   const currentStep = useMemo(
     () => (strategy.fusion || strategy.gamma || strategy.manager === Manager.CLASSIC ? 1 : 2),
@@ -82,6 +89,7 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
     }
   }
   const isLoading = gaugeRewardsPending || feesPending
+
   return (
     <Modal
       isOpen={popup}
@@ -103,6 +111,45 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
               <span className='text-xs'>
                 {isLoading ? t('Claiming') : `${t('Claim')} (${formatAmount(totalClaimable)})`}
               </span>
+              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`manage-rewards-${strategy?.address}`} />
+              <CustomTooltip id={`manage-rewards-${strategy?.address}`}>
+                <div className='flex flex-col gap-1'>
+                  {strategy.gauge?.address !== zeroAddress && (
+                    <TokenAmountRow
+                      logoURI={optionsToken?.logoURI}
+                      symbol={optionsToken?.symbol}
+                      amount={strategy.account?.gaugeEarned.toNumber()}
+                    />
+                  )}
+                  {strategy.positions?.length > 0 &&
+                    strategy.positions[0].extraRewards.map((reward, index) => (
+                      <TokenAmountRow
+                        key={`pos-extrareward-${reward.address}-${index}`}
+                        logoURI={reward?.logoURI}
+                        symbol={reward?.symbol}
+                        amount={reward?.formattedAmount}
+                      />
+                    ))}
+                  <TokenAmountRow
+                    logoURI={strategy?.token0?.logoURI}
+                    symbol={strategy?.token0?.symbol}
+                    amount={strategy.account?.token0claimable.toNumber()}
+                  />
+                  <TokenAmountRow
+                    logoURI={strategy?.token1?.logoURI}
+                    symbol={strategy?.token1?.symbol}
+                    amount={strategy.account?.token1claimable.toNumber()}
+                  />
+                  {mergeRewards(strategy.extraRewards).map(reward => (
+                    <TokenAmountRow
+                      key={`extrareward-${reward.tokenAddress}`}
+                      logoURI={reward?.logoURI}
+                      symbol={reward?.symbol}
+                      amount={reward?.amount}
+                    />
+                  ))}
+                </div>
+              </CustomTooltip>
             </PrimaryButton>
           </div>
         </div>
