@@ -111,7 +111,7 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
               <span className='text-xs'>
                 {isLoading ? t('Claiming') : `${t('Claim')} (${formatAmount(totalClaimable)})`}
               </span>
-              <InfoIcon className='size-4 stroke-neutral-400' data-tooltip-id={`manage-rewards-${strategy?.address}`} />
+              <InfoIcon className='size-4 stroke-white' data-tooltip-id={`manage-rewards-${strategy?.address}`} />
               <CustomTooltip id={`manage-rewards-${strategy?.address}`}>
                 <div className='flex flex-col gap-1'>
                   {strategy.gauge?.address !== zeroAddress && (
