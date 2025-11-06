@@ -61,13 +61,7 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
       : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
-    rpcs: [
-      'https://unichain.drpc.org',
-      'https://unichain.therpc.io',
-      'https://0xrpc.io/uni',
-      'https://unichain.therpc.io',
-      'https://mainnet.unichain.org',
-    ],
+    rpcs: ['https://unichain.drpc.org', 'https://0xrpc.io/uni', 'https://mainnet.unichain.org'],
   },
   [injectiveEvmTestnet.id]: {
     backend: isProduction
