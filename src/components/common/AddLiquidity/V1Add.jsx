@@ -23,7 +23,15 @@ import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { PlusCircleIcon } from '@/svgs'
 
-export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsset }) {
+export default function V1Add({
+  pairType,
+  isModal,
+  isAdd,
+  firstAsset,
+  setFirstAddress,
+  secondAsset,
+  setSecondAddress,
+}) {
   const [firstAmount, setFirstAmount] = useState('')
   const [secondAmount, setSecondAmount] = useState('')
   const { address: account } = useAccount()
@@ -78,15 +86,15 @@ export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsse
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
   const firstBalance = useMemo(
-    () => getBalance(firstAsset, nativeFormattedBalance, assets),
+    () => getBalance(firstAsset, nativeFormattedBalance),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [firstAsset, nativeFormattedBalance, assets],
+    [firstAsset, nativeFormattedBalance],
   )
 
   const secondBalance = useMemo(
-    () => getBalance(secondAsset, nativeFormattedBalance, assets),
+    () => getBalance(secondAsset, nativeFormattedBalance),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [secondAsset, nativeFormattedBalance, assets],
+    [secondAsset, nativeFormattedBalance],
   )
   /* eslint-disable */
   const amountToWrap = useMemo(() => {
@@ -177,39 +185,16 @@ export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsse
       return 'Enter Token amount'
     }
 
-    if (isFromNative && amountToWrap) {
-      const balanceToCheck = new BigNumber(nativeFormattedBalance || 0)
-      if (new BigNumber(amountToWrap).gt(balanceToCheck)) {
-        return `Insufficient ${firstAsset?.symbol} balance`
-      }
-    }
     if (new BigNumber(firstAmount || 0).gt(firstBalance)) {
       return `Insufficient ${firstAsset?.symbol} balance`
     }
 
-    if (isToNative && amountToWrap) {
-      const balanceToCheck = new BigNumber(nativeFormattedBalance || 0)
-      if (new BigNumber(amountToWrap).gt(balanceToCheck)) {
-        return `Insufficient ${secondAsset?.symbol} balance`
-      }
-    }
     if (new BigNumber(secondAmount || 0).gt(secondBalance)) {
       return `Insufficient ${secondAsset?.symbol} balance`
     }
 
     return null
-  }, [
-    firstAmount,
-    secondAmount,
-    firstBalance,
-    secondBalance,
-    firstAsset,
-    secondAsset,
-    isFromNative,
-    isToNative,
-    amountToWrap,
-    nativeFormattedBalance,
-  ])
+  }, [firstAmount, secondAmount, firstBalance, secondBalance, firstAsset, secondAsset])
 
   const onAddLiquidity = useCallback(() => {
     addLiquidity({
@@ -248,6 +233,7 @@ export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsse
               title={`${t('Asset')} 1`}
               asset={firstAsset}
               amount={firstAmount}
+              setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
               maxBalance={isFromNative ? firstBalance : null}
             />
@@ -256,6 +242,7 @@ export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsse
               title={`${t('Asset')} 2`}
               asset={secondAsset}
               amount={secondAmount}
+              setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
               maxBalance={isToNative ? secondBalance : null}
             />
