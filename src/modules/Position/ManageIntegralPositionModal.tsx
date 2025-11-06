@@ -5,11 +5,13 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Address } from 'viem'
 import { useChainId } from 'wagmi'
 
+import TokenAmountRow from '@/app/pools/TokenAmountRow'
 import { PrimaryButton } from '@/components/buttons/Button'
 import { IntegralEnterAmounts } from '@/components/common/AddLiquidity/Integral/IntegralEnterAmounts'
 import Modal from '@/components/modal'
 import Selection from '@/components/selection'
 import CustomSlider from '@/components/slider'
+import CustomTooltip from '@/components/tooltip'
 import { formatAmount } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import {
@@ -19,6 +21,7 @@ import {
 } from '@/state/integral/positions/hooks'
 import { FormattedIntegralPosition } from '@/state/integral/types'
 import { Pool } from '@/state/pools/types'
+import { InfoIcon } from '@/svgs'
 
 export default function ManageIntegralPositionModal({
   popup,
@@ -123,6 +126,24 @@ export default function ManageIntegralPositionModal({
               }}
             >
               <span className='text-xs'>Collect Fees(${formatAmount(feesUSD, false, 2)})</span>
+              <InfoIcon
+                className='size-4 stroke-white'
+                data-tooltip-id={`collect-fees-${findPosition.pool?.address}`}
+              />
+              <CustomTooltip id={`collect-fees-${findPosition.pool?.address}`}>
+                <div className='flex flex-col gap-1'>
+                  <TokenAmountRow
+                    logoURI={findPosition.pool?.token0?.logoURI}
+                    symbol={findPosition.pool?.token0?.symbol}
+                    amount={findPosition.fees?.feesRaw[0].toExact()}
+                  />
+                  <TokenAmountRow
+                    logoURI={findPosition.pool?.token1?.logoURI}
+                    symbol={findPosition.pool?.token1?.symbol}
+                    amount={findPosition.fees?.feesRaw[1].toExact()}
+                  />
+                </div>
+              </CustomTooltip>
             </PrimaryButton>
           </div>
         </div>

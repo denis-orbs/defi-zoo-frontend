@@ -195,6 +195,7 @@ export default function SelectPair({
             setFromAddress(item.address)
           }
         }}
+        allowNativeWrappedPair={false}
       />
     </>
   )

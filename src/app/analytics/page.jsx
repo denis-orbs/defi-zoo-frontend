@@ -42,7 +42,7 @@ export default function AnalyticsPage() {
   const { t } = useTranslation()
 
   const totalStats = useMemo(
-    () => (!stats ? undefined : stats.find(ele => ele.type === `${chainId}-total`)),
+    () => (!stats || !Array.isArray(stats) ? undefined : stats.find(ele => ele.type === `${chainId}-total`)),
     [chainId, stats],
   )
 

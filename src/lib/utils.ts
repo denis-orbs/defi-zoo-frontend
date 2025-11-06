@@ -97,7 +97,40 @@ export const formatAmount = (amount = null, shorted = false, fixed = 3, hideNega
   return bigAmount.dp(fixed).toFormat()
 }
 
-// TODO: Update docs
+export const formatPrice = (price = null) => {
+  if (!price || new BigNumber(price).isZero()) return '0'
+  const bigPrice = new BigNumber(price)
+
+  if (bigPrice.gte(1)) {
+    return bigPrice.dp(2).toFormat()
+  }
+
+  if (bigPrice.gte(0.009)) {
+    return bigPrice.dp(3).toFormat()
+  }
+
+  const priceStr = bigPrice.toFixed(10)
+  const decimalIndex = priceStr.indexOf('.')
+
+  if (decimalIndex === -1) {
+    return bigPrice.dp(2).toFormat()
+  }
+
+  let firstSignificantIndex = decimalIndex + 1
+  while (firstSignificantIndex < priceStr.length && priceStr[firstSignificantIndex] === '0') {
+    firstSignificantIndex++
+  }
+
+  if (firstSignificantIndex < priceStr.length) {
+    const decimalPlaces = firstSignificantIndex - decimalIndex
+
+    const formatted = bigPrice.toFixed(decimalPlaces)
+
+    return formatted.replace(/\.?0+$/, '')
+  }
+
+  return bigPrice.dp(2).toFormat()
+}
 export const goToDoc = (url, chainId = 59411) => {
   window.open(url ?? serviceUrls[chainId].docs, '_blank')
 }

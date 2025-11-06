@@ -23,15 +23,7 @@ import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { PlusCircleIcon } from '@/svgs'
 
-export default function V1Add({
-  pairType,
-  isModal,
-  isAdd,
-  firstAsset,
-  setFirstAddress,
-  secondAsset,
-  setSecondAddress,
-}) {
+export default function V1Add({ pairType, isModal, isAdd, firstAsset, secondAsset }) {
   const [firstAmount, setFirstAmount] = useState('')
   const [secondAmount, setSecondAmount] = useState('')
   const { address: account } = useAccount()
@@ -55,16 +47,29 @@ export default function V1Add({
     [pools, firstAsset, secondAsset, pairType],
   )
 
-  const getBalance = (asset, nativeBalance) => {
-    if (!asset?.formattedBalance) {
+  const getBalance = (asset, nativeBalance, allAssets) => {
+    if (!asset) {
       return new BigNumber(0)
     }
-    const balance =
-      asset?.isNative || asset?.symbol?.toLowerCase() === NATIVE_WRAPPED[chainId].symbol?.toLowerCase()
-        ? new BigNumber(asset.formattedBalance).plus(nativeBalance || 0)
-        : new BigNumber(asset.formattedBalance)
 
-    return balance
+    if (asset?.isNative) {
+      const nativeBal = new BigNumber(nativeBalance || 0)
+      const wrappedAsset = allAssets?.find(
+        a => a.address?.toLowerCase() === NATIVE_WRAPPED[chainId].address?.toLowerCase(),
+      )
+      const wrappedBal = wrappedAsset?.formattedBalance
+        ? new BigNumber(wrappedAsset.formattedBalance)
+        : new BigNumber(0)
+      return nativeBal.plus(wrappedBal)
+    }
+
+    if (asset?.symbol?.toLowerCase() === NATIVE_WRAPPED[chainId].symbol?.toLowerCase()) {
+      const nativeBal = new BigNumber(nativeBalance || 0)
+      const wrappedBal = asset?.formattedBalance ? new BigNumber(asset.formattedBalance) : new BigNumber(0)
+      return nativeBal.plus(wrappedBal)
+    }
+
+    return asset?.formattedBalance ? new BigNumber(asset.formattedBalance) : new BigNumber(0)
   }
 
   const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
@@ -73,15 +78,15 @@ export default function V1Add({
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
   const firstBalance = useMemo(
-    () => getBalance(firstAsset, nativeFormattedBalance),
+    () => getBalance(firstAsset, nativeFormattedBalance, assets),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [firstAsset, nativeFormattedBalance],
+    [firstAsset, nativeFormattedBalance, assets],
   )
 
   const secondBalance = useMemo(
-    () => getBalance(secondAsset, nativeFormattedBalance),
+    () => getBalance(secondAsset, nativeFormattedBalance, assets),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [secondAsset, nativeFormattedBalance],
+    [secondAsset, nativeFormattedBalance, assets],
   )
   /* eslint-disable */
   const amountToWrap = useMemo(() => {
@@ -243,16 +248,16 @@ export default function V1Add({
               title={`${t('Asset')} 1`}
               asset={firstAsset}
               amount={firstAmount}
-              setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
+              maxBalance={isFromNative ? firstBalance : null}
             />
             <PlusCircleIcon className='h-8 w-8 self-center stroke-primary-800' />
             <BalanceInput
               title={`${t('Asset')} 2`}
               asset={secondAsset}
               amount={secondAmount}
-              setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
+              maxBalance={isToNative ? secondBalance : null}
             />
           </div>
           {strategy ? (
