@@ -22,7 +22,7 @@ function Home() {
 
   const defaultComponents = [Stats, Ecosystem, Features, Community]
   const componentsByChain = {
-    [injective.id]: [Ecosystem, Features, Community],
+    [injective.id]: [Introducing, FeaturesV2, HowWorks, Community],
     [injectiveEvmTestnet.id]: [Ecosystem, Features, Community],
     [unichain.id]: [Ecosystem, Features, Community],
     [plasma.id]: [Perps, Features, FeaturesV2, Community],

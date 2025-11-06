@@ -19,9 +19,9 @@ export default function Introducing() {
     <div className='relative z-40 mx-auto max-w-full overflow-hidden px-10 lg:max-w-[1152px] xl:px-0 '>
       <div className='flex w-full flex-col items-center justify-center gap-6 py-10'>
         <div className='flex flex-col items-center justify-center gap-3'>
-          <span className='text-gradient text-4xl font-medium'>Introducing SNAP</span>
+          <span className='text-gradient text-4xl font-medium'>Introducing {currentProject.title}</span>
           <span className='text-xs lg:text-sm ' style={{ color: '#CCCCCC' }}>
-            SNAP is the TAC MetaDEX built for speed and fairness.{' '}
+            {currentProject.title} is the {currentProject.chain.name} MetaDEX built for speed and fairness.{' '}
           </span>
         </div>
         <div className='mt-10 grid grid-cols-1 gap-3 lg:grid-cols-2'>
@@ -98,7 +98,7 @@ export default function Introducing() {
 
             <div className='flex min-h-[170px] items-center gap-3 rounded-xl bg-neutral-900 p-0 px-5'>
               <Image
-                src='/projects/snap/visual.svg'
+                src={`/projects/${currentProject.title.toLowerCase()}/visual.svg`}
                 alt='Visual'
                 width={115}
                 height={259}
@@ -118,7 +118,7 @@ export default function Introducing() {
                 style={{
                   width: '300px',
                   height: '100%',
-                  backgroundImage: 'url(/projects/snap/container.svg)',
+                  backgroundImage: `url(/projects/${currentProject.title.toLowerCase()}/container.svg)`,
                   backgroundSize: 'auto',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
@@ -138,7 +138,7 @@ export default function Introducing() {
                   style={{
                     width: '100%',
                     height: '100px',
-                    backgroundImage: 'url(/projects/snap/range.svg)',
+                    backgroundImage: `url(/projects/${currentProject.title.toLowerCase()}/range.svg)`,
                     backgroundSize: 'auto',
                     backgroundPosition: 'center',
                     backgroundRepeat: 'no-repeat',

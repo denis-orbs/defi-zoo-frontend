@@ -660,6 +660,7 @@ const projectContentConfig: Record<
       logoUri: '/projects/pumex/logo.png',
       favicon: '/favicon/pumex/favicon.ico',
       manifest: '/favicon/pumex/site.webmanifest',
+      singleIcon: '/projects/pumex/singleIcon.png',
     },
     homeContent: {
       heroTitle: 'The MetaDEX Built for Injective',
@@ -685,6 +686,53 @@ const projectContentConfig: Record<
         title: 'Connected Liquidity',
         description: `Pumex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
           hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+      featuresV2: {
+        title: 'Why DeFi with Us?',
+        description: 'Built to boost Injective liquidity growth & ecosystem.',
+        features: [
+          {
+            title: 'Better Prices',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Injective Insights',
+            description:
+              'Live pool metrics, rewards, and fee flows give LPs and voters clear data for quick decisions.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Liquidity on Tap',
+            description:
+              'Configurable gauges and incentives let each Injective project shape its own liquidity growth.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'DeFi-Safe Design',
+            description:
+              'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+            icon: '/svgs/safe.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Rewards that DeFi Back',
+            description:
+              'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+            icon: '/svgs/reload.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'DeFi Support',
+            description:
+              'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+            icon: '/svgs/support.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+        ],
       },
     },
     socials: {
