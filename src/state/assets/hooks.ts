@@ -206,17 +206,23 @@ export function useApproveToken() {
       spender,
       amount,
       symbol,
+      useInfiniteApproval,
+      addBuffer,
     }: {
       tokenAddress: Address
       spender: Address
       amount: string
       symbol: string
+      useInfiniteApproval?: boolean
+      addBuffer?: boolean
     }) =>
       approveToken({
         tokenAddress,
         spender,
         amount,
         symbol,
+        useInfiniteApproval,
+        addBuffer,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['checkTokenAllowance'] })

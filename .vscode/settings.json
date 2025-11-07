@@ -21,5 +21,10 @@
   // "typescript.inlayHints.parameterNames.enabled": "all",
   // "typescript.inlayHints.propertyDeclarationTypes.enabled": true,
   // "typescript.inlayHints.variableTypes.enabled": true,
-  "cSpell.words": ["Defi", "ICHI", "NONFUNGIBLE", "OPBNB", "rainbowkit", "subpools", "viem", "wagmi", "WBNB"]
+  "cSpell.words": ["Defi", "ICHI", "NONFUNGIBLE", "OPBNB", "rainbowkit", "subpools", "viem", "wagmi", "WBNB"],
+  "workbench.colorCustomizations": {
+    "activityBar.background": "#372C1F",
+    "titleBar.activeBackground": "#4D3D2B",
+    "titleBar.activeForeground": "#FCFAF9"
+  }
 }

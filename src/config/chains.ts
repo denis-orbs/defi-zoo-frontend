@@ -4,9 +4,16 @@ export const isDefiZoo = process.env.NEXT_PUBLIC_DEFI_ZOO === 'true'
 // Add supported chains here
 export const SUPPORTED_CHAINS = [linea, zircuit, polygon, unichain]
 
+export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
+
 export const SUPPORTED_CHAIN_IDS = SUPPORTED_CHAINS.map(chain => chain.id)
 
-export type SupportedChainIds = (typeof SUPPORTED_CHAINS)[number]['id']
+export const CHAIN_QUERY_PARAM_NAMES: Record<SupportedChainIds, string> = {
+  [linea.id]: 'linea',
+  [zircuit.id]: 'zircuit',
+  [polygon.id]: 'polygon',
+  [unichain.id]: 'unichain',
+}
 
 // Helper functions for chains
 export function getSupportedChainById(chainId: SupportedChainIds) {
@@ -36,6 +43,31 @@ export function getOrderedChains() {
     if (b.id === defaultChainId) return 1
     return 0
   })
+}
+
+export function isValidChainName(chainName: string): boolean {
+  const normalizedName = chainName.toLowerCase()
+  return (
+    SUPPORTED_CHAINS.some(chain => chain.name.toLowerCase() === normalizedName) ||
+    Object.values(CHAIN_QUERY_PARAM_NAMES).some(queryName => queryName === normalizedName)
+  )
+}
+
+export function getChainIdByName(chainName: string): SupportedChainIds | null {
+  const normalizedName = chainName.toLowerCase()
+
+  for (const [chainKey, queryName] of Object.entries(CHAIN_QUERY_PARAM_NAMES)) {
+    if (queryName === normalizedName) {
+      return Number(chainKey) as SupportedChainIds
+    }
+  }
+
+  const chainDetails = SUPPORTED_CHAINS.find(chain => chain.name.toLowerCase() === normalizedName)
+  return chainDetails ? (chainDetails.id as SupportedChainIds) : null
+}
+
+export function getChainQueryName(chainId: SupportedChainIds): string {
+  return CHAIN_QUERY_PARAM_NAMES[chainId] ?? getSupportedChainById(chainId).name.toLowerCase()
 }
 
 export function isWrongNetwork(chainId: number) {

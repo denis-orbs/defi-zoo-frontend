@@ -1,4 +1,32 @@
 /** @type {import('next').NextConfig} */
+
+const securityHeaders = [
+  {
+    key: 'Content-Security-Policy',
+    value: "object-src 'none'; frame-ancestors 'self' https://www.lynex.fi;",
+  },
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=63072000; includeSubDomains;',
+  },
+  {
+    key: 'X-Content-Type-Options',
+    value: 'nosniff',
+  },
+  {
+    key: 'X-Frame-Options',
+    value: 'SAMEORIGIN',
+  },
+  {
+    key: 'Referrer-Policy',
+    value: 'strict-origin-when-cross-origin',
+  },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=()',
+  },
+]
+
 const nextConfig = {
   eslint: {
     dirs: ['src'],
@@ -105,6 +133,14 @@ const nextConfig = {
         destination: isProd
           ? 'https://thena-icon-checkmark.s3.amazonaws.com/:path*'
           : 'https://thena-icon-checkmark-dev.s3.amazonaws.com/:path*',
+      },
+    ]
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)', // Apply to all routes
+        headers: securityHeaders,
       },
     ]
   },
