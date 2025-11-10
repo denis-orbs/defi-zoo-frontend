@@ -34,7 +34,7 @@ export default function AddGamma({
   // Get optimal deposit amount
   const {
     data: depositAmounts,
-    // isLoading: isDepositAmountLoading,
+    isLoading: isDepositAmountLoading,
     // isPending: isDepositAmountPending,
   } = useGammaDepositAmount(pool, inputToken === 'token0' ? token0Amount : token1Amount, inputToken)
 
@@ -163,7 +163,14 @@ export default function AddGamma({
       {/* Add liquidity button */}
       <PrimaryButton
         onClick={handleDeposit}
-        disabled={isPending || !token0Amount || !token1Amount || !isConnected || hasInsufficientBalance}
+        disabled={
+          isPending ||
+          !token0Amount ||
+          !token1Amount ||
+          !isConnected ||
+          hasInsufficientBalance ||
+          isDepositAmountLoading
+        }
         className='mt-4 w-full'
       >
         {isPending ? (
@@ -175,6 +182,8 @@ export default function AddGamma({
           'Connect Wallet'
         ) : hasInsufficientBalance ? (
           'Insufficient Balance'
+        ) : isDepositAmountLoading ? (
+          'Calculating Amount...'
         ) : (
           'Add Liquidity and Stake'
         )}
