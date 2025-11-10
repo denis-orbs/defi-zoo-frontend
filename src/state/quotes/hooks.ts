@@ -6,10 +6,12 @@ import { useAccount, useChainId, useGasPrice } from 'wagmi'
 
 import { CONTRACTS, SupportedChainIds } from '@/config'
 import { CHAIN_QUOTE_SOURCES, QuoteSource } from '@/config/routing'
+import { SWAP_SUCCESS_AUTO_CLOSE, SWAP_SUCCESS_DESC, SWAP_SUCCESS_TITLE } from '@/constant/toastMessages'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useAllV3Routes } from '@/hooks/fusion/useAllV3Routes'
 import { useV1Routes } from '@/hooks/v1/useV1Routes'
 import { fetchPrice } from '@/lib/helper'
+import { successToast } from '@/lib/notify'
 import { Currency, CurrencyAmount } from '@/lib/sdk'
 import { trackSwap } from '@/lib/tracking/tracking'
 import { Asset } from '@/state/assets'
@@ -438,6 +440,7 @@ export const useSwap = () => {
       // Invalidate assets and userBalances queries after successful swap
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['configuredQuote'] })
+      successToast(SWAP_SUCCESS_TITLE, null, null, null, false, SWAP_SUCCESS_DESC, SWAP_SUCCESS_AUTO_CLOSE)
     },
   })
 }
