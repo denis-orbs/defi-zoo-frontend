@@ -20,18 +20,16 @@ import { SizeTypes } from '@/constant/type'
 import { useProject } from '@/context/ProjectProvider'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
-import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
+import { cn, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
-import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
 // import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
-import Skeleton from '../skeleton'
 import Tabs from '../tabs'
-import { Paragraph, TextHeading, TextSubHeading } from '../typography'
+import { TextHeading, TextSubHeading } from '../typography'
 
 const chains = SUPPORTED_CHAINS.map(chain => ({
   img: projectContent[chain.id].branding.tokenLogo,
@@ -199,7 +197,6 @@ function Header() {
   const { push } = router
   const pathname = usePathname()
   const { account } = useWallet()
-  const { data: protocolToken } = useProtocolToken()
 
   const { t } = useTranslation()
   const { signWallet } = useSignWallet()
@@ -527,24 +524,6 @@ function Header() {
           </div>
           <div className='inline-flex items-center gap-1.5 lg:gap-2'>
             {/* <StatsDisplay here if gets aproval /> */}
-            <div className='flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
-              <CircleImage
-                src={currentProject.branding.tokenLogo}
-                alt={`${currentProject.title} token logo`}
-                className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
-              />
-              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) ? (
-                protocolToken?.price > 0 ? (
-                  <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                    ${formatAmount(protocolToken?.price ?? 0)}
-                  </Paragraph>
-                ) : (
-                  <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
-                )
-              ) : (
-                <></>
-              )}
-            </div>
             {isDefiZoo && <ChainSelect t={t} />}
             <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
