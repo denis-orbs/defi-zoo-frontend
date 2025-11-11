@@ -40,12 +40,14 @@ export interface ProjectConfig {
   perpsUrl?: string
   bridgePartners: BridgePartner[]
   externalBridge?: string
+  pointsDocs?: string
   adroll: {
     adv_id: string
     pix_id: string
   }
   branding: {
     tokenLogo: string
+    pointsLogo?: string
     appUrl: string
     logoUri: string
     favicon: string
@@ -482,6 +484,7 @@ const projectContentConfig: Record<
     },
     branding: {
       tokenLogo: '/projects/ionex/tokenLogo.png',
+      pointsLogo: '/projects/ionex/pointsLogo.png',
       appUrl: 'https://ionex.trade',
       logoUri: '/projects/ionex/logo.svg',
       favicon: '/favicon/ionex/favicon.ico',
@@ -490,6 +493,7 @@ const projectContentConfig: Record<
     chatbotId: 'b635eb8e-7a80-4fdd-ad74-82cbdfe145f8',
     bridge: 'https://app.plasma.to',
     perpsUrl: 'https://pro.ionex.trade',
+    pointsDocs: 'https://docs.ionex.trade/tokenomics-ecosystem-wide/ionex-points',
     externalBridge:
       'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     bridgePartners: [
