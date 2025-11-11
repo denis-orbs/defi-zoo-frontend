@@ -1,9 +1,9 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { Token } from '@/lib/sdk'
 import { Asset } from '@/state/assets/types'
 
-import { SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, plasma, SUPPORTED_CHAIN_IDS, SupportedChainIds } from './chains'
 import { BLUECHIPS, PROTOCOL_TOKEN, STABLECOINS, WRAPPED_NATIVE } from './tokens'
 
 export enum QuoteSource {
@@ -13,6 +13,9 @@ export enum QuoteSource {
   ODOS = 'Odos',
   OPENOCEAN = 'OpenOcean',
   LIQUIDITY_HUB = 'LiquidityHub',
+  INTEGRAL_SMART_ROUTER = 'Integral SmartRouter',
+  INTEGRAL = 'Integral',
+  GLUEX = 'GlueX',
 }
 
 export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSource; enabled: boolean }[]> = {
@@ -33,6 +36,18 @@ export const CHAIN_QUOTE_SOURCES: Record<SupportedChainIds, { source: QuoteSourc
     { source: QuoteSource.ODOS, enabled: true },
     { source: QuoteSource.KYBER, enabled: true },
   ],
+  [injectiveEvmTestnet.id]: [{ source: QuoteSource.V1, enabled: true }],
+  [injective.id]: [{ source: QuoteSource.V1, enabled: true }],
+  [tac.id]: [
+    // { source: QuoteSource.INTEGRAL, enabled: true },
+    { source: QuoteSource.INTEGRAL, enabled: true },
+    { source: QuoteSource.V1, enabled: true },
+  ],
+  [plasma.id]: [
+    { source: QuoteSource.V1, enabled: true },
+    { source: QuoteSource.KYBER, enabled: true },
+    { source: QuoteSource.GLUEX, enabled: true },
+  ],
 }
 
 // Simplified approach with Partial<Record>
@@ -52,6 +67,13 @@ export type AggregatorConfig = {
     ENABLED_DEX_IDS: string
     CONNECTORS: string
     REFERRER: string
+  }
+  GLUEX?: {
+    API: string
+    CHAIN_ID_STRING: string
+    API_KEY: string
+    PARTNER_ID: string
+    NATIVE_ADDRESS: string
   }
 }
 
@@ -92,6 +114,19 @@ export const AGGREGATOR_CONFIG: Partial<Record<SupportedChainIds, AggregatorConf
       ASSEMBLE_API: 'https://api.odos.xyz/sor/assemble',
       SOURCES: ['Uniswap V2', 'Uniswap V3', 'Uniswap V4', 'Velodrome Slipstream', 'Wrapped Ether'],
       REFERRAL_CODE: null,
+    },
+  },
+  [plasma.id]: {
+    KYBER: {
+      API: 'https://aggregator-api.kyberswap.com/plasma/api/v1',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    },
+    GLUEX: {
+      API: 'https://router.gluex.xyz/v1',
+      CHAIN_ID_STRING: 'plasma',
+      API_KEY: 'NsTQCpICiuJDdk2wkGN1Ky74AdxgvawI',
+      PARTNER_ID: '927bd1a14c1477ec2cbc6a31a71818141f1596e1bd7d79022ffb1b15401b2a1c',
+      NATIVE_ADDRESS: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     },
   },
 }

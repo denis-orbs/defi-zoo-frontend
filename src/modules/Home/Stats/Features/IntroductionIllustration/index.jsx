@@ -19,7 +19,13 @@ function CoinBadge({ className, token }) {
       className={cn('flex w-fit items-center gap-2 rounded-full bg-neutral-950 p-1 pr-1.5 md:p-2 md:pr-3', className)}
     >
       <div className='flex items-center gap-1'>
-        <Image src={token.logoURI} alt={token.symbol} width={20} height={20} className='h-4 w-4 md:h-5 md:w-5' />
+        <Image
+          src={token.logoURI}
+          alt={token.symbol}
+          width={20}
+          height={20}
+          className='h-4 w-4 rounded-full md:h-5 md:w-5'
+        />
         <Paragraph className='text-xs font-semibold tracking-[-4%] md:text-base'>{token.symbol}</Paragraph>
       </div>
       <ChevronDownIcon className='h-4 w-4' />
@@ -141,7 +147,7 @@ export function IntroductionIllustration() {
           <div className='flex items-center gap-1'>
             <Image
               src={currentProject.token.logoURI}
-              className='h-4 w-4 md:h-5 md:w-5'
+              className='h-4 w-4 rounded-full md:h-5 md:w-5'
               width={20}
               height={20}
               alt={currentProject.token.symbol}

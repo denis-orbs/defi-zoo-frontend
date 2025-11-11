@@ -86,8 +86,8 @@ export default function DelegationPage() {
         data: `${formatAmount(avgApr)}%`,
       },
       {
-        title: t('Epoch {{epoch}} Ends In', { epoch: epoch.toString() }),
-        data: `${days}d ${hours}h ${mins}m`,
+        title: isNaN(epoch) ? 'Soon' : t('Epoch {{epoch}} Ends In', { epoch: epoch.toString() }),
+        data: isNaN(epoch) ? 'Coming Soon' : `${days}d ${hours}h ${mins}m`,
       },
     ],
     [currentProject?.veNft?.name, veNft, voteEmissions, avgApr, epoch, days, hours, mins, t],
@@ -118,7 +118,7 @@ export default function DelegationPage() {
           <button
             type='button'
             className='text-primary-600 hover:underline'
-            onClick={() => goToDoc(currentProject?.socials?.docs)}
+            onClick={() => goToDoc(currentProject?.docs?.delegation ?? currentProject?.socials?.docs)}
           >
             {t('Learn more')}
           </button>

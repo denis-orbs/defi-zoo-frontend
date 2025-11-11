@@ -97,7 +97,40 @@ export const formatAmount = (amount = null, shorted = false, fixed = 3, hideNega
   return bigAmount.dp(fixed).toFormat()
 }
 
-// TODO: Update docs
+export const formatPrice = (price = null) => {
+  if (!price || new BigNumber(price).isZero()) return '0'
+  const bigPrice = new BigNumber(price)
+
+  if (bigPrice.gte(1)) {
+    return bigPrice.dp(2).toFormat()
+  }
+
+  if (bigPrice.gte(0.009)) {
+    return bigPrice.dp(3).toFormat()
+  }
+
+  const priceStr = bigPrice.toFixed(10)
+  const decimalIndex = priceStr.indexOf('.')
+
+  if (decimalIndex === -1) {
+    return bigPrice.dp(2).toFormat()
+  }
+
+  let firstSignificantIndex = decimalIndex + 1
+  while (firstSignificantIndex < priceStr.length && priceStr[firstSignificantIndex] === '0') {
+    firstSignificantIndex++
+  }
+
+  if (firstSignificantIndex < priceStr.length) {
+    const decimalPlaces = firstSignificantIndex - decimalIndex
+
+    const formatted = bigPrice.toFixed(decimalPlaces)
+
+    return formatted.replace(/\.?0+$/, '')
+  }
+
+  return bigPrice.dp(2).toFormat()
+}
 export const goToDoc = (url, chainId = 59411) => {
   window.open(url ?? serviceUrls[chainId].docs, '_blank')
 }
@@ -310,4 +343,45 @@ export const collectExtraRewardTokens = (positionsWithRewards: any[]): ExtraRewa
   })
 
   return extraRewardTokensByGauge
+}
+
+/**
+ * Formats a numeric value for display, handling very small, large, and negative values.
+ * - For values close to zero, displays as '< minAmount'.
+ * - For small values, displays with specified decimal places.
+ * - For large values, uses compact notation or infinity symbol.
+ *
+ * @param {string | number} amount - The value to format.
+ * @param {number} [decimals=3] - Number of decimal places for small values.
+ * @returns {string} The formatted string representation of the value.
+ */
+export function formatMaxMinPrice(amount: string | number, decimals = 3): string {
+  const amountNum = Number(amount)
+  const isNegative = amountNum < 0
+  const absAmount = Math.abs(amountNum)
+  const minAmount = 1 / 10 ** decimals
+
+  if (absAmount === 0) return '0'
+  if (absAmount < minAmount) return `${isNegative ? '-<' : '<'} ${minAmount}`
+  if (absAmount < 1) {
+    return `${isNegative ? '-' : ''}${Number((Math.floor(absAmount / minAmount) * minAmount).toFixed(decimals)).toString()}`
+  }
+  if (absAmount < 1_000) {
+    return `${isNegative ? '-' : ''}${(Math.floor(absAmount * 100) / 100).toLocaleString('en-us', {
+      maximumFractionDigits: 2,
+    })}`
+  }
+  if (absAmount < 1_000_000_000) {
+    return `${isNegative ? '-' : ''}${Math.floor(absAmount).toLocaleString('en-us', {
+      maximumFractionDigits: 0,
+    })}`
+  }
+  if (absAmount < 1 * 10 ** 18) {
+    return `${isNegative ? '-' : ''}${Math.floor(absAmount).toLocaleString('en-us', {
+      notation: 'compact',
+      maximumFractionDigits: 0,
+    })}`
+  }
+
+  return isNegative ? '-∞' : '∞'
 }

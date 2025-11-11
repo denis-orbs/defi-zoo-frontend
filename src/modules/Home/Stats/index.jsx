@@ -93,7 +93,7 @@ function Stats() {
           <div className='flex flex-col justify-center space-y-10 pb-20 pt-12 sm:flex-row sm:items-center sm:justify-between sm:space-x-[20px] sm:space-y-0 sm:py-8 md:space-x-[136px]'>
             {statsData.map((item, idx) => (
               <div key={idx} className='flex items-start space-x-5'>
-                <div className='relative flex h-14 w-14 flex-col items-center justify-center rounded-xl border border-white border-opacity-10 bg-white bg-opacity-[0.04] p-1.5 lg:p-2'>
+                <div className='home-stats-icon relative flex h-14 w-14 flex-col items-center justify-center rounded-xl border border-white border-opacity-10 bg-white bg-opacity-[0.04] p-1.5 lg:p-2'>
                   <div className='shadow-box flex h-10 w-10 flex-col items-center justify-center rounded-lg bg-primary-500'>
                     <HomeImage className='w-fit' alt='icon' src={item.svg} />
                   </div>

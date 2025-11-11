@@ -11,10 +11,13 @@ import Dropdown from '@/components/dropdown'
 import Highlight from '@/components/highlight'
 import CircleImage from '@/components/image/CircleImage'
 import SearchInput from '@/components/input/SearchInput'
+import MyIntegralPositionCard from '@/components/integral/positions/MyIntegralPositionCard'
+import ClaimAllMerklReward from '@/components/merklReward/ClaimAllMerklReward'
 import Toggle from '@/components/toggle'
 // import NextImage from '@/components/common/NextImage'
 import { Paragraph, TextHeading } from '@/components/typography'
-import { GAMMA_TYPES, PAIR_TYPES } from '@/constant'
+import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { GAMMA_TYPES, PAIR_TYPES, PoolType } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import useWallet from '@/hooks/useWallet'
 import { cn, collectExtraRewardTokens, formatAmount } from '@/lib/utils'
@@ -56,7 +59,6 @@ export default function HoldingsPage() {
     All: t('All Positions'),
     ICHI: 'ICHI',
     Gamma: 'Gamma',
-    DefiEdge: 'DefiEdge',
     Manual: t('Manual'),
     Legacy: 'V1',
   }
@@ -74,7 +76,11 @@ export default function HoldingsPage() {
   } = useGetAllRewards()
   const { data: pools } = usePools()
 
-  const userPools = useMemo(() => [...pools].filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
+  const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
+  const integralPools = useMemo(
+    () => pools.filter(p => p.type === PoolType.INTEGRAL && p.positions?.length > 0),
+    [pools],
+  )
 
   const { mutate: onGaugeAllHarvest, isPending: pending } = useClaimAllGaugeRewards()
   const farmedPools = pools.filter(item => item?.account?.earnedUsd?.gt(0)) ?? []
@@ -82,7 +88,8 @@ export default function HoldingsPage() {
   const extraRewardTokensByGauge = collectExtraRewardTokens(farmedPools)
 
   const { currentProject } = useProject()
-
+  const isProtocolTokenLive = isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive)
+  const isMerklRewardsEnabled = isFeatureEnabled(currentProject.chain.id, FeatureFlag.MerklRewards)
   const veNFTholdings = useMemo(
     () => veNfts?.reduce((sum, curr) => sum.plus(curr.voting_amount), new BigNumber(0)),
     [veNfts],
@@ -96,8 +103,6 @@ export default function HoldingsPage() {
   const filteredPools = useMemo(() => {
     let result = []
     const stakedPools = userPools?.filter(ele => (stakedOnly ? (ele?.account?.gaugeBalance?.gt(0) ?? false) : true))
-    let validPools
-    let validManuals
 
     switch (filter) {
       case FILTERS.ICHI:
@@ -119,13 +124,15 @@ export default function HoldingsPage() {
         break
 
       case FILTERS.Manual:
-        result = userManuals
+        result = [...(userManuals ?? []), ...(integralPools ?? [])]
         break
 
       default:
-        validPools = stakedOnly ? stakedPools : userPools
-        validManuals = userManuals || []
-        result = [...validPools, ...validManuals]
+        if (stakedOnly) {
+          result = stakedPools
+        } else {
+          result = [...(userPools ?? []), ...(userManuals ?? []), ...(integralPools ?? [])]
+        }
         break
     }
 
@@ -147,6 +154,7 @@ export default function HoldingsPage() {
   }, [
     userPools,
     userManuals,
+    integralPools,
     filter,
     searchText,
     stakedOnly,
@@ -171,84 +179,87 @@ export default function HoldingsPage() {
       <h2>{t('Assets')}</h2>
       {account ? (
         <div className='flex flex-col gap-10'>
-          <div className='grid grid-cols-2 items-center gap-2 lg:flex lg:flex-row lg:gap-6'>
-            <Box className='flex flex-col gap-2 lg:w-full'>
-              <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt={t('token logo')} />
-                <TextHeading className='text-xl'>{formatAmount(protocolToken?.formattedBalance || 0)}</TextHeading>
-                <span className='text-sm text-neutral-200'>{`($${formatAmount((protocolToken?.price ?? 0) * (protocolToken?.formattedBalance ?? 0), false, 2)})`}</span>
-              </div>
-              <Paragraph className='text-xs'>
-                {t('{{token}} Holdings', { token: currentProject.token.symbol })}
-              </Paragraph>
-            </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
-              <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt={t('oToken logo')} />
-                <TextHeading className='text-xl'>{formatAmount(optionsToken?.formattedBalance || 0)}</TextHeading>
-                <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (optionsToken?.formattedBalance ?? 0), false, 2)})`}</span>
-              </div>
-              <Paragraph className='text-xs'>
-                {t('{{token}} Holdings', { token: currentProject.oToken.symbol })}
-              </Paragraph>
-            </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
-              <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt={t('oToken logo')} />
-                <TextHeading className='text-xl'>{formatAmount(totalFarmed)}</TextHeading>
-                <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (totalFarmed ?? 0), false, 2)})`}</span>
-              </div>
-              <div className='flex items-center justify-between'>
+          {isProtocolTokenLive && (
+            <div className='grid grid-cols-2 items-center gap-2 lg:flex lg:flex-row lg:gap-6'>
+              <Box className='flex flex-col gap-2 lg:w-full'>
+                <div className='flex items-center gap-1'>
+                  <CircleImage className='h-5 w-5' src={currentProject.token.logoURI} alt={t('token logo')} />
+                  <TextHeading className='text-xl'>{formatAmount(protocolToken?.formattedBalance || 0)}</TextHeading>
+                  <span className='text-sm text-neutral-200'>{`($${formatAmount((protocolToken?.price ?? 0) * (protocolToken?.formattedBalance ?? 0), false, 2)})`}</span>
+                </div>
                 <Paragraph className='text-xs'>
-                  {t('{{token}} Farmed', { token: currentProject.oToken.symbol })}
+                  {t('{{token}} Holdings', { token: currentProject.token.symbol })}
                 </Paragraph>
-                {farmedPools.length > 0 && (
-                  <div
-                    className={cn(
-                      'cursor-pointer text-xs font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
-                      pending && 'text-neutral-700',
-                    )}
-                    onClick={() => {
-                      if (!pending) {
-                        onGaugeAllHarvest({
-                          gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
-                          amount: formatAmount(totalFarmed),
-                          extraRewardTokensByGauge,
-                        })
-                      }
-                    }}
-                  >
-                    {t('Harvest')}
-                  </div>
-                )}
-              </div>
-            </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
-              <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.bToken.logoURI} alt={t('bToken logo')} />
-                <TextHeading className='text-xl'>{formatAmount(bribeToken?.formattedBalance || 0)}</TextHeading>
-                <span className='text-sm text-neutral-200'>{`($${formatAmount((bribeToken?.price ?? 0) * (bribeToken?.formattedBalance ?? 0), false, 2)})`}</span>
-              </div>
-              <Paragraph className='text-xs'>
-                {t('{{token}} Holdings', { token: currentProject.bToken.symbol })}
-              </Paragraph>
-            </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
-              <div className='flex items-center gap-1'>
-                <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt={t('veToken logo')} />
-                <TextHeading className='text-xl'>{formatAmount(veNFTholdings)}</TextHeading>
-              </div>
-              <Paragraph className='text-xs'>
-                {t('{{token}} Holdings', { token: currentProject.veNft.symbol })}
-              </Paragraph>
-            </Box>
-            <Box className='flex flex-col gap-2 lg:w-full'>
-              <div className='flex items-center gap-1'>
-                <TextHeading className='text-xl'>${formatAmount(totalUsd)}</TextHeading>
-              </div>
-              <Paragraph className='text-xs'>{t('Voting Rewards')}</Paragraph>
-            </Box>
-          </div>
+              </Box>
+              <Box className='flex flex-col gap-2 lg:w-full'>
+                <div className='flex items-center gap-1'>
+                  <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt={t('oToken logo')} />
+                  <TextHeading className='text-xl'>{formatAmount(optionsToken?.formattedBalance || 0)}</TextHeading>
+                  <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (optionsToken?.formattedBalance ?? 0), false, 2)})`}</span>
+                </div>
+                <Paragraph className='text-xs'>
+                  {t('{{token}} Holdings', { token: currentProject.oToken.symbol })}
+                </Paragraph>
+              </Box>
+              <Box className='flex flex-col gap-2 lg:w-full'>
+                <div className='flex items-center gap-1'>
+                  <CircleImage className='h-5 w-5' src={currentProject.oToken.logoURI} alt={t('oToken logo')} />
+                  <TextHeading className='text-xl'>{formatAmount(totalFarmed)}</TextHeading>
+                  <span className='text-sm text-neutral-200'>{`($${formatAmount((optionsToken?.price ?? 0) * (totalFarmed ?? 0), false, 2)})`}</span>
+                </div>
+                <div className='flex items-center justify-between'>
+                  <Paragraph className='text-xs'>
+                    {t('{{token}} Farmed', { token: currentProject.oToken.symbol })}
+                  </Paragraph>
+                  {farmedPools.length > 0 && (
+                    <div
+                      className={cn(
+                        'cursor-pointer text-xs font-medium text-primary-600 transition-all duration-150 ease-out hover:text-primary-700',
+                        pending && 'text-neutral-700',
+                      )}
+                      onClick={() => {
+                        if (!pending) {
+                          onGaugeAllHarvest({
+                            gaugeAddresses: farmedPools.map(pool => pool.gauge.address),
+                            amount: formatAmount(totalFarmed),
+                            extraRewardTokensByGauge,
+                          })
+                        }
+                      }}
+                    >
+                      {t('Harvest')}
+                    </div>
+                  )}
+                </div>
+              </Box>
+              <Box className='flex flex-col gap-2 lg:w-full'>
+                <div className='flex items-center gap-1'>
+                  <CircleImage className='h-5 w-5' src={currentProject.bToken.logoURI} alt={t('bToken logo')} />
+                  <TextHeading className='text-xl'>{formatAmount(bribeToken?.formattedBalance || 0)}</TextHeading>
+                  <span className='text-sm text-neutral-200'>{`($${formatAmount((bribeToken?.price ?? 0) * (bribeToken?.formattedBalance ?? 0), false, 2)})`}</span>
+                </div>
+                <Paragraph className='text-xs'>
+                  {t('{{token}} Holdings', { token: currentProject.bToken.symbol })}
+                </Paragraph>
+              </Box>
+              <Box className='flex flex-col gap-2 lg:w-full'>
+                <div className='flex items-center gap-1'>
+                  <CircleImage className='h-5 w-5' src={currentProject.veNft.logoURI} alt={t('veToken logo')} />
+                  <TextHeading className='text-xl'>{formatAmount(veNFTholdings)}</TextHeading>
+                </div>
+                <Paragraph className='text-xs'>
+                  {t('{{token}} Holdings', { token: currentProject.veNft.symbol })}
+                </Paragraph>
+              </Box>
+              <Box className='flex flex-col gap-2 lg:w-full'>
+                <div className='flex items-center gap-1'>
+                  <TextHeading className='text-xl'>${formatAmount(totalUsd)}</TextHeading>
+                </div>
+                <Paragraph className='text-xs'>{t('Voting Rewards')}</Paragraph>
+              </Box>
+            </div>
+          )}
+
           <div className='flex flex-col gap-4'>
             <div className='flex flex-col gap-3'>
               <div className='flex items-center justify-between'>
@@ -261,36 +272,41 @@ export default function HoldingsPage() {
                   label={t('Staked Only')}
                 />
               </div>
-              <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
-                <SearchInput
-                  className='w-full lg:w-auto'
-                  val={searchText}
-                  setVal={setSearchText}
-                  placeholder={t('Search pools')}
-                />
-                <Dropdown
-                  className='w-full lg:w-[200px]'
-                  data={Object.values(FILTERS).map(item => ({
-                    label: item,
-                  }))}
-                  selected={filter}
-                  setSelected={ele => setFilter(ele.label)}
-                  placeHolder={t('Choose Category')}
-                />
-                <Toggle
-                  className='hidden lg:flex'
-                  checked={stakedOnly}
-                  onChange={() => setStakedOnly(!stakedOnly)}
-                  toggleId='active'
-                  label={t('Staked Only')}
-                />
+              <div className='flex w-full flex-col justify-between gap-4 lg:w-auto lg:flex-row lg:gap-2'>
+                <div className='flex w-full flex-col gap-4 lg:w-auto lg:flex-row lg:gap-2'>
+                  <SearchInput
+                    className='w-full lg:w-auto'
+                    val={searchText}
+                    setVal={setSearchText}
+                    placeholder={t('Search pools')}
+                  />
+                  <Dropdown
+                    className='w-full lg:w-[200px]'
+                    data={Object.values(FILTERS).map(item => ({
+                      label: item,
+                    }))}
+                    selected={filter}
+                    setSelected={ele => setFilter(ele.label)}
+                    placeHolder={t('Choose Category')}
+                  />
+                  <Toggle
+                    className='hidden lg:flex'
+                    checked={stakedOnly}
+                    onChange={() => setStakedOnly(!stakedOnly)}
+                    toggleId='active'
+                    label={t('Staked Only')}
+                  />
+                </div>
+                {isMerklRewardsEnabled && <ClaimAllMerklReward />}
               </div>
             </div>
-            {userPools.length > 0 || userManuals?.length > 0 ? (
+            {filteredPools?.length > 0 || integralPools.length > 0 ? (
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {filteredPools.map((pool, idx) =>
                   pool.type === 'Manual' ? (
                     <ManualPosition pool={pool} key={`pool-${idx}`} />
+                  ) : pool.type === PoolType.INTEGRAL ? (
+                    <MyIntegralPositionCard pool={pool} key={`pool-${idx}`} />
                   ) : (
                     <React.Fragment key={`pool-${idx}`}>
                       {pool.account?.gaugeBalance?.gt(0) && <Staked pool={pool} />}

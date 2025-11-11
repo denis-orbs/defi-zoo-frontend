@@ -32,7 +32,7 @@ export function LanguageSelect() {
   return (
     <div className={cn('relative hidden lg:block')} ref={wrapperRef}>
       <div
-        className='flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4 lg:pl-1.5 lg:pr-2.5 xl:pl-3 xl:pr-4'
+        className='container-round flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-700 py-3 pl-3 pr-4 lg:pl-1.5 lg:pr-2.5 xl:pl-3 xl:pr-4'
         onClick={() => setOpen(!open)}
       >
         <span className='font-semibold'>{selected.label}</span>

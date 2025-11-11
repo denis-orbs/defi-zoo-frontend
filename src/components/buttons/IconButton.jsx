@@ -1,9 +1,21 @@
+import Image from 'next/image'
 import React from 'react'
 
 import { CompTypes } from '@/constant/type'
 import { cn } from '@/lib/utils'
 
-function IconButton({ className, classNames, variant = CompTypes.Primary, Icon, ...otherProps }) {
+function IconButton({
+  className,
+  classNames,
+  variant = CompTypes.Primary,
+  imageSrc,
+  imageAlt = 'button image',
+  imageWidth = 20,
+  imageHeight = 20,
+  Icon,
+  ...otherProps
+}) {
+  const hasImage = typeof imageSrc === 'string' && imageSrc.trim().length > 0
   return (
     <button
       type='button'
@@ -41,48 +53,58 @@ function IconButton({ className, classNames, variant = CompTypes.Primary, Icon, 
       )}
       {...otherProps}
     >
-      <Icon
-        className={cn(
-          'h-4 w-4 transition-all lg:h-5 lg:w-5',
-          variant === CompTypes.Primary && [
-            'stroke-primary-100',
-            'group-hover:stroke-primary-200',
-            'group-active:stroke-primary-100',
-            'group-disabled:stroke-neutral-500',
-          ],
-          variant === CompTypes.Secondary && [
-            'stroke-primary-900',
-            'group-hover:stroke-primary-900',
-            'group-active:stroke-primary-900',
-            'group-disabled:stroke-neutral-500',
-          ],
-          variant === CompTypes.Tertiary && [
-            'stroke-primary-600',
-            'group-hover:stroke-primary-700',
-            'group-active:stroke-primary-600',
-            'group-disabled:stroke-neutral-700',
-          ],
-          variant === CompTypes.Text && [
-            'stroke-neutral-400',
-            'group-hover:stroke-neutral-100',
-            'group-active:stroke-neutral-100',
-            'group-disabled:stroke-neutral-600',
-          ],
-          variant === CompTypes.Emphasis && [
-            'stroke-neutral-100',
-            'group-hover:stroke-neutral-200',
-            'group-active:stroke-neutral-200',
-            'group-disabled:stroke-neutral-500',
-          ],
-          variant === CompTypes.Outlined && [
-            'stroke-neutral-400',
-            'group-hover:stroke-neutral-100',
-            'group-active:stroke-neutral-100',
-            'group-disabled:stroke-neutral-700',
-          ],
-          classNames,
-        )}
-      />
+      {hasImage ? (
+        <Image
+          src={imageSrc}
+          alt={imageAlt}
+          width={imageWidth}
+          height={imageHeight}
+          className={cn('h-4 w-4 object-contain lg:h-5 lg:w-5', classNames)}
+        />
+      ) : Icon ? (
+        <Icon
+          className={cn(
+            'h-4 w-4 transition-all lg:h-5 lg:w-5',
+            variant === CompTypes.Primary && [
+              'stroke-primary-100',
+              'group-hover:stroke-primary-200',
+              'group-active:stroke-primary-100',
+              'group-disabled:stroke-neutral-500',
+            ],
+            variant === CompTypes.Secondary && [
+              'stroke-primary-900',
+              'group-hover:stroke-primary-900',
+              'group-active:stroke-primary-900',
+              'group-disabled:stroke-neutral-500',
+            ],
+            variant === CompTypes.Tertiary && [
+              'stroke-primary-600',
+              'group-hover:stroke-primary-700',
+              'group-active:stroke-primary-600',
+              'group-disabled:stroke-neutral-700',
+            ],
+            variant === CompTypes.Text && [
+              'stroke-neutral-400',
+              'group-hover:stroke-neutral-100',
+              'group-active:stroke-neutral-100',
+              'group-disabled:stroke-neutral-600',
+            ],
+            variant === CompTypes.Emphasis && [
+              'stroke-neutral-100',
+              'group-hover:stroke-neutral-200',
+              'group-active:stroke-neutral-200',
+              'group-disabled:stroke-neutral-500',
+            ],
+            variant === CompTypes.Outlined && [
+              'stroke-neutral-400',
+              'group-hover:stroke-neutral-100',
+              'group-active:stroke-neutral-100',
+              'group-disabled:stroke-neutral-700',
+            ],
+            classNames,
+          )}
+        />
+      ) : null}
     </button>
   )
 }

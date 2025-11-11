@@ -62,7 +62,7 @@ export default function Swap({
   setSwapType,
 }) {
   const [typedValue, setTypedValue] = useState('')
-  const { currentFeatures } = useProject()
+  const { currentFeatures, currentProject } = useProject()
   const [isWarning, setIsWarning] = useState(false)
   const { slippage, deadline } = useSettings()
   const { account } = useWallet()
@@ -170,7 +170,7 @@ export default function Swap({
         throw new Error(`Token decimals missing for asset: ${symbol || 'unknown'}`)
       }
       const amount = new BigNumber(balance).times(percentage)
-      const rounded = amount.toFixed(decimals, BigNumber.ROUND_DOWN)
+      const rounded = Number(amount.toFixed(decimals, BigNumber.ROUND_DOWN)).toString()
       onInputFieldChange(rounded)
     },
     [fromAsset, onInputFieldChange],
@@ -284,6 +284,7 @@ export default function Swap({
         loadingQuote={loadingQuote}
         hasImportedToken={hasImportedToken}
         t={t}
+        currentProject={currentProject}
       />
     )
   }
@@ -401,6 +402,7 @@ function SwapForm({
   loadingQuote,
   hasImportedToken,
   t,
+  currentProject,
 }) {
   return (
     <>
@@ -420,7 +422,9 @@ function SwapForm({
             autoFocus
           />
           <EmphasisIconButton
-            className='absolute left-0 right-0 top-[84px] z-10 m-auto'
+            className='border-smart absolute left-0 right-0 top-[84px] z-10 m-auto rounded-lg active:outline-focus disabled:cursor-not-allowed lg:h-11 lg:w-11'
+            imageSrc={currentProject?.branding?.singleIcon}
+            imageAlt='single icon'
             Icon={SwitchVerticalIcon}
             onClick={() => {
               setFromAsset(toAsset)
@@ -447,7 +451,6 @@ function SwapForm({
         </Alert>
       )}
       {bestQuote && !showWrap && <QuoteDetails bestQuote={bestQuote} fromAsset={fromAsset} toAsset={toAsset} t={t} />}
-
       {account ? (
         <PrimaryButton
           className='mt-3 w-full'
@@ -505,7 +508,7 @@ function RouteDetails({ isWrap, isUnwrap, bestQuote, loadingQuote, formattedAmou
       <div className='flex justify-between' onClick={() => refetch()}>
         <div className='flex items-center gap-2'>
           {loadingQuote && <Skeleton className='h-6 w-16' />}
-          <TextHeading className='text-xl'>
+          <TextHeading className='text-sm lg:text-xl'>
             {isWrap
               ? t('Wrap Native')
               : isUnwrap

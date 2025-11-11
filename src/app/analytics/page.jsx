@@ -41,10 +41,7 @@ export default function AnalyticsPage() {
   const { tokens } = useTokens()
   const { t } = useTranslation()
 
-  const totalStats = useMemo(
-    () => (!stats ? undefined : stats.find(ele => ele.type === `${chainId}-total`)),
-    [chainId, stats],
-  )
+  const totalStats = useMemo(() => stats?.totalStats, [stats])
 
   return (
     <div className='flex flex-col gap-10'>

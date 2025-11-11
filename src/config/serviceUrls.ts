@@ -1,6 +1,6 @@
-import { linea, polygon, unichain, zircuit } from 'viem/chains'
+import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, plasma, SupportedChainIds } from './chains'
 import { isProduction } from './utils'
 
 interface ProjectServiceUrls {
@@ -8,6 +8,7 @@ interface ProjectServiceUrls {
   docs: string
   v1Graph: string
   fusionGraph: string
+  integralSubgraph?: string
   blockGraph: string
   listRepo: string
   rpcs?: string[]
@@ -60,13 +61,56 @@ const serviceUrls: Record<SupportedChainIds, ProjectServiceUrls> = {
       ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
       : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
     blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
-    rpcs: [
-      'https://unichain.drpc.org',
-      'https://unichain.therpc.io',
-      'https://0xrpc.io/uni',
-      'https://unichain.therpc.io',
-      'https://mainnet.unichain.org',
-    ],
+    rpcs: ['https://unichain.drpc.org', 'https://0xrpc.io/uni', 'https://mainnet.unichain.org'],
+  },
+  [injectiveEvmTestnet.id]: {
+    backend: isProduction
+      ? 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com'
+      : 'https://pumex-api-testnet-e59621f25cf1.herokuapp.com',
+    docs: 'https://catex.gitbook.io/catex',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+    rpcs: ['https://k8s.testnet.json-rpc.injective.network'],
+  },
+  [injective.id]: {
+    backend: isProduction ? 'https://api.pumex.fi' : 'https://staging-api.pumex.fi',
+    docs: 'https://pumex.gitbook.io/pumex',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex/1.0.0/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/ocelex-cl/1.0.0/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks/zircuit/gn',
+    rpcs: ['https://sentry.evm-rpc.injective.network'],
+  },
+  [plasma.id]: {
+    backend: isProduction ? 'https://staging-api.ionex.trade' : 'https://staging-api.ionex.trade',
+    docs: 'https://ionex.gitbook.io/ionex-docs',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-ionex/0.2/gn',
+    fusionGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/lynex-cl/v1.0.2/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/plasma-blocks/0.1/gn',
+    rpcs: ['https://rpc.plasma.to'],
+  },
+  [tac.id]: {
+    backend: isProduction ? 'https://api.snap.club/' : 'https://staging-api.snap.club',
+    docs: 'https://lynex.gitbook.io/lynex-docs',
+    v1Graph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/v1-snap/0.1/gn',
+    fusionGraph:
+      'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
+    integralSubgraph:
+      'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/cl-analytics-tac/v1.0.1/gn',
+    listRepo: isProduction
+      ? 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/main'
+      : 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/staging',
+    blockGraph: 'https://api.goldsky.com/api/public/project_cltyhthusbmxp01s95k9l8a1u/subgraphs/blocks-tac/v1.0.0/gn',
+    rpcs: ['https://rpc.ankr.com/tac', 'https://rpc.tac.build'],
   },
 }
 
