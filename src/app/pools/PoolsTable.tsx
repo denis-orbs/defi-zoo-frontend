@@ -43,6 +43,7 @@ function formatPairData(
   isLoading: boolean,
   showAllDetails: boolean = true,
   existConcLiquidity: boolean = false,
+  showMultiplierColumn: boolean = false,
 ) {
   // Use gauge TVL when showAllDetails is false, otherwise use overall pool TVL
   const totalLiquidity = showAllDetails
@@ -143,6 +144,19 @@ function formatPairData(
         )}
       </div>
     ),
+    ...(showMultiplierColumn && {
+      multiplier: (
+        <div className='flex items-center'>
+          {pair?.maxMultiplier === undefined ? (
+            <div className='h-6 w-20 animate-pulse rounded bg-neutral-800' />
+          ) : (
+            <div className='relative flex h-8 w-8 items-center justify-center rounded-full border border-primary-800/50 bg-primary-600/10 text-sm font-medium text-primary-400'>
+              <p>x{pair?.maxMultiplier}</p>
+            </div>
+          )}
+        </div>
+      ),
+    }),
     liquidity: (
       <div className='flex items-center'>
         {pair?.tvlUSD === undefined ? (
@@ -211,11 +225,14 @@ export default function PoolsTable({
   // Check if extra rewards column should be shown
   const showExtraRewardsColumn = isFeatureEnabled(chainId, FeatureFlag.ShowExtraRewardsColumn)
 
+  // Check if multiplier column should be shown
+  const showMultiplierColumn = isFeatureEnabled(chainId, FeatureFlag.Points)
+
   // Filter, format, and sort pairs
   const searchFilteredPairs = filterPairsBySearch(pairs, searchText)
 
   const formattedPairs = searchFilteredPairs.map(pair =>
-    formatPairData(pair, 0, false, showAllDetails, existConcLiquidity),
+    formatPairData(pair, 0, false, showAllDetails, existConcLiquidity, showMultiplierColumn),
   )
 
   // Sort the pairs
@@ -261,6 +278,10 @@ export default function PoolsTable({
     if (!showExtraRewardsColumn && option.value === 'extraApr') {
       return false
     }
+    // Hide multiplier if showMultiplierColumn is false
+    if (!showMultiplierColumn && option.value === 'multiplier') {
+      return false
+    }
     return true
   })
 
@@ -291,19 +312,46 @@ export default function PoolsTable({
       // Only volume/fees are hidden, extra rewards is shown - redistribute 30% total
       switch (option.value) {
         case 'pool':
+          adjustedWidth = 'lg:w-[30%] w-full' // was 22.5%, now +2.5%
+          break
+        case 'apr':
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // was 17.5%, now +2.5%
+          break
+        case 'extraApr':
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // unchanged
+          break
+        case 'liquidity':
+          adjustedWidth = 'lg:w-[15%] w-1/2' // was 15%, now +5%
+          break
+        case 'actions':
+          adjustedWidth = 'lg:w-[10%] w-full' // was 15%, now +5%
+          break
+        default:
+          adjustedWidth = option.width
+      }
+    } else if (showAllDetails && showMultiplierColumn) {
+      // Only multiplier is shown, volume/fees are shown - redistribute 15% total
+      switch (option.value) {
+        case 'pool':
           adjustedWidth = 'lg:w-[25%] w-full' // was 22.5%, now +2.5%
           break
         case 'apr':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 17.5%, now +2.5%
+          adjustedWidth = 'lg:w-[22.5%] w-1/2' // was 17.5%, now +2.5%
           break
-        case 'extraApr':
-          adjustedWidth = 'lg:w-[15%] w-1/2' // unchanged
+        case 'multiplier':
+          adjustedWidth = 'lg:w-[15%] w-1/2' // was 15%, now +2.5%
           break
         case 'liquidity':
-          adjustedWidth = 'lg:w-[20%] w-1/2' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[17.5%] w-1/2' // was 15%, now +2.5%
+          break
+        case 'volume':
+          adjustedWidth = 'lg:w-[20%]' // was 17.5%, now +2.5%
+          break
+        case 'fees':
+          adjustedWidth = 'lg:w-[15%]' // was 12.5%, now +2.5%
           break
         case 'actions':
-          adjustedWidth = 'lg:w-[20%] w-full' // was 15%, now +5%
+          adjustedWidth = 'lg:w-[10%] w-full' // was 15%, now +5%
           break
         default:
           adjustedWidth = option.width

@@ -313,7 +313,6 @@ async function updateFeatureFlags(project, chainAlias, exportedName) {
         [FeatureFlag.Ido]: false,
         [FeatureFlag.Dashboard]: false,
         [FeatureFlag.V2ManageLiquidity]: true,
-        [FeatureFlag.showHomepageBannerState]: false,
         [FeatureFlag.SwapChart]: false,
         [FeatureFlag.ProtocolTokenIsLive]: false,
         [FeatureFlag.Roar2EarnMainNav]: true,

@@ -5,6 +5,7 @@ import { GreenBadge } from '@/components/badges/Badge'
 import Box from '@/components/box'
 import { EmphasisButton, OutlinedButton } from '@/components/buttons/Button'
 import IconGroup from '@/components/icongroup'
+import TokenRatioBar from '@/components/TokenRatioBar'
 import CustomTooltip from '@/components/tooltip'
 import { Paragraph, TextHeading, TextSubHeading } from '@/components/typography'
 import { useProject } from '@/context/ProjectProvider'
@@ -71,38 +72,22 @@ export default function Staked({ pool }) {
         <GreenBadge>{t('Staked')}</GreenBadge>
       </div>
       <div className='flex flex-col gap-3'>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>{t('APR')}</Paragraph>
-          <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
-        </div>
+        {pool.gauge.apr > 0 && (
+          <div className='flex items-center justify-between'>
+            <Paragraph className='text-sm'>{t('APR')}</Paragraph>
+            <TextHeading>{formatAmount(pool.gauge.apr, true)}%</TextHeading>
+          </div>
+        )}
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Deposit Value in USD')}</Paragraph>
           <TextHeading>${formatAmount(pool.account.stakedUsd, true)}</TextHeading>
-        </div>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>
-            {pool.token0.symbol} {t('Deposit')}
-          </Paragraph>
-          <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(pool.account.staked0, true)}`}</TextHeading>
-            <TextSubHeading>{`(${formatAmount(token0Percent, true)}%)`}</TextSubHeading>
-          </div>
-        </div>
-        <div className='flex items-center justify-between'>
-          <Paragraph className='text-sm'>
-            {pool.token1.symbol} {t('Deposit')}
-          </Paragraph>
-          <div className='flex gap-1'>
-            <TextHeading>{`${formatAmount(pool.account.staked1, true)}`}</TextHeading>
-            <TextSubHeading>({formatAmount(100 - token0Percent, true)}%)</TextSubHeading>
-          </div>
         </div>
         <div className='flex items-center justify-between'>
           <Paragraph className='text-sm'>{t('Rewards')}</Paragraph>
           <div className='flex items-center gap-1'>
             <TextHeading>${formatAmount(pool.account.earnedUsd, true)}</TextHeading>
             <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={`net-${pool.address}`} />
-            <CustomTooltip id={`net-${pool.address}`}>
+            <CustomTooltip id={`net-${pool.address}`} key={`net-${pool.address}`}>
               {pool.account.gaugeEarned && (
                 <p>{`${formatAmount(pool.account.gaugeEarned)} ${currentProject.oToken.symbol}`}</p>
               )}
@@ -112,6 +97,7 @@ export default function Staked({ pool }) {
             </CustomTooltip>
           </div>
         </div>
+        <TokenRatioBar token0={pool.token0} token1={pool.token1} token0Percent={token0Percent} />
       </div>
       <div className='mt-auto flex w-full gap-3'>
         <OutlinedButton className='w-full' onClick={() => setPopup(true)}>

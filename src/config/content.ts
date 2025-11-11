@@ -2,7 +2,7 @@ import { Chain, linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { plasma, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, plasma, SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -37,14 +37,17 @@ export interface ProjectConfig {
   oToken: Asset
   bToken: Asset
   bridge?: string
+  perpsUrl?: string
   bridgePartners: BridgePartner[]
   externalBridge?: string
+  pointsDocs?: string
   adroll: {
     adv_id: string
     pix_id: string
   }
   branding: {
     tokenLogo: string
+    pointsLogo?: string
     appUrl: string
     logoUri: string
     favicon: string
@@ -89,6 +92,10 @@ export interface ProjectConfig {
     description: string
   }
   socials: ProjectSocials
+  docs?: {
+    lock?: string
+    delegation?: string
+  }
   chatbotId: string
 }
 
@@ -178,7 +185,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/LynexFi',
       discord: 'https://discord.gg/Q46N9U7CQb',
-      telegram: 'https://t.me/lynexfi',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://medium.com/@lynexfi',
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
@@ -187,6 +194,10 @@ const projectContentConfig: Record<
     },
     footerContent: {
       description: 'home.heroText.lynex',
+    },
+    docs: {
+      lock: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [zircuit.id]: {
@@ -225,6 +236,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/ocelexfi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/ocelex.eth',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
@@ -233,6 +245,10 @@ const projectContentConfig: Record<
     },
     footerContent: {
       description: 'home.heroText.ocelex',
+    },
+    docs: {
+      lock: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [polygon.id]: {
@@ -280,6 +296,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -339,6 +356,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -349,6 +367,10 @@ const projectContentConfig: Record<
       description: `Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Unichain.`,
     },
+    docs: {
+      lock: 'https://catex.gitbook.io/catex/core-functions/lock',
+      delegation: 'https://catex.gitbook.io/catex/core-functions/voting/vote-delgation',
+    },
   },
   [tac.id]: {
     title: 'Snap',
@@ -358,7 +380,7 @@ const projectContentConfig: Record<
     adroll: { adv_id: '', pix_id: '' },
     branding: {
       tokenLogo: '/projects/snap/tokenLogo.png',
-      appUrl: '',
+      appUrl: 'https://www.snap.club/',
       logoUri: '/projects/snap/logocolor.png',
       favicon: '/favicon/snap/favicon.ico',
       manifest: '/favicon/snap/site.webmanifest',
@@ -438,13 +460,13 @@ const projectContentConfig: Record<
       },
     },
     socials: {
-      twitter: 'https://x.com/SNAPonTAC',
+      twitter: 'https://x.com/SNAP_DEX',
       discord: '',
-      medium: '',
-      telegram: 'https://t.me/SNAPonTAC',
-      legalDisclaimer: '',
+      medium: 'https://blog.snap.club/',
+      telegram: 'https://t.me/SNAP_DEX',
+      legalDisclaimer: 'https://snap-3.gitbook.io/snap-docs/info-and-security/legal-disclaimer',
       analyticsUrl: '',
-      docs: '',
+      docs: 'https://snap-3.gitbook.io/snap-docs',
       gtag: 'G-ZM8VNG810L',
     },
     footerContent: {
@@ -457,18 +479,21 @@ const projectContentConfig: Record<
     chain: plasma,
     cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
     adroll: {
-      adv_id: 'FLUIDEX_ADV_ID_PLACEHOLDER',
-      pix_id: 'FLUIDEX_PIX_ID_PLACEHOLDER',
+      adv_id: 'IONEX_ADV_ID_PLACEHOLDER',
+      pix_id: 'IONEX_PIX_ID_PLACEHOLDER',
     },
     branding: {
       tokenLogo: '/projects/ionex/tokenLogo.png',
-      appUrl: 'https://app.ionex.fi',
+      pointsLogo: '/projects/ionex/pointsLogo.png',
+      appUrl: 'https://ionex.trade',
       logoUri: '/projects/ionex/logo.svg',
       favicon: '/favicon/ionex/favicon.ico',
       manifest: '/favicon/ionex/site.webmanifest',
     },
-    chatbotId: 'ionex-chatbot-id-placeholder',
+    chatbotId: 'b635eb8e-7a80-4fdd-ad74-82cbdfe145f8',
     bridge: 'https://app.plasma.to',
+    perpsUrl: 'https://pro.ionex.trade',
+    pointsDocs: 'https://docs.ionex.trade/tokenomics-ecosystem-wide/ionex-points',
     externalBridge:
       'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
     bridgePartners: [
@@ -484,7 +509,7 @@ const projectContentConfig: Record<
         'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution, built for stablecoins.',
       heroDesktopBackground: '/projects/ionex/hero.png',
       // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
-      heroLogo: '/projects/ionex/tokenLogo.png',
+      heroLogo: '',
       tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
       tradeButton: 'home.tradeNow',
       metadataDescription:
@@ -563,6 +588,170 @@ const projectContentConfig: Record<
       analyticsUrl: 'https://analytics.ionex.fi',
       docs: 'https://docs.ionex.trade',
       gtag: 'G-2SR3D54P1C',
+    },
+  },
+  [injectiveEvmTestnet.id]: {
+    title: 'Pumex',
+    chain: injectiveEvmTestnet,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: '',
+      pix_id: '',
+    },
+    chatbotId: '',
+    bridgePartners: [],
+    branding: {
+      tokenLogo: '/projects/pumex/tokenLogo.png',
+      appUrl: 'https://app.pumex.fi',
+      logoUri: '/projects/pumex/logo.png',
+      favicon: '/favicon/pumex/favicon.ico',
+      manifest: '/favicon/pumex/site.webmanifest',
+    },
+    homeContent: {
+      heroTitle: 'The MetaDEX Built for Injective',
+      heroText: `Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.`,
+      heroDesktopBackground: '/projects/pumex/hero.png',
+      heroLogo: '/projects/pumex/hero.png',
+      tokenimicsUrl: 'https://pumex.gitbook.io/pumex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Pumex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Pumex makes your capital work harder.`,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Pumex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/PumexFi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
+      legalDisclaimer: 'https://pumex.gitbook.io/pumex/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://pumex.gitbook.io/pumex',
+      gtag: 'G-NKXG8PEJDN',
+    },
+    footerContent: {
+      description:
+        "Pumex is Injective's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+    },
+  },
+  [injective.id]: {
+    title: 'Pumex',
+    chain: injective,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: '',
+      pix_id: '',
+    },
+    chatbotId: '',
+    bridgePartners: [],
+    externalBridge: 'https://bridge.injective.network',
+    branding: {
+      tokenLogo: '/projects/pumex/tokenLogo.png',
+      appUrl: 'https://app.pumex.fi',
+      logoUri: '/projects/pumex/logo.png',
+      favicon: '/favicon/pumex/favicon.ico',
+      manifest: '/favicon/pumex/site.webmanifest',
+      singleIcon: '/projects/pumex/singleIcon.png',
+    },
+    homeContent: {
+      heroTitle: 'The MetaDEX Built for Injective',
+      heroText: `Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.`,
+      heroDesktopBackground: '/projects/pumex/hero.png',
+      heroLogo: '/projects/pumex/hero.png',
+      tokenimicsUrl: 'https://pumex.gitbook.io/pumex-docs/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Pumex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Pumex makes your capital work harder.`,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Pumex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+      featuresV2: {
+        title: 'Why DeFi with Us?',
+        description: 'Built to boost Injective liquidity growth & ecosystem.',
+        features: [
+          {
+            title: 'Better Prices',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Injective Insights',
+            description:
+              'Live pool metrics, rewards, and fee flows give LPs and voters clear data for quick decisions.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Liquidity on Tap',
+            description:
+              'Configurable gauges and incentives let each Injective project shape its own liquidity growth.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'DeFi-Safe Design',
+            description:
+              'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+            icon: '/svgs/safe.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Rewards that DeFi Back',
+            description:
+              'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+            icon: '/svgs/reload.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'DeFi Support',
+            description:
+              'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+            icon: '/svgs/support.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+        ],
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/PumexFi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://paragraph.com/@pumex',
+      legalDisclaimer: 'https://pumex.gitbook.io/pumex-docs/info-and-security/legal-disclaimer',
+      telegram: 'https://t.me/zoofelines',
+      analyticsUrl: '',
+      docs: 'https://pumex.gitbook.io/pumex-docs',
+      gtag: 'G-NKXG8PEJDN',
+    },
+    footerContent: {
+      description:
+        "Pumex is Injective's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
     },
   },
 }

@@ -4,7 +4,7 @@ import React from 'react'
 import { tac, unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
-import { plasma } from '@/config'
+import { injective, injectiveEvmTestnet, plasma } from '@/config'
 import Hero from '@/modules/Home/Hero'
 
 import Community from './Community'
@@ -22,6 +22,8 @@ function Home() {
 
   const defaultComponents = [Stats, Ecosystem, Features, Community]
   const componentsByChain = {
+    [injective.id]: [Introducing, FeaturesV2, HowWorks, Community],
+    [injectiveEvmTestnet.id]: [Ecosystem, Features, Community],
     [unichain.id]: [Ecosystem, Features, Community],
     [plasma.id]: [Perps, Features, FeaturesV2, Community],
     [tac.id]: [Stats, Promotions, Introducing, FeaturesV2, HowWorks, Community],

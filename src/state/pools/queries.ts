@@ -6,9 +6,11 @@ import { Address, formatUnits } from 'viem'
 import { CONTRACTS, FeatureFlag, isFeatureEnabled, serviceUrls } from '@/config'
 import { gaugeAbi, pairAPIAbi } from '@/constant/abi'
 import { poolSanityCheck } from '@/lib/sanityCheck'
+import { formatAmount } from '@/lib/utils'
 import { wagmiConfig } from '@/lib/wagmi'
 import { Asset } from '@/state/assets'
 import { IntegralPoolListItem } from '@/state/integral/types'
+import { MerklRewards } from '@/state/merkl/types'
 
 import { PairInfo, Pool } from './types'
 
@@ -109,11 +111,19 @@ export async function fetchUserPoolData({
   address,
   pools,
   assets,
+  userPoints,
 }: {
   chainId: number
   address: string
   pools: Pool[]
   assets: Asset[]
+  userPoints?: {
+    breakdownByCampaign?: {
+      liquidity?: {
+        byGauge?: Record<string, { pointsPoolShareEffective?: string; pointsPoolShare?: string }>
+      }
+    }
+  }
 }) {
   const contractCalls = [
     // Pair API calls
@@ -180,6 +190,17 @@ export async function fetchUserPoolData({
         }
       }) ?? []
 
+    // Get user's points earned for this pool
+    let pointsEarned = new BigNumber(0)
+    const gaugeAddress = pool.gauge.address.toLowerCase()
+    const liquidityBreakdown = userPoints?.breakdownByCampaign?.liquidity?.byGauge?.[gaugeAddress]
+
+    if (liquidityBreakdown?.pointsPoolShareEffective) {
+      const pointsValue = liquidityBreakdown.pointsPoolShareEffective
+
+      pointsEarned = new BigNumber(pointsValue || 0)
+    }
+
     const lpBalance = new BigNumber(userInfo.account_lp_balance.toString())
     const gaugeBalance = new BigNumber(userInfo.account_gauge_balance.toString())
     const totalLp = lpBalance.plus(gaugeBalance)
@@ -191,6 +212,15 @@ export async function fetchUserPoolData({
       .div(new BigNumber(10).pow(18))
       .times(projectTokenAsset?.price || 0)
     const totalEarnedUsd = baseEarnedUsd.plus(extraRewardsUsd)
+
+    // Add points earned as an extra reward if available
+    const pointsReward = pointsEarned.gt(0)
+      ? {
+          amount: pointsEarned,
+          formattedAmount: formatAmount(pointsEarned.toString()),
+          symbol: 'Points',
+        }
+      : undefined
 
     return {
       ...pool,
@@ -217,6 +247,7 @@ export async function fetchUserPoolData({
           : new BigNumber(0),
         totalUsd: totalLp.times(lpPrice).div(new BigNumber(10).pow(18)),
         extraRewards: poolExtraRewards,
+        pointsReward,
       },
     }
   })
@@ -283,7 +314,11 @@ export async function fetchUserIntegralPoolData({
   return mergedPools
 }
 
-export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): Promise<Pool[]> {
+export async function enrichPoolsWithGaugeData(
+  pools: Pool[],
+  assets: Asset[],
+  merklUserRewards?: MerklRewards,
+): Promise<Pool[]> {
   const totalWeight = pools.reduce((sum, pool) => {
     const weight = new BigNumber(pool.gauge?.weight || 0)
     return sum.plus(weight)
@@ -348,13 +383,40 @@ export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): 
 
     // Enrich extra rewards with token info
     const enrichedExtraRewards = pool.extraRewards?.map(reward => {
+      const campaignId = reward.campaignId?.toLowerCase()
       const matchingAsset = assets.find(a => a.address.toLowerCase() === reward.tokenAddress.toLowerCase())
+
+      const merklReward = merklUserRewards?.filteredResults?.find(r => {
+        const campaignMatch = r.campaignId?.toLowerCase() === campaignId
+
+        const identifierMatch = r.identifiers.some(
+          id => id.toLowerCase() === campaignId || id.toLowerCase().includes(campaignId),
+        )
+
+        return campaignMatch || identifierMatch
+      })
+
+      let amount = 0
+      if (merklReward) {
+        amount = new BigNumber(merklReward.amount)
+          .div(new BigNumber(10).pow(matchingAsset?.decimals || merklReward.token.decimals || 18))
+          .toNumber()
+      }
+
+      const price = reward.rewardPrice || merklReward?.token.price || matchingAsset?.price || 0
+
+      const amountUsd = new BigNumber(amount).times(price).toNumber()
+
       return {
         ...reward,
-        symbol: matchingAsset?.symbol || '',
+        symbol: matchingAsset?.symbol || merklReward?.token.symbol || '',
         logoURI: matchingAsset?.logoURI || '',
+        amount,
+        amountUsd,
       }
     })
+
+    const maxMultiplier = pool.points?.reduce((max, point) => Math.max(max, point.multiplier), 0) || 0
 
     return {
       ...pool,
@@ -370,6 +432,7 @@ export async function enrichPoolsWithGaugeData(pools: Pool[], assets: Asset[]): 
         bribes: enrichedBribes,
       },
       extraRewards: enrichedExtraRewards,
+      maxMultiplier,
     }
   })
 }

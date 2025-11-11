@@ -4,7 +4,7 @@ import { NATIVE_CURRENCY, serviceUrls, WRAPPED_NATIVE } from '@/config'
 import { PAIR_TYPES } from '@/constant'
 import { formatAmount } from '@/lib/utils'
 import { Asset } from '@/state/assets'
-import { Pool } from '@/state/pools'
+import { Manager, Pool } from '@/state/pools/types'
 
 import { BasePair, Pair } from './types'
 
@@ -41,6 +41,80 @@ export async function fetchPairs({
     .filter(Boolean)
 
   return combinedPairs
+}
+
+// Build a minimal BasePair[] from pools when topPairs are unavailable
+export function synthesizeBasePairsFromPools({ pools, assets }: { pools: Pool[]; assets: Asset[] }): BasePair[] {
+  if (!pools?.length || !assets?.length) return []
+
+  // Group by unordered token pair and type/manager signature
+  const keyFor = (p: Pool) => {
+    const a = p.token0.address.toLowerCase()
+    const b = p.token1.address.toLowerCase()
+    const [x, y] = a < b ? [a, b] : [b, a]
+    // Distinguish integral vs classic vs fusion/gamma via flags
+    const style = p.isFusion && p.isGamma ? PAIR_TYPES.INTEGRAL : p.type
+    return `${x}-${y}-${style}`
+  }
+
+  const grouped: Record<string, Pool[]> = {}
+  for (const pool of pools) {
+    const k = keyFor(pool)
+    if (!grouped[k]) grouped[k] = []
+    grouped[k].push(pool)
+  }
+
+  const basePairs: BasePair[] = []
+  for (const groupKey of Object.keys(grouped)) {
+    const group = grouped[groupKey]
+    // Pick a representative pool: highest TVL
+    const representative = [...group].sort((a, b) => {
+      const tvlA = Number((a as any).tvl ?? 0)
+      const tvlB = Number((b as any).tvl ?? 0)
+      return tvlB - tvlA
+    })[0]
+
+    const token0 = assets.find(a => a.address.toLowerCase() === representative.token0.address.toLowerCase())
+    const token1 = assets.find(a => a.address.toLowerCase() === representative.token1.address.toLowerCase())
+    // Skip this group if assets missing, but continue processing others
+    if (!token0 || !token1) {
+      // eslint-disable-next-line no-continue
+      continue
+    }
+
+    const isIntegral = representative.isFusion && representative.isGamma
+    const isStable = representative.type === PAIR_TYPES.STABLE
+    const isFusion = !isIntegral && representative.isFusion
+
+    basePairs.push({
+      // No canonical pair address available; prefer representative pairAddress/address if present
+      address: (representative.pairAddress || representative.address) as any,
+      isFusion,
+      fee: representative.fee,
+      tvlUSD: Number((representative as any).tvl ?? representative.lpPrice * representative.totalSupply) || 0,
+      dayFees: 0,
+      weekFees: 0,
+      dayVolume: representative.volume || 0,
+      weekVolume: 0,
+      reserve0: representative.token0.reserve,
+      reserve1: representative.token1.reserve,
+      token0,
+      token0Derived: '0',
+      token1,
+      token1Derived: '0',
+      v4PoolId: representative.v4PoolId,
+      isStable,
+      isHotPool: false,
+      isNewListing: false,
+      // Default to classic variant when missing
+      variant: (representative.variant as any) ?? ('classic' as any),
+      manager: representative.manager as any,
+      type: isIntegral ? PAIR_TYPES.INTEGRAL : representative.type,
+      points: representative.points || [],
+    })
+  }
+
+  return basePairs
 }
 
 export async function buildPairs({
@@ -95,9 +169,17 @@ export async function buildPairs({
           pool.token0.address.toLowerCase() === pair.token1.address.toLowerCase() &&
           pool.token1.address.toLowerCase() === pair.token0.address.toLowerCase()
         const typeMatch =
-          (pair.isFusion && pool.manager !== 'Classic') ||
-          (!pair.isFusion && !pair.isStable && pool.manager === 'Classic' && pool.type === 'Volatile') ||
-          (!pair.isFusion && pair.isStable && pool.manager === 'Classic' && pool.type === 'Stable')
+          (pair.type !== PAIR_TYPES.INTEGRAL &&
+            ((pair.isFusion && pool.manager !== Manager.CLASSIC) ||
+              (!pair.isFusion &&
+                !pair.isStable &&
+                pool.manager === Manager.CLASSIC &&
+                pool.type === PAIR_TYPES.VOLATILE) ||
+              (!pair.isFusion &&
+                pair.isStable &&
+                pool.manager === Manager.CLASSIC &&
+                pool.type === PAIR_TYPES.STABLE))) ||
+          (pair.type === PAIR_TYPES.INTEGRAL && pool.isFusion && pool.isGamma)
 
         return ((token0Match && token1Match) || reverseMatch) && typeMatch
       })
@@ -115,7 +197,17 @@ export async function buildPairs({
           position => position.totalLp && new BigNumber(position.totalLp).gt(0),
         )
 
-        return hasAliveGauge || hasValidExtraReward || hasIntegralApr || hasUserPosition || hasUserPositionIntegral
+        const manager = ['Gamma', 'Ichi'].includes(pool.manager)
+        const hasPoints = pool.points?.length > 0
+        return (
+          hasAliveGauge ||
+          hasValidExtraReward ||
+          hasIntegralApr ||
+          hasUserPosition ||
+          hasUserPositionIntegral ||
+          manager ||
+          hasPoints
+        )
       })
       .sort((a, b) => {
         const aprA = new BigNumber(a.gauge?.apr || 0).plus(
@@ -129,7 +221,6 @@ export async function buildPairs({
             .filter(r => r.isFinished === false && r.apr > 0)
             .reduce((sum, r) => sum.plus(r.apr), new BigNumber(0)),
         )
-
         return aprB.minus(aprA).toNumber()
       })
 
@@ -162,6 +253,15 @@ export async function buildPairs({
           ? `${formatAmount(highApr)}%`
           : `${formatAmount(lowApr)} ~ ${formatAmount(highApr)}%`
 
+    const maxMultiplier = matchingPools.reduce((max, pool) => {
+      if (!pool.points || pool.points.length === 0) return max
+      const poolMaxMultiplier = pool.points.reduce(
+        (maxPointsMultiplier, point) => Math.max(maxPointsMultiplier, point.multiplier),
+        0,
+      )
+      return Math.max(max, poolMaxMultiplier)
+    }, 0)
+
     return {
       ...pair,
       type: pair.isFusion
@@ -181,6 +281,7 @@ export async function buildPairs({
       apr,
       lowApr,
       highApr,
+      maxMultiplier,
       subpools: matchingPools,
     }
   })

@@ -182,7 +182,7 @@ export default function IntegralPositionCreate({
               <PresetRanges
                 mintInfo={mintInfo}
                 isStablecoinPair={isStablecoinPair}
-                activePreset
+                activePreset={activePreset}
                 handlePresetRangeSelection={handlePresetRangeSelection}
               />
               <div className='flex items-center justify-between'>
@@ -233,6 +233,7 @@ export default function IntegralPositionCreate({
                     onLeftRangeInput={onLeftRangeInput}
                     onRightRangeInput={onRightRangeInput}
                     interactive
+                    isModal={isModal}
                   />
                 </div>
               )}

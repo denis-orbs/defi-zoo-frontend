@@ -1,7 +1,7 @@
 'use client'
 
 import { BigNumber } from 'bignumber.js'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Address } from 'viem'
 import { useChainId } from 'wagmi'
@@ -9,15 +9,16 @@ import { useChainId } from 'wagmi'
 import ManageLiquidityModalV2 from '@/components/addLiquidity/manageLiquidityModal'
 import { EmphasisButton, PrimaryButton } from '@/components/buttons/Button'
 import { FeatureFlag, isFeatureEnabled } from '@/config/featureFlag'
+import { useIntegralPositions } from '@/context/IntegralPositionsContext'
 import { collectExtraRewardTokens, formatAmount, ZERO_VALUE } from '@/lib/utils'
 import ManageIntegralPositionModal from '@/modules/Position/ManageIntegralPositionModal'
 import ManagePositionModal from '@/modules/Position/ManagePositionModal'
-import { useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
+import { useCollectIntegralFees, useFormattedIntegralPositions } from '@/state/integral/positions/hooks'
+import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/merkl'
 import { useClaimFees } from '@/state/pairs/hooks'
 import { usePools } from '@/state/pools'
 import { useClaimAllGaugeRewards, useClaimGaugeRewards } from '@/state/pools/hooks'
 import { Manager, Pool, PoolVariant } from '@/state/pools/types'
-import { useClaimRewardMerkl, useGetAllRewardsMerkl } from '@/state/rewards/hooks'
 import { startTransactionGroup } from '@/state/transactions/groups'
 
 import AddLiquidityModal from './addLiquidityModal'
@@ -131,6 +132,8 @@ export function ClaimAllButton({ positionsWithRewards }) {
   const { t } = useTranslation()
   const { data: pools } = usePools()
   const userPools = useMemo(() => pools.filter(item => item?.account?.totalLp?.gt(0) ?? false), [pools])
+  const { positions: integralPositions } = useIntegralPositions()
+  const { mutate: collectIntegralFees, isPending: collectPending } = useCollectIntegralFees()
   const { data: merklRewards } = useGetAllRewardsMerkl()
   const { mutateAsync: claimAllRewards, isPending: isClaimAllPending } = useClaimAllGaugeRewards()
   const { mutateAsync: claimAllMerklRewards, isPending: isClaimAllMerklPending } = useClaimRewardMerkl()
@@ -158,9 +161,18 @@ export function ClaimAllButton({ positionsWithRewards }) {
       ),
     [userPools],
   )
+  const totalIntegralFeesUsd = useMemo(() => {
+    if (!integralPositions?.length) return new BigNumber(0)
 
-  const totalAllRewards = totalRewards.plus(totalRewardsMerkl).plus(totalFeesInUsd)
-  const isClaimPending = isClaimAllPending || isClaimAllMerklPending || feesPending
+    return integralPositions.reduce((acc, pos) => {
+      const feesArray = pos?.fees?.feesUSD || []
+      const sumFees = feesArray.reduce((sum, v) => sum + v, 0)
+      return acc.plus(sumFees)
+    }, new BigNumber(0))
+  }, [integralPositions])
+
+  const totalAllRewards = totalRewards.plus(totalRewardsMerkl).plus(totalFeesInUsd).plus(totalIntegralFeesUsd)
+  const isClaimPending = isClaimAllPending || isClaimAllMerklPending || feesPending || collectPending
 
   const handleClaimAll = async () => {
     try {
@@ -211,9 +223,42 @@ export function ClaimAllButton({ positionsWithRewards }) {
           title: 'Claim Reward Merkl',
           description: 'Claiming reward Merkl',
         })
-        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.chainRewards }))
+        claimOperations.push(() => claimAllMerklRewards({ userRewards: merklRewards?.userRewards }))
       }
 
+      if (integralPositions?.length) {
+        const positionsWithFees = integralPositions.filter(
+          pos =>
+            pos.fees &&
+            pos.fees.feesUSD &&
+            pos.fees.feesUSD.length > 0 &&
+            (pos.fees.feesUSD[0] > 0 || pos.fees.feesUSD[1] > 0),
+        )
+
+        if (positionsWithFees.length > 0) {
+          claimSteps.push({
+            title: 'Collect Fees',
+          })
+
+          claimOperations.push(async () => {
+            for (const pos of positionsWithFees) {
+              try {
+                await collectIntegralFees({
+                  poolId: pos.pool.address,
+                  tokenId: Number(pos.id),
+                  recipient: pos.owner,
+                  chainId: pos.pool.chainId,
+                  amount0: pos.fees?.feesRaw[0].toExact(),
+                  amount1: pos.fees?.feesRaw[1].toExact(),
+                  amountUSD: pos.fees?.feesUSD.reduce((a, b) => a + b, 0).toString(),
+                })
+              } catch (err) {
+                console.error(`Failed to collect fees for tokenId ${pos.id}:`, err)
+              }
+            }
+          })
+        }
+      }
       if (claimOperations.length > 0) {
         startTransactionGroup({
           title: 'Claim All Rewards',
@@ -250,9 +295,42 @@ export function IntegralPositionActionButtons({
   tokenId: number
   pool: Pool
 }) {
+  const { setPositions } = useIntegralPositions()
   const [isManageOpen, setIsManageOpen] = useState(false)
   const formattedPositions = useFormattedIntegralPositions(poolId)
   const findPosition = formattedPositions.find(position => +position.id === tokenId)
+  useEffect(() => {
+    if (!formattedPositions?.length) return
+
+    const validPositions = formattedPositions.filter(p => Number(p.liquidity) > 0 || Number(p.liquidityUSD) > 0)
+    if (!validPositions.length) return
+
+    setPositions(prev => {
+      let changed = false
+      const merged = [...prev]
+
+      for (const newPos of validPositions) {
+        const idx = merged.findIndex(m => m.id === newPos.id)
+        if (idx === -1) {
+          merged.push(newPos)
+          changed = true
+        } else {
+          const oldPos = merged[idx]
+          const hasChanged =
+            JSON.stringify(oldPos.fees) !== JSON.stringify(newPos.fees) ||
+            Number(oldPos.liquidity) !== Number(newPos.liquidity) ||
+            Number(oldPos.liquidityUSD) !== Number(newPos.liquidityUSD)
+
+          if (hasChanged) {
+            merged[idx] = newPos
+            changed = true
+          }
+        }
+      }
+
+      return changed ? merged : prev
+    })
+  }, [formattedPositions, setPositions])
   return (
     <>
       <EmphasisButton className='flex-1' onClick={() => setIsManageOpen(true)}>
@@ -271,7 +349,7 @@ export function IntegralPositionActionButtons({
   )
 }
 
-export function ManagePositionButton({ pool }: { pool: any }) {
+export function ManagePositionButton({ pool }: { pool: Pool }) {
   const [isManageOpen, setIsManageOpen] = useState(false)
   return (
     <>

@@ -186,11 +186,14 @@ export const useV3DerivedMintInfo = (
     [currencyA, currencyB, baseCurrency],
   )
 
-  const [token0, token1] = useMemo(
-    () =>
-      tokenA && tokenB ? (tokenA.sortsBefore(tokenB) ? [tokenA, tokenB] : [tokenB, tokenA]) : [undefined, undefined],
-    [tokenA, tokenB],
-  )
+  const [token0, token1] = useMemo(() => {
+    if (!tokenA || !tokenB) return [undefined, undefined]
+    if (tokenA.address?.toLowerCase() === tokenB.address?.toLowerCase()) {
+      return [undefined, undefined]
+    }
+
+    return tokenA.sortsBefore(tokenB) ? [tokenA, tokenB] : [tokenB, tokenA]
+  }, [tokenA, tokenB])
 
   const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
   const nativeWrappedBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])

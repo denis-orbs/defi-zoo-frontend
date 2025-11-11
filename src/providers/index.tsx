@@ -10,6 +10,7 @@ import { SWRConfig } from 'swr'
 import { State } from 'wagmi'
 
 import { FusionsContextProvider } from '@/context/fusionsContext'
+import { IntegralPositionsProvider } from '@/context/IntegralPositionsContext'
 import { OnboardingProvider } from '@/context/OnboardingProvider'
 import { ProjectProvider } from '@/context/ProjectProvider'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
@@ -24,13 +25,15 @@ function ContextProviders({ children }) {
   return (
     <ProjectProvider>
       <OnboardingProvider>
-        <VaultsContextProvider>
-          <FusionsContextProvider>
-            <TokensContextProvider>
-              <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
-            </TokensContextProvider>
-          </FusionsContextProvider>
-        </VaultsContextProvider>
+        <IntegralPositionsProvider>
+          <VaultsContextProvider>
+            <FusionsContextProvider>
+              <TokensContextProvider>
+                <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
+              </TokensContextProvider>
+            </FusionsContextProvider>
+          </VaultsContextProvider>
+        </IntegralPositionsProvider>
       </OnboardingProvider>
     </ProjectProvider>
   )

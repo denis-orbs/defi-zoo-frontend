@@ -2,6 +2,8 @@ import BigNumber from 'bignumber.js'
 import dayjs from 'dayjs'
 import { bsc, linea, opBNB, unichain, zircuit } from 'viem/chains'
 
+// TODO: CLEAN UP THIS ENTIRE FILE
+
 /**
  * @dev Add support for more chains by adding a new chains to SUPPORTED_CHAIN_IDS array.
  *

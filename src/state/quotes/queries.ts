@@ -40,6 +40,7 @@ import {
 import {
   calculateQuoteDetails,
   getFusionRoutes,
+  getGluexRoutes,
   getKyberRoutes,
   getOpenOceanRoutes,
   getV1Routes,
@@ -736,6 +737,107 @@ export const fetchIntegralLiteQuote = async ({
     }
   } catch (e) {
     console.error('IntegralLite quote error:', e)
+    return null
+  }
+}
+
+// GlueX quote fetching
+export const fetchGluexQuote = async ({
+  currencyIn,
+  currencyOut,
+  fromAmount,
+  slippage,
+  account,
+  chainId,
+  currencyInUsdPrice,
+  currencyOutUsdPrice,
+}: AggregatorQuoteParams & { chainId: number }): Promise<QuoteReponse | null> => {
+  try {
+    const config = AGGREGATOR_CONFIG[chainId]?.GLUEX
+    if (!config) {
+      console.debug('GlueX not configured for this chain')
+      return null
+    }
+
+    if (!currencyIn || !currencyOut) return null
+
+    const amountInWei = parseUnits(fromAmount, currencyIn.decimals)
+    if (amountInWei.eq(0)) return null
+
+    // Convert chain ID to string format expected by GlueX
+    const chainIdString = config.CHAIN_ID_STRING
+
+    const priceRequestBody = {
+      chainID: chainIdString,
+      inputToken: (currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address.toLowerCase()) as Address,
+      outputToken: (currencyOut instanceof NATIVE
+        ? config.NATIVE_ADDRESS
+        : currencyOut.address.toLowerCase()) as Address,
+      inputAmount: amountInWei.toString(),
+      userAddress: account,
+      outputReceiver: account,
+      uniquePID: config.PARTNER_ID,
+    }
+
+    const response = await fetch(`${config.API}/price`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Api-Key': config.API_KEY,
+      },
+      body: JSON.stringify(priceRequestBody),
+    })
+
+    if (!response.ok) {
+      console.debug(`GlueX price request failed: ${response.status}`)
+      return null
+    }
+
+    const responseData = await response.json()
+    const data = responseData.result
+    if (!data || !data.outputAmount) return null
+
+    const outputAmountFormatted = fromWei(data.outputAmount, currencyOut.decimals).toString()
+    const quoteDetails = calculateQuoteDetails(
+      outputAmountFormatted,
+      fromAmount,
+      currencyOut,
+      slippage,
+      currencyInUsdPrice,
+      currencyOutUsdPrice,
+    )
+
+    // Use GlueX's pre-calculated minimum amount instead of our calculation
+    const minimumAmountOut = fromWei(data.minOutputAmount, currencyOut.decimals).toString()
+
+    return {
+      quoteSource: QuoteSource.GLUEX,
+      ...quoteDetails,
+      minimumAmountOut,
+      routes: getGluexRoutes(
+        data.liquidityModules || [],
+        currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address,
+        currencyOut instanceof NATIVE ? config.NATIVE_ADDRESS : currencyOut.address,
+      ),
+      trade: {
+        inputAmount: CurrencyAmount.fromRawAmount(currencyIn, JSBI.BigInt(amountInWei.toString())),
+        outputAmount: CurrencyAmount.fromRawAmount(currencyOut, JSBI.BigInt(data.outputAmount)),
+        minimumAmountOut,
+        executionData: {
+          priceData: data,
+          chainID: chainIdString,
+          inputToken: currencyIn instanceof NATIVE ? config.NATIVE_ADDRESS : currencyIn.address,
+          outputToken: currencyOut instanceof NATIVE ? config.NATIVE_ADDRESS : currencyOut.address,
+          inputAmount: amountInWei.toString(),
+          userAddress: account,
+          outputReceiver: account,
+          uniquePID: config.PARTNER_ID,
+          slippage: Math.floor(slippage * 100),
+        },
+      },
+    }
+  } catch (error) {
+    console.error('GlueX quote error:', error)
     return null
   }
 }

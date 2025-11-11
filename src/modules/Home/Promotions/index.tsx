@@ -4,8 +4,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-import { ArrowExternal } from '@/svgs'
-
 export default function Promotions() {
   const promotions = [
     {
@@ -18,7 +16,7 @@ export default function Promotions() {
       title: 'Follow on X',
       description: 'To get SNAP updates in a snap',
       image: '/projects/snap/promotion2.svg',
-      moreLink: 'https://x.com/SNAPonTAC',
+      moreLink: 'https://x.com/SNAP_DEX',
     },
   ]
   return (
@@ -46,13 +44,6 @@ export default function Promotions() {
                     <span className='text-sm text-neutral-200' style={{ opacity: 0.7 }}>
                       {promotion.description}
                     </span>
-                  </div>
-                  <div className='flex items-center justify-between'>
-                    <span className='text-md text-neutral-200' style={{ opacity: 0.7 }}>
-                      Learn more
-                    </span>
-
-                    <ArrowExternal className='h-3 w-3' />
                   </div>
                 </div>
               </div>

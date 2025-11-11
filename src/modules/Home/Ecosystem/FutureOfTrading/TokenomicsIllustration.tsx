@@ -371,7 +371,7 @@ export function TokenomicsIllustration({
             height='31.3631'
           />
           {/* Project Name + Holders text */}
-          <BoxText x={243.5} y={77.363} text={`${currentProject.veNft.symbol} Holders`} />
+          <BoxText x={243.5} y={77.363} text='Holders' />
         </g>
 
         {/* Traders Box */}
@@ -447,7 +447,6 @@ export function TokenomicsIllustration({
           ) : (
             <image href={NATIVE_CURRENCY[currentProject.chain.id].logoURI} x='224.5' y='361' width='24' height='24' />
           )}
-
           <text
             x='259.988'
             y='374'
@@ -464,7 +463,7 @@ export function TokenomicsIllustration({
         {/* Emissions Box */}
         <g filter='url(#filter6_b_162_5344)'>
           <rect x='184' y='183' width='120' height='64' rx='8' fill={principalColorCard} />
-          <BoxText x={244} y={205} text={`$${currentProject.oToken.symbol}`} />
+          <BoxText x={244} y={205} text='Incentive' />
           <BoxText x={244} y={225} text='Emissions' />
         </g>
 

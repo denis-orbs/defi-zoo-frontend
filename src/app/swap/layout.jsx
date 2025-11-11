@@ -12,7 +12,7 @@ export const metadata = {
 export default function SwapLayout({ children }) {
   return (
     <>
-      <main className='relative flex min-h-screen flex-col'>
+      <main className='relative flex min-h-[calc(100vh-160px)] flex-col lg:min-h-screen'>
         <section>
           <div className='swap-bg fixed left-0 right-0 mx-auto' />
           <div className='layout'>

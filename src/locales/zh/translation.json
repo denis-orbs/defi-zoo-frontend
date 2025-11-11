@@ -45,6 +45,7 @@
   "APR": "APR",
   "Reward APR": "额外奖励年化收益率",
   "Rewards": "奖励",
+  "Points": "积分",
   "Active Votes": "活跃投票",
   "Total Votes": "总投票数",
   "voted": "已投票",
@@ -478,8 +479,8 @@
   "Seconds": "秒",
   "Build with THENA": "使用THENA构建",
   "ROADMAP": "路线图",
-  "Connect on Discord": "在Discord上连接",
-  "Join Discord": "加入Discord",
+  "Connect on Discord": "准备好了吗？加入我们的社区",
+  "Join Discord": "加入我们的社区",
   "ecosystem": {
     "futureOfTrading": "{{title}} 是一个社区驱动的去中心化交易所，由一个自我优化的 ve3,3  模型提供动力，滿足 {{chain}} 项目的流动性需求。",
     "tokenomicsButton": "{{token}} 代币经济学"

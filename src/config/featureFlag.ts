@@ -1,11 +1,14 @@
+import { zeroAddress } from 'viem'
 import { linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
-import { plasma, SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, plasma, SupportedChainIds } from './chains'
+import CONTRACTS, { ContractName } from './contracts'
 
 export enum FeatureFlag {
   // Misc Features
   Twap = 'twap',
   SwapChart = 'swapChart',
+  Blog = 'blog',
   // Core Features
   PreMining = 'preMining',
   SingleDeposit = 'singleDeposit',
@@ -29,9 +32,10 @@ export enum FeatureFlag {
   // Pools page flags
   ShowAllPoolDetails = 'showAllPoolDetails',
   ShowExtraRewardsColumn = 'showExtraRewardsColumn',
-  ShowConcLiquidity = 'showConcLiquidity',
+  FlashRedeemer = 'flashRedeemer',
   MerklRewards = 'merklRewards',
   IsPerpsFugazzi = 'IsPerpsFugazzi',
+  Points = 'points',
 }
 
 const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFlag, boolean>>>> = {
@@ -50,6 +54,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
+    [FeatureFlag.FlashRedeemer]: false,
     [FeatureFlag.Roar2EarnSubMenu]: true,
   },
   [zircuit.id]: {
@@ -67,7 +72,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
-    [FeatureFlag.ShowConcLiquidity]: true,
+    [FeatureFlag.FlashRedeemer]: false,
     [FeatureFlag.Roar2EarnSubMenu]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
@@ -86,7 +91,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.ShowExtraRewardsColumn]: false,
-    [FeatureFlag.ShowConcLiquidity]: true,
+    [FeatureFlag.FlashRedeemer]: false,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
   [unichain.id]: {
@@ -102,11 +107,35 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Claim]: true,
     [FeatureFlag.Airdrop]: true,
     [FeatureFlag.Onboarding]: true,
-    [FeatureFlag.ManualStrategy]: false,
+    [FeatureFlag.ManualStrategy]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.ShowAllPoolDetails]: false,
     [FeatureFlag.ShowExtraRewardsColumn]: true,
-    [FeatureFlag.ShowConcLiquidity]: true,
+    [FeatureFlag.FlashRedeemer]: true,
+  },
+  [injectiveEvmTestnet.id]: {
+    [FeatureFlag.Twap]: false,
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ProtocolTokenIsLive]: true,
+    [FeatureFlag.ManualStrategy]: true,
+  },
+  [injective.id]: {
+    [FeatureFlag.Twap]: false,
+    [FeatureFlag.PreMining]: false,
+    [FeatureFlag.SingleDeposit]: false,
+    [FeatureFlag.Pools]: true,
+    [FeatureFlag.Ido]: false,
+    [FeatureFlag.Dashboard]: true,
+    [FeatureFlag.SwapChart]: false,
+    [FeatureFlag.ShowAllPoolDetails]: true,
+    [FeatureFlag.ProtocolTokenIsLive]: false,
+    [FeatureFlag.ManualStrategy]: false,
+    [FeatureFlag.ClassicDex]: true,
   },
   [plasma.id]: {
     [FeatureFlag.PreMining]: false,
@@ -115,17 +144,17 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.Ido]: false,
     [FeatureFlag.Dashboard]: true,
     [FeatureFlag.V2ManageLiquidity]: false,
-    [FeatureFlag.ManualStrategy]: true,
+    [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.ClassicDex]: true,
     [FeatureFlag.Uniswap]: false,
     [FeatureFlag.SwapChart]: false,
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.Roar2EarnMainNav]: false,
-    [FeatureFlag.ShowConcLiquidity]: false,
     [FeatureFlag.Roar2EarnSubMenu]: false,
     [FeatureFlag.IsPerpsFugazzi]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.Onboarding]: true,
+    [FeatureFlag.Points]: true,
   },
   [tac.id]: {
     [FeatureFlag.PreMining]: true,
@@ -143,11 +172,19 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.AlgebraIntegral]: true,
     [FeatureFlag.ShowAllPoolDetails]: true,
     [FeatureFlag.MerklRewards]: true,
+    [FeatureFlag.Blog]: true,
     [FeatureFlag.IsPerpsFugazzi]: false,
   },
 }
 
 // Helper function to safely check feature flags
 export const isFeatureEnabled = (chainId: number, feature: FeatureFlag): boolean => !!FEATURE_FLAGS[chainId]?.[feature]
+
+export const isFlashRedeemerEnabled = (chainId: number): boolean => {
+  const normalizedChainId = chainId as SupportedChainIds
+  const isEnabled = isFeatureEnabled(normalizedChainId, FeatureFlag.FlashRedeemer)
+  const contractAddress = CONTRACTS[ContractName.OTokenFlashRedeemer]?.[normalizedChainId]
+  return !!(isEnabled && contractAddress && contractAddress !== zeroAddress)
+}
 
 export default FEATURE_FLAGS

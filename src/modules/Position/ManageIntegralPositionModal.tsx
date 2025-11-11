@@ -5,11 +5,13 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Address } from 'viem'
 import { useChainId } from 'wagmi'
 
+import TokenAmountRow from '@/app/pools/TokenAmountRow'
 import { PrimaryButton } from '@/components/buttons/Button'
 import { IntegralEnterAmounts } from '@/components/common/AddLiquidity/Integral/IntegralEnterAmounts'
 import Modal from '@/components/modal'
 import Selection from '@/components/selection'
 import CustomSlider from '@/components/slider'
+import CustomTooltip from '@/components/tooltip'
 import { formatAmount } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
 import {
@@ -19,6 +21,7 @@ import {
 } from '@/state/integral/positions/hooks'
 import { FormattedIntegralPosition } from '@/state/integral/types'
 import { Pool } from '@/state/pools/types'
+import { InfoIcon } from '@/svgs'
 
 export default function ManageIntegralPositionModal({
   popup,
@@ -55,16 +58,24 @@ export default function ManageIntegralPositionModal({
     [isRemove],
   )
   const { mutate: collectIntegralFees, isPending: collectPending } = useCollectIntegralFees()
-  const { currencyA, currencyB, mintInfo, hasEnoughBalance, isPending, isSuccess, increaseLiquidity } =
-    useIntegralIncreaseLiquidity({
-      id: Number(findPosition.id),
-      position: {
-        token0: findPosition.pool.token0.address,
-        token1: findPosition.pool.token1.address,
-        pool: poolId,
-      },
-      uncheckedPosition: findPosition.uncheckedPosition,
-    })
+  const {
+    currencyA,
+    currencyB,
+    mintInfo,
+    hasEnoughBalance,
+    validationMessage,
+    isPending,
+    isSuccess,
+    increaseLiquidity,
+  } = useIntegralIncreaseLiquidity({
+    id: Number(findPosition.id),
+    position: {
+      token0: findPosition.pool.token0.address,
+      token1: findPosition.pool.token1.address,
+      pool: poolId,
+    },
+    uncheckedPosition: findPosition.uncheckedPosition,
+  })
 
   const {
     percent,
@@ -98,7 +109,7 @@ export default function ManageIntegralPositionModal({
       <div className='inline-flex w-full flex-col gap-5 p-3 lg:px-6'>
         <div className='flex items-center justify-between rounded-lg bg-neutral-800'>
           <PoolTitle strategy={pool} />
-          <div className='flex items-center'>
+          <div className='flex items-center pr-3'>
             <PrimaryButton
               className='w-full'
               disabled={feesUSD === 0 || collectPending}
@@ -114,7 +125,25 @@ export default function ManageIntegralPositionModal({
                 })
               }}
             >
-              Collect Fees(${formatAmount(feesUSD, false, 2)})
+              <span className='text-xs'>Collect Fees(${formatAmount(feesUSD, false, 2)})</span>
+              <InfoIcon
+                className='size-4 stroke-white'
+                data-tooltip-id={`collect-fees-${findPosition.pool?.address}`}
+              />
+              <CustomTooltip id={`collect-fees-${findPosition.pool?.address}`}>
+                <div className='flex flex-col gap-1'>
+                  <TokenAmountRow
+                    logoURI={findPosition.pool?.token0?.logoURI}
+                    symbol={findPosition.pool?.token0?.symbol}
+                    amount={findPosition.fees?.feesRaw[0].toExact()}
+                  />
+                  <TokenAmountRow
+                    logoURI={findPosition.pool?.token1?.logoURI}
+                    symbol={findPosition.pool?.token1?.symbol}
+                    amount={findPosition.fees?.feesRaw[1].toExact()}
+                  />
+                </div>
+              </CustomTooltip>
             </PrimaryButton>
           </div>
         </div>
@@ -189,7 +218,7 @@ export default function ManageIntegralPositionModal({
         <div className='flex flex-col gap-5 p-3 lg:px-6'>
           <IntegralEnterAmounts currencyA={currencyA} currencyB={currencyB} mintInfo={mintInfo} />
           <PrimaryButton className='w-full' disabled={isPending || !hasEnoughBalance} onClick={increaseLiquidity}>
-            {!hasEnoughBalance ? 'Insufficient Balance' : 'Increase Liquidity'}
+            {validationMessage || 'Increase Liquidity'}
           </PrimaryButton>
         </div>
       )}

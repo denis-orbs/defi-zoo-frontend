@@ -21,6 +21,7 @@ import { useQuoteSourceSettings } from '@/stateV1/settings/hooks'
 
 import {
   executeFusionSwap,
+  executeGluexSwap,
   executeIntegralSwap,
   executeKyberSwap,
   executeLiquidityHubSwap,
@@ -29,6 +30,7 @@ import {
   executeV1Swap,
 } from './mutations'
 import {
+  fetchGluexQuote,
   fetchIntegralLiteQuote,
   fetchIntegralQuote,
   fetchKyberQuote,
@@ -80,6 +82,11 @@ const QUOTE_CONFIG: Record<QuoteSource, { queryFn: any; mutationFn: any; router:
       queryFn: fetchIntegralLiteQuote,
       mutationFn: executeIntegralSwap,
       router: CONTRACTS.algebraIntegralRouter,
+    },
+    [QuoteSource.GLUEX]: {
+      queryFn: fetchGluexQuote,
+      mutationFn: executeGluexSwap,
+      router: CONTRACTS.gluexRouter,
     },
   }
 
@@ -275,6 +282,8 @@ export const useBestQuote = (props: {
       const sourcesToQuery = [...(quoteSources || [])]
       const needsLiquidityHub = sourcesToQuery.includes(QuoteSource.LIQUIDITY_HUB)
 
+      console.log('needsLiquidityHub', needsLiquidityHub)
+
       // Remove LH from the standard query process if it's enabled
       const filteredSources = needsLiquidityHub
         ? sourcesToQuery.filter(source => source !== QuoteSource.LIQUIDITY_HUB)
@@ -340,7 +349,8 @@ export const useBestQuote = (props: {
       currencyOut &&
       props?.fromAmount &&
       chainId &&
-      gasPrice &&
+      // TODO: uncomment gas price eventually
+      // gasPrice &&
       CHAIN_QUOTE_SOURCES[chainId]?.length > 0
     ),
     refetchInterval: 30000,

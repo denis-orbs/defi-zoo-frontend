@@ -10,6 +10,7 @@ import factoryAbi from './factory.json'
 import gammaMultipositionManagerAbi from './gammaMultipositionManager'
 import gaugeAbi from './gauge'
 import algebraPoolAbi from './integral/algebraPoolAbi'
+import gammaIntegralUniProxyAbi from './integral/gammaIntegralUniProxy'
 import integralNonfungiblePositionManagerAbi from './integral/nonfungiblePositionManager'
 import merklDistributorAbi from './merklDistributor'
 import merkleTreeAbi from './merkleTree.json'
@@ -24,6 +25,7 @@ import multiCallAbi from './multiCall.json'
 import muonAbi from './muon.json'
 import optionsAbi from './options'
 import optionTokenClaimAbi from './optionTokenClaim'
+import flashRedeemerUniswapV3Abi from './oTokenFlashRedeemerUniswapV3'
 import pairAbi from './pair'
 import pairAPIAbi from './pairAPI'
 import pointsListAbi from './pointsList'
@@ -56,6 +58,8 @@ export {
   ERC20Abi,
   extraRewarderAbi,
   factoryAbi,
+  flashRedeemerUniswapV3Abi,
+  gammaIntegralUniProxyAbi,
   gammaMultipositionManagerAbi,
   gaugeAbi,
   hindiNumeralAbi,
