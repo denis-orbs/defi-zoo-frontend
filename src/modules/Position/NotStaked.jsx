@@ -31,7 +31,7 @@ export default function NotStaked({ pool }) {
   const { t } = useTranslation()
   const walletUsd = useMemo(() => pool.account.totalUsd.minus(pool.account.stakedUsd), [pool])
   const token0Percent = useMemo(() => {
-    const token0InUsd = pool.account.total0.times(pool.token0.price)
+    const token0InUsd = pool.account.total0.minus(pool.account.staked0).times(pool.token0.price)
     return token0InUsd.div(walletUsd).times(100).toFixed(2)
   }, [walletUsd, pool])
 

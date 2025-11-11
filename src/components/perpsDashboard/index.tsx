@@ -47,7 +47,7 @@ function PerpsDashboard({ userTvl }: PerpsDashboardProps) {
       <div className='flex flex-col gap-2 lg:w-full'>
         <div className='flex items-center gap-4 rounded-xl bg-neutral-900 p-3 lg:p-6'>
           <Image
-            src={currentProject.branding.pointsLogo}
+            src={currentProject.branding.pointsLogo || ''}
             alt={`${currentProject.title} points logo`}
             width={60}
             height={60}

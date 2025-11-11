@@ -253,17 +253,14 @@ export async function buildPairs({
           ? `${formatAmount(highApr)}%`
           : `${formatAmount(lowApr)} ~ ${formatAmount(highApr)}%`
 
-    const maxMultiplier = matchingPools.reduce(
-      (max, pool) =>
-        Math.max(
-          max,
-          pool.points && pool.points.length > 0
-            ? pool.points.reduce((maxPointsMultiplier, point) => Math.max(maxPointsMultiplier, point.multiplier), 0) ||
-                0
-            : 0,
-        ),
-      0,
-    )
+    const maxMultiplier = matchingPools.reduce((max, pool) => {
+      if (!pool.points || pool.points.length === 0) return max
+      const poolMaxMultiplier = pool.points.reduce(
+        (maxPointsMultiplier, point) => Math.max(maxPointsMultiplier, point.multiplier),
+        0,
+      )
+      return Math.max(max, poolMaxMultiplier)
+    }, 0)
 
     return {
       ...pair,

@@ -202,7 +202,7 @@ function Header() {
   const pathname = usePathname()
   const { account } = useWallet()
   const { data: protocolToken } = useProtocolToken()
-  const userPoints = useUserPoints(account)
+  const { data: userPoints } = useUserPoints(account || '')
 
   const { t } = useTranslation()
   const { signWallet } = useSignWallet()
@@ -619,7 +619,7 @@ function Header() {
               )}
               {account ? (
                 isFeatureEnabled(currentProject.chain.id, FeatureFlag.Points) &&
-                userPoints?.data && (
+                userPoints && (
                   <>
                     <CircleImage
                       src={currentProject.branding.pointsLogo}
@@ -627,7 +627,7 @@ function Header() {
                       className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
                     />
                     <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                      {formatAmount(userPoints?.data?.totalPoints ?? 0)}
+                      {formatAmount(userPoints?.totalPoints ?? 0)}
                     </Paragraph>
                   </>
                 )
