@@ -89,7 +89,6 @@ export default function ManagePositionModal({ popup, setPopup, strategy }) {
     }
   }
   const isLoading = gaugeRewardsPending || feesPending
-
   return (
     <Modal
       isOpen={popup}

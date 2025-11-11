@@ -5,6 +5,7 @@ import { Address } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
 import { PoolType } from '@/constant'
+import { useUserPoints } from '@/hooks/usePoints'
 import useWallet from '@/hooks/useWallet'
 import { getAlm, safeParseUnits } from '@/lib/helper'
 import { trackLiquidity, trackRewards } from '@/lib/tracking/tracking'
@@ -49,6 +50,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
   const { pools: integralPools } = useIntegralPools()
   const { positions } = useIntegralPositions()
   const { data: merklRewards } = useGetAllRewardsMerkl()
+  const { data: userPoints } = useUserPoints(address || '', false, true)
 
   // Step 1: Quickly fetch base pools for fast initial load
   const basePoolsQuery = useQuery<Pool[], Error>({
@@ -100,6 +102,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
         .map(p => p.address)
         .sort()
         .join(','),
+      userPoints?.breakdownByCampaign ? 'has-points' : 'no-points',
     ],
     queryFn: () =>
       fetchUserPoolData({
@@ -107,6 +110,7 @@ export function usePools({ initialPools }: { initialPools?: Pool[] } = {}) {
         address: address!,
         pools: currentPools,
         assets: assets ?? [],
+        userPoints,
       }),
     enabled: !!address && currentPools.length > 0 && !!assets,
     placeholderData: prev => prev || initialPools,

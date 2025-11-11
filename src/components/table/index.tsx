@@ -54,7 +54,7 @@ interface TableCellProps {
 function TableCell({ children, className, onClick, ...rest }: TableCellProps) {
   return (
     <div
-      className={cn('flex items-start gap-1 self-stretch p-3 py-2 lg:items-center lg:gap-3 lg:p-5', className)}
+      className={cn('flex items-start gap-1 self-stretch p-2 lg:items-center', className)}
       onClick={onClick}
       {...rest}
     >
@@ -169,6 +169,8 @@ interface TableProps {
   showPopoverPagination?: boolean
   bgHightLight?: string
   defaultHead?: { [key: string]: string | number | React.ReactNode }
+  zebraStripe?: boolean
+  compact?: boolean
 }
 
 function Table({
@@ -194,6 +196,8 @@ function Table({
   showPopoverPagination = false,
   bgHightLight = 'bg-neutral-500',
   defaultHead = undefined,
+  zebraStripe = false,
+  compact = false,
 }: TableProps) {
   const { t } = useTranslation()
   const pathname = usePathname()
@@ -292,7 +296,14 @@ function Table({
   }, [hightLightIndex, searchParams])
 
   return (
-    <div className={cn('relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4', className)}>
+    <div
+      className={cn(
+        'relative flex flex-col gap-3 rounded-xl bg-neutral-900 px-2 py-3 lg:p-4',
+        compact && 'py-1 lg:py-1',
+        zebraStripe && 'px-0 lg:px-0',
+        className,
+      )}
+    >
       <div className='overflow-visible'>
         {tableBasic ? (
           <table className={`w-full ${loading ? 'min-h-[500px]' : ''}`}>
@@ -329,7 +340,7 @@ function Table({
                     }}
                   >
                     <TableCell className={cn('flex text-nowrap', option.justify)}>
-                      <TextHeading className='text-sm'>
+                      <TextHeading className='text-sm text-neutral-500'>
                         {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
                       </TextHeading>
                       {sort.value === option.value && !option.disabled && (
@@ -360,7 +371,13 @@ function Table({
                     <tr className={bgHightLight}>
                       {sortOptions.map((cell, cellIdx) => (
                         <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                          <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                          <TableCell
+                            className={cn(
+                              'flex flex-col text-nowrap lg:flex-row',
+                              cell.justify,
+                              compact && 'p-2 lg:p-2',
+                            )}
+                          >
                             {defaultHead[cell.value]}
                           </TableCell>
                         </td>
@@ -374,11 +391,25 @@ function Table({
                           <tr
                             key={`table-row-${eleIdx}`}
                             id={`table-row-${eleIdx}`}
-                            className={ele.id === hightLightById ? bgHightLight : ''}
+                            className={
+                              ele.id === hightLightById
+                                ? bgHightLight
+                                : zebraStripe
+                                  ? eleIdx % 2 === 0
+                                    ? 'bg-neutral-800'
+                                    : 'bg-neutral-900'
+                                  : ''
+                            }
                           >
                             {sortOptions.map((cell, cellIdx) => (
                               <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                                <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                                <TableCell
+                                  className={cn(
+                                    'flex flex-col text-nowrap lg:flex-row',
+                                    cell.justify,
+                                    compact && 'p-2 lg:p-2',
+                                  )}
+                                >
                                   {ele[cell.value]}
                                 </TableCell>
                               </td>
@@ -393,12 +424,22 @@ function Table({
                           className={
                             eleIdx === hightLightIndex
                               ? 'table__animate-gradient from-gradient-primary-start to-gradient-primary-end bg-gradient-to-r'
-                              : ''
+                              : zebraStripe
+                                ? eleIdx % 2 === 0
+                                  ? 'bg-neutral-800'
+                                  : 'bg-neutral-900'
+                                : ''
                           }
                         >
                           {sortOptions.map((cell, cellIdx) => (
                             <td key={`${cell.value}-${cellIdx}`} className={cn(cell.minWidth)}>
-                              <TableCell className={cn('flex flex-col text-nowrap lg:flex-row', cell.justify)}>
+                              <TableCell
+                                className={cn(
+                                  'flex flex-col text-nowrap lg:flex-row',
+                                  cell.justify,
+                                  compact && 'p-2 lg:p-2',
+                                )}
+                              >
                                 {ele[cell.value]}
                               </TableCell>
                             </td>
@@ -416,7 +457,13 @@ function Table({
             <div className='hidden w-full min-w-max items-center border-b border-neutral-700 lg:flex'>
               {sortOptions.map((option, idx) => (
                 <TableCell
-                  className={cn('gap-1', !option.disabled && 'cursor-pointer', option.width, option.justify)}
+                  className={cn(
+                    'gap-1',
+                    !option.disabled && 'cursor-pointer',
+                    option.width,
+                    option.justify,
+                    option.hiddenMobile && 'hidden lg:block',
+                  )}
                   key={`header-${idx}`}
                   onClick={() => {
                     if (!option.disabled) {
@@ -430,7 +477,7 @@ function Table({
                     }
                   }}
                 >
-                  <TextHeading className='text-sm'>
+                  <TextHeading className={cn('text-sm', option.hiddenMobile && 'hidden lg:block')}>
                     {option.label && typeof option.label === 'string' ? t(option.label) : option.label}
                   </TextHeading>
                   {sort.value === option.value && (
@@ -462,15 +509,19 @@ function Table({
                       'lg:flex-nowrap lg:items-center',
                       'rounded-sm lg:rounded-none',
                       ele.onRowClick && 'cursor-pointer',
+                      zebraStripe && 'px-0 py-0',
                     )}
                     onClick={() => ele.onRowClick && ele.onRowClick()}
                     key={`table-row-${eleIdx}`}
                   >
                     <TableCell
                       className={cn(
-                        'flex w-full',
+                        'flex w-full flex-col justify-center md:flex-row md:justify-start',
                         sortOptions[0].width,
-                        sortOptions[0].hiddenMobile ? 'max-lg:hidden' : 'flex',
+                        sortOptions[0].hiddenMobile ? 'hidden lg:flex' : 'flex',
+                        zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',
+                        zebraStripe && eleIdx === 0 && 'rounded-tl-lg md:rounded-none',
+                        compact && 'p-1 lg:p-2',
                       )}
                     >
                       {ele[sortOptions[0].value]}
@@ -478,18 +529,31 @@ function Table({
                     {sortOptions.slice(1, sortOptions.length - (notAction ? 0 : 1)).map((cell, cellIdx) => (
                       <TableCell
                         className={cn(
-                          'flex w-1/2 flex-col lg:flex-row',
+                          'w-1/2 flex-col lg:flex-row',
                           cell.width,
-                          !cell.hiddenMobile ? 'lg:flex-row' : 'hidden',
+                          cell.hiddenMobile ? 'hidden lg:flex' : 'flex',
+                          zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',
+                          compact && 'p-1 lg:p-2',
                         )}
                         key={`${cell.value}-${cellIdx}`}
                       >
-                        <TextHeading className='text-sm lg:hidden'>{t(cell.label)}</TextHeading>
+                        <TextHeading className={cn('block text-sm lg:hidden', cell.hiddenMobile && 'hidden')}>
+                          {t(cell.label)}
+                        </TextHeading>
                         {ele[cell.value]}
                       </TableCell>
                     ))}
                     {!notAction && (
-                      <TableCell className={cn('flex w-full flex-col', sortOptions[sortOptions.length - 1].width)}>
+                      <TableCell
+                        className={cn(
+                          'flex w-full flex-col justify-center',
+                          sortOptions[sortOptions.length - 1].width,
+                          sortOptions[sortOptions.length - 1].hiddenMobile && 'hidden lg:flex',
+                          zebraStripe ? (eleIdx % 2 === 0 ? 'bg-neutral-800' : 'bg-neutral-900') : '',
+                          compact && 'p-1 lg:p-2',
+                          zebraStripe && eleIdx === 0 && 'rounded-tr-lg md:rounded-none',
+                        )}
+                      >
                         {ele[sortOptions[sortOptions.length - 1].value]}
                       </TableCell>
                     )}
