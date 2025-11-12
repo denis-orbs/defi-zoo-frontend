@@ -746,13 +746,13 @@ const projectContentConfig: Record<
     homeContent: {
       heroTitle: 'The Injective MetaDEX',
       heroText:
-        'A modular V4 core with smart routing and automated strategies for better prices and steadier LP yield.',
+        'The next-gen MetaDEX on Injective, leveraging modularity, hooks and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable.',
       heroDesktopBackground: '/projects/pumex/hero.png',
       heroLogo: '/projects/pumex/hero.png',
       tokenimicsUrl: 'https://pumex.gitbook.io/pumex-docs/tokenomics/tokens',
       tradeButton: 'home.tradeNow',
       metadataDescription:
-        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
+        'The next-gen MetaDEX on Injective, leveraging modularity, hooks and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable.',
       tradeCard: {
         title: 'Trade Smarter',
         description:
