@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { PrimaryButton, TextButton } from '@/components/buttons/Button'
+import { SecondaryButton, TextButton } from '@/components/buttons/Button'
 
 interface EarnOptionsTutorialProps {
   onFinish: () => void
@@ -26,7 +26,9 @@ export default function EarnOptionsTutorial({ onFinish, onBackToStart }: EarnOpt
 
       {/* Footer */}
       <div className='flex flex-col items-center gap-4 px-6 pb-6'>
-        <PrimaryButton onClick={onFinish}>Explore Earn Options</PrimaryButton>
+        <SecondaryButton className='p-2 text-sm' onClick={onFinish}>
+          Explore Earn Options
+        </SecondaryButton>
       </div>
     </div>
   )

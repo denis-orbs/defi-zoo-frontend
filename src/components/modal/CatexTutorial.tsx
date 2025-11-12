@@ -114,7 +114,7 @@ export default function CatexTutorialModal({ isOpen, closeModal }: CatexTutorial
     >
       <div className='relative'>
         <Image
-          src='/images/tutorial/top-banner.svg'
+          src='/images/tutorial/catex-banner.svg'
           alt='Tutorial'
           width={540}
           height={100}

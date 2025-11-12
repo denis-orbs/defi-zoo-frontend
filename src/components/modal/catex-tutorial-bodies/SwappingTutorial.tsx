@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { PrimaryButton, TextButton } from '@/components/buttons/Button'
+import { SecondaryButton, TextButton } from '@/components/buttons/Button'
 
 interface SwappingTutorialProps {
   onFinish: () => void
@@ -33,7 +33,9 @@ export default function SwappingTutorial({ onFinish, onBackToStart }: SwappingTu
 
       {/* Footer */}
       <div className='flex flex-col items-center gap-4 px-6 pb-6'>
-        <PrimaryButton onClick={onFinish}>Explore Swapping</PrimaryButton>
+        <SecondaryButton className='p-2 text-sm' onClick={onFinish}>
+          Explore Swapping
+        </SecondaryButton>
       </div>
     </div>
   )

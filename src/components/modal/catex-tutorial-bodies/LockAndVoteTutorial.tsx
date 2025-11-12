@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { PrimaryButton, TextButton } from '@/components/buttons/Button'
+import { SecondaryButton, TextButton } from '@/components/buttons/Button'
 
 interface LockAndVoteTutorialProps {
   onFinish: () => void
@@ -34,7 +34,9 @@ export default function LockAndVoteTutorial({ onFinish, onBackToStart }: LockAnd
 
       {/* Footer */}
       <div className='flex flex-col items-center gap-4 px-6 pb-6'>
-        <PrimaryButton onClick={onFinish}>Explore Lock & Vote</PrimaryButton>
+        <SecondaryButton className='p-2 text-sm' onClick={onFinish}>
+          Explore Lock & Vote
+        </SecondaryButton>
       </div>
     </div>
   )
