@@ -527,11 +527,10 @@ const projectContentConfig: Record<
         subheaderTitle: 'A community-built liquidity layer for TAC.',
         descriptionTitle: 'The SNAP Flywheel',
         description: `<span className='text-[18px] text-neutral-200 md:text-[16px]' style='opacity: 0.7'>
-              Projects, traders, and LPs meet in deep TA pools. Trading fees go to LPs and
-              voters. Each week, SNAP
-              &nbsp;holders lock and vote to direct new rewards toward active pools. More rewards attract more
+              Projects, traders, and LPs meet in deep TAC pools. Trading fees go to LPs and
+              voters. Each week, SNAP holders lock and vote to direct new rewards toward active pools. More rewards attract more
               liquidity, which brings better prices and more volume.
-            </span>
+            </span></br></br>
             <span className='text-[18px] text-neutral-200 md:text-[16px]' style='opacity: 0.7'>
               Simple flywheel, powerful results.
             </span>`,
