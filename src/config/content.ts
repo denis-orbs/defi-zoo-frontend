@@ -87,6 +87,39 @@ export interface ProjectConfig {
         bg: string
       }[]
     }
+    introducing?: {
+      tagline: string
+      cardRouting: {
+        title: string
+        description: string
+        totalUsd: number
+        token0Balance: number
+        token1Balance: number
+      }
+      cardVoting: {
+        title: string
+        description: string
+      }
+      cardEarn: {
+        title: string
+        description: string
+      }
+      cardRange: {
+        title: string
+        description: string
+      }
+      ctaButton: string
+    }
+    howWorks?: {
+      headerTitle: string
+      subheaderTitle: string
+      descriptionTitle: string
+      description: string
+    }
+    community?: {
+      title: string
+      ctaButton: string
+    }
   }
   footerContent?: {
     description: string
@@ -97,6 +130,10 @@ export interface ProjectConfig {
     delegation?: string
   }
   chatbotId: string
+  navbar?: {
+    swap?: string
+    pools?: string
+  }
 }
 
 // Define chain-specific content without tokens
@@ -458,6 +495,46 @@ const projectContentConfig: Record<
           },
         ],
       },
+      introducing: {
+        tagline: 'SNAP is the TAC MetaDEX built for speed and fairness.',
+        cardRouting: {
+          title: 'Smart Routing',
+          description:
+            'Smart routing finds the best path across pools, so you trade with lower slippage and tighter prices. With deep liquidity and a simple in-wallet flow, you get better swaps every time.',
+          totalUsd: 319.58,
+          token0Balance: 100,
+          token1Balance: 0.1392,
+        },
+        cardVoting: {
+          title: 'Set it once. We vote every epoch',
+          description:
+            'Delegate your veNFT and choose rules: by pool, or manager. Override anytime with a manual vote.',
+        },
+        cardEarn: {
+          title: 'Earn while you chill',
+          description:
+            'Deposit LP to earn emissions. Turn on Auto-Lock to roll rewards back into your NFT—no extra clicks.',
+        },
+        cardRange: {
+          title: 'Ranges without the headache',
+          description:
+            'Create/adjust ranges with a visual picker, use presets or choose a liquidity manager for auto-rebalances.',
+        },
+        ctaButton: 'home.tradeNow',
+      },
+      howWorks: {
+        headerTitle: 'How SNAP Works',
+        subheaderTitle: 'A community-built liquidity layer for TAC.',
+        descriptionTitle: 'The SNAP Flywheel',
+        description: `<span className='text-[18px] text-neutral-200 md:text-[16px]' style='opacity: 0.7'>
+              Projects, traders, and LPs meet in deep TAC pools. Trading fees go to LPs and
+              voters. Each week, SNAP holders lock and vote to direct new rewards toward active pools. More rewards attract more
+              liquidity, which brings better prices and more volume.
+            </span></br></br>
+            <span className='text-[18px] text-neutral-200 md:text-[16px]' style='opacity: 0.7'>
+              Simple flywheel, powerful results.
+            </span>`,
+      },
     },
     socials: {
       twitter: 'https://x.com/SNAP_DEX',
@@ -667,15 +744,15 @@ const projectContentConfig: Record<
       singleIcon: '/projects/pumex/singleIcon.png',
     },
     homeContent: {
-      heroTitle: 'The MetaDEX Built for Injective',
-      heroText: `Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
-       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.`,
+      heroTitle: 'The Injective MetaDEX',
+      heroText:
+        'The next-gen MetaDEX on Injective, leveraging modularity, hooks and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable.',
       heroDesktopBackground: '/projects/pumex/hero.png',
       heroLogo: '/projects/pumex/hero.png',
       tokenimicsUrl: 'https://pumex.gitbook.io/pumex-docs/tokenomics/tokens',
       tradeButton: 'home.tradeNow',
       metadataDescription:
-        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
+        'The next-gen MetaDEX on Injective, leveraging modularity, hooks and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable.',
       tradeCard: {
         title: 'Trade Smarter',
         description:
@@ -692,51 +769,92 @@ const projectContentConfig: Record<
           hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
       },
       featuresV2: {
-        title: 'Why DeFi with Us?',
-        description: 'Built to boost Injective liquidity growth & ecosystem.',
+        title: 'Why Trade & Build on Pumex',
+        description: 'Built to make Injective markets feel effortless.',
         features: [
           {
-            title: 'Better Prices',
-            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            title: 'Best Execution',
+            description: 'Routes across native + whitelisted sources to maximize output after fees and gas.',
             icon: '/svgs/route.svg',
             bg: '/projects/snap/bgPrimaryCard.png',
           },
           {
-            title: 'Injective Insights',
-            description:
-              'Live pool metrics, rewards, and fee flows give LPs and voters clear data for quick decisions.',
+            title: 'Real-Time Signals',
+            description: 'On-chain data and dashboards so you can act fast and allocate smarter.',
             icon: '/svgs/insights.svg',
             bg: '/projects/snap/bgPrimaryCard.png',
           },
           {
-            title: 'Liquidity on Tap',
-            description:
-              'Configurable gauges and incentives let each Injective project shape its own liquidity growth.',
+            title: 'Programmable Liquidity',
+            description: 'Spin up pools, target rewards, and grow TVL with flexible emissions.',
             icon: '/svgs/liquidity.svg',
             bg: '/projects/snap/bgPrimaryCard.png',
           },
           {
             title: 'DeFi-Safe Design',
-            description:
-              'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+            description: 'Audited, open-source code with timelocks and multisigs.',
             icon: '/svgs/safe.svg',
             bg: '/projects/snap/bgSecondaryCard.png',
           },
           {
-            title: 'Rewards that DeFi Back',
-            description:
-              'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+            title: 'Vote-Directed Emissions',
+            description: 'Rewards follow demand, compounding liquidity and improving prices.',
             icon: '/svgs/reload.svg',
             bg: '/projects/snap/bgSecondaryCard.png',
           },
           {
-            title: 'DeFi Support',
-            description:
-              'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+            title: 'Bootstrapping Support',
+            description: 'Docs, integrations, and hands-on help protocols to scale liquidity.',
             icon: '/svgs/support.svg',
             bg: '/projects/snap/bgSecondaryCard.png',
           },
         ],
+      },
+      introducing: {
+        tagline: 'Built for Injective. Designed for everyone.',
+        cardRouting: {
+          title: 'Smart Routing',
+          description:
+            'Finds the best executable price across all native sources and approved external routes. Lower slippage, fewer reverts, better fills.',
+          totalUsd: 385.58,
+          token0Balance: 50,
+          token1Balance: 2566,
+        },
+        cardVoting: {
+          title: 'Set it once. Auto-vote every week',
+          description:
+            'Delegate your veNFT and choose rules: by pool, or manager. Override anytime with a manual vote.',
+        },
+        cardEarn: {
+          title: 'Earn on Autopilot',
+          description:
+            'Deposit once. Strategies keep your liquidity in range while automations handle reward actions in the background.',
+        },
+        cardRange: {
+          title: 'Smart ranges, clear controls',
+          description:
+            'Choose a range with the slider, apply presets, or let an ALM manage rebalances. Designed to keep you active, not micromanaging.',
+        },
+        ctaButton: 'Provide Liquidity',
+      },
+      howWorks: {
+        headerTitle: 'How Value Flows on Pumex',
+        subheaderTitle:
+          'Holders, protocols, LPs and traders connected in one flow of votes, emissions, liquidity and fees.',
+        descriptionTitle: 'Value flow on Pumex',
+        description: `<ol class="list-decimal pl-6 space-y-3 text-[18px] text-neutral-200 md:text-[16px]" style="opacity: 0.7">
+  <li><strong>PMX → vePMX</strong>:</br> Voting power is created.</li>
+  <li><strong>Vote on gauges</strong>:</br> Each epoch, vePMX directs emissions to specific pools.</li>
+  <li><strong>Protocols boost</strong>:</br> Projects can add incentives ("bribes") to attract votes.</li>
+  <li><strong>LPs provide depth</strong>:</br> Deposits earn emissions; trading fees are routed to vePMX voters.</li>
+  <li><strong>Traders route best price</strong>:</br> Smart routing drives volume across Pumex pools.</li>
+  <li><strong>Volume → fees → voters</strong>:</br> Fees are streamed to the pool's vePMX voters; voters re-allocate next epoch.</li>
+</ol></br><span><strong>Value flywheel:</strong></br> Votes → Emissions → Liquidity → Better prices → Volume → Fees to voters → Smarter votes.
+</span>`,
+      },
+      community: {
+        title: 'Ready to join Pumex?',
+        ctaButton: 'Enter Discord',
       },
     },
     socials: {
@@ -750,8 +868,11 @@ const projectContentConfig: Record<
       gtag: 'G-NKXG8PEJDN',
     },
     footerContent: {
-      description:
-        "Pumex is Injective's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+      description: 'Pumex is Injective’s MetaDEX — smart routing, modular V4, and automated liquidity.',
+    },
+    navbar: {
+      swap: 'Trade',
+      pools: 'Liquidity',
     },
   },
 }
