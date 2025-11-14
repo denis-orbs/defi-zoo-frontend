@@ -11,10 +11,16 @@ export function successToast(
   chainId: SupportedChainIds = linea.id,
   icon: React.ReactNode | null = null,
   translate: boolean = true,
+  desc: string | undefined = undefined,
+  autoClose: number | undefined = undefined,
 ) {
-  toast.success(<SuccessMessage title={title} hash={hash} chainId={chainId} icon={icon} translate={translate} />, {
-    icon: false,
-  })
+  toast.success(
+    <SuccessMessage title={title} hash={hash} chainId={chainId} icon={icon} translate={translate} desc={desc} />,
+    {
+      icon: false,
+      ...(autoClose !== undefined && { autoClose }),
+    },
+  )
 }
 
 export function errorToast(

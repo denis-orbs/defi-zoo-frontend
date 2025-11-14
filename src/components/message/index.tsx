@@ -35,7 +35,7 @@ export function SuccessMessage({
     <div className='flex items-start justify-between gap-4'>
       <div className='flex items-center gap-4'>
         <Highlight className='bg-success-700'>{icon || <CheckGradientIcon className='h-4 w-4' />}</Highlight>
-        <div className='w-full'>
+        <div className='flex w-full flex-col gap-1'>
           <TextHeading>{translate ? t(title) : title}</TextHeading>
           {desc && <Paragraph className='text-sm'>{t(desc)}</Paragraph>}
           {hash && (
