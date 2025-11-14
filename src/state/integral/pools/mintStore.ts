@@ -115,7 +115,7 @@ const initialState = {
   currentStep: 0,
 }
 
-export const useMintState = create<MintState>((set, get) => ({
+export const useMintState = create<MintState>((set, _get) => ({
   ...initialState,
   actions: {
     updateDynamicFee: (dynamicFee: number) => set({ dynamicFee }),
@@ -124,16 +124,8 @@ export const useMintState = create<MintState>((set, get) => ({
     typeStartPriceInput: (typedValue: string) => set({ startPriceTypedValue: typedValue }),
     typeLeftRangeInput: (typedValue: string) => set({ leftRangeTypedValue: typedValue }),
     typeRightRangeInput: (typedValue: string) => set({ rightRangeTypedValue: typedValue }),
-    typeInput: (field: Field, typedValue: string, noLiquidity: boolean) => {
-      if (noLiquidity) {
-        if (field === get().independentField) {
-          set({ independentField: field, typedValue })
-        } else {
-          set({ independentField: field, typedValue })
-        }
-      } else {
-        set({ independentField: field, typedValue })
-      }
+    typeInput: (field: Field, typedValue: string, _noLiquidity: boolean) => {
+      set({ independentField: field, typedValue })
     },
     updateSelectedPreset: (preset: PresetsType | null) => set({ preset }),
     setAddLiquidityTxHash: (txHash: string) => set({ txHash }),

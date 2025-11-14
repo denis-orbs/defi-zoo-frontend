@@ -9,6 +9,7 @@ export enum FeatureFlag {
   Twap = 'twap',
   SwapChart = 'swapChart',
   Blog = 'blog',
+  BlogSubMenu = 'blogSubMenu',
   // Core Features
   PreMining = 'preMining',
   SingleDeposit = 'singleDeposit',
@@ -136,6 +137,7 @@ const FEATURE_FLAGS: Partial<Record<SupportedChainIds, Partial<Record<FeatureFla
     [FeatureFlag.ProtocolTokenIsLive]: false,
     [FeatureFlag.ManualStrategy]: false,
     [FeatureFlag.ClassicDex]: true,
+    [FeatureFlag.BlogSubMenu]: true,
   },
   [plasma.id]: {
     [FeatureFlag.PreMining]: false,

@@ -1,5 +1,7 @@
 /* global gtag */
 
+import { linea } from 'viem/chains'
+
 import { PROTOCOL_TOKEN } from '@/config'
 import {
   AirdropParams,
@@ -92,26 +94,51 @@ export const trackSwap = ({ receipt, trade, toAssetPrice, router, chainId, userA
     // Check if the swap is to buy/sell project's token
     const projectTokenAddress = PROTOCOL_TOKEN[chainId].address
     let special
+    let specialLynex
+
     if (projectTokenAddress) {
-      special =
+      const tokenDetectionResult =
         projectTokenAddress.toLowerCase() === fromAddress.toLowerCase()
           ? 'token-sell'
           : projectTokenAddress.toLowerCase() === toAddress.toLowerCase()
             ? 'token-buy'
             : null
+
+      if (chainId === linea.id) {
+        special = null
+        specialLynex = tokenDetectionResult
+      } else {
+        special = tokenDetectionResult
+      }
     }
-    const parameters = {
-      walletAddress,
-      fromAmount,
-      fromCurrency,
-      contractAddress,
-      toAmount,
-      toCurrency,
-      amountUSD,
-      router,
-      special,
-      chainId,
-    }
+
+    const parameters =
+      chainId === linea.id
+        ? {
+            walletAddress,
+            fromAmount,
+            fromCurrency,
+            contractAddress,
+            toAmount,
+            toCurrency,
+            amountUSD,
+            router,
+            special,
+            specialLynex,
+            chainId,
+          }
+        : {
+            walletAddress,
+            fromAmount,
+            fromCurrency,
+            contractAddress,
+            toAmount,
+            toCurrency,
+            amountUSD,
+            router,
+            special,
+            chainId,
+          }
     trackEvent(eventType, 'swap', parameters)
   } catch (error) {
     trackError({ walletAddress: userAddress.substring(2), eventName: 'swap', eventType })
@@ -239,6 +266,7 @@ export const trackLocks = ({
       const parameters = {
         walletAddress: walletAddress.substring(2),
         amount,
+        veNFTid,
         unlockDate,
         maxLocked,
       }
@@ -257,6 +285,7 @@ export const trackOptions = ({
   amountUSD,
   optionToProjectToken = false,
   optionToVeNFT = false,
+  veNFTid = null,
 }: OptionParams) => {
   const eventType = 'swap'
   const eventName = optionToProjectToken
@@ -273,6 +302,7 @@ export const trackOptions = ({
       toAmount: optionToProjectToken ? toAmount : fromAmount,
       toCurrency: optionToProjectToken ? 'projectToken' : 'veNFT',
       amountUSD,
+      veNFTid,
     }
     trackEvent(eventType, eventName, parameters)
   } catch (error) {
@@ -289,7 +319,7 @@ export const trackVoting = ({ walletAddress, gauges, epoch, totalVotingPower }: 
       for (let i = 0; i < gauges.length; i++) {
         const parameters = {
           walletAddress: walletAddress.substring(2),
-          gaugeVoted: gauges[i].substring(2),
+          gaugeVoted2: gauges[i].substring(2),
           epoch,
           totalVotingPower,
         }

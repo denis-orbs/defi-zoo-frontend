@@ -1,10 +1,11 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { Suspense } from 'react'
 import { Address } from 'viem'
-import { tac } from 'viem/chains'
+import { getChainId } from 'wagmi/actions'
 
 import { getNewQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
+import { wagmiConfig } from '@/lib/wagmi'
 import { fetchIntegralPool } from '@/state/integral/pools/queries'
 
 import ClientPoolDetailWrapper from './ClientPoolDetailWrapper'
@@ -22,7 +23,7 @@ export async function generateMetadata() {
 
 async function fetchPoolData(poolId: Address) {
   const queryClient = getNewQueryClient()
-  const chainId = tac.id
+  const chainId = getChainId(wagmiConfig)
 
   try {
     // Fetch pool data from GraphQL

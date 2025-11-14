@@ -23,14 +23,12 @@ import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
-import { useProtocolToken } from '@/state/assets'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
 import { ArrowRightIcon, ChevronDownIcon, HamburgerIcon } from '@/svgs'
 
 // import { StatsDisplay } from './StatsDisplay'
 import ConnectButton from '../buttons/ConnectButton'
 import CircleImage from '../image/CircleImage'
-import Skeleton from '../skeleton'
 import Tabs from '../tabs'
 import { Paragraph, TextHeading, TextSubHeading } from '../typography'
 
@@ -201,7 +199,6 @@ function Header() {
   const { push } = router
   const pathname = usePathname()
   const { account } = useWallet()
-  const { data: protocolToken } = useProtocolToken()
   const { data: userPoints } = useUserPoints(account || '')
 
   const { t } = useTranslation()
@@ -217,7 +214,7 @@ function Header() {
     const chainId = currentProject.chain.id
     return [
       {
-        label: t('Swap'),
+        label: currentProject.navbar?.swap || t('Swap'),
         active: pathname.includes('/swap'),
         onClickHandler: () => push('/swap'),
       },
@@ -242,7 +239,7 @@ function Header() {
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Pools)
         ? {
-            label: t('Pools'),
+            label: currentProject.navbar?.pools || t('Pools'),
             active: pathname.includes('/pools'),
             onClickHandler: () => {
               push('/pools')
@@ -299,13 +296,7 @@ function Header() {
                     onClickHandler: () => push('/dashboard/options'),
                   },
                 ]
-              : [
-                  {
-                    heading: t('Dashboard'),
-                    subheading: t('View your dashboard'),
-                    onClickHandler: () => push('/dashboard'),
-                  },
-                ],
+              : null,
           }
         : null,
       isFeatureEnabled(chainId, FeatureFlag.Points)
@@ -396,6 +387,15 @@ function Header() {
                 subheading: t('Create content, roar loud, earn rewards'),
                 onClickHandler: () => {
                   window.open('https://roar2earn.defizoo.fi/', '_blank')
+                },
+              }
+            : null,
+          isFeatureEnabled(chainId, FeatureFlag.BlogSubMenu)
+            ? {
+                heading: t('Blog'),
+                subheading: t('Read the latest news and updates'),
+                onClickHandler: () => {
+                  window.open(currentProject.socials.medium, '_blank')
                 },
               }
             : null,
@@ -599,46 +599,29 @@ function Header() {
             </div>
           </div>
           <div className='inline-flex items-center gap-1.5 lg:gap-2'>
-            {/* <StatsDisplay here if gets aproval /> */}
-            <div className='container-round flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
-              {isFeatureEnabled(currentProject.chain.id, FeatureFlag.ProtocolTokenIsLive) && (
-                <>
+            {account ? (
+              isFeatureEnabled(currentProject.chain.id, FeatureFlag.Points) &&
+              userPoints && (
+                <div className='container-round flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
                   <CircleImage
-                    src={currentProject.branding.tokenLogo}
-                    alt={`${currentProject.title} token logo`}
+                    src={currentProject.branding.pointsLogo}
+                    alt={`${currentProject.title} points logo`}
                     className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
                   />
-                  {protocolToken?.price > 0 ? (
-                    <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                      ${formatAmount(protocolToken?.price ?? 0)}
-                    </Paragraph>
-                  ) : (
-                    <Skeleton className='h-3.5 w-8 lg:h-5 lg:w-10' />
-                  )}
-                </>
-              )}
-              {account ? (
-                isFeatureEnabled(currentProject.chain.id, FeatureFlag.Points) &&
-                userPoints && (
-                  <>
-                    <CircleImage
-                      src={currentProject.branding.pointsLogo}
-                      alt={`${currentProject.title} points logo`}
-                      className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
-                    />
-                    <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
-                      {formatAmount(userPoints?.totalPoints ?? 0)}
-                    </Paragraph>
-                  </>
-                )
-              ) : (
+                  <Paragraph className='text-[10px] font-medium lg:text-xs xl:text-base'>
+                    {formatAmount(userPoints?.totalPoints ?? 0)}
+                  </Paragraph>
+                </div>
+              )
+            ) : (
+              <div className='container-round flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-700 px-2 py-1.5 lg:gap-2 lg:p-2 lg:py-2.5 xl:px-3'>
                 <CircleImage
-                  src={currentProject.branding.pointsLogo}
+                  src={currentProject.branding.tokenLogo}
                   alt={`${currentProject.title} points logo`}
                   className='h-3.5 w-3.5 lg:h-4 lg:w-4 xl:h-5 xl:w-5'
                 />
-              )}
-            </div>
+              </div>
+            )}
             {isDefiZoo && <ChainSelect t={t} />}
             <LanguageSelect />
             {!isSmallScreen() && <ConnectButton className='flex' />}
