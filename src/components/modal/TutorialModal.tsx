@@ -6,6 +6,7 @@ import React, { useMemo, useState } from 'react'
 import ReactModal from 'react-modal'
 
 import { TextIconButton } from '@/components/buttons/IconButton'
+import { projectContent } from '@/config/content'
 import { useProject } from '@/context/ProjectProvider'
 import { isSmallScreen } from '@/lib/utils'
 import { XIcon } from '@/svgs'
@@ -18,11 +19,12 @@ import {
   ProvideLiquidityTutorial,
   SwappingTutorial,
   TutorialHome,
-} from './ionex-tutorial-bodies/index'
+} from './tutorial-bodies'
 
-interface IonexTutorialModalProps {
+interface TutorialModalProps {
   isOpen: boolean
   closeModal: () => void
+  chainId: number
 }
 
 type TutorialType =
@@ -34,11 +36,13 @@ type TutorialType =
   | 'lockAndVote'
   | 'earnOptions'
 
-export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorialModalProps) {
+export default function TutorialModal({ isOpen, closeModal, chainId }: TutorialModalProps) {
   const { currentColors } = useProject()
+  const { push } = useRouter()
+  const onboardingConfig = projectContent[chainId as keyof typeof projectContent]?.onboarding
+
   const [currentTutorial, setCurrentTutorial] = useState<TutorialType>('home')
   const [currentStep, setCurrentStep] = useState(1)
-  const { push } = useRouter()
 
   const handleSelectTutorial = (tutorial: string) => {
     setCurrentTutorial(tutorial as TutorialType)
@@ -55,18 +59,26 @@ export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorial
   }
 
   const getTutorialSteps = (tutorial: TutorialType): number => {
-    switch (tutorial) {
-      case 'introduction':
-        return 3
-      default:
-        return 1
+    if (tutorial === 'introduction' && onboardingConfig?.tutorials.introduction?.steps) {
+      return onboardingConfig.tutorials.introduction.steps.length
     }
+    return 1
+  }
+
+  const handleFinish = (tutorialType: TutorialType) => {
+    const tutorial = onboardingConfig?.tutorials[tutorialType]
+    if (tutorial?.route) {
+      push(tutorial.route)
+    } else if (tutorial?.externalLinkUrl) {
+      window.open(tutorial.externalLinkUrl, '_blank')
+    }
+    closeModal()
   }
 
   const customStyles = useMemo(
     () => ({
       overlay: {
-        position: 'fixed',
+        position: 'fixed' as const,
         top: 0,
         left: 0,
         right: 0,
@@ -86,7 +98,7 @@ export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorial
             background: currentColors.neutral[950],
             padding: '0px',
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'column' as const,
             overflow: 'auto',
             transform: 'translate(0px, 64px)',
           }
@@ -105,11 +117,15 @@ export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorial
             borderRadius: '12px',
             backgroundColor: currentColors.neutral[950],
             padding: '0px',
-            overflowX: 'hidden',
+            overflowX: 'hidden' as const,
           },
     }),
     [currentColors],
   )
+
+  if (!onboardingConfig) {
+    return null
+  }
 
   return (
     <ReactModal
@@ -122,7 +138,7 @@ export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorial
     >
       <div className='relative'>
         <Image
-          src='/images/tutorial/ionex-banner.png'
+          src={onboardingConfig.bannerImage}
           alt='Tutorial'
           width={540}
           height={100}
@@ -134,68 +150,62 @@ export default function IonexTutorialModal({ isOpen, closeModal }: IonexTutorial
           onClick={closeModal}
         />
       </div>
+
       {currentTutorial === 'home' && (
-        <>
-          <TutorialHome onSelectTutorial={handleSelectTutorial} />
-        </>
+        <TutorialHome
+          content={onboardingConfig.home}
+          availableTutorials={onboardingConfig.availableTutorials}
+          onSelectTutorial={handleSelectTutorial}
+        />
       )}
 
-      {currentTutorial === 'introduction' && (
+      {currentTutorial === 'introduction' && onboardingConfig.tutorials.introduction && (
         <IntroductionTutorial
+          content={onboardingConfig.tutorials.introduction}
           currentStep={currentStep}
           totalSteps={getTutorialSteps('introduction')}
           onNext={handleNext}
-          onFinish={closeModal}
+          onFinish={() => handleFinish('introduction')}
           onBackToStart={handleBackToStart}
         />
       )}
 
-      {currentTutorial === 'perpsTrading' && (
+      {currentTutorial === 'perpsTrading' && onboardingConfig.tutorials.perpsTrading && (
         <PerpsTradingTutorial
-          onFinish={() => {
-            push('/perps')
-            closeModal()
-          }}
+          content={onboardingConfig.tutorials.perpsTrading}
+          onFinish={() => handleFinish('perpsTrading')}
           onBackToStart={handleBackToStart}
         />
       )}
 
-      {currentTutorial === 'provideLiquidity' && (
+      {currentTutorial === 'provideLiquidity' && onboardingConfig.tutorials.provideLiquidity && (
         <ProvideLiquidityTutorial
-          onFinish={() => {
-            push('/pools')
-            closeModal()
-          }}
+          content={onboardingConfig.tutorials.provideLiquidity}
+          onFinish={() => handleFinish('provideLiquidity')}
           onBackToStart={handleBackToStart}
         />
       )}
 
-      {currentTutorial === 'swapping' && (
+      {currentTutorial === 'swapping' && onboardingConfig.tutorials.swapping && (
         <SwappingTutorial
-          onFinish={() => {
-            push('/swap')
-            closeModal()
-          }}
+          content={onboardingConfig.tutorials.swapping}
+          onFinish={() => handleFinish('swapping')}
           onBackToStart={handleBackToStart}
         />
       )}
 
-      {currentTutorial === 'lockAndVote' && (
+      {currentTutorial === 'lockAndVote' && onboardingConfig.tutorials.lockAndVote && (
         <LockAndVoteTutorial
-          onFinish={() => {
-            push('/dashboard/lock')
-            closeModal()
-          }}
+          content={onboardingConfig.tutorials.lockAndVote}
+          onFinish={() => handleFinish('lockAndVote')}
           onBackToStart={handleBackToStart}
         />
       )}
 
-      {currentTutorial === 'earnOptions' && (
+      {currentTutorial === 'earnOptions' && onboardingConfig.tutorials.earnOptions && (
         <EarnOptionsTutorial
-          onFinish={() => {
-            push('/dashboard/options')
-            closeModal()
-          }}
+          content={onboardingConfig.tutorials.earnOptions}
+          onFinish={() => handleFinish('earnOptions')}
           onBackToStart={handleBackToStart}
         />
       )}

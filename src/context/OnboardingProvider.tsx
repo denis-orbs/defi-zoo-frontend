@@ -2,12 +2,10 @@
 
 import { useSearchParams } from 'next/navigation'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { unichain } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
-import CatexTutorialModal from '@/components/modal/CatexTutorial'
-import IonexTutorialModal from '@/components/modal/IonexTutorial'
-import { FeatureFlag, isFeatureEnabled, plasma } from '@/config'
+import TutorialModal from '@/components/modal/TutorialModal'
+import { FeatureFlag, isFeatureEnabled } from '@/config'
 
 interface OnboardingContextType {
   // we can add more onboarding-related state here if needed
@@ -18,31 +16,24 @@ const OnboardingContext = createContext<OnboardingContextType | undefined>(undef
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams()
   const chainId = useChainId()
-  const [ionexTutorialOpen, setIonexTutorialOpen] = useState(false)
-  const [catexTutorialOpen, setCatexTutorialOpen] = useState(false)
+  const [tutorialOpen, setTutorialOpen] = useState(false)
 
   useEffect(() => {
     const onboardingParam = searchParams?.get('onboarding')
     const isOnboardingEnabled = isFeatureEnabled(chainId, FeatureFlag.Onboarding)
 
     if (isOnboardingEnabled && onboardingParam === 'tutorial') {
-      if (chainId === plasma.id) {
-        setIonexTutorialOpen(true)
-      } else if (chainId === unichain.id) {
-        setCatexTutorialOpen(true)
-      }
+      setTutorialOpen(true)
     }
   }, [searchParams, chainId])
 
-  const closeIonexTutorial = () => setIonexTutorialOpen(false)
-  const closeCatexTutorial = () => setCatexTutorialOpen(false)
+  const closeTutorial = () => setTutorialOpen(false)
 
   const contextValue = useMemo(() => ({}), [])
 
   return (
     <OnboardingContext.Provider value={contextValue}>
-      <IonexTutorialModal isOpen={ionexTutorialOpen} closeModal={closeIonexTutorial} />
-      <CatexTutorialModal isOpen={catexTutorialOpen} closeModal={closeCatexTutorial} />
+      <TutorialModal isOpen={tutorialOpen} closeModal={closeTutorial} chainId={chainId} />
       {children}
     </OnboardingContext.Provider>
   )
