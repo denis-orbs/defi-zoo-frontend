@@ -125,15 +125,7 @@ export const useMintState = create<MintState>((set, get) => ({
     typeLeftRangeInput: (typedValue: string) => set({ leftRangeTypedValue: typedValue }),
     typeRightRangeInput: (typedValue: string) => set({ rightRangeTypedValue: typedValue }),
     typeInput: (field: Field, typedValue: string, noLiquidity: boolean) => {
-      if (noLiquidity) {
-        if (field === get().independentField) {
-          set({ independentField: field, typedValue })
-        } else {
-          set({ independentField: field, typedValue })
-        }
-      } else {
-        set({ independentField: field, typedValue })
-      }
+      set({ independentField: field, typedValue })
     },
     updateSelectedPreset: (preset: PresetsType | null) => set({ preset }),
     setAddLiquidityTxHash: (txHash: string) => set({ txHash }),
