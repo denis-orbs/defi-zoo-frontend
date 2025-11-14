@@ -909,11 +909,6 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   transform-origin: right center;
 }
 
-/* TODO: Delete this */
-.blablabla999 {
-  background-color: transparent;
-}
-
 .bg-gradient {
   background:
     radial-gradient(47.17% 37.58% at 47.77% 87.74%, rgba(254, 113, 244, 0.4) 28%, #ff74ca 54%, #eb3dc2 100%),
@@ -997,4 +992,13 @@ div[class*='css-qxmbx8'] .twap-orders-header-tabs,
   background: linear-gradient(110.06deg, #0e7853 0%, #a1d1a1 100%);
   -webkit-text-fill-color: transparent;
   -webkit-background-clip: text;
+}
+
+/* @note SNAP Theme */
+.theme-239,
+[data-theme='theme-239'] {
+  --rocket-gradient: linear-gradient(90deg, #4158d0 0%, rgba(203, 137, 254, 0.7) 50%, #be50c8 100%);
+  .bg-gradient-themed {
+    background: var(--rocket-gradient);
+  }
 }

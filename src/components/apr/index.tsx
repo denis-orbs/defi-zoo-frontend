@@ -2,7 +2,6 @@
 
 import { JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { tac } from 'viem/chains'
 import { useChainId } from 'wagmi'
 
 import NextImage from '@/components/image/NextImage'
@@ -195,7 +194,7 @@ export default function AprDisplay({
   noClick = false,
   className = '',
 }: AprDisplayProps): JSX.Element {
-  const { currentProject, currentColors } = useProject()
+  const { currentColors } = useProject()
   const [isOpen, setIsOpen] = useState(false)
   const [position, setPosition] = useState<'left' | 'right'>('left')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -322,8 +321,7 @@ export default function AprDisplay({
         {(boosted || hasExtraRewards) && (
           <div
             className={`
-            h-4 w-4 [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] [mask:url(/svgs/rocket.svg)]
-            ${currentProject.chain.id === tac.id ? 'bg-gradient-to-r from-[#4158D0] via-[#CB89FE]/70 to-[#BE50C8]' : 'bg-primary-400'}
+            bg-gradient-themed h-4 w-4 bg-primary-400 [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] [mask:url(/svgs/rocket.svg)]
           `}
           />
         )}
