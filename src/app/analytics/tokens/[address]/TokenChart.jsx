@@ -8,7 +8,8 @@ import { useChainId } from 'wagmi'
 import BarChart from '@/components/charts/BarChart'
 import HoverableChart from '@/components/charts/HoverableChart'
 import LineChart from '@/components/charts/LineChart'
-import { FUSION_MULTI_CHAIN_START_TIME, V1_MULTI_CHAIN_START_TIME } from '@/constant'
+import { V1_MULTI_CHAIN_START_TIME } from '@/config/chains'
+import { FUSION_MULTI_CHAIN_START_TIME } from '@/constant'
 import { fusionClient, v1Client } from '@/lib/graphql'
 
 const V1_DAY_DATAS = gql`

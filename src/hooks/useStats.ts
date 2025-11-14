@@ -25,7 +25,7 @@ export function useStats() {
       }
       const responseData = await response.json()
 
-      const data = responseData.success ? responseData.data?.[0] || {} : {}
+      const data = responseData.success ? responseData.data?.totalStats || {} : {}
 
       let marketCap = data.marketCap || 0
       if (chainId === unichain.id) {
@@ -58,6 +58,7 @@ export function useStats() {
         marketCap,
         volume24h: data.volumeUSD || 0,
         price: data.price || 0,
+        ...data,
       }
     },
     refetchInterval: 60000, // Refetch every minute

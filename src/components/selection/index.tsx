@@ -63,7 +63,7 @@ function Selection({ className = '', data, isFull = false, isSmall = false, isTa
       className={cn(
         'inline-flex gap-0.5 rounded-lg bg-neutral-800 p-1',
         isTall ? 'h-full items-stretch' : 'items-center',
-        'justify-center',
+        'container-round justify-center',
         className,
       )}
     >

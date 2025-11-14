@@ -401,13 +401,13 @@ export const useV1Remove = () => {
       ]
 
       if (pair.token0.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
-        func = TAX_ASSETS[chainId].includes(pair.token1.address.toLowerCase())
+        func = TAX_ASSETS[chainId]?.includes(pair.token1.address.toLowerCase())
           ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
           : 'removeLiquidityETH'
         params = [pair.token1.address, pair.stable, sendAmount, sendAmount1Min, sendAmount0Min, account, deadlineVal]
       }
       if (pair.token1.address.toLowerCase() === NATIVE_WRAPPED[chainId].address.toLowerCase()) {
-        func = TAX_ASSETS[chainId].includes(pair.token0.address.toLowerCase())
+        func = TAX_ASSETS[chainId]?.includes(pair.token0.address.toLowerCase())
           ? 'removeLiquidityETHSupportingFeeOnTransferTokens'
           : 'removeLiquidityETH'
         params = [pair.token0.address, pair.stable, sendAmount, sendAmount0Min, sendAmount1Min, account, deadlineVal]

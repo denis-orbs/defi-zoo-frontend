@@ -7,6 +7,7 @@ export interface PointData {
   name: string
   logoUrl: string
   infoUrl: string
+  multiplier: number
 }
 
 export enum Manager {
@@ -73,6 +74,10 @@ export interface ExtraReward {
   apr: number
   symbol: string
   logoURI: string
+  type?: string
+  campaignId?: string
+  amount?: number
+  amountUsd?: number
 }
 
 export interface PoolAccount {
@@ -98,6 +103,13 @@ export interface PoolAccount {
     amountInUsd: BigNumber
     logoURI: string
   }[]
+  tokenId?: string
+  pointsReward?: {
+    amount: BigNumber
+    formattedAmount: string
+    symbol: string
+    logoURI?: string
+  }
 }
 
 export interface Pool {
@@ -129,6 +141,12 @@ export interface Pool {
   allowed0?: boolean
   allowed1?: boolean
   promoted?: boolean
+  // For integral pools
+  highApr?: number
+  lowApr?: number
+  apr?: number
+  positions?: PoolAccount[]
+  maxMultiplier?: number
 }
 
 // Response from pairAPI

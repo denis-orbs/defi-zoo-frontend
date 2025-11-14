@@ -11,12 +11,14 @@ import ConnectButton from '@/components/buttons/ConnectButton'
 import BalanceInput from '@/components/input/BalanceInput'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { NATIVE_CURRENCY } from '@/config'
-import { PAIR_TYPES } from '@/constant'
+import { PAIR_TYPES, ZERO_ADDRESS } from '@/constant'
 import { useCurrencyBalance } from '@/hooks/fusion/useCurrencyBalances'
 import { JSBI, NATIVE_WRAPPED } from '@/lib/sdk'
 import { cn, formatAmount, isInvalidAmount, unwrappedSymbol, wrappedAddress } from '@/lib/utils'
 import PoolTitle from '@/modules/PoolTitle'
-import { usePairs } from '@/state/pairs'
+import { useUserBalances } from '@/state/assets'
+import { usePools } from '@/state/pools'
+import { selectClassicPoolForAssets } from '@/state/pools/selectors'
 import { useV1Add, useV1AddAndStake } from '@/state/v1/hooks'
 import { useSettings } from '@/stateV1/settings/hooks'
 import { PlusCircleIcon } from '@/svgs'
@@ -37,63 +39,97 @@ export default function V1Add({
   const { slippage, deadline } = useSettings()
   const { mutate: addLiquidity, isPending: addPending } = useV1Add()
   const { mutate: addAndStake, isPending: stakePending } = useV1AddAndStake()
-  const { data: pairs } = usePairs()
+  const { data: pools } = usePools()
   const { t } = useTranslation()
+  const { data: assets } = useUserBalances()
+  const nativeFormattedBalance = assets?.find(ele => ele.isNative).formattedBalance
 
-  const pair = useMemo(
+  const strategy = useMemo(
     () =>
-      (pairs ?? []).find(
-        ele =>
-          [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
-            wrappedAddress(firstAsset)?.toLowerCase(),
-          ) &&
-          [ele.token0.address.toLowerCase(), ele.token1.address.toLowerCase()].includes(
-            wrappedAddress(secondAsset)?.toLowerCase(),
-          ) &&
-          pairType === ele.type,
-      ),
-    [pairs, firstAsset, secondAsset, pairType],
+      selectClassicPoolForAssets({
+        pools: pools || [],
+        firstAddress: wrappedAddress(firstAsset),
+        secondAddress: wrappedAddress(secondAsset),
+        pairType,
+      }),
+    [pools, firstAsset, secondAsset, pairType],
   )
+
+  const getBalance = (asset, nativeBalance, allAssets) => {
+    if (!asset) {
+      return new BigNumber(0)
+    }
+
+    if (asset?.isNative) {
+      const nativeBal = new BigNumber(nativeBalance || 0)
+      const wrappedAsset = allAssets?.find(
+        a => a.address?.toLowerCase() === NATIVE_WRAPPED[chainId].address?.toLowerCase(),
+      )
+      const wrappedBal = wrappedAsset?.formattedBalance
+        ? new BigNumber(wrappedAsset.formattedBalance)
+        : new BigNumber(0)
+      return nativeBal.plus(wrappedBal)
+    }
+
+    if (asset?.symbol?.toLowerCase() === NATIVE_WRAPPED[chainId].symbol?.toLowerCase()) {
+      const nativeBal = new BigNumber(nativeBalance || 0)
+      const wrappedBal = asset?.formattedBalance ? new BigNumber(asset.formattedBalance) : new BigNumber(0)
+      return nativeBal.plus(wrappedBal)
+    }
+
+    return asset?.formattedBalance ? new BigNumber(asset.formattedBalance) : new BigNumber(0)
+  }
 
   const isFromNative = firstAsset?.isNative || firstAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
   const isToNative = secondAsset?.isNative || secondAsset?.address === NATIVE_WRAPPED[chainId].address.toLowerCase()
 
-  const strategy = useMemo(() => {
-    if (!pair) return undefined
-
-    if (pair.subpools?.length === 0 && !pair?.isFusion && !pair?.isGamma) {
-      return pair
-    }
-
-    // For subpools, find the first non-Fusion, non-Gamma pool
-    return pair.subpools?.find(pool => !pool.isFusion && !pool.isGamma)
-  }, [pair])
-
   const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
 
+  const firstBalance = useMemo(
+    () => getBalance(firstAsset, nativeFormattedBalance),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [firstAsset, nativeFormattedBalance],
+  )
+
+  const secondBalance = useMemo(
+    () => getBalance(secondAsset, nativeFormattedBalance),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [secondAsset, nativeFormattedBalance],
+  )
   /* eslint-disable */
   const amountToWrap = useMemo(() => {
-    if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) return
+    if (!firstAmount || !secondAmount || !firstAsset || !secondAsset || !wrappedNativeBalance) {
+      return
+    }
 
+    let result
     if (isFromNative) {
-      const amount = new BigNumber(firstAmount).times(10 ** firstAsset.decimals).toString()
+      const amount = new BigNumber(firstAmount)
+        .times(new BigNumber(10).pow(firstAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
         const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
-        return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
+        result = formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
       }
     }
 
     if (isToNative) {
-      const amount = new BigNumber(secondAmount).times(10 ** secondAsset.decimals).toString()
+      const amount = new BigNumber(secondAmount)
+        .times(new BigNumber(10).pow(secondAsset.decimals))
+        .integerValue(BigNumber.ROUND_DOWN)
+        .toString()
       const amountBN = JSBI.BigInt(amount)
 
       if (JSBI.greaterThan(amountBN, wrappedNativeBalance.numerator)) {
         const toWrap = JSBI.subtract(amountBN, wrappedNativeBalance.numerator)
-        return formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
+        result = formatUnits(BigInt(toWrap.toString()), NATIVE_CURRENCY[chainId].decimals)
       }
     }
+
+    return result
   }, [firstAmount, secondAmount, firstAsset, secondAsset, wrappedNativeBalance, isFromNative, isToNative, chainId])
   /* eslint-enable */
 
@@ -104,15 +140,17 @@ export default function V1Add({
         const isReverse = wrappedAddress(secondAsset) === strategy.token0.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
-        setSecondAmount(
-          val
+        const isEmpty = token0Reserve.eq(0) && token1Reserve.eq(0)
+        if (!isEmpty) {
+          const newSecondAmount = val
             ? token1Reserve
                 .times(val)
                 .div(token0Reserve)
                 .dp(secondAsset?.decimals || 0)
                 .toString(10)
-            : '',
-        )
+            : ''
+          setSecondAmount(newSecondAmount)
+        }
       }
     },
     [strategy, secondAsset],
@@ -125,15 +163,18 @@ export default function V1Add({
         const isReverse = wrappedAddress(firstAsset) === strategy.token1.address
         const token0Reserve = new BigNumber(isReverse ? strategy.token1.reserve : strategy.token0.reserve)
         const token1Reserve = new BigNumber(isReverse ? strategy.token0.reserve : strategy.token1.reserve)
-        setFirstAmount(
-          val
+        const isEmpty = token0Reserve.eq(0) && token1Reserve.eq(0)
+        if (!isEmpty) {
+          const newFirstAmount = val
             ? token0Reserve
                 .times(val)
                 .div(token1Reserve)
                 .dp(firstAsset?.decimals || 0)
                 .toString(10)
-            : '',
-        )
+            : ''
+
+          setFirstAmount(newFirstAmount)
+        }
       }
     },
     [strategy, firstAsset],
@@ -141,16 +182,19 @@ export default function V1Add({
 
   const errorMsg = useMemo(() => {
     if (isInvalidAmount(firstAmount) || isInvalidAmount(secondAmount)) {
-      return 'Invalid Amount'
+      return 'Enter Token amount'
     }
-    if (firstAsset?.balance?.lt(firstAmount)) {
-      return `Insufficient ${firstAsset.symbol} balance`
+
+    if (new BigNumber(firstAmount || 0).gt(firstBalance)) {
+      return `Insufficient ${firstAsset?.symbol} balance`
     }
-    if (secondAsset?.balance?.lt(secondAmount)) {
-      return `Insufficient ${secondAsset.symbol} balance`
+
+    if (new BigNumber(secondAmount || 0).gt(secondBalance)) {
+      return `Insufficient ${secondAsset?.symbol} balance`
     }
+
     return null
-  }, [firstAmount, secondAmount, firstAsset, secondAsset])
+  }, [firstAmount, secondAmount, firstBalance, secondBalance, firstAsset, secondAsset])
 
   const onAddLiquidity = useCallback(() => {
     addLiquidity({
@@ -188,17 +232,19 @@ export default function V1Add({
             <BalanceInput
               title={`${t('Asset')} 1`}
               asset={firstAsset}
-              setAsset={isFromNative ? setFirstAddress : null}
               amount={firstAmount}
+              setAsset={isFromNative ? setFirstAddress : null}
               onAmountChange={onFirstChange}
+              maxBalance={isFromNative ? firstBalance : null}
             />
             <PlusCircleIcon className='h-8 w-8 self-center stroke-primary-800' />
             <BalanceInput
               title={`${t('Asset')} 2`}
               asset={secondAsset}
-              setAsset={isToNative ? setSecondAddress : null}
               amount={secondAmount}
+              setAsset={isToNative ? setSecondAddress : null}
               onAmountChange={onSecondChange}
+              maxBalance={isToNative ? secondBalance : null}
             />
           </div>
           {strategy ? (
@@ -220,22 +266,19 @@ export default function V1Add({
                   </div>
                 </div>
               </div>
-              {strategy.subpools?.length > 0 ||
-                (strategy?.gauge && (
-                  <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
-                    <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
-                    <div className='flex flex-col gap-3'>
-                      <div className='flex items-center justify-between'>
-                        <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
-                        <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
-                      </div>
-                      <div className='flex items-center justify-between'>
-                        <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
-                        <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
-                      </div>
-                    </div>
+              <div className='mt-4 flex flex-col gap-4 border-t border-neutral-700 pt-4'>
+                <TextHeading className='text-lg'>{t('My Info')}</TextHeading>
+                <div className='flex flex-col gap-3'>
+                  <div className='flex items-center justify-between'>
+                    <Paragraph className='font-medium'>{t('Pooled Liquidity')}</Paragraph>
+                    <Paragraph>{formatAmount(strategy.account?.totalLp)} LP</Paragraph>
                   </div>
-                ))}
+                  <div className='flex items-center justify-between'>
+                    <Paragraph className='font-medium'>{t('Staked Liquidity')}</Paragraph>
+                    <Paragraph>{formatAmount(strategy.account?.gaugeBalance)} LP</Paragraph>
+                  </div>
+                </div>
+              </div>
             </>
           ) : (
             <div className='flex flex-col gap-4'>
@@ -264,34 +307,33 @@ export default function V1Add({
                 >
                   {errorMsg || (addPending ? t('Adding...') : t('Add'))}
                 </PrimaryButton>
-                {strategy && (strategy.subpools?.length > 0 || strategy?.gauge) && (
-                  <SecondaryButton
-                    className='flex-1'
-                    disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
-                    loading={stakePending}
-                    onClick={() => {
-                      addAndStake({
-                        pool: strategy,
-                        pair,
-                        firstAsset,
-                        secondAsset,
-                        firstAmount,
-                        secondAmount,
-                        isStable: pairType === PAIR_TYPES.STABLE,
-                        slippage,
-                        deadline,
-                        recipient: account,
-                        chainId,
-                        amountToWrap: amountToWrap?.toString(),
-                      })
-
-                      setFirstAmount('')
-                      setSecondAmount('')
-                    }}
-                  >
-                    {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
-                  </SecondaryButton>
-                )}
+                {strategy &&
+                  strategy?.gauge &&
+                  strategy?.gauge?.address !== ZERO_ADDRESS &&
+                  strategy?.gauge?.isAlive && (
+                    <SecondaryButton
+                      className='flex-1'
+                      disabled={addPending || stakePending || !firstAmount || !secondAmount || errorMsg}
+                      loading={stakePending}
+                      onClick={() => {
+                        addAndStake({
+                          pool: strategy,
+                          firstAsset,
+                          secondAsset,
+                          firstAmount,
+                          secondAmount,
+                          isStable: pairType === PAIR_TYPES.STABLE,
+                          slippage,
+                          deadline,
+                          recipient: account,
+                          chainId,
+                          amountToWrap: amountToWrap?.toString(),
+                        })
+                      }}
+                    >
+                      {stakePending ? t('Adding & Staking...') : t('Add & Stake')}
+                    </SecondaryButton>
+                  )}
               </div>
             ) : (
               <ConnectButton />

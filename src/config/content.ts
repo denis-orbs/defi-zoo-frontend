@@ -1,8 +1,8 @@
-import { Chain, linea, polygon, unichain, zircuit } from 'viem/chains'
+import { Chain, linea, polygon, tac, unichain, zircuit } from 'viem/chains'
 
 import { Asset } from '@/state/assets/types'
 
-import { SupportedChainIds } from './chains'
+import { injective, injectiveEvmTestnet, plasma, SupportedChainIds } from './chains'
 import {
   NATIVE_CURRENCY,
   PROTOCOL_BRIBE_TOKEN,
@@ -18,10 +18,10 @@ interface BridgePartner {
 }
 
 interface ProjectSocials {
-  twitter: string
-  discord: string
+  twitter?: string
+  discord?: string
   telegram?: string
-  medium: string
+  medium?: string
   legalDisclaimer: string
   analyticsUrl: string
   docs: string
@@ -37,17 +37,22 @@ export interface ProjectConfig {
   oToken: Asset
   bToken: Asset
   bridge?: string
+  perpsUrl?: string
   bridgePartners: BridgePartner[]
+  externalBridge?: string
+  pointsDocs?: string
   adroll: {
     adv_id: string
     pix_id: string
   }
   branding: {
     tokenLogo: string
+    pointsLogo?: string
     appUrl: string
     logoUri: string
     favicon: string
     manifest: string
+    singleIcon?: string
   }
   cookie3SiteId: string
   homeContent: {
@@ -71,12 +76,64 @@ export interface ProjectConfig {
       description: string
     }
     tradeButton: string
+    howItWorks?: string
+    featuresV2?: {
+      title: string
+      description: string
+      features: {
+        title: string
+        description: string
+        icon: string
+        bg: string
+      }[]
+    }
+    introducing?: {
+      tagline: string
+      cardRouting: {
+        title: string
+        description: string
+        totalUsd: number
+        token0Balance: number
+        token1Balance: number
+      }
+      cardVoting: {
+        title: string
+        description: string
+      }
+      cardEarn: {
+        title: string
+        description: string
+      }
+      cardRange: {
+        title: string
+        description: string
+      }
+      ctaButton: string
+    }
+    howWorks?: {
+      headerTitle: string
+      subheaderTitle: string
+      descriptionTitle: string
+      description: string
+    }
+    community?: {
+      title: string
+      ctaButton: string
+    }
   }
   footerContent?: {
     description: string
   }
   socials: ProjectSocials
+  docs?: {
+    lock?: string
+    delegation?: string
+  }
   chatbotId: string
+  navbar?: {
+    swap?: string
+    pools?: string
+  }
 }
 
 // Define chain-specific content without tokens
@@ -156,16 +213,28 @@ const projectContentConfig: Record<
       tradeButton: 'home.tradeNow',
       metadataDescription:
         "Step into the heart of Linea's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Lynex now",
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Lynex makes your capital work harder.`,
+      },
     },
     socials: {
       twitter: 'https://x.com/LynexFi',
       discord: 'https://discord.gg/Q46N9U7CQb',
-      telegram: 'https://t.me/lynexfi',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://medium.com/@lynexfi',
       legalDisclaimer: 'https://lynex.gitbook.io/lynex-docs/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/6/reporting/2783b415-a9e8-417d-be02-8ac2d4027ff6/page/',
       docs: 'https://lynex.gitbook.io/lynex-docs',
       gtag: 'G-QHZWQ6S63W',
+    },
+    footerContent: {
+      description: 'home.heroText.lynex',
+    },
+    docs: {
+      lock: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://lynex.gitbook.io/lynex-docs/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [zircuit.id]: {
@@ -195,15 +264,28 @@ const projectContentConfig: Record<
       tradeButton: 'home.tradeNow',
       metadataDescription:
         "Step into the heart of Zircuit's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of Ocelex now",
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Ocelex makes your capital work harder.`,
+      },
     },
     socials: {
       twitter: 'https://x.com/ocelexfi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/ocelex.eth',
       legalDisclaimer: 'https://ocelex.gitbook.io/ocelex/info-and-security/legal-disclaimer',
       analyticsUrl: 'https://lookerstudio.google.com/u/0/reporting/3a1e76e5-a418-4b88-839b-e3ac777526ff/page/',
       docs: 'https://ocelex.gitbook.io/ocelex',
       gtag: 'G-SYVY2Y0NJD',
+    },
+    footerContent: {
+      description: 'home.heroText.ocelex',
+    },
+    docs: {
+      lock: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/lock',
+      delegation: 'https://ocelex.gitbook.io/ocelex/protocol-overview/dex-functionalities/voting/vote-for-a-manager',
     },
   },
   [polygon.id]: {
@@ -251,6 +333,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -310,6 +393,7 @@ const projectContentConfig: Record<
     socials: {
       twitter: 'https://x.com/Catex_Fi',
       discord: 'https://discord.gg/Q46N9U7CQb',
+      telegram: 'https://t.me/ZooFelines',
       medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
       legalDisclaimer: 'https://catex.gitbook.io/catex/info-and-security/legal-disclaimer',
       analyticsUrl: '',
@@ -317,8 +401,478 @@ const projectContentConfig: Record<
       gtag: 'G-2106ZPYF5H',
     },
     footerContent: {
+      description: `Catex is the next-gen MetaDEX on Unichain, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+      deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Catex is your new home for DeFi on Unichain.`,
+    },
+    docs: {
+      lock: 'https://catex.gitbook.io/catex/core-functions/lock',
+      delegation: 'https://catex.gitbook.io/catex/core-functions/voting/vote-delgation',
+    },
+  },
+  [tac.id]: {
+    title: 'Snap',
+    chain: tac,
+    cookie3SiteId: '',
+    chatbotId: '',
+    adroll: { adv_id: '', pix_id: '' },
+    branding: {
+      tokenLogo: '/projects/snap/tokenLogo.png',
+      appUrl: 'https://www.snap.club/',
+      logoUri: '/projects/snap/logocolor.png',
+      favicon: '/favicon/snap/favicon.ico',
+      manifest: '/favicon/snap/site.webmanifest',
+      singleIcon: '/projects/snap/singleIcon.png',
+    },
+    bridge: '',
+    bridgePartners: [],
+    externalBridge: 'https://stargate.finance/bridge?dstChain=tac&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    homeContent: {
+      heroTitle: 'home.heroTitle.snap',
+      heroText: 'home.heroText.snap',
+      heroDesktopBackground: '/projects/snap/hero.png',
+      heroLogo: 'https://prod.spline.design/izlOZVNaJuEW6yGG/scene.splinecode',
+      tokenimicsUrl: '',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        "Step into the heart of TAC's intrinsic on-chain liquidity marketplace. Driven by state-of-the-art DEX infrastructure, we present an exceptionally efficient DeFi solution. Immerse yourself in the capabilities of SNAP now",
+      liquidityCard: {
+        title: 'Introdcing SNAP',
+        description:
+          'SNAP is the TAC MetaDEX built for speed and fairness. Smart routing finds the best path across pools, so you trade with lower slippage and tighter prices. With deep liquidity and a simple in-wallet flow, you get better swaps every time.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Snap makes your capital work harder.`,
+      },
+      howItWorks: `<p><span class='font-semibold'>SNAP is more than just an exchange</span> - It’s a cycle that rewards everyone.</p><br>
+    <p>Fees go back to liquidity providers and voters, emissions fuel the most active pools, and protocols can boost liquidity with targeted incentives. </p><br>
+    <p>By working together, the SNAP community creates deeper markets and better prices for all.</p>`,
+
+      featuresV2: {
+        title: 'Why Snap with Us?',
+        description: 'Built to boost TAC liquidity growth & ecosystem.',
+        features: [
+          {
+            title: 'Better Prices that Snap',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Snap Insights',
+            description:
+              'Live pool metrics, rewards, and fee flows give LPs and voters clear data for quick decisions.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Liquidity on Tap',
+            description: 'Configurable gauges and incentives let each TAC project shape its own liquidity growth.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Snap-Safe Design',
+            description:
+              'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+            icon: '/svgs/safe.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Rewards that Snap Back',
+            description:
+              'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+            icon: '/svgs/reload.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Snap Support',
+            description:
+              'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+            icon: '/svgs/support.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+        ],
+      },
+      introducing: {
+        tagline: 'SNAP is the TAC MetaDEX built for speed and fairness.',
+        cardRouting: {
+          title: 'Smart Routing',
+          description:
+            'Smart routing finds the best path across pools, so you trade with lower slippage and tighter prices. With deep liquidity and a simple in-wallet flow, you get better swaps every time.',
+          totalUsd: 319.58,
+          token0Balance: 100,
+          token1Balance: 0.1392,
+        },
+        cardVoting: {
+          title: 'Set it once. We vote every epoch',
+          description:
+            'Delegate your veNFT and choose rules: by pool, or manager. Override anytime with a manual vote.',
+        },
+        cardEarn: {
+          title: 'Earn while you chill',
+          description:
+            'Deposit LP to earn emissions. Turn on Auto-Lock to roll rewards back into your NFT—no extra clicks.',
+        },
+        cardRange: {
+          title: 'Ranges without the headache',
+          description:
+            'Create/adjust ranges with a visual picker, use presets or choose a liquidity manager for auto-rebalances.',
+        },
+        ctaButton: 'home.tradeNow',
+      },
+      howWorks: {
+        headerTitle: 'How SNAP Works',
+        subheaderTitle: 'A community-built liquidity layer for TAC.',
+        descriptionTitle: 'The SNAP Flywheel',
+        description: `<span className='text-[18px] text-neutral-200 md:text-[16px]' style='opacity: 0.7'>
+              Projects, traders, and LPs meet in deep TAC pools. Trading fees go to LPs and
+              voters. Each week, SNAP holders lock and vote to direct new rewards toward active pools. More rewards attract more
+              liquidity, which brings better prices and more volume.
+            </span></br></br>
+            <span className='text-[18px] text-neutral-200 md:text-[16px]' style='opacity: 0.7'>
+              Simple flywheel, powerful results.
+            </span>`,
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/SNAP_DEX',
+      discord: '',
+      medium: 'https://blog.snap.club/',
+      telegram: 'https://t.me/SNAP_DEX',
+      legalDisclaimer: 'https://snap-3.gitbook.io/snap-docs/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://snap-3.gitbook.io/snap-docs',
+      gtag: 'G-ZM8VNG810L',
+    },
+    footerContent: {
       description:
-        "Catex is Unichain's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+        'Snap is TAC’s MetaDEX for smarter trading, deeper liquidity, and fairer fee flow. Built by and for the TAC community.',
+    },
+  },
+  [plasma.id]: {
+    title: 'Ionex',
+    chain: plasma,
+    cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
+    adroll: {
+      adv_id: 'IONEX_ADV_ID_PLACEHOLDER',
+      pix_id: 'IONEX_PIX_ID_PLACEHOLDER',
+    },
+    branding: {
+      tokenLogo: '/projects/ionex/tokenLogo.png',
+      pointsLogo: '/projects/ionex/pointsLogo.png',
+      appUrl: 'https://ionex.trade',
+      logoUri: '/projects/ionex/logo.svg',
+      favicon: '/favicon/ionex/favicon.ico',
+      manifest: '/favicon/ionex/site.webmanifest',
+    },
+    chatbotId: 'b635eb8e-7a80-4fdd-ad74-82cbdfe145f8',
+    bridge: 'https://app.plasma.to',
+    perpsUrl: 'https://pro.ionex.trade',
+    pointsDocs: 'https://docs.ionex.trade/tokenomics-ecosystem-wide/ionex-points',
+    externalBridge:
+      'https://stargate.finance/bridge?dstChain=plasma&dstToken=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+    bridgePartners: [
+      {
+        name: 'Stargate Bridge',
+        link: 'https://stargate.finance/',
+        logo: 'stargate.svg',
+      },
+    ],
+    homeContent: {
+      heroTitle: 'Plasma’s Trading Hub',
+      heroText:
+        'Trade USDT with zero gas fees on Plasma. Unified spot and perps, deep liquidity, and institutional-grade execution, built for stablecoins.',
+      heroDesktopBackground: '/projects/ionex/hero.png',
+      // heroLogo: 'https://prod.spline.design/Gd9BNbU5whNCBPv7/scene.splinecode',
+      heroLogo: '',
+      tokenimicsUrl: 'https://docs.ionex.trade/tokenomics/initial-token-distribution',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Ionex is Plasma’s trading hub, deep liquidity, and unified spot and perps with institutional‑grade execution.',
+      tradeCard: {
+        title: 'Perps and Spot in a single hub',
+        description:
+          'Trade USDT with zero gas fees on Plasma Network. Lightning-fast execution with institutional-grade liquidity and security.',
+      },
+      stakeCard: {
+        title: 'Earn with your Liquidity',
+        description:
+          'Provide liquidity to earn rewards on the most efficient stablecoin trading infrastructure in DeFi.',
+      },
+      liquidityCard: {
+        title: 'State of the art infrastructure',
+        description:
+          "Ionex's smart routing, deep liquidity, and latest AMM technology allow you to enjoy low slippage and high returns when swapping one cryptocurrency for another.",
+      },
+
+      featuresV2: {
+        title: 'Why Ape with Us?',
+        description: 'Built to boost stablecoin liquidity & ecosystem growth.',
+        features: [
+          {
+            title: 'Better execution',
+            description: 'Smart routing and deep liquidity deliver tighter spreads and lower slippage on every trade.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Integrated Hub',
+            description: 'Integrate your assets into Ionex Hub for seamless spot and perps trading and liquidity.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Institutional Grade',
+            description: 'Built on Plasma Network for high throughput and low latency.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          // {
+          //   title: 'Plasma-Safe Design',
+          //   description: 'Open-source contracts, time locks, and permissionless access safeguard every swap and reward.',
+          //   icon: '/svgs/safe.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+          // {
+          //   title: 'Rewards that Give Back',
+          //   description:
+          //     'Weekly votes redirect rewards to the busiest pools, compounding liquidity where demand is strongest.',
+          //   icon: '/svgs/reload.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+          // {
+          //   title: 'Ionex Support',
+          //   description:
+          //     'Docs, tooling, and direct help guide protocols in growing liquidity and running effective campaigns.',
+          //   icon: '/svgs/support.svg',
+          //   bg: '/projects/snap/bgSecondaryCard.png',
+          // },
+        ],
+      },
+    },
+    footerContent: {
+      description:
+        "Ionex is Plasma's premier stablecoin DEX. Built for efficient trading, deep liquidity, and institutional-grade DeFi infrastructure",
+    },
+    socials: {
+      twitter: 'https://x.com/IonexTrade',
+      discord: 'https://discord.gg/QzWsSXT4JW',
+      telegram: 'https://t.me/IonexTrade',
+      // medium: 'https://medium.com/@ionexfi',
+      legalDisclaimer: 'https://docs.ionex.trade/info-and-security/legal-disclaimer',
+      analyticsUrl: 'https://analytics.ionex.fi',
+      docs: 'https://docs.ionex.trade',
+      gtag: 'G-2SR3D54P1C',
+    },
+  },
+  [injectiveEvmTestnet.id]: {
+    title: 'Pumex',
+    chain: injectiveEvmTestnet,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: '',
+      pix_id: '',
+    },
+    chatbotId: '',
+    bridgePartners: [],
+    branding: {
+      tokenLogo: '/projects/pumex/tokenLogo.png',
+      appUrl: 'https://app.pumex.fi',
+      logoUri: '/projects/pumex/logo.png',
+      favicon: '/favicon/pumex/favicon.ico',
+      manifest: '/favicon/pumex/site.webmanifest',
+    },
+    homeContent: {
+      heroTitle: 'The MetaDEX Built for Injective',
+      heroText: `Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading,
+       deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.`,
+      heroDesktopBackground: '/projects/pumex/hero.png',
+      heroLogo: '/projects/pumex/hero.png',
+      tokenimicsUrl: 'https://pumex.gitbook.io/pumex/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'Pumex is the next-gen MetaDEX on Injective, leveraging Uniswap V4 and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable—Pumex is your new home for DeFi on Injective.',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Pumex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Pumex makes your capital work harder.`,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Pumex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/PumexFi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://mirror.xyz/0xEC1e9f2f584e8924B5dD21B55f5b0f171e8fBEE2',
+      legalDisclaimer: 'https://pumex.gitbook.io/pumex/info-and-security/legal-disclaimer',
+      analyticsUrl: '',
+      docs: 'https://pumex.gitbook.io/pumex',
+      gtag: 'G-NKXG8PEJDN',
+    },
+    footerContent: {
+      description:
+        "Pumex is Injective's advanced MetaDEX — built for efficient trading, aligned incentives, and long-term DeFi sustainability",
+    },
+  },
+  [injective.id]: {
+    title: 'Pumex',
+    chain: injective,
+    cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
+    adroll: {
+      adv_id: '',
+      pix_id: '',
+    },
+    chatbotId: '',
+    bridgePartners: [],
+    externalBridge: 'https://bridge.injective.network',
+    branding: {
+      tokenLogo: '/projects/pumex/tokenLogo.png',
+      appUrl: 'https://app.pumex.fi',
+      logoUri: '/projects/pumex/logo.png',
+      favicon: '/favicon/pumex/favicon.ico',
+      manifest: '/favicon/pumex/site.webmanifest',
+      singleIcon: '/projects/pumex/singleIcon.png',
+    },
+    homeContent: {
+      heroTitle: 'The Injective MetaDEX',
+      heroText:
+        'The next-gen MetaDEX on Injective, leveraging modularity, hooks and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable.',
+      heroDesktopBackground: '/projects/pumex/hero.png',
+      heroLogo: '/projects/pumex/hero.png',
+      tokenimicsUrl: 'https://pumex.gitbook.io/pumex-docs/tokenomics/tokens',
+      tradeButton: 'home.tradeNow',
+      metadataDescription:
+        'The next-gen MetaDEX on Injective, leveraging modularity, hooks and automated liquidity management to deliver smarter trading, deeper liquidity, and efficient fee dynamics. Built to be fast, flexible, and sustainable.',
+      tradeCard: {
+        title: 'Trade Smarter',
+        description:
+          'Powered by Uniswap V4 tech, Pumex delivers smooth swaps, optimized routes, and low slippage—all with MetaDEX-grade performance.',
+      },
+      stakeCard: {
+        title: 'Flexible Yield Strategies',
+        description: `Earn passive income through dynamic liquidity strategies—concentrated positions, single-sided staking, and
+        automated yield optimization. Whether you're new or advanced, Pumex makes your capital work harder.`,
+      },
+      liquidityCard: {
+        title: 'Connected Liquidity',
+        description: `Pumex brings liquidity together—connecting top assets, protocols, and LPs into one unified MetaDEX layer. With Uniswap V4
+          hooks and smart routing, Pumex becomes the bridge between deep liquidity and efficient execution.`,
+      },
+      featuresV2: {
+        title: 'Why Trade & Build on Pumex',
+        description: 'Built to make Injective markets feel effortless.',
+        features: [
+          {
+            title: 'Best Execution',
+            description: 'Routes across native + whitelisted sources to maximize output after fees and gas.',
+            icon: '/svgs/route.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Real-Time Signals',
+            description: 'On-chain data and dashboards so you can act fast and allocate smarter.',
+            icon: '/svgs/insights.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'Programmable Liquidity',
+            description: 'Spin up pools, target rewards, and grow TVL with flexible emissions.',
+            icon: '/svgs/liquidity.svg',
+            bg: '/projects/snap/bgPrimaryCard.png',
+          },
+          {
+            title: 'DeFi-Safe Design',
+            description: 'Audited, open-source code with timelocks and multisigs.',
+            icon: '/svgs/safe.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Vote-Directed Emissions',
+            description: 'Rewards follow demand, compounding liquidity and improving prices.',
+            icon: '/svgs/reload.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+          {
+            title: 'Bootstrapping Support',
+            description: 'Docs, integrations, and hands-on help protocols to scale liquidity.',
+            icon: '/svgs/support.svg',
+            bg: '/projects/snap/bgSecondaryCard.png',
+          },
+        ],
+      },
+      introducing: {
+        tagline: 'Built for Injective. Designed for everyone.',
+        cardRouting: {
+          title: 'Smart Routing',
+          description:
+            'Finds the best executable price across all native sources and approved external routes. Lower slippage, fewer reverts, better fills.',
+          totalUsd: 385.58,
+          token0Balance: 50,
+          token1Balance: 2566,
+        },
+        cardVoting: {
+          title: 'Set it once. Auto-vote every week',
+          description:
+            'Delegate your veNFT and choose rules: by pool, or manager. Override anytime with a manual vote.',
+        },
+        cardEarn: {
+          title: 'Earn on Autopilot',
+          description:
+            'Deposit once. Strategies keep your liquidity in range while automations handle reward actions in the background.',
+        },
+        cardRange: {
+          title: 'Smart ranges, clear controls',
+          description:
+            'Choose a range with the slider, apply presets, or let an ALM manage rebalances. Designed to keep you active, not micromanaging.',
+        },
+        ctaButton: 'Provide Liquidity',
+      },
+      howWorks: {
+        headerTitle: 'How Value Flows on Pumex',
+        subheaderTitle:
+          'Holders, protocols, LPs and traders connected in one flow of votes, emissions, liquidity and fees.',
+        descriptionTitle: 'Value flow on Pumex',
+        description: `<ol class="list-decimal pl-6 space-y-3 text-[18px] text-neutral-200 md:text-[16px]" style="opacity: 0.7">
+  <li><strong>PMX → vePMX</strong>:</br> Voting power is created.</li>
+  <li><strong>Vote on gauges</strong>:</br> Each epoch, vePMX directs emissions to specific pools.</li>
+  <li><strong>Protocols boost</strong>:</br> Projects can add incentives ("bribes") to attract votes.</li>
+  <li><strong>LPs provide depth</strong>:</br> Deposits earn emissions; trading fees are routed to vePMX voters.</li>
+  <li><strong>Traders route best price</strong>:</br> Smart routing drives volume across Pumex pools.</li>
+  <li><strong>Volume → fees → voters</strong>:</br> Fees are streamed to the pool's vePMX voters; voters re-allocate next epoch.</li>
+</ol></br><span><strong>Value flywheel:</strong></br> Votes → Emissions → Liquidity → Better prices → Volume → Fees to voters → Smarter votes.
+</span>`,
+      },
+      community: {
+        title: 'Ready to join Pumex?',
+        ctaButton: 'Enter Discord',
+      },
+    },
+    socials: {
+      twitter: 'https://x.com/PumexFi',
+      discord: 'https://discord.gg/Q46N9U7CQb',
+      medium: 'https://paragraph.com/@pumex',
+      legalDisclaimer: 'https://pumex.gitbook.io/pumex-docs/info-and-security/legal-disclaimer',
+      telegram: 'https://t.me/zoofelines',
+      analyticsUrl: '',
+      docs: 'https://pumex.gitbook.io/pumex-docs',
+      gtag: 'G-NKXG8PEJDN',
+    },
+    footerContent: {
+      description: 'Pumex is Injective’s MetaDEX — smart routing, modular V4, and automated liquidity.',
+    },
+    navbar: {
+      swap: 'Trade',
+      pools: 'Liquidity',
     },
   },
 }

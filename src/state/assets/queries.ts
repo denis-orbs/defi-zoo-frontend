@@ -116,7 +116,7 @@ export async function fetchUserNativeBalance({
   return {
     ...NATIVE_CURRENCY[correctChainId],
     balance: new BigNumber(nativeBalance),
-    formattedBalance: formatUnits(response.value, NATIVE_CURRENCY[correctChainId].decimals),
+    formattedBalance: new BigNumber(formatUnits(response.value, NATIVE_CURRENCY[correctChainId].decimals)).toFixed(10),
     price: wrappedNative?.price,
   }
 }
@@ -164,11 +164,12 @@ export async function fetchUserAssets({
   // TODO: When switching type to strict we can get rid of the excessively deep type instantiation error
   // @ts-ignore - Ignore type checking for the contract calls
   const response = await readContracts(wagmiConfig, { contracts: calls })
+  console.log('response', response)
   const results = response.map((result, index) => ({
     ...nonNativeAssets[index],
     balance: new BigNumber(result.result.toString()),
     formattedBalance: result.result?.toString()
-      ? formatUnits(BigInt(result.result.toString()), nonNativeAssets[index].decimals)
+      ? new BigNumber(formatUnits(result.result as bigint, nonNativeAssets[index].decimals)).toFixed(10)
       : undefined,
   }))
   return results

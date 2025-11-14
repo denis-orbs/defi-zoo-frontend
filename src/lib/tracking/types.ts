@@ -54,6 +54,7 @@ export type OptionParams = {
   amountUSD: string | number
   optionToProjectToken?: boolean
   optionToVeNFT?: boolean
+  veNFTid?: string
 }
 
 export type VoteParams = {
@@ -95,4 +96,13 @@ export type AirdropParams = {
   walletAddress: string
   amount: string | number
   currency: string
+}
+
+export type CollectIntegralFeesParams = {
+  walletAddress: string
+  amount0: string | number
+  amount1: string | number
+  poolId: string
+  contractAddress: string
+  amountUSD: string | number
 }

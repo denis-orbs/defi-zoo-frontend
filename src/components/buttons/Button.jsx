@@ -26,6 +26,7 @@ function Button({
         responsive ? 'p-2 text-xs lg:px-4 lg:py-3 lg:text-base lg:leading-tight' : 'px-4 py-3 text-base leading-tight',
         variant === CompTypes.Primary && [
           'bg-primary-600 text-buttonText',
+          !disabled && 'smart-bg',
           !disabled && 'hover:bg-primary-700 hover:text-buttonText',
           !disabled && 'active:bg-primary-600 active:text-buttonText',
           disabled && 'bg-neutral-700 text-neutral-500',
@@ -68,6 +69,7 @@ function Button({
         variant === CompTypes.Trailing && [
           'relative flex items-center overflow-hidden pl-6 pr-4',
           'bg-primary-600 text-buttonText hover:bg-primary-700',
+          'smart-bg',
         ],
         disabled && 'cursor-not-allowed',
         isLoading && [],

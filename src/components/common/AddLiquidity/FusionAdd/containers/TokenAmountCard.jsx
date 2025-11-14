@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import BigNumber from 'bignumber.js'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useChainId } from 'wagmi'
 
@@ -29,7 +30,7 @@ export function TokenAmountCard({
   const nativeCurrency = useCurrency(NATIVE_CURRENCY[chainId]?.symbol)
   const balance = useCurrencyBalance(currency)
   const nativeCurrencyBalance = useCurrencyBalance(nativeCurrency)
-  const wrappedNattiveBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
+  const wrappedNativeBalance = useCurrencyBalance(NATIVE_WRAPPED[chainId])
   const logoURI = useCurrencyLogo(currency)
   const price = useCurrencyPrice(currency)
   const { t } = useTranslation()
@@ -49,33 +50,44 @@ export function TokenAmountCard({
 
     if (isDouble) {
       return (
-        (wrappedNattiveBalance ? Number(wrappedNattiveBalance?.toExact()) : 0) +
+        (wrappedNativeBalance ? Number(wrappedNativeBalance?.toExact()) : 0) +
         (nativeCurrencyBalance ? Number(nativeCurrencyBalance?.toExact()) : 0)
       ).toFixed(5)
     }
     return balance?.toSignificant()
-  }, [balance, isDouble, wrappedNattiveBalance, nativeCurrencyBalance])
+  }, [balance, isDouble, wrappedNativeBalance, nativeCurrencyBalance])
+
+  const decimals = currency?.decimals ?? 18
+
+  // Memoize handlers to avoid recreating functions on every render
+  const handlePercentClick = useCallback(
+    percent => {
+      const amount = maxAmount?.divide('100')?.multiply(percent)?.toExact()
+      handleInput(amount ? new BigNumber(amount).toFixed(decimals, BigNumber.ROUND_DOWN) : '')
+    },
+    [maxAmount, handleInput, decimals],
+  )
 
   const percents = useMemo(
     () => [
       {
         label: '10%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(10)?.toExact() ?? ''),
+        onClickHandler: () => handlePercentClick(10),
       },
       {
         label: '25%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(25)?.toExact() ?? ''),
+        onClickHandler: () => handlePercentClick(25),
       },
       {
         label: '50%',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(50)?.toExact() ?? ''),
+        onClickHandler: () => handlePercentClick(50),
       },
       {
         label: 'Max',
-        onClickHandler: () => handleInput(maxAmount?.divide('100')?.multiply(100)?.toExact() ?? ''),
+        onClickHandler: () => handlePercentClick(100),
       },
     ],
-    [maxAmount, handleInput],
+    [handlePercentClick],
   )
 
   return (

@@ -143,7 +143,7 @@ export function RouteVisualizer({ routes, inputToken, outputToken }: RouteVisual
     if (!nodes.length || !links.length) return <></>
 
     // Fixed container height
-    const containerHeight = 200
+    const containerHeight = 100
     const minWidth = 1000
     const widthPerNode = 150 // Width allocation for each unique node
 

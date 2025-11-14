@@ -1,10 +1,11 @@
 import { Address, Hex } from 'viem'
 
 import { CONTRACTS } from '@/config'
+import nonfungiblePositionManager from '@/constant/abi/integral/nonfungiblePositionManager'
 import { NonfungiblePositionManager } from '@/lib/fusion/entities/nonfungiblePositionManager'
 import { Position } from '@/lib/fusion-sdk'
 import { Currency, JSBI, Percent } from '@/lib/sdk'
-import { sendAndWatchTransaction } from '@/state/transactions'
+import { sendAndWatchTransaction, writeAndWatchContract } from '@/state/transactions'
 
 /**
  * Adds liquidity to an Algebra position
@@ -94,7 +95,7 @@ export const claimAlgebraFees = async ({
     data: calldata as Hex,
     value: value ? BigInt(value) : undefined,
     title: 'Claim Fees',
-    description: 'Claiming fees from Algebra position',
+    description: `Claiming fees for Algebra position #${tokenId}`,
   })
 
   return receipt
@@ -102,10 +103,10 @@ export const claimAlgebraFees = async ({
 
 /**
  * Removes liquidity from an Algebra position
- * Handles slippage tolerance and fee collection
+ * Supports partial removal and slippage protection
  * @param tokenId ID of the NFT position
- * @param position Position details including token amounts and price range
- * @param liquidityPercentage Percentage of liquidity to remove (1-100)
+ * @param position Position object representing the current state
+ * @param liquidityPercentage Percentage of liquidity to remove (0-1)
  * @param slippage Maximum allowed slippage percentage
  * @param deadline Transaction deadline in minutes
  * @param expectedCurrencyOwed0 Expected amount of token0 fees to collect
@@ -243,3 +244,31 @@ export const increaseLiquidityInAlgebraPool = async ({
 
   return receipt
 }
+
+/**
+ * Collect fees for Integral position (Integral NPM)
+ */
+export const collectIntegralFees = async ({
+  tokenId,
+  recipient,
+  chainId,
+}: {
+  tokenId: number
+  recipient: Address
+  chainId: number
+}) =>
+  writeAndWatchContract({
+    address: CONTRACTS.algebraIntegralPositionManager[chainId] as Address,
+    abi: nonfungiblePositionManager,
+    functionName: 'collect',
+    args: [
+      {
+        tokenId,
+        recipient,
+        amount0Max: BigInt('0xffffffffffffffffffffffffffffffff'),
+        amount1Max: BigInt('0xffffffffffffffffffffffffffffffff'),
+      },
+    ],
+    title: 'Collect Fees',
+    description: `Collect fees for position #${tokenId}`,
+  })

@@ -45,6 +45,7 @@
   "APR": "APR",
   "Reward APR": "额外奖励年化收益率",
   "Rewards": "奖励",
+  "Points": "积分",
   "Active Votes": "活跃投票",
   "Total Votes": "总投票数",
   "voted": "已投票",
@@ -478,8 +479,8 @@
   "Seconds": "秒",
   "Build with THENA": "使用THENA构建",
   "ROADMAP": "路线图",
-  "Connect on Discord": "在Discord上连接",
-  "Join Discord": "加入Discord",
+  "Connect on Discord": "准备好了吗？加入我们的社区",
+  "Join Discord": "加入我们的社区",
   "ecosystem": {
     "futureOfTrading": "{{title}} 是一个社区驱动的去中心化交易所，由一个自我优化的 ve3,3  模型提供动力，滿足 {{chain}} 项目的流动性需求。",
     "tokenomicsButton": "{{token}} 代币经济学"
@@ -501,12 +502,14 @@
     "heroTitle": {
       "lynex": "Linea 的原生流动性层",
       "ocelex": "Zircuit 的原生流动性层",
-      "catex": "为 Polygon 构建的 MetaDEX"
+      "catex": "为 Polygon 构建的 MetaDEX",
+      "snap": "为 TAC 构建的 MetaDEX"
     },
     "heroText": {
       "lynex": "走进 Linea 的内在链上流动性市场。由最先进的 DEX 基础设施驱动，我们提供了一个非常高效的 DeFi 解决方案。现在沉浸在 Lynex 的能力中",
       "ocelex": "走进 Zircuit 的内在链上流动性市场。由最先进的 DEX 基础设施驱动，我们提供了一个非常高效的 DeFi 解决方案。现在沉浸在 Ocelex 的能力中",
-      "catex": "Catex 是 Polygon 上的下一代 MetaDEX，利用 Uniswap V4 和自动流动性管理来提供更智能的交易、更深的流动性以及高效的手续费动态。构建为快速、灵活和可持续的——Catex 是 Polygon 上 DeFi 的新家。"
+      "catex": "Catex 是 Polygon 上的下一代 MetaDEX，利用 Uniswap V4 和自动流动性管理来提供更智能的交易、更深的流动性以及高效的手续费动态。构建为快速、灵活和可持续的——Catex 是 Polygon 上 DeFi 的新家。",
+      "snap": "Snap 是 TAC 上的下一代 MetaDEX，利用 Uniswap V4 和自动流动性管理来提供更智能的交易、更深的流动性以及高效的手续费动态。构建为快速、灵活和可持续的——Snap 是 TAC 上 DeFi 的新家。"
     },
     "tradeNow": "立即交易",
     "tradeCard": {
