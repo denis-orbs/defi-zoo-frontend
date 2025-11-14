@@ -131,6 +131,25 @@ export const formatPrice = (price = null) => {
 
   return bigPrice.dp(2).toFormat()
 }
+
+export const formatPoints = (points: number): string => {
+  if (!points || points === 0) return '0'
+  const bigPoints = new BigNumber(points)
+
+  if (bigPoints.gte(1e12)) {
+    return `${bigPoints.div(1e12).dp(1).toFormat()}T`
+  }
+  if (bigPoints.gte(1e9)) {
+    return `${bigPoints.div(1e9).dp(1).toFormat()}B`
+  }
+  if (bigPoints.gte(1e6)) {
+    return `${bigPoints.div(1e6).dp(1).toFormat()}M`
+  }
+
+  return bigPoints.dp(0).toFormat()
+}
+
+// TODO: Update docs
 export const goToDoc = (url, chainId = 59411) => {
   window.open(url ?? serviceUrls[chainId].docs, '_blank')
 }

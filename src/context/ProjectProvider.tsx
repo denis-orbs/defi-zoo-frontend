@@ -45,6 +45,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     if (pathname !== '/bridge') {
       document.documentElement.classList.remove(...SUPPORTED_CHAIN_IDS.map(id => `theme-${id}`))
       document.documentElement.classList.add(`theme-${chainId}`)
+      document.documentElement.dataset.theme = `theme-${chainId}`
     }
   }, [chainId, pathname])
 

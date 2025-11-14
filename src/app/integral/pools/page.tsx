@@ -1,9 +1,10 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { Suspense } from 'react'
-import { tac } from 'viem/chains'
+import { getChainId } from 'wagmi/actions'
 
 import { getNewQueryClient } from '@/lib/query-client'
 import { serializeData } from '@/lib/serialization'
+import { wagmiConfig } from '@/lib/wagmi'
 import { enrichIntegralPoolsData, fetchIntegralPools } from '@/state/integral/pools/queries'
 
 import ClientPoolsWrapper from './ClientPoolsWrapper'
@@ -20,9 +21,7 @@ export const metadata = {
 async function fetchPoolsData() {
   const queryClient = getNewQueryClient()
 
-  // For now, we're using TAC chain directly
-  // In the future, this should check the user's chain from cookies
-  const chainId = tac.id
+  const chainId = getChainId(wagmiConfig)
 
   try {
     // Fetch pools from GraphQL

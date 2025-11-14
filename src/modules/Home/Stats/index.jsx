@@ -34,7 +34,7 @@ const V1_STATS = gql`
   }
 `
 
-const fetchStats = async chainId => {
+export const fetchStats = async chainId => {
   const [fusionData, v1Data] = await Promise.all([
     fusionClient[chainId].request(FUSION_STATS),
     v1Client[chainId].request(V1_STATS),

@@ -6,33 +6,49 @@ import { useTranslation } from 'react-i18next'
 import { SizeTypes } from '@/constant/type'
 import { cn } from '@/lib/utils'
 
-function TabItem({ className, item, size, disabled }) {
+function TabItem({ className, individualClassName, item, size, disabled }) {
   const { t } = useTranslation()
   const searchParams = useSearchParams()
   const queryString = useMemo(() => (searchParams.get('q') ? `?q=${searchParams.get('q')}` : ''), [searchParams])
 
   return item.isLink ? (
-    <Link href={item.href + queryString}>
+    disabled ? (
       <div
-        type='button'
         className={cn(
-          'cursor-pointer rounded-lg px-4 py-2.5',
+          'cursor-not-allowed rounded-lg px-4 py-2.5',
           'rounded px-3 py-2 text-xs',
           size === SizeTypes.Medium && 'lg:rounded-lg lg:px-4 lg:py-2.5 lg:text-base',
-          'font-medium text-neutral-200',
+          'font-medium text-neutral-500',
           'outline outline-2 outline-offset-4 outline-transparent',
           'transition-all duration-150 ease-out',
-          'hover:bg-neutral-800 hover:text-neutral-100 active:outline-focus',
-          'disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-500',
+          'hover:bg-transparent hover:text-neutral-500',
           item.active && 'bg-neutral-800',
           className,
         )}
-        disabled={disabled}
-        onClick={item.onClickHandler}
       >
         {t(item.label)}
       </div>
-    </Link>
+    ) : (
+      <Link href={item.href + queryString}>
+        <div
+          className={cn(
+            'cursor-pointer rounded-lg px-4 py-2.5',
+            'rounded px-3 py-2 text-xs',
+            size === SizeTypes.Medium && 'lg:rounded-lg lg:px-4 lg:py-2.5 lg:text-base',
+            'font-medium text-neutral-200',
+            'outline outline-2 outline-offset-4 outline-transparent',
+            'transition-all duration-150 ease-out',
+            'hover:bg-neutral-800 hover:text-neutral-100 active:outline-focus',
+            item.active && 'bg-neutral-800',
+            className,
+            individualClassName,
+          )}
+          onClick={item.onClickHandler}
+        >
+          {t(item.label)}
+        </div>
+      </Link>
+    )
   ) : (
     <button
       type='button'
@@ -44,9 +60,10 @@ function TabItem({ className, item, size, disabled }) {
         'outline outline-2 outline-offset-4 outline-transparent',
         'transition-all duration-150 ease-out',
         'hover:bg-neutral-800 hover:text-neutral-100 active:outline-focus',
-        'disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-500',
         item.active && 'bg-neutral-800',
+        disabled && 'cursor-not-allowed bg-neutral-700 text-neutral-500',
         className,
+        individualClassName,
       )}
       onClick={item.onClickHandler}
       disabled={disabled}
@@ -56,11 +73,18 @@ function TabItem({ className, item, size, disabled }) {
   )
 }
 
-function Tabs({ className, data, size = SizeTypes.Small, itemClassName }) {
+function Tabs({ className = '', data, size = SizeTypes.Small, itemClassName = '' }) {
   return (
     <div className={cn('flex items-center justify-center gap-1', className)}>
       {data.map(item => (
-        <TabItem item={item} key={item.label} size={size} className={itemClassName} disabled={item.disabled || false} />
+        <TabItem
+          item={item}
+          key={item.label}
+          size={size}
+          className={itemClassName}
+          individualClassName={item.itemClassName}
+          disabled={item.disabled || false}
+        />
       ))}
     </div>
   )

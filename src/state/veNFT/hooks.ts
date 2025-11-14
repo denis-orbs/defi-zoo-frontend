@@ -11,7 +11,12 @@ import { trackLocks, trackVoting } from '@/lib/tracking/tracking'
 import { formatAmount } from '@/lib/utils'
 import { useApproveToken } from '@/state/assets/hooks'
 import { checkTokenAllowance } from '@/state/assets/queries'
-import { fetchTotalVotingPower, fetchUserVotingAccountInfo, fetchVeNFTsFromAddress } from '@/state/veNFT/queries'
+import {
+  fetchTotalNftsMinted,
+  fetchTotalVotingPower,
+  fetchUserVotingAccountInfo,
+  fetchVeNFTsFromAddress,
+} from '@/state/veNFT/queries'
 
 import {
   createVeNFTLock,
@@ -223,12 +228,18 @@ export function useCreateVeNFTLock() {
         chainId,
       })
     },
-    onSuccess: (data, variables) => {
+    onMutate: async _variables => {
+      const totalNfts = await fetchTotalNftsMinted({ chainId })
+      const createdNftId = totalNfts.plus(1).toNumber()
+      return { createdNftId }
+    },
+    onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['veNFTs'] })
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['votingAccountInfo'] })
       trackLocks({
         walletAddress: account,
+        veNFTid: context.createdNftId.toString(),
         amount: variables.amount,
         maxLocked: variables.isPermanent,
         unlockDate: `${variables.selectedDate.getDay()}/${variables.selectedDate.getMonth()}/${variables.selectedDate.getFullYear()}`,
