@@ -48,6 +48,7 @@ export interface TutorialContent {
   externalLinkUrl?: string
   disabled?: boolean
   buttonVariant?: 'primary' | 'secondary'
+  completionMessage?: string
   content?: {
     sections?: Array<{
       title?: string
@@ -468,6 +469,7 @@ const projectContentConfig: Record<
           title: 'What Can I Do on Catex?',
           buttonText: 'Finish',
           buttonVariant: 'primary',
+          completionMessage: 'Tutorial complete. Knowledge becomes access.\nYour Key to Ionex Perps: MINDLEVER',
           steps: [
             {
               title: 'Trade Tokens',
@@ -840,6 +842,7 @@ const projectContentConfig: Record<
           title: 'What Can I Do on Ionex?',
           buttonText: 'Finish',
           buttonVariant: 'secondary',
+          completionMessage: 'Tutorial complete. Knowledge becomes access.\nYour Key to Ionex Perps: MINDLEVER',
           steps: [
             {
               title: 'Trade Perpetuals',

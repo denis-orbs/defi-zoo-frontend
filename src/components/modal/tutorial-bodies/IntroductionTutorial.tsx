@@ -64,6 +64,11 @@ export default function IntroductionTutorial({
             )}
           </div>
         ))}
+        {isLastStep && content.completionMessage && (
+          <div className='mt-2 flex flex-col rounded-lg border border-primary-600/50 bg-primary-900/30 p-4'>
+            <p className='whitespace-pre-line text-sm text-neutral-200 md:text-base'>{content.completionMessage}</p>
+          </div>
+        )}
       </div>
 
       {/* Footer */}
