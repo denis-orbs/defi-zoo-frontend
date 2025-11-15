@@ -12,17 +12,28 @@ function Button({
   children,
   disabled,
   leading = null,
+  externalLink = false,
+  externalLinkUrl = '',
+  externalLinkTarget = '_blank',
+  externalLinkRel = 'noopener noreferrer',
   onClick = () => {},
   ...rest
 }) {
+  const handleClick = e => {
+    if (externalLink) {
+      window.open(externalLinkUrl, externalLinkTarget, externalLinkRel)
+      return
+    }
+
+    onClick(e)
+  }
+
   return (
     <button
       type='button'
       className={cn(
         'group inline-flex cursor-pointer items-center justify-center gap-2',
-        'outline outline-2 outline-offset-4 outline-transparent',
         'rounded-lg font-medium transition-all duration-150 ease-out',
-        !disabled && 'active:outline-focus',
         responsive ? 'p-2 text-xs lg:px-4 lg:py-3 lg:text-base lg:leading-tight' : 'px-4 py-3 text-base leading-tight',
         variant === CompTypes.Primary && [
           'bg-primary-600 text-buttonText',
@@ -38,8 +49,8 @@ function Button({
           disabled && 'bg-neutral-700 text-neutral-500',
         ],
         variant === CompTypes.Secondary && [
-          'bg-primary-400 text-primary-900',
-          !disabled && 'hover:bg-primary-500 active:bg-primary-400',
+          'border border-primary-800 bg-primary-800/10 text-primary-200',
+          !disabled && 'hover:bg-primary-900',
           disabled && 'bg-neutral-700 text-neutral-500',
         ],
         variant === CompTypes.Tertiary && [
@@ -75,7 +86,7 @@ function Button({
         isLoading && [],
         className,
       )}
-      onClick={e => !disabled && onClick(e)}
+      onClick={e => !disabled && handleClick(e)}
       {...rest}
     >
       {LeadingIcon && (

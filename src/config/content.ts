@@ -28,6 +28,51 @@ interface ProjectSocials {
   gtag: string
 }
 
+export interface TutorialStepContent {
+  title: string
+  description?: string
+  items?: string[]
+  sections?: Array<{
+    title?: string
+    text?: string
+    items?: string[]
+  }>
+}
+
+export interface TutorialContent {
+  title: string
+  description?: string
+  subtitle?: string
+  buttonText: string
+  route?: string
+  externalLinkUrl?: string
+  disabled?: boolean
+  buttonVariant?: 'primary' | 'secondary'
+  completionMessage?: string
+  content?: {
+    sections?: Array<{
+      title?: string
+      items?: string[]
+      text?: string
+    }>
+  }
+  steps?: TutorialStepContent[]
+}
+
+export interface OnboardingConfig {
+  bannerImage: string
+  availableTutorials: string[]
+  home: {
+    question: string
+    subtitle?: string
+    description: string
+    introductionButtonVariant?: 'primary' | 'secondary'
+  }
+  tutorials: {
+    [key: string]: TutorialContent
+  }
+}
+
 export interface ProjectConfig {
   title: string
   chain: Chain
@@ -130,6 +175,7 @@ export interface ProjectConfig {
     delegation?: string
   }
   chatbotId: string
+  onboarding?: OnboardingConfig
   navbar?: {
     swap?: string
     pools?: string
@@ -408,6 +454,115 @@ const projectContentConfig: Record<
       lock: 'https://catex.gitbook.io/catex/core-functions/lock',
       delegation: 'https://catex.gitbook.io/catex/core-functions/voting/vote-delgation',
     },
+    onboarding: {
+      bannerImage: '/images/tutorial/catex-banner.svg',
+      availableTutorials: ['provideLiquidity', 'swapping', 'lockAndVote', 'earnOptions', 'introduction'],
+      home: {
+        question: 'What is Catex?',
+        subtitle: 'Catex is the Liquidity MetaLayer on Unichain',
+        description:
+          'Powered by Uniswap V4, Catex brings together concentrated liquidity, automated yield strategies, and a dynamic ve-token model to deliver efficient, sustainable DeFi.',
+        introductionButtonVariant: 'primary',
+      },
+      tutorials: {
+        introduction: {
+          title: 'What Can I Do on Catex?',
+          buttonText: 'Finish',
+          buttonVariant: 'primary',
+          completionMessage: 'Tutorial complete. Knowledge becomes access.\nYour Key to Ionex Perps: MINDLEVER',
+          steps: [
+            {
+              title: 'Trade Tokens',
+              items: [
+                'Swap tokens across classic and concentrated pools',
+                'Get optimized routing with aggregator integrations',
+                'Customize trade preferences directly from the interface',
+              ],
+            },
+            {
+              title: 'Earn Rewards by Providing Liquidity',
+              items: [
+                'Use Automated Liquidity Managers (ALMs) for hands-free yield',
+                'Stake ALM positions to earn oCATX rewards',
+                'Understand differences at a glance',
+              ],
+            },
+            {
+              title: 'Earn by Locking CATX (veCATX Voting)',
+              items: [
+                'Lock CATX into veCATX and vote on emission gauges',
+                'Earn a share of trading fees and incentives from voted pools',
+                'Influence where emissions flow and maximize rewards',
+              ],
+            },
+          ],
+        },
+        provideLiquidity: {
+          title: 'Provide Liquidity',
+          description: 'Supply liquidity into pools via manual or automated strategies',
+          buttonText: 'Explore Liquidity Options',
+          route: '/pools',
+          buttonVariant: 'secondary',
+          content: {
+            sections: [
+              {
+                title: 'How You Earn:',
+                items: [
+                  'Manual positions: Earn trading fees',
+                  'ALM (staked): Earn oCATX emissions',
+                  'ALM (unstaked): No rewards',
+                ],
+              },
+            ],
+          },
+        },
+        swapping: {
+          title: 'Swapping',
+          description: 'Swap tokens with optimal routes and minimal fees',
+          buttonText: 'Explore Swapping',
+          route: '/swap',
+          buttonVariant: 'secondary',
+          content: {
+            sections: [
+              {
+                title: 'What you can do:',
+                items: [
+                  'Swap tokens across classic and concentrated pools',
+                  'Get optimized routing with aggregator integrations',
+                  'Customize trade preferences directly from the interface',
+                ],
+              },
+            ],
+          },
+        },
+        lockAndVote: {
+          title: 'Lock CATX and Vote',
+          description: 'Lock CATX tokens into veCATX, and vote on liquidity pools to influence emission distribution.',
+          buttonText: 'Explore Lock & Vote',
+          route: '/dashboard/lock',
+          buttonVariant: 'secondary',
+          content: {
+            sections: [
+              {
+                title: 'How You Earn:',
+                items: [
+                  'Share of trading fees and bribes from the pools you support',
+                  'Direct emissions to specific pools to enhance rewards',
+                ],
+              },
+            ],
+          },
+        },
+        earnOptions: {
+          title: 'Earn Options',
+          description:
+            'From yield farming and staking rewards to governance incentives and fee sharing, learn how to maximize your returns through different strategies and risk profiles.',
+          buttonText: 'Explore Earn Options',
+          route: '/dashboard/options',
+          buttonVariant: 'secondary',
+        },
+      },
+    },
   },
   [tac.id]: {
     title: 'Snap',
@@ -665,6 +820,176 @@ const projectContentConfig: Record<
       analyticsUrl: 'https://analytics.ionex.fi',
       docs: 'https://docs.ionex.trade',
       gtag: 'G-2SR3D54P1C',
+    },
+    onboarding: {
+      bannerImage: '/images/tutorial/ionex-banner.png',
+      availableTutorials: [
+        'perpsTrading',
+        'provideLiquidity',
+        'swapping',
+        'lockAndVote',
+        'earnOptions',
+        'introduction',
+      ],
+      home: {
+        question: 'What is Ionex?',
+        description:
+          'Ionex is the MetaPerp on Plasma, a next-generation platform for on-chain perpetual futures. Powered by Orbs Perpetual Hub, it combines CeFi-grade execution, DeFi composability, and self-custody.',
+        introductionButtonVariant: 'secondary',
+      },
+      tutorials: {
+        introduction: {
+          title: 'What Can I Do on Ionex?',
+          buttonText: 'Finish',
+          buttonVariant: 'secondary',
+          completionMessage: 'Tutorial complete. Knowledge becomes access.\nYour Key to Ionex Perps: MINDLEVER',
+          steps: [
+            {
+              title: 'Trade Perpetuals',
+              description:
+                'Access on-chain perpetuals with deep aggregated liquidity and fast, self-custodial trading, with CeFi-level execution.',
+              sections: [
+                {
+                  title: 'You can:',
+                  items: [
+                    'Open long or short positions with leverage',
+                    'Manage margin, funding rates, and PnL',
+                    'Earn Ionex Points and qualify for future airdrop',
+                  ],
+                },
+              ],
+            },
+            {
+              title: 'Provide Liquidity & Earn',
+              description: 'Supply liquidity to Ionex pools and become the backbone of on-chain trading.',
+              sections: [
+                {
+                  title: 'You can:',
+                  items: [
+                    'Earn Ionex Points and oINX emissions (coming soon)',
+                    'Use manual or upcoming ALM strategies',
+                  ],
+                },
+              ],
+            },
+            {
+              title: 'Lock, Vote & Grow',
+              description: 'Lock your INX tokens into veINX, your key to governance and weekly rewards.',
+              sections: [
+                {
+                  title: 'You can:',
+                  items: [
+                    'Vote on pools to direct emissions',
+                    'Earn trading fees and incentives from the pools you voted for',
+                    'Redeem bveINX to increase your position',
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        perpsTrading: {
+          title: 'Trade Perpetuals',
+          description:
+            'Access on-chain perpetual futures with deep aggregated liquidity, institutional-grade, and self-custody, powered by Orbs Perpetual Hub.',
+          buttonText: 'Start Trading',
+          externalLinkUrl: 'https://pro.ionex.trade',
+          buttonVariant: 'secondary',
+          content: {
+            sections: [
+              {
+                title: 'What you can do:',
+                items: [
+                  'Open long and short positions with leverage',
+                  'Manage margin, funding rates, and liquidations directly on-chain',
+                  'Track PnL and manage positions in real time',
+                  'Enjoy CeFi-grade execution without sacrificing decentralization',
+                ],
+              },
+              {
+                title: 'How You Earn:',
+                items: ['Earn Ionex Points for every trade'],
+              },
+            ],
+          },
+        },
+        provideLiquidity: {
+          title: 'Provide Liquidity',
+          description: 'Supply liquidity to Ionex pools manually or through automated strategies (ALMs coming soon).',
+          buttonText: 'Explore Liquidity Options',
+          route: '/pools',
+          buttonVariant: 'secondary',
+          content: {
+            sections: [
+              {
+                title: 'How You Earn:',
+                items: [
+                  'Manual positions: Earn Ionex points',
+                  'ALM (staked): Earn oINX emissions (coming soon)',
+                  'ALM (unstaked): No rewards (coming soon)',
+                ],
+              },
+            ],
+          },
+        },
+        swapping: {
+          title: 'Swap Tokens',
+          description: 'Swap tokens seamlessly with optimized routes and minimal slippage.',
+          buttonText: 'Start Swapping',
+          route: '/swap',
+          buttonVariant: 'secondary',
+          content: {
+            sections: [
+              {
+                title: 'What you can do:',
+                items: [
+                  'Swap tokens across classic and concentrated pools',
+                  'Get best-price routing through integrated aggregators',
+                  'Customize trade preferences directly from the interface',
+                ],
+              },
+            ],
+          },
+        },
+        lockAndVote: {
+          title: 'Lock INX and Vote',
+          description: 'Lock INX to receive veINX, and direct emissions by voting on gauges.',
+          buttonText: 'Explore Locking',
+          route: '/dashboard/lock',
+          buttonVariant: 'secondary',
+          disabled: true,
+          content: {
+            sections: [
+              {
+                title: 'How You Earn:',
+                items: [
+                  'A share of trading fees and incentives from the pools you support',
+                  'Influence emission flow to maximize your rewards',
+                ],
+              },
+            ],
+          },
+        },
+        earnOptions: {
+          title: 'Earn Option Tokens',
+          description: 'Earn oINX and bveINX as part of the Ionex reward system.',
+          buttonText: 'Explore Options',
+          route: '/dashboard/options',
+          buttonVariant: 'secondary',
+          disabled: true,
+          content: {
+            sections: [
+              {
+                title: 'How You Earn:',
+                items: [
+                  'oINX: Redeem 1:1 for veINX or at a discount for $INX',
+                  'bveINX: Convert 1:1 into veINX for long-term rewards',
+                ],
+              },
+            ],
+          },
+        },
+      },
     },
   },
   [injectiveEvmTestnet.id]: {

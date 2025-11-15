@@ -5,6 +5,8 @@ import { useAccount, useChainId } from 'wagmi'
 
 import { CONTRACTS, NATIVE_CURRENCY } from '@/config'
 import { gammaHypervisorAbi } from '@/constant/abi/fusion'
+import { LP_SUCCESS_AUTO_CLOSE, LP_SUCCESS_DESC, LP_SUCCESS_TITLE } from '@/constant/toastMessages'
+import { successToast } from '@/lib/notify'
 import { trackLiquidity } from '@/lib/tracking/tracking'
 import { wagmiConfig } from '@/lib/wagmi'
 import { useApproveToken, useWrapNativeToken } from '@/state/assets/hooks'
@@ -176,6 +178,7 @@ export function useSteerAddAndStake() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userBalances'] })
       queryClient.invalidateQueries({ queryKey: ['pools'] })
+      successToast(LP_SUCCESS_TITLE, null, null, null, false, LP_SUCCESS_DESC, LP_SUCCESS_AUTO_CLOSE)
     },
   })
 }

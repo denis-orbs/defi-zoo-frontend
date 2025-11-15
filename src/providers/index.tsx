@@ -11,6 +11,7 @@ import { State } from 'wagmi'
 
 import { FusionsContextProvider } from '@/context/fusionsContext'
 import { IntegralPositionsProvider } from '@/context/IntegralPositionsContext'
+import { OnboardingProvider } from '@/context/OnboardingProvider'
 import { ProjectProvider } from '@/context/ProjectProvider'
 import { TitleNotiContextProvider } from '@/context/titleNotiContext'
 import { TokensContextProvider } from '@/context/tokensContext'
@@ -23,15 +24,17 @@ import store from '@/stateV1'
 function ContextProviders({ children }) {
   return (
     <ProjectProvider>
-      <IntegralPositionsProvider>
-        <VaultsContextProvider>
-          <FusionsContextProvider>
-            <TokensContextProvider>
-              <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
-            </TokensContextProvider>
-          </FusionsContextProvider>
-        </VaultsContextProvider>
-      </IntegralPositionsProvider>
+      <OnboardingProvider>
+        <IntegralPositionsProvider>
+          <VaultsContextProvider>
+            <FusionsContextProvider>
+              <TokensContextProvider>
+                <TitleNotiContextProvider>{children}</TitleNotiContextProvider>
+              </TokensContextProvider>
+            </FusionsContextProvider>
+          </VaultsContextProvider>
+        </IntegralPositionsProvider>
+      </OnboardingProvider>
     </ProjectProvider>
   )
 }

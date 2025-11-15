@@ -33,7 +33,9 @@ function Modal({
   style = {},
   showHeadModal = true,
   backgroundColor = undefined,
+  borderColor = undefined,
   background,
+  padding = '0 0 24px',
   ...rest
 }) {
   const { t } = useTranslation()
@@ -57,7 +59,7 @@ function Modal({
             borderRadius: '12px',
             backgroundColor: backgroundColor ?? currentColors.neutral[900],
             background: background ?? currentColors.neutral[900],
-            padding: '0 0 24px',
+            padding,
             display: 'flex',
             flexDirection: 'column',
             height: 'fit-content',
@@ -75,14 +77,14 @@ function Modal({
             maxHeight: '90%',
             marginRight: '-50%',
             transform: 'translate(-50%, -50%)',
-            border: '0px',
+            border: borderColor ? `2px solid ${borderColor}` : '0px',
             borderRadius: '12px',
             backgroundColor: backgroundColor ?? currentColors.neutral[900],
-            padding: '0 0 24px',
+            padding,
             overflow: 'auto',
           },
     }),
-    [background, backgroundColor, width, zIndex, currentColors],
+    [background, backgroundColor, width, zIndex, currentColors, borderColor, padding],
   )
 
   return (
@@ -96,7 +98,7 @@ function Modal({
       {...rest}
     >
       {showHeadModal && (
-        <div className='inline-flex w-full items-center justify-between px-4 pb-3 pt-6 lg:px-6 '>
+        <div className='inline-flex w-full items-center justify-between px-4 pb-3 pt-4 lg:px-6 '>
           <div className='flex items-center'>
             {isBack && (
               <TextIconButton
