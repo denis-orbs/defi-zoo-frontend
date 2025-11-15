@@ -166,7 +166,10 @@ export default function Introducing() {
             </div>
           </div>
         </div>
-        <TrailingButton className='z-30 mt-8 rounded-full lg:mt-10' onClick={() => push('/swap')}>
+        <TrailingButton
+          className='z-30 mt-8 rounded-full lg:mt-10'
+          onClick={() => push(currentProject.homeContent.introducing?.ctaLink ?? '/swap')}
+        >
           {currentProject.homeContent.introducing?.ctaButton || 'Trade Now'}
         </TrailingButton>
       </div>

@@ -154,6 +154,7 @@ export interface ProjectConfig {
         description: string
       }
       ctaButton: string
+      ctaLink?: string
     }
     howWorks?: {
       headerTitle: string
@@ -675,7 +676,7 @@ const projectContentConfig: Record<
           description:
             'Create/adjust ranges with a visual picker, use presets or choose a liquidity manager for auto-rebalances.',
         },
-        ctaButton: 'home.tradeNow',
+        ctaButton: 'Trade Now',
       },
       howWorks: {
         headerTitle: 'How SNAP Works',
@@ -1161,6 +1162,7 @@ const projectContentConfig: Record<
             'Choose a range with the slider, apply presets, or let an ALM manage rebalances. Designed to keep you active, not micromanaging.',
         },
         ctaButton: 'Provide Liquidity',
+        ctaLink: '/pools',
       },
       howWorks: {
         headerTitle: 'How Value Flows on Pumex',
