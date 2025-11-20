@@ -21,6 +21,7 @@ import { useProject } from '@/context/ProjectProvider'
 import { useUserPoints } from '@/hooks/usePoints'
 import { useSignWallet } from '@/hooks/useSignWallet'
 import useWallet from '@/hooks/useWallet'
+import { trackPerps } from '@/lib/tracking/tracking'
 import { cn, formatAmount, goToDoc, isSmallScreen } from '@/lib/utils'
 import TxnModal from '@/modules/TxnModal'
 // import { useLocaleSettings } from '@/stateV1/settings/hooks'
@@ -232,6 +233,7 @@ function Header() {
         ? {
             label: t('Perps'),
             onClickHandler: () => {
+              trackPerps({ walletAddress: account })
               window.open(currentProject.perpsUrl, '_blank')
             },
             isHighlight: true,
@@ -402,7 +404,7 @@ function Header() {
         ].filter(Boolean),
       },
     ].filter(Boolean)
-  }, [t, pathname, currentProject, push, router])
+  }, [t, pathname, currentProject, push, router, account])
 
   const submenus = useMemo(() => {
     const subs = []

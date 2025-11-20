@@ -11,6 +11,7 @@ import {
   LiquidityParams,
   LockParams,
   OptionParams,
+  PerpsParams,
   RewardsParams,
   SwapParams,
   TrackErrorParams,
@@ -431,5 +432,18 @@ export const trackCollectIntegralFees = ({
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
     console.error('Failed to track collect integral fees:', error)
+  }
+}
+
+export const trackPerps = ({ walletAddress }: PerpsParams) => {
+  const eventType = 'click'
+  const eventName = 'perps'
+  try {
+    trackEvent(eventType, eventName, {
+      walletAddress: walletAddress.substring(2),
+    })
+  } catch (error) {
+    trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
+    console.error('Failed to track perps:', error)
   }
 }

@@ -106,3 +106,7 @@ export type CollectIntegralFeesParams = {
   contractAddress: string
   amountUSD: string | number
 }
+
+export type PerpsParams = {
+  walletAddress: string
+}
