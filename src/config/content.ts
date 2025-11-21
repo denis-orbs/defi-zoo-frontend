@@ -193,8 +193,8 @@ const projectContentConfig: Record<
     chain: linea,
     cookie3SiteId: '84beae03-dee1-4ea7-b9e3-721561244463',
     adroll: {
-      adv_id: 'B6HTEQA7MNFPTKGIQW5CWG',
-      pix_id: '5WH4NOXZBFDFZAWL2NDO2S',
+      adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
+      pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
     branding: {
       tokenLogo: 'https://raw.githubusercontent.com/Lynexfi/lynex-lists/refs/heads/main/tokens/assets/LYNX.png',
@@ -289,8 +289,8 @@ const projectContentConfig: Record<
     chain: zircuit,
     cookie3SiteId: '00b883e6-8595-492d-a5b6-f114b5abcc90',
     adroll: {
-      adv_id: '7AGEN2LSPFGUXOCJDQG7KY',
-      pix_id: 'O26DRF4FW5CMDJIIHS77VB',
+      adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
+      pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
     branding: {
       tokenLogo: '/projects/ocelex/logo.png',
@@ -340,8 +340,8 @@ const projectContentConfig: Record<
     chain: polygon,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     adroll: {
-      adv_id: 'E5TO67WLD5DKXDPGZGCT5K',
-      pix_id: '547YRGUKQRDZVD6RTUFWB7',
+      adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
+      pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
     chatbotId: 'db9be514-52ac-44ee-b9ed-e1d77f0bdab7',
     bridgePartners: [],
@@ -570,7 +570,10 @@ const projectContentConfig: Record<
     chain: tac,
     cookie3SiteId: '',
     chatbotId: '',
-    adroll: { adv_id: '', pix_id: '' },
+    adroll: {
+      adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
+      pix_id: 'MTZVLDBQXREOPOSWXX75WI',
+    },
     branding: {
       tokenLogo: '/projects/snap/tokenLogo.png',
       appUrl: 'https://www.snap.club/',
@@ -712,8 +715,8 @@ const projectContentConfig: Record<
     chain: plasma,
     cookie3SiteId: '8b2c9d1e-fa47-4c89-b8f3-92a1d5c6e8f0', // Generate new ID
     adroll: {
-      adv_id: 'IONEX_ADV_ID_PLACEHOLDER',
-      pix_id: 'IONEX_PIX_ID_PLACEHOLDER',
+      adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
+      pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
     branding: {
       tokenLogo: '/projects/ionex/tokenLogo.png',
@@ -1055,8 +1058,8 @@ const projectContentConfig: Record<
     chain: injective,
     cookie3SiteId: 'e67b8b03-0560-4016-abcb-5c2b1f35ddc8',
     adroll: {
-      adv_id: '',
-      pix_id: '',
+      adv_id: 'WEZWJIBW7NBRFFAUDMQ53P',
+      pix_id: 'MTZVLDBQXREOPOSWXX75WI',
     },
     chatbotId: '',
     bridgePartners: [],
