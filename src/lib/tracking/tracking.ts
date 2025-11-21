@@ -440,7 +440,7 @@ export const trackPerps = ({ walletAddress }: PerpsParams) => {
   const eventName = 'perps'
   try {
     trackEvent(eventType, eventName, {
-      walletAddress: walletAddress.substring(2),
+      walletAddress: walletAddress ? walletAddress.substring(2) : '',
     })
   } catch (error) {
     trackError({ walletAddress: walletAddress.substring(2), eventName, eventType })
