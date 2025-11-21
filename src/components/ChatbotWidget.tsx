@@ -7,12 +7,22 @@ import { useProject } from '@/context/ProjectProvider'
 export default function ChatbotWidget() {
   const { currentProject } = useProject()
 
+  // For Catex, force the launcher to use the CATX logo image.
+  const isCatex = currentProject.title?.toLowerCase() === 'catex'
+  const CATEX_ICON_URL = 'https://cdn.jsdelivr.net/gh/Lynexfi/lynex-lists@main/tokens/assets/CATX.png'
+
   const config: PlunoWebChatbotConfig = {
     theme: 'dark',
     primaryColor: '#3B82F6',
     widgetTitle: `${currentProject.title} Support`,
     firstMessage: `Welcome to ${currentProject.title}! How can I help you today?`,
     disclaimer: 'This is an AI assistant. For critical issues, please contact our support team.',
+    ...(isCatex
+      ? {
+          widgetIconUrl: CATEX_ICON_URL,
+          assistantIconUrl: CATEX_ICON_URL,
+        }
+      : {}),
     actions: {
       contactSupport: {
         title: 'Contact Support Team',
