@@ -14,6 +14,7 @@ import {
   updateClaimGas,
   updateDeadline,
   updateLocale,
+  updatePriceProtection,
   updateSlippage,
 } from './actions'
 
@@ -38,6 +39,7 @@ const initialClaimGas = Object.keys(CHAIN_QUOTE_SOURCES).reduce((acc, chainId) =
 export interface SettingsState {
   isWalletOpen: boolean
   slippage: number
+  priceProtection: number
   deadline: number
   locale: string
   showChart: boolean
@@ -49,6 +51,7 @@ export interface SettingsState {
 const initialState: SettingsState = {
   isWalletOpen: false,
   slippage: 0.5,
+  priceProtection: 3,
   deadline: 20,
   locale: 'en',
   showChart: true,
@@ -120,5 +123,9 @@ export default createReducer(initialState, builder =>
         ...state.claimGas,
         [chainId]: gas,
       },
+    }))
+    .addCase(updatePriceProtection, (state, { payload }) => ({
+      ...state,
+      priceProtection: payload,
     })),
 )

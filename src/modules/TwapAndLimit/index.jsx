@@ -2,29 +2,32 @@
 
 /* eslint-disable simple-import-sort/imports */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useAccount, useWalletClient } from 'wagmi'
-import { useAssets } from '@/state/assets'
+import { useAccount, useChainId, useSwitchChain, useWalletClient } from 'wagmi'
+import { useAssets, useUserBalances } from '@/state/assets'
 import './index.css'
 import {
-  Configs,
-  useDisclaimerMessage,
-  TWAP,
-  useTokenPanel,
-  usePriceTogglePanel,
-  useShowOrderConfirmationModalButton,
-  useDurationPanel,
-  useChunksPanel,
-  useFillDelayPanel,
-  OrderHistory,
-  ORBS_WEBSITE_URL,
-  ORBS_LOGO,
+  Components,
   DEFAULT_DURATION_OPTIONS,
-  useInputsError,
   DISCLAIMER_URL,
-  useOrderHistoryPanel,
-  useSubmitOrderPanel,
+  Module,
+  ORBS_LOGO,
+  ORBS_WEBSITE_URL,
+  Partners,
+  TWAP,
+  useDisclaimerPanel,
+  useDstTokenPanel,
+  useDurationPanel,
+  useFillDelayPanel,
+  useFormatNumber,
+  useInputErrors,
+  useInvertTradePanel,
   useLimitPricePanel,
-  useChunkSizeMessage,
+  useOrderHistoryPanel,
+  useSrcTokenPanel,
+  useSubmitSwapPanel,
+  useTradesPanel,
+  useTriggerPricePanel,
+  useTypedSrcAmount,
 } from '@orbs-network/twap-ui'
 import Modal from '@/components/modal'
 import { useBestQuote } from '@/state/quotes/hooks'
@@ -32,6 +35,8 @@ import { tryParseAmount } from '@/lib/fusion'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import { useSettings } from '@/stateV1/settings/hooks'
 import CustomTooltip from '@/components/tooltip'
+import { createPortal } from 'react-dom'
+
 import {
   ChevronDownIcon,
   InfoIcon,
@@ -41,24 +46,20 @@ import {
   ArrowRightIcon,
 } from '@/svgs'
 import { PrimaryButton } from '@/components/buttons/Button'
-import Toggle from '@/components/toggle'
 import { zeroAddress } from 'viem'
 import TokenInput from '@/components/input/TokenInput'
-import { EmphasisIconButton } from '@/components/buttons/IconButton'
-import { cn, formatAmount } from '@/lib/utils'
+import { EmphasisIconButton, TextIconButton } from '@/components/buttons/IconButton'
+import { cn } from '@/lib/utils'
 import ConnectButton from '@/components/buttons/ConnectButton'
 import Tabs from '@/components/tabs'
-import TokenBadge from '@/components/badges/TokenBadge'
-import TokenModal from '../TokenModal'
 import Image from 'next/image'
 import Spinner from '@/components/spinner'
+import { SWAP_TYPES } from '@/constant'
+import { linea } from 'viem/chains'
+import Toggle from '@/components/toggle'
+import { toast } from 'react-toastify'
 
-const configs = [Configs.Lynex]
-
-const translations = {
-  outAmountLoading: 'Fetching Quote...',
-  maxChunksError: 'Max. orders amount is {maxChunks}',
-}
+const SUPPORTED_CHAINS = [linea.id]
 
 const TwapContext = React.createContext({})
 
@@ -96,9 +97,17 @@ const useToken = address => {
   }, [address, assets])
 }
 
-function SharedModal({ isOpen, onClose, title, children, className = '' }) {
+function SharedModal({ isOpen, onClose, title, children, className = '', onBackClick, fontSizeTitle }) {
   return (
-    <Modal width={500} isOpen={isOpen} closeModal={onClose} title={title}>
+    <Modal
+      fontSizeTitle={fontSizeTitle}
+      width={500}
+      isOpen={isOpen}
+      closeModal={onClose}
+      title={title}
+      onClickHandler={onBackClick}
+      isBack={Boolean(onBackClick)}
+    >
       <div className={cn('twap-modal-content', className)}>{children}</div>
     </Modal>
   )
@@ -107,68 +116,55 @@ function SharedModal({ isOpen, onClose, title, children, className = '' }) {
 function Label({ text, tooltip, className = '' }) {
   return (
     <div className={cn('flex items-center gap-1', className)}>
-      <span className='twap-label'>{text}</span>
+      <span className='twap-label text-sm font-medium'>{text}</span>
       {tooltip && <Tooltip tooltipText={tooltip} />}
     </div>
   )
 }
 
-function SubmitOrderPanel({ children }) {
-  const {
-    onClose,
-    isOpen,
-    disclaimerAccepted,
-    setDisclaimerAccepted,
-    swap: { onSubmit, disabled, isLoading, submitted },
-  } = useSubmitOrderPanel()
+function OrderHistoryPanel() {
+  const { isLoading, statuses, onSelectStatus, selectedStatus, selectedOrder, onHideSelectedOrder, openOrdersCount } =
+    useOrderHistoryPanel()
+  const [isOpen, setIsOpen] = useState(false)
 
-  return (
-    <SharedModal isOpen={isOpen} onClose={onClose} title={!submitted ? 'Review Order' : ''}>
-      {children}
-      {!submitted && (
-        <div className='mt-3 flex flex-col gap-3'>
-          <div className='flex flex-row items-center justify-between gap-2'>
-            <p className='text-sm'>
-              {'Accept '}
-              <a href={DISCLAIMER_URL} target='_blank' rel='noopener noreferrer' className='underline'>
-                Disclaimer
-              </a>
-            </p>
-            <Toggle checked={disclaimerAccepted} onChange={() => setDisclaimerAccepted(!disclaimerAccepted)} />
-          </div>
-          <Button disabled={disabled} onClick={() => onSubmit()} loading={isLoading}>
-            <span>Place Order</span>
-          </Button>
-        </div>
-      )}
-    </SharedModal>
+  const items = useMemo(
+    () =>
+      statuses.map(status => ({
+        text: status.text,
+        value: status.value,
+      })),
+    [statuses],
   )
-}
 
-function OrderHistoryPanel({ children }) {
-  const { isOpen, onClose, onOpen, isLoading, openOrdersCount } = useOrderHistoryPanel()
+  const selected = useMemo(() => items.find(item => item.value === selectedStatus), [items, selectedStatus])
+
   return (
     <>
-      <SharedModal isOpen={isOpen} onClose={onClose} title='Order History'>
-        {children}
-      </SharedModal>
-      <div
-        className='twap-orders__button'
-        onClick={() => {
-          if (!isLoading) {
-            onOpen()
-          }
-        }}
+      <SharedModal
+        fontSizeTitle={selectedOrder ? '27px' : ''}
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={selectedOrder ? selectedOrder.title : 'Order History'}
+        onBackClick={selectedOrder ? () => onHideSelectedOrder() : undefined}
       >
+        <div className='flex flex-col gap-4'>
+          {!selectedOrder && (
+            <div className='max-w-[200px]'>
+              <SelectMenu items={items} selected={selected} onSelect={it => onSelectStatus(it.value)} />
+            </div>
+          )}
+          <Components.Orders />
+        </div>
+      </SharedModal>
+      <div className='twap-orders__button' onClick={() => setIsOpen(true)}>
         <div className='flex items-center gap-2'>
           {isLoading && <Spinner className='h-[16px] w-[16px]' />}
-          {isLoading ? (
-            <p className='text-sm'>Orders</p>
-          ) : (
-            <p className='text-sm'>
-              {openOrdersCount || 0} {`Open Order${openOrdersCount === 1 ? '' : 's'}`}
-            </p>
-          )}
+          <p className='text-sm'>
+            View Orders{' '}
+            <span className='text-neutral-300'>
+              {openOrdersCount > 0 ? `(${openOrdersCount} open order${openOrdersCount > 1 ? 's' : ''})` : ''}
+            </span>
+          </p>
         </div>
         <ArrowRightIcon className='w-5' />
       </div>
@@ -176,13 +172,13 @@ function OrderHistoryPanel({ children }) {
   )
 }
 
-function Tooltip({ tooltipText }) {
+function Tooltip({ tooltipText, children }) {
   const [id] = useState(Math.random().toString(36).substring(7))
   return (
     <>
-      <InfoIcon className='h-4 w-4 stroke-neutral-400' data-tooltip-id={id} />
+      <div data-tooltip-id={id}>{children || <InfoIcon className='h-4 w-4 stroke-neutral-400' />}</div>
       <CustomTooltip
-        className='z-50 min-w-[136px] max-w-[320px] !bg-neutral-500 shadow-xl after:!bg-neutral-500'
+        className='z-50 min-w-[136px] max-w-[320px] break-words !bg-neutral-500 shadow-xl after:!bg-neutral-500'
         id={id}
         place='right'
       >
@@ -197,14 +193,6 @@ function Button({ children, onClick, disabled, loading, className = '' }) {
     <PrimaryButton className={cn('w-full', className)} isLoading={loading} disabled={disabled} onClick={onClick}>
       {children}
     </PrimaryButton>
-  )
-}
-
-function CancelOrderButton({ onClick, isLoading }) {
-  return (
-    <Button onClick={onClick} loading={isLoading} className='mt-3'>
-      <span>Cancel Order</span>
-    </Button>
   )
 }
 
@@ -265,24 +253,26 @@ function Input({
 }
 
 function TokenPanel({ isSrcToken }) {
-  const { input, balance } = useTokenPanel({ isSrcToken })
+  const srcTokenPanel = useSrcTokenPanel()
+  const dstTokenPanel = useDstTokenPanel()
+  const { value, onChange, onMax, balance } = isSrcToken ? srcTokenPanel : dstTokenPanel
   const { fromAsset, toAsset, setFromAsset, setToAsset } = useTwapContext()
 
   const tabs = useMemo(
     () =>
       ['10', '25', '50', '75', '100'].map(it => ({
         label: `${it}%`,
-        onClickHandler: () => input.onChange(balance * (it / 100)),
+        onClickHandler: () => (it === '100' ? onMax() : onChange(balance * (it / 100))),
       })),
-    [balance, input],
+    [onChange, balance, onMax],
   )
 
   return (
     <>
       {isSrcToken && <Tabs data={tabs} className='mb-2 ml-auto w-fit' />}
       <SharedTokenInput
-        amount={input.value}
-        setAmount={input.onChange}
+        amount={value}
+        setAmount={onChange}
         setAsset={isSrcToken ? setFromAsset : setToAsset}
         setOtherAsset={isSrcToken ? setToAsset : setFromAsset}
         asset={isSrcToken ? fromAsset : toAsset}
@@ -290,17 +280,6 @@ function TokenPanel({ isSrcToken }) {
         disabled={!isSrcToken}
       />
     </>
-  )
-}
-
-function PriceSwitch() {
-  const { isMarketOrder, setIsMarketOrder } = usePriceTogglePanel()
-
-  return (
-    <div className='flex items-center justify-end gap-2'>
-      <p className='text-sm'>Limit Price</p>
-      <Toggle checked={!isMarketOrder} onChange={() => setIsMarketOrder(!isMarketOrder)} />
-    </div>
   )
 }
 
@@ -320,9 +299,35 @@ function SwitchTokens() {
   )
 }
 
-function Twap(props) {
+function TwapPanel({ swapType, fromAsset, toAsset, setFromAsset, setToAsset }) {
+  const modulePanel = useMemo(() => {
+    switch (swapType) {
+      case SWAP_TYPES.TWAP:
+        return Module.TWAP
+      case SWAP_TYPES.LIMIT:
+        return Module.LIMIT
+      case SWAP_TYPES.STOP_LOSS:
+        return Module.STOP_LOSS
+      case SWAP_TYPES.TAKE_PROFIT:
+        return Module.TAKE_PROFIT
+      default:
+        return Module.TWAP
+    }
+  }, [swapType])
+
+  const value = useMemo(
+    () => ({
+      fromAsset,
+      toAsset,
+      setFromAsset,
+      setToAsset,
+      modulePanel,
+    }),
+    [fromAsset, toAsset, setFromAsset, setToAsset, modulePanel],
+  )
+
   return (
-    <TwapContext.Provider value={props}>
+    <TwapContext.Provider value={value}>
       <TwapContent />
     </TwapContext.Provider>
   )
@@ -352,7 +357,7 @@ function SelectMenu({ items, selected, onSelect, className = '' }) {
       >
         <span className='text-[14px] font-semibold capitalize'>{selected.text}</span>
         <ChevronDownIcon
-          className={cn('transfrom h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
+          className={cn('h-5 w-5 transition-all duration-150 ease-out', open ? 'rotate-180' : 'rotate-0')}
         />
       </div>
       <div
@@ -386,51 +391,124 @@ function SelectMenu({ items, selected, onSelect, className = '' }) {
   )
 }
 
-function ShowConfirmationButton() {
+function SubmitOrderModal({ loadingQuote }) {
+  const { openSubmitModalButton, onOpenModal, onCloseModal, status, onSubmitOrder, swapLoading } = useSubmitSwapPanel()
+  const [open, setOpen] = useState(false)
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState(true)
+
+  const onOpen = useCallback(() => {
+    setOpen(true)
+    onOpenModal()
+  }, [onOpenModal])
+
+  const onClose = useCallback(() => {
+    setOpen(false)
+    onCloseModal()
+  }, [onCloseModal])
+
+  return (
+    <>
+      <SharedModal isOpen={open} onClose={onClose} title={status ? '' : 'Confirm Swap'}>
+        <Components.SubmitOrderPanel
+          reviewDetails={
+            <div className='mt-3 flex flex-col gap-4'>
+              <div className='flex items-center justify-between gap-3'>
+                <p>
+                  Accept{' '}
+                  <a
+                    href={DISCLAIMER_URL}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary-600 underline'
+                  >
+                    Disclaimer
+                  </a>{' '}
+                </p>
+                <Toggle
+                  toggleId='disclaimer-toggle'
+                  checked={disclaimerAccepted}
+                  onChange={() => setDisclaimerAccepted(!disclaimerAccepted)}
+                />
+              </div>
+              <PrimaryButton
+                onClick={onSubmitOrder}
+                disabled={!disclaimerAccepted || swapLoading}
+                loading={swapLoading}
+              >
+                Confirm
+              </PrimaryButton>
+            </div>
+          }
+        />
+      </SharedModal>
+      <ShowConfirmationButton
+        onClick={onOpen}
+        disabled={openSubmitModalButton.disabled}
+        loading={openSubmitModalButton.loading}
+        text={openSubmitModalButton.text}
+        loadingQuote={loadingQuote}
+      />
+    </>
+  )
+}
+
+function ShowConfirmationButton({ onClick, disabled, loading, text, loadingQuote }) {
   const { address: account } = useAccount()
-  const { onClick, text, disabled, loading } = useShowOrderConfirmationModalButton()
-  return account ? (
-    <PrimaryButton className='w-full' isLoading={loading} disabled={disabled} onClick={onClick}>
-      {text}
+  const chainId = useChainId()
+  const { switchChain } = useSwitchChain()
+
+  if (!account) {
+    return <ConnectButton className='w-full' />
+  }
+
+  if (!SUPPORTED_CHAINS.includes(chainId)) {
+    return (
+      <PrimaryButton
+        className='w-full'
+        isLoading={loading}
+        disabled={disabled}
+        onClick={() => switchChain({ chainId: linea.id })}
+      >
+        Switch to Linea
+      </PrimaryButton>
+    )
+  }
+
+  return (
+    <PrimaryButton
+      className='w-full'
+      isLoading={loading || loadingQuote}
+      disabled={disabled || loadingQuote}
+      onClick={onClick}
+    >
+      {loadingQuote ? 'Fetching Quote...' : text}
     </PrimaryButton>
-  ) : (
-    <ConnectButton className='w-full' />
   )
 }
 
 function DurationPanel() {
-  const { duration, onInputChange, setDuration, title, tooltip } = useDurationPanel()
-  const selected = DEFAULT_DURATION_OPTIONS.find(it => it.value === duration.unit)
-
-  const onSelect = useCallback(
-    item => {
-      setDuration({
-        value: duration.value,
-        unit: item.value,
-      })
-    },
-    [duration.value, setDuration],
-  )
+  const { duration, onInputChange, onUnitSelect, label, tooltip } = useDurationPanel()
+  const selected = useMemo(() => DEFAULT_DURATION_OPTIONS.find(it => it.value === duration.unit), [duration])
 
   return (
-    <PanelContainer title={title} tooltip={tooltip} smallPadding>
+    <PanelContainer title={label} tooltip={tooltip} smallPadding>
       <div className='flex items-center justify-between gap-2'>
         <Input amount={duration.value} setAmount={onInputChange} autoFocus={false} disabled={false} />
-        <SelectMenu items={DEFAULT_DURATION_OPTIONS} selected={selected} onSelect={onSelect} />
+        <SelectMenu items={DEFAULT_DURATION_OPTIONS} selected={selected} onSelect={it => onUnitSelect(it.value)} />
       </div>
     </PanelContainer>
   )
 }
 
-function TradesAmountPanel({ className = '' }) {
-  const { trades, onChange, error, label, tooltip } = useChunksPanel()
+function TradesAmountPanel() {
+  const { totalTrades, onChange, error, label, tooltip } = useTradesPanel()
 
   return (
-    <PanelContainer className={className} title={label} tooltip={tooltip} smallPadding>
+    <PanelContainer title={label} tooltip={tooltip} smallPadding>
       <div className='mt-[5px] flex items-center justify-between gap-2'>
         <Input
           className='text-[18px]'
-          amount={trades}
+          amount={totalTrades}
           setAmount={onChange}
           autoFocus={false}
           disabled={false}
@@ -442,22 +520,12 @@ function TradesAmountPanel({ className = '' }) {
   )
 }
 
-function FillDelayPanel({ className = '' }) {
-  const { fillDelay, onInputChange, setFillDelay, error, title, tooltip } = useFillDelayPanel()
-  const selected = DEFAULT_DURATION_OPTIONS.find(it => it.value === fillDelay.unit)
-
-  const onSelect = useCallback(
-    item => {
-      setFillDelay({
-        value: fillDelay.value,
-        unit: item.value,
-      })
-    },
-    [fillDelay.value, setFillDelay],
-  )
+function FillDelayPanel() {
+  const { fillDelay, onInputChange, onUnitSelect, error, label, tooltip } = useFillDelayPanel()
+  const selected = useMemo(() => DEFAULT_DURATION_OPTIONS.find(it => it.value === fillDelay.unit), [fillDelay])
 
   return (
-    <PanelContainer className={className} title={title} tooltip={tooltip} smallPadding>
+    <PanelContainer title={label} tooltip={tooltip} smallPadding>
       <div className='flex items-center justify-between gap-2'>
         <Input
           amount={fillDelay.value}
@@ -467,99 +535,183 @@ function FillDelayPanel({ className = '' }) {
           error={Boolean(error)}
           className='text-[18px]'
         />
-        <SelectMenu items={DEFAULT_DURATION_OPTIONS} selected={selected} onSelect={onSelect} />
+        <SelectMenu items={DEFAULT_DURATION_OPTIONS} selected={selected} onSelect={it => onUnitSelect(it.value)} />
       </div>
     </PanelContainer>
   )
 }
 
-function TwapInputs() {
+function PriceInput({ symbol, price, onChange, percentage, onPercentageChange, error, usd }) {
+  const usdF = useFormatNumber({ value: usd, decimalScale: 2 })
   return (
-    <div className='flex w-full flex-col flex-nowrap gap-[5px] sm:flex-row'>
-      <FillDelayPanel className='w-full sm:w-[55%]' />
-      <TradesAmountPanel className='w-full sm:flex-1' />
-    </div>
-  )
-}
-
-function LimitPrice() {
-  const { onInvert, isInverted, input, hide, percent } = useLimitPricePanel()
-  const { fromAsset, toAsset, setFromAsset, setToAsset } = useTwapContext()
-  const [tokenPopup, setTokenPopup] = useState(false)
-
-  const tabs = useMemo(() => {
-    const result = percent.buttons.map(p => {
-      if (p.isReset) {
-        return { label: '0%', onClickHandler: () => percent.onPercent(0) }
-      }
-      return { label: p.text, onClickHandler: p.onClick }
-    })
-
-    return result
-  }, [percent])
-
-  if (hide) return null
-
-  return (
-    <PanelContainer className='gap-0'>
-      <div className='mb-3 flex items-center justify-between'>
-        <div className='flex items-center gap-2 text-sm font-medium'>
-          <span>Swap when 1</span>
-          <TokenBadge
-            asset={isInverted ? toAsset : fromAsset}
+    <div className='flex w-full items-stretch justify-between gap-2'>
+      <div className='flex flex-1 items-center justify-between gap-2 rounded-lg bg-neutral-800 p-2'>
+        <p className='text-sm font-medium text-neutral-300'>{symbol}</p>
+        <div className='flex flex-1 flex-col items-end'>
+          <Input
+            amount={price}
+            setAmount={onChange}
+            autoFocus={false}
             disabled={false}
-            onClick={() => setTokenPopup(true)}
-            className='cursor-pointer gap-1 text-[13px]'
+            error={Boolean(error)}
+            className='flex-1 text-right text-[18px]'
           />
-          <span>is worth</span>
+          <p className='text-[12px] font-medium text-neutral-300'>${usd ? usdF : '0'}</p>
         </div>
-        <EmphasisIconButton Icon={SwitchVerticalIcon} onClick={onInvert} className='twap-limit-price-invert-button' />
       </div>
-      <SharedTokenInput
-        asset={isInverted ? fromAsset : toAsset}
-        otherAsset={isInverted ? toAsset : fromAsset}
-        amount={input.value}
-        setAmount={input.onChange}
-        setAsset={isInverted ? setFromAsset : setToAsset}
-        className='no-focus-bg !border-none p-0'
-        showBalance={false}
-      />
-      <Tabs data={tabs} className='ml-auto' />
-      <TokenModal
-        popup={tokenPopup}
-        setPopup={setTokenPopup}
-        selectedAsset={isInverted ? toAsset : fromAsset}
-        setSelectedAsset={isInverted ? setToAsset : setFromAsset}
-        otherAsset={isInverted ? fromAsset : toAsset}
-        setOtherAsset={isInverted ? setFromAsset : setToAsset}
-      />
-    </PanelContainer>
+      <div className='relative flex w-[100px] items-center gap-2 rounded-lg bg-neutral-800'>
+        <Input
+          amount={percentage}
+          setAmount={onPercentageChange}
+          autoFocus={false}
+          disabled={false}
+          error={Boolean(error)}
+          className=' w-full  pl-5 pr-6 text-center text-[18px]'
+          placeholder='0%'
+        />
+        {percentage && <p className='absolute right-2 text-[18px] font-medium text-neutral-300'>%</p>}
+      </div>
+    </div>
   )
 }
 
-function TradeAmountMessage() {
-  const { usdAmount, tokenAmount, token, hide } = useChunkSizeMessage()
-  if (hide) return null
+function LimitPricePanel() {
+  const {
+    toToken,
+    price,
+    onChange,
+    label,
+    tooltip,
+    error,
+    onReset,
+    percentage,
+    onPercentageChange,
+    isLimitPrice,
+    toggleLimitPrice,
+    usd,
+    warning,
+  } = useLimitPricePanel()
+  const { modulePanel } = useTwapContext()
 
   return (
-    <div className={cn('text-sm')}>
-      {formatAmount(tokenAmount)} {token?.symbol} <span>(${formatAmount(usdAmount)})</span> per trade
+    <div className='flex w-full flex-col gap-2'>
+      <div className='flex w-full items-center justify-between gap-2'>
+        <div className='flex items-center gap-1'>
+          {modulePanel !== Module.LIMIT && (
+            <Toggle toggleId='limit-price-toggle' checked={isLimitPrice} onChange={toggleLimitPrice} />
+          )}
+          <Label text={label} tooltip={tooltip} />
+        </div>
+        {isLimitPrice && (
+          <div className='cursor-pointer text-sm font-medium text-primary-600' onClick={onReset}>
+            Set to default
+          </div>
+        )}
+      </div>
+      {isLimitPrice && (
+        <PriceInput
+          symbol={toToken?.symbol}
+          price={price}
+          onChange={onChange}
+          percentage={percentage}
+          onPercentageChange={onPercentageChange}
+          error={error}
+          usd={usd}
+        />
+      )}
+      {warning && (
+        <div className='flex items-start gap-2 rounded-lg bg-neutral-800 p-2'>
+          <p className='flex-1 text-sm text-neutral-300'>
+            {warning.text}{' '}
+            <a href={warning.url} target='_blank' rel='noopener noreferrer' className='text-primary-600 underline'>
+              Learn more
+            </a>
+          </p>
+        </div>
+      )}
     </div>
+  )
+}
+
+function TriggerPricePanel() {
+  const { toToken, price, onChange, label, tooltip, error, onReset, percentage, onPercentageChange, usd } =
+    useTriggerPricePanel()
+  const { modulePanel } = useTwapContext()
+
+  if (modulePanel !== Module.STOP_LOSS && modulePanel !== Module.TAKE_PROFIT) return null
+
+  return (
+    <div className='flex w-full flex-col gap-2'>
+      <div className='flex w-full items-center justify-between gap-2'>
+        <Label text={label} tooltip={tooltip} />
+        <div className='cursor-pointer text-sm font-medium text-primary-600' onClick={onReset}>
+          Set to default
+        </div>
+      </div>
+      <PriceInput
+        symbol={toToken?.symbol}
+        price={price}
+        onChange={onChange}
+        percentage={percentage}
+        onPercentageChange={onPercentageChange}
+        error={error}
+        usd={usd}
+      />
+    </div>
+  )
+}
+
+function PricePanelsHeader() {
+  const { fromToken, isInverted, isMarketPrice, onInvert } = useInvertTradePanel()
+
+  return (
+    <div className='flex w-full items-center justify-between gap-4'>
+      {!isMarketPrice ? (
+        <p className='text-sm font-bold text-white'>
+          {isInverted ? 'Buy' : 'Sell'} {fromToken?.symbol} at rate
+        </p>
+      ) : (
+        <p className='text-sm font-bold text-white'>
+          {isInverted ? 'Buy' : 'Sell'} {fromToken?.symbol} at best rate
+        </p>
+      )}
+      <div className='flex rotate-90 items-center gap-2'>
+        <TextIconButton Icon={SwitchVerticalIcon} onClick={onInvert} />
+      </div>
+    </div>
+  )
+}
+
+function PricePanels() {
+  return (
+    <PanelContainer className='flex items-center justify-between gap-4'>
+      <PricePanelsHeader />
+      <TriggerPricePanel />
+      <LimitPricePanel />
+    </PanelContainer>
   )
 }
 
 function DisclaimerMessage() {
-  const { text } = useDisclaimerMessage()
+  const msg = useDisclaimerPanel()
+
+  if (!msg) return null
+
   return (
     <PanelContainer className='flex flex-row items-start gap-2 border-none bg-neutral-800'>
       <InfoCircleWhite className='relative top-1 h-4 w-4' />
-      <p className='flex-1 text-sm'>{text}</p>
+      <p className='flex-1 text-sm'>
+        {msg.text}{' '}
+        <a href={msg.url} target='_blank' rel='noopener noreferrer'>
+          Learn more
+        </a>
+      </p>
     </PanelContainer>
   )
 }
 
 function ErrorMessage() {
-  const error = useInputsError()
+  const error = useInputErrors()
 
   if (!error) return null
   return (
@@ -584,88 +736,111 @@ function PoweredByOrbs() {
   )
 }
 
+export function Portal({ children, container }) {
+  if (typeof document === 'undefined') return null // SSR safe
+  return createPortal(children, container ?? document.body)
+}
+
+function ModuleInputs() {
+  const { modulePanel } = useTwapContext()
+
+  if (modulePanel === Module.TWAP) {
+    return (
+      <>
+        <FillDelayPanel />
+        <TradesAmountPanel />
+      </>
+    )
+  }
+
+  return <DurationPanel />
+}
+
+const onCopy = () => {
+  toast.success('Copied to clipboard')
+}
+
 function TwapContent() {
   const { address: account, chainId } = useAccount()
-  const { slippage } = useSettings()
   const { data } = useWalletClient()
-  const { fromAsset, toAsset, limit } = useTwapContext()
+  const { fromAsset, toAsset, modulePanel } = useTwapContext()
+  const { amount } = useTypedSrcAmount()
+  const { refetch: refetchBalances } = useUserBalances()
+  const { priceProtection, slippage } = useSettings()
 
   const currencyIn = useCurrency(fromAsset ? fromAsset.address : undefined)
 
   const { data: bestQuote, isLoading: loadingQuote } = useBestQuote({
     assetIn: fromAsset,
     assetOut: toAsset,
-    amountIn: tryParseAmount('1', currencyIn ?? undefined),
-    fromAmount: '1',
+    amountIn: tryParseAmount(amount?.toString(), currencyIn ?? undefined),
+    fromAmount: amount?.toString(),
     slippage,
   })
 
-  const config = useMemo(() => configs.find(it => it.chainId === chainId) || configs[0], [chainId])
   const srcToken = useMemo(() => parseAssetToTwapAsset(fromAsset), [fromAsset])
   const dstToken = useMemo(() => parseAssetToTwapAsset(toAsset), [toAsset])
-
   const marketReferencePrice = useMemo(
     () => ({
       value: bestQuote?.trade.outputAmount.numerator.toString(),
-      isLoading: loadingQuote,
+      isLoading: loadingQuote || !bestQuote,
     }),
-    [bestQuote?.trade.outputAmount.numerator, loadingQuote],
+    [loadingQuote, bestQuote],
   )
 
   return (
     <TWAP
-      config={config}
       provider={data?.transport}
+      partner={Partners.LYNEX}
+      chainId={chainId}
       account={account}
       srcToken={srcToken}
       dstToken={dstToken}
-      isLimitPanel={limit}
+      module={modulePanel}
       srcUsd1Token={fromAsset?.price}
       dstUsd1Token={toAsset?.price}
       srcBalance={fromAsset?.balance}
       dstBalance={toAsset?.balance}
+      priceProtection={priceProtection}
       marketReferencePrice={marketReferencePrice}
-      chainId={chainId}
-      isExactAppoval
-      translations={translations}
-      orderDisclaimerAcceptedByDefault
       fee={0.25}
-      SubmitOrderPanel={SubmitOrderPanel}
-      OrderHistory={{
-        Panel: OrderHistoryPanel,
-        SelectMenu,
-        CancelOrderButton,
-      }}
+      refetchBalances={refetchBalances}
       components={{
-        Label,
-        TransactionModal: {
-          Spinner: <Spinner className='h-[60px] w-[60px]' />,
-        },
+        Button,
+        Tooltip,
+      }}
+      callbacks={{
+        onCopy,
+      }}
+      overrides={{
+        minChunkSizeUsd: 5,
       }}
       useToken={useToken}
     >
       <div className='twap-container flex flex-col gap-3'>
         <>
-          <PriceSwitch />
-          <LimitPrice />
           <div className='relative flex w-full flex-col items-end gap-1'>
             <TokenPanel isSrcToken />
             <SwitchTokens />
             <TokenPanel isSrcToken={false} />
           </div>
         </>
-        {limit ? <DurationPanel /> : <TwapInputs />}
-        <TradeAmountMessage />
+        <PricePanels />
+        <ModuleInputs />
         <ErrorMessage />
-        <ShowConfirmationButton />
-        <div className='flex flex-col gap-3'>
-          <DisclaimerMessage />
-          <OrderHistory />
+        <SubmitOrderModal loadingQuote={loadingQuote} />
+        <DisclaimerMessage />
+        <Portal container={document.getElementById('twap-footer') ?? undefined}>
+          <OrderHistoryPanel />
           <PoweredByOrbs />
-        </div>
+        </Portal>
       </div>
     </TWAP>
   )
 }
 
-export { Twap }
+function TwapFooter() {
+  return <div id='twap-footer' className='mt-[20px]' />
+}
+
+export { TwapFooter, TwapPanel }

@@ -27,7 +27,7 @@ import Tabs from '@/components/tabs'
 import { Paragraph, TextHeading } from '@/components/typography'
 import { FeatureFlag, isFeatureEnabled } from '@/config'
 import { QuoteSource } from '@/config/routing'
-import { SWAP_TYPES } from '@/constant'
+import { SWAP_TYPES, TWAP_SWAP_TYPES } from '@/constant'
 import { useProject } from '@/context/ProjectProvider'
 import { useCurrency } from '@/hooks/fusion/Tokens'
 import useWallet from '@/hooks/useWallet'
@@ -43,9 +43,12 @@ import { InfoIcon, RefreshIcon, SwitchVerticalIcon, WarningIcon } from '@/svgs'
 
 import WarningModal from './WarningModal'
 
-const Twap = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.Twap), {
+const TwapPanel = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.TwapPanel), {
   ssr: false,
   loading: () => <Skeleton className='h-64' />,
+})
+const TwapFooter = dynamic(() => import('@/modules/TwapAndLimit').then(it => it.TwapFooter), {
+  ssr: false,
 })
 
 export default function Swap({
@@ -218,7 +221,12 @@ export default function Swap({
     const items = [{ key: SWAP_TYPES.SWAP, label: t('Swap') }]
 
     if (currentFeatures?.twap) {
-      items.push({ key: SWAP_TYPES.TWAP, label: t('TWAP') }, { key: SWAP_TYPES.LIMIT, label: t('Limit') })
+      items.push(
+        { key: SWAP_TYPES.TWAP, label: t('TWAP') },
+        { key: SWAP_TYPES.LIMIT, label: t('Limit') },
+        { key: SWAP_TYPES.STOP_LOSS, label: t('SL') },
+        { key: SWAP_TYPES.TAKE_PROFIT, label: t('TP') },
+      )
     }
 
     return items
@@ -230,6 +238,10 @@ export default function Swap({
         return t('TWAP')
       case SWAP_TYPES.LIMIT:
         return t('Limit')
+      case SWAP_TYPES.STOP_LOSS:
+        return t('Stop Loss')
+      case SWAP_TYPES.TAKE_PROFIT:
+        return t('Take Profit')
       default:
         return t('Swap')
     }
@@ -247,7 +259,7 @@ export default function Swap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [swapType, setSwapType, SWAP_TYPES_ITEMS],
   )
-  const isTwap = swapType === SWAP_TYPES.TWAP || swapType === SWAP_TYPES.LIMIT
+  const isTwap = TWAP_SWAP_TYPES.includes(swapType)
 
   const chartActiveFlag = isFeatureEnabled(chainId, FeatureFlag.SwapChart) && showChart
 
@@ -255,12 +267,12 @@ export default function Swap({
   const renderSwapContent = () => {
     if (isTwap) {
       return (
-        <Twap
+        <TwapPanel
           fromAsset={fromAsset}
           toAsset={toAsset}
           setFromAsset={setFromAsset}
           setToAsset={setToAsset}
-          limit={swapType === SWAP_TYPES.LIMIT}
+          swapType={swapType}
         />
       )
     }
@@ -300,9 +312,11 @@ export default function Swap({
               swapTypeSelections={swapTypeSelections}
               showTypeSelection={SWAP_TYPES_ITEMS.length > 1}
               t={t}
+              swapType={swapType}
             >
               {renderSwapContent()}
             </SwapControls>
+            {isTwap && <TwapFooter />}
           </div>
 
           {/* Right side - Chart and Route */}
@@ -367,7 +381,7 @@ export default function Swap({
 
 // Component definitions
 
-function SwapControls({ children, title, swapTypeSelections, showTypeSelection, t }) {
+function SwapControls({ children, title, swapTypeSelections, showTypeSelection, t, swapType }) {
   return (
     <>
       {showTypeSelection && <Selection className='mb-5 mt-5 w-full' isFull data={swapTypeSelections} />}
@@ -375,7 +389,7 @@ function SwapControls({ children, title, swapTypeSelections, showTypeSelection, 
         <div className='mb-3 flex items-center justify-between'>
           <h2 className='z-10'>{t(title)}</h2>
           <div className='flex items-center gap-2'>
-            <TxnSettings />
+            <TxnSettings isTwap={TWAP_SWAP_TYPES.includes(swapType)} />
           </div>
         </div>
         {children}

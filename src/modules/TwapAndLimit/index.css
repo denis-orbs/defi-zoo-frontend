@@ -6,9 +6,6 @@
   gap: 8px;
 }
 
-.twap-order-modal-disclaimer a {
-  text-decoration: underline;
-}
 .orbs_MainTokenTitle {
   font-size: 14px;
   opacity: 0.8;
@@ -54,8 +51,16 @@
 .twap-inputs__error-icon path {
   stroke: hsl(var(--twc-error-500));
 }
-.twap-orders .twap-select-menu-button {
-  width: fit-content;
+.twap-orders {
+  flex: 1;
+}
+.twap-orders__list-empty {
+  height: 250px;
+  font-size: 19px;
+  font-weight: 500;
+  display: flex;
+  justify-content: center;
+  padding-top: 40px;
 }
 .twap-orders__button {
   background: hsl(var(--twc-neutral-700));
@@ -79,20 +84,9 @@
 }
 
 .twap-orders__list {
-  height: 50vh;
-  max-height: 500px;
+  height: 60vh;
+  max-height: 650px;
   overflow-y: auto;
-  padding-top: 10px;
-}
-
-.twap-orders__list-empty {
-  font-size: 16px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-top: 100px;
 }
 
 .twap-orders__list-item-header {
@@ -116,17 +110,22 @@
 }
 
 .twap-orders__list-item-header-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .twap-orders__list-item-header-title span {
-  display: none;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.8;
 }
 
 .twap-orders__list-item-header-status {
   font-size: 12px;
   font-weight: 500;
+  background: hsl(var(--twc-neutral-700));
+  padding: 4px 8px;
+  border-radius: 999px;
 }
 
 .twap-orders__list-item {
@@ -135,6 +134,8 @@
   padding: 12px;
   background: hsl(var(--twc-neutral-800));
   cursor: pointer;
+}
+.twap-orders__list-item-content {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -148,7 +149,7 @@
 
 .twap-orders__list-item-progress-bar {
   flex: 1;
-  height: 5px;
+  height: 7px;
   border-radius: 999px;
   background: hsl(var(--twc-neutral-600));
   overflow: hidden;
@@ -167,9 +168,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
 }
-
+.twap-orders__list-item-token-symbol {
+  font-size: 14px;
+  font-weight: 500;
+}
 .twap-orders__list-item-tokens {
   display: flex;
   align-items: center;
@@ -215,6 +218,9 @@
 
 .twap-modal-content {
   padding: 0px 20px 0px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .twap-orders__selected-order-accordion {
@@ -226,7 +232,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
+  padding: 15px 10px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
@@ -291,6 +297,9 @@
 
 .twap-orders__selected-order-bottom {
   margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .twap-orders__selected-order-accordions {
@@ -324,11 +333,25 @@
   margin-top: 10px;
 }
 
-.twap-create-order-bottom .twap-label {
-  font-size: 14px;
-  font-weight: 500;
-}
-
 .twap-order-details__detail-row-value {
   font-size: 14px;
+  margin-left: auto;
+}
+
+.twap-order-details__detail-row-value small {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.twap-order-details__detail-row-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.twap-order-details__detail-row-value-id {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }

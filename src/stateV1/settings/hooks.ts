@@ -18,6 +18,7 @@ import {
   updateClaimGas,
   updateDeadline,
   updateLocale,
+  updatePriceProtection,
   updateSlippage,
 } from './actions'
 
@@ -37,7 +38,7 @@ export const useWalletModal = () => {
 }
 
 export const useSettings = () => {
-  const { slippage, deadline } = useSelector((state: RootState) => state.settings)
+  const { slippage, deadline, priceProtection } = useSelector((state: RootState) => state.settings)
   const dispatch = useDispatch()
 
   const _updateSlippage = useCallback(
@@ -53,8 +54,21 @@ export const useSettings = () => {
     },
     [dispatch],
   )
+  const _updatePriceProtection = useCallback(
+    val => {
+      dispatch(updatePriceProtection(val))
+    },
+    [dispatch],
+  )
 
-  return { slippage, deadline, updateSlippage: _updateSlippage, updateDeadline: _updateDeadline }
+  return {
+    slippage,
+    deadline,
+    priceProtection,
+    updateSlippage: _updateSlippage,
+    updateDeadline: _updateDeadline,
+    updatePriceProtection: _updatePriceProtection,
+  }
 }
 
 export const useLocaleSettings = () => {

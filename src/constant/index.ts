@@ -465,7 +465,11 @@ export const SWAP_TYPES = {
   SWAP: '1',
   TWAP: '2',
   LIMIT: '3',
+  STOP_LOSS: '4',
+  TAKE_PROFIT: '5',
 }
+
+export const TWAP_SWAP_TYPES = [SWAP_TYPES.TWAP, SWAP_TYPES.LIMIT, SWAP_TYPES.STOP_LOSS, SWAP_TYPES.TAKE_PROFIT]
 
 export const trade2EarnStartTime = 1712534400
 

@@ -10,6 +10,7 @@ export const updateDeadline = createAction<number>('settings/updateDeadline')
 export const updateLocale = createAction<string>('settings/updateLocale')
 export const toggleChart = createAction('settings/toggleChart')
 export const toggleInfiniteApprovals = createAction('settings/toggleInfiniteApprovals')
+export const updatePriceProtection = createAction<number>('settings/updatePriceProtection')
 
 export const toggleQuoteSource = createAction<{
   chainId: SupportedChainIds
